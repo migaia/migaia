@@ -522,10 +522,11 @@ const Node_builds_log_dialog_body = memo(function Node_builds_log_dialog_body() 
   )
 })
 
+const ATTRS_builds_log_dialog_content = { 'data-testid': 'build-log-dialog' } as const
 /** Node "builds-log-dialog-content" · part shadcn:dialog-content · pages/builds-envs.json */
 const Node_builds_log_dialog_content = memo(function Node_builds_log_dialog_content() {
   return (
-    <Part_shadcn_dialog_content className={'ts-dialog'}>
+    <Part_shadcn_dialog_content attrs={ATTRS_builds_log_dialog_content} className={'ts-dialog'}>
       <Node_builds_log_dialog_header />
       <Node_builds_log_dialog_body />
     </Part_shadcn_dialog_content>
@@ -541,6 +542,7 @@ const Node_builds_log_dialog = memo(function Node_builds_log_dialog() {
       mountedRef.current = false
     }
   }, [])
+  const cond_0 = useSelect(store_ui, sel_ui_buildLogOpen)
   const open = useSelect(store_ui, sel_ui_buildLogOpen)
   const genRef_openChange = useRef(0)
   const onOpenChange = useCallback(async (_detail?: unknown) => {
@@ -553,22 +555,11 @@ const Node_builds_log_dialog = memo(function Node_builds_log_dialog() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  if (!cond_0) return null
   return (
     <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
       <Node_builds_log_dialog_content />
     </Part_shadcn_dialog>
-  )
-})
-
-const ATTRS_builds_log_dialog_wrap = { 'data-testid': 'build-log-dialog' } as const
-/** Node "builds-log-dialog-wrap" · part shadcn:stack · pages/builds-envs.json */
-const Node_builds_log_dialog_wrap = memo(function Node_builds_log_dialog_wrap() {
-  const cond_0 = useSelect(store_ui, sel_ui_buildLogOpen)
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_stack attrs={ATTRS_builds_log_dialog_wrap} className={'min-h-px relative z-50'}>
-      <Node_builds_log_dialog />
-    </Part_shadcn_stack>
   )
 })
 
@@ -645,10 +636,14 @@ const Node_builds_rollback_dialog_body = memo(function Node_builds_rollback_dial
   )
 })
 
+const ATTRS_builds_rollback_dialog_content = { 'data-testid': 'rollback-confirm-dialog' } as const
 /** Node "builds-rollback-dialog-content" · part shadcn:dialog-content · pages/builds-envs.json */
 const Node_builds_rollback_dialog_content = memo(function Node_builds_rollback_dialog_content() {
   return (
-    <Part_shadcn_dialog_content className={'ts-dialog'}>
+    <Part_shadcn_dialog_content
+      attrs={ATTRS_builds_rollback_dialog_content}
+      className={'ts-dialog'}
+    >
       <Node_builds_rollback_dialog_header />
       <Node_builds_rollback_dialog_body />
     </Part_shadcn_dialog_content>
@@ -664,6 +659,7 @@ const Node_builds_rollback_dialog = memo(function Node_builds_rollback_dialog() 
       mountedRef.current = false
     }
   }, [])
+  const cond_0 = useSelect(store_ui, sel_ui_rollbackConfirmOpen)
   const open = useSelect(store_ui, sel_ui_rollbackConfirmOpen)
   const genRef_openChange = useRef(0)
   const onOpenChange = useCallback(async (_detail?: unknown) => {
@@ -676,25 +672,11 @@ const Node_builds_rollback_dialog = memo(function Node_builds_rollback_dialog() 
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  if (!cond_0) return null
   return (
     <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
       <Node_builds_rollback_dialog_content />
     </Part_shadcn_dialog>
-  )
-})
-
-const ATTRS_builds_rollback_dialog_wrap = { 'data-testid': 'rollback-confirm-dialog' } as const
-/** Node "builds-rollback-dialog-wrap" · part shadcn:stack · pages/builds-envs.json */
-const Node_builds_rollback_dialog_wrap = memo(function Node_builds_rollback_dialog_wrap() {
-  const cond_0 = useSelect(store_ui, sel_ui_rollbackConfirmOpen)
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_stack
-      attrs={ATTRS_builds_rollback_dialog_wrap}
-      className={'min-h-px relative z-50'}
-    >
-      <Node_builds_rollback_dialog />
-    </Part_shadcn_stack>
   )
 })
 
@@ -708,8 +690,8 @@ const Node_builds_envs_content = memo(function Node_builds_envs_content() {
       <Node_builds_loading_shimmer />
       <Node_builds_table />
       <Node_builds_empty />
-      <Node_builds_log_dialog_wrap />
-      <Node_builds_rollback_dialog_wrap />
+      <Node_builds_log_dialog />
+      <Node_builds_rollback_dialog />
     </Part_shadcn_stack>
   )
 })

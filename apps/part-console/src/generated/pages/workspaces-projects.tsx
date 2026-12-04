@@ -1180,10 +1180,11 @@ const Node_project_copy_dialog_body = memo(function Node_project_copy_dialog_bod
   )
 })
 
+const ATTRS_project_copy_dialog_content = { 'data-testid': 'copy-project-dialog' } as const
 /** Node "project-copy-dialog-content" · part shadcn:dialog-content · pages/workspaces-projects.json */
 const Node_project_copy_dialog_content = memo(function Node_project_copy_dialog_content() {
   return (
-    <Part_shadcn_dialog_content className={'ts-dialog'}>
+    <Part_shadcn_dialog_content attrs={ATTRS_project_copy_dialog_content} className={'ts-dialog'}>
       <Node_project_copy_dialog_header />
       <Node_project_copy_dialog_body />
     </Part_shadcn_dialog_content>
@@ -1199,6 +1200,7 @@ const Node_project_copy_dialog = memo(function Node_project_copy_dialog() {
       mountedRef.current = false
     }
   }, [])
+  const cond_0 = useSelect(store_ui, sel_ui_copyProjOpen)
   const open = useSelect(store_ui, sel_ui_copyProjOpen)
   const genRef_openChange = useRef(0)
   const onOpenChange = useCallback(async (_detail?: unknown) => {
@@ -1211,22 +1213,11 @@ const Node_project_copy_dialog = memo(function Node_project_copy_dialog() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  if (!cond_0) return null
   return (
     <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
       <Node_project_copy_dialog_content />
     </Part_shadcn_dialog>
-  )
-})
-
-const ATTRS_project_copy_dialog_wrap = { 'data-testid': 'copy-project-dialog' } as const
-/** Node "project-copy-dialog-wrap" · part shadcn:stack · pages/workspaces-projects.json */
-const Node_project_copy_dialog_wrap = memo(function Node_project_copy_dialog_wrap() {
-  const cond_0 = useSelect(store_ui, sel_ui_copyProjOpen)
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_stack attrs={ATTRS_project_copy_dialog_wrap} className={'min-h-px relative z-50'}>
-      <Node_project_copy_dialog />
-    </Part_shadcn_stack>
   )
 })
 
@@ -1500,6 +1491,9 @@ const Node_project_link_local_dialog_body = memo(function Node_project_link_loca
   )
 })
 
+const ATTRS_project_link_local_dialog_content = {
+  'data-testid': 'project-link-local-dialog'
+} as const
 /**
  * Node "project-link-local-dialog-content" · part shadcn:dialog-content ·
  * pages/workspaces-projects.json
@@ -1507,7 +1501,10 @@ const Node_project_link_local_dialog_body = memo(function Node_project_link_loca
 const Node_project_link_local_dialog_content = memo(
   function Node_project_link_local_dialog_content() {
     return (
-      <Part_shadcn_dialog_content className={'ts-dialog'}>
+      <Part_shadcn_dialog_content
+        attrs={ATTRS_project_link_local_dialog_content}
+        className={'ts-dialog'}
+      >
         <Node_project_link_local_dialog_header />
         <Node_project_link_local_dialog_body />
       </Part_shadcn_dialog_content>
@@ -1524,6 +1521,7 @@ const Node_project_link_local_dialog = memo(function Node_project_link_local_dia
       mountedRef.current = false
     }
   }, [])
+  const cond_0 = useSelect(store_ui, sel_ui_linkLocalOpen)
   const open = useSelect(store_ui, sel_ui_linkLocalOpen)
   const genRef_openChange = useRef(0)
   const onOpenChange = useCallback(async (_detail?: unknown) => {
@@ -1536,22 +1534,11 @@ const Node_project_link_local_dialog = memo(function Node_project_link_local_dia
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  if (!cond_0) return null
   return (
     <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
       <Node_project_link_local_dialog_content />
     </Part_shadcn_dialog>
-  )
-})
-
-const ATTRS_project_link_local_dialog_wrap = { 'data-testid': 'project-link-local-dialog' } as const
-/** Node "project-link-local-dialog-wrap" · part shadcn:stack · pages/workspaces-projects.json */
-const Node_project_link_local_dialog_wrap = memo(function Node_project_link_local_dialog_wrap() {
-  const cond_0 = useSelect(store_ui, sel_ui_linkLocalOpen)
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_stack attrs={ATTRS_project_link_local_dialog_wrap}>
-      <Node_project_link_local_dialog />
-    </Part_shadcn_stack>
   )
 })
 
@@ -1826,6 +1813,9 @@ const Node_project_sync_conflict_dialog_body = memo(
   }
 )
 
+const ATTRS_project_sync_conflict_dialog_content = {
+  'data-testid': 'sync-conflict-dialog'
+} as const
 /**
  * Node "project-sync-conflict-dialog-content" · part shadcn:dialog-content ·
  * pages/workspaces-projects.json
@@ -1833,7 +1823,10 @@ const Node_project_sync_conflict_dialog_body = memo(
 const Node_project_sync_conflict_dialog_content = memo(
   function Node_project_sync_conflict_dialog_content() {
     return (
-      <Part_shadcn_dialog_content className={'ts-dialog'}>
+      <Part_shadcn_dialog_content
+        attrs={ATTRS_project_sync_conflict_dialog_content}
+        className={'ts-dialog'}
+      >
         <Node_project_sync_conflict_dialog_header />
         <Node_project_sync_conflict_dialog_body />
       </Part_shadcn_dialog_content>
@@ -1850,6 +1843,7 @@ const Node_project_sync_conflict_dialog = memo(function Node_project_sync_confli
       mountedRef.current = false
     }
   }, [])
+  const cond_0 = useSelect(store_ui, sel_ui_syncConflictOpen)
   const open = useSelect(store_ui, sel_ui_syncConflictOpen)
   const genRef_openChange = useRef(0)
   const onOpenChange = useCallback(async (_detail?: unknown) => {
@@ -1862,26 +1856,13 @@ const Node_project_sync_conflict_dialog = memo(function Node_project_sync_confli
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  if (!cond_0) return null
   return (
     <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
       <Node_project_sync_conflict_dialog_content />
     </Part_shadcn_dialog>
   )
 })
-
-const ATTRS_project_sync_conflict_dialog_wrap = { 'data-testid': 'sync-conflict-dialog' } as const
-/** Node "project-sync-conflict-dialog-wrap" · part shadcn:stack · pages/workspaces-projects.json */
-const Node_project_sync_conflict_dialog_wrap = memo(
-  function Node_project_sync_conflict_dialog_wrap() {
-    const cond_0 = useSelect(store_ui, sel_ui_syncConflictOpen)
-    if (!cond_0) return null
-    return (
-      <Part_shadcn_stack attrs={ATTRS_project_sync_conflict_dialog_wrap}>
-        <Node_project_sync_conflict_dialog />
-      </Part_shadcn_stack>
-    )
-  }
-)
 
 const ATTRS_workspaces_projects_content = { 'data-testid': 'console-project-map' } as const
 /** Node "workspaces-projects-content" · part shadcn:stack · pages/workspaces-projects.json */
@@ -1894,9 +1875,9 @@ const Node_workspaces_projects_content = memo(function Node_workspaces_projects_
       <Node_project_head />
       <Node_project_graph_toolbar />
       <Node_project_map_split />
-      <Node_project_copy_dialog_wrap />
-      <Node_project_link_local_dialog_wrap />
-      <Node_project_sync_conflict_dialog_wrap />
+      <Node_project_copy_dialog />
+      <Node_project_link_local_dialog />
+      <Node_project_sync_conflict_dialog />
     </Part_shadcn_stack>
   )
 })

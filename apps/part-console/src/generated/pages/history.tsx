@@ -199,10 +199,11 @@ const Node_history_save_dialog_body = memo(function Node_history_save_dialog_bod
   )
 })
 
+const ATTRS_history_save_dialog_content = { 'data-testid': 'save-version-dialog' } as const
 /** Node "history-save-dialog-content" · part shadcn:dialog-content · pages/history.json */
 const Node_history_save_dialog_content = memo(function Node_history_save_dialog_content() {
   return (
-    <Part_shadcn_dialog_content className={'ts-dialog'}>
+    <Part_shadcn_dialog_content attrs={ATTRS_history_save_dialog_content} className={'ts-dialog'}>
       <Node_history_save_dialog_header />
       <Node_history_save_dialog_body />
     </Part_shadcn_dialog_content>
@@ -218,6 +219,7 @@ const Node_history_save_dialog = memo(function Node_history_save_dialog() {
       mountedRef.current = false
     }
   }, [])
+  const cond_0 = useSelect(store_ui, sel_ui_saveVersionOpen)
   const open = useSelect(store_ui, sel_ui_saveVersionOpen)
   const genRef_openChange = useRef(0)
   const onOpenChange = useCallback(async (_detail?: unknown) => {
@@ -230,22 +232,11 @@ const Node_history_save_dialog = memo(function Node_history_save_dialog() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  if (!cond_0) return null
   return (
     <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
       <Node_history_save_dialog_content />
     </Part_shadcn_dialog>
-  )
-})
-
-const ATTRS_history_save_dialog_wrap = { 'data-testid': 'save-version-dialog' } as const
-/** Node "history-save-dialog-wrap" · part shadcn:stack · pages/history.json */
-const Node_history_save_dialog_wrap = memo(function Node_history_save_dialog_wrap() {
-  const cond_0 = useSelect(store_ui, sel_ui_saveVersionOpen)
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_stack attrs={ATTRS_history_save_dialog_wrap} className={'min-h-px relative z-50'}>
-      <Node_history_save_dialog />
-    </Part_shadcn_stack>
   )
 })
 
@@ -313,10 +304,14 @@ const Node_history_restore_dialog_body = memo(function Node_history_restore_dial
   )
 })
 
+const ATTRS_history_restore_dialog_content = { 'data-testid': 'restore-confirm-dialog' } as const
 /** Node "history-restore-dialog-content" · part shadcn:dialog-content · pages/history.json */
 const Node_history_restore_dialog_content = memo(function Node_history_restore_dialog_content() {
   return (
-    <Part_shadcn_dialog_content className={'ts-dialog'}>
+    <Part_shadcn_dialog_content
+      attrs={ATTRS_history_restore_dialog_content}
+      className={'ts-dialog'}
+    >
       <Node_history_restore_dialog_header />
       <Node_history_restore_dialog_body />
     </Part_shadcn_dialog_content>
@@ -325,6 +320,7 @@ const Node_history_restore_dialog_content = memo(function Node_history_restore_d
 
 /** Node "history-restore-dialog" · part shadcn:dialog · pages/history.json */
 const Node_history_restore_dialog = memo(function Node_history_restore_dialog() {
+  const cond_0 = useSelect(store_ui, sel_ui_restoreVersionId)
   const open = (useDerive_history_view() as any)?.['restoreOpen']
   const onOpenChange = useCallback(async (_detail?: unknown) => {
     try {
@@ -333,25 +329,11 @@ const Node_history_restore_dialog = memo(function Node_history_restore_dialog() 
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  if (!cond_0) return null
   return (
     <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
       <Node_history_restore_dialog_content />
     </Part_shadcn_dialog>
-  )
-})
-
-const ATTRS_history_restore_dialog_wrap = { 'data-testid': 'restore-confirm-dialog' } as const
-/** Node "history-restore-dialog-wrap" · part shadcn:stack · pages/history.json */
-const Node_history_restore_dialog_wrap = memo(function Node_history_restore_dialog_wrap() {
-  const cond_0 = useSelect(store_ui, sel_ui_restoreVersionId)
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_stack
-      attrs={ATTRS_history_restore_dialog_wrap}
-      className={'min-h-px relative z-50'}
-    >
-      <Node_history_restore_dialog />
-    </Part_shadcn_stack>
   )
 })
 
@@ -362,8 +344,8 @@ const Node_history_content = memo(function Node_history_content() {
     <Part_shadcn_stack attrs={ATTRS_history_content} className={'ts-stack flex flex-col gap-5'}>
       <Node_history_head />
       <Node_history_empty />
-      <Node_history_save_dialog_wrap />
-      <Node_history_restore_dialog_wrap />
+      <Node_history_save_dialog />
+      <Node_history_restore_dialog />
     </Part_shadcn_stack>
   )
 })

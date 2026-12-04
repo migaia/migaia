@@ -1995,6 +1995,9 @@ const Node_console_layout_shell__shell_palette_dialog_body = memo(
   }
 )
 
+const ATTRS_console_layout_shell__shell_palette_dialog_content = {
+  'data-testid': 'command-palette'
+} as const
 /**
  * Node "console-layout-shell__shell-palette-dialog-content" · part shadcn:dialog-content ·
  * pages/console-layout.json
@@ -2002,7 +2005,10 @@ const Node_console_layout_shell__shell_palette_dialog_body = memo(
 const Node_console_layout_shell__shell_palette_dialog_content = memo(
   function Node_console_layout_shell__shell_palette_dialog_content() {
     return (
-      <Part_shadcn_dialog_content className={'ts-dialog'}>
+      <Part_shadcn_dialog_content
+        attrs={ATTRS_console_layout_shell__shell_palette_dialog_content}
+        className={'ts-dialog'}
+      >
         <Node_console_layout_shell__shell_palette_dialog_header />
         <Node_console_layout_shell__shell_palette_dialog_body />
       </Part_shadcn_dialog_content>
@@ -2023,6 +2029,7 @@ const Node_console_layout_shell__shell_palette_dialog = memo(
         mountedRef.current = false
       }
     }, [])
+    const cond_0 = useSelect(store_ui, sel_ui_paletteOpen)
     const open = useSelect(store_ui, sel_ui_paletteOpen)
     const genRef_openChange = useRef(0)
     const onOpenChange = useCallback(async (detail?: unknown) => {
@@ -2035,27 +2042,11 @@ const Node_console_layout_shell__shell_palette_dialog = memo(
         reportAppError(__unhandled, i18n)
       }
     }, [])
+    if (!cond_0) return null
     return (
       <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
         <Node_console_layout_shell__shell_palette_dialog_content />
       </Part_shadcn_dialog>
-    )
-  }
-)
-
-const ATTRS_console_layout_shell__shell_palette_wrap = { 'data-testid': 'command-palette' } as const
-/** Node "console-layout-shell__shell-palette-wrap" · part shadcn:stack · pages/console-layout.json */
-const Node_console_layout_shell__shell_palette_wrap = memo(
-  function Node_console_layout_shell__shell_palette_wrap() {
-    const cond_0 = useSelect(store_ui, sel_ui_paletteOpen)
-    if (!cond_0) return null
-    return (
-      <Part_shadcn_stack
-        attrs={ATTRS_console_layout_shell__shell_palette_wrap}
-        className={'relative z-50 min-h-px'}
-      >
-        <Node_console_layout_shell__shell_palette_dialog />
-      </Part_shadcn_stack>
     )
   }
 )
@@ -2288,6 +2279,9 @@ const Node_console_layout_shell__shell_create_ws_dialog_body = memo(
   }
 )
 
+const ATTRS_console_layout_shell__shell_create_ws_dialog_content = {
+  'data-testid': 'create-workspace-dialog'
+} as const
 /**
  * Node "console-layout-shell__shell-create-ws-dialog-content" · part shadcn:dialog-content ·
  * pages/console-layout.json
@@ -2295,7 +2289,10 @@ const Node_console_layout_shell__shell_create_ws_dialog_body = memo(
 const Node_console_layout_shell__shell_create_ws_dialog_content = memo(
   function Node_console_layout_shell__shell_create_ws_dialog_content() {
     return (
-      <Part_shadcn_dialog_content className={'ts-dialog'}>
+      <Part_shadcn_dialog_content
+        attrs={ATTRS_console_layout_shell__shell_create_ws_dialog_content}
+        className={'ts-dialog'}
+      >
         <Node_console_layout_shell__shell_create_ws_dialog_header />
         <Node_console_layout_shell__shell_create_ws_dialog_body />
       </Part_shadcn_dialog_content>
@@ -2316,6 +2313,7 @@ const Node_console_layout_shell__shell_create_ws_dialog = memo(
         mountedRef.current = false
       }
     }, [])
+    const cond_0 = useSelect(store_ui, sel_ui_createWsOpen)
     const open = useSelect(store_ui, sel_ui_createWsOpen)
     const genRef_openChange = useRef(0)
     const onOpenChange = useCallback(async (_detail?: unknown) => {
@@ -2328,32 +2326,11 @@ const Node_console_layout_shell__shell_create_ws_dialog = memo(
         reportAppError(__unhandled, i18n)
       }
     }, [])
+    if (!cond_0) return null
     return (
       <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
         <Node_console_layout_shell__shell_create_ws_dialog_content />
       </Part_shadcn_dialog>
-    )
-  }
-)
-
-const ATTRS_console_layout_shell__shell_create_ws_dialog_wrap = {
-  'data-testid': 'create-workspace-dialog'
-} as const
-/**
- * Node "console-layout-shell__shell-create-ws-dialog-wrap" · part shadcn:stack ·
- * pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_ws_dialog_wrap = memo(
-  function Node_console_layout_shell__shell_create_ws_dialog_wrap() {
-    const cond_0 = useSelect(store_ui, sel_ui_createWsOpen)
-    if (!cond_0) return null
-    return (
-      <Part_shadcn_stack
-        attrs={ATTRS_console_layout_shell__shell_create_ws_dialog_wrap}
-        className={'relative z-50 min-h-px'}
-      >
-        <Node_console_layout_shell__shell_create_ws_dialog />
-      </Part_shadcn_stack>
     )
   }
 )
@@ -2502,6 +2479,9 @@ const Node_console_layout_shell__shell_create_tenant_dialog__create_tenant_modal
   }
 )
 
+const ATTRS_console_layout_shell__shell_create_tenant_dialog__create_tenant_modal_content = {
+  'data-testid': 'create-tenant-dialog'
+} as const
 /**
  * Node "console-layout-shell__shell-create-tenant-dialog__create-tenant-modal-content" · part
  * shadcn:dialog-content · pages/console-layout.json
@@ -2509,7 +2489,10 @@ const Node_console_layout_shell__shell_create_tenant_dialog__create_tenant_modal
 const Node_console_layout_shell__shell_create_tenant_dialog__create_tenant_modal_content = memo(
   function Node_console_layout_shell__shell_create_tenant_dialog__create_tenant_modal_content() {
     return (
-      <Part_shadcn_dialog_content className={'ts-dialog'}>
+      <Part_shadcn_dialog_content
+        attrs={ATTRS_console_layout_shell__shell_create_tenant_dialog__create_tenant_modal_content}
+        className={'ts-dialog'}
+      >
         <Node_console_layout_shell__shell_create_tenant_dialog__create_tenant_modal_header />
         <Node_console_layout_shell__shell_create_tenant_dialog__create_tenant_modal_body />
       </Part_shadcn_dialog_content>
@@ -2518,11 +2501,11 @@ const Node_console_layout_shell__shell_create_tenant_dialog__create_tenant_modal
 )
 
 /**
- * Node "console-layout-shell__shell-create-tenant-dialog__create-tenant-modal" · part shadcn:dialog
- * · pages/console-layout.json
+ * Node "console-layout-shell__shell-create-tenant-dialog" · part shadcn:dialog ·
+ * pages/console-layout.json
  */
-const Node_console_layout_shell__shell_create_tenant_dialog__create_tenant_modal = memo(
-  function Node_console_layout_shell__shell_create_tenant_dialog__create_tenant_modal() {
+const Node_console_layout_shell__shell_create_tenant_dialog = memo(
+  function Node_console_layout_shell__shell_create_tenant_dialog() {
     const mountedRef = useRef(true)
     useEffect(() => {
       mountedRef.current = true
@@ -2530,6 +2513,7 @@ const Node_console_layout_shell__shell_create_tenant_dialog__create_tenant_modal
         mountedRef.current = false
       }
     }, [])
+    const cond_0 = useSelect(store_ui, sel_ui_createTenantOpen)
     const open = useSelect(store_ui, sel_ui_createTenantOpen)
     const genRef_openChange = useRef(0)
     const onOpenChange = useCallback(async (_detail?: unknown) => {
@@ -2542,32 +2526,11 @@ const Node_console_layout_shell__shell_create_tenant_dialog__create_tenant_modal
         reportAppError(__unhandled, i18n)
       }
     }, [])
+    if (!cond_0) return null
     return (
       <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
         <Node_console_layout_shell__shell_create_tenant_dialog__create_tenant_modal_content />
       </Part_shadcn_dialog>
-    )
-  }
-)
-
-const ATTRS_console_layout_shell__shell_create_tenant_dialog = {
-  'data-testid': 'create-tenant-dialog'
-} as const
-/**
- * Node "console-layout-shell__shell-create-tenant-dialog" · part shadcn:stack ·
- * pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_tenant_dialog = memo(
-  function Node_console_layout_shell__shell_create_tenant_dialog() {
-    const cond_0 = useSelect(store_ui, sel_ui_createTenantOpen)
-    if (!cond_0) return null
-    return (
-      <Part_shadcn_stack
-        attrs={ATTRS_console_layout_shell__shell_create_tenant_dialog}
-        className={'relative z-[60] min-h-px'}
-      >
-        <Node_console_layout_shell__shell_create_tenant_dialog__create_tenant_modal />
-      </Part_shadcn_stack>
     )
   }
 )
@@ -2595,8 +2558,8 @@ const Node_console_layout_shell = memo(function Node_console_layout_shell() {
       <Node_console_layout_shell__shell_rail_wrap />
       <Node_console_layout_shell__shell_body />
       <Node_console_layout_shell__shell_toast_wrap />
-      <Node_console_layout_shell__shell_palette_wrap />
-      <Node_console_layout_shell__shell_create_ws_dialog_wrap />
+      <Node_console_layout_shell__shell_palette_dialog />
+      <Node_console_layout_shell__shell_create_ws_dialog />
       <Node_console_layout_shell__shell_create_tenant_dialog />
     </Part_shadcn_stack>
   )

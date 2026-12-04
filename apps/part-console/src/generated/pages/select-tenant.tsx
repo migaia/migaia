@@ -451,6 +451,9 @@ const Node_select_tenant_create_dialog__create_tenant_modal_body = memo(
   }
 )
 
+const ATTRS_select_tenant_create_dialog__create_tenant_modal_content = {
+  'data-testid': 'create-tenant-dialog'
+} as const
 /**
  * Node "select-tenant-create-dialog__create-tenant-modal-content" · part shadcn:dialog-content ·
  * pages/select-tenant.json
@@ -458,7 +461,10 @@ const Node_select_tenant_create_dialog__create_tenant_modal_body = memo(
 const Node_select_tenant_create_dialog__create_tenant_modal_content = memo(
   function Node_select_tenant_create_dialog__create_tenant_modal_content() {
     return (
-      <Part_shadcn_dialog_content className={'ts-dialog'}>
+      <Part_shadcn_dialog_content
+        attrs={ATTRS_select_tenant_create_dialog__create_tenant_modal_content}
+        className={'ts-dialog'}
+      >
         <Node_select_tenant_create_dialog__create_tenant_modal_header />
         <Node_select_tenant_create_dialog__create_tenant_modal_body />
       </Part_shadcn_dialog_content>
@@ -466,51 +472,33 @@ const Node_select_tenant_create_dialog__create_tenant_modal_content = memo(
   }
 )
 
-/**
- * Node "select-tenant-create-dialog__create-tenant-modal" · part shadcn:dialog ·
- * pages/select-tenant.json
- */
-const Node_select_tenant_create_dialog__create_tenant_modal = memo(
-  function Node_select_tenant_create_dialog__create_tenant_modal() {
-    const mountedRef = useRef(true)
-    useEffect(() => {
-      mountedRef.current = true
-      return () => {
-        mountedRef.current = false
-      }
-    }, [])
-    const open = useSelect(store_ui, sel_ui_createTenantOpen)
-    const genRef_openChange = useRef(0)
-    const onOpenChange = useCallback(async (_detail?: unknown) => {
-      const __gen = ++genRef_openChange.current
-      try {
-        await run_close_dialog({ dialog: 'createTenantOpen' })
-        if (!mountedRef.current || genRef_openChange.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_openChange.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
-    return (
-      <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
-        <Node_select_tenant_create_dialog__create_tenant_modal_content />
-      </Part_shadcn_dialog>
-    )
-  }
-)
-
-const ATTRS_select_tenant_create_dialog = { 'data-testid': 'create-tenant-dialog' } as const
-/** Node "select-tenant-create-dialog" · part shadcn:stack · pages/select-tenant.json */
+/** Node "select-tenant-create-dialog" · part shadcn:dialog · pages/select-tenant.json */
 const Node_select_tenant_create_dialog = memo(function Node_select_tenant_create_dialog() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
   const cond_0 = useSelect(store_ui, sel_ui_createTenantOpen)
+  const open = useSelect(store_ui, sel_ui_createTenantOpen)
+  const genRef_openChange = useRef(0)
+  const onOpenChange = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_openChange.current
+    try {
+      await run_close_dialog({ dialog: 'createTenantOpen' })
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   if (!cond_0) return null
   return (
-    <Part_shadcn_stack
-      attrs={ATTRS_select_tenant_create_dialog}
-      className={'relative z-[60] min-h-px'}
-    >
-      <Node_select_tenant_create_dialog__create_tenant_modal />
-    </Part_shadcn_stack>
+    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+      <Node_select_tenant_create_dialog__create_tenant_modal_content />
+    </Part_shadcn_dialog>
   )
 })
 

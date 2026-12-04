@@ -864,497 +864,122 @@
         ]
       },
       {
-        "id": "project-copy-dialog-wrap",
-        "part": "shadcn:stack",
-        "when": {
-          "store": "ui",
-          "select": "copyProjOpen"
+        "id": "project-copy-dialog",
+        "part": "shadcn:dialog",
+        "bind": {
+          "open": {
+            "store": "ui",
+            "select": "copyProjOpen"
+          }
         },
-        "data": {
-          "testid": "copy-project-dialog"
+        "on": {
+          "openChange": {
+            "steps": [
+              {
+                "effect": "close-dialog",
+                "args": {
+                  "dialog": "copyProjOpen"
+                }
+              }
+            ]
+          }
         },
         "children": [
           {
-            "id": "project-copy-dialog",
-            "part": "shadcn:dialog",
-            "bind": {
-              "open": {
-                "store": "ui",
-                "select": "copyProjOpen"
-              }
-            },
-            "on": {
-              "openChange": {
-                "steps": [
+            "id": "project-copy-dialog-content",
+            "part": "shadcn:dialog-content",
+            "className": "ts-dialog",
+            "children": [
+              {
+                "id": "project-copy-dialog-header",
+                "part": "shadcn:dialog-header",
+                "className": "ts-dialog-h",
+                "children": [
                   {
-                    "effect": "close-dialog",
-                    "args": {
-                      "dialog": "copyProjOpen"
+                    "id": "project-copy-dialog-title",
+                    "part": "shadcn:dialog-title",
+                    "props": {
+                      "text": {
+                        "$t": "console:project.copyTitle"
+                      }
+                    }
+                  },
+                  {
+                    "id": "project-copy-dialog-description",
+                    "part": "shadcn:dialog-description",
+                    "props": {
+                      "text": {
+                        "$t": "console:dialog.copyProjectDesc"
+                      }
                     }
                   }
                 ]
-              }
-            },
-            "children": [
+              },
               {
-                "id": "project-copy-dialog-content",
-                "part": "shadcn:dialog-content",
-                "className": "ts-dialog",
+                "id": "project-copy-dialog-body",
+                "part": "shadcn:stack",
+                "className": "ts-dialog-b",
+                "props": {
+                  "gap": "0"
+                },
                 "children": [
                   {
-                    "id": "project-copy-dialog-header",
-                    "part": "shadcn:dialog-header",
-                    "className": "ts-dialog-h",
-                    "children": [
-                      {
-                        "id": "project-copy-dialog-title",
-                        "part": "shadcn:dialog-title",
-                        "props": {
-                          "text": {
-                            "$t": "console:project.copyTitle"
-                          }
-                        }
-                      },
-                      {
-                        "id": "project-copy-dialog-description",
-                        "part": "shadcn:dialog-description",
-                        "props": {
-                          "text": {
-                            "$t": "console:dialog.copyProjectDesc"
-                          }
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    "id": "project-copy-dialog-body",
-                    "part": "shadcn:stack",
-                    "className": "ts-dialog-b",
-                    "props": {
-                      "gap": "0"
-                    },
-                    "children": [
-                      {
-                        "id": "copy-proj-form",
-                        "part": "console-form-box",
-                        "className": "ts-form",
-                        "on": {
-                          "submit": {
-                            "steps": [
-                              {
-                                "effect": "validate-copy"
-                              },
-                              {
-                                "effect": "copy-project"
-                              },
-                              {
-                                "effect": "close-dialog-if-ok",
-                                "args": {
-                                  "dialog": "copyProjOpen"
-                                }
-                              }
-                            ]
-                          }
-                        },
-                        "children": [
+                    "id": "copy-proj-form",
+                    "part": "console-form-box",
+                    "className": "ts-form",
+                    "on": {
+                      "submit": {
+                        "steps": [
                           {
-                            "id": "copy-proj-org-label",
-                            "part": "shadcn:text",
-                            "className": "console-section-title",
-                            "props": {
-                              "text": {
-                                "$t": "console:project.copyTargetOrgLabel"
-                              }
-                            }
+                            "effect": "validate-copy"
                           },
                           {
-                            "id": "copy-proj-org-picker",
-                            "part": "shadcn:segmented",
-                            "data": {
-                              "testid": "copy-target-org-picker"
-                            },
-                            "on": {
-                              "change": {
-                                "steps": [
-                                  {
-                                    "set": {
-                                      "store": "forms",
-                                      "select": "copyTargetTenant"
-                                    },
-                                    "value": {
-                                      "$event": true
-                                    }
-                                  },
-                                  {
-                                    "effect": "load-copy-workspaces",
-                                    "args": {
-                                      "tenant": {
-                                        "$event": true
-                                      }
-                                    }
-                                  }
-                                ]
-                              }
-                            },
-                            "props": {
-                              "ariaLabel": {
-                                "$t": "console:project.copyTargetOrgLabel"
-                              }
-                            },
-                            "bind": {
-                              "value": {
-                                "store": "forms",
-                                "select": "copyTargetTenant"
-                              }
-                            },
-                            "template": {
-                              "rows": {
-                                "derive": "project-dialogs-view",
-                                "select": "copyTenantOptions"
-                              },
-                              "itemKey": "id"
-                            },
-                            "children": [
-                              {
-                                "id": "copy-proj-org-picker-segment",
-                                "part": "shadcn:segment",
-                                "bind": {
-                                  "value": {
-                                    "$item": "id"
-                                  },
-                                  "text": {
-                                    "$item": "label"
-                                  },
-                                  "disabled": {
-                                    "$item": "disabled"
-                                  }
-                                }
-                              }
-                            ]
+                            "effect": "copy-project"
                           },
                           {
-                            "id": "copy-proj-ws-label",
-                            "part": "shadcn:text",
-                            "className": "console-section-title",
-                            "props": {
-                              "text": {
-                                "$t": "console:project.copyTargetWsLabel"
-                              }
-                            }
-                          },
-                          {
-                            "id": "copy-proj-ws-picker",
-                            "part": "shadcn:segmented",
-                            "on": {
-                              "change": {
-                                "steps": [
-                                  {
-                                    "set": {
-                                      "store": "forms",
-                                      "select": "copyTargetWorkspace"
-                                    },
-                                    "value": {
-                                      "$event": true
-                                    }
-                                  }
-                                ]
-                              }
-                            },
-                            "props": {
-                              "ariaLabel": {
-                                "$t": "console:project.copyTargetWsLabel"
-                              }
-                            },
-                            "bind": {
-                              "value": {
-                                "store": "forms",
-                                "select": "copyTargetWorkspace"
-                              }
-                            },
-                            "template": {
-                              "rows": {
-                                "derive": "project-dialogs-view",
-                                "select": "copyWorkspaceOptions"
-                              },
-                              "itemKey": "id"
-                            },
-                            "children": [
-                              {
-                                "id": "copy-proj-ws-picker-segment",
-                                "part": "shadcn:segment",
-                                "bind": {
-                                  "value": {
-                                    "$item": "id"
-                                  },
-                                  "text": {
-                                    "$item": "label"
-                                  },
-                                  "disabled": {
-                                    "$item": "disabled"
-                                  }
-                                }
-                              }
-                            ]
-                          },
-                          {
-                            "id": "copy-proj-title",
-                            "part": "console-auth-field",
-                            "props": {
-                              "fieldId": "copy-proj-title",
-                              "label": {
-                                "$t": "console:project.copyTitleLabel"
-                              },
-                              "placeholder": {
-                                "$t": "console:dialog.copyTitleExample"
-                              }
-                            },
-                            "bind": {
-                              "value": {
-                                "store": "forms",
-                                "select": "copyTargetTitle"
-                              },
-                              "error": {
-                                "store": "ui",
-                                "select": "dialogNameError"
-                              }
-                            },
-                            "on": {
-                              "change": {
-                                "steps": [
-                                  {
-                                    "effect": "copy-title-change",
-                                    "args": {
-                                      "value": {
-                                        "$event": true
-                                      }
-                                    }
-                                  }
-                                ]
-                              }
-                            }
-                          },
-                          {
-                            "id": "copy-proj-slug",
-                            "part": "console-auth-field",
-                            "props": {
-                              "fieldId": "copy-proj-slug",
-                              "label": {
-                                "$t": "console:project.copySlugLabel"
-                              },
-                              "placeholder": {
-                                "$t": "console:dialog.copySlugExample"
-                              }
-                            },
-                            "bind": {
-                              "value": {
-                                "store": "forms",
-                                "select": "copyTargetProject"
-                              },
-                              "error": {
-                                "store": "ui",
-                                "select": "dialogSlugError"
-                              }
-                            },
-                            "on": {
-                              "change": {
-                                "steps": [
-                                  {
-                                    "set": {
-                                      "store": "ui",
-                                      "select": "slugTouched"
-                                    },
-                                    "value": true
-                                  },
-                                  {
-                                    "set": {
-                                      "store": "forms",
-                                      "select": "copyTargetProject"
-                                    },
-                                    "value": {
-                                      "$event": true
-                                    }
-                                  }
-                                ]
-                              }
-                            }
-                          },
-                          {
-                            "id": "copy-proj-submit",
-                            "part": "console-action-btn",
-                            "props": {
-                              "label": {
-                                "$t": "console:project.copySubmitBtn"
-                              },
-                              "variant": "primary",
-                              "type": "submit",
-                              "testId": "copy-project-submit-btn"
+                            "effect": "close-dialog-if-ok",
+                            "args": {
+                              "dialog": "copyProjOpen"
                             }
                           }
                         ]
                       }
-                    ]
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "props": {
-          "className": "min-h-px relative z-50"
-        }
-      },
-      {
-        "id": "project-link-local-dialog-wrap",
-        "part": "shadcn:stack",
-        "when": {
-          "store": "ui",
-          "select": "linkLocalOpen"
-        },
-        "data": {
-          "testid": "project-link-local-dialog"
-        },
-        "children": [
-          {
-            "id": "project-link-local-dialog",
-            "part": "shadcn:dialog",
-            "bind": {
-              "open": {
-                "store": "ui",
-                "select": "linkLocalOpen"
-              }
-            },
-            "on": {
-              "openChange": {
-                "steps": [
-                  {
-                    "effect": "close-dialog",
-                    "args": {
-                      "dialog": "linkLocalOpen"
-                    }
-                  }
-                ]
-              }
-            },
-            "children": [
-              {
-                "id": "project-link-local-dialog-content",
-                "part": "shadcn:dialog-content",
-                "className": "ts-dialog",
-                "children": [
-                  {
-                    "id": "project-link-local-dialog-header",
-                    "part": "shadcn:dialog-header",
-                    "className": "ts-dialog-h",
-                    "children": [
-                      {
-                        "id": "project-link-local-dialog-title",
-                        "part": "shadcn:dialog-title",
-                        "props": {
-                          "text": {
-                            "$t": "console:project.linkLocalTitle"
-                          }
-                        }
-                      },
-                      {
-                        "id": "project-link-local-dialog-description",
-                        "part": "shadcn:dialog-description",
-                        "props": {
-                          "text": {
-                            "$t": "console:project.linkLocalDesc"
-                          }
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    "id": "project-link-local-dialog-body",
-                    "part": "shadcn:stack",
-                    "className": "ts-dialog-b",
-                    "props": {
-                      "gap": "0"
                     },
                     "children": [
                       {
-                        "id": "project-link-dir-field",
-                        "part": "console-auth-field",
+                        "id": "copy-proj-org-label",
+                        "part": "shadcn:text",
+                        "className": "console-section-title",
                         "props": {
-                          "fieldId": "project-link-dir",
-                          "label": {
-                            "$t": "console:project.linkDirLabel"
-                          },
-                          "placeholder": {
-                            "$t": "console:project.linkDirPlaceholder"
-                          }
-                        },
-                        "bind": {
-                          "value": {
-                            "store": "ui",
-                            "select": "linkLocalDir"
-                          }
-                        },
-                        "on": {
-                          "change": {
-                            "steps": [
-                              {
-                                "set": {
-                                  "store": "ui",
-                                  "select": "linkLocalDir"
-                                },
-                                "value": {
-                                  "$event": true
-                                }
-                              }
-                            ]
+                          "text": {
+                            "$t": "console:project.copyTargetOrgLabel"
                           }
                         }
                       },
                       {
-                        "id": "project-link-meta-field",
-                        "part": "console-auth-field",
-                        "props": {
-                          "fieldId": "project-link-meta",
-                          "label": {
-                            "$t": "console:project.linkMetaLabel"
-                          },
-                          "placeholder": {
-                            "$t": "console:project.linkMetaPlaceholder"
-                          }
-                        },
-                        "bind": {
-                          "value": {
-                            "store": "ui",
-                            "select": "linkLocalMetaDir"
-                          }
-                        },
-                        "on": {
-                          "change": {
-                            "steps": [
-                              {
-                                "set": {
-                                  "store": "ui",
-                                  "select": "linkLocalMetaDir"
-                                },
-                                "value": {
-                                  "$event": true
-                                }
-                              }
-                            ]
-                          }
-                        }
-                      },
-                      {
-                        "id": "project-link-format-picker",
+                        "id": "copy-proj-org-picker",
                         "part": "shadcn:segmented",
+                        "data": {
+                          "testid": "copy-target-org-picker"
+                        },
                         "on": {
                           "change": {
                             "steps": [
                               {
                                 "set": {
-                                  "store": "ui",
-                                  "select": "linkLocalFormat"
+                                  "store": "forms",
+                                  "select": "copyTargetTenant"
                                 },
                                 "value": {
                                   "$event": true
+                                }
+                              },
+                              {
+                                "effect": "load-copy-workspaces",
+                                "args": {
+                                  "tenant": {
+                                    "$event": true
+                                  }
                                 }
                               }
                             ]
@@ -1362,25 +987,25 @@
                         },
                         "props": {
                           "ariaLabel": {
-                            "$t": "console:project.linkConfigLabel"
+                            "$t": "console:project.copyTargetOrgLabel"
                           }
                         },
                         "bind": {
                           "value": {
-                            "store": "ui",
-                            "select": "linkLocalFormat"
+                            "store": "forms",
+                            "select": "copyTargetTenant"
                           }
                         },
                         "template": {
                           "rows": {
                             "derive": "project-dialogs-view",
-                            "select": "linkFormatOptions"
+                            "select": "copyTenantOptions"
                           },
                           "itemKey": "id"
                         },
                         "children": [
                           {
-                            "id": "project-link-format-picker-segment",
+                            "id": "copy-proj-org-picker-segment",
                             "part": "shadcn:segment",
                             "bind": {
                               "value": {
@@ -1397,380 +1022,734 @@
                         ]
                       },
                       {
-                        "id": "project-link-cmd-label",
+                        "id": "copy-proj-ws-label",
                         "part": "shadcn:text",
                         "className": "console-section-title",
                         "props": {
                           "text": {
-                            "$t": "console:project.linkCmdLabel"
+                            "$t": "console:project.copyTargetWsLabel"
                           }
                         }
                       },
                       {
-                        "id": "project-link-cmd-preview",
-                        "part": "shadcn:text",
-                        "className": "block whitespace-pre-wrap break-all font-mono text-xs leading-[1.6] p-3 rounded-[var(--r-ctl)] border border-[var(--line-soft)] bg-[var(--bg)]",
-                        "data": {
-                          "testid": "project-link-cmd-preview"
+                        "id": "copy-proj-ws-picker",
+                        "part": "shadcn:segmented",
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "copyTargetWorkspace"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "props": {
+                          "ariaLabel": {
+                            "$t": "console:project.copyTargetWsLabel"
+                          }
                         },
                         "bind": {
-                          "text": {
-                            "derive": "project-dialogs-view",
-                            "select": "linkCommandText"
+                          "value": {
+                            "store": "forms",
+                            "select": "copyTargetWorkspace"
                           }
-                        }
-                      },
-                      {
-                        "id": "project-link-config-label",
-                        "part": "shadcn:text",
-                        "className": "console-section-title",
-                        "props": {
-                          "text": {
-                            "$t": "console:project.linkConfigLabel"
-                          }
-                        }
-                      },
-                      {
-                        "id": "project-link-config-preview",
-                        "part": "shadcn:text",
-                        "className": "block whitespace-pre-wrap max-h-[220px] overflow-y-auto font-mono text-xs leading-[1.6] p-3 rounded-[var(--r-ctl)] border border-[var(--line-soft)] bg-[var(--bg)]",
-                        "data": {
-                          "testid": "project-link-config-preview"
                         },
-                        "bind": {
-                          "text": {
+                        "template": {
+                          "rows": {
                             "derive": "project-dialogs-view",
-                            "select": "linkConfigPreview"
-                          }
-                        }
-                      },
-                      {
-                        "id": "project-link-actions",
-                        "part": "shadcn:stack",
-                        "props": {
-                          "direction": "row",
-                          "gap": "2"
+                            "select": "copyWorkspaceOptions"
+                          },
+                          "itemKey": "id"
                         },
                         "children": [
                           {
-                            "id": "project-link-copy-btn",
-                            "part": "console-action-btn",
-                            "props": {
-                              "label": {
-                                "$t": "console:project.linkCopyBtn"
+                            "id": "copy-proj-ws-picker-segment",
+                            "part": "shadcn:segment",
+                            "bind": {
+                              "value": {
+                                "$item": "id"
                               },
-                              "variant": "primary",
-                              "testId": "project-link-copy-btn"
-                            },
-                            "on": {
-                              "press": {
-                                "steps": [
-                                  {
-                                    "effect": "copy-text",
-                                    "args": {
-                                      "value": {
-                                        "derive": "project-dialogs-view",
-                                        "select": "linkCommandText"
-                                      }
-                                    }
-                                  }
-                                ]
-                              }
-                            }
-                          },
-                          {
-                            "id": "project-link-gov-btn",
-                            "part": "console-action-btn",
-                            "props": {
-                              "label": {
-                                "$t": "console:project.linkOpenGovBtn"
+                              "text": {
+                                "$item": "label"
                               },
-                              "variant": "ghost",
-                              "testId": "project-link-gov-btn"
-                            },
-                            "on": {
-                              "press": {
-                                "steps": [
-                                  {
-                                    "effect": "close-dialog",
-                                    "args": {
-                                      "dialog": "linkLocalOpen"
-                                    }
-                                  },
-                                  {
-                                    "effect": "open-governance-domain",
-                                    "args": {
-                                      "value": "ui-layout"
-                                    }
-                                  }
-                                ]
+                              "disabled": {
+                                "$item": "disabled"
                               }
                             }
                           }
                         ]
+                      },
+                      {
+                        "id": "copy-proj-title",
+                        "part": "console-auth-field",
+                        "props": {
+                          "fieldId": "copy-proj-title",
+                          "label": {
+                            "$t": "console:project.copyTitleLabel"
+                          },
+                          "placeholder": {
+                            "$t": "console:dialog.copyTitleExample"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "copyTargetTitle"
+                          },
+                          "error": {
+                            "store": "ui",
+                            "select": "dialogNameError"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "effect": "copy-title-change",
+                                "args": {
+                                  "value": {
+                                    "$event": true
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "copy-proj-slug",
+                        "part": "console-auth-field",
+                        "props": {
+                          "fieldId": "copy-proj-slug",
+                          "label": {
+                            "$t": "console:project.copySlugLabel"
+                          },
+                          "placeholder": {
+                            "$t": "console:dialog.copySlugExample"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "copyTargetProject"
+                          },
+                          "error": {
+                            "store": "ui",
+                            "select": "dialogSlugError"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "slugTouched"
+                                },
+                                "value": true
+                              },
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "copyTargetProject"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "copy-proj-submit",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:project.copySubmitBtn"
+                          },
+                          "variant": "primary",
+                          "type": "submit",
+                          "testId": "copy-project-submit-btn"
+                        }
                       }
                     ]
                   }
                 ]
               }
-            ]
+            ],
+            "data": {
+              "testid": "copy-project-dialog"
+            }
           }
-        ]
-      },
-      {
-        "id": "project-sync-conflict-dialog-wrap",
-        "part": "shadcn:stack",
+        ],
         "when": {
           "store": "ui",
-          "select": "syncConflictOpen"
+          "select": "copyProjOpen"
+        }
+      },
+      {
+        "id": "project-link-local-dialog",
+        "part": "shadcn:dialog",
+        "bind": {
+          "open": {
+            "store": "ui",
+            "select": "linkLocalOpen"
+          }
         },
-        "data": {
-          "testid": "sync-conflict-dialog"
+        "on": {
+          "openChange": {
+            "steps": [
+              {
+                "effect": "close-dialog",
+                "args": {
+                  "dialog": "linkLocalOpen"
+                }
+              }
+            ]
+          }
         },
         "children": [
           {
-            "id": "project-sync-conflict-dialog",
-            "part": "shadcn:dialog",
-            "bind": {
-              "open": {
-                "store": "ui",
-                "select": "syncConflictOpen"
-              }
-            },
-            "on": {
-              "openChange": {
-                "steps": [
+            "id": "project-link-local-dialog-content",
+            "part": "shadcn:dialog-content",
+            "className": "ts-dialog",
+            "children": [
+              {
+                "id": "project-link-local-dialog-header",
+                "part": "shadcn:dialog-header",
+                "className": "ts-dialog-h",
+                "children": [
                   {
-                    "effect": "close-dialog",
-                    "args": {
-                      "dialog": "syncConflictOpen"
+                    "id": "project-link-local-dialog-title",
+                    "part": "shadcn:dialog-title",
+                    "props": {
+                      "text": {
+                        "$t": "console:project.linkLocalTitle"
+                      }
+                    }
+                  },
+                  {
+                    "id": "project-link-local-dialog-description",
+                    "part": "shadcn:dialog-description",
+                    "props": {
+                      "text": {
+                        "$t": "console:project.linkLocalDesc"
+                      }
                     }
                   }
                 ]
-              }
-            },
-            "children": [
+              },
               {
-                "id": "project-sync-conflict-dialog-content",
-                "part": "shadcn:dialog-content",
-                "className": "ts-dialog",
+                "id": "project-link-local-dialog-body",
+                "part": "shadcn:stack",
+                "className": "ts-dialog-b",
+                "props": {
+                  "gap": "0"
+                },
                 "children": [
                   {
-                    "id": "project-sync-conflict-dialog-header",
-                    "part": "shadcn:dialog-header",
-                    "className": "ts-dialog-h",
+                    "id": "project-link-dir-field",
+                    "part": "console-auth-field",
+                    "props": {
+                      "fieldId": "project-link-dir",
+                      "label": {
+                        "$t": "console:project.linkDirLabel"
+                      },
+                      "placeholder": {
+                        "$t": "console:project.linkDirPlaceholder"
+                      }
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "ui",
+                        "select": "linkLocalDir"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "linkLocalDir"
+                            },
+                            "value": {
+                              "$event": true
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "project-link-meta-field",
+                    "part": "console-auth-field",
+                    "props": {
+                      "fieldId": "project-link-meta",
+                      "label": {
+                        "$t": "console:project.linkMetaLabel"
+                      },
+                      "placeholder": {
+                        "$t": "console:project.linkMetaPlaceholder"
+                      }
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "ui",
+                        "select": "linkLocalMetaDir"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "linkLocalMetaDir"
+                            },
+                            "value": {
+                              "$event": true
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "project-link-format-picker",
+                    "part": "shadcn:segmented",
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "linkLocalFormat"
+                            },
+                            "value": {
+                              "$event": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "props": {
+                      "ariaLabel": {
+                        "$t": "console:project.linkConfigLabel"
+                      }
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "ui",
+                        "select": "linkLocalFormat"
+                      }
+                    },
+                    "template": {
+                      "rows": {
+                        "derive": "project-dialogs-view",
+                        "select": "linkFormatOptions"
+                      },
+                      "itemKey": "id"
+                    },
                     "children": [
                       {
-                        "id": "project-sync-conflict-dialog-title",
-                        "part": "shadcn:dialog-title",
-                        "props": {
+                        "id": "project-link-format-picker-segment",
+                        "part": "shadcn:segment",
+                        "bind": {
+                          "value": {
+                            "$item": "id"
+                          },
                           "text": {
-                            "$t": "console:sync.conflictTitle"
-                          }
-                        }
-                      },
-                      {
-                        "id": "project-sync-conflict-dialog-description",
-                        "part": "shadcn:dialog-description",
-                        "props": {
-                          "text": {
-                            "$t": "console:sync.conflictDesc"
+                            "$item": "label"
+                          },
+                          "disabled": {
+                            "$item": "disabled"
                           }
                         }
                       }
                     ]
                   },
                   {
-                    "id": "project-sync-conflict-dialog-body",
-                    "part": "shadcn:stack",
-                    "className": "ts-dialog-b",
+                    "id": "project-link-cmd-label",
+                    "part": "shadcn:text",
+                    "className": "console-section-title",
                     "props": {
-                      "gap": "0"
+                      "text": {
+                        "$t": "console:project.linkCmdLabel"
+                      }
+                    }
+                  },
+                  {
+                    "id": "project-link-cmd-preview",
+                    "part": "shadcn:text",
+                    "className": "block whitespace-pre-wrap break-all font-mono text-xs leading-[1.6] p-3 rounded-[var(--r-ctl)] border border-[var(--line-soft)] bg-[var(--bg)]",
+                    "data": {
+                      "testid": "project-link-cmd-preview"
+                    },
+                    "bind": {
+                      "text": {
+                        "derive": "project-dialogs-view",
+                        "select": "linkCommandText"
+                      }
+                    }
+                  },
+                  {
+                    "id": "project-link-config-label",
+                    "part": "shadcn:text",
+                    "className": "console-section-title",
+                    "props": {
+                      "text": {
+                        "$t": "console:project.linkConfigLabel"
+                      }
+                    }
+                  },
+                  {
+                    "id": "project-link-config-preview",
+                    "part": "shadcn:text",
+                    "className": "block whitespace-pre-wrap max-h-[220px] overflow-y-auto font-mono text-xs leading-[1.6] p-3 rounded-[var(--r-ctl)] border border-[var(--line-soft)] bg-[var(--bg)]",
+                    "data": {
+                      "testid": "project-link-config-preview"
+                    },
+                    "bind": {
+                      "text": {
+                        "derive": "project-dialogs-view",
+                        "select": "linkConfigPreview"
+                      }
+                    }
+                  },
+                  {
+                    "id": "project-link-actions",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "direction": "row",
+                      "gap": "2"
                     },
                     "children": [
                       {
-                        "id": "sync-conflict-locked-note",
-                        "part": "shadcn:text",
-                        "className": "ts-mono",
-                        "when": {
-                          "derive": "project-dialogs-view",
-                          "select": "hasLockedSyncVersions"
+                        "id": "project-link-copy-btn",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:project.linkCopyBtn"
+                          },
+                          "variant": "primary",
+                          "testId": "project-link-copy-btn"
                         },
-                        "bind": {
-                          "text": {
-                            "derive": "project-dialogs-view",
-                            "select": "syncLockedSummary"
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "copy-text",
+                                "args": {
+                                  "value": {
+                                    "derive": "project-dialogs-view",
+                                    "select": "linkCommandText"
+                                  }
+                                }
+                              }
+                            ]
                           }
                         }
                       },
                       {
-                        "id": "sync-conflict-list",
-                        "part": "shadcn:stack",
+                        "id": "project-link-gov-btn",
+                        "part": "console-action-btn",
                         "props": {
-                          "gap": "2"
-                        },
-                        "template": {
-                          "rows": {
-                            "derive": "project-dialogs-view",
-                            "select": "syncConflictRows"
+                          "label": {
+                            "$t": "console:project.linkOpenGovBtn"
                           },
-                          "itemKey": "id"
+                          "variant": "ghost",
+                          "testId": "project-link-gov-btn"
                         },
-                        "children": [
-                          {
-                            "id": "sync-conflict-row",
-                            "part": "shadcn:stack",
-                            "props": {
-                              "direction": "row",
-                              "align": "center",
-                              "justify": "between",
-                              "gap": "2"
-                            },
-                            "children": [
+                        "on": {
+                          "press": {
+                            "steps": [
                               {
-                                "id": "sync-conflict-path",
-                                "part": "shadcn:text",
-                                "className": "ts-mono",
-                                "bind": {
-                                  "text": {
-                                    "$item": "path"
-                                  }
+                                "effect": "close-dialog",
+                                "args": {
+                                  "dialog": "linkLocalOpen"
                                 }
                               },
                               {
-                                "id": "sync-conflict-btns",
-                                "part": "shadcn:stack",
-                                "props": {
-                                  "direction": "row",
-                                  "gap": "1"
-                                },
-                                "children": [
-                                  {
-                                    "id": "sync-conflict-accept-btn",
-                                    "part": "console-action-btn",
-                                    "props": {
-                                      "label": {
-                                        "$t": "console:sync.acceptBtn"
-                                      },
-                                      "size": "sm"
-                                    },
-                                    "bind": {
-                                      "variant": {
-                                        "$item": "acceptVariant"
-                                      }
-                                    },
-                                    "on": {
-                                      "press": {
-                                        "steps": [
-                                          {
-                                            "effect": "set-sync-decision",
-                                            "args": {
-                                              "path": {
-                                                "$item": "path"
-                                              },
-                                              "decision": "accept"
-                                            }
-                                          }
-                                        ]
-                                      }
-                                    }
-                                  },
-                                  {
-                                    "id": "sync-conflict-skip-btn",
-                                    "part": "console-action-btn",
-                                    "props": {
-                                      "label": {
-                                        "$t": "console:sync.skipBtn"
-                                      },
-                                      "size": "sm"
-                                    },
-                                    "bind": {
-                                      "variant": {
-                                        "$item": "skipVariant"
-                                      }
-                                    },
-                                    "on": {
-                                      "press": {
-                                        "steps": [
-                                          {
-                                            "effect": "set-sync-decision",
-                                            "args": {
-                                              "path": {
-                                                "$item": "path"
-                                              },
-                                              "decision": "skip"
-                                            }
-                                          }
-                                        ]
-                                      }
-                                    }
-                                  }
-                                ]
+                                "effect": "open-governance-domain",
+                                "args": {
+                                  "value": "ui-layout"
+                                }
                               }
                             ]
                           }
-                        ]
-                      },
-                      {
-                        "id": "sync-conflict-actions",
-                        "part": "shadcn:stack",
-                        "props": {
-                          "direction": "row",
-                          "justify": "end",
-                          "gap": "2"
-                        },
-                        "children": [
-                          {
-                            "id": "sync-conflict-cancel-btn",
-                            "part": "console-action-btn",
-                            "props": {
-                              "label": {
-                                "$t": "console:delivery.cancel"
-                              },
-                              "variant": "ghost"
-                            },
-                            "on": {
-                              "press": {
-                                "steps": [
-                                  {
-                                    "effect": "close-dialog",
-                                    "args": {
-                                      "dialog": "syncConflictOpen"
-                                    }
-                                  }
-                                ]
-                              }
-                            }
-                          },
-                          {
-                            "id": "sync-conflict-confirm-btn",
-                            "part": "console-action-btn",
-                            "props": {
-                              "label": {
-                                "$t": "console:sync.confirmBtn"
-                              },
-                              "variant": "primary",
-                              "testId": "sync-conflict-confirm-btn"
-                            },
-                            "on": {
-                              "press": {
-                                "steps": [
-                                  {
-                                    "effect": "confirm-sync-governance"
-                                  }
-                                ]
-                              }
-                            }
-                          }
-                        ]
+                        }
                       }
                     ]
                   }
                 ]
               }
+            ],
+            "data": {
+              "testid": "project-link-local-dialog"
+            }
+          }
+        ],
+        "when": {
+          "store": "ui",
+          "select": "linkLocalOpen"
+        }
+      },
+      {
+        "id": "project-sync-conflict-dialog",
+        "part": "shadcn:dialog",
+        "bind": {
+          "open": {
+            "store": "ui",
+            "select": "syncConflictOpen"
+          }
+        },
+        "on": {
+          "openChange": {
+            "steps": [
+              {
+                "effect": "close-dialog",
+                "args": {
+                  "dialog": "syncConflictOpen"
+                }
+              }
             ]
           }
-        ]
+        },
+        "children": [
+          {
+            "id": "project-sync-conflict-dialog-content",
+            "part": "shadcn:dialog-content",
+            "className": "ts-dialog",
+            "children": [
+              {
+                "id": "project-sync-conflict-dialog-header",
+                "part": "shadcn:dialog-header",
+                "className": "ts-dialog-h",
+                "children": [
+                  {
+                    "id": "project-sync-conflict-dialog-title",
+                    "part": "shadcn:dialog-title",
+                    "props": {
+                      "text": {
+                        "$t": "console:sync.conflictTitle"
+                      }
+                    }
+                  },
+                  {
+                    "id": "project-sync-conflict-dialog-description",
+                    "part": "shadcn:dialog-description",
+                    "props": {
+                      "text": {
+                        "$t": "console:sync.conflictDesc"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "project-sync-conflict-dialog-body",
+                "part": "shadcn:stack",
+                "className": "ts-dialog-b",
+                "props": {
+                  "gap": "0"
+                },
+                "children": [
+                  {
+                    "id": "sync-conflict-locked-note",
+                    "part": "shadcn:text",
+                    "className": "ts-mono",
+                    "when": {
+                      "derive": "project-dialogs-view",
+                      "select": "hasLockedSyncVersions"
+                    },
+                    "bind": {
+                      "text": {
+                        "derive": "project-dialogs-view",
+                        "select": "syncLockedSummary"
+                      }
+                    }
+                  },
+                  {
+                    "id": "sync-conflict-list",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "gap": "2"
+                    },
+                    "template": {
+                      "rows": {
+                        "derive": "project-dialogs-view",
+                        "select": "syncConflictRows"
+                      },
+                      "itemKey": "id"
+                    },
+                    "children": [
+                      {
+                        "id": "sync-conflict-row",
+                        "part": "shadcn:stack",
+                        "props": {
+                          "direction": "row",
+                          "align": "center",
+                          "justify": "between",
+                          "gap": "2"
+                        },
+                        "children": [
+                          {
+                            "id": "sync-conflict-path",
+                            "part": "shadcn:text",
+                            "className": "ts-mono",
+                            "bind": {
+                              "text": {
+                                "$item": "path"
+                              }
+                            }
+                          },
+                          {
+                            "id": "sync-conflict-btns",
+                            "part": "shadcn:stack",
+                            "props": {
+                              "direction": "row",
+                              "gap": "1"
+                            },
+                            "children": [
+                              {
+                                "id": "sync-conflict-accept-btn",
+                                "part": "console-action-btn",
+                                "props": {
+                                  "label": {
+                                    "$t": "console:sync.acceptBtn"
+                                  },
+                                  "size": "sm"
+                                },
+                                "bind": {
+                                  "variant": {
+                                    "$item": "acceptVariant"
+                                  }
+                                },
+                                "on": {
+                                  "press": {
+                                    "steps": [
+                                      {
+                                        "effect": "set-sync-decision",
+                                        "args": {
+                                          "path": {
+                                            "$item": "path"
+                                          },
+                                          "decision": "accept"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "id": "sync-conflict-skip-btn",
+                                "part": "console-action-btn",
+                                "props": {
+                                  "label": {
+                                    "$t": "console:sync.skipBtn"
+                                  },
+                                  "size": "sm"
+                                },
+                                "bind": {
+                                  "variant": {
+                                    "$item": "skipVariant"
+                                  }
+                                },
+                                "on": {
+                                  "press": {
+                                    "steps": [
+                                      {
+                                        "effect": "set-sync-decision",
+                                        "args": {
+                                          "path": {
+                                            "$item": "path"
+                                          },
+                                          "decision": "skip"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "sync-conflict-actions",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "direction": "row",
+                      "justify": "end",
+                      "gap": "2"
+                    },
+                    "children": [
+                      {
+                        "id": "sync-conflict-cancel-btn",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:delivery.cancel"
+                          },
+                          "variant": "ghost"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "close-dialog",
+                                "args": {
+                                  "dialog": "syncConflictOpen"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "sync-conflict-confirm-btn",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:sync.confirmBtn"
+                          },
+                          "variant": "primary",
+                          "testId": "sync-conflict-confirm-btn"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "confirm-sync-governance"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "data": {
+              "testid": "sync-conflict-dialog"
+            }
+          }
+        ],
+        "when": {
+          "store": "ui",
+          "select": "syncConflictOpen"
+        }
       }
     ],
     "data": {

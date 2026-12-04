@@ -1082,11 +1082,17 @@ const Node_workspace_create_proj_dialog_body = memo(
   }
 )
 
+const ATTRS_workspace_create_proj_dialog_content = {
+  'data-testid': 'create-project-dialog'
+} as const
 /** Node "workspace-create-proj-dialog-content" · part shadcn:dialog-content · pages/workspace.json */
 const Node_workspace_create_proj_dialog_content = memo(
   function Node_workspace_create_proj_dialog_content() {
     return (
-      <Part_shadcn_dialog_content className={'ts-dialog'}>
+      <Part_shadcn_dialog_content
+        attrs={ATTRS_workspace_create_proj_dialog_content}
+        className={'ts-dialog'}
+      >
         <Node_workspace_create_proj_dialog_header />
         <Node_workspace_create_proj_dialog_body />
       </Part_shadcn_dialog_content>
@@ -1103,6 +1109,7 @@ const Node_workspace_create_proj_dialog = memo(function Node_workspace_create_pr
       mountedRef.current = false
     }
   }, [])
+  const cond_0 = useSelect(store_ui, sel_ui_createProjOpen)
   const open = useSelect(store_ui, sel_ui_createProjOpen)
   const genRef_openChange = useRef(0)
   const onOpenChange = useCallback(async (_detail?: unknown) => {
@@ -1115,29 +1122,13 @@ const Node_workspace_create_proj_dialog = memo(function Node_workspace_create_pr
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  if (!cond_0) return null
   return (
     <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
       <Node_workspace_create_proj_dialog_content />
     </Part_shadcn_dialog>
   )
 })
-
-const ATTRS_workspace_create_proj_dialog_wrap = { 'data-testid': 'create-project-dialog' } as const
-/** Node "workspace-create-proj-dialog-wrap" · part shadcn:stack · pages/workspace.json */
-const Node_workspace_create_proj_dialog_wrap = memo(
-  function Node_workspace_create_proj_dialog_wrap() {
-    const cond_0 = useSelect(store_ui, sel_ui_createProjOpen)
-    if (!cond_0) return null
-    return (
-      <Part_shadcn_stack
-        attrs={ATTRS_workspace_create_proj_dialog_wrap}
-        className={'min-h-px relative z-50'}
-      >
-        <Node_workspace_create_proj_dialog />
-      </Part_shadcn_stack>
-    )
-  }
-)
 
 const ATTRS_workspace_content = { 'data-testid': 'console-workspace-view' } as const
 /** Node "workspace-content" · part shadcn:stack · pages/workspace.json */
@@ -1147,7 +1138,7 @@ const Node_workspace_content = memo(function Node_workspace_content() {
       <Node_workspace_head />
       <Node_workspace_projects_panel />
       <Node_workspace_activity_panel />
-      <Node_workspace_create_proj_dialog_wrap />
+      <Node_workspace_create_proj_dialog />
     </Part_shadcn_stack>
   )
 })
