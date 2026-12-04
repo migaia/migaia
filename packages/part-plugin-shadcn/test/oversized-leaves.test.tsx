@@ -156,7 +156,7 @@ describe('oversized leaves', () => {
     const handle = host.querySelector<HTMLElement>('[role="separator"]')
     expect(panels.map((panel) => panel.style.flexBasis)).toEqual(['40%', '60%'])
     expect(handle?.getAttribute('aria-valuenow')).toBe('40')
-    expect(handle?.querySelector('svg')?.hasAttribute('hidden')).toBe(true)
+    expect(handle?.querySelector('svg')?.closest('[hidden]')).not.toBeNull()
     if (group !== null)
       group.getBoundingClientRect = () => ({ left: 0, top: 0, width: 200, height: 100 }) as DOMRect
     if (handle !== null) handle.setPointerCapture = () => undefined
