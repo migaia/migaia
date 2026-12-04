@@ -73,3 +73,33 @@ describe('store and derive binding shape', () => {
     expect(await bindingProblems({ derive: 'summary', select: 'label' })).toEqual([])
   })
 })
+
+describe('derive param bindings in the graph', () => {
+  it('checks the shape of a binding passed as a derive param and names the param', async () => {
+    /** Problems for a derive whose `total` param is a store binding without a select path. */
+    const problems = await bindingProblems({
+      derive: 'summary',
+      params: { total: { store: 'filters' }, unit: 'rows' }
+    })
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toContain('"title.total"')
+    expect(problems[0]).toContain('without a select path')
+  })
+
+  it('records a reads edge from the node to the store a derive param binds', async () => {
+    /** Scanned project whose derive param reads `filters.status`. */
+    const project = await scanProject(
+      writeProjectWithBinding({
+        derive: 'summary',
+        params: { status: { store: 'filters', select: 'status' }, unit: 'rows' }
+      })
+    )
+    /** Built graph of that project. */
+    const graph = buildGraph(project)
+    expect(graph.problems).toEqual([])
+    /** Reads edges leaving the bound node. */
+    const reads = graph.edges.filter((e) => e.from === 'node:home/b' && e.type === 'reads')
+    expect(reads.map((e) => e.to).sort()).toEqual(['derive:summary', 'store:filters'])
+    expect(reads.find((e) => e.to === 'store:filters')?.label).toBe('title.status')
+  })
+})
