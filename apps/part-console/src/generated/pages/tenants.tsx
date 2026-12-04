@@ -18,7 +18,12 @@ import { reportAppError } from '@migaia/part-runtime/shell'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ShadcnSeparator as Part_shadcn_separator } from '@migaia/part-plugin-shadcn/parts/separator'
 import { TianshuStatStripPart as Part_shadcn_tianshu_stat_strip } from '@migaia/part-plugin-shadcn/parts/tianshu-stat-strip'
-import { TianshuDataTablePart as Part_shadcn_tianshu_data_table } from '@migaia/part-plugin-shadcn/parts/tianshu-data-table'
+import { ShadcnTableHead as Part_shadcn_table_head } from '@migaia/part-plugin-shadcn/parts/table-head'
+import { ShadcnTableRow as Part_shadcn_table_row } from '@migaia/part-plugin-shadcn/parts/table-row'
+import { ShadcnTableHeader as Part_shadcn_table_header } from '@migaia/part-plugin-shadcn/parts/table-header'
+import { ShadcnTableCell as Part_shadcn_table_cell } from '@migaia/part-plugin-shadcn/parts/table-cell'
+import { ShadcnTableBody as Part_shadcn_table_body } from '@migaia/part-plugin-shadcn/parts/table-body'
+import { ShadcnTable as Part_shadcn_table } from '@migaia/part-plugin-shadcn/parts/table'
 import { TianshuActivityTimelinePart as Part_shadcn_tianshu_activity_timeline } from '@migaia/part-plugin-shadcn/parts/tianshu-activity-timeline'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
@@ -295,16 +300,230 @@ const Node_org_matrix_heading = memo(function Node_org_matrix_heading() {
   )
 })
 
-/** Node "org-matrix-table" · part shadcn:tianshu-data-table · pages/tenants.json */
-const Node_org_matrix_table = memo(function Node_org_matrix_table() {
-  const columns = (useDerive_home_view() as any)?.['matrixColumns']
-  const rows = (useDerive_home_view() as any)?.['matrixRows']
+/** Node "org-matrix-table-h-kind" · part shadcn:table-head · pages/tenants.json */
+const Node_org_matrix_table_h_kind = memo(function Node_org_matrix_table_h_kind() {
+  const t = useT(i18n)
+  return <Part_shadcn_table_head text={t('console:org.matrixColKind')} />
+})
+
+/** Node "org-matrix-table-h-orgDefined" · part shadcn:table-head · pages/tenants.json */
+const Node_org_matrix_table_h_orgDefined = memo(function Node_org_matrix_table_h_orgDefined() {
+  const t = useT(i18n)
   return (
-    <Part_shadcn_tianshu_data_table
-      columns={columns}
-      rows={rows}
-      className={'w-full overflow-x-auto'}
+    <Part_shadcn_table_head
+      text={t('console:org.matrixColOrg')}
+      align={'right'}
+      className={'ts-actions'}
     />
+  )
+})
+
+/** Node "org-matrix-table-h-wsOverrides" · part shadcn:table-head · pages/tenants.json */
+const Node_org_matrix_table_h_wsOverrides = memo(function Node_org_matrix_table_h_wsOverrides() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_table_head
+      text={t('console:org.matrixColWs')}
+      align={'right'}
+      className={'ts-actions'}
+    />
+  )
+})
+
+/** Node "org-matrix-table-h-projOverrides" · part shadcn:table-head · pages/tenants.json */
+const Node_org_matrix_table_h_projOverrides = memo(
+  function Node_org_matrix_table_h_projOverrides() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_table_head
+        text={t('console:org.matrixColProj')}
+        align={'right'}
+        className={'ts-actions'}
+      />
+    )
+  }
+)
+
+/** Node "org-matrix-table-h-syncLabel" · part shadcn:table-head · pages/tenants.json */
+const Node_org_matrix_table_h_syncLabel = memo(function Node_org_matrix_table_h_syncLabel() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_table_head
+      text={t('console:org.matrixColSync')}
+      align={'right'}
+      className={'ts-actions'}
+    />
+  )
+})
+
+/** Node "org-matrix-table-head-row" · part shadcn:table-row · pages/tenants.json */
+const Node_org_matrix_table_head_row = memo(function Node_org_matrix_table_head_row() {
+  return (
+    <Part_shadcn_table_row>
+      <Node_org_matrix_table_h_kind />
+      <Node_org_matrix_table_h_orgDefined />
+      <Node_org_matrix_table_h_wsOverrides />
+      <Node_org_matrix_table_h_projOverrides />
+      <Node_org_matrix_table_h_syncLabel />
+    </Part_shadcn_table_row>
+  )
+})
+
+/** Node "org-matrix-table-header" · part shadcn:table-header · pages/tenants.json */
+const Node_org_matrix_table_header = memo(function Node_org_matrix_table_header() {
+  return (
+    <Part_shadcn_table_header>
+      <Node_org_matrix_table_head_row />
+    </Part_shadcn_table_header>
+  )
+})
+
+/** Node "org-matrix-table-c-kind-text" · part shadcn:text · pages/tenants.json */
+const Node_org_matrix_table_c_kind_text = memo(
+  function Node_org_matrix_table_c_kind_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text text={(item as any)?.['kind'] as any} className={'font-bold'} />
+  }
+)
+
+/** Node "org-matrix-table-c-kind" · part shadcn:table-cell · pages/tenants.json */
+const Node_org_matrix_table_c_kind = memo(function Node_org_matrix_table_c_kind(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_table_cell>
+      <Node_org_matrix_table_c_kind_text item={item} itemIndex={itemIndex} />
+    </Part_shadcn_table_cell>
+  )
+})
+
+/** Node "org-matrix-table-c-orgDefined" · part shadcn:table-cell · pages/tenants.json */
+const Node_org_matrix_table_c_orgDefined = memo(
+  function Node_org_matrix_table_c_orgDefined(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell
+        text={(item as any)?.['orgDefined'] as any}
+        align={'right'}
+        className={'ts-actions'}
+      />
+    )
+  }
+)
+
+/** Node "org-matrix-table-c-wsOverrides" · part shadcn:table-cell · pages/tenants.json */
+const Node_org_matrix_table_c_wsOverrides = memo(
+  function Node_org_matrix_table_c_wsOverrides(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell
+        text={(item as any)?.['wsOverrides'] as any}
+        align={'right'}
+        className={'ts-actions'}
+      />
+    )
+  }
+)
+
+/** Node "org-matrix-table-c-projOverrides" · part shadcn:table-cell · pages/tenants.json */
+const Node_org_matrix_table_c_projOverrides = memo(
+  function Node_org_matrix_table_c_projOverrides(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell
+        text={(item as any)?.['projOverrides'] as any}
+        align={'right'}
+        className={'ts-actions'}
+      />
+    )
+  }
+)
+
+/** Node "org-matrix-table-c-syncLabel" · part shadcn:table-cell · pages/tenants.json */
+const Node_org_matrix_table_c_syncLabel = memo(
+  function Node_org_matrix_table_c_syncLabel(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell
+        text={(item as any)?.['syncLabel'] as any}
+        align={'right'}
+        className={'ts-actions'}
+      />
+    )
+  }
+)
+
+/** Node "org-matrix-table-row" · part shadcn:table-row · pages/tenants.json */
+const Node_org_matrix_table_row = memo(function Node_org_matrix_table_row(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_table_row>
+      <Node_org_matrix_table_c_kind item={item} itemIndex={itemIndex} />
+      <Node_org_matrix_table_c_orgDefined item={item} itemIndex={itemIndex} />
+      <Node_org_matrix_table_c_wsOverrides item={item} itemIndex={itemIndex} />
+      <Node_org_matrix_table_c_projOverrides item={item} itemIndex={itemIndex} />
+      <Node_org_matrix_table_c_syncLabel item={item} itemIndex={itemIndex} />
+    </Part_shadcn_table_row>
+  )
+})
+
+/** Node "org-matrix-table-body" · part shadcn:table-body · pages/tenants.json */
+const Node_org_matrix_table_body = memo(function Node_org_matrix_table_body() {
+  const tplRows = (useDerive_home_view() as any)?.['matrixRows']
+  return (
+    <Part_shadcn_table_body>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_org_matrix_table_row
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_table_body>
+  )
+})
+
+/** Node "org-matrix-table" · part shadcn:table · pages/tenants.json */
+const Node_org_matrix_table = memo(function Node_org_matrix_table() {
+  return (
+    <Part_shadcn_table className={'ts-table w-full overflow-x-auto'}>
+      <Node_org_matrix_table_header />
+      <Node_org_matrix_table_body />
+    </Part_shadcn_table>
   )
 })
 

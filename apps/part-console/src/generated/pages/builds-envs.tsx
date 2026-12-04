@@ -23,8 +23,13 @@ import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/p
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { TianshuDeliveryPipelinePart as Part_shadcn_tianshu_delivery_pipeline } from '@migaia/part-plugin-shadcn/parts/tianshu-delivery-pipeline'
 import { GraphicsShimmer as Part_graphics_shimmer } from '@migaia/part-plugin-graphics/parts/shimmer'
+import { ShadcnTableHead as Part_shadcn_table_head } from '@migaia/part-plugin-shadcn/parts/table-head'
+import { ShadcnTableRow as Part_shadcn_table_row } from '@migaia/part-plugin-shadcn/parts/table-row'
+import { ShadcnTableHeader as Part_shadcn_table_header } from '@migaia/part-plugin-shadcn/parts/table-header'
 import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
-import { TianshuDataTablePart as Part_shadcn_tianshu_data_table } from '@migaia/part-plugin-shadcn/parts/tianshu-data-table'
+import { ShadcnTableCell as Part_shadcn_table_cell } from '@migaia/part-plugin-shadcn/parts/table-cell'
+import { ShadcnTableBody as Part_shadcn_table_body } from '@migaia/part-plugin-shadcn/parts/table-body'
+import { ShadcnTable as Part_shadcn_table } from '@migaia/part-plugin-shadcn/parts/table'
 import { TianshuDialogPart as Part_shadcn_tianshu_dialog } from '@migaia/part-plugin-shadcn/parts/tianshu-dialog'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
@@ -217,6 +222,238 @@ const Node_builds_loading_shimmer = memo(function Node_builds_loading_shimmer() 
   return <Part_graphics_shimmer height={48} speed={1} intensity={0.45} testId={'builds-shimmer'} />
 })
 
+/** Node "builds-table-h-shortId" · part shadcn:table-head · pages/builds-envs.json */
+const Node_builds_table_h_shortId = memo(function Node_builds_table_h_shortId() {
+  const t = useT(i18n)
+  return <Part_shadcn_table_head text={t('console:builds.colId')} />
+})
+
+/** Node "builds-table-h-env" · part shadcn:table-head · pages/builds-envs.json */
+const Node_builds_table_h_env = memo(function Node_builds_table_h_env() {
+  const t = useT(i18n)
+  return <Part_shadcn_table_head text={t('console:builds.colEnv')} />
+})
+
+/** Node "builds-table-h-status" · part shadcn:table-head · pages/builds-envs.json */
+const Node_builds_table_h_status = memo(function Node_builds_table_h_status() {
+  const t = useT(i18n)
+  return <Part_shadcn_table_head text={t('console:builds.colStatus')} />
+})
+
+/** Node "builds-table-h-logs" · part shadcn:table-head · pages/builds-envs.json */
+const Node_builds_table_h_logs = memo(function Node_builds_table_h_logs() {
+  const t = useT(i18n)
+  return <Part_shadcn_table_head text={t('console:builds.logsAction')} />
+})
+
+/** Node "builds-table-h-createdAt" · part shadcn:table-head · pages/builds-envs.json */
+const Node_builds_table_h_createdAt = memo(function Node_builds_table_h_createdAt() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_table_head
+      text={t('console:builds.colTime')}
+      align={'right'}
+      className={'ts-actions'}
+    />
+  )
+})
+
+/** Node "builds-table-head-row" · part shadcn:table-row · pages/builds-envs.json */
+const Node_builds_table_head_row = memo(function Node_builds_table_head_row() {
+  return (
+    <Part_shadcn_table_row>
+      <Node_builds_table_h_shortId />
+      <Node_builds_table_h_env />
+      <Node_builds_table_h_status />
+      <Node_builds_table_h_logs />
+      <Node_builds_table_h_createdAt />
+    </Part_shadcn_table_row>
+  )
+})
+
+/** Node "builds-table-header" · part shadcn:table-header · pages/builds-envs.json */
+const Node_builds_table_header = memo(function Node_builds_table_header() {
+  return (
+    <Part_shadcn_table_header>
+      <Node_builds_table_head_row />
+    </Part_shadcn_table_header>
+  )
+})
+
+/** Node "builds-table-c-shortId-text" · part shadcn:text · pages/builds-envs.json */
+const Node_builds_table_c_shortId_text = memo(function Node_builds_table_c_shortId_text(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return <Part_shadcn_text text={(item as any)?.['shortId'] as any} className={'font-bold'} />
+})
+
+/** Node "builds-table-c-shortId" · part shadcn:table-cell · pages/builds-envs.json */
+const Node_builds_table_c_shortId = memo(function Node_builds_table_c_shortId(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_table_cell>
+      <Node_builds_table_c_shortId_text item={item} itemIndex={itemIndex} />
+    </Part_shadcn_table_cell>
+  )
+})
+
+/** Node "builds-table-c-env-text" · part shadcn:text · pages/builds-envs.json */
+const Node_builds_table_c_env_text = memo(function Node_builds_table_c_env_text(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return <Part_shadcn_text text={(item as any)?.['env'] as any} className={'ts-tag'} />
+})
+
+/** Node "builds-table-c-env" · part shadcn:table-cell · pages/builds-envs.json */
+const Node_builds_table_c_env = memo(function Node_builds_table_c_env(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_table_cell>
+      <Node_builds_table_c_env_text item={item} itemIndex={itemIndex} />
+    </Part_shadcn_table_cell>
+  )
+})
+
+/** Node "builds-table-c-status-text" · part shadcn:text · pages/builds-envs.json */
+const Node_builds_table_c_status_text = memo(function Node_builds_table_c_status_text(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return <Part_shadcn_text text={(item as any)?.['status'] as any} className={'ts-tag'} />
+})
+
+/** Node "builds-table-c-status" · part shadcn:table-cell · pages/builds-envs.json */
+const Node_builds_table_c_status = memo(function Node_builds_table_c_status(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_table_cell>
+      <Node_builds_table_c_status_text item={item} itemIndex={itemIndex} />
+    </Part_shadcn_table_cell>
+  )
+})
+
+/** Node "builds-table-c-logs" · part shadcn:table-cell · pages/builds-envs.json */
+const Node_builds_table_c_logs = memo(function Node_builds_table_c_logs(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return <Part_shadcn_table_cell text={(item as any)?.['logs'] as any} />
+})
+
+/** Node "builds-table-c-createdAt" · part shadcn:table-cell · pages/builds-envs.json */
+const Node_builds_table_c_createdAt = memo(function Node_builds_table_c_createdAt(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_table_cell
+      text={(item as any)?.['createdAt'] as any}
+      align={'right'}
+      className={'ts-actions'}
+    />
+  )
+})
+
+/** Node "builds-table-row" · part shadcn:table-row · pages/builds-envs.json */
+const Node_builds_table_row = memo(function Node_builds_table_row(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_open_build_log({ row: item })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_table_row className={'cursor-pointer'} onPress={onPress}>
+      <Node_builds_table_c_shortId item={item} itemIndex={itemIndex} />
+      <Node_builds_table_c_env item={item} itemIndex={itemIndex} />
+      <Node_builds_table_c_status item={item} itemIndex={itemIndex} />
+      <Node_builds_table_c_logs item={item} itemIndex={itemIndex} />
+      <Node_builds_table_c_createdAt item={item} itemIndex={itemIndex} />
+    </Part_shadcn_table_row>
+  )
+})
+
+/** Node "builds-table-body" · part shadcn:table-body · pages/builds-envs.json */
+const Node_builds_table_body = memo(function Node_builds_table_body() {
+  const tplRows = (useDerive_builds_audit_view() as any)?.['buildRows']
+  return (
+    <Part_shadcn_table_body>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_builds_table_row
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_table_body>
+  )
+})
+
+/** Node "builds-table" · part shadcn:table · pages/builds-envs.json */
+const Node_builds_table = memo(function Node_builds_table() {
+  const cond_0 = (useDerive_builds_audit_view() as any)?.['hasBuilds']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_table className={'ts-table'}>
+      <Node_builds_table_header />
+      <Node_builds_table_body />
+    </Part_shadcn_table>
+  )
+})
+
 /** Node "builds-empty-title" · part shadcn:heading · pages/builds-envs.json */
 const Node_builds_empty_title = memo(function Node_builds_empty_title() {
   const t = useT(i18n)
@@ -231,40 +468,13 @@ const Node_builds_empty_description = memo(function Node_builds_empty_descriptio
 
 /** Node "builds-empty" · part shadcn:stack · pages/builds-envs.json */
 const Node_builds_empty = memo(function Node_builds_empty() {
+  const cond_0 = (useDerive_builds_audit_view() as any)?.['hasBuilds']
+  if (cond_0) return null
   return (
     <Part_shadcn_stack gap={'3'} align={'center'} className={'ts-empty'}>
       <Node_builds_empty_title />
       <Node_builds_empty_description />
     </Part_shadcn_stack>
-  )
-})
-
-/** Node "builds-table" · part shadcn:tianshu-data-table · pages/builds-envs.json */
-const Node_builds_table = memo(function Node_builds_table() {
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const columns = (useDerive_builds_audit_view() as any)?.['buildColumns']
-  const rows = (useDerive_builds_audit_view() as any)?.['buildRows']
-  const genRef_rowClick = useRef(0)
-  const onRowClick = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_rowClick.current
-    try {
-      await run_open_build_log({ row: detail })
-      if (!mountedRef.current || genRef_rowClick.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_rowClick.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  return (
-    <Part_shadcn_tianshu_data_table columns={columns} rows={rows} onRowClick={onRowClick}>
-      <Node_builds_empty />
-    </Part_shadcn_tianshu_data_table>
   )
 })
 
@@ -419,6 +629,7 @@ const Node_builds_envs_content = memo(function Node_builds_envs_content() {
       <Node_builds_pipeline />
       <Node_builds_loading_shimmer />
       <Node_builds_table />
+      <Node_builds_empty />
       <Node_builds_log_dialog_wrap />
       <Node_builds_rollback_dialog_wrap />
     </Part_shadcn_stack>

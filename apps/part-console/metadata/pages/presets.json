@@ -81,50 +81,160 @@
       },
       {
         "id": "presets-table",
-        "part": "shadcn:tianshu-data-table",
-        "bind": {
-          "columns": {
-            "derive": "presets-audit-view",
-            "select": "presetColumns"
-          },
-          "rows": {
-            "derive": "presets-audit-view",
-            "select": "presetRows"
-          }
-        },
+        "part": "shadcn:table",
+        "className": "ts-table",
         "children": [
           {
-            "id": "presets-empty",
-            "part": "shadcn:stack",
-            "className": "ts-empty",
-            "props": {
-              "gap": "3",
-              "align": "center"
+            "id": "presets-table-header",
+            "part": "shadcn:table-header",
+            "children": [
+              {
+                "id": "presets-table-head-row",
+                "part": "shadcn:table-row",
+                "children": [
+                  {
+                    "id": "presets-table-h-name",
+                    "part": "shadcn:table-head",
+                    "props": {
+                      "text": {
+                        "$t": "console:common.name"
+                      }
+                    }
+                  },
+                  {
+                    "id": "presets-table-h-id",
+                    "part": "shadcn:table-head",
+                    "props": {
+                      "text": {
+                        "$t": "console:common.id"
+                      }
+                    }
+                  },
+                  {
+                    "id": "presets-table-h-version",
+                    "part": "shadcn:table-head",
+                    "when": {
+                      "derive": "presets-audit-view",
+                      "select": "hasPresetVersion"
+                    },
+                    "props": {
+                      "text": {
+                        "$t": "console:materials.colVersion"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "presets-table-body",
+            "part": "shadcn:table-body",
+            "template": {
+              "rows": {
+                "derive": "presets-audit-view",
+                "select": "presetRows"
+              },
+              "itemKey": "id"
             },
             "children": [
               {
-                "id": "presets-empty-title",
-                "part": "shadcn:heading",
-                "props": {
-                  "level": "3",
-                  "text": {
-                    "$t": "console:nav.presets"
+                "id": "presets-table-row",
+                "part": "shadcn:table-row",
+                "children": [
+                  {
+                    "id": "presets-table-c-name",
+                    "part": "shadcn:table-cell",
+                    "props": {},
+                    "children": [
+                      {
+                        "id": "presets-table-c-name-text",
+                        "part": "shadcn:text",
+                        "className": "font-bold",
+                        "props": {
+                          "text": {
+                            "$item": "name"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "presets-table-c-id",
+                    "part": "shadcn:table-cell",
+                    "props": {
+                      "text": {
+                        "$item": "id"
+                      }
+                    }
+                  },
+                  {
+                    "id": "presets-table-c-version",
+                    "part": "shadcn:table-cell",
+                    "when": {
+                      "derive": "presets-audit-view",
+                      "select": "hasPresetVersion"
+                    },
+                    "props": {},
+                    "children": [
+                      {
+                        "id": "presets-table-c-version-text",
+                        "part": "shadcn:text",
+                        "className": "ts-tag",
+                        "props": {
+                          "text": {
+                            "$item": "version"
+                          }
+                        }
+                      }
+                    ]
                   }
-                }
-              },
-              {
-                "id": "presets-empty-description",
-                "part": "shadcn:text",
-                "className": "ts-empty-desc",
-                "props": {
-                  "text": {
-                    "$t": "console:presets.empty"
-                  }
-                }
+                ]
               }
             ]
           }
-        ]
+        ],
+        "when": {
+          "derive": "presets-audit-view",
+          "select": "hasPresets"
+        }
+      },
+      {
+        "id": "presets-empty",
+        "part": "shadcn:stack",
+        "className": "ts-empty",
+        "props": {
+          "gap": "3",
+          "align": "center"
+        },
+        "children": [
+          {
+            "id": "presets-empty-title",
+            "part": "shadcn:heading",
+            "props": {
+              "level": "3",
+              "text": {
+                "$t": "console:nav.presets"
+              }
+            }
+          },
+          {
+            "id": "presets-empty-description",
+            "part": "shadcn:text",
+            "className": "ts-empty-desc",
+            "props": {
+              "text": {
+                "$t": "console:presets.empty"
+              }
+            }
+          }
+        ],
+        "when": {
+          "$not": {
+            "derive": "presets-audit-view",
+            "select": "hasPresets"
+          }
+        }
       },
       {
         "id": "presets-create-dialog",

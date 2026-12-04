@@ -1,13 +1,10 @@
 /** Reactive derivation for the Materials & Integrations inventory table and scope filter. */
 import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
-import type { ITianshuSegmentOption, ITianshuTableColumn } from '@migaia/part-plugin-shadcn'
+import type { ITianshuSegmentOption } from '@migaia/part-plugin-shadcn'
 import { resolveMaterialDisplay } from '../helpers/data-rows.ts'
 import { govKindLabel } from '../helpers/gov-labels.ts'
 import { tConsole, type IConsoleMessageKey } from '../messages/console.ts'
-
-/** Table column shape for Materials list. */
-type IRowCol = ITianshuTableColumn<Record<string, unknown>>
 
 /** Coerces an unknown store value into a readonly record array. */
 function asRecords(raw: unknown): readonly Record<string, unknown>[] {
@@ -91,36 +88,6 @@ export function computeDataMaterialsView(stores: {
     (r) => r.description !== '—' && r.description !== ''
   )
   const hasMaterialVersion = materialRows.some((r) => r.version !== '—' && r.version !== '')
-  const materialColumns: readonly IRowCol[] = [
-    {
-      id: 'name',
-      header: tConsole(locale, 'common.name'),
-      field: 'name',
-      bold: true,
-      monoField: 'nameMono'
-    },
-    { id: 'kind', header: tConsole(locale, 'materials.colKind'), field: 'kindLabel', tag: true },
-    { id: 'scope', header: tConsole(locale, 'materials.colScope'), field: 'scopeLabel', tag: true },
-    ...(hasMaterialDescription
-      ? [
-          {
-            id: 'description',
-            header: tConsole(locale, 'materials.colDescription'),
-            field: 'description'
-          }
-        ]
-      : []),
-    ...(hasMaterialVersion
-      ? [
-          {
-            id: 'version',
-            header: tConsole(locale, 'materials.colVersion'),
-            field: 'version',
-            align: 'right' as const
-          }
-        ]
-      : [])
-  ]
   const scopeOptions: readonly ITianshuSegmentOption[] = [
     { id: 'all', label: tConsole(locale, 'common.all') },
     { id: 'platform', label: tConsole(locale, 'materials.scopePlatform') },
@@ -130,7 +97,8 @@ export function computeDataMaterialsView(stores: {
   ]
   return {
     materialRows,
-    materialColumns,
+    hasMaterialDescription,
+    hasMaterialVersion,
     scopeOptions,
     hasMaterials: materialRows.length > 0,
     isEmptyMaterials: materialRows.length === 0

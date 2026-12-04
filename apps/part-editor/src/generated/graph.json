@@ -3773,29 +3773,6 @@
       }
     },
     {
-      "key": "part:shadcn:tianshu-data-table",
-      "kind": "part",
-      "id": "shadcn:tianshu-data-table",
-      "title": "TianshuDataTable",
-      "description": "Normative 52px-row data table with loading skeleton and empty state support.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-data-table/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-data-table/index.tsx",
-        "line": 42,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuDataTablePart",
-      "propSpec": {
-        "columns": "array",
-        "rows": "array",
-        "loading": "boolean",
-        "skeletonRows": "number",
-        "loadingAriaLabel": "string"
-      }
-    },
-    {
       "key": "part:shadcn:toggle-group",
       "kind": "part",
       "id": "shadcn:toggle-group",
@@ -5682,7 +5659,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/table-row/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/table-row/index.tsx",
-        "line": 48,
+        "line": 49,
         "column": 8
       },
       "origin": "plugin",

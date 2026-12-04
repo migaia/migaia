@@ -121,7 +121,6 @@ export function computeHomeView(stores: {
     showExploreDemo:
       isEmptyWorkspaces && demoTenant !== undefined && String(demoTenant.id ?? '') !== tenant,
     activity,
-    matrixColumns: matrix.columns,
     matrixRows: matrix.rows,
     wsHealthColumns: wsHealth.columns,
     wsHealthRows: wsHealth.rows,

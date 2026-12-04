@@ -1,7 +1,6 @@
 /** Reactive derivation for Platform Admin integrations and presets tables (`/platform`). */
 import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
-import type { ITianshuTableColumn } from '@migaia/part-plugin-shadcn'
 import { tConsole, type IConsoleMessageKey } from '../messages/console.ts'
 
 /** Maps raw integration governance status enums to localized console message keys. */
@@ -18,9 +17,6 @@ function localizePlatformStatus(raw: unknown, locale: string): string {
   const key = STATUS_KEYS[trimmed.toLowerCase()]
   return key !== undefined ? tConsole(locale, key) : trimmed
 }
-
-/** Table column shape for Platform Admin integrations and presets sections. */
-type IRowCol = ITianshuTableColumn<Record<string, unknown>>
 
 /** Coerces an unknown store field to a readonly record array. */
 function asRecords(raw: unknown): readonly Record<string, unknown>[] {
@@ -55,47 +51,21 @@ export function computePlatformAdminView(stores: {
     status: localizePlatformStatus(item.status, locale)
   }))
   const hasIntegrationVersion = integrationRows.some((r) => r.version !== '')
-  const integrationColumns: readonly IRowCol[] = [
-    { id: 'name', header: tConsole(locale, 'common.name'), field: 'name', bold: true },
-    {
-      id: 'category',
-      header: tConsole(locale, 'platform.colCategory'),
-      field: 'category',
-      tag: true
-    },
-    { id: 'status', header: tConsole(locale, 'platform.colStatus'), field: 'status', tag: true },
-    ...(hasIntegrationVersion
-      ? [
-          {
-            id: 'version',
-            header: tConsole(locale, 'materials.colVersion'),
-            field: 'version',
-            align: 'right' as const
-          }
-        ]
-      : [])
-  ]
   const presetRows = asRecords(c.presets).map((p, i) => ({
     id: typeof p.id === 'string' ? p.id : `preset-${i}`,
     name: typeof p.name === 'string' && p.name.trim() !== '' ? p.name.trim() : String(p.id ?? '—'),
     version: typeof p.version === 'string' && p.version.trim() !== '' ? p.version.trim() : ''
   }))
   const hasPresetVersion = presetRows.some((r) => r.version !== '')
-  const presetColumns: readonly IRowCol[] = [
-    { id: 'name', header: tConsole(locale, 'common.name'), field: 'name', bold: true },
-    { id: 'id', header: tConsole(locale, 'common.id'), field: 'id' },
-    ...(hasPresetVersion
-      ? [
-          {
-            id: 'version',
-            header: tConsole(locale, 'materials.colVersion'),
-            field: 'version',
-            align: 'right' as const
-          }
-        ]
-      : [])
-  ]
-  return { backHref, integrationRows, integrationColumns, presetRows, presetColumns }
+  return {
+    backHref,
+    integrationRows,
+    hasIntegrationRows: integrationRows.length > 0,
+    hasIntegrationVersion,
+    presetRows,
+    hasPresetRows: presetRows.length > 0,
+    hasPresetVersion
+  }
 }
 
 export default defineDerive({

@@ -44,50 +44,130 @@
       },
       {
         "id": "audit-table",
-        "part": "shadcn:tianshu-data-table",
-        "bind": {
-          "columns": {
-            "derive": "presets-audit-view",
-            "select": "auditColumns"
-          },
-          "rows": {
-            "derive": "presets-audit-view",
-            "select": "auditRows"
-          }
-        },
+        "part": "shadcn:table",
+        "className": "ts-table",
         "children": [
           {
-            "id": "audit-empty",
-            "part": "shadcn:stack",
-            "className": "ts-empty",
-            "props": {
-              "gap": "3",
-              "align": "center"
+            "id": "audit-table-header",
+            "part": "shadcn:table-header",
+            "children": [
+              {
+                "id": "audit-table-head-row",
+                "part": "shadcn:table-row",
+                "children": [
+                  {
+                    "id": "audit-table-h-summary",
+                    "part": "shadcn:table-head",
+                    "props": {
+                      "text": {
+                        "$t": "console:audit.colSummary"
+                      }
+                    }
+                  },
+                  {
+                    "id": "audit-table-h-when",
+                    "part": "shadcn:table-head",
+                    "className": "ts-actions",
+                    "props": {
+                      "text": {
+                        "$t": "console:builds.colTime"
+                      },
+                      "align": "right"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "audit-table-body",
+            "part": "shadcn:table-body",
+            "template": {
+              "rows": {
+                "derive": "presets-audit-view",
+                "select": "auditRows"
+              },
+              "itemKey": "id"
             },
             "children": [
               {
-                "id": "audit-empty-title",
-                "part": "shadcn:heading",
-                "props": {
-                  "level": "3",
-                  "text": {
-                    "$t": "console:audit.title"
+                "id": "audit-table-row",
+                "part": "shadcn:table-row",
+                "children": [
+                  {
+                    "id": "audit-table-c-summary",
+                    "part": "shadcn:table-cell",
+                    "props": {},
+                    "children": [
+                      {
+                        "id": "audit-table-c-summary-text",
+                        "part": "shadcn:text",
+                        "className": "font-bold",
+                        "props": {
+                          "text": {
+                            "$item": "summary"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "audit-table-c-when",
+                    "part": "shadcn:table-cell",
+                    "className": "ts-actions",
+                    "props": {
+                      "text": {
+                        "$item": "when"
+                      },
+                      "align": "right"
+                    }
                   }
-                }
-              },
-              {
-                "id": "audit-empty-description",
-                "part": "shadcn:text",
-                "className": "ts-empty-desc",
-                "props": {
-                  "text": {
-                    "$t": "console:audit.empty"
-                  }
-                }
+                ]
               }
             ]
           }
-        ]
+        ],
+        "when": {
+          "derive": "presets-audit-view",
+          "select": "hasAudit"
+        }
+      },
+      {
+        "id": "audit-empty",
+        "part": "shadcn:stack",
+        "className": "ts-empty",
+        "props": {
+          "gap": "3",
+          "align": "center"
+        },
+        "children": [
+          {
+            "id": "audit-empty-title",
+            "part": "shadcn:heading",
+            "props": {
+              "level": "3",
+              "text": {
+                "$t": "console:audit.title"
+              }
+            }
+          },
+          {
+            "id": "audit-empty-description",
+            "part": "shadcn:text",
+            "className": "ts-empty-desc",
+            "props": {
+              "text": {
+                "$t": "console:audit.empty"
+              }
+            }
+          }
+        ],
+        "when": {
+          "$not": {
+            "derive": "presets-audit-view",
+            "select": "hasAudit"
+          }
+        }
       }
     ],
     "data": {

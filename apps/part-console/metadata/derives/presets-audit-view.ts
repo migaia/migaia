@@ -1,13 +1,9 @@
 /** Reactive derivation for Presets and Tenant Audit list pages. */
 import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
-import type { ITianshuTableColumn } from '@migaia/part-plugin-shadcn'
 import { formatAuditSentence, type IAuditSentenceEntry } from '../helpers/audit-format.ts'
 import { formatRelativeTime } from '../helpers/format.ts'
 import { tConsole } from '../messages/console.ts'
-
-/** Table column shape for Presets and Audit pages. */
-type IRowCol = ITianshuTableColumn<Record<string, unknown>>
 
 /** Coerces an unknown store field to a readonly record array. */
 function asRecords(raw: unknown): readonly Record<string, unknown>[] {
@@ -37,20 +33,6 @@ export function computePresetsAuditView(stores: {
         query === '' || r.name.toLowerCase().includes(query) || r.id.toLowerCase().includes(query)
     )
   const hasPresetVersion = presetRows.some((r) => r.version !== '—' && r.version !== '')
-  const presetColumns: readonly IRowCol[] = [
-    { id: 'name', header: tConsole(locale, 'common.name'), field: 'name', bold: true },
-    { id: 'id', header: tConsole(locale, 'common.id'), field: 'id' },
-    ...(hasPresetVersion
-      ? [
-          {
-            id: 'version',
-            header: tConsole(locale, 'materials.colVersion'),
-            field: 'version',
-            tag: true as const
-          }
-        ]
-      : [])
-  ]
   const nameLookup = new Map<string, string>()
   for (const w of asRecords(c.workspaces)) {
     if (typeof w.id === 'string' && typeof w.title === 'string' && w.title.trim() !== '')
@@ -70,17 +52,12 @@ export function computePresetsAuditView(stores: {
       ).relative
     }))
     .filter((r) => query === '' || r.summary.toLowerCase().includes(query))
-  const auditColumns: readonly IRowCol[] = [
-    { id: 'summary', header: tConsole(locale, 'audit.colSummary'), field: 'summary', bold: true },
-    { id: 'when', header: tConsole(locale, 'builds.colTime'), field: 'when', align: 'right' }
-  ]
   return {
     presetRows,
-    presetColumns,
+    hasPresetVersion,
     hasPresets: presetRows.length > 0,
     isEmptyPresets: presetRows.length === 0,
     auditRows,
-    auditColumns,
     hasAudit: auditRows.length > 0,
     isEmptyAudit: auditRows.length === 0
   }

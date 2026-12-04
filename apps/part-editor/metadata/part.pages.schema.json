@@ -390,8 +390,6 @@
             "tianshu-dialog",
             "shadcn:table-body",
             "table-body",
-            "shadcn:tianshu-data-table",
-            "tianshu-data-table",
             "shadcn:toggle-group",
             "toggle-group",
             "shadcn:context-menu",

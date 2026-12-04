@@ -4,8 +4,13 @@ import { useT } from '@migaia/part-plugin-react/runtime'
 import { i18n, useDerive_presets_audit_view } from '../wiring.ts'
 import { memo, useEffect } from 'react'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
+import { ShadcnTableHead as Part_shadcn_table_head } from '@migaia/part-plugin-shadcn/parts/table-head'
+import { ShadcnTableRow as Part_shadcn_table_row } from '@migaia/part-plugin-shadcn/parts/table-row'
+import { ShadcnTableHeader as Part_shadcn_table_header } from '@migaia/part-plugin-shadcn/parts/table-header'
 import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
-import { TianshuDataTablePart as Part_shadcn_tianshu_data_table } from '@migaia/part-plugin-shadcn/parts/tianshu-data-table'
+import { ShadcnTableCell as Part_shadcn_table_cell } from '@migaia/part-plugin-shadcn/parts/table-cell'
+import { ShadcnTableBody as Part_shadcn_table_body } from '@migaia/part-plugin-shadcn/parts/table-body'
+import { ShadcnTable as Part_shadcn_table } from '@migaia/part-plugin-shadcn/parts/table'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 /** Node "audit-head-title" · part shadcn:heading · pages/tenant-audit.json */
@@ -32,6 +37,130 @@ const Node_audit_head = memo(function Node_audit_head() {
   )
 })
 
+/** Node "audit-table-h-summary" · part shadcn:table-head · pages/tenant-audit.json */
+const Node_audit_table_h_summary = memo(function Node_audit_table_h_summary() {
+  const t = useT(i18n)
+  return <Part_shadcn_table_head text={t('console:audit.colSummary')} />
+})
+
+/** Node "audit-table-h-when" · part shadcn:table-head · pages/tenant-audit.json */
+const Node_audit_table_h_when = memo(function Node_audit_table_h_when() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_table_head
+      text={t('console:builds.colTime')}
+      align={'right'}
+      className={'ts-actions'}
+    />
+  )
+})
+
+/** Node "audit-table-head-row" · part shadcn:table-row · pages/tenant-audit.json */
+const Node_audit_table_head_row = memo(function Node_audit_table_head_row() {
+  return (
+    <Part_shadcn_table_row>
+      <Node_audit_table_h_summary />
+      <Node_audit_table_h_when />
+    </Part_shadcn_table_row>
+  )
+})
+
+/** Node "audit-table-header" · part shadcn:table-header · pages/tenant-audit.json */
+const Node_audit_table_header = memo(function Node_audit_table_header() {
+  return (
+    <Part_shadcn_table_header>
+      <Node_audit_table_head_row />
+    </Part_shadcn_table_header>
+  )
+})
+
+/** Node "audit-table-c-summary-text" · part shadcn:text · pages/tenant-audit.json */
+const Node_audit_table_c_summary_text = memo(function Node_audit_table_c_summary_text(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return <Part_shadcn_text text={(item as any)?.['summary'] as any} className={'font-bold'} />
+})
+
+/** Node "audit-table-c-summary" · part shadcn:table-cell · pages/tenant-audit.json */
+const Node_audit_table_c_summary = memo(function Node_audit_table_c_summary(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_table_cell>
+      <Node_audit_table_c_summary_text item={item} itemIndex={itemIndex} />
+    </Part_shadcn_table_cell>
+  )
+})
+
+/** Node "audit-table-c-when" · part shadcn:table-cell · pages/tenant-audit.json */
+const Node_audit_table_c_when = memo(function Node_audit_table_c_when(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_table_cell
+      text={(item as any)?.['when'] as any}
+      align={'right'}
+      className={'ts-actions'}
+    />
+  )
+})
+
+/** Node "audit-table-row" · part shadcn:table-row · pages/tenant-audit.json */
+const Node_audit_table_row = memo(function Node_audit_table_row(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_table_row>
+      <Node_audit_table_c_summary item={item} itemIndex={itemIndex} />
+      <Node_audit_table_c_when item={item} itemIndex={itemIndex} />
+    </Part_shadcn_table_row>
+  )
+})
+
+/** Node "audit-table-body" · part shadcn:table-body · pages/tenant-audit.json */
+const Node_audit_table_body = memo(function Node_audit_table_body() {
+  const tplRows = (useDerive_presets_audit_view() as any)?.['auditRows']
+  return (
+    <Part_shadcn_table_body>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_audit_table_row
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_table_body>
+  )
+})
+
+/** Node "audit-table" · part shadcn:table · pages/tenant-audit.json */
+const Node_audit_table = memo(function Node_audit_table() {
+  const cond_0 = (useDerive_presets_audit_view() as any)?.['hasAudit']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_table className={'ts-table'}>
+      <Node_audit_table_header />
+      <Node_audit_table_body />
+    </Part_shadcn_table>
+  )
+})
+
 /** Node "audit-empty-title" · part shadcn:heading · pages/tenant-audit.json */
 const Node_audit_empty_title = memo(function Node_audit_empty_title() {
   const t = useT(i18n)
@@ -46,22 +175,13 @@ const Node_audit_empty_description = memo(function Node_audit_empty_description(
 
 /** Node "audit-empty" · part shadcn:stack · pages/tenant-audit.json */
 const Node_audit_empty = memo(function Node_audit_empty() {
+  const cond_0 = (useDerive_presets_audit_view() as any)?.['hasAudit']
+  if (cond_0) return null
   return (
     <Part_shadcn_stack gap={'3'} align={'center'} className={'ts-empty'}>
       <Node_audit_empty_title />
       <Node_audit_empty_description />
     </Part_shadcn_stack>
-  )
-})
-
-/** Node "audit-table" · part shadcn:tianshu-data-table · pages/tenant-audit.json */
-const Node_audit_table = memo(function Node_audit_table() {
-  const columns = (useDerive_presets_audit_view() as any)?.['auditColumns']
-  const rows = (useDerive_presets_audit_view() as any)?.['auditRows']
-  return (
-    <Part_shadcn_tianshu_data_table columns={columns} rows={rows}>
-      <Node_audit_empty />
-    </Part_shadcn_tianshu_data_table>
   )
 })
 
@@ -75,6 +195,7 @@ const Node_tenant_audit_content = memo(function Node_tenant_audit_content() {
     >
       <Node_audit_head />
       <Node_audit_table />
+      <Node_audit_empty />
     </Part_shadcn_stack>
   )
 })

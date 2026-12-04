@@ -17,11 +17,6 @@ export function buildGovStructuredModel(
   locale: string
 ) {
   const nextVer = bumpSemver(prevVersion || '0.1.0', bump)
-  const themeColumns: readonly ICol[] = [
-    { id: 'token', header: tConsole(locale, 'materials.colToken'), field: 'token', bold: true },
-    { id: 'dark', header: tConsole(locale, 'materials.colDark'), field: 'dark' },
-    { id: 'light', header: tConsole(locale, 'materials.colLight'), field: 'light' }
-  ]
   const themeRows = [
     { id: '--bg', token: '--bg', dark: 'oklch(0.16 0.018 262)', light: 'oklch(0.985 0.004 250)' },
     { id: '--surface', token: '--surface', dark: 'oklch(0.205 0.02 262)', light: '#ffffff' },
@@ -49,7 +44,6 @@ export function buildGovStructuredModel(
     isMessagesKind: kind === 'messages',
     isErrorsKind: kind === 'errors',
     isContractKind: kind !== 'theme' && kind !== 'messages' && kind !== 'errors',
-    themeColumns,
     themeRows,
     messageColumns,
     errorColumns,

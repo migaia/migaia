@@ -613,20 +613,106 @@
             "children": [
               {
                 "id": "gov-structured-theme-table",
-                "part": "shadcn:tianshu-data-table",
+                "part": "shadcn:table",
+                "className": "ts-table",
+                "children": [
+                  {
+                    "id": "gov-structured-theme-table-header",
+                    "part": "shadcn:table-header",
+                    "children": [
+                      {
+                        "id": "gov-structured-theme-table-head-row",
+                        "part": "shadcn:table-row",
+                        "children": [
+                          {
+                            "id": "gov-structured-theme-table-h-token",
+                            "part": "shadcn:table-head",
+                            "props": {
+                              "text": {
+                                "$t": "console:materials.colToken"
+                              }
+                            }
+                          },
+                          {
+                            "id": "gov-structured-theme-table-h-dark",
+                            "part": "shadcn:table-head",
+                            "props": {
+                              "text": {
+                                "$t": "console:materials.colDark"
+                              }
+                            }
+                          },
+                          {
+                            "id": "gov-structured-theme-table-h-light",
+                            "part": "shadcn:table-head",
+                            "props": {
+                              "text": {
+                                "$t": "console:materials.colLight"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "gov-structured-theme-table-body",
+                    "part": "shadcn:table-body",
+                    "template": {
+                      "rows": {
+                        "derive": "governance-editor-view",
+                        "select": "themeRows"
+                      },
+                      "itemKey": "id"
+                    },
+                    "children": [
+                      {
+                        "id": "gov-structured-theme-table-row",
+                        "part": "shadcn:table-row",
+                        "children": [
+                          {
+                            "id": "gov-structured-theme-table-c-token",
+                            "part": "shadcn:table-cell",
+                            "props": {},
+                            "children": [
+                              {
+                                "id": "gov-structured-theme-table-c-token-text",
+                                "part": "shadcn:text",
+                                "className": "font-bold",
+                                "props": {
+                                  "text": {
+                                    "$item": "token"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "gov-structured-theme-table-c-dark",
+                            "part": "shadcn:table-cell",
+                            "props": {
+                              "text": {
+                                "$item": "dark"
+                              }
+                            }
+                          },
+                          {
+                            "id": "gov-structured-theme-table-c-light",
+                            "part": "shadcn:table-cell",
+                            "props": {
+                              "text": {
+                                "$item": "light"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
                 "when": {
                   "derive": "governance-editor-view",
                   "select": "isThemeKind"
-                },
-                "bind": {
-                  "columns": {
-                    "derive": "governance-editor-view",
-                    "select": "themeColumns"
-                  },
-                  "rows": {
-                    "derive": "governance-editor-view",
-                    "select": "themeRows"
-                  }
                 }
               },
               {

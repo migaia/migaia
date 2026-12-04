@@ -1,6 +1,6 @@
 /**
  * Shadcn table primitive part (`shadcn:table-row`): One table row (<tr>) holding head or data
- * cells.
+ * cells. A row reports `press` when clicked, for example to open the record it shows.
  */
 import type { ReactNode } from 'react'
 import { TableRow } from '../../ui/table.tsx'
@@ -11,6 +11,7 @@ import type { IShadcnPartInput } from '../../helpers.ts'
 type IShadcnTableRowProps = {
   readonly testId?: string
   readonly children?: ReactNode
+  readonly onPress?: () => void
 } & IRootProps
 
 export default definePart({
@@ -22,7 +23,7 @@ export default definePart({
   props: {
     testId: 'string'
   },
-  events: [],
+  events: ['press'],
   editor: {
     examples: [{ testId: 'order-row-1' }],
     preview: {
@@ -44,7 +45,7 @@ export default definePart({
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
 
-/** Renders the shadcn `TableRow` element with root attrs, style and children. */
+/** Renders the shadcn `TableRow` element with root attrs, style and children; reports clicks. */
 export function ShadcnTableRow(props: IShadcnTableRowProps) {
   /** Optional explicit `data-testid` override when `testId` prop is supplied. */
   const testAttr = props.testId !== undefined ? { 'data-testid': props.testId } : undefined
@@ -54,6 +55,7 @@ export function ShadcnTableRow(props: IShadcnTableRowProps) {
       {...testAttr}
       style={props.style}
       className={props.className}
+      onClick={() => props.onPress?.()}
     >
       {props.children}
     </TableRow>

@@ -54,7 +54,12 @@ import { TianshuSearchTriggerPart as Part_shadcn_tianshu_search_trigger } from '
 import { ShadcnSegment as Part_shadcn_segment } from '@migaia/part-plugin-shadcn/parts/segment'
 import { ShadcnSegmented as Part_shadcn_segmented } from '@migaia/part-plugin-shadcn/parts/segmented'
 import { ShadcnHeading as Part_shadcn_heading } from '@migaia/part-plugin-shadcn/parts/heading'
-import { TianshuDataTablePart as Part_shadcn_tianshu_data_table } from '@migaia/part-plugin-shadcn/parts/tianshu-data-table'
+import { ShadcnTableHead as Part_shadcn_table_head } from '@migaia/part-plugin-shadcn/parts/table-head'
+import { ShadcnTableRow as Part_shadcn_table_row } from '@migaia/part-plugin-shadcn/parts/table-row'
+import { ShadcnTableHeader as Part_shadcn_table_header } from '@migaia/part-plugin-shadcn/parts/table-header'
+import { ShadcnTableCell as Part_shadcn_table_cell } from '@migaia/part-plugin-shadcn/parts/table-cell'
+import { ShadcnTableBody as Part_shadcn_table_body } from '@migaia/part-plugin-shadcn/parts/table-body'
+import { ShadcnTable as Part_shadcn_table } from '@migaia/part-plugin-shadcn/parts/table'
 import { TianshuToastStackPart as Part_shadcn_tianshu_toast_stack } from '@migaia/part-plugin-shadcn/parts/tianshu-toast-stack'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { TianshuDialogPart as Part_shadcn_tianshu_dialog } from '@migaia/part-plugin-shadcn/parts/tianshu-dialog'
@@ -1882,6 +1887,238 @@ const Node_platform_integrations_sec_intro = memo(function Node_platform_integra
   )
 })
 
+/** Node "platform-integrations-table-h-name" · part shadcn:table-head · pages/platform-admin.json */
+const Node_platform_integrations_table_h_name = memo(
+  function Node_platform_integrations_table_h_name() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:common.name')} />
+  }
+)
+
+/**
+ * Node "platform-integrations-table-h-category" · part shadcn:table-head ·
+ * pages/platform-admin.json
+ */
+const Node_platform_integrations_table_h_category = memo(
+  function Node_platform_integrations_table_h_category() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:platform.colCategory')} />
+  }
+)
+
+/** Node "platform-integrations-table-h-status" · part shadcn:table-head · pages/platform-admin.json */
+const Node_platform_integrations_table_h_status = memo(
+  function Node_platform_integrations_table_h_status() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:platform.colStatus')} />
+  }
+)
+
+/** Node "platform-integrations-table-h-version" · part shadcn:table-head · pages/platform-admin.json */
+const Node_platform_integrations_table_h_version = memo(
+  function Node_platform_integrations_table_h_version() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_platform_admin_view() as any)?.['hasIntegrationVersion']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_table_head
+        text={t('console:materials.colVersion')}
+        align={'right'}
+        className={'ts-actions'}
+      />
+    )
+  }
+)
+
+/** Node "platform-integrations-table-head-row" · part shadcn:table-row · pages/platform-admin.json */
+const Node_platform_integrations_table_head_row = memo(
+  function Node_platform_integrations_table_head_row() {
+    return (
+      <Part_shadcn_table_row>
+        <Node_platform_integrations_table_h_name />
+        <Node_platform_integrations_table_h_category />
+        <Node_platform_integrations_table_h_status />
+        <Node_platform_integrations_table_h_version />
+      </Part_shadcn_table_row>
+    )
+  }
+)
+
+/** Node "platform-integrations-table-header" · part shadcn:table-header · pages/platform-admin.json */
+const Node_platform_integrations_table_header = memo(
+  function Node_platform_integrations_table_header() {
+    return (
+      <Part_shadcn_table_header>
+        <Node_platform_integrations_table_head_row />
+      </Part_shadcn_table_header>
+    )
+  }
+)
+
+/** Node "platform-integrations-table-c-name-text" · part shadcn:text · pages/platform-admin.json */
+const Node_platform_integrations_table_c_name_text = memo(
+  function Node_platform_integrations_table_c_name_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text text={(item as any)?.['name'] as any} className={'font-bold'} />
+  }
+)
+
+/** Node "platform-integrations-table-c-name" · part shadcn:table-cell · pages/platform-admin.json */
+const Node_platform_integrations_table_c_name = memo(
+  function Node_platform_integrations_table_c_name(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell>
+        <Node_platform_integrations_table_c_name_text item={item} itemIndex={itemIndex} />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
+
+/** Node "platform-integrations-table-c-category-text" · part shadcn:text · pages/platform-admin.json */
+const Node_platform_integrations_table_c_category_text = memo(
+  function Node_platform_integrations_table_c_category_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text text={(item as any)?.['category'] as any} className={'ts-tag'} />
+  }
+)
+
+/**
+ * Node "platform-integrations-table-c-category" · part shadcn:table-cell ·
+ * pages/platform-admin.json
+ */
+const Node_platform_integrations_table_c_category = memo(
+  function Node_platform_integrations_table_c_category(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell>
+        <Node_platform_integrations_table_c_category_text item={item} itemIndex={itemIndex} />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
+
+/** Node "platform-integrations-table-c-status-text" · part shadcn:text · pages/platform-admin.json */
+const Node_platform_integrations_table_c_status_text = memo(
+  function Node_platform_integrations_table_c_status_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text text={(item as any)?.['status'] as any} className={'ts-tag'} />
+  }
+)
+
+/** Node "platform-integrations-table-c-status" · part shadcn:table-cell · pages/platform-admin.json */
+const Node_platform_integrations_table_c_status = memo(
+  function Node_platform_integrations_table_c_status(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell>
+        <Node_platform_integrations_table_c_status_text item={item} itemIndex={itemIndex} />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
+
+/** Node "platform-integrations-table-c-version" · part shadcn:table-cell · pages/platform-admin.json */
+const Node_platform_integrations_table_c_version = memo(
+  function Node_platform_integrations_table_c_version(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const cond_0 = (useDerive_platform_admin_view() as any)?.['hasIntegrationVersion']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_table_cell
+        text={(item as any)?.['version'] as any}
+        align={'right'}
+        className={'ts-actions'}
+      />
+    )
+  }
+)
+
+/** Node "platform-integrations-table-row" · part shadcn:table-row · pages/platform-admin.json */
+const Node_platform_integrations_table_row = memo(
+  function Node_platform_integrations_table_row(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_row>
+        <Node_platform_integrations_table_c_name item={item} itemIndex={itemIndex} />
+        <Node_platform_integrations_table_c_category item={item} itemIndex={itemIndex} />
+        <Node_platform_integrations_table_c_status item={item} itemIndex={itemIndex} />
+        <Node_platform_integrations_table_c_version item={item} itemIndex={itemIndex} />
+      </Part_shadcn_table_row>
+    )
+  }
+)
+
+/** Node "platform-integrations-table-body" · part shadcn:table-body · pages/platform-admin.json */
+const Node_platform_integrations_table_body = memo(
+  function Node_platform_integrations_table_body() {
+    const tplRows = (useDerive_platform_admin_view() as any)?.['integrationRows']
+    return (
+      <Part_shadcn_table_body>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_platform_integrations_table_row
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_table_body>
+    )
+  }
+)
+
+/** Node "platform-integrations-table" · part shadcn:table · pages/platform-admin.json */
+const Node_platform_integrations_table = memo(function Node_platform_integrations_table() {
+  const cond_0 = (useDerive_platform_admin_view() as any)?.['hasIntegrationRows']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_table className={'ts-table'}>
+      <Node_platform_integrations_table_header />
+      <Node_platform_integrations_table_body />
+    </Part_shadcn_table>
+  )
+})
+
 /** Node "platform-integrations-empty-title" · part shadcn:heading · pages/platform-admin.json */
 const Node_platform_integrations_empty_title = memo(
   function Node_platform_integrations_empty_title() {
@@ -1905,6 +2142,8 @@ const Node_platform_integrations_empty_description = memo(
 
 /** Node "platform-integrations-empty" · part shadcn:stack · pages/platform-admin.json */
 const Node_platform_integrations_empty = memo(function Node_platform_integrations_empty() {
+  const cond_0 = (useDerive_platform_admin_view() as any)?.['hasIntegrationRows']
+  if (cond_0) return null
   return (
     <Part_shadcn_stack gap={'3'} align={'center'} className={'ts-empty'}>
       <Node_platform_integrations_empty_title />
@@ -1913,22 +2152,12 @@ const Node_platform_integrations_empty = memo(function Node_platform_integration
   )
 })
 
-/** Node "platform-integrations-table" · part shadcn:tianshu-data-table · pages/platform-admin.json */
-const Node_platform_integrations_table = memo(function Node_platform_integrations_table() {
-  const columns = (useDerive_platform_admin_view() as any)?.['integrationColumns']
-  const rows = (useDerive_platform_admin_view() as any)?.['integrationRows']
-  return (
-    <Part_shadcn_tianshu_data_table columns={columns} rows={rows}>
-      <Node_platform_integrations_empty />
-    </Part_shadcn_tianshu_data_table>
-  )
-})
-
 /** Node "platform-integrations-sec-body" · part shadcn:stack · pages/platform-admin.json */
 const Node_platform_integrations_sec_body = memo(function Node_platform_integrations_sec_body() {
   return (
     <Part_shadcn_stack gap={'0'}>
       <Node_platform_integrations_table />
+      <Node_platform_integrations_empty />
     </Part_shadcn_stack>
   )
 })
@@ -1958,6 +2187,161 @@ const Node_platform_presets_sec_intro = memo(function Node_platform_presets_sec_
   )
 })
 
+/** Node "platform-presets-table-h-name" · part shadcn:table-head · pages/platform-admin.json */
+const Node_platform_presets_table_h_name = memo(function Node_platform_presets_table_h_name() {
+  const t = useT(i18n)
+  return <Part_shadcn_table_head text={t('console:common.name')} />
+})
+
+/** Node "platform-presets-table-h-id" · part shadcn:table-head · pages/platform-admin.json */
+const Node_platform_presets_table_h_id = memo(function Node_platform_presets_table_h_id() {
+  const t = useT(i18n)
+  return <Part_shadcn_table_head text={t('console:common.id')} />
+})
+
+/** Node "platform-presets-table-h-version" · part shadcn:table-head · pages/platform-admin.json */
+const Node_platform_presets_table_h_version = memo(
+  function Node_platform_presets_table_h_version() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_platform_admin_view() as any)?.['hasPresetVersion']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_table_head
+        text={t('console:materials.colVersion')}
+        align={'right'}
+        className={'ts-actions'}
+      />
+    )
+  }
+)
+
+/** Node "platform-presets-table-head-row" · part shadcn:table-row · pages/platform-admin.json */
+const Node_platform_presets_table_head_row = memo(function Node_platform_presets_table_head_row() {
+  return (
+    <Part_shadcn_table_row>
+      <Node_platform_presets_table_h_name />
+      <Node_platform_presets_table_h_id />
+      <Node_platform_presets_table_h_version />
+    </Part_shadcn_table_row>
+  )
+})
+
+/** Node "platform-presets-table-header" · part shadcn:table-header · pages/platform-admin.json */
+const Node_platform_presets_table_header = memo(function Node_platform_presets_table_header() {
+  return (
+    <Part_shadcn_table_header>
+      <Node_platform_presets_table_head_row />
+    </Part_shadcn_table_header>
+  )
+})
+
+/** Node "platform-presets-table-c-name-text" · part shadcn:text · pages/platform-admin.json */
+const Node_platform_presets_table_c_name_text = memo(
+  function Node_platform_presets_table_c_name_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text text={(item as any)?.['name'] as any} className={'font-bold'} />
+  }
+)
+
+/** Node "platform-presets-table-c-name" · part shadcn:table-cell · pages/platform-admin.json */
+const Node_platform_presets_table_c_name = memo(
+  function Node_platform_presets_table_c_name(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell>
+        <Node_platform_presets_table_c_name_text item={item} itemIndex={itemIndex} />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
+
+/** Node "platform-presets-table-c-id" · part shadcn:table-cell · pages/platform-admin.json */
+const Node_platform_presets_table_c_id = memo(function Node_platform_presets_table_c_id(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return <Part_shadcn_table_cell text={(item as any)?.['id'] as any} />
+})
+
+/** Node "platform-presets-table-c-version" · part shadcn:table-cell · pages/platform-admin.json */
+const Node_platform_presets_table_c_version = memo(
+  function Node_platform_presets_table_c_version(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const cond_0 = (useDerive_platform_admin_view() as any)?.['hasPresetVersion']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_table_cell
+        text={(item as any)?.['version'] as any}
+        align={'right'}
+        className={'ts-actions'}
+      />
+    )
+  }
+)
+
+/** Node "platform-presets-table-row" · part shadcn:table-row · pages/platform-admin.json */
+const Node_platform_presets_table_row = memo(function Node_platform_presets_table_row(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_table_row>
+      <Node_platform_presets_table_c_name item={item} itemIndex={itemIndex} />
+      <Node_platform_presets_table_c_id item={item} itemIndex={itemIndex} />
+      <Node_platform_presets_table_c_version item={item} itemIndex={itemIndex} />
+    </Part_shadcn_table_row>
+  )
+})
+
+/** Node "platform-presets-table-body" · part shadcn:table-body · pages/platform-admin.json */
+const Node_platform_presets_table_body = memo(function Node_platform_presets_table_body() {
+  const tplRows = (useDerive_platform_admin_view() as any)?.['presetRows']
+  return (
+    <Part_shadcn_table_body>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_platform_presets_table_row
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_table_body>
+  )
+})
+
+/** Node "platform-presets-table" · part shadcn:table · pages/platform-admin.json */
+const Node_platform_presets_table = memo(function Node_platform_presets_table() {
+  const cond_0 = (useDerive_platform_admin_view() as any)?.['hasPresetRows']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_table className={'ts-table'}>
+      <Node_platform_presets_table_header />
+      <Node_platform_presets_table_body />
+    </Part_shadcn_table>
+  )
+})
+
 /** Node "platform-presets-empty-title" · part shadcn:heading · pages/platform-admin.json */
 const Node_platform_presets_empty_title = memo(function Node_platform_presets_empty_title() {
   const t = useT(i18n)
@@ -1976,6 +2360,8 @@ const Node_platform_presets_empty_description = memo(
 
 /** Node "platform-presets-empty" · part shadcn:stack · pages/platform-admin.json */
 const Node_platform_presets_empty = memo(function Node_platform_presets_empty() {
+  const cond_0 = (useDerive_platform_admin_view() as any)?.['hasPresetRows']
+  if (cond_0) return null
   return (
     <Part_shadcn_stack gap={'3'} align={'center'} className={'ts-empty'}>
       <Node_platform_presets_empty_title />
@@ -1984,22 +2370,12 @@ const Node_platform_presets_empty = memo(function Node_platform_presets_empty() 
   )
 })
 
-/** Node "platform-presets-table" · part shadcn:tianshu-data-table · pages/platform-admin.json */
-const Node_platform_presets_table = memo(function Node_platform_presets_table() {
-  const columns = (useDerive_platform_admin_view() as any)?.['presetColumns']
-  const rows = (useDerive_platform_admin_view() as any)?.['presetRows']
-  return (
-    <Part_shadcn_tianshu_data_table columns={columns} rows={rows}>
-      <Node_platform_presets_empty />
-    </Part_shadcn_tianshu_data_table>
-  )
-})
-
 /** Node "platform-presets-sec-body" · part shadcn:stack · pages/platform-admin.json */
 const Node_platform_presets_sec_body = memo(function Node_platform_presets_sec_body() {
   return (
     <Part_shadcn_stack gap={'0'}>
       <Node_platform_presets_table />
+      <Node_platform_presets_empty />
     </Part_shadcn_stack>
   )
 })
@@ -2029,6 +2405,185 @@ const Node_platform_libraries_sec_intro = memo(function Node_platform_libraries_
   )
 })
 
+/** Node "platform-libraries-table-h-name" · part shadcn:table-head · pages/platform-admin.json */
+const Node_platform_libraries_table_h_name = memo(function Node_platform_libraries_table_h_name() {
+  const t = useT(i18n)
+  return <Part_shadcn_table_head text={t('console:common.name')} />
+})
+
+/** Node "platform-libraries-table-h-id" · part shadcn:table-head · pages/platform-admin.json */
+const Node_platform_libraries_table_h_id = memo(function Node_platform_libraries_table_h_id() {
+  const t = useT(i18n)
+  return <Part_shadcn_table_head text={t('console:common.id')} />
+})
+
+/** Node "platform-libraries-table-h-version" · part shadcn:table-head · pages/platform-admin.json */
+const Node_platform_libraries_table_h_version = memo(
+  function Node_platform_libraries_table_h_version() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_platform_catalog_view() as any)?.['hasLibraryVersion']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_table_head
+        text={t('console:materials.colVersion')}
+        align={'right'}
+        className={'ts-actions'}
+      />
+    )
+  }
+)
+
+/** Node "platform-libraries-table-head-row" · part shadcn:table-row · pages/platform-admin.json */
+const Node_platform_libraries_table_head_row = memo(
+  function Node_platform_libraries_table_head_row() {
+    return (
+      <Part_shadcn_table_row>
+        <Node_platform_libraries_table_h_name />
+        <Node_platform_libraries_table_h_id />
+        <Node_platform_libraries_table_h_version />
+      </Part_shadcn_table_row>
+    )
+  }
+)
+
+/** Node "platform-libraries-table-header" · part shadcn:table-header · pages/platform-admin.json */
+const Node_platform_libraries_table_header = memo(function Node_platform_libraries_table_header() {
+  return (
+    <Part_shadcn_table_header>
+      <Node_platform_libraries_table_head_row />
+    </Part_shadcn_table_header>
+  )
+})
+
+/** Node "platform-libraries-table-c-name-mono" · part shadcn:text · pages/platform-admin.json */
+const Node_platform_libraries_table_c_name_mono = memo(
+  function Node_platform_libraries_table_c_name_mono(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    if (!(item as any)?.['nameMono']) return null
+    return (
+      <Part_shadcn_text text={(item as any)?.['name'] as any} className={'ts-mono font-mono'} />
+    )
+  }
+)
+
+/** Node "platform-libraries-table-c-name-text" · part shadcn:text · pages/platform-admin.json */
+const Node_platform_libraries_table_c_name_text = memo(
+  function Node_platform_libraries_table_c_name_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    if ((item as any)?.['nameMono']) return null
+    return <Part_shadcn_text text={(item as any)?.['name'] as any} className={'font-bold'} />
+  }
+)
+
+/** Node "platform-libraries-table-c-name" · part shadcn:table-cell · pages/platform-admin.json */
+const Node_platform_libraries_table_c_name = memo(
+  function Node_platform_libraries_table_c_name(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell>
+        <Node_platform_libraries_table_c_name_mono item={item} itemIndex={itemIndex} />
+        <Node_platform_libraries_table_c_name_text item={item} itemIndex={itemIndex} />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
+
+/** Node "platform-libraries-table-c-id" · part shadcn:table-cell · pages/platform-admin.json */
+const Node_platform_libraries_table_c_id = memo(
+  function Node_platform_libraries_table_c_id(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_table_cell text={(item as any)?.['id'] as any} />
+  }
+)
+
+/** Node "platform-libraries-table-c-version" · part shadcn:table-cell · pages/platform-admin.json */
+const Node_platform_libraries_table_c_version = memo(
+  function Node_platform_libraries_table_c_version(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const cond_0 = (useDerive_platform_catalog_view() as any)?.['hasLibraryVersion']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_table_cell
+        text={(item as any)?.['version'] as any}
+        align={'right'}
+        className={'ts-actions'}
+      />
+    )
+  }
+)
+
+/** Node "platform-libraries-table-row" · part shadcn:table-row · pages/platform-admin.json */
+const Node_platform_libraries_table_row = memo(
+  function Node_platform_libraries_table_row(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_row>
+        <Node_platform_libraries_table_c_name item={item} itemIndex={itemIndex} />
+        <Node_platform_libraries_table_c_id item={item} itemIndex={itemIndex} />
+        <Node_platform_libraries_table_c_version item={item} itemIndex={itemIndex} />
+      </Part_shadcn_table_row>
+    )
+  }
+)
+
+/** Node "platform-libraries-table-body" · part shadcn:table-body · pages/platform-admin.json */
+const Node_platform_libraries_table_body = memo(function Node_platform_libraries_table_body() {
+  const tplRows = (useDerive_platform_catalog_view() as any)?.['libraryRows']
+  return (
+    <Part_shadcn_table_body>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_platform_libraries_table_row
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_table_body>
+  )
+})
+
+/** Node "platform-libraries-table" · part shadcn:table · pages/platform-admin.json */
+const Node_platform_libraries_table = memo(function Node_platform_libraries_table() {
+  const cond_0 = (useDerive_platform_catalog_view() as any)?.['hasLibraryRows']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_table className={'ts-table'}>
+      <Node_platform_libraries_table_header />
+      <Node_platform_libraries_table_body />
+    </Part_shadcn_table>
+  )
+})
+
 /** Node "platform-libraries-empty-title" · part shadcn:heading · pages/platform-admin.json */
 const Node_platform_libraries_empty_title = memo(function Node_platform_libraries_empty_title() {
   const t = useT(i18n)
@@ -2047,6 +2602,8 @@ const Node_platform_libraries_empty_description = memo(
 
 /** Node "platform-libraries-empty" · part shadcn:stack · pages/platform-admin.json */
 const Node_platform_libraries_empty = memo(function Node_platform_libraries_empty() {
+  const cond_0 = (useDerive_platform_catalog_view() as any)?.['hasLibraryRows']
+  if (cond_0) return null
   return (
     <Part_shadcn_stack gap={'3'} align={'center'} className={'ts-empty'}>
       <Node_platform_libraries_empty_title />
@@ -2055,22 +2612,12 @@ const Node_platform_libraries_empty = memo(function Node_platform_libraries_empt
   )
 })
 
-/** Node "platform-libraries-table" · part shadcn:tianshu-data-table · pages/platform-admin.json */
-const Node_platform_libraries_table = memo(function Node_platform_libraries_table() {
-  const columns = (useDerive_platform_catalog_view() as any)?.['libraryColumns']
-  const rows = (useDerive_platform_catalog_view() as any)?.['libraryRows']
-  return (
-    <Part_shadcn_tianshu_data_table columns={columns} rows={rows}>
-      <Node_platform_libraries_empty />
-    </Part_shadcn_tianshu_data_table>
-  )
-})
-
 /** Node "platform-libraries-sec-body" · part shadcn:stack · pages/platform-admin.json */
 const Node_platform_libraries_sec_body = memo(function Node_platform_libraries_sec_body() {
   return (
     <Part_shadcn_stack gap={'0'}>
       <Node_platform_libraries_table />
+      <Node_platform_libraries_empty />
     </Part_shadcn_stack>
   )
 })
@@ -2100,6 +2647,158 @@ const Node_platform_users_sec_intro = memo(function Node_platform_users_sec_intr
   )
 })
 
+/** Node "platform-users-table-h-name" · part shadcn:table-head · pages/platform-admin.json */
+const Node_platform_users_table_h_name = memo(function Node_platform_users_table_h_name() {
+  const t = useT(i18n)
+  return <Part_shadcn_table_head text={t('console:common.name')} />
+})
+
+/** Node "platform-users-table-h-email" · part shadcn:table-head · pages/platform-admin.json */
+const Node_platform_users_table_h_email = memo(function Node_platform_users_table_h_email() {
+  const t = useT(i18n)
+  return <Part_shadcn_table_head text={t('console:platform.colEmail')} />
+})
+
+/** Node "platform-users-table-h-role" · part shadcn:table-head · pages/platform-admin.json */
+const Node_platform_users_table_h_role = memo(function Node_platform_users_table_h_role() {
+  const t = useT(i18n)
+  return <Part_shadcn_table_head text={t('console:platform.colRole')} />
+})
+
+/** Node "platform-users-table-head-row" · part shadcn:table-row · pages/platform-admin.json */
+const Node_platform_users_table_head_row = memo(function Node_platform_users_table_head_row() {
+  return (
+    <Part_shadcn_table_row>
+      <Node_platform_users_table_h_name />
+      <Node_platform_users_table_h_email />
+      <Node_platform_users_table_h_role />
+    </Part_shadcn_table_row>
+  )
+})
+
+/** Node "platform-users-table-header" · part shadcn:table-header · pages/platform-admin.json */
+const Node_platform_users_table_header = memo(function Node_platform_users_table_header() {
+  return (
+    <Part_shadcn_table_header>
+      <Node_platform_users_table_head_row />
+    </Part_shadcn_table_header>
+  )
+})
+
+/** Node "platform-users-table-c-name-text" · part shadcn:text · pages/platform-admin.json */
+const Node_platform_users_table_c_name_text = memo(
+  function Node_platform_users_table_c_name_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text text={(item as any)?.['name'] as any} className={'font-bold'} />
+  }
+)
+
+/** Node "platform-users-table-c-name" · part shadcn:table-cell · pages/platform-admin.json */
+const Node_platform_users_table_c_name = memo(function Node_platform_users_table_c_name(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_table_cell>
+      <Node_platform_users_table_c_name_text item={item} itemIndex={itemIndex} />
+    </Part_shadcn_table_cell>
+  )
+})
+
+/** Node "platform-users-table-c-email" · part shadcn:table-cell · pages/platform-admin.json */
+const Node_platform_users_table_c_email = memo(
+  function Node_platform_users_table_c_email(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_table_cell text={(item as any)?.['email'] as any} />
+  }
+)
+
+/** Node "platform-users-table-c-role-text" · part shadcn:text · pages/platform-admin.json */
+const Node_platform_users_table_c_role_text = memo(
+  function Node_platform_users_table_c_role_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text text={(item as any)?.['role'] as any} className={'ts-tag'} />
+  }
+)
+
+/** Node "platform-users-table-c-role" · part shadcn:table-cell · pages/platform-admin.json */
+const Node_platform_users_table_c_role = memo(function Node_platform_users_table_c_role(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_table_cell>
+      <Node_platform_users_table_c_role_text item={item} itemIndex={itemIndex} />
+    </Part_shadcn_table_cell>
+  )
+})
+
+/** Node "platform-users-table-row" · part shadcn:table-row · pages/platform-admin.json */
+const Node_platform_users_table_row = memo(function Node_platform_users_table_row(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_table_row>
+      <Node_platform_users_table_c_name item={item} itemIndex={itemIndex} />
+      <Node_platform_users_table_c_email item={item} itemIndex={itemIndex} />
+      <Node_platform_users_table_c_role item={item} itemIndex={itemIndex} />
+    </Part_shadcn_table_row>
+  )
+})
+
+/** Node "platform-users-table-body" · part shadcn:table-body · pages/platform-admin.json */
+const Node_platform_users_table_body = memo(function Node_platform_users_table_body() {
+  const tplRows = (useDerive_platform_catalog_view() as any)?.['userRows']
+  return (
+    <Part_shadcn_table_body>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_platform_users_table_row
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_table_body>
+  )
+})
+
+/** Node "platform-users-table" · part shadcn:table · pages/platform-admin.json */
+const Node_platform_users_table = memo(function Node_platform_users_table() {
+  const cond_0 = (useDerive_platform_catalog_view() as any)?.['hasUserRows']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_table className={'ts-table'}>
+      <Node_platform_users_table_header />
+      <Node_platform_users_table_body />
+    </Part_shadcn_table>
+  )
+})
+
 /** Node "platform-users-empty-title" · part shadcn:heading · pages/platform-admin.json */
 const Node_platform_users_empty_title = memo(function Node_platform_users_empty_title() {
   const t = useT(i18n)
@@ -2116,6 +2815,8 @@ const Node_platform_users_empty_description = memo(
 
 /** Node "platform-users-empty" · part shadcn:stack · pages/platform-admin.json */
 const Node_platform_users_empty = memo(function Node_platform_users_empty() {
+  const cond_0 = (useDerive_platform_catalog_view() as any)?.['hasUserRows']
+  if (cond_0) return null
   return (
     <Part_shadcn_stack gap={'3'} align={'center'} className={'ts-empty'}>
       <Node_platform_users_empty_title />
@@ -2124,22 +2825,12 @@ const Node_platform_users_empty = memo(function Node_platform_users_empty() {
   )
 })
 
-/** Node "platform-users-table" · part shadcn:tianshu-data-table · pages/platform-admin.json */
-const Node_platform_users_table = memo(function Node_platform_users_table() {
-  const columns = (useDerive_platform_catalog_view() as any)?.['userColumns']
-  const rows = (useDerive_platform_catalog_view() as any)?.['userRows']
-  return (
-    <Part_shadcn_tianshu_data_table columns={columns} rows={rows}>
-      <Node_platform_users_empty />
-    </Part_shadcn_tianshu_data_table>
-  )
-})
-
 /** Node "platform-users-sec-body" · part shadcn:stack · pages/platform-admin.json */
 const Node_platform_users_sec_body = memo(function Node_platform_users_sec_body() {
   return (
     <Part_shadcn_stack gap={'0'}>
       <Node_platform_users_table />
+      <Node_platform_users_empty />
     </Part_shadcn_stack>
   )
 })

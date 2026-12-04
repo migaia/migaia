@@ -56,7 +56,12 @@ import { ShadcnSegmented as Part_shadcn_segmented } from '@migaia/part-plugin-sh
 import { ShadcnHeading as Part_shadcn_heading } from '@migaia/part-plugin-shadcn/parts/heading'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
-import { TianshuDataTablePart as Part_shadcn_tianshu_data_table } from '@migaia/part-plugin-shadcn/parts/tianshu-data-table'
+import { ShadcnTableHead as Part_shadcn_table_head } from '@migaia/part-plugin-shadcn/parts/table-head'
+import { ShadcnTableRow as Part_shadcn_table_row } from '@migaia/part-plugin-shadcn/parts/table-row'
+import { ShadcnTableHeader as Part_shadcn_table_header } from '@migaia/part-plugin-shadcn/parts/table-header'
+import { ShadcnTableCell as Part_shadcn_table_cell } from '@migaia/part-plugin-shadcn/parts/table-cell'
+import { ShadcnTableBody as Part_shadcn_table_body } from '@migaia/part-plugin-shadcn/parts/table-body'
+import { ShadcnTable as Part_shadcn_table } from '@migaia/part-plugin-shadcn/parts/table'
 import { TianshuToastStackPart as Part_shadcn_tianshu_toast_stack } from '@migaia/part-plugin-shadcn/parts/tianshu-toast-stack'
 import { TianshuDialogPart as Part_shadcn_tianshu_dialog } from '@migaia/part-plugin-shadcn/parts/tianshu-dialog'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
@@ -1817,6 +1822,153 @@ const Node_profile_outbox_section_intro = memo(function Node_profile_outbox_sect
   )
 })
 
+/** Node "profile-outbox-table-h-to" · part shadcn:table-head · pages/profile-outbox.json */
+const Node_profile_outbox_table_h_to = memo(function Node_profile_outbox_table_h_to() {
+  const t = useT(i18n)
+  return <Part_shadcn_table_head text={t('console:profile.colTo')} />
+})
+
+/** Node "profile-outbox-table-h-subject" · part shadcn:table-head · pages/profile-outbox.json */
+const Node_profile_outbox_table_h_subject = memo(function Node_profile_outbox_table_h_subject() {
+  const t = useT(i18n)
+  return <Part_shadcn_table_head text={t('console:profile.colSubject')} />
+})
+
+/** Node "profile-outbox-table-h-when" · part shadcn:table-head · pages/profile-outbox.json */
+const Node_profile_outbox_table_h_when = memo(function Node_profile_outbox_table_h_when() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_table_head
+      text={t('console:builds.colTime')}
+      align={'right'}
+      className={'ts-actions'}
+    />
+  )
+})
+
+/** Node "profile-outbox-table-head-row" · part shadcn:table-row · pages/profile-outbox.json */
+const Node_profile_outbox_table_head_row = memo(function Node_profile_outbox_table_head_row() {
+  return (
+    <Part_shadcn_table_row>
+      <Node_profile_outbox_table_h_to />
+      <Node_profile_outbox_table_h_subject />
+      <Node_profile_outbox_table_h_when />
+    </Part_shadcn_table_row>
+  )
+})
+
+/** Node "profile-outbox-table-header" · part shadcn:table-header · pages/profile-outbox.json */
+const Node_profile_outbox_table_header = memo(function Node_profile_outbox_table_header() {
+  return (
+    <Part_shadcn_table_header>
+      <Node_profile_outbox_table_head_row />
+    </Part_shadcn_table_header>
+  )
+})
+
+/** Node "profile-outbox-table-c-to-text" · part shadcn:text · pages/profile-outbox.json */
+const Node_profile_outbox_table_c_to_text = memo(
+  function Node_profile_outbox_table_c_to_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text text={(item as any)?.['to'] as any} className={'font-bold'} />
+  }
+)
+
+/** Node "profile-outbox-table-c-to" · part shadcn:table-cell · pages/profile-outbox.json */
+const Node_profile_outbox_table_c_to = memo(function Node_profile_outbox_table_c_to(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_table_cell>
+      <Node_profile_outbox_table_c_to_text item={item} itemIndex={itemIndex} />
+    </Part_shadcn_table_cell>
+  )
+})
+
+/** Node "profile-outbox-table-c-subject" · part shadcn:table-cell · pages/profile-outbox.json */
+const Node_profile_outbox_table_c_subject = memo(
+  function Node_profile_outbox_table_c_subject(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_table_cell text={(item as any)?.['subject'] as any} />
+  }
+)
+
+/** Node "profile-outbox-table-c-when" · part shadcn:table-cell · pages/profile-outbox.json */
+const Node_profile_outbox_table_c_when = memo(function Node_profile_outbox_table_c_when(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_table_cell
+      text={(item as any)?.['when'] as any}
+      align={'right'}
+      className={'ts-actions'}
+    />
+  )
+})
+
+/** Node "profile-outbox-table-row" · part shadcn:table-row · pages/profile-outbox.json */
+const Node_profile_outbox_table_row = memo(function Node_profile_outbox_table_row(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_table_row>
+      <Node_profile_outbox_table_c_to item={item} itemIndex={itemIndex} />
+      <Node_profile_outbox_table_c_subject item={item} itemIndex={itemIndex} />
+      <Node_profile_outbox_table_c_when item={item} itemIndex={itemIndex} />
+    </Part_shadcn_table_row>
+  )
+})
+
+/** Node "profile-outbox-table-body" · part shadcn:table-body · pages/profile-outbox.json */
+const Node_profile_outbox_table_body = memo(function Node_profile_outbox_table_body() {
+  const tplRows = (useDerive_members_outbox_view() as any)?.['outboxRows']
+  return (
+    <Part_shadcn_table_body>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_profile_outbox_table_row
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_table_body>
+  )
+})
+
+/** Node "profile-outbox-table" · part shadcn:table · pages/profile-outbox.json */
+const Node_profile_outbox_table = memo(function Node_profile_outbox_table() {
+  const cond_0 = (useDerive_members_outbox_view() as any)?.['hasOutbox']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_table className={'ts-table'}>
+      <Node_profile_outbox_table_header />
+      <Node_profile_outbox_table_body />
+    </Part_shadcn_table>
+  )
+})
+
 /** Node "profile-outbox-empty-title" · part shadcn:heading · pages/profile-outbox.json */
 const Node_profile_outbox_empty_title = memo(function Node_profile_outbox_empty_title() {
   const t = useT(i18n)
@@ -1833,6 +1985,8 @@ const Node_profile_outbox_empty_description = memo(
 
 /** Node "profile-outbox-empty" · part shadcn:stack · pages/profile-outbox.json */
 const Node_profile_outbox_empty = memo(function Node_profile_outbox_empty() {
+  const cond_0 = (useDerive_members_outbox_view() as any)?.['hasOutbox']
+  if (cond_0) return null
   return (
     <Part_shadcn_stack gap={'3'} align={'center'} className={'ts-empty'}>
       <Node_profile_outbox_empty_title />
@@ -1841,22 +1995,12 @@ const Node_profile_outbox_empty = memo(function Node_profile_outbox_empty() {
   )
 })
 
-/** Node "profile-outbox-table" · part shadcn:tianshu-data-table · pages/profile-outbox.json */
-const Node_profile_outbox_table = memo(function Node_profile_outbox_table() {
-  const columns = (useDerive_members_outbox_view() as any)?.['outboxColumns']
-  const rows = (useDerive_members_outbox_view() as any)?.['outboxRows']
-  return (
-    <Part_shadcn_tianshu_data_table columns={columns} rows={rows}>
-      <Node_profile_outbox_empty />
-    </Part_shadcn_tianshu_data_table>
-  )
-})
-
 /** Node "profile-outbox-section-body" · part shadcn:stack · pages/profile-outbox.json */
 const Node_profile_outbox_section_body = memo(function Node_profile_outbox_section_body() {
   return (
     <Part_shadcn_stack gap={'0'}>
       <Node_profile_outbox_table />
+      <Node_profile_outbox_empty />
     </Part_shadcn_stack>
   )
 })

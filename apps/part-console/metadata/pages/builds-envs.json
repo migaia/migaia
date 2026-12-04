@@ -193,64 +193,215 @@
       },
       {
         "id": "builds-table",
-        "part": "shadcn:tianshu-data-table",
-        "bind": {
-          "columns": {
-            "derive": "builds-audit-view",
-            "select": "buildColumns"
-          },
-          "rows": {
-            "derive": "builds-audit-view",
-            "select": "buildRows"
-          }
-        },
-        "on": {
-          "rowClick": {
-            "steps": [
-              {
-                "effect": "open-build-log",
-                "args": {
-                  "row": {
-                    "$event": true
-                  }
-                }
-              }
-            ]
-          }
-        },
+        "part": "shadcn:table",
+        "className": "ts-table",
         "children": [
           {
-            "id": "builds-empty",
-            "part": "shadcn:stack",
-            "className": "ts-empty",
-            "props": {
-              "gap": "3",
-              "align": "center"
+            "id": "builds-table-header",
+            "part": "shadcn:table-header",
+            "children": [
+              {
+                "id": "builds-table-head-row",
+                "part": "shadcn:table-row",
+                "children": [
+                  {
+                    "id": "builds-table-h-shortId",
+                    "part": "shadcn:table-head",
+                    "props": {
+                      "text": {
+                        "$t": "console:builds.colId"
+                      }
+                    }
+                  },
+                  {
+                    "id": "builds-table-h-env",
+                    "part": "shadcn:table-head",
+                    "props": {
+                      "text": {
+                        "$t": "console:builds.colEnv"
+                      }
+                    }
+                  },
+                  {
+                    "id": "builds-table-h-status",
+                    "part": "shadcn:table-head",
+                    "props": {
+                      "text": {
+                        "$t": "console:builds.colStatus"
+                      }
+                    }
+                  },
+                  {
+                    "id": "builds-table-h-logs",
+                    "part": "shadcn:table-head",
+                    "props": {
+                      "text": {
+                        "$t": "console:builds.logsAction"
+                      }
+                    }
+                  },
+                  {
+                    "id": "builds-table-h-createdAt",
+                    "part": "shadcn:table-head",
+                    "className": "ts-actions",
+                    "props": {
+                      "text": {
+                        "$t": "console:builds.colTime"
+                      },
+                      "align": "right"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "builds-table-body",
+            "part": "shadcn:table-body",
+            "template": {
+              "rows": {
+                "derive": "builds-audit-view",
+                "select": "buildRows"
+              },
+              "itemKey": "id"
             },
             "children": [
               {
-                "id": "builds-empty-title",
-                "part": "shadcn:heading",
-                "props": {
-                  "level": "3",
-                  "text": {
-                    "$t": "console:builds.none"
+                "id": "builds-table-row",
+                "part": "shadcn:table-row",
+                "className": "cursor-pointer",
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "open-build-log",
+                        "args": {
+                          "row": {
+                            "$item": true
+                          }
+                        }
+                      }
+                    ]
                   }
-                }
-              },
-              {
-                "id": "builds-empty-description",
-                "part": "shadcn:text",
-                "className": "ts-empty-desc",
-                "props": {
-                  "text": {
-                    "$t": "console:common.empty"
+                },
+                "children": [
+                  {
+                    "id": "builds-table-c-shortId",
+                    "part": "shadcn:table-cell",
+                    "props": {},
+                    "children": [
+                      {
+                        "id": "builds-table-c-shortId-text",
+                        "part": "shadcn:text",
+                        "className": "font-bold",
+                        "props": {
+                          "text": {
+                            "$item": "shortId"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "builds-table-c-env",
+                    "part": "shadcn:table-cell",
+                    "props": {},
+                    "children": [
+                      {
+                        "id": "builds-table-c-env-text",
+                        "part": "shadcn:text",
+                        "className": "ts-tag",
+                        "props": {
+                          "text": {
+                            "$item": "env"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "builds-table-c-status",
+                    "part": "shadcn:table-cell",
+                    "props": {},
+                    "children": [
+                      {
+                        "id": "builds-table-c-status-text",
+                        "part": "shadcn:text",
+                        "className": "ts-tag",
+                        "props": {
+                          "text": {
+                            "$item": "status"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "builds-table-c-logs",
+                    "part": "shadcn:table-cell",
+                    "props": {
+                      "text": {
+                        "$item": "logs"
+                      }
+                    }
+                  },
+                  {
+                    "id": "builds-table-c-createdAt",
+                    "part": "shadcn:table-cell",
+                    "className": "ts-actions",
+                    "props": {
+                      "text": {
+                        "$item": "createdAt"
+                      },
+                      "align": "right"
+                    }
                   }
-                }
+                ]
               }
             ]
           }
-        ]
+        ],
+        "when": {
+          "derive": "builds-audit-view",
+          "select": "hasBuilds"
+        }
+      },
+      {
+        "id": "builds-empty",
+        "part": "shadcn:stack",
+        "className": "ts-empty",
+        "props": {
+          "gap": "3",
+          "align": "center"
+        },
+        "children": [
+          {
+            "id": "builds-empty-title",
+            "part": "shadcn:heading",
+            "props": {
+              "level": "3",
+              "text": {
+                "$t": "console:builds.none"
+              }
+            }
+          },
+          {
+            "id": "builds-empty-description",
+            "part": "shadcn:text",
+            "className": "ts-empty-desc",
+            "props": {
+              "text": {
+                "$t": "console:common.empty"
+              }
+            }
+          }
+        ],
+        "when": {
+          "$not": {
+            "derive": "builds-audit-view",
+            "select": "hasBuilds"
+          }
+        }
       },
       {
         "id": "builds-log-dialog-wrap",

@@ -1,13 +1,9 @@
 /** Reactive derivation for Platform Admin libraries and user directory tables (`/platform`). */
 import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
-import type { ITianshuTableColumn } from '@migaia/part-plugin-shadcn'
 import { resolveMaterialDisplay } from '../helpers/data-rows.ts'
 import { parseMe } from '../helpers/shell-parse.ts'
 import { tConsole } from '../messages/console.ts'
-
-/** Table column shape for Platform Admin library and user sections. */
-type IRowCol = ITianshuTableColumn<Record<string, unknown>>
 
 /** Coerces an unknown store field to a readonly record array. */
 function asRecords(raw: unknown): readonly Record<string, unknown>[] {
@@ -53,26 +49,6 @@ export function computePlatformCatalogView(stores: {
     }
   })
   const hasLibraryVersion = libraryRows.some((r) => r.version !== '')
-  const libraryColumns: readonly IRowCol[] = [
-    {
-      id: 'name',
-      header: tConsole(locale, 'common.name'),
-      field: 'name',
-      bold: true,
-      monoField: 'nameMono'
-    },
-    { id: 'id', header: tConsole(locale, 'common.id'), field: 'id' },
-    ...(hasLibraryVersion
-      ? [
-          {
-            id: 'version',
-            header: tConsole(locale, 'materials.colVersion'),
-            field: 'version',
-            align: 'right' as const
-          }
-        ]
-      : [])
-  ]
   const rawMembers = asRecords(c.members)
   const me = parseMe(c.me)
   const userRows =
@@ -103,12 +79,13 @@ export function computePlatformCatalogView(stores: {
             }
           ]
         : []
-  const userColumns: readonly IRowCol[] = [
-    { id: 'name', header: tConsole(locale, 'common.name'), field: 'name', bold: true },
-    { id: 'email', header: tConsole(locale, 'platform.colEmail'), field: 'email' },
-    { id: 'role', header: tConsole(locale, 'platform.colRole'), field: 'role', tag: true }
-  ]
-  return { libraryRows, libraryColumns, userRows, userColumns }
+  return {
+    libraryRows,
+    hasLibraryRows: libraryRows.length > 0,
+    hasLibraryVersion,
+    userRows,
+    hasUserRows: userRows.length > 0
+  }
 }
 
 export default defineDerive({

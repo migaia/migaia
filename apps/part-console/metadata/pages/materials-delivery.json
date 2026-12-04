@@ -147,50 +147,234 @@
         "children": [
           {
             "id": "materials-table",
-            "part": "shadcn:tianshu-data-table",
-            "bind": {
-              "columns": {
-                "derive": "data-materials-view",
-                "select": "materialColumns"
-              },
-              "rows": {
-                "derive": "data-materials-view",
-                "select": "materialRows"
-              }
-            },
+            "part": "shadcn:table",
+            "className": "ts-table",
             "children": [
               {
-                "id": "materials-empty",
-                "part": "shadcn:stack",
-                "className": "ts-empty",
-                "props": {
-                  "gap": "3",
-                  "align": "center"
+                "id": "materials-table-header",
+                "part": "shadcn:table-header",
+                "children": [
+                  {
+                    "id": "materials-table-head-row",
+                    "part": "shadcn:table-row",
+                    "children": [
+                      {
+                        "id": "materials-table-h-name",
+                        "part": "shadcn:table-head",
+                        "props": {
+                          "text": {
+                            "$t": "console:common.name"
+                          }
+                        }
+                      },
+                      {
+                        "id": "materials-table-h-kindLabel",
+                        "part": "shadcn:table-head",
+                        "props": {
+                          "text": {
+                            "$t": "console:materials.colKind"
+                          }
+                        }
+                      },
+                      {
+                        "id": "materials-table-h-scopeLabel",
+                        "part": "shadcn:table-head",
+                        "props": {
+                          "text": {
+                            "$t": "console:materials.colScope"
+                          }
+                        }
+                      },
+                      {
+                        "id": "materials-table-h-description",
+                        "part": "shadcn:table-head",
+                        "when": {
+                          "derive": "data-materials-view",
+                          "select": "hasMaterialDescription"
+                        },
+                        "props": {
+                          "text": {
+                            "$t": "console:materials.colDescription"
+                          }
+                        }
+                      },
+                      {
+                        "id": "materials-table-h-version",
+                        "part": "shadcn:table-head",
+                        "when": {
+                          "derive": "data-materials-view",
+                          "select": "hasMaterialVersion"
+                        },
+                        "className": "ts-actions",
+                        "props": {
+                          "text": {
+                            "$t": "console:materials.colVersion"
+                          },
+                          "align": "right"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "materials-table-body",
+                "part": "shadcn:table-body",
+                "template": {
+                  "rows": {
+                    "derive": "data-materials-view",
+                    "select": "materialRows"
+                  },
+                  "itemKey": "id"
                 },
                 "children": [
                   {
-                    "id": "materials-empty-title",
-                    "part": "shadcn:heading",
-                    "props": {
-                      "level": "3",
-                      "text": {
-                        "$t": "console:material.title"
+                    "id": "materials-table-row",
+                    "part": "shadcn:table-row",
+                    "children": [
+                      {
+                        "id": "materials-table-c-name",
+                        "part": "shadcn:table-cell",
+                        "props": {},
+                        "children": [
+                          {
+                            "id": "materials-table-c-name-mono",
+                            "part": "shadcn:text",
+                            "className": "ts-mono font-mono",
+                            "when": {
+                              "$item": "nameMono"
+                            },
+                            "props": {
+                              "text": {
+                                "$item": "name"
+                              }
+                            }
+                          },
+                          {
+                            "id": "materials-table-c-name-text",
+                            "part": "shadcn:text",
+                            "className": "font-bold",
+                            "when": {
+                              "$not": {
+                                "$item": "nameMono"
+                              }
+                            },
+                            "props": {
+                              "text": {
+                                "$item": "name"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "materials-table-c-kindLabel",
+                        "part": "shadcn:table-cell",
+                        "props": {},
+                        "children": [
+                          {
+                            "id": "materials-table-c-kindLabel-text",
+                            "part": "shadcn:text",
+                            "className": "ts-tag",
+                            "props": {
+                              "text": {
+                                "$item": "kindLabel"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "materials-table-c-scopeLabel",
+                        "part": "shadcn:table-cell",
+                        "props": {},
+                        "children": [
+                          {
+                            "id": "materials-table-c-scopeLabel-text",
+                            "part": "shadcn:text",
+                            "className": "ts-tag",
+                            "props": {
+                              "text": {
+                                "$item": "scopeLabel"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "materials-table-c-description",
+                        "part": "shadcn:table-cell",
+                        "when": {
+                          "derive": "data-materials-view",
+                          "select": "hasMaterialDescription"
+                        },
+                        "props": {
+                          "text": {
+                            "$item": "description"
+                          }
+                        }
+                      },
+                      {
+                        "id": "materials-table-c-version",
+                        "part": "shadcn:table-cell",
+                        "when": {
+                          "derive": "data-materials-view",
+                          "select": "hasMaterialVersion"
+                        },
+                        "className": "ts-actions",
+                        "props": {
+                          "text": {
+                            "$item": "version"
+                          },
+                          "align": "right"
+                        }
                       }
-                    }
-                  },
-                  {
-                    "id": "materials-empty-description",
-                    "part": "shadcn:text",
-                    "className": "ts-empty-desc",
-                    "props": {
-                      "text": {
-                        "$t": "console:materials.empty"
-                      }
-                    }
+                    ]
                   }
                 ]
               }
-            ]
+            ],
+            "when": {
+              "derive": "data-materials-view",
+              "select": "hasMaterials"
+            }
+          },
+          {
+            "id": "materials-empty",
+            "part": "shadcn:stack",
+            "className": "ts-empty",
+            "props": {
+              "gap": "3",
+              "align": "center"
+            },
+            "children": [
+              {
+                "id": "materials-empty-title",
+                "part": "shadcn:heading",
+                "props": {
+                  "level": "3",
+                  "text": {
+                    "$t": "console:material.title"
+                  }
+                }
+              },
+              {
+                "id": "materials-empty-description",
+                "part": "shadcn:text",
+                "className": "ts-empty-desc",
+                "props": {
+                  "text": {
+                    "$t": "console:materials.empty"
+                  }
+                }
+              }
+            ],
+            "when": {
+              "$not": {
+                "derive": "data-materials-view",
+                "select": "hasMaterials"
+              }
+            }
           }
         ]
       },

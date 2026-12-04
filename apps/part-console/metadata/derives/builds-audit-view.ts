@@ -1,12 +1,8 @@
 /** Reactive derivation for the Builds & Environments list page. */
 import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
-import type { ITianshuTableColumn } from '@migaia/part-plugin-shadcn'
 import { formatRelativeTime } from '../helpers/format.ts'
 import { tConsole } from '../messages/console.ts'
-
-/** Table column shape for the Builds list. */
-type IRowCol = ITianshuTableColumn<Record<string, unknown>>
 
 /** Coerces an unknown store field to a readonly record array. */
 function asRecords(raw: unknown): readonly Record<string, unknown>[] {
@@ -88,21 +84,8 @@ export function computeBuildsAuditView(stores: {
         : ''
   const stagedAppHref =
     resolvedStaged !== '' && !resolvedStaged.endsWith('/') ? `${resolvedStaged}/` : resolvedStaged
-  const buildColumns: readonly IRowCol[] = [
-    { id: 'shortId', header: tConsole(locale, 'builds.colId'), field: 'shortId', bold: true },
-    { id: 'env', header: tConsole(locale, 'builds.colEnv'), field: 'env', tag: true },
-    { id: 'status', header: tConsole(locale, 'builds.colStatus'), field: 'status', tag: true },
-    { id: 'logs', header: tConsole(locale, 'builds.logsAction'), field: 'logs' },
-    {
-      id: 'createdAt',
-      header: tConsole(locale, 'builds.colTime'),
-      field: 'createdAt',
-      align: 'right'
-    }
-  ]
   return {
     buildRows,
-    buildColumns,
     hasBuilds: buildRows.length > 0,
     isEmptyBuilds: buildRows.length === 0,
     hasSucceededBuild,

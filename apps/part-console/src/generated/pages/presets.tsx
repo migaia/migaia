@@ -19,8 +19,13 @@ import { memo, useRef, useCallback, useEffect } from 'react'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
 import { reportAppError } from '@migaia/part-runtime/shell'
+import { ShadcnTableHead as Part_shadcn_table_head } from '@migaia/part-plugin-shadcn/parts/table-head'
+import { ShadcnTableRow as Part_shadcn_table_row } from '@migaia/part-plugin-shadcn/parts/table-row'
+import { ShadcnTableHeader as Part_shadcn_table_header } from '@migaia/part-plugin-shadcn/parts/table-header'
 import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
-import { TianshuDataTablePart as Part_shadcn_tianshu_data_table } from '@migaia/part-plugin-shadcn/parts/tianshu-data-table'
+import { ShadcnTableCell as Part_shadcn_table_cell } from '@migaia/part-plugin-shadcn/parts/table-cell'
+import { ShadcnTableBody as Part_shadcn_table_body } from '@migaia/part-plugin-shadcn/parts/table-body'
+import { ShadcnTable as Part_shadcn_table } from '@migaia/part-plugin-shadcn/parts/table'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
 import { TianshuDialogPart as Part_shadcn_tianshu_dialog } from '@migaia/part-plugin-shadcn/parts/tianshu-dialog'
@@ -100,6 +105,158 @@ const Node_presets_head = memo(function Node_presets_head() {
   )
 })
 
+/** Node "presets-table-h-name" · part shadcn:table-head · pages/presets.json */
+const Node_presets_table_h_name = memo(function Node_presets_table_h_name() {
+  const t = useT(i18n)
+  return <Part_shadcn_table_head text={t('console:common.name')} />
+})
+
+/** Node "presets-table-h-id" · part shadcn:table-head · pages/presets.json */
+const Node_presets_table_h_id = memo(function Node_presets_table_h_id() {
+  const t = useT(i18n)
+  return <Part_shadcn_table_head text={t('console:common.id')} />
+})
+
+/** Node "presets-table-h-version" · part shadcn:table-head · pages/presets.json */
+const Node_presets_table_h_version = memo(function Node_presets_table_h_version() {
+  const t = useT(i18n)
+  const cond_0 = (useDerive_presets_audit_view() as any)?.['hasPresetVersion']
+  if (!cond_0) return null
+  return <Part_shadcn_table_head text={t('console:materials.colVersion')} />
+})
+
+/** Node "presets-table-head-row" · part shadcn:table-row · pages/presets.json */
+const Node_presets_table_head_row = memo(function Node_presets_table_head_row() {
+  return (
+    <Part_shadcn_table_row>
+      <Node_presets_table_h_name />
+      <Node_presets_table_h_id />
+      <Node_presets_table_h_version />
+    </Part_shadcn_table_row>
+  )
+})
+
+/** Node "presets-table-header" · part shadcn:table-header · pages/presets.json */
+const Node_presets_table_header = memo(function Node_presets_table_header() {
+  return (
+    <Part_shadcn_table_header>
+      <Node_presets_table_head_row />
+    </Part_shadcn_table_header>
+  )
+})
+
+/** Node "presets-table-c-name-text" · part shadcn:text · pages/presets.json */
+const Node_presets_table_c_name_text = memo(function Node_presets_table_c_name_text(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return <Part_shadcn_text text={(item as any)?.['name'] as any} className={'font-bold'} />
+})
+
+/** Node "presets-table-c-name" · part shadcn:table-cell · pages/presets.json */
+const Node_presets_table_c_name = memo(function Node_presets_table_c_name(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_table_cell>
+      <Node_presets_table_c_name_text item={item} itemIndex={itemIndex} />
+    </Part_shadcn_table_cell>
+  )
+})
+
+/** Node "presets-table-c-id" · part shadcn:table-cell · pages/presets.json */
+const Node_presets_table_c_id = memo(function Node_presets_table_c_id(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return <Part_shadcn_table_cell text={(item as any)?.['id'] as any} />
+})
+
+/** Node "presets-table-c-version-text" · part shadcn:text · pages/presets.json */
+const Node_presets_table_c_version_text = memo(
+  function Node_presets_table_c_version_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text text={(item as any)?.['version'] as any} className={'ts-tag'} />
+  }
+)
+
+/** Node "presets-table-c-version" · part shadcn:table-cell · pages/presets.json */
+const Node_presets_table_c_version = memo(function Node_presets_table_c_version(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const cond_0 = (useDerive_presets_audit_view() as any)?.['hasPresetVersion']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_table_cell>
+      <Node_presets_table_c_version_text item={item} itemIndex={itemIndex} />
+    </Part_shadcn_table_cell>
+  )
+})
+
+/** Node "presets-table-row" · part shadcn:table-row · pages/presets.json */
+const Node_presets_table_row = memo(function Node_presets_table_row(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_table_row>
+      <Node_presets_table_c_name item={item} itemIndex={itemIndex} />
+      <Node_presets_table_c_id item={item} itemIndex={itemIndex} />
+      <Node_presets_table_c_version item={item} itemIndex={itemIndex} />
+    </Part_shadcn_table_row>
+  )
+})
+
+/** Node "presets-table-body" · part shadcn:table-body · pages/presets.json */
+const Node_presets_table_body = memo(function Node_presets_table_body() {
+  const tplRows = (useDerive_presets_audit_view() as any)?.['presetRows']
+  return (
+    <Part_shadcn_table_body>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_presets_table_row
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_table_body>
+  )
+})
+
+/** Node "presets-table" · part shadcn:table · pages/presets.json */
+const Node_presets_table = memo(function Node_presets_table() {
+  const cond_0 = (useDerive_presets_audit_view() as any)?.['hasPresets']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_table className={'ts-table'}>
+      <Node_presets_table_header />
+      <Node_presets_table_body />
+    </Part_shadcn_table>
+  )
+})
+
 /** Node "presets-empty-title" · part shadcn:heading · pages/presets.json */
 const Node_presets_empty_title = memo(function Node_presets_empty_title() {
   const t = useT(i18n)
@@ -114,22 +271,13 @@ const Node_presets_empty_description = memo(function Node_presets_empty_descript
 
 /** Node "presets-empty" · part shadcn:stack · pages/presets.json */
 const Node_presets_empty = memo(function Node_presets_empty() {
+  const cond_0 = (useDerive_presets_audit_view() as any)?.['hasPresets']
+  if (cond_0) return null
   return (
     <Part_shadcn_stack gap={'3'} align={'center'} className={'ts-empty'}>
       <Node_presets_empty_title />
       <Node_presets_empty_description />
     </Part_shadcn_stack>
-  )
-})
-
-/** Node "presets-table" · part shadcn:tianshu-data-table · pages/presets.json */
-const Node_presets_table = memo(function Node_presets_table() {
-  const columns = (useDerive_presets_audit_view() as any)?.['presetColumns']
-  const rows = (useDerive_presets_audit_view() as any)?.['presetRows']
-  return (
-    <Part_shadcn_tianshu_data_table columns={columns} rows={rows}>
-      <Node_presets_empty />
-    </Part_shadcn_tianshu_data_table>
   )
 })
 
@@ -275,6 +423,7 @@ const Node_presets_content = memo(function Node_presets_content() {
     <Part_shadcn_stack attrs={ATTRS_presets_content} className={'ts-stack flex flex-col gap-5'}>
       <Node_presets_head />
       <Node_presets_table />
+      <Node_presets_empty />
       <Node_presets_create_dialog />
     </Part_shadcn_stack>
   )

@@ -99,105 +99,333 @@
       },
       {
         "id": "data-resources-table",
-        "part": "shadcn:tianshu-data-table",
-        "when": {
-          "derive": "data-view",
-          "select": "isResourcesTab"
-        },
-        "bind": {
-          "columns": {
-            "derive": "data-view",
-            "select": "dataColumns"
-          },
-          "rows": {
-            "derive": "data-view",
-            "select": "resourceRows"
-          }
-        },
+        "part": "shadcn:table",
+        "className": "ts-table",
         "children": [
           {
-            "id": "data-resources-empty",
-            "part": "shadcn:stack",
-            "className": "ts-empty",
-            "props": {
-              "gap": "3",
-              "align": "center"
+            "id": "data-resources-table-header",
+            "part": "shadcn:table-header",
+            "children": [
+              {
+                "id": "data-resources-table-head-row",
+                "part": "shadcn:table-row",
+                "children": [
+                  {
+                    "id": "data-resources-table-h-name",
+                    "part": "shadcn:table-head",
+                    "props": {
+                      "text": {
+                        "$t": "console:common.name"
+                      }
+                    }
+                  },
+                  {
+                    "id": "data-resources-table-h-kind",
+                    "part": "shadcn:table-head",
+                    "props": {
+                      "text": {
+                        "$t": "console:common.kind"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "data-resources-table-body",
+            "part": "shadcn:table-body",
+            "template": {
+              "rows": {
+                "derive": "data-view",
+                "select": "resourceRows"
+              },
+              "itemKey": "id"
             },
             "children": [
               {
-                "id": "data-resources-empty-title",
-                "part": "shadcn:heading",
-                "props": {
-                  "level": "3",
-                  "text": {
-                    "$t": "console:data.emptyResources"
+                "id": "data-resources-table-row",
+                "part": "shadcn:table-row",
+                "children": [
+                  {
+                    "id": "data-resources-table-c-name",
+                    "part": "shadcn:table-cell",
+                    "props": {},
+                    "children": [
+                      {
+                        "id": "data-resources-table-c-name-mono",
+                        "part": "shadcn:text",
+                        "className": "ts-mono font-mono",
+                        "when": {
+                          "$item": "nameMono"
+                        },
+                        "props": {
+                          "text": {
+                            "$item": "name"
+                          }
+                        }
+                      },
+                      {
+                        "id": "data-resources-table-c-name-text",
+                        "part": "shadcn:text",
+                        "className": "font-bold",
+                        "when": {
+                          "$not": {
+                            "$item": "nameMono"
+                          }
+                        },
+                        "props": {
+                          "text": {
+                            "$item": "name"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "data-resources-table-c-kind",
+                    "part": "shadcn:table-cell",
+                    "props": {},
+                    "children": [
+                      {
+                        "id": "data-resources-table-c-kind-text",
+                        "part": "shadcn:text",
+                        "className": "ts-tag",
+                        "props": {
+                          "text": {
+                            "$item": "kind"
+                          }
+                        }
+                      }
+                    ]
                   }
-                }
-              },
-              {
-                "id": "data-resources-empty-description",
-                "part": "shadcn:text",
-                "className": "ts-empty-desc",
-                "props": {
-                  "text": {
-                    "$t": "console:common.empty"
-                  }
-                }
+                ]
               }
             ]
           }
-        ]
+        ],
+        "when": {
+          "$and": [
+            {
+              "derive": "data-view",
+              "select": "isResourcesTab"
+            },
+            {
+              "derive": "data-view",
+              "select": "hasResources"
+            }
+          ]
+        }
+      },
+      {
+        "id": "data-resources-empty",
+        "part": "shadcn:stack",
+        "className": "ts-empty",
+        "props": {
+          "gap": "3",
+          "align": "center"
+        },
+        "children": [
+          {
+            "id": "data-resources-empty-title",
+            "part": "shadcn:heading",
+            "props": {
+              "level": "3",
+              "text": {
+                "$t": "console:data.emptyResources"
+              }
+            }
+          },
+          {
+            "id": "data-resources-empty-description",
+            "part": "shadcn:text",
+            "className": "ts-empty-desc",
+            "props": {
+              "text": {
+                "$t": "console:common.empty"
+              }
+            }
+          }
+        ],
+        "when": {
+          "$and": [
+            {
+              "derive": "data-view",
+              "select": "isResourcesTab"
+            },
+            {
+              "$not": {
+                "derive": "data-view",
+                "select": "hasResources"
+              }
+            }
+          ]
+        }
       },
       {
         "id": "data-models-table",
-        "part": "shadcn:tianshu-data-table",
-        "when": {
-          "derive": "data-view",
-          "select": "isModelsTab"
-        },
-        "bind": {
-          "columns": {
-            "derive": "data-view",
-            "select": "dataColumns"
-          },
-          "rows": {
-            "derive": "data-view",
-            "select": "modelRows"
-          }
-        },
+        "part": "shadcn:table",
+        "className": "ts-table",
         "children": [
           {
-            "id": "data-models-empty",
-            "part": "shadcn:stack",
-            "className": "ts-empty",
-            "props": {
-              "gap": "3",
-              "align": "center"
+            "id": "data-models-table-header",
+            "part": "shadcn:table-header",
+            "children": [
+              {
+                "id": "data-models-table-head-row",
+                "part": "shadcn:table-row",
+                "children": [
+                  {
+                    "id": "data-models-table-h-name",
+                    "part": "shadcn:table-head",
+                    "props": {
+                      "text": {
+                        "$t": "console:common.name"
+                      }
+                    }
+                  },
+                  {
+                    "id": "data-models-table-h-kind",
+                    "part": "shadcn:table-head",
+                    "props": {
+                      "text": {
+                        "$t": "console:common.kind"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "data-models-table-body",
+            "part": "shadcn:table-body",
+            "template": {
+              "rows": {
+                "derive": "data-view",
+                "select": "modelRows"
+              },
+              "itemKey": "id"
             },
             "children": [
               {
-                "id": "data-models-empty-title",
-                "part": "shadcn:heading",
-                "props": {
-                  "level": "3",
-                  "text": {
-                    "$t": "console:data.emptyModels"
+                "id": "data-models-table-row",
+                "part": "shadcn:table-row",
+                "children": [
+                  {
+                    "id": "data-models-table-c-name",
+                    "part": "shadcn:table-cell",
+                    "props": {},
+                    "children": [
+                      {
+                        "id": "data-models-table-c-name-mono",
+                        "part": "shadcn:text",
+                        "className": "ts-mono font-mono",
+                        "when": {
+                          "$item": "nameMono"
+                        },
+                        "props": {
+                          "text": {
+                            "$item": "name"
+                          }
+                        }
+                      },
+                      {
+                        "id": "data-models-table-c-name-text",
+                        "part": "shadcn:text",
+                        "className": "font-bold",
+                        "when": {
+                          "$not": {
+                            "$item": "nameMono"
+                          }
+                        },
+                        "props": {
+                          "text": {
+                            "$item": "name"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "data-models-table-c-kind",
+                    "part": "shadcn:table-cell",
+                    "props": {},
+                    "children": [
+                      {
+                        "id": "data-models-table-c-kind-text",
+                        "part": "shadcn:text",
+                        "className": "ts-tag",
+                        "props": {
+                          "text": {
+                            "$item": "kind"
+                          }
+                        }
+                      }
+                    ]
                   }
-                }
-              },
-              {
-                "id": "data-models-empty-description",
-                "part": "shadcn:text",
-                "className": "ts-empty-desc",
-                "props": {
-                  "text": {
-                    "$t": "console:common.empty"
-                  }
-                }
+                ]
               }
             ]
           }
-        ]
+        ],
+        "when": {
+          "$and": [
+            {
+              "derive": "data-view",
+              "select": "isModelsTab"
+            },
+            {
+              "derive": "data-view",
+              "select": "hasModels"
+            }
+          ]
+        }
+      },
+      {
+        "id": "data-models-empty",
+        "part": "shadcn:stack",
+        "className": "ts-empty",
+        "props": {
+          "gap": "3",
+          "align": "center"
+        },
+        "children": [
+          {
+            "id": "data-models-empty-title",
+            "part": "shadcn:heading",
+            "props": {
+              "level": "3",
+              "text": {
+                "$t": "console:data.emptyModels"
+              }
+            }
+          },
+          {
+            "id": "data-models-empty-description",
+            "part": "shadcn:text",
+            "className": "ts-empty-desc",
+            "props": {
+              "text": {
+                "$t": "console:common.empty"
+              }
+            }
+          }
+        ],
+        "when": {
+          "$and": [
+            {
+              "derive": "data-view",
+              "select": "isModelsTab"
+            },
+            {
+              "$not": {
+                "derive": "data-view",
+                "select": "hasModels"
+              }
+            }
+          ]
+        }
       }
     ],
     "data": {

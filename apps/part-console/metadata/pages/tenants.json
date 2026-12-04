@@ -298,18 +298,155 @@
               },
               {
                 "id": "org-matrix-table",
-                "part": "shadcn:tianshu-data-table",
-                "className": "w-full overflow-x-auto",
-                "bind": {
-                  "columns": {
-                    "derive": "home-view",
-                    "select": "matrixColumns"
+                "part": "shadcn:table",
+                "className": "ts-table w-full overflow-x-auto",
+                "children": [
+                  {
+                    "id": "org-matrix-table-header",
+                    "part": "shadcn:table-header",
+                    "children": [
+                      {
+                        "id": "org-matrix-table-head-row",
+                        "part": "shadcn:table-row",
+                        "children": [
+                          {
+                            "id": "org-matrix-table-h-kind",
+                            "part": "shadcn:table-head",
+                            "props": {
+                              "text": {
+                                "$t": "console:org.matrixColKind"
+                              }
+                            }
+                          },
+                          {
+                            "id": "org-matrix-table-h-orgDefined",
+                            "part": "shadcn:table-head",
+                            "className": "ts-actions",
+                            "props": {
+                              "text": {
+                                "$t": "console:org.matrixColOrg"
+                              },
+                              "align": "right"
+                            }
+                          },
+                          {
+                            "id": "org-matrix-table-h-wsOverrides",
+                            "part": "shadcn:table-head",
+                            "className": "ts-actions",
+                            "props": {
+                              "text": {
+                                "$t": "console:org.matrixColWs"
+                              },
+                              "align": "right"
+                            }
+                          },
+                          {
+                            "id": "org-matrix-table-h-projOverrides",
+                            "part": "shadcn:table-head",
+                            "className": "ts-actions",
+                            "props": {
+                              "text": {
+                                "$t": "console:org.matrixColProj"
+                              },
+                              "align": "right"
+                            }
+                          },
+                          {
+                            "id": "org-matrix-table-h-syncLabel",
+                            "part": "shadcn:table-head",
+                            "className": "ts-actions",
+                            "props": {
+                              "text": {
+                                "$t": "console:org.matrixColSync"
+                              },
+                              "align": "right"
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   },
-                  "rows": {
-                    "derive": "home-view",
-                    "select": "matrixRows"
+                  {
+                    "id": "org-matrix-table-body",
+                    "part": "shadcn:table-body",
+                    "template": {
+                      "rows": {
+                        "derive": "home-view",
+                        "select": "matrixRows"
+                      },
+                      "itemKey": "id"
+                    },
+                    "children": [
+                      {
+                        "id": "org-matrix-table-row",
+                        "part": "shadcn:table-row",
+                        "children": [
+                          {
+                            "id": "org-matrix-table-c-kind",
+                            "part": "shadcn:table-cell",
+                            "props": {},
+                            "children": [
+                              {
+                                "id": "org-matrix-table-c-kind-text",
+                                "part": "shadcn:text",
+                                "className": "font-bold",
+                                "props": {
+                                  "text": {
+                                    "$item": "kind"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "org-matrix-table-c-orgDefined",
+                            "part": "shadcn:table-cell",
+                            "className": "ts-actions",
+                            "props": {
+                              "text": {
+                                "$item": "orgDefined"
+                              },
+                              "align": "right"
+                            }
+                          },
+                          {
+                            "id": "org-matrix-table-c-wsOverrides",
+                            "part": "shadcn:table-cell",
+                            "className": "ts-actions",
+                            "props": {
+                              "text": {
+                                "$item": "wsOverrides"
+                              },
+                              "align": "right"
+                            }
+                          },
+                          {
+                            "id": "org-matrix-table-c-projOverrides",
+                            "part": "shadcn:table-cell",
+                            "className": "ts-actions",
+                            "props": {
+                              "text": {
+                                "$item": "projOverrides"
+                              },
+                              "align": "right"
+                            }
+                          },
+                          {
+                            "id": "org-matrix-table-c-syncLabel",
+                            "part": "shadcn:table-cell",
+                            "className": "ts-actions",
+                            "props": {
+                              "text": {
+                                "$item": "syncLabel"
+                              },
+                              "align": "right"
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   }
-                }
+                ]
               }
             ]
           }

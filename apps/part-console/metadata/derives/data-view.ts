@@ -1,12 +1,8 @@
 /** Reactive derivation for the Project Data page (resources/stores/effects vs models/derives). */
 import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
-import type { ITianshuTableColumn } from '@migaia/part-plugin-shadcn'
 import { projectMapRows } from '../helpers/data-rows.ts'
 import { tConsole } from '../messages/console.ts'
-
-/** Table column shape for Project Data tables. */
-type IRowCol = ITianshuTableColumn<Record<string, unknown>>
 
 /** Graph node kinds grouped under the Resources & State tab. */
 const RESOURCE_KINDS: ReadonlySet<string> = new Set(['resource', 'store', 'effect'])
@@ -31,16 +27,6 @@ export function computeDataView(stores: {
   const mapNodes = Array.isArray(rawMap?.nodes) ? rawMap.nodes : []
   const resourceRows = projectMapRows(mapNodes, RESOURCE_KINDS, 'res', 'resource', query, locale)
   const modelRows = projectMapRows(mapNodes, MODEL_KINDS, 'mod', 'type', query, locale)
-  const dataColumns: readonly IRowCol[] = [
-    {
-      id: 'name',
-      header: tConsole(locale, 'common.name'),
-      field: 'name',
-      bold: true,
-      monoField: 'nameMono'
-    },
-    { id: 'kind', header: tConsole(locale, 'common.kind'), field: 'kind', tag: true }
-  ]
   const dataTab = String(stores.ui.dataTab ?? 'resources') === 'models' ? 'models' : 'resources'
   const dataTabs = [
     {
@@ -57,7 +43,6 @@ export function computeDataView(stores: {
     isModelsTab: dataTab === 'models',
     resourceRows,
     modelRows,
-    dataColumns,
     hasResources: resourceRows.length > 0,
     hasModels: modelRows.length > 0
   }

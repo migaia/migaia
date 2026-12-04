@@ -24,7 +24,12 @@ import { reportAppError } from '@migaia/part-runtime/shell'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { ShadcnSegment as Part_shadcn_segment } from '@migaia/part-plugin-shadcn/parts/segment'
 import { ShadcnSegmented as Part_shadcn_segmented } from '@migaia/part-plugin-shadcn/parts/segmented'
-import { TianshuDataTablePart as Part_shadcn_tianshu_data_table } from '@migaia/part-plugin-shadcn/parts/tianshu-data-table'
+import { ShadcnTableHead as Part_shadcn_table_head } from '@migaia/part-plugin-shadcn/parts/table-head'
+import { ShadcnTableRow as Part_shadcn_table_row } from '@migaia/part-plugin-shadcn/parts/table-row'
+import { ShadcnTableHeader as Part_shadcn_table_header } from '@migaia/part-plugin-shadcn/parts/table-header'
+import { ShadcnTableCell as Part_shadcn_table_cell } from '@migaia/part-plugin-shadcn/parts/table-cell'
+import { ShadcnTableBody as Part_shadcn_table_body } from '@migaia/part-plugin-shadcn/parts/table-body'
+import { ShadcnTable as Part_shadcn_table } from '@migaia/part-plugin-shadcn/parts/table'
 import { ConsoleCodeEditor as Part_console_code_editor } from '../../../metadata/parts/console-code-editor.tsx'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
 import { TianshuDialogPart as Part_shadcn_tianshu_dialog } from '@migaia/part-plugin-shadcn/parts/tianshu-dialog'
@@ -647,13 +652,155 @@ const Node_gov_detail_tab_picker = memo(function Node_gov_detail_tab_picker() {
   )
 })
 
-/** Node "gov-structured-theme-table" · part shadcn:tianshu-data-table · pages/governance.json */
+/** Node "gov-structured-theme-table-h-token" · part shadcn:table-head · pages/governance.json */
+const Node_gov_structured_theme_table_h_token = memo(
+  function Node_gov_structured_theme_table_h_token() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:materials.colToken')} />
+  }
+)
+
+/** Node "gov-structured-theme-table-h-dark" · part shadcn:table-head · pages/governance.json */
+const Node_gov_structured_theme_table_h_dark = memo(
+  function Node_gov_structured_theme_table_h_dark() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:materials.colDark')} />
+  }
+)
+
+/** Node "gov-structured-theme-table-h-light" · part shadcn:table-head · pages/governance.json */
+const Node_gov_structured_theme_table_h_light = memo(
+  function Node_gov_structured_theme_table_h_light() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:materials.colLight')} />
+  }
+)
+
+/** Node "gov-structured-theme-table-head-row" · part shadcn:table-row · pages/governance.json */
+const Node_gov_structured_theme_table_head_row = memo(
+  function Node_gov_structured_theme_table_head_row() {
+    return (
+      <Part_shadcn_table_row>
+        <Node_gov_structured_theme_table_h_token />
+        <Node_gov_structured_theme_table_h_dark />
+        <Node_gov_structured_theme_table_h_light />
+      </Part_shadcn_table_row>
+    )
+  }
+)
+
+/** Node "gov-structured-theme-table-header" · part shadcn:table-header · pages/governance.json */
+const Node_gov_structured_theme_table_header = memo(
+  function Node_gov_structured_theme_table_header() {
+    return (
+      <Part_shadcn_table_header>
+        <Node_gov_structured_theme_table_head_row />
+      </Part_shadcn_table_header>
+    )
+  }
+)
+
+/** Node "gov-structured-theme-table-c-token-text" · part shadcn:text · pages/governance.json */
+const Node_gov_structured_theme_table_c_token_text = memo(
+  function Node_gov_structured_theme_table_c_token_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text text={(item as any)?.['token'] as any} className={'font-bold'} />
+  }
+)
+
+/** Node "gov-structured-theme-table-c-token" · part shadcn:table-cell · pages/governance.json */
+const Node_gov_structured_theme_table_c_token = memo(
+  function Node_gov_structured_theme_table_c_token(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell>
+        <Node_gov_structured_theme_table_c_token_text item={item} itemIndex={itemIndex} />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
+
+/** Node "gov-structured-theme-table-c-dark" · part shadcn:table-cell · pages/governance.json */
+const Node_gov_structured_theme_table_c_dark = memo(
+  function Node_gov_structured_theme_table_c_dark(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_table_cell text={(item as any)?.['dark'] as any} />
+  }
+)
+
+/** Node "gov-structured-theme-table-c-light" · part shadcn:table-cell · pages/governance.json */
+const Node_gov_structured_theme_table_c_light = memo(
+  function Node_gov_structured_theme_table_c_light(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_table_cell text={(item as any)?.['light'] as any} />
+  }
+)
+
+/** Node "gov-structured-theme-table-row" · part shadcn:table-row · pages/governance.json */
+const Node_gov_structured_theme_table_row = memo(
+  function Node_gov_structured_theme_table_row(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_row>
+        <Node_gov_structured_theme_table_c_token item={item} itemIndex={itemIndex} />
+        <Node_gov_structured_theme_table_c_dark item={item} itemIndex={itemIndex} />
+        <Node_gov_structured_theme_table_c_light item={item} itemIndex={itemIndex} />
+      </Part_shadcn_table_row>
+    )
+  }
+)
+
+/** Node "gov-structured-theme-table-body" · part shadcn:table-body · pages/governance.json */
+const Node_gov_structured_theme_table_body = memo(function Node_gov_structured_theme_table_body() {
+  const tplRows = (useDerive_governance_editor_view() as any)?.['themeRows']
+  return (
+    <Part_shadcn_table_body>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_gov_structured_theme_table_row
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_table_body>
+  )
+})
+
+/** Node "gov-structured-theme-table" · part shadcn:table · pages/governance.json */
 const Node_gov_structured_theme_table = memo(function Node_gov_structured_theme_table() {
   const cond_0 = (useDerive_governance_editor_view() as any)?.['isThemeKind']
-  const columns = (useDerive_governance_editor_view() as any)?.['themeColumns']
-  const rows = (useDerive_governance_editor_view() as any)?.['themeRows']
   if (!cond_0) return null
-  return <Part_shadcn_tianshu_data_table columns={columns} rows={rows} />
+  return (
+    <Part_shadcn_table className={'ts-table'}>
+      <Node_gov_structured_theme_table_header />
+      <Node_gov_structured_theme_table_body />
+    </Part_shadcn_table>
+  )
 })
 
 /** Node "gov-structured-live-preview-title" · part shadcn:text · pages/governance.json */

@@ -100,11 +100,6 @@ export function computeMembersOutboxView(stores: {
     subject: typeof o.subject === 'string' ? o.subject : String(o.kind ?? ''),
     when: formatRelativeTime((o.createdAt ?? o.at) as string | number | undefined, locale).relative
   }))
-  const outboxColumns: readonly IRowCol[] = [
-    { id: 'to', header: tConsole(locale, 'profile.colTo'), field: 'to', bold: true },
-    { id: 'subject', header: tConsole(locale, 'profile.colSubject'), field: 'subject' },
-    { id: 'when', header: tConsole(locale, 'builds.colTime'), field: 'when', align: 'right' }
-  ]
 
   return {
     memberRows,
@@ -115,7 +110,6 @@ export function computeMembersOutboxView(stores: {
     hasMembers: memberRows.length > 0,
     isEmptyMembers: memberRows.length === 0,
     outboxRows,
-    outboxColumns,
     hasOutbox: outboxRows.length > 0,
     isEmptyOutbox: outboxRows.length === 0
   }
