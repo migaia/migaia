@@ -209,7 +209,7 @@ describe('boundary section page', () => {
     ])
   })
 
-  it('wire the switch to add or remove the boundary at once', () => {
+  it('wire the switch to add or remove the boundary at once and drop unwritten text', () => {
     /** Boundary switch. */
     const toggle = findNode(EDITOR_PAGE, 'boundary-toggle')
     expect([toggle?.props, toggle?.bind, toggle?.on]).toEqual([
@@ -221,7 +221,8 @@ describe('boundary section page', () => {
             {
               effect: 'patch-node',
               args: { op: 'boundary', boundary: view('toggledBoundary'), immediate: true }
-            }
+            },
+            { set: { store: 'ui', select: 'boundaryDraft' }, value: NO_DRAFT }
           ]
         }
       }
