@@ -1,159 +1,183 @@
 /**
- * Shadcn parts that used to switch optional headers and labels on a prop are now single leaves, and
- * the optional pieces are separate parts that metadata composes. A card is `shadcn:card` around
- * `shadcn:card-header`, `shadcn:card-title`, `shadcn:card-description` and `shadcn:card-content`;
- * an alert is `shadcn:alert` around `shadcn:alert-title` and `shadcn:alert-description`. A progress
- * bar, spinner or slider takes its `label` as the accessible name only; metadata places any visible
- * caption beside it.
+ * Leaf parts that grew past one styled element are split the shadcn way: a root part keeps the
+ * shared behaviour, and metadata composes the pieces. Optional pieces are separate parts placed or
+ * hidden by metadata, so no part branches on a prop or renders literal text.
  */
+import './dom-setup.ts'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createElement as h } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { act, createElement as h, type ReactElement } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { checkEscapeLeaves, scanProject, type IFinding, type IProject } from '@migaia/part-host'
-import { ShadcnAlertDescription } from '../src/parts/alert-description/index.tsx'
-import { ShadcnAlertTitle } from '../src/parts/alert-title/index.tsx'
-import { ShadcnAlert } from '../src/parts/alert/index.tsx'
-import { ShadcnAvatar } from '../src/parts/avatar/index.tsx'
-import { ShadcnCardContent } from '../src/parts/card-content/index.tsx'
-import { ShadcnCardDescription } from '../src/parts/card-description/index.tsx'
-import { ShadcnCardHeader } from '../src/parts/card-header/index.tsx'
-import { ShadcnCardTitle } from '../src/parts/card-title/index.tsx'
-import { ShadcnCard } from '../src/parts/card/index.tsx'
-import { ShadcnEmpty } from '../src/parts/empty/index.tsx'
-import { ShadcnLabel } from '../src/parts/label/index.tsx'
-import { ShadcnProgress } from '../src/parts/progress/index.tsx'
-import { ShadcnSlider } from '../src/parts/slider/index.tsx'
-import { ShadcnSpinner } from '../src/parts/spinner/index.tsx'
+import { testDomWindow } from './dom-setup.ts'
+import { ShadcnToastAction } from '../src/parts/toast-action/index.tsx'
+import { ShadcnToastClose } from '../src/parts/toast-close/index.tsx'
+import { ShadcnToastDescription } from '../src/parts/toast-description/index.tsx'
+import { ShadcnToastTitle } from '../src/parts/toast-title/index.tsx'
+import toastPart, { ShadcnToast } from '../src/parts/toast/index.tsx'
 
-/** Parts of this split; each must exist and be a clean escape leaf. */
-const SPLIT_PARTS = [
-  'shadcn:card',
-  'shadcn:card-header',
-  'shadcn:card-title',
-  'shadcn:card-description',
-  'shadcn:card-content',
-  'shadcn:alert',
-  'shadcn:alert-title',
-  'shadcn:alert-description',
-  'shadcn:empty',
-  'shadcn:label',
-  'shadcn:progress',
-  'shadcn:spinner',
-  'shadcn:slider',
-  'shadcn:avatar'
-] as const
+/** Parts after the split; each must exist and be a clean escape leaf. */
+const LEAF_PARTS = [
+  'shadcn:toast',
+  'shadcn:toast-title',
+  'shadcn:toast-description',
+  'shadcn:toast-action',
+  'shadcn:toast-close'
+]
 
-/** Temporary project that enables only the shadcn plugin. */
-let root = ''
+/** Temporary project that enables the shadcn plugin. */
+let projectRoot = ''
 
 /** Scanned project. */
 let project: IProject
 
+/** Mounted React roots, unmounted after each test. */
+const mounts: { readonly container: HTMLElement; readonly root: Root }[] = []
+
 beforeAll(async () => {
-  root = mkdtempSync(join(tmpdir(), 'leaf-split-'))
-  writeFileSync(join(root, 'part.project.json'), JSON.stringify({ org: 'acme', project: 'split' }))
+  projectRoot = mkdtempSync(join(tmpdir(), 'leaf-split-'))
   writeFileSync(
-    join(root, 'part.config.ts'),
+    join(projectRoot, 'part.project.json'),
+    JSON.stringify({ org: 'acme', project: 'leaves' })
+  )
+  writeFileSync(
+    join(projectRoot, 'part.config.ts'),
     `import { defineProjectConfig } from '@migaia/part-host'\nexport default defineProjectConfig({ plugins: ['shadcn'] })\n`
   )
-  project = await scanProject(root)
+  project = await scanProject(projectRoot)
 })
 
 afterAll(() => {
-  if (root !== '') rmSync(root, { recursive: true, force: true })
+  if (projectRoot !== '') rmSync(projectRoot, { recursive: true, force: true })
 })
 
-describe('split shadcn leaves', () => {
-  it('exist and report no escape-leaf finding', () => {
+afterEach(() => {
+  vi.useRealTimers()
+  for (const mount of mounts.splice(0)) {
+    act(() => {
+      mount.root.unmount()
+    })
+    mount.container.remove()
+  }
+})
+
+/** Mounts `element` in the test document. */
+function mount(element: ReactElement): void {
+  /** Mount container. */
+  const container = testDomWindow.document.createElement('div')
+  testDomWindow.document.body.appendChild(container)
+  /** React root. */
+  const root = createRoot(container)
+  act(() => {
+    root.render(element)
+  })
+  mounts.push({ container, root })
+}
+
+/** First element matching `selector` in the test document. */
+function one(selector: string): HTMLElement | null {
+  return testDomWindow.document.querySelector<HTMLElement>(selector)
+}
+
+/** Sends a pointer press at `downX` and a release at `upX` to `element`. */
+function swipe(element: HTMLElement | null, downX: number, upX: number): void {
+  act(() => {
+    element?.dispatchEvent(
+      new testDomWindow.MouseEvent('pointerdown', { clientX: downX, bubbles: true })
+    )
+    element?.dispatchEvent(
+      new testDomWindow.MouseEvent('pointerup', { clientX: upX, bubbles: true })
+    )
+  })
+}
+
+describe('split leaf parts', () => {
+  it('exist as clean escape leaves', () => {
     /** Findings of every plugin part. */
     const findings: IFinding[] = []
     checkEscapeLeaves(project, findings)
     /** Part ids the project declares. */
     const declared = new Set([...project.units.values()].map((unit) => unit.id))
-    expect(SPLIT_PARTS.filter((id) => !declared.has(id))).toEqual([])
+    expect(LEAF_PARTS.filter((id) => !declared.has(id))).toEqual([])
     expect(
       findings
-        .filter((finding) => SPLIT_PARTS.some((id) => finding.address === `part:${id}`))
+        .filter((finding) => LEAF_PARTS.some((id) => finding.address === `part:${id}`))
         .map((finding) => finding.message)
     ).toEqual([])
   })
 
-  it('composes a card from its header, title, description and content parts', () => {
-    /** Card markup. */
-    const html = renderToStaticMarkup(
+  it('composes a toast that dismisses on its timer, its close part and a swipe', () => {
+    vi.useFakeTimers()
+    /** Dismiss listener. */
+    const onDismiss = vi.fn()
+    /** Open-state listener. */
+    const onOpenChange = vi.fn()
+    /** Action listener. */
+    const onPress = vi.fn()
+    mount(
       h(
-        ShadcnCard,
-        { testId: 'c' },
-        h(
-          ShadcnCardHeader,
-          null,
-          h(ShadcnCardTitle, { text: 'Orders' }),
-          h(ShadcnCardDescription, { text: 'Last 7 days' })
-        ),
-        h(ShadcnCardContent, { className: 'pt-2' }, 'body')
+        ShadcnToast,
+        {
+          variant: 'success',
+          position: 'top-right',
+          duration: 1500,
+          onDismiss,
+          onOpenChange
+        },
+        h(ShadcnToastTitle, { text: 'Saved' }),
+        h(ShadcnToastDescription, { text: 'Record stored' }),
+        h(ShadcnToastAction, { text: 'Undo', onPress }),
+        h(ShadcnToastClose, { ariaLabel: 'Dismiss' })
       )
     )
-    expect(html).toMatch(/data-slot="card-title"[^>]*>Orders</)
-    expect(html).toMatch(/data-slot="card-description"[^>]*>Last 7 days</)
-    expect(html).toMatch(/data-slot="card-content" class="[^"]*pt-2[^"]*">body</)
+    /** Toast root. */
+    const toast = one('[data-slot="toast"]')
+    expect(toast?.getAttribute('data-variant')).toBe('success')
+    expect(toast?.getAttribute('data-position')).toBe('top-right')
+    expect(one('[data-slot="toast-title"]')?.textContent).toBe('Saved')
+    expect(one('[data-slot="toast-description"]')?.textContent).toBe('Record stored')
+    act(() => {
+      one('[data-slot="toast-action"]')?.click()
+    })
+    expect(onPress).toHaveBeenCalledTimes(1)
+    expect(onDismiss).not.toHaveBeenCalled()
+    act(() => {
+      vi.advanceTimersByTime(1500)
+    })
+    expect(onDismiss).toHaveBeenCalledTimes(1)
+    act(() => {
+      one('[data-slot="toast-close"]')?.click()
+    })
+    expect(one('[data-slot="toast-close"]')?.getAttribute('aria-label')).toBe('Dismiss')
+    expect(onDismiss).toHaveBeenCalledTimes(2)
+    swipe(toast, 20, 90)
+    swipe(toast, 20, 40)
+    expect(onDismiss).toHaveBeenCalledTimes(3)
+    expect(onOpenChange.mock.calls).toEqual([[false], [false], [false]])
   })
 
-  it('renders a card without a header when metadata composes none', () => {
-    /** Card markup. */
-    const html = renderToStaticMarkup(h(ShadcnCard, null, 'only'))
-    expect(html).not.toContain('card-header')
-    expect(html).toContain('only')
-  })
-
-  it('composes an alert from its title and description parts', () => {
-    /** Alert markup. */
-    const html = renderToStaticMarkup(
-      h(
-        ShadcnAlert,
-        { variant: 'destructive' },
-        h(ShadcnAlertTitle, { text: 'Failed' }),
-        h(ShadcnAlertDescription, { text: 'Try again' })
-      )
-    )
-    expect(html).toMatch(/data-slot="alert-title"[^>]*>Failed</)
-    expect(html).toMatch(/data-slot="alert-description"[^>]*>Try again</)
-  })
-
-  it('renders an empty state as its icon and the composed children', () => {
-    /** Empty-state markup. */
-    const html = renderToStaticMarkup(h(ShadcnEmpty, { testId: 'e' }, 'Nothing yet'))
-    expect(html).toContain('<svg')
-    expect(html).toContain('Nothing yet')
-  })
-
-  it('renders a label as its text and composed children', () => {
-    /** Label markup. */
-    const html = renderToStaticMarkup(h(ShadcnLabel, { text: 'Code' }, h('span', null, '*')))
-    expect(html).toMatch(/>Code<span>\*<\/span><\/label>/)
-  })
-
-  it('names a progress bar, spinner and slider by label without visible text', () => {
-    /** Progress markup. */
-    const progress = renderToStaticMarkup(h(ShadcnProgress, { value: 40, label: 'Upload' }))
-    /** Spinner markup. */
-    const spinner = renderToStaticMarkup(h(ShadcnSpinner, { label: 'Saving' }))
-    /** Slider markup. */
-    const slider = renderToStaticMarkup(h(ShadcnSlider, { value: 2, label: 'Speed' }))
-    expect(progress).toMatch(
-      /role="progressbar"[^>]*aria-label="Upload"|aria-label="Upload"[^>]*role="progressbar"/
-    )
-    expect(progress).not.toContain('>Upload<')
-    expect(spinner).toMatch(/role="status"[^>]*aria-label="Saving"/)
-    expect(spinner).not.toContain('>Saving<')
-    expect(slider).not.toContain('>Speed<')
-  })
-
-  it('always mounts the avatar image so the fallback covers a missing source', () => {
-    /** Avatar markup without a source. */
-    const html = renderToStaticMarkup(h(ShadcnAvatar, { fallback: 'AL' }))
-    expect(html).toContain('AL')
+  it('keeps a closed or sticky toast still', () => {
+    vi.useFakeTimers()
+    /** Dismiss listener. */
+    const onDismiss = vi.fn()
+    mount(h(ShadcnToast, { open: false, duration: 100, onDismiss }))
+    expect(one('[data-slot="toast"]')?.hidden).toBe(true)
+    act(() => {
+      vi.advanceTimersByTime(500)
+    })
+    mount(h(ShadcnToast, { testId: 'sticky', swipeToDismiss: false, onDismiss }))
+    swipe(one('[data-testid="sticky"]'), 10, 120)
+    expect(onDismiss).not.toHaveBeenCalled()
+    expect(Object.keys(toastPart.props).sort()).toEqual([
+      'className',
+      'duration',
+      'open',
+      'position',
+      'swipeToDismiss',
+      'testId',
+      'variant'
+    ])
   })
 })

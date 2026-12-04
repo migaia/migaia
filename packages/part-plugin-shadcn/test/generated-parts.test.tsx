@@ -24,7 +24,6 @@ import { resolvePreviewParents, wrapInParents } from './preview-mount.ts'
 import { ShadcnDialogContent } from '../src/parts/dialog-content/index.tsx'
 import { ShadcnDialogTitle } from '../src/parts/dialog-title/index.tsx'
 import { ShadcnDialog } from '../src/parts/dialog/index.tsx'
-import { ShadcnToast } from '../src/parts/toast/index.tsx'
 
 /** Minimal JSDOM environment bundle returned by `createDomHarness`. */
 type IDomHarness = {
@@ -276,103 +275,5 @@ describe('generated shadcn parts, confirm-dialog, and toast options', () => {
     })
     expect(changes).toEqual([])
     expect(harness.window.document.querySelector('[data-slot="dialog-content"]')).not.toBeNull()
-  })
-
-  it('supports toast duration auto-dismiss, close button, swipe-to-dismiss, and action options', () => {
-    vi.useFakeTimers()
-    /** Isolated DOM harness for toast interactions. */
-    const harness = createDomHarness()
-    activeHarnesses.push(harness)
-    /** Auto-dismiss callback counter. */
-    let dismissed = 0
-    /** Action button callback counter. */
-    let acted = 0
-
-    renderInAct(
-      harness.root,
-      createElement(ShadcnToast, {
-        open: true,
-        title: 'Saved',
-        description: 'Record persisted',
-        variant: 'success',
-        position: 'top-right',
-        duration: 1500,
-        dismissible: true,
-        swipeToDismiss: true,
-        actionLabel: 'Undo',
-        onDismiss: () => {
-          dismissed += 1
-        },
-        onAction: () => {
-          acted += 1
-        }
-      })
-    )
-    /** Rendered toast container. */
-    const toastEl = harness.window.document.querySelector('[data-slot="toast"]') as HTMLElement
-    expect(toastEl.getAttribute('data-variant')).toBe('success')
-    expect(toastEl.getAttribute('data-position')).toBe('top-right')
-    expect(toastEl.getAttribute('data-swipe-dismiss')).toBe('true')
-
-    /** Clicking the action button fires `onAction`. */
-    const undoBtn = Array.from(toastEl.querySelectorAll('button')).find(
-      (btn) => btn.textContent === 'Undo'
-    )
-    act(() => {
-      undoBtn?.click()
-    })
-    expect(acted).toBe(1)
-
-    /** Advancing timer past `duration` triggers auto-dismiss. */
-    act(() => {
-      vi.advanceTimersByTime(1500)
-    })
-    expect(dismissed).toBe(1)
-
-    /** Clicking the close button triggers dismiss. */
-    const closeBtn = toastEl.querySelector('[aria-label="Dismiss"]') as HTMLButtonElement
-    expect(closeBtn).not.toBeNull()
-    act(() => {
-      closeBtn.click()
-    })
-    expect(dismissed).toBe(2)
-
-    /** Horizontal pointer swipe >= 48px triggers dismiss when `swipeToDismiss` is true. */
-    act(() => {
-      toastEl.dispatchEvent(
-        new harness.window.MouseEvent('pointerdown', { clientX: 20, bubbles: true })
-      )
-      toastEl.dispatchEvent(
-        new harness.window.MouseEvent('pointerup', { clientX: 90, bubbles: true })
-      )
-    })
-    expect(dismissed).toBe(3)
-
-    /** Disabling `dismissible` and `swipeToDismiss` hides close button and ignores swipes. */
-    renderInAct(
-      harness.root,
-      createElement(ShadcnToast, {
-        open: true,
-        title: 'Sticky',
-        dismissible: false,
-        swipeToDismiss: false,
-        onDismiss: () => {
-          dismissed += 1
-        }
-      })
-    )
-    /** Sticky toast element without close button or swipe. */
-    const stickyEl = harness.window.document.querySelector('[data-slot="toast"]') as HTMLElement
-    expect(stickyEl.querySelector('[aria-label="Dismiss"]')).toBeNull()
-    expect(stickyEl.getAttribute('data-swipe-dismiss')).toBe('false')
-    act(() => {
-      stickyEl.dispatchEvent(
-        new harness.window.MouseEvent('pointerdown', { clientX: 10, bubbles: true })
-      )
-      stickyEl.dispatchEvent(
-        new harness.window.MouseEvent('pointerup', { clientX: 120, bubbles: true })
-      )
-    })
-    expect(dismissed).toBe(3)
   })
 })
