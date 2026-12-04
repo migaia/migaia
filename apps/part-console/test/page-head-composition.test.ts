@@ -404,7 +404,7 @@ describe('console page heads, empty states and alerts', () => {
         'id',
         [
           ['shadcn:breadcrumb-separator', 'ts-link', undefined],
-          ['shadcn:breadcrumb-item', undefined, { $item: 'href' }],
+          ['shadcn:breadcrumb-link', undefined, { $item: 'href' }],
           ['shadcn:breadcrumb-page', undefined, { $not: { $item: 'href' } }]
         ]
       ])

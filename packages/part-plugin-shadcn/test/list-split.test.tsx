@@ -84,6 +84,7 @@ const LIST_PARTS = [
   'shadcn:accordion-content',
   'shadcn:breadcrumb',
   'shadcn:breadcrumb-item',
+  'shadcn:breadcrumb-link',
   'shadcn:breadcrumb-page',
   'shadcn:breadcrumb-separator',
   'shadcn:navigation-menu',

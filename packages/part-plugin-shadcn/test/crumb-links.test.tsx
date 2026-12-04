@@ -1,7 +1,8 @@
 /**
- * A crumb with `href` is a real link: a plain click reports `navigate` and stays in the app, while
- * a modified or middle click keeps the browser default, such as opening a new tab. `current` marks
- * the crumb of the page being shown. The console breadcrumb trail relies on both.
+ * `shadcn:breadcrumb-link` is a crumb that is a real link: a plain left click reports `navigate`
+ * with its `href` and stays in the app, while a modified or middle click keeps the browser default,
+ * such as opening a new tab. `current` marks the crumb of the page being shown. The console
+ * breadcrumb trail relies on both; `shadcn:breadcrumb-item` stays a button that reports a value.
  */
 import './dom-setup.ts'
 import { act, createElement as h } from 'react'
@@ -42,9 +43,9 @@ afterEach(() => {
   }
 })
 
-describe('breadcrumb item links', () => {
+describe('breadcrumb links', () => {
   it('declares href and current props', () => {
-    expect([breadcrumbItemPart.props.href, breadcrumbItemPart.props.current]).toEqual([
+    expect([breadcrumbLinkPart.props.href, breadcrumbLinkPart.props.current]).toEqual([
       'string',
       'boolean'
     ])
@@ -55,10 +56,10 @@ describe('breadcrumb item links', () => {
     const onNavigate = vi.fn()
     /** Host element. */
     const host = mount(
-      h(ShadcnBreadcrumbItem, { href: '/t/acme', text: 'Acme', current: true, onNavigate })
+      h(ShadcnBreadcrumbLink, { href: '/t/acme', text: 'Acme', current: true, onNavigate })
     )
     /** Crumb link. */
-    const link = host.querySelector('[data-slot="breadcrumb-item"] > a')
+    const link = host.querySelector('[data-slot="breadcrumb-link"] > a')
     expect([link?.getAttribute('href'), link?.getAttribute('aria-current')]).toEqual([
       '/t/acme',
       'page'
@@ -70,21 +71,9 @@ describe('breadcrumb item links', () => {
     expect(onNavigate.mock.calls).toEqual([['/t/acme']])
   })
 
-  it('reports value over href and keeps a button without href', () => {
-    /** Navigation listener. */
-    const onNavigate = vi.fn()
+  it('leaves aria-current off a crumb that is not current', () => {
     /** Host element. */
-    const host = mount(
-      h(
-        'ol',
-        null,
-        h(ShadcnBreadcrumbItem, { href: '/a', value: 'a-id', text: 'A', onNavigate }),
-        h(ShadcnBreadcrumbItem, { value: 'b', text: 'B', onNavigate })
-      )
-    )
-    click(host.querySelector('a'), { button: 0 })
-    click(host.querySelector('button'), { button: 0 })
-    expect(onNavigate.mock.calls).toEqual([['a-id'], ['b']])
-    expect(host.querySelector('button')?.hasAttribute('aria-current')).toBe(false)
+    const host = mount(h(ShadcnBreadcrumbLink, { href: '/a', text: 'A' }))
+    expect(host.querySelector('a')?.hasAttribute('aria-current')).toBe(false)
   })
 })
