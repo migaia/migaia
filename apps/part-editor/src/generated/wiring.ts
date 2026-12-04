@@ -193,6 +193,8 @@ const sel_ui_datasetDraftKey = (s: IState_ui) => s.datasetDraftKey
 const sel_ui_datasetDraftValue = (s: IState_ui) => s.datasetDraftValue
 const sel_ui_boundaryDraft = (s: IState_ui) => s.boundaryDraft
 const sel_ui_generatorModel = (s: IState_ui) => s.generatorModel
+const sel_ui_pageRouteDraft = (s: IState_ui) => s.pageRouteDraft
+const sel_ui_pageTextDraft = (s: IState_ui) => s.pageTextDraft
 const sel_ui_unitDraftId = (s: IState_ui) => s.unitDraftId
 const sel_project_storeMsg = (s: IState_project) => s.storeMsg
 const sel_ui_unitConfigKind = (s: IState_ui) => s.unitConfigKind
@@ -784,25 +786,54 @@ export function useDerive_code_view(params?: Readonly<Record<string, unknown>>) 
 }
 export function useDerive_page_settings_view(params?: Readonly<Record<string, unknown>>) {
   const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
   const read_project_state = useSelect(store_project, sel_project_state)
   const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_pageRouteDraft = useSelect(store_ui, sel_ui_pageRouteDraft)
+  const read_ui_pageTextDraft = useSelect(store_ui, sel_ui_pageTextDraft)
   return useMemo(
     () =>
       params === undefined
         ? (compute_page_settings_view as any)({
             draft: { page: read_draft_page },
-            project: { state: read_project_state },
-            ui: { locale: read_ui_locale }
+            project: {
+              projectId: read_project_projectId,
+              projects: read_project_projects,
+              state: read_project_state
+            },
+            ui: {
+              locale: read_ui_locale,
+              pageRouteDraft: read_ui_pageRouteDraft,
+              pageTextDraft: read_ui_pageTextDraft
+            }
           })
         : (compute_page_settings_view as any)(
             {
               draft: { page: read_draft_page },
-              project: { state: read_project_state },
-              ui: { locale: read_ui_locale }
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: {
+                locale: read_ui_locale,
+                pageRouteDraft: read_ui_pageRouteDraft,
+                pageTextDraft: read_ui_pageTextDraft
+              }
             },
             params
           ),
-    [read_draft_page, read_project_state, read_ui_locale, params]
+    [
+      read_draft_page,
+      read_project_projectId,
+      read_project_projects,
+      read_project_state,
+      read_ui_locale,
+      read_ui_pageRouteDraft,
+      read_ui_pageTextDraft,
+      params
+    ]
   )
 }
 export function useDerive_behaviour_view(params?: Readonly<Record<string, unknown>>) {

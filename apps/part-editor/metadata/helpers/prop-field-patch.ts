@@ -4,7 +4,6 @@
  * node patches `patch-node` applies.
  */
 import { defineHelper } from '@migaia/part-host'
-import type { IPropTextDraft } from '../stores/ui.ts'
 import type { IBinding, INodePatch } from '../types.ts'
 import { LITERAL } from './selection-rows.ts'
 
@@ -47,21 +46,6 @@ export function normalizePropFieldPatch(
     return Number.isFinite(value) ? { op: 'prop', name: patch.name, value } : undefined
   }
   return patch
-}
-
-/**
- * Draft after the text `written` for prop `written.name` of node `nodeId` was committed: marked
- * committed while it still holds that text, unchanged when it belongs to another field or the user
- * typed more during the write.
- */
-export function markPropTextCommitted(
-  draft: IPropTextDraft,
-  nodeId: string,
-  written: { readonly name: string; readonly zh: string; readonly en: string }
-): IPropTextDraft {
-  if (draft.nodeId !== nodeId || draft.name !== written.name) return draft
-  if (draft.zh !== written.zh || draft.en !== written.en) return draft
-  return { ...draft, committed: true }
 }
 
 export default defineHelper({})

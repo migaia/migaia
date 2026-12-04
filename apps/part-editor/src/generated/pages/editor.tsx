@@ -143,7 +143,6 @@ import { StudioA11yEditor as Part_studio_a11y_editor } from '@migaia/part-plugin
 import { StudioLayerExtrasSection as Part_studio_layer_extras_section } from '@migaia/part-plugin-studio/parts/layer-extras-section'
 import { StudioLayoutDesigner as Part_studio_layout_designer } from '@migaia/part-plugin-studio/parts/layout-designer'
 import { StudioCodeBlock as Part_studio_code_block } from '@migaia/part-plugin-studio/parts/code-block'
-import { StudioPageSettingsPanel as Part_studio_page_settings_panel } from '@migaia/part-plugin-studio/parts/page-settings-panel'
 import { StudioCodeEditor as Part_studio_code_editor } from '@migaia/part-plugin-studio/parts/code-editor'
 import { StudioFragmentEditor as Part_studio_fragment_editor } from '@migaia/part-plugin-studio/parts/fragment-editor'
 import { ShadcnTextarea as Part_shadcn_textarea } from '@migaia/part-plugin-shadcn/parts/textarea'
@@ -6232,8 +6231,33 @@ const Node_code_panel = memo(function Node_code_panel() {
   )
 })
 
-/** Node "page-settings-panel" · part studio:page-settings-panel · pages/editor.json */
-const Node_page_settings_panel = memo(function Node_page_settings_panel() {
+/** Node "page-settings-heading" · part shadcn:text · pages/editor.json */
+const Node_page_settings_heading = memo(function Node_page_settings_heading() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:pageSettings')}
+      className={'font-semibold text-foreground'}
+    />
+  )
+})
+
+/** Node "page-route-label" · part shadcn:text · pages/editor.json */
+const Node_page_route_label = memo(function Node_page_route_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:pageRouteLabel')}
+      className={'text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "page-route" · part shadcn:input · pages/editor.json */
+const Node_page_route = memo(function Node_page_route() {
+  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -6241,40 +6265,1338 @@ const Node_page_settings_panel = memo(function Node_page_settings_panel() {
       mountedRef.current = false
     }
   }, [])
-  const cond_0 = useSelect(store_ui, sel_ui_tab)
-  const page = (useDerive_page_settings_view() as any)?.['page']
-  const titleValues = (useDerive_page_settings_view() as any)?.['titleValues']
-  const descriptionValues = (useDerive_page_settings_view() as any)?.['descriptionValues']
-  const effectOptions = (useDerive_page_settings_view() as any)?.['effectOptions']
-  const layoutOptions = (useDerive_page_settings_view() as any)?.['layoutOptions']
-  const storeOptions = (useDerive_page_settings_view() as any)?.['storeOptions']
-  const locale = useSelect(store_ui, sel_ui_locale)
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
+  const value = (useDerive_page_settings_view() as any)?.['routeValue']
+  const disabled = (useDerive_page_settings_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:ariaPageRoute')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const stepVal_0 = (useDerive_page_settings_view() as any)?.['pageId']
+  const stepVal_1 = (useDerive_page_settings_view() as any)?.['route']
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_ui.setField('pageRouteDraft', { pageId: stepVal_0, base: stepVal_1, text: detail })
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0, stepVal_1]
+  )
+  const genRef_blur = useRef(0)
+  const stepVal_2 = (useDerive_page_settings_view() as any)?.['routeValue']
+  const onBlur = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        await run_apply_page_settings({ op: 'route', text: stepVal_2 })
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_2]
+  )
+  const genRef_submit = useRef(0)
+  const stepVal_3 = (useDerive_page_settings_view() as any)?.['routeValue']
+  const onSubmit = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_submit.current
+      try {
+        await run_apply_page_settings({ op: 'route', text: stepVal_3 })
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_3]
+  )
+  return (
+    <Part_shadcn_input
+      testId={'page-route'}
+      placeholder={t('studio:pageRoutePlaceholder')}
+      value={value}
+      disabled={disabled}
+      attrs={attrs}
+      className={'h-7 font-mono text-xs'}
+      onChange={onChange}
+      onBlur={onBlur}
+      onSubmit={onSubmit}
+    />
+  )
+})
+
+/** Node "page-route-field" · part shadcn:stack · pages/editor.json */
+const Node_page_route_field = memo(function Node_page_route_field() {
+  return (
+    <Part_shadcn_stack gap={'1'} className={'min-w-0 flex-1'}>
+      <Node_page_route_label />
+      <Node_page_route />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "page-params-label" · part shadcn:text · pages/editor.json */
+const Node_page_params_label = memo(function Node_page_params_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:pageRouteParams')}
+      className={'text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "page-route-param" · part shadcn:text · pages/editor.json */
+const Node_page_route_param = memo(function Node_page_route_param(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const attr_data_param = (item as any)?.['name']
+  const attrs = useMemo(() => ({ 'data-param': attr_data_param }), [attr_data_param])
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['name'] as any}
+      attrs={attrs}
+      className={'rounded border border-border px-1.5 font-mono'}
+    />
+  )
+})
+
+const ATTRS_page_route_params = { 'data-testid': 'page-route-params' } as const
+/** Node "page-route-params" · part shadcn:stack · pages/editor.json */
+const Node_page_route_params = memo(function Node_page_route_params() {
+  const tplRows = (useDerive_page_settings_view() as any)?.['routeParams']
+  return (
+    <Part_shadcn_stack direction={'row'} gap={'1'} wrap={true} attrs={ATTRS_page_route_params}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_page_route_param
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "page-params-field" · part shadcn:stack · pages/editor.json */
+const Node_page_params_field = memo(function Node_page_params_field() {
+  return (
+    <Part_shadcn_stack gap={'1'} className={'min-w-0 flex-1'}>
+      <Node_page_params_label />
+      <Node_page_route_params />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "page-title-label" · part shadcn:text · pages/editor.json */
+const Node_page_title_label = memo(function Node_page_title_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:pageTitleLabel')}
+      className={'text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "page-title-zh-label" · part shadcn:text · pages/editor.json */
+const Node_page_title_zh_label = memo(function Node_page_title_zh_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:i18nZhLabel')}
+      className={'text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "page-title-zh" · part shadcn:input · pages/editor.json */
+const Node_page_title_zh = memo(function Node_page_title_zh() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const value = (useDerive_page_settings_view() as any)?.['titleZh']
+  const disabled = (useDerive_page_settings_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:i18nZhLabel')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const stepVal_0 = (useDerive_page_settings_view() as any)?.['pageId']
+  const stepVal_1 = (useDerive_page_settings_view() as any)?.['titleEn']
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_ui.setField('pageTextDraft', {
+          nodeId: stepVal_0,
+          name: 'title',
+          zh: detail,
+          en: stepVal_1,
+          committed: false
+        })
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0, stepVal_1]
+  )
+  const genRef_blur = useRef(0)
+  const stepVal_2 = (useDerive_page_settings_view() as any)?.['titleZh']
+  const stepVal_3 = (useDerive_page_settings_view() as any)?.['titleEn']
+  const stepCond_4 = (useDerive_page_settings_view() as any)?.['titleChanged']
+  const onBlur = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        if (Boolean(stepCond_4)) {
+          await run_apply_page_settings({
+            op: 'text',
+            name: 'title',
+            zh: stepVal_2,
+            en: stepVal_3,
+            draft: true
+          })
+          if (!mountedRef.current || genRef_blur.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_2, stepVal_3, stepCond_4]
+  )
+  const genRef_submit = useRef(0)
+  const stepVal_5 = (useDerive_page_settings_view() as any)?.['titleZh']
+  const stepVal_6 = (useDerive_page_settings_view() as any)?.['titleEn']
+  const stepCond_7 = (useDerive_page_settings_view() as any)?.['titleChanged']
+  const onSubmit = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_submit.current
+      try {
+        if (Boolean(stepCond_7)) {
+          await run_apply_page_settings({
+            op: 'text',
+            name: 'title',
+            zh: stepVal_5,
+            en: stepVal_6,
+            draft: true
+          })
+          if (!mountedRef.current || genRef_submit.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_5, stepVal_6, stepCond_7]
+  )
+  return (
+    <Part_shadcn_input
+      testId={'page-title-zh'}
+      placeholder={t('studio:i18nZhPlaceholder')}
+      value={value}
+      disabled={disabled}
+      attrs={attrs}
+      className={'h-7 min-w-0 px-2 text-xs'}
+      onChange={onChange}
+      onBlur={onBlur}
+      onSubmit={onSubmit}
+    />
+  )
+})
+
+/** Node "page-title-zh-field" · part shadcn:stack · pages/editor.json */
+const Node_page_title_zh_field = memo(function Node_page_title_zh_field() {
+  return (
+    <Part_shadcn_stack gap={'0.5'} className={'min-w-0 flex-1'}>
+      <Node_page_title_zh_label />
+      <Node_page_title_zh />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "page-title-en-label" · part shadcn:text · pages/editor.json */
+const Node_page_title_en_label = memo(function Node_page_title_en_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:i18nEnLabel')}
+      className={'text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "page-title-en" · part shadcn:input · pages/editor.json */
+const Node_page_title_en = memo(function Node_page_title_en() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const value = (useDerive_page_settings_view() as any)?.['titleEn']
+  const disabled = (useDerive_page_settings_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:i18nEnLabel')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const stepVal_0 = (useDerive_page_settings_view() as any)?.['pageId']
+  const stepVal_1 = (useDerive_page_settings_view() as any)?.['titleZh']
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_ui.setField('pageTextDraft', {
+          nodeId: stepVal_0,
+          name: 'title',
+          zh: stepVal_1,
+          en: detail,
+          committed: false
+        })
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0, stepVal_1]
+  )
+  const genRef_blur = useRef(0)
+  const stepVal_2 = (useDerive_page_settings_view() as any)?.['titleZh']
+  const stepVal_3 = (useDerive_page_settings_view() as any)?.['titleEn']
+  const stepCond_4 = (useDerive_page_settings_view() as any)?.['titleChanged']
+  const onBlur = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        if (Boolean(stepCond_4)) {
+          await run_apply_page_settings({
+            op: 'text',
+            name: 'title',
+            zh: stepVal_2,
+            en: stepVal_3,
+            draft: true
+          })
+          if (!mountedRef.current || genRef_blur.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_2, stepVal_3, stepCond_4]
+  )
+  const genRef_submit = useRef(0)
+  const stepVal_5 = (useDerive_page_settings_view() as any)?.['titleZh']
+  const stepVal_6 = (useDerive_page_settings_view() as any)?.['titleEn']
+  const stepCond_7 = (useDerive_page_settings_view() as any)?.['titleChanged']
+  const onSubmit = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_submit.current
+      try {
+        if (Boolean(stepCond_7)) {
+          await run_apply_page_settings({
+            op: 'text',
+            name: 'title',
+            zh: stepVal_5,
+            en: stepVal_6,
+            draft: true
+          })
+          if (!mountedRef.current || genRef_submit.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_5, stepVal_6, stepCond_7]
+  )
+  return (
+    <Part_shadcn_input
+      testId={'page-title-en'}
+      placeholder={t('studio:i18nEnPlaceholder')}
+      value={value}
+      disabled={disabled}
+      attrs={attrs}
+      className={'h-7 min-w-0 px-2 text-xs'}
+      onChange={onChange}
+      onBlur={onBlur}
+      onSubmit={onSubmit}
+    />
+  )
+})
+
+/** Node "page-title-en-field" · part shadcn:stack · pages/editor.json */
+const Node_page_title_en_field = memo(function Node_page_title_en_field() {
+  return (
+    <Part_shadcn_stack gap={'0.5'} className={'min-w-0 flex-1'}>
+      <Node_page_title_en_label />
+      <Node_page_title_en />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "page-title-pair" · part shadcn:stack · pages/editor.json */
+const Node_page_title_pair = memo(function Node_page_title_pair() {
+  return (
+    <Part_shadcn_stack direction={'row'} gap={'1.5'} className={'min-w-0'}>
+      <Node_page_title_zh_field />
+      <Node_page_title_en_field />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "page-title-field" · part shadcn:stack · pages/editor.json */
+const Node_page_title_field = memo(function Node_page_title_field() {
+  return (
+    <Part_shadcn_stack gap={'1'} className={'min-w-0 flex-1'}>
+      <Node_page_title_label />
+      <Node_page_title_pair />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "page-description-label" · part shadcn:text · pages/editor.json */
+const Node_page_description_label = memo(function Node_page_description_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:pageDescriptionLabel')}
+      className={'text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "page-description-zh-label" · part shadcn:text · pages/editor.json */
+const Node_page_description_zh_label = memo(function Node_page_description_zh_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:i18nZhLabel')}
+      className={'text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "page-description-zh" · part shadcn:input · pages/editor.json */
+const Node_page_description_zh = memo(function Node_page_description_zh() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const value = (useDerive_page_settings_view() as any)?.['descriptionZh']
+  const disabled = (useDerive_page_settings_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:i18nZhLabel')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const stepVal_0 = (useDerive_page_settings_view() as any)?.['pageId']
+  const stepVal_1 = (useDerive_page_settings_view() as any)?.['descriptionEn']
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_ui.setField('pageTextDraft', {
+          nodeId: stepVal_0,
+          name: 'description',
+          zh: detail,
+          en: stepVal_1,
+          committed: false
+        })
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0, stepVal_1]
+  )
+  const genRef_blur = useRef(0)
+  const stepVal_2 = (useDerive_page_settings_view() as any)?.['descriptionZh']
+  const stepVal_3 = (useDerive_page_settings_view() as any)?.['descriptionEn']
+  const stepCond_4 = (useDerive_page_settings_view() as any)?.['descriptionChanged']
+  const onBlur = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        if (Boolean(stepCond_4)) {
+          await run_apply_page_settings({
+            op: 'text',
+            name: 'description',
+            zh: stepVal_2,
+            en: stepVal_3,
+            draft: true
+          })
+          if (!mountedRef.current || genRef_blur.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_2, stepVal_3, stepCond_4]
+  )
+  const genRef_submit = useRef(0)
+  const stepVal_5 = (useDerive_page_settings_view() as any)?.['descriptionZh']
+  const stepVal_6 = (useDerive_page_settings_view() as any)?.['descriptionEn']
+  const stepCond_7 = (useDerive_page_settings_view() as any)?.['descriptionChanged']
+  const onSubmit = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_submit.current
+      try {
+        if (Boolean(stepCond_7)) {
+          await run_apply_page_settings({
+            op: 'text',
+            name: 'description',
+            zh: stepVal_5,
+            en: stepVal_6,
+            draft: true
+          })
+          if (!mountedRef.current || genRef_submit.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_5, stepVal_6, stepCond_7]
+  )
+  return (
+    <Part_shadcn_input
+      testId={'page-description-zh'}
+      placeholder={t('studio:i18nZhPlaceholder')}
+      value={value}
+      disabled={disabled}
+      attrs={attrs}
+      className={'h-7 min-w-0 px-2 text-xs'}
+      onChange={onChange}
+      onBlur={onBlur}
+      onSubmit={onSubmit}
+    />
+  )
+})
+
+/** Node "page-description-zh-field" · part shadcn:stack · pages/editor.json */
+const Node_page_description_zh_field = memo(function Node_page_description_zh_field() {
+  return (
+    <Part_shadcn_stack gap={'0.5'} className={'min-w-0 flex-1'}>
+      <Node_page_description_zh_label />
+      <Node_page_description_zh />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "page-description-en-label" · part shadcn:text · pages/editor.json */
+const Node_page_description_en_label = memo(function Node_page_description_en_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:i18nEnLabel')}
+      className={'text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "page-description-en" · part shadcn:input · pages/editor.json */
+const Node_page_description_en = memo(function Node_page_description_en() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const value = (useDerive_page_settings_view() as any)?.['descriptionEn']
+  const disabled = (useDerive_page_settings_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:i18nEnLabel')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const stepVal_0 = (useDerive_page_settings_view() as any)?.['pageId']
+  const stepVal_1 = (useDerive_page_settings_view() as any)?.['descriptionZh']
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_ui.setField('pageTextDraft', {
+          nodeId: stepVal_0,
+          name: 'description',
+          zh: stepVal_1,
+          en: detail,
+          committed: false
+        })
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0, stepVal_1]
+  )
+  const genRef_blur = useRef(0)
+  const stepVal_2 = (useDerive_page_settings_view() as any)?.['descriptionZh']
+  const stepVal_3 = (useDerive_page_settings_view() as any)?.['descriptionEn']
+  const stepCond_4 = (useDerive_page_settings_view() as any)?.['descriptionChanged']
+  const onBlur = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        if (Boolean(stepCond_4)) {
+          await run_apply_page_settings({
+            op: 'text',
+            name: 'description',
+            zh: stepVal_2,
+            en: stepVal_3,
+            draft: true
+          })
+          if (!mountedRef.current || genRef_blur.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_2, stepVal_3, stepCond_4]
+  )
+  const genRef_submit = useRef(0)
+  const stepVal_5 = (useDerive_page_settings_view() as any)?.['descriptionZh']
+  const stepVal_6 = (useDerive_page_settings_view() as any)?.['descriptionEn']
+  const stepCond_7 = (useDerive_page_settings_view() as any)?.['descriptionChanged']
+  const onSubmit = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_submit.current
+      try {
+        if (Boolean(stepCond_7)) {
+          await run_apply_page_settings({
+            op: 'text',
+            name: 'description',
+            zh: stepVal_5,
+            en: stepVal_6,
+            draft: true
+          })
+          if (!mountedRef.current || genRef_submit.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_5, stepVal_6, stepCond_7]
+  )
+  return (
+    <Part_shadcn_input
+      testId={'page-description-en'}
+      placeholder={t('studio:i18nEnPlaceholder')}
+      value={value}
+      disabled={disabled}
+      attrs={attrs}
+      className={'h-7 min-w-0 px-2 text-xs'}
+      onChange={onChange}
+      onBlur={onBlur}
+      onSubmit={onSubmit}
+    />
+  )
+})
+
+/** Node "page-description-en-field" · part shadcn:stack · pages/editor.json */
+const Node_page_description_en_field = memo(function Node_page_description_en_field() {
+  return (
+    <Part_shadcn_stack gap={'0.5'} className={'min-w-0 flex-1'}>
+      <Node_page_description_en_label />
+      <Node_page_description_en />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "page-description-pair" · part shadcn:stack · pages/editor.json */
+const Node_page_description_pair = memo(function Node_page_description_pair() {
+  return (
+    <Part_shadcn_stack direction={'row'} gap={'1.5'} className={'min-w-0'}>
+      <Node_page_description_zh_field />
+      <Node_page_description_en_field />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "page-description-field" · part shadcn:stack · pages/editor.json */
+const Node_page_description_field = memo(function Node_page_description_field() {
+  return (
+    <Part_shadcn_stack gap={'1'} className={'min-w-0 flex-1'}>
+      <Node_page_description_label />
+      <Node_page_description_pair />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "page-guard-label" · part shadcn:text · pages/editor.json */
+const Node_page_guard_label = memo(function Node_page_guard_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:pageGuardLabel')}
+      className={'text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "page-guard-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_page_guard_trigger = memo(function Node_page_guard_trigger() {
+  const t = useT(i18n)
+  const attr_aria_label = t('studio:pageGuardLabel')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  return (
+    <Part_shadcn_select_trigger
+      size={'sm'}
+      testId={'page-guard'}
+      attrs={attrs}
+      className={'h-7 w-full text-xs'}
+    />
+  )
+})
+
+/** Node "page-guard-option" · part shadcn:select-item · pages/editor.json */
+const Node_page_guard_option = memo(function Node_page_guard_option(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+      className={'text-xs'}
+    />
+  )
+})
+
+/** Node "page-guard-options" · part shadcn:select-content · pages/editor.json */
+const Node_page_guard_options = memo(function Node_page_guard_options() {
+  const tplRows = (useDerive_page_settings_view() as any)?.['effectChoices']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_page_guard_option
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "page-guard-select" · part shadcn:select · pages/editor.json */
+const Node_page_guard_select = memo(function Node_page_guard_select() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const value = (useDerive_page_settings_view() as any)?.['guard']
+  const disabled = (useDerive_page_settings_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_change.current
     try {
-      await run_apply_page_settings(detail)
+      await run_apply_page_settings({ op: 'pick', field: 'guard', value: detail })
       if (!mountedRef.current || genRef_change.current !== __gen) return
     } catch (__unhandled) {
       if (!mountedRef.current || genRef_change.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  return (
+    <Part_shadcn_select value={value} disabled={disabled} onChange={onChange}>
+      <Node_page_guard_trigger />
+      <Node_page_guard_options />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "page-guard-field" · part shadcn:stack · pages/editor.json */
+const Node_page_guard_field = memo(function Node_page_guard_field() {
+  return (
+    <Part_shadcn_stack gap={'1'} className={'min-w-0 flex-1'}>
+      <Node_page_guard_label />
+      <Node_page_guard_select />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "page-leave-guard-label" · part shadcn:text · pages/editor.json */
+const Node_page_leave_guard_label = memo(function Node_page_leave_guard_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:pageLeaveGuardLabel')}
+      className={'text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "page-leave-guard-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_page_leave_guard_trigger = memo(function Node_page_leave_guard_trigger() {
+  const t = useT(i18n)
+  const attr_aria_label = t('studio:pageLeaveGuardLabel')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  return (
+    <Part_shadcn_select_trigger
+      size={'sm'}
+      testId={'page-leave-guard'}
+      attrs={attrs}
+      className={'h-7 w-full text-xs'}
+    />
+  )
+})
+
+/** Node "page-leave-guard-option" · part shadcn:select-item · pages/editor.json */
+const Node_page_leave_guard_option = memo(function Node_page_leave_guard_option(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+      className={'text-xs'}
+    />
+  )
+})
+
+/** Node "page-leave-guard-options" · part shadcn:select-content · pages/editor.json */
+const Node_page_leave_guard_options = memo(function Node_page_leave_guard_options() {
+  const tplRows = (useDerive_page_settings_view() as any)?.['effectChoices']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_page_leave_guard_option
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "page-leave-guard-select" · part shadcn:select · pages/editor.json */
+const Node_page_leave_guard_select = memo(function Node_page_leave_guard_select() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const value = (useDerive_page_settings_view() as any)?.['leaveGuard']
+  const disabled = (useDerive_page_settings_view() as any)?.['readOnly']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_change.current
+    try {
+      await run_apply_page_settings({ op: 'pick', field: 'leaveGuard', value: detail })
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_select value={value} disabled={disabled} onChange={onChange}>
+      <Node_page_leave_guard_trigger />
+      <Node_page_leave_guard_options />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "page-leave-guard-field" · part shadcn:stack · pages/editor.json */
+const Node_page_leave_guard_field = memo(function Node_page_leave_guard_field() {
+  return (
+    <Part_shadcn_stack gap={'1'} className={'min-w-0 flex-1'}>
+      <Node_page_leave_guard_label />
+      <Node_page_leave_guard_select />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "page-units-row" · part shadcn:stack · pages/editor.json */
+const Node_page_units_row = memo(function Node_page_units_row() {
+  return (
+    <Part_shadcn_stack direction={'row'} gap={'2'} className={'min-w-0'}>
+      <Node_page_guard_field />
+      <Node_page_leave_guard_field />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "page-onmount-label" · part shadcn:text · pages/editor.json */
+const Node_page_onmount_label = memo(function Node_page_onmount_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:pageOnMountLabel')}
+      className={'text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "page-onmount-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_page_onmount_trigger = memo(function Node_page_onmount_trigger() {
+  const t = useT(i18n)
+  const attr_aria_label = t('studio:pageOnMountLabel')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  return (
+    <Part_shadcn_select_trigger
+      size={'sm'}
+      testId={'page-onmount'}
+      attrs={attrs}
+      className={'h-7 w-full text-xs'}
+    />
+  )
+})
+
+/** Node "page-onmount-option" · part shadcn:select-item · pages/editor.json */
+const Node_page_onmount_option = memo(function Node_page_onmount_option(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+      className={'text-xs'}
+    />
+  )
+})
+
+/** Node "page-onmount-options" · part shadcn:select-content · pages/editor.json */
+const Node_page_onmount_options = memo(function Node_page_onmount_options() {
+  const tplRows = (useDerive_page_settings_view() as any)?.['effectChoices']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_page_onmount_option
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "page-onmount-select" · part shadcn:select · pages/editor.json */
+const Node_page_onmount_select = memo(function Node_page_onmount_select() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const value = (useDerive_page_settings_view() as any)?.['onMount']
+  const disabled = (useDerive_page_settings_view() as any)?.['readOnly']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_change.current
+    try {
+      await run_apply_page_settings({ op: 'pick', field: 'onMount', value: detail })
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_select value={value} disabled={disabled} onChange={onChange}>
+      <Node_page_onmount_trigger />
+      <Node_page_onmount_options />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "page-onmount-field" · part shadcn:stack · pages/editor.json */
+const Node_page_onmount_field = memo(function Node_page_onmount_field() {
+  return (
+    <Part_shadcn_stack gap={'1'} className={'min-w-0 flex-1'}>
+      <Node_page_onmount_label />
+      <Node_page_onmount_select />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "page-layout-label" · part shadcn:text · pages/editor.json */
+const Node_page_layout_label = memo(function Node_page_layout_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:pageLayoutLabel')}
+      className={'text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "page-layout-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_page_layout_trigger = memo(function Node_page_layout_trigger() {
+  const t = useT(i18n)
+  const attr_aria_label = t('studio:pageLayoutLabel')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  return (
+    <Part_shadcn_select_trigger
+      size={'sm'}
+      testId={'page-layout'}
+      attrs={attrs}
+      className={'h-7 w-full text-xs'}
+    />
+  )
+})
+
+/** Node "page-layout-option" · part shadcn:select-item · pages/editor.json */
+const Node_page_layout_option = memo(function Node_page_layout_option(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+      className={'text-xs'}
+    />
+  )
+})
+
+/** Node "page-layout-options" · part shadcn:select-content · pages/editor.json */
+const Node_page_layout_options = memo(function Node_page_layout_options() {
+  const tplRows = (useDerive_page_settings_view() as any)?.['layoutChoices']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_page_layout_option
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "page-layout-select" · part shadcn:select · pages/editor.json */
+const Node_page_layout_select = memo(function Node_page_layout_select() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const value = (useDerive_page_settings_view() as any)?.['layout']
+  const disabled = (useDerive_page_settings_view() as any)?.['readOnly']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_change.current
+    try {
+      await run_apply_page_settings({ op: 'pick', field: 'layout', value: detail })
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_select value={value} disabled={disabled} onChange={onChange}>
+      <Node_page_layout_trigger />
+      <Node_page_layout_options />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "page-layout-field" · part shadcn:stack · pages/editor.json */
+const Node_page_layout_field = memo(function Node_page_layout_field() {
+  return (
+    <Part_shadcn_stack gap={'1'} className={'min-w-0 flex-1'}>
+      <Node_page_layout_label />
+      <Node_page_layout_select />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "page-hooks-row" · part shadcn:stack · pages/editor.json */
+const Node_page_hooks_row = memo(function Node_page_hooks_row() {
+  return (
+    <Part_shadcn_stack direction={'row'} gap={'2'} className={'min-w-0'}>
+      <Node_page_onmount_field />
+      <Node_page_layout_field />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "page-stores-label" · part shadcn:text · pages/editor.json */
+const Node_page_stores_label = memo(function Node_page_stores_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:pageStoresLabel')}
+      className={'text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "page-store-label" · part shadcn:text · pages/editor.json */
+const Node_page_store_label = memo(function Node_page_store_label(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['label'] as any} />
+})
+
+/** Node "page-store-remove" · part shadcn:button · pages/editor.json */
+const Node_page_store_remove = memo(function Node_page_store_remove(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const label = (useDerive_page_settings_view() as any)?.['removeMark']
+  const disabled = (useDerive_page_settings_view() as any)?.['readOnly']
+  const attr_aria_label = (item as any)?.['removeLabel']
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_apply_page_settings({ op: 'store-remove', id: (item as any)?.['id'] })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_button
+      size={'sm'}
+      variant={'ghost'}
+      label={label}
+      disabled={disabled}
+      attrs={attrs}
+      className={'h-5 px-1 text-xs'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "page-store" · part shadcn:stack · pages/editor.json */
+const Node_page_store = memo(function Node_page_store(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const attr_data_store = (item as any)?.['id']
+  const attrs = useMemo(() => ({ 'data-store': attr_data_store }), [attr_data_store])
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      align={'center'}
+      gap={'1'}
+      attrs={attrs}
+      className={'rounded border border-border px-1.5'}
+    >
+      <Node_page_store_label item={item} itemIndex={itemIndex} />
+      <Node_page_store_remove item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+const ATTRS_page_stores = { 'data-testid': 'page-stores' } as const
+/** Node "page-stores" · part shadcn:stack · pages/editor.json */
+const Node_page_stores = memo(function Node_page_stores() {
+  const tplRows = (useDerive_page_settings_view() as any)?.['stores']
+  return (
+    <Part_shadcn_stack direction={'row'} gap={'1'} wrap={true} attrs={ATTRS_page_stores}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_page_store
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "page-store-add-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_page_store_add_trigger = memo(function Node_page_store_add_trigger() {
+  const t = useT(i18n)
+  const attr_aria_label = t('studio:pageStoreAdd')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  return (
+    <Part_shadcn_select_trigger
+      size={'sm'}
+      testId={'page-store-add'}
+      placeholder={t('studio:pageStoreAdd')}
+      attrs={attrs}
+      className={'h-7 w-full text-xs'}
+    />
+  )
+})
+
+/** Node "page-store-add-option" · part shadcn:select-item · pages/editor.json */
+const Node_page_store_add_option = memo(function Node_page_store_add_option(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+      className={'text-xs'}
+    />
+  )
+})
+
+/** Node "page-store-add-options" · part shadcn:select-content · pages/editor.json */
+const Node_page_store_add_options = memo(function Node_page_store_add_options() {
+  const tplRows = (useDerive_page_settings_view() as any)?.['storeAddChoices']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_page_store_add_option
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "page-store-add-select" · part shadcn:select · pages/editor.json */
+const Node_page_store_add_select = memo(function Node_page_store_add_select() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const disabled = (useDerive_page_settings_view() as any)?.['readOnly']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_change.current
+    try {
+      await run_apply_page_settings({ op: 'store-add', id: detail })
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_select value={''} disabled={disabled} onChange={onChange}>
+      <Node_page_store_add_trigger />
+      <Node_page_store_add_options />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "page-stores-body" · part shadcn:stack · pages/editor.json */
+const Node_page_stores_body = memo(function Node_page_stores_body() {
+  return (
+    <Part_shadcn_stack gap={'1'} className={'min-w-0'}>
+      <Node_page_stores />
+      <Node_page_store_add_select />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "page-stores-field" · part shadcn:stack · pages/editor.json */
+const Node_page_stores_field = memo(function Node_page_stores_field() {
+  return (
+    <Part_shadcn_stack gap={'1'} className={'min-w-0 flex-1'}>
+      <Node_page_stores_label />
+      <Node_page_stores_body />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "page-metadata" · part studio:code-block · pages/editor.json */
+const Node_page_metadata = memo(function Node_page_metadata() {
+  const t = useT(i18n)
+  const code = (useDerive_page_settings_view() as any)?.['metadataJson']
+  return (
+    <Part_studio_code_block
+      testId={'code-page-metadata'}
+      title={t('studio:pageMetadataTitle')}
+      code={code}
+    />
+  )
+})
+
+const ATTRS_page_settings_panel = { 'data-testid': 'page-settings' } as const
+/** Node "page-settings-panel" · part shadcn:stack · pages/editor.json */
+const Node_page_settings_panel = memo(function Node_page_settings_panel() {
+  const cond_0 = useSelect(store_ui, sel_ui_tab)
   if (!(cond_0 === 'page')) return null
   return (
-    <Part_studio_page_settings_panel
-      page={page}
-      titleValues={titleValues}
-      descriptionValues={descriptionValues}
-      effectOptions={effectOptions}
-      layoutOptions={layoutOptions}
-      storeOptions={storeOptions}
-      locale={locale}
-      readOnly={readOnly}
-      className={'min-w-0 max-w-full'}
-      onChange={onChange}
-    />
+    <Part_shadcn_stack
+      gap={'3'}
+      attrs={ATTRS_page_settings_panel}
+      className={'w-full min-w-0 max-w-full rounded-lg border border-border bg-card p-3 text-xs'}
+    >
+      <Node_page_settings_heading />
+      <Node_page_route_field />
+      <Node_page_params_field />
+      <Node_page_title_field />
+      <Node_page_description_field />
+      <Node_page_units_row />
+      <Node_page_hooks_row />
+      <Node_page_stores_field />
+      <Node_page_metadata />
+    </Part_shadcn_stack>
   )
 })
 

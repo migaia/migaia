@@ -47,15 +47,26 @@ export type IUnitConfigDraft = {
 }
 
 /**
- * Bilingual text typed into text prop `name` of node `nodeId`; `committed` once written, so the row
- * shows the catalog text again as soon as the catalog knows it.
+ * Bilingual text typed into text `name` of owner `nodeId` (a node for a text prop, a page for the
+ * page title or description); `committed` once written, so the field shows the catalog text again
+ * as soon as the catalog knows it.
  */
-export type IPropTextDraft = {
+export type ITextDraft = {
   readonly nodeId: string
   readonly name: string
   readonly zh: string
   readonly en: string
   readonly committed: boolean
+}
+
+/**
+ * Route typed into the page settings route input of page `pageId` over the route `base`; shown only
+ * while that page is open with that route, so a write or a page switch drops it.
+ */
+export type IPageRouteDraft = {
+  readonly pageId: string
+  readonly base: string
+  readonly text: string
 }
 
 /** Interaction state tab picked in the states editor, with the node it was picked on. */
@@ -135,7 +146,11 @@ export type IUiState = {
   /** State tab picked in the states editor; ignored once another node is selected. */
   readonly stateTab: IStateTab
   /** Bilingual text typed into one text prop row. */
-  readonly propTextDraft: IPropTextDraft
+  readonly propTextDraft: ITextDraft
+  /** Route typed into the page settings route input. */
+  readonly pageRouteDraft: IPageRouteDraft
+  /** Bilingual page title or description typed into the page settings panel. */
+  readonly pageTextDraft: ITextDraft
 }
 
 /** Initial state of the UI store. */
@@ -182,7 +197,9 @@ export const initial: IUiState = {
   unitConfigId: '',
   unitConfigDraft: { kind: '', id: '', text: '' },
   stateTab: { nodeId: '', state: '' },
-  propTextDraft: { nodeId: '', name: '', zh: '', en: '', committed: false }
+  propTextDraft: { nodeId: '', name: '', zh: '', en: '', committed: false },
+  pageRouteDraft: { pageId: '', base: '', text: '' },
+  pageTextDraft: { nodeId: '', name: '', zh: '', en: '', committed: false }
 }
 
 export default defineStore({

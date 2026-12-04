@@ -314,12 +314,6 @@ export {
   type IStudioExpressiveInspectorProps
 } from './parts/expressive-inspector/index.tsx'
 export {
-  StudioPageSettingsPanel,
-  type IPageSettingsOption,
-  type IPageTextValues,
-  type IStudioPageSettingsPanelProps
-} from './parts/page-settings-panel/index.tsx'
-export {
   PAGE_SETTINGS_NONE,
   pageFieldChange,
   pageMetadataJson,

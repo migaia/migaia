@@ -1,14 +1,19 @@
 /**
- * Writes one page settings change from `studio:page-settings-panel` through `POST /__part/edit`: a
- * page field through `set-page`, the title or description as a message through `set-i18n-text` with
- * a page target, and the page-level stores through `set-layer` on the root node. Each change is one
- * undo step.
+ * Writes one page settings change from the page settings panel through `POST /__part/edit`: a page
+ * field through `set-page`, the title or description as a message through `set-i18n-text` with a
+ * page target, and the page-level stores through `set-layer` on the root node. Each change is one
+ * undo step; a written page text typed in the panel is marked committed.
  */
 import { defineEffect } from '@migaia/part-host'
 import type { IPageSettingsChange } from '@migaia/part-plugin-studio'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { appendHistoryStep } from '../helpers/e4-ops.ts'
 import { refreshedPage } from '../helpers/layout-page.ts'
+import {
+  normalizePageSettingsChange,
+  type IPageSettingsInput
+} from '../helpers/page-settings-patch.ts'
+import { markTextCommitted } from '../helpers/text-draft.ts'
 import type { IEditCommandHttpResult } from '../resources/dev-server.ts'
 import type { IDraftState, II18nUndoMeta } from '../stores/draft.ts'
 import type { IProjectState } from '../stores/project.ts'
@@ -73,13 +78,16 @@ function textUndoMeta(
 export async function applyPageSettings(
   ctx: IProjectEffectContext<'apply-page-settings'>
 ): Promise<void> {
-  /** Change emitted by the panel. */
-  const change = ctx.detail as IPageSettingsChange | undefined
+  /** Change sent by the panel. */
+  const input = ctx.detail as IPageSettingsInput | undefined
   /** Draft before the change. */
   const draft = ctx.stores.draft.get() as IDraftState
   /** Active project. */
   const project = ctx.stores.project.get() as IProjectState
-  if (change === undefined || draft.page === undefined) return
+  if (input === undefined || draft.page === undefined) return
+  /** Write request of the change, none when it writes nothing. */
+  const change = normalizePageSettingsChange(input, draft.page)
+  if (change === undefined) return
   /** Page before the change, kept for undo. */
   const prevPage = draft.page
   ctx.stores.ui.update((u) => ({
@@ -120,4 +128,14 @@ export async function applyPageSettings(
     page: refreshedPage(nextState, prevPage.id, prevPage)
   }))
   ctx.stores.project.update((s) => ({ ...s, state: nextState }))
+  if (change.op === 'text' && input.op === 'text' && input.draft === true) {
+    ctx.stores.ui.update((u) => ({
+      ...u,
+      pageTextDraft: markTextCommitted(
+        (u as unknown as IUiState).pageTextDraft,
+        prevPage.id,
+        change
+      )
+    }))
+  }
 }

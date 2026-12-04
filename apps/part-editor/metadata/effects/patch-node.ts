@@ -8,11 +8,8 @@ import { applyNodePatch } from '../helpers/draft-ops.ts'
 import { draftWriteOrder } from '../helpers/draft-write-order.ts'
 import { appendHistoryStep } from '../helpers/e4-ops.ts'
 import { isUnsavedLayoutPage } from '../helpers/layout-page.ts'
-import {
-  markPropTextCommitted,
-  normalizePropFieldPatch,
-  type IPropFieldPatch
-} from '../helpers/prop-field-patch.ts'
+import { normalizePropFieldPatch, type IPropFieldPatch } from '../helpers/prop-field-patch.ts'
+import { markTextCommitted } from '../helpers/text-draft.ts'
 import type { IDraftState } from '../stores/draft.ts'
 import type { IProjectState } from '../stores/project.ts'
 import type { IUiState } from '../stores/ui.ts'
@@ -77,11 +74,7 @@ export async function patchNode(ctx: IProjectEffectContext<'patch-node'>): Promi
     if (patch.draft === true) {
       ctx.stores.ui.update((u) => ({
         ...u,
-        propTextDraft: markPropTextCommitted(
-          (u as unknown as IUiState).propTextDraft,
-          nodeId,
-          patch
-        )
+        propTextDraft: markTextCommitted((u as unknown as IUiState).propTextDraft, nodeId, patch)
       }))
     }
     return

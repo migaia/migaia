@@ -9,7 +9,8 @@ import { isProjectReadOnly } from '../helpers/project-access.ts'
 import { buildPropRows, collectProjectMaterials, LITERAL } from '../helpers/selection-rows.ts'
 import { locate, lookupPart } from '../helpers/tree.ts'
 import { studioMessages } from '../messages/studio.ts'
-import type { IPropTextDraft } from '../stores/ui.ts'
+import { draftTextValues } from '../helpers/text-draft.ts'
+import type { ITextDraft } from '../stores/ui.ts'
 import type { IPage, IProjectSummary, IState } from '../types.ts'
 
 /** One choice of a row select. */
@@ -47,30 +48,21 @@ function controlOf(row: IPropFieldRow): IPropControl {
   return 'other'
 }
 
-/**
- * Bilingual text a text row shows: the text typed for it until it is committed, after a commit the
- * catalog text once known (the typed text while the catalog has not loaded it), else the catalog
- * text or the literal.
- */
-function textValues(row: IPropFieldRow, draft: IPropTextDraft) {
+/** Bilingual text a text row shows: the typed draft, else its catalog text, else the literal. */
+function textValues(row: IPropFieldRow, draft: ITextDraft) {
   /** Literal shown while no catalog value is known. */
   const fallback = typeof row.rawValue === 'string' ? row.rawValue : undefined
-  /** Chinese catalog text, else the literal. */
-  const zh = row.i18nZh ?? fallback
-  /** English catalog text, else the literal. */
-  const en = row.i18nEn ?? fallback
-  /** True when the draft belongs to this row. */
-  const mine = draft.nodeId === row.nodeId && draft.name === row.name
-  if (!mine) return { zh: zh ?? '', en: en ?? '', changed: false }
-  if (draft.committed) return { zh: zh ?? draft.zh, en: en ?? draft.en, changed: false }
-  return { zh: draft.zh, en: draft.en, changed: draft.zh !== (zh ?? '') || draft.en !== (en ?? '') }
+  return draftTextValues(draft, row.nodeId ?? '', row.name, {
+    zh: row.i18nZh ?? fallback,
+    en: row.i18nEn ?? fallback
+  })
 }
 
 /** View row of `row`. */
 function viewRow(
   row: IPropFieldRow,
   locale: 'en' | 'zh',
-  draft: IPropTextDraft,
+  draft: ITextDraft,
   bindChoices: readonly IPropChoice[]
 ) {
   /** Control the row shows. */
@@ -121,7 +113,7 @@ export function computePropFieldView(stores: {
     readonly projects: readonly IProjectSummary[]
     readonly state: IState | undefined
   }
-  readonly ui: { readonly locale: 'en' | 'zh'; readonly propTextDraft: IPropTextDraft }
+  readonly ui: { readonly locale: 'en' | 'zh'; readonly propTextDraft: ITextDraft }
 }) {
   /** Read-only lock of the opened project. */
   const readOnly = isProjectReadOnly(stores.project)

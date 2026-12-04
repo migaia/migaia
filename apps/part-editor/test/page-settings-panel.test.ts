@@ -62,7 +62,10 @@ const EDITOR_PAGE: unknown = JSON.parse(
   readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
 )
 
-/** Project with two effects, a layout, two stores and an app catalog holding the page title. */
+/**
+ * Project with two effects, a layout, two stores and an app catalog holding the page title, in the
+ * `locales` form the dev server state carries.
+ */
 const STATE = {
   units: [
     { kind: 'effect', id: 'auth-guard', path: 'effects/auth-guard', config: { kind: 'effect' } },
@@ -74,7 +77,7 @@ const STATE = {
       kind: 'messages',
       id: 'app',
       path: 'messages/app',
-      config: { kind: 'messages', catalogs: { zh: { title: '订单' }, en: { title: 'Orders' } } }
+      config: { kind: 'messages', locales: { zh: { title: '订单' }, en: { title: 'Orders' } } }
     }
   ],
   storeShapes: {}
@@ -96,15 +99,15 @@ const NO_ROUTE: IPageRouteDraft = { pageId: '', base: '', text: '' }
 /** Text draft with nothing typed. */
 const NO_TEXT: ITextDraft = { nodeId: '', name: '', zh: '', en: '', committed: false }
 
-/** Page settings view of `page` with the given drafts, read-only or not. */
+/** Page settings view of `page` (none for null) with the given drafts, read-only or not. */
 function settingsView(
-  page: IPage | undefined = PAGE,
+  page: IPage | null = PAGE,
   drafts: { readonly route?: IPageRouteDraft; readonly text?: ITextDraft } = {},
   locale: 'en' | 'zh' = 'en',
   readOnly = false
 ) {
   return computePageSettingsView({
-    draft: { page },
+    draft: { page: page ?? undefined },
     project: {
       projectId: 'p',
       projects: [{ id: 'p', name: 'P', readOnly }] as never,
@@ -179,7 +182,7 @@ describe('page settings view', () => {
     })
   })
 
-  it('shows a typed route while the route it was typed over is still current', () => {
+  it('shows a typed route while the route it was typed over is still current, with the parameters of the written route', () => {
     /** Views with a route typed over the current route, over an older route and on another page. */
     const [typed, stale, other] = [
       settingsView(PAGE, { route: { pageId: 'orders', base: '/orders/:id/:tab?', text: '/o/:x' } }),
@@ -187,7 +190,13 @@ describe('page settings view', () => {
       settingsView(PAGE, { route: { pageId: 'home', base: '/orders/:id/:tab?', text: '/o/:x' } })
     ]
     expect([typed, stale, other].map((view) => [view.routeValue, view.routeParams])).toEqual([
-      ['/o/:x', [{ key: 'x', name: 'x' }]],
+      [
+        '/o/:x',
+        [
+          { key: 'id', name: 'id' },
+          { key: 'tab', name: 'tab' }
+        ]
+      ],
       [
         '/orders/:id/:tab?',
         [
@@ -231,7 +240,7 @@ describe('page settings view', () => {
 
   it('locks every control without a page or in a read-only project', () => {
     /** Views without a page and of a read-only project. */
-    const [none, locked] = [settingsView(undefined), settingsView(PAGE, {}, 'en', true)]
+    const [none, locked] = [settingsView(null), settingsView(PAGE, {}, 'en', true)]
     expect([
       [none.hasPage, none.readOnly, none.routeValue, none.stores, none.metadataJson],
       locked.readOnly

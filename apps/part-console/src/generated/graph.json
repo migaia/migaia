@@ -8484,30 +8484,6 @@
       }
     },
     {
-      "key": "part:studio:page-settings-panel",
-      "kind": "part",
-      "id": "studio:page-settings-panel",
-      "path": "packages/part-plugin-studio/src/parts/page-settings-panel/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-studio/src/parts/page-settings-panel/index.tsx",
-        "line": 227,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "studio",
-      "material": "StudioPageSettingsPanel",
-      "propSpec": {
-        "page": "object",
-        "titleValues": "object",
-        "descriptionValues": "object",
-        "effectOptions": "array",
-        "layoutOptions": "array",
-        "storeOptions": "array",
-        "locale": "string",
-        "readOnly": "boolean"
-      }
-    },
-    {
       "key": "part:studio:command-bar",
       "kind": "part",
       "id": "studio:command-bar",

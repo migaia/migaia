@@ -284,7 +284,6 @@ export type IProjectPartId =
   | 'studio:derive-row'
   | 'studio:free-box-row'
   | 'studio:layouts-list'
-  | 'studio:page-settings-panel'
   | 'studio:command-bar'
   | 'studio:release-pipeline'
   | 'studio:inspector-section'
@@ -561,6 +560,7 @@ export type IProjectUnitExports = {
     | 'replaceChainStep'
     | 'updateChainModifierMs'
   readonly 'helper:fragment-param-fields': 'fragmentDraftKey' | 'draftOr' | 'fragmentParamFields'
+  readonly 'helper:text-draft': 'draftTextValues' | 'markTextCommitted'
   readonly 'helper:draft-write-order': 'draftWriteOrder'
   readonly 'helper:preset-drafts': 'withoutKey'
   readonly 'helper:e4-ops':
@@ -601,7 +601,7 @@ export type IProjectUnitExports = {
     | 'applyWrapFragment'
     | 'getSiblingBounds'
     | 'safeParseJson'
-  readonly 'helper:prop-field-patch': 'normalizePropFieldPatch' | 'markPropTextCommitted'
+  readonly 'helper:prop-field-patch': 'normalizePropFieldPatch'
   readonly 'helper:graph-projection':
     | 'buildContractRows'
     | 'collectTraceAndImpact'
@@ -632,6 +632,7 @@ export type IProjectUnitExports = {
   readonly 'helper:column-cell-props': 'readCellProps' | 'cellPropsText'
   readonly 'helper:page-title': 'resolvePageTitle' | 'resolveTextValues'
   readonly 'helper:boot': 'detectInitialLocale' | 'detectInitialThemeMode'
+  readonly 'helper:page-settings-patch': 'pageStoreIds' | 'normalizePageSettingsChange'
   readonly 'helper:palette-category': 'resolvePaletteCategory'
   readonly 'helper:tree':
     | 'ARIA_KEYS'
@@ -857,7 +858,6 @@ export type IProjectUnitExports = {
   readonly 'part:studio:derive-row': 'StudioDeriveRow'
   readonly 'part:studio:free-box-row': 'StudioFreeBoxRow'
   readonly 'part:studio:layouts-list': 'StudioLayoutsList'
-  readonly 'part:studio:page-settings-panel': 'StudioPageSettingsPanel'
   readonly 'part:studio:command-bar': 'WorkbenchCommandBar'
   readonly 'part:studio:release-pipeline': 'WorkbenchReleasePipeline'
   readonly 'part:studio:inspector-section': 'StudioInspectorSection'
