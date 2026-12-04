@@ -20,6 +20,11 @@ import { ShadcnBreadcrumbItem } from '../src/parts/breadcrumb-item/index.tsx'
 import { ShadcnBreadcrumbPage } from '../src/parts/breadcrumb-page/index.tsx'
 import { ShadcnBreadcrumbSeparator } from '../src/parts/breadcrumb-separator/index.tsx'
 import breadcrumbPart, { ShadcnBreadcrumb } from '../src/parts/breadcrumb/index.tsx'
+import { ShadcnCommandEmpty } from '../src/parts/command-empty/index.tsx'
+import { ShadcnCommandInput } from '../src/parts/command-input/index.tsx'
+import { ShadcnCommandItem } from '../src/parts/command-item/index.tsx'
+import { ShadcnCommandList } from '../src/parts/command-list/index.tsx'
+import commandPart, { ShadcnCommand } from '../src/parts/command/index.tsx'
 import { paginationState } from '../src/pagination-state.ts'
 import { ShadcnPaginationContent } from '../src/parts/pagination-content/index.tsx'
 import { ShadcnPaginationEllipsis } from '../src/parts/pagination-ellipsis/index.tsx'
@@ -71,7 +76,12 @@ const LIST_PARTS = [
   'shadcn:pagination-content',
   'shadcn:pagination-link',
   'shadcn:pagination-ellipsis',
-  'shadcn:pagination-next'
+  'shadcn:pagination-next',
+  'shadcn:command',
+  'shadcn:command-input',
+  'shadcn:command-list',
+  'shadcn:command-item',
+  'shadcn:command-empty'
 ]
 
 /** List roots whose entries are now item parts; none may declare an item array prop. */
@@ -83,7 +93,8 @@ const LIST_ROOTS = {
   breadcrumb: breadcrumbPart,
   'navigation-menu': navigationMenuPart,
   select: selectPart,
-  pagination: paginationPart
+  pagination: paginationPart,
+  command: commandPart
 }
 
 /** Temporary project that enables the shadcn plugin. */
@@ -146,6 +157,17 @@ function press(element: HTMLElement | undefined): void {
       new testDomWindow.PointerEvent('pointerdown', { bubbles: true, button: 0, ctrlKey: false })
     )
     element?.dispatchEvent(new testDomWindow.MouseEvent('mousedown', { bubbles: true, button: 0 }))
+  })
+}
+
+/** Types `text` into `input` the way React's change tracking sees a user edit. */
+function typeInto(input: HTMLInputElement | undefined, text: string): void {
+  /** Native value setter bypassing React's tracked value. */
+  const setter = Object.getOwnPropertyDescriptor(testDomWindow.HTMLInputElement.prototype, 'value')
+  act(() => {
+    if (input === undefined) return
+    if (setter?.set !== undefined) Reflect.apply(setter.set, input, [text])
+    input.dispatchEvent(new testDomWindow.Event('input', { bubbles: true }))
   })
 }
 
@@ -504,5 +526,70 @@ describe('list parts', () => {
     const short = paginationState({ page: 3, pageSize: 10, total: 30 })
     expect(short.items.map((item) => item.page)).toEqual([1, 2, 3])
     expect([short.previous, short.next, short.atLast]).toEqual([2, 3, true])
+  })
+
+  it('filters composed command items by the typed query and reports it', () => {
+    /** Query listener. */
+    const onSearchChange = vi.fn()
+    mount(
+      h(
+        ShadcnCommand,
+        { selectedValues: ['save'], onSearchChange },
+        h(ShadcnCommandInput, { placeholder: 'Find' }),
+        h(
+          ShadcnCommandList,
+          null,
+          h(ShadcnCommandItem, { value: 'open', text: 'Open', shortcut: 'O' }),
+          h(ShadcnCommandItem, { value: 'save', text: 'Save' }),
+          h(ShadcnCommandItem, { value: 'export', text: 'Export' }),
+          h(ShadcnCommandEmpty, { text: 'Nothing' })
+        )
+      )
+    )
+    /** Search box. */
+    const input = all('input')[0] as HTMLInputElement | undefined
+    expect(input?.placeholder).toBe('Find')
+    expect(all('[role="option"]').map((item) => item.getAttribute('aria-selected'))).toEqual([
+      'false',
+      'true',
+      'false'
+    ])
+    expect(all('[role="option"]')[0]?.textContent).toBe('OpenO')
+    typeInto(input, 'SA')
+    expect(onSearchChange).toHaveBeenLastCalledWith('SA')
+    expect(all('[role="option"]').map((item) => item.textContent)).toEqual(['Save'])
+    typeInto(input, 'zzz')
+    /** Listbox children once nothing matches. */
+    const rest = [...(all('[role="listbox"]')[0]?.children ?? [])]
+    expect(rest.map((child) => child.getAttribute('data-slot'))).toEqual(['command-empty'])
+    expect(rest[0]?.textContent).toBe('Nothing')
+  })
+
+  it('reports a picked command item and ignores a disabled one', () => {
+    /** Pick listener. */
+    const onSelect = vi.fn()
+    mount(
+      h(
+        ShadcnCommand,
+        { query: 'e', onSelect },
+        h(
+          ShadcnCommandList,
+          null,
+          h(ShadcnCommandItem, { value: 'open', text: 'Open' }),
+          h(ShadcnCommandItem, { value: 'save', text: 'Save', disabled: true }),
+          h(ShadcnCommandItem, { value: 'copy', text: 'Copy' })
+        )
+      )
+    )
+    /** Items matching the controlled query. */
+    const items = all('[role="option"]')
+    expect(items.map((item) => item.textContent)).toEqual(['Open', 'Save'])
+    act(() => {
+      items[0]?.click()
+    })
+    act(() => {
+      items[1]?.click()
+    })
+    expect(onSelect.mock.calls).toEqual([['open']])
   })
 })
