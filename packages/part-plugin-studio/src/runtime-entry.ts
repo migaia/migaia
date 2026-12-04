@@ -406,6 +406,7 @@ export type {
 } from './parts/event-step-row/step-context.ts'
 export { StudioCodeEditor, type IStudioCodeEditorProps } from './parts/code-editor/index.tsx'
 export { StudioDragSource, type IStudioDragSourceProps } from './parts/drag-source/index.tsx'
+export { StudioDropTarget, type IStudioDropTargetProps } from './parts/drop-target/index.tsx'
 export {
   behaviourErrorText,
   insertIndent,
