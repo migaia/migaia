@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest'
 const PARTS_DIR = resolve(import.meta.dirname, '../src/parts')
 
 /** Retired studio part folders. */
-const RETIRED_STUDIO_PARTS = ['unit-creator'] as const
+const RETIRED_STUDIO_PARTS = ['unit-creator', 'dataset-editor'] as const
 
 describe('retired studio parts', () => {
   it('keeps no folder for a part composed in metadata', () => {
