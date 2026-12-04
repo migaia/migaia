@@ -532,6 +532,7 @@
         "isFragmentPropRef",
         "isI18nRef",
         "isItemRef",
+        "isOverlayPart",
         "isPlain",
         "isResultRef",
         "isRuntimeImportDeclaration",

@@ -3131,7 +3131,7 @@
         "en": "Dropdown menu item"
       },
       "description": {
-        "zh": "一个菜单项，选中时上报 value",
+        "zh": "一个菜单项，选中时上报它的取值",
         "en": "One menu entry that reports its value when selected."
       },
       "path": "packages/part-plugin-shadcn/src/parts/dropdown-menu-item/index.tsx",
@@ -7492,7 +7492,7 @@
       "path": "packages/part-plugin-studio/src/parts/canvas/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/canvas/index.tsx",
-        "line": 177,
+        "line": 175,
         "column": 8
       },
       "origin": "plugin",

@@ -1,7 +1,7 @@
 /**
- * Canvas side of the overlay open-state preview: which parts are overlays, the message that opens
- * or closes one in the preview frame, and the listener for the preview reporting a close. The
- * receiver is the React runtime's preview-open registry (`@migaia/part-plugin-react/runtime`).
+ * Canvas side of the overlay open-state preview: the message that opens or closes one in the
+ * preview frame, and the listener for the preview reporting a close. The receiver is the React
+ * runtime's preview-open registry (`@migaia/part-plugin-react/runtime`).
  */
 
 /**
@@ -22,19 +22,6 @@ export type IOverlayPreviewMessage = {
   readonly type: typeof OVERLAY_PREVIEW_MESSAGE_TYPE
   readonly nodeId: string
   readonly open: boolean
-}
-
-/** Part config fields that make a part an overlay. */
-type IOverlayConfigView = {
-  readonly slots?: readonly string[]
-  readonly props?: Readonly<Record<string, unknown>>
-}
-
-/** True when the part config declares the `trigger` slot and an `open` prop. */
-export function isOverlayPart(config: unknown): boolean {
-  /** Config fields read here. */
-  const view = config as IOverlayConfigView | undefined
-  return (view?.slots ?? []).includes('trigger') && view?.props?.open !== undefined
 }
 
 /** Message opening (`open`) or closing overlay `nodeId` in the preview frame. */

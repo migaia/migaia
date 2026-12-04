@@ -45,7 +45,7 @@ export default definePart({
     title: { zh: '下拉菜单项', en: 'Dropdown menu item' },
     label: 'Dropdown menu item',
     description: {
-      zh: '一个菜单项，选中时上报 value',
+      zh: '一个菜单项，选中时上报它的取值',
       en: 'One menu entry that reports its value when selected.'
     },
     examples: [

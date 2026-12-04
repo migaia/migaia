@@ -5,7 +5,7 @@
  */
 import { useEffect, useState, type MouseEvent } from 'react'
 import { Button } from '@migaia/part-plugin-shadcn/ui/button'
-import { definePart, normalizeUiLocale, type IRootProps } from '@migaia/part-host'
+import { definePart, isOverlayPart, normalizeUiLocale, type IRootProps } from '@migaia/part-host'
 import { getSiblingBounds } from '../../helpers/structure-ops.ts'
 import { humanPartName } from '../../studio-helpers/human-labels.ts'
 import { studioMessages } from '../../studio-helpers/messages.ts'
@@ -15,7 +15,6 @@ import {
   syncOptimisticPreviewStyle
 } from '../../studio-helpers/optimistic-preview.ts'
 import {
-  isOverlayPart,
   listenOverlayPreviewClosed,
   postOverlayPreview
 } from '../../studio-helpers/overlay-preview.ts'
