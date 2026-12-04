@@ -137,7 +137,9 @@ describe('surface tokens', () => {
       page: PAGE,
       selected: 'card',
       past: [],
-      future: []
+      future: [],
+      i18nPast: [],
+      i18nFuture: []
     })
     await surfaceStepChange({
       detail: { property: 'shadow', step: 'md' },
