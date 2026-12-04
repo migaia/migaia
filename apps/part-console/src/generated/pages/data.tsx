@@ -168,7 +168,13 @@ const Node_data_resources_table_c_name_text = memo(
     void item
     void itemIndex
     if ((item as any)?.['nameMono']) return null
-    return <Part_shadcn_text text={(item as any)?.['name'] as any} className={'font-bold'} />
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['name'] as any}
+        className={'font-bold'}
+      />
+    )
   }
 )
 
@@ -345,7 +351,13 @@ const Node_data_models_table_c_name_text = memo(
     void item
     void itemIndex
     if ((item as any)?.['nameMono']) return null
-    return <Part_shadcn_text text={(item as any)?.['name'] as any} className={'font-bold'} />
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['name'] as any}
+        className={'font-bold'}
+      />
+    )
   }
 )
 

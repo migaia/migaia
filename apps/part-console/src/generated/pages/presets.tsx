@@ -157,7 +157,13 @@ const Node_presets_table_c_name_text = memo(function Node_presets_table_c_name_t
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  return <Part_shadcn_text text={(item as any)?.['name'] as any} className={'font-bold'} />
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['name'] as any}
+      className={'font-bold'}
+    />
+  )
 })
 
 /** Node "presets-table-c-name" · part shadcn:table-cell · pages/presets.json */

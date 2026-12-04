@@ -146,7 +146,7 @@ const Node_forgot_alert_lead = memo(function Node_forgot_alert_lead() {
 /** Node "forgot-alert-message" · part shadcn:text · pages/forgot-reset.json */
 const Node_forgot_alert_message = memo(function Node_forgot_alert_message() {
   const text = (useDerive_shell_view() as any)?.['errorMessage']
-  return <Part_shadcn_text text={text} />
+  return <Part_shadcn_text variant={'inherit'} text={text} />
 })
 
 const ATTRS_forgot_alert = { role: 'alert', 'aria-live': 'assertive' } as const

@@ -104,6 +104,7 @@
                         "part": "shadcn:text",
                         "className": "font-bold",
                         "props": {
+                          "variant": "inherit",
                           "text": {
                             "$item": "summary"
                           }

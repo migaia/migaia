@@ -147,7 +147,7 @@ const Node_signup_alert_lead = memo(function Node_signup_alert_lead() {
 /** Node "signup-alert-message" · part shadcn:text · pages/signup.json */
 const Node_signup_alert_message = memo(function Node_signup_alert_message() {
   const text = (useDerive_shell_view() as any)?.['errorMessage']
-  return <Part_shadcn_text text={text} />
+  return <Part_shadcn_text variant={'inherit'} text={text} />
 })
 
 const ATTRS_signup_alert = { role: 'alert', 'aria-live': 'assertive' } as const

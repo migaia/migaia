@@ -237,7 +237,13 @@ const Node_materials_table_c_name_text = memo(function Node_materials_table_c_na
   void item
   void itemIndex
   if ((item as any)?.['nameMono']) return null
-  return <Part_shadcn_text text={(item as any)?.['name'] as any} className={'font-bold'} />
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['name'] as any}
+      className={'font-bold'}
+    />
+  )
 })
 
 /** Node "materials-table-c-name" · part shadcn:table-cell · pages/materials-delivery.json */
@@ -505,7 +511,13 @@ const Node_materials_token_swatches_c_token_label = memo(
     void item
     void itemIndex
     if (!(item as any)?.['labelled']) return null
-    return <Part_shadcn_text text={(item as any)?.['label'] as any} className={'font-medium'} />
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['label'] as any}
+        className={'ts-token-label'}
+      />
+    )
   }
 )
 
@@ -1045,7 +1057,7 @@ const Node_materials_integration_card_status_label = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    return <Part_shadcn_text text={(item as any)?.['statusLabel'] as any} />
+    return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['statusLabel'] as any} />
   }
 )
 

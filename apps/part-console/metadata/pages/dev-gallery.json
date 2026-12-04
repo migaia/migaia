@@ -80,6 +80,7 @@
             "id": "gallery-alert-message",
             "part": "shadcn:text",
             "props": {
+              "variant": "inherit",
               "text": {
                 "$t": "console:gallery.alertMessage"
               }

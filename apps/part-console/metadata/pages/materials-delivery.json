@@ -260,6 +260,7 @@
                               }
                             },
                             "props": {
+                              "variant": "inherit",
                               "text": {
                                 "$item": "name"
                               }
@@ -497,11 +498,12 @@
                                   {
                                     "id": "materials-token-swatches-c-token-label",
                                     "part": "shadcn:text",
-                                    "className": "font-medium",
+                                    "className": "ts-token-label",
                                     "when": {
                                       "$item": "labelled"
                                     },
                                     "props": {
+                                      "variant": "inherit",
                                       "text": {
                                         "$item": "label"
                                       }
@@ -893,6 +895,7 @@
                                 "id": "materials-integration-card-status-label",
                                 "part": "shadcn:text",
                                 "props": {
+                                  "variant": "inherit",
                                   "text": {
                                     "$item": "statusLabel"
                                   }

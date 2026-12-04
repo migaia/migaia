@@ -740,7 +740,13 @@ const Node_gov_structured_theme_table_c_token_text = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    return <Part_shadcn_text text={(item as any)?.['token'] as any} className={'font-bold'} />
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['token'] as any}
+        className={'font-bold'}
+      />
+    )
   }
 )
 

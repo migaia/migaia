@@ -135,6 +135,9 @@
                 "derive": "shell-view",
                 "select": "errorMessage"
               }
+            },
+            "props": {
+              "variant": "inherit"
             }
           }
         ]

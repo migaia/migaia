@@ -1631,6 +1631,10 @@
   text-align: left;
   cursor: pointer;
 }
+.ts-token-label {
+  color: var(--text);
+  font-weight: 500;
+}
 .ts-token[data-labelled='true'] .ts-token-name {
   color: var(--text-3);
 }

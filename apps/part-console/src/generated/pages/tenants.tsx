@@ -431,7 +431,13 @@ const Node_org_matrix_table_c_kind_text = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    return <Part_shadcn_text text={(item as any)?.['kind'] as any} className={'font-bold'} />
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['kind'] as any}
+        className={'font-bold'}
+      />
+    )
   }
 )
 

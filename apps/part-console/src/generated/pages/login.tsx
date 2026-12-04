@@ -149,7 +149,7 @@ const Node_login_alert_lead = memo(function Node_login_alert_lead() {
 /** Node "login-alert-message" · part shadcn:text · pages/login.json */
 const Node_login_alert_message = memo(function Node_login_alert_message() {
   const text = (useDerive_shell_view() as any)?.['errorMessage']
-  return <Part_shadcn_text text={text} />
+  return <Part_shadcn_text variant={'inherit'} text={text} />
 })
 
 const ATTRS_login_alert = { role: 'alert' } as const

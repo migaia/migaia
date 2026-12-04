@@ -66,7 +66,7 @@ const Node_gallery_alert_lead = memo(function Node_gallery_alert_lead() {
 /** Node "gallery-alert-message" · part shadcn:text · pages/dev-gallery.json */
 const Node_gallery_alert_message = memo(function Node_gallery_alert_message() {
   const t = useT(i18n)
-  return <Part_shadcn_text text={t('console:gallery.alertMessage')} />
+  return <Part_shadcn_text variant={'inherit'} text={t('console:gallery.alertMessage')} />
 })
 
 const ATTRS_gallery_alert = { role: 'alert' } as const

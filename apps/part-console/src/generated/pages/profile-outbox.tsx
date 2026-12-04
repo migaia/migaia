@@ -1128,7 +1128,13 @@ const Node_profile_shell__shell_search_trigger_icon = memo(
 const Node_profile_shell__shell_search_trigger_placeholder = memo(
   function Node_profile_shell__shell_search_trigger_placeholder() {
     const t = useT(i18n)
-    return <Part_shadcn_text text={t('console:nav.commandPlaceholder')} className={'truncate'} />
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={t('console:nav.commandPlaceholder')}
+        className={'truncate'}
+      />
+    )
   }
 )
 
@@ -1751,7 +1757,7 @@ const Node_profile_shell__shell_error_alert_lead = memo(
 const Node_profile_shell__shell_error_alert_message = memo(
   function Node_profile_shell__shell_error_alert_message() {
     const text = (useDerive_shell_view() as any)?.['errorMessage']
-    return <Part_shadcn_text text={text} />
+    return <Part_shadcn_text variant={'inherit'} text={text} />
   }
 )
 
@@ -1996,7 +2002,13 @@ const Node_profile_outbox_table_c_to_text = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    return <Part_shadcn_text text={(item as any)?.['to'] as any} className={'font-bold'} />
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['to'] as any}
+        className={'font-bold'}
+      />
+    )
   }
 )
 
@@ -2280,7 +2292,13 @@ const Node_profile_shell__shell_toast_stack_lead = memo(
     void item
     void itemIndex
     if (!(item as any)?.['lead']) return null
-    return <Part_shadcn_text text={(item as any)?.['lead'] as any} className={'font-bold'} />
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['lead'] as any}
+        className={'font-bold'}
+      />
+    )
   }
 )
 
@@ -2293,7 +2311,7 @@ const Node_profile_shell__shell_toast_stack_message = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    return <Part_shadcn_text text={(item as any)?.['message'] as any} />
+    return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['message'] as any} />
   }
 )
 

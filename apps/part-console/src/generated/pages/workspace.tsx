@@ -826,7 +826,13 @@ const Node_create_proj_preset_grid_title = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    return <Part_shadcn_text text={(item as any)?.['title'] as any} className={'font-bold'} />
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['title'] as any}
+        className={'font-bold'}
+      />
+    )
   }
 )
 

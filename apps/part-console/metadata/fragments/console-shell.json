@@ -905,6 +905,7 @@
                         "part": "shadcn:text",
                         "className": "truncate",
                         "props": {
+                          "variant": "inherit",
                           "text": {
                             "$t": "console:nav.commandPlaceholder"
                           }
@@ -1413,6 +1414,9 @@
                             "derive": "shell-view",
                             "select": "errorMessage"
                           }
+                        },
+                        "props": {
+                          "variant": "inherit"
                         }
                       }
                     ]
@@ -1507,6 +1511,7 @@
                           "$item": "lead"
                         },
                         "props": {
+                          "variant": "inherit",
                           "text": {
                             "$item": "lead"
                           }
@@ -1516,6 +1521,7 @@
                         "id": "shell-toast-stack-message",
                         "part": "shadcn:text",
                         "props": {
+                          "variant": "inherit",
                           "text": {
                             "$item": "message"
                           }

@@ -6,7 +6,16 @@ import { definePart, type IRootProps } from '@migaia/part-host'
 import { ownEntry, type IShadcnPartInput } from '../../helpers.ts'
 
 /** Allowed typography variants for `ShadcnText`. */
-type ITextVariant = 'brand' | 'title' | 'subtitle' | 'muted' | 'mono' | 'label' | 'body' | 'error'
+type ITextVariant =
+  | 'brand'
+  | 'title'
+  | 'subtitle'
+  | 'muted'
+  | 'mono'
+  | 'label'
+  | 'body'
+  | 'error'
+  | 'inherit'
 
 /** Allowed explicit typography size overrides for `ShadcnText`. */
 type ITextSize = 'xs' | 'sm' | 'base' | 'lg' | 'xl' | '2xl' | '3xl'
@@ -29,11 +38,12 @@ const VARIANT_BASE_CLASSES: Readonly<Record<ITextVariant, string>> = {
   mono: 'font-mono text-muted-foreground',
   label: 'font-medium leading-none text-foreground',
   body: 'text-foreground',
-  error: 'text-destructive font-mono'
+  error: 'text-destructive font-mono',
+  inherit: ''
 }
 
 /** Default size token for each typography variant when `size` prop is omitted. */
-const VARIANT_DEFAULT_SIZE: Readonly<Record<ITextVariant, ITextSize>> = {
+const VARIANT_DEFAULT_SIZE: Readonly<Record<ITextVariant, ITextSize | undefined>> = {
   brand: 'sm',
   title: 'lg',
   subtitle: 'sm',
@@ -41,7 +51,8 @@ const VARIANT_DEFAULT_SIZE: Readonly<Record<ITextVariant, ITextSize>> = {
   mono: 'xs',
   label: 'xs',
   body: 'sm',
-  error: 'xs'
+  error: 'xs',
+  inherit: undefined
 }
 
 /** Tailwind font-size utility class per explicit `size` token. */
@@ -65,7 +76,7 @@ export default definePart({
     prefix: 'string',
     variant: {
       type: 'string',
-      options: ['brand', 'title', 'subtitle', 'muted', 'mono', 'label', 'body', 'error']
+      options: ['brand', 'title', 'subtitle', 'muted', 'mono', 'label', 'body', 'error', 'inherit']
     },
     size: {
       type: 'string',
@@ -101,12 +112,12 @@ export function ShadcnText(props: IShadcnTextProps) {
       ? (props.variant as ITextVariant)
       : 'body'
   /** Resolved size token (explicit `size` prop takes precedence over variant default). */
-  const sizeKey: ITextSize =
+  const sizeKey: ITextSize | undefined =
     ownEntry(SIZE_CLASSES, props.size) !== undefined
       ? (props.size as ITextSize)
       : VARIANT_DEFAULT_SIZE[variant]
   /** Resolved Tailwind class string for the selected typography variant and size. */
-  const variantClass = `${SIZE_CLASSES[sizeKey]} ${VARIANT_BASE_CLASSES[variant]}`
+  const variantClass = `${sizeKey === undefined ? '' : SIZE_CLASSES[sizeKey]} ${VARIANT_BASE_CLASSES[variant]}`
   /** Optional explicit `data-testid` override when `testId` prop is supplied. */
   const testAttr = props.testId !== undefined ? { 'data-testid': props.testId } : undefined
 

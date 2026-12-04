@@ -82,7 +82,13 @@ const Node_audit_table_c_summary_text = memo(function Node_audit_table_c_summary
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  return <Part_shadcn_text text={(item as any)?.['summary'] as any} className={'font-bold'} />
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['summary'] as any}
+      className={'font-bold'}
+    />
+  )
 })
 
 /** Node "audit-table-c-summary" · part shadcn:table-cell · pages/tenant-audit.json */

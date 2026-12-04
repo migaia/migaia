@@ -400,7 +400,13 @@ const Node_builds_table_c_shortId_text = memo(function Node_builds_table_c_short
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  return <Part_shadcn_text text={(item as any)?.['shortId'] as any} className={'font-bold'} />
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['shortId'] as any}
+      className={'font-bold'}
+    />
+  )
 })
 
 /** Node "builds-table-c-shortId" · part shadcn:table-cell · pages/builds-envs.json */

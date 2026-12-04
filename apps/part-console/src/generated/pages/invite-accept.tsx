@@ -144,7 +144,7 @@ const Node_invite_alert_lead = memo(function Node_invite_alert_lead() {
 /** Node "invite-alert-message" · part shadcn:text · pages/invite-accept.json */
 const Node_invite_alert_message = memo(function Node_invite_alert_message() {
   const text = (useDerive_shell_view() as any)?.['errorMessage']
-  return <Part_shadcn_text text={text} />
+  return <Part_shadcn_text variant={'inherit'} text={text} />
 })
 
 const ATTRS_invite_alert = { role: 'alert', 'aria-live': 'assertive' } as const

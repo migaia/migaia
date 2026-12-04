@@ -3013,7 +3013,7 @@ const Node_integration_card_status_label = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    return <Part_shadcn_text text={(item as any)?.['statusLabel'] as any} />
+    return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['statusLabel'] as any} />
   }
 )
 
@@ -3092,7 +3092,7 @@ const Node_integration_card_used_by = memo(function Node_integration_card_used_b
   void item
   void itemIndex
   if (!(item as any)?.['hasUsedBy']) return null
-  return <Part_shadcn_text text={(item as any)?.['usedByLabel'] as any} />
+  return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['usedByLabel'] as any} />
 })
 
 /** Node "integration-card-toggle" · part shadcn:button · pages/editor.json */
@@ -3269,7 +3269,7 @@ const Node_graph_toolbar_kind_label = memo(function Node_graph_toolbar_kind_labe
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  return <Part_shadcn_text text={(item as any)?.['label'] as any} />
+  return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['label'] as any} />
 })
 
 /** Node "graph-toolbar-kind-count" · part shadcn:text · pages/editor.json */
@@ -3280,7 +3280,13 @@ const Node_graph_toolbar_kind_count = memo(function Node_graph_toolbar_kind_coun
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  return <Part_shadcn_text text={(item as any)?.['count'] as any} className={'ts-num ts-faint'} />
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['count'] as any}
+      className={'ts-num ts-faint'}
+    />
+  )
 })
 
 /** Node "graph-toolbar-kind" · part shadcn:button · pages/editor.json */

@@ -2499,6 +2499,7 @@
                                     "id": "integration-card-status-label",
                                     "part": "shadcn:text",
                                     "props": {
+                                      "variant": "inherit",
                                       "text": {
                                         "$item": "statusLabel"
                                       }
@@ -2554,6 +2555,7 @@
                                   "$item": "hasUsedBy"
                                 },
                                 "props": {
+                                  "variant": "inherit",
                                   "text": {
                                     "$item": "usedByLabel"
                                   }
@@ -2741,6 +2743,7 @@
                             "id": "graph-toolbar-kind-label",
                             "part": "shadcn:text",
                             "props": {
+                              "variant": "inherit",
                               "text": {
                                 "$item": "label"
                               }
@@ -2751,6 +2754,7 @@
                             "part": "shadcn:text",
                             "className": "ts-num ts-faint",
                             "props": {
+                              "variant": "inherit",
                               "text": {
                                 "$item": "count"
                               }
