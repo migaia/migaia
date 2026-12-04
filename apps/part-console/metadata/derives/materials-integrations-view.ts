@@ -16,6 +16,14 @@ function localizeIntegrationStatus(raw: unknown, locale: string): string {
   return key !== undefined ? tConsole(locale, key) : String(raw ?? '')
 }
 
+/** Separator between the category and the version in a card's meta line. */
+const META_SEPARATOR = ' · '
+
+/** Joins the non-empty category and version into one card meta line. */
+function integrationMeta(category: string, version: string): string {
+  return [category, version].filter((part) => part !== '').join(META_SEPARATOR)
+}
+
 /** Computes connected integration cards for the Materials & Integrations page. */
 export function computeMaterialsIntegrationsView(stores: {
   readonly session: Record<string, unknown>
@@ -36,15 +44,20 @@ export function computeMaterialsIntegrationsView(stores: {
       | undefined
   )?.items
   const intSource = Array.isArray(projInt) ? projInt : Array.isArray(platInt) ? platInt : []
-  const integrationCards = intSource.slice(0, 12).map((item, i) => ({
-    id: typeof item.id === 'string' ? item.id : `int-${i}`,
-    name: typeof item.name === 'string' ? item.name : String(item.id ?? ''),
-    category: typeof item.category === 'string' ? item.category : 'platform',
-    version: typeof item.version === 'string' ? item.version : '',
-    statusLabel: localizeIntegrationStatus(item.status, locale),
-    statusTone: item.enabled === true ? 'ok' : 'neutral',
-    enabled: item.enabled === true
-  }))
+  const integrationCards = intSource.slice(0, 12).map((item, i) => {
+    /** Integration category, `platform` when the catalog gives none. */
+    const category = typeof item.category === 'string' ? item.category : 'platform'
+    /** Integration version, empty when the catalog gives none. */
+    const version = typeof item.version === 'string' ? item.version : ''
+    return {
+      id: typeof item.id === 'string' ? item.id : `int-${i}`,
+      name: typeof item.name === 'string' ? item.name : String(item.id ?? ''),
+      meta: integrationMeta(category, version),
+      statusLabel: localizeIntegrationStatus(item.status, locale),
+      statusTone: item.enabled === true ? 'ok' : 'neutral',
+      enabled: item.enabled === true
+    }
+  })
   return {
     integrationCards,
     hasIntegrations: integrationCards.length > 0

@@ -267,8 +267,6 @@
             "alert-dialog",
             "shadcn:dropdown-menu-trigger",
             "dropdown-menu-trigger",
-            "shadcn:tianshu-integration-card",
-            "tianshu-integration-card",
             "shadcn:section-header",
             "section-header",
             "shadcn:input",

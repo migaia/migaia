@@ -8,7 +8,7 @@ import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { partApiUrl } from '../helpers/api-origin.ts'
 import type { IProjectIntegrationItem } from '../types-ext.ts'
 
-/** Event payload passed from `shadcn:tianshu-integration-card` toggle action. */
+/** Event payload passed by the toggle button of an integration card. */
 type IToggleIntegrationDetail = {
   readonly id?: string
   readonly enabled?: boolean

@@ -159,7 +159,7 @@
       "path": "derives/materials-integrations-view.ts",
       "loc": {
         "file": "apps/part-console/metadata/derives/materials-integrations-view.ts",
-        "line": 20,
+        "line": 28,
         "column": 8
       },
       "origin": "project",
@@ -3176,36 +3176,6 @@
       "propSpec": {
         "className": "string",
         "testId": "string"
-      }
-    },
-    {
-      "key": "part:shadcn:tianshu-integration-card",
-      "kind": "part",
-      "id": "shadcn:tianshu-integration-card",
-      "title": "TianshuIntegrationCard",
-      "description": "Platform/project integration registry card with enable/disable and status tag.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-integration-card/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-integration-card/index.tsx",
-        "line": 39,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuIntegrationCardPart",
-      "propSpec": {
-        "name": "string",
-        "category": "string",
-        "version": "string",
-        "statusLabel": "string",
-        "statusTone": "string",
-        "packages": "array",
-        "usedByLabel": "string",
-        "enabled": "boolean",
-        "toggleLabel": "string",
-        "disabled": "boolean",
-        "disabledReason": "string",
-        "configureLabel": "string"
       }
     },
     {
@@ -21507,13 +21477,109 @@
       }
     },
     {
+      "key": "node:materials-delivery/materials-integration-card-head",
+      "kind": "node",
+      "id": "materials-delivery/materials-integration-card-head",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 830,
+        "column": 23,
+        "pointer": "/root/children/5/children/1/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-integration-card-title",
+      "kind": "node",
+      "id": "materials-delivery/materials-integration-card-title",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 839,
+        "column": 27,
+        "pointer": "/root/children/5/children/1/children/0/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-integration-card-name",
+      "kind": "node",
+      "id": "materials-delivery/materials-integration-card-name",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 847,
+        "column": 31,
+        "pointer": "/root/children/5/children/1/children/0/children/0/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-integration-card-meta",
+      "kind": "node",
+      "id": "materials-delivery/materials-integration-card-meta",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 858,
+        "column": 31,
+        "pointer": "/root/children/5/children/1/children/0/children/0/children/0/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-integration-card-status",
+      "kind": "node",
+      "id": "materials-delivery/materials-integration-card-status",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 870,
+        "column": 27,
+        "pointer": "/root/children/5/children/1/children/0/children/0/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-integration-card-dot",
+      "kind": "node",
+      "id": "materials-delivery/materials-integration-card-dot",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 879,
+        "column": 31,
+        "pointer": "/root/children/5/children/1/children/0/children/0/children/0/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-integration-card-status-label",
+      "kind": "node",
+      "id": "materials-delivery/materials-integration-card-status-label",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 892,
+        "column": 31,
+        "pointer": "/root/children/5/children/1/children/0/children/0/children/0/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-integration-card-foot",
+      "kind": "node",
+      "id": "materials-delivery/materials-integration-card-foot",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 905,
+        "column": 23,
+        "pointer": "/root/children/5/children/1/children/0/children/0/children/1"
+      }
+    },
+    {
       "key": "node:materials-delivery/materials-fx-bar",
       "kind": "node",
       "id": "materials-delivery/materials-fx-bar",
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 852,
+        "line": 922,
         "column": 7,
         "pointer": "/root/children/6"
       }
@@ -21525,7 +21591,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 857,
+        "line": 927,
         "column": 11,
         "pointer": "/root/children/6/children/0"
       }
@@ -21537,7 +21603,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 868,
+        "line": 938,
         "column": 11,
         "pointer": "/root/children/6/children/1"
       }
@@ -21549,7 +21615,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 878,
+        "line": 948,
         "column": 11,
         "pointer": "/root/children/6/children/2"
       }
@@ -21561,7 +21627,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 889,
+        "line": 959,
         "column": 11,
         "pointer": "/root/children/6/children/3"
       }
@@ -36228,7 +36294,47 @@
     },
     {
       "from": "node:materials-delivery/materials-integration-card",
-      "to": "part:shadcn:tianshu-integration-card",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-integration-card-head",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-integration-card-title",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-integration-card-name",
+      "to": "part:shadcn:heading",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-integration-card-meta",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-integration-card-status",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-integration-card-dot",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-integration-card-status-label",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-integration-card-foot",
+      "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {

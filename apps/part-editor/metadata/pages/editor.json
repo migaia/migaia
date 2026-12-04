@@ -2427,59 +2427,180 @@
                     "children": [
                       {
                         "id": "integration-card",
-                        "part": "shadcn:tianshu-integration-card",
-                        "props": {
-                          "name": {
-                            "$item": "name"
-                          },
-                          "category": {
-                            "$item": "category"
-                          },
-                          "version": {
-                            "$item": "version"
-                          },
-                          "statusLabel": {
-                            "$item": "statusLabel"
-                          },
-                          "statusTone": {
-                            "$item": "statusTone"
-                          },
-                          "packages": {
-                            "$item": "packages"
-                          },
-                          "usedByLabel": {
-                            "$item": "usedByLabel"
-                          },
-                          "enabled": {
-                            "$item": "enabled"
-                          },
-                          "toggleLabel": {
-                            "$item": "toggleLabel"
-                          },
-                          "disabled": {
-                            "$item": "disabled"
-                          },
-                          "disabledReason": {
-                            "$item": "disabledReason"
-                          }
+                        "part": "shadcn:stack",
+                        "className": "ts-card",
+                        "aria": {
+                          "role": "article"
                         },
-                        "on": {
-                          "toggle": {
-                            "steps": [
+                        "children": [
+                          {
+                            "id": "integration-card-head",
+                            "part": "shadcn:stack",
+                            "className": "ts-card-head",
+                            "props": {
+                              "direction": "row",
+                              "align": "center"
+                            },
+                            "children": [
                               {
-                                "effect": "integrations-action",
-                                "args": {
-                                  "id": {
-                                    "$item": "id"
+                                "id": "integration-card-title",
+                                "part": "shadcn:stack",
+                                "className": "min-w-0",
+                                "props": {
+                                  "gap": "2px"
+                                },
+                                "children": [
+                                  {
+                                    "id": "integration-card-name",
+                                    "part": "shadcn:heading",
+                                    "className": "truncate",
+                                    "props": {
+                                      "level": "3",
+                                      "text": {
+                                        "$item": "name"
+                                      }
+                                    }
                                   },
-                                  "enabled": {
+                                  {
+                                    "id": "integration-card-meta",
+                                    "part": "shadcn:text",
+                                    "className": "ts-mono",
+                                    "props": {
+                                      "text": {
+                                        "$item": "meta"
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "integration-card-status",
+                                "part": "shadcn:stack",
+                                "className": "ts-tag",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "center"
+                                },
+                                "children": [
+                                  {
+                                    "id": "integration-card-dot",
+                                    "part": "shadcn:stack",
+                                    "className": "ts-dot",
+                                    "data": {
+                                      "tone": {
+                                        "$item": "statusTone"
+                                      }
+                                    },
+                                    "aria": {
+                                      "hidden": "true"
+                                    }
+                                  },
+                                  {
+                                    "id": "integration-card-status-label",
+                                    "part": "shadcn:text",
+                                    "props": {
+                                      "text": {
+                                        "$item": "statusLabel"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "id": "integration-card-packages",
+                            "part": "shadcn:stack",
+                            "className": "flex-wrap",
+                            "when": {
+                              "$item": "hasPackages"
+                            },
+                            "props": {
+                              "direction": "row",
+                              "gap": "1"
+                            },
+                            "template": {
+                              "rows": {
+                                "$item": "packageTags"
+                              },
+                              "itemKey": "id"
+                            },
+                            "children": [
+                              {
+                                "id": "integration-card-package",
+                                "part": "shadcn:text",
+                                "className": "ts-tag ts-mono",
+                                "props": {
+                                  "text": {
+                                    "$item": "name"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "integration-card-foot",
+                            "part": "shadcn:stack",
+                            "className": "ts-card-foot",
+                            "props": {
+                              "direction": "row",
+                              "align": "center"
+                            },
+                            "children": [
+                              {
+                                "id": "integration-card-used-by",
+                                "part": "shadcn:text",
+                                "when": {
+                                  "$item": "hasUsedBy"
+                                },
+                                "props": {
+                                  "text": {
+                                    "$item": "usedByLabel"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "integration-card-toggle",
+                                "part": "shadcn:button",
+                                "className": "ts-btn ts-btn-sm ml-auto",
+                                "aria": {
+                                  "pressed": {
                                     "$item": "enabled"
+                                  }
+                                },
+                                "props": {
+                                  "variant": "ghost",
+                                  "label": {
+                                    "$item": "toggleLabel"
+                                  },
+                                  "disabled": {
+                                    "$item": "disabled"
+                                  },
+                                  "title": {
+                                    "$item": "disabledReason"
+                                  }
+                                },
+                                "on": {
+                                  "press": {
+                                    "steps": [
+                                      {
+                                        "effect": "integrations-action",
+                                        "args": {
+                                          "id": {
+                                            "$item": "id"
+                                          },
+                                          "enabled": {
+                                            "$item": "enabled"
+                                          }
+                                        }
+                                      }
+                                    ]
                                   }
                                 }
                               }
                             ]
                           }
-                        }
+                        ]
                       }
                     ]
                   },

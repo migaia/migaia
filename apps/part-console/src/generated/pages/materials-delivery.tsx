@@ -30,7 +30,6 @@ import { ShadcnTableBody as Part_shadcn_table_body } from '@migaia/part-plugin-s
 import { ShadcnTable as Part_shadcn_table } from '@migaia/part-plugin-shadcn/parts/table'
 import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
 import { ShadcnSwatch as Part_shadcn_swatch } from '@migaia/part-plugin-shadcn/parts/swatch'
-import { TianshuIntegrationCardPart as Part_shadcn_tianshu_integration_card } from '@migaia/part-plugin-shadcn/parts/tianshu-integration-card'
 import { GraphicsTransition as Part_graphics_transition } from '@migaia/part-plugin-graphics/parts/transition'
 import { GraphicsFocusGlow as Part_graphics_focus_glow } from '@migaia/part-plugin-graphics/parts/focus-glow'
 import { GraphicsRipple as Part_graphics_ripple } from '@migaia/part-plugin-graphics/parts/ripple'
@@ -969,10 +968,138 @@ const Node_materials_integrations_sec_intro = memo(
   }
 )
 
-/**
- * Node "materials-integration-card" · part shadcn:tianshu-integration-card ·
- * pages/materials-delivery.json
- */
+/** Node "materials-integration-card-name" · part shadcn:heading · pages/materials-delivery.json */
+const Node_materials_integration_card_name = memo(
+  function Node_materials_integration_card_name(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_heading
+        level={'3'}
+        text={(item as any)?.['name'] as any}
+        className={'truncate'}
+      />
+    )
+  }
+)
+
+/** Node "materials-integration-card-meta" · part shadcn:text · pages/materials-delivery.json */
+const Node_materials_integration_card_meta = memo(
+  function Node_materials_integration_card_meta(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text text={(item as any)?.['meta'] as any} className={'ts-mono'} />
+  }
+)
+
+/** Node "materials-integration-card-title" · part shadcn:stack · pages/materials-delivery.json */
+const Node_materials_integration_card_title = memo(
+  function Node_materials_integration_card_title(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_stack gap={'2px'} className={'min-w-0'}>
+        <Node_materials_integration_card_name item={item} itemIndex={itemIndex} />
+        <Node_materials_integration_card_meta item={item} itemIndex={itemIndex} />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/** Node "materials-integration-card-dot" · part shadcn:stack · pages/materials-delivery.json */
+const Node_materials_integration_card_dot = memo(
+  function Node_materials_integration_card_dot(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const attr_data_tone = (item as any)?.['statusTone']
+    const attrs = useMemo(
+      () => ({ 'aria-hidden': 'true', 'data-tone': attr_data_tone }),
+      [attr_data_tone]
+    )
+    return <Part_shadcn_stack attrs={attrs} className={'ts-dot'} />
+  }
+)
+
+/** Node "materials-integration-card-status-label" · part shadcn:text · pages/materials-delivery.json */
+const Node_materials_integration_card_status_label = memo(
+  function Node_materials_integration_card_status_label(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text text={(item as any)?.['statusLabel'] as any} />
+  }
+)
+
+/** Node "materials-integration-card-status" · part shadcn:stack · pages/materials-delivery.json */
+const Node_materials_integration_card_status = memo(
+  function Node_materials_integration_card_status(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_stack direction={'row'} align={'center'} className={'ts-tag'}>
+        <Node_materials_integration_card_dot item={item} itemIndex={itemIndex} />
+        <Node_materials_integration_card_status_label item={item} itemIndex={itemIndex} />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/** Node "materials-integration-card-head" · part shadcn:stack · pages/materials-delivery.json */
+const Node_materials_integration_card_head = memo(
+  function Node_materials_integration_card_head(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_stack direction={'row'} align={'center'} className={'ts-card-head'}>
+        <Node_materials_integration_card_title item={item} itemIndex={itemIndex} />
+        <Node_materials_integration_card_status item={item} itemIndex={itemIndex} />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/** Node "materials-integration-card-foot" · part shadcn:stack · pages/materials-delivery.json */
+const Node_materials_integration_card_foot = memo(
+  function Node_materials_integration_card_foot(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_stack direction={'row'} align={'center'} className={'ts-card-foot'} />
+  }
+)
+
+const ATTRS_materials_integration_card = { role: 'article' } as const
+/** Node "materials-integration-card" · part shadcn:stack · pages/materials-delivery.json */
 const Node_materials_integration_card = memo(function Node_materials_integration_card(nodeProps: {
   readonly item: any
   readonly itemIndex: number
@@ -980,21 +1107,11 @@ const Node_materials_integration_card = memo(function Node_materials_integration
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const name = (item as any)?.['name']
-  const category = (item as any)?.['category']
-  const version = (item as any)?.['version']
-  const statusLabel = (item as any)?.['statusLabel']
-  const statusTone = (item as any)?.['statusTone']
-  const enabled = (item as any)?.['enabled']
   return (
-    <Part_shadcn_tianshu_integration_card
-      name={name}
-      category={category}
-      version={version}
-      statusLabel={statusLabel}
-      statusTone={statusTone}
-      enabled={enabled}
-    />
+    <Part_shadcn_stack attrs={ATTRS_materials_integration_card} className={'ts-card'}>
+      <Node_materials_integration_card_head item={item} itemIndex={itemIndex} />
+      <Node_materials_integration_card_foot item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
   )
 })
 

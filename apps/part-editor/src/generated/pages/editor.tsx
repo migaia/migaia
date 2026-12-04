@@ -135,7 +135,7 @@ import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/p
 import { StudioSourceRow as Part_studio_source_row } from '@migaia/part-plugin-studio/parts/source-row'
 import { useLiveTick as hookFn_live_tick } from '../../../metadata/hooks/live-tick.ts'
 import { StudioDeriveRow as Part_studio_derive_row } from '@migaia/part-plugin-studio/parts/derive-row'
-import { TianshuIntegrationCardPart as Part_shadcn_tianshu_integration_card } from '@migaia/part-plugin-shadcn/parts/tianshu-integration-card'
+import { ShadcnHeading as Part_shadcn_heading } from '@migaia/part-plugin-shadcn/parts/heading'
 import { TianshuGraphToolbarPart as Part_shadcn_tianshu_graph_toolbar } from '@migaia/part-plugin-shadcn/parts/tianshu-graph-toolbar'
 import { GraphicsFocusGlow as Part_graphics_focus_glow } from '@migaia/part-plugin-graphics/parts/focus-glow'
 import { GraphicsGraphMap3d as Part_graphics_graph_map_3d } from '@migaia/part-plugin-graphics/parts/graph-map-3d'
@@ -2949,8 +2949,155 @@ const Node_integrations_error_text = memo(function Node_integrations_error_text(
   )
 })
 
-/** Node "integration-card" · part shadcn:tianshu-integration-card · pages/editor.json */
-const Node_integration_card = memo(function Node_integration_card(nodeProps: {
+/** Node "integration-card-name" · part shadcn:heading · pages/editor.json */
+const Node_integration_card_name = memo(function Node_integration_card_name(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_heading level={'3'} text={(item as any)?.['name'] as any} className={'truncate'} />
+  )
+})
+
+/** Node "integration-card-meta" · part shadcn:text · pages/editor.json */
+const Node_integration_card_meta = memo(function Node_integration_card_meta(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return <Part_shadcn_text text={(item as any)?.['meta'] as any} className={'ts-mono'} />
+})
+
+/** Node "integration-card-title" · part shadcn:stack · pages/editor.json */
+const Node_integration_card_title = memo(function Node_integration_card_title(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack gap={'2px'} className={'min-w-0'}>
+      <Node_integration_card_name item={item} itemIndex={itemIndex} />
+      <Node_integration_card_meta item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "integration-card-dot" · part shadcn:stack · pages/editor.json */
+const Node_integration_card_dot = memo(function Node_integration_card_dot(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const attr_data_tone = (item as any)?.['statusTone']
+  const attrs = useMemo(
+    () => ({ 'aria-hidden': 'true', 'data-tone': attr_data_tone }),
+    [attr_data_tone]
+  )
+  return <Part_shadcn_stack attrs={attrs} className={'ts-dot'} />
+})
+
+/** Node "integration-card-status-label" · part shadcn:text · pages/editor.json */
+const Node_integration_card_status_label = memo(
+  function Node_integration_card_status_label(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text text={(item as any)?.['statusLabel'] as any} />
+  }
+)
+
+/** Node "integration-card-status" · part shadcn:stack · pages/editor.json */
+const Node_integration_card_status = memo(function Node_integration_card_status(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack direction={'row'} align={'center'} className={'ts-tag'}>
+      <Node_integration_card_dot item={item} itemIndex={itemIndex} />
+      <Node_integration_card_status_label item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "integration-card-head" · part shadcn:stack · pages/editor.json */
+const Node_integration_card_head = memo(function Node_integration_card_head(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack direction={'row'} align={'center'} className={'ts-card-head'}>
+      <Node_integration_card_title item={item} itemIndex={itemIndex} />
+      <Node_integration_card_status item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "integration-card-package" · part shadcn:text · pages/editor.json */
+const Node_integration_card_package = memo(function Node_integration_card_package(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return <Part_shadcn_text text={(item as any)?.['name'] as any} className={'ts-tag ts-mono'} />
+})
+
+/** Node "integration-card-packages" · part shadcn:stack · pages/editor.json */
+const Node_integration_card_packages = memo(function Node_integration_card_packages(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const tplRows = (item as any)?.['packageTags']
+  if (!(item as any)?.['hasPackages']) return null
+  return (
+    <Part_shadcn_stack direction={'row'} gap={'1'} className={'flex-wrap'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_integration_card_package
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "integration-card-used-by" · part shadcn:text · pages/editor.json */
+const Node_integration_card_used_by = memo(function Node_integration_card_used_by(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!(item as any)?.['hasUsedBy']) return null
+  return <Part_shadcn_text text={(item as any)?.['usedByLabel'] as any} />
+})
+
+/** Node "integration-card-toggle" · part shadcn:button · pages/editor.json */
+const Node_integration_card_toggle = memo(function Node_integration_card_toggle(nodeProps: {
   readonly item: any
   readonly itemIndex: number
 }) {
@@ -2964,38 +3111,69 @@ const Node_integration_card = memo(function Node_integration_card(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const genRef_toggle = useRef(0)
-  const onToggle = useCallback(
+  const attr_aria_pressed = (item as any)?.['enabled']
+  const attrs = useMemo(() => ({ 'aria-pressed': attr_aria_pressed }), [attr_aria_pressed])
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
     async (_detail?: unknown) => {
-      const __gen = ++genRef_toggle.current
+      const __gen = ++genRef_press.current
       try {
         await run_integrations_action({
           id: (item as any)?.['id'],
           enabled: (item as any)?.['enabled']
         })
-        if (!mountedRef.current || genRef_toggle.current !== __gen) return
+        if (!mountedRef.current || genRef_press.current !== __gen) return
       } catch (__unhandled) {
-        if (!mountedRef.current || genRef_toggle.current !== __gen) return
+        if (!mountedRef.current || genRef_press.current !== __gen) return
         reportAppError(__unhandled, i18n)
       }
     },
     [item, itemIndex]
   )
   return (
-    <Part_shadcn_tianshu_integration_card
-      name={(item as any)?.['name'] as any}
-      category={(item as any)?.['category'] as any}
-      version={(item as any)?.['version'] as any}
-      statusLabel={(item as any)?.['statusLabel'] as any}
-      statusTone={(item as any)?.['statusTone'] as any}
-      packages={(item as any)?.['packages'] as any}
-      usedByLabel={(item as any)?.['usedByLabel'] as any}
-      enabled={(item as any)?.['enabled'] as any}
-      toggleLabel={(item as any)?.['toggleLabel'] as any}
+    <Part_shadcn_button
+      variant={'ghost'}
+      label={(item as any)?.['toggleLabel'] as any}
       disabled={(item as any)?.['disabled'] as any}
-      disabledReason={(item as any)?.['disabledReason'] as any}
-      onToggle={onToggle}
+      title={(item as any)?.['disabledReason'] as any}
+      attrs={attrs}
+      className={'ts-btn ts-btn-sm ml-auto'}
+      onPress={onPress}
     />
+  )
+})
+
+/** Node "integration-card-foot" · part shadcn:stack · pages/editor.json */
+const Node_integration_card_foot = memo(function Node_integration_card_foot(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack direction={'row'} align={'center'} className={'ts-card-foot'}>
+      <Node_integration_card_used_by item={item} itemIndex={itemIndex} />
+      <Node_integration_card_toggle item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+const ATTRS_integration_card = { role: 'article' } as const
+/** Node "integration-card" · part shadcn:stack · pages/editor.json */
+const Node_integration_card = memo(function Node_integration_card(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack attrs={ATTRS_integration_card} className={'ts-card'}>
+      <Node_integration_card_head item={item} itemIndex={itemIndex} />
+      <Node_integration_card_packages item={item} itemIndex={itemIndex} />
+      <Node_integration_card_foot item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
   )
 })
 

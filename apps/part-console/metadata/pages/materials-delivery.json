@@ -821,27 +821,97 @@
                 "children": [
                   {
                     "id": "materials-integration-card",
-                    "part": "shadcn:tianshu-integration-card",
-                    "bind": {
-                      "name": {
-                        "$item": "name"
+                    "part": "shadcn:stack",
+                    "className": "ts-card",
+                    "aria": {
+                      "role": "article"
+                    },
+                    "children": [
+                      {
+                        "id": "materials-integration-card-head",
+                        "part": "shadcn:stack",
+                        "className": "ts-card-head",
+                        "props": {
+                          "direction": "row",
+                          "align": "center"
+                        },
+                        "children": [
+                          {
+                            "id": "materials-integration-card-title",
+                            "part": "shadcn:stack",
+                            "className": "min-w-0",
+                            "props": {
+                              "gap": "2px"
+                            },
+                            "children": [
+                              {
+                                "id": "materials-integration-card-name",
+                                "part": "shadcn:heading",
+                                "className": "truncate",
+                                "props": {
+                                  "level": "3",
+                                  "text": {
+                                    "$item": "name"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "materials-integration-card-meta",
+                                "part": "shadcn:text",
+                                "className": "ts-mono",
+                                "props": {
+                                  "text": {
+                                    "$item": "meta"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "materials-integration-card-status",
+                            "part": "shadcn:stack",
+                            "className": "ts-tag",
+                            "props": {
+                              "direction": "row",
+                              "align": "center"
+                            },
+                            "children": [
+                              {
+                                "id": "materials-integration-card-dot",
+                                "part": "shadcn:stack",
+                                "className": "ts-dot",
+                                "data": {
+                                  "tone": {
+                                    "$item": "statusTone"
+                                  }
+                                },
+                                "aria": {
+                                  "hidden": "true"
+                                }
+                              },
+                              {
+                                "id": "materials-integration-card-status-label",
+                                "part": "shadcn:text",
+                                "props": {
+                                  "text": {
+                                    "$item": "statusLabel"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
                       },
-                      "category": {
-                        "$item": "category"
-                      },
-                      "version": {
-                        "$item": "version"
-                      },
-                      "statusLabel": {
-                        "$item": "statusLabel"
-                      },
-                      "statusTone": {
-                        "$item": "statusTone"
-                      },
-                      "enabled": {
-                        "$item": "enabled"
+                      {
+                        "id": "materials-integration-card-foot",
+                        "part": "shadcn:stack",
+                        "className": "ts-card-foot",
+                        "props": {
+                          "direction": "row",
+                          "align": "center"
+                        }
                       }
-                    }
+                    ]
                   }
                 ]
               }

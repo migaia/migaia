@@ -17,7 +17,8 @@ export type IProjectIntegrationItem = {
   readonly category: string
   readonly version: string
   readonly status: 'approved' | 'deprecated' | 'blocked'
-  readonly packages: readonly { readonly name: string; readonly version: string }[]
+  /** Package name to version, as the catalog sends it. */
+  readonly packages: Readonly<Record<string, string>>
   readonly enabled: boolean
   readonly referrers: readonly string[]
   readonly lockedVersion?: string

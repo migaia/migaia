@@ -195,7 +195,7 @@
       "path": "derives/integrations-view.ts",
       "loc": {
         "file": "apps/part-editor/metadata/derives/integrations-view.ts",
-        "line": 58,
+        "line": 66,
         "column": 8
       },
       "origin": "project",
@@ -2473,36 +2473,6 @@
       "propSpec": {
         "className": "string",
         "testId": "string"
-      }
-    },
-    {
-      "key": "part:shadcn:tianshu-integration-card",
-      "kind": "part",
-      "id": "shadcn:tianshu-integration-card",
-      "title": "TianshuIntegrationCard",
-      "description": "Platform/project integration registry card with enable/disable and status tag.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-integration-card/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-integration-card/index.tsx",
-        "line": 39,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuIntegrationCardPart",
-      "propSpec": {
-        "name": "string",
-        "category": "string",
-        "version": "string",
-        "statusLabel": "string",
-        "statusTone": "string",
-        "packages": "array",
-        "usedByLabel": "string",
-        "enabled": "boolean",
-        "toggleLabel": "string",
-        "disabled": "boolean",
-        "disabledReason": "string",
-        "configureLabel": "string"
       }
     },
     {
@@ -10686,13 +10656,157 @@
       }
     },
     {
+      "key": "node:editor/integration-card-head",
+      "kind": "node",
+      "id": "editor/integration-card-head",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 2436,
+        "column": 27,
+        "pointer": "/root/children/3/children/7/children/6/children/2/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:editor/integration-card-title",
+      "kind": "node",
+      "id": "editor/integration-card-title",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 2445,
+        "column": 31,
+        "pointer": "/root/children/3/children/7/children/6/children/2/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:editor/integration-card-name",
+      "kind": "node",
+      "id": "editor/integration-card-name",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 2453,
+        "column": 35,
+        "pointer": "/root/children/3/children/7/children/6/children/2/children/0/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:editor/integration-card-meta",
+      "kind": "node",
+      "id": "editor/integration-card-meta",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 2464,
+        "column": 35,
+        "pointer": "/root/children/3/children/7/children/6/children/2/children/0/children/0/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:editor/integration-card-status",
+      "kind": "node",
+      "id": "editor/integration-card-status",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 2476,
+        "column": 31,
+        "pointer": "/root/children/3/children/7/children/6/children/2/children/0/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:editor/integration-card-dot",
+      "kind": "node",
+      "id": "editor/integration-card-dot",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 2485,
+        "column": 35,
+        "pointer": "/root/children/3/children/7/children/6/children/2/children/0/children/0/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:editor/integration-card-status-label",
+      "kind": "node",
+      "id": "editor/integration-card-status-label",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 2498,
+        "column": 35,
+        "pointer": "/root/children/3/children/7/children/6/children/2/children/0/children/0/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:editor/integration-card-packages",
+      "kind": "node",
+      "id": "editor/integration-card-packages",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 2511,
+        "column": 27,
+        "pointer": "/root/children/3/children/7/children/6/children/2/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:editor/integration-card-package",
+      "kind": "node",
+      "id": "editor/integration-card-package",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 2529,
+        "column": 31,
+        "pointer": "/root/children/3/children/7/children/6/children/2/children/0/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:editor/integration-card-foot",
+      "kind": "node",
+      "id": "editor/integration-card-foot",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 2541,
+        "column": 27,
+        "pointer": "/root/children/3/children/7/children/6/children/2/children/0/children/2"
+      }
+    },
+    {
+      "key": "node:editor/integration-card-used-by",
+      "kind": "node",
+      "id": "editor/integration-card-used-by",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 2550,
+        "column": 31,
+        "pointer": "/root/children/3/children/7/children/6/children/2/children/0/children/2/children/0"
+      }
+    },
+    {
+      "key": "node:editor/integration-card-toggle",
+      "kind": "node",
+      "id": "editor/integration-card-toggle",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 2562,
+        "column": 31,
+        "pointer": "/root/children/3/children/7/children/6/children/2/children/0/children/2/children/1"
+      }
+    },
+    {
       "key": "node:editor/derived-pkg-block",
       "kind": "node",
       "id": "editor/derived-pkg-block",
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2486,
+        "line": 2607,
         "column": 19,
         "pointer": "/root/children/3/children/7/children/6/children/3"
       }
@@ -10704,7 +10818,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2509,
+        "line": 2630,
         "column": 11,
         "pointer": "/root/children/3/children/8"
       }
@@ -10716,7 +10830,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2525,
+        "line": 2646,
         "column": 15,
         "pointer": "/root/children/3/children/8/children/0"
       }
@@ -10728,7 +10842,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2578,
+        "line": 2699,
         "column": 15,
         "pointer": "/root/children/3/children/8/children/1"
       }
@@ -10740,7 +10854,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2588,
+        "line": 2709,
         "column": 15,
         "pointer": "/root/children/3/children/8/children/2"
       }
@@ -10752,7 +10866,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2655,
+        "line": 2776,
         "column": 15,
         "pointer": "/root/children/3/children/8/children/3"
       }
@@ -10764,7 +10878,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2799,
+        "line": 2920,
         "column": 15,
         "pointer": "/root/children/3/children/8/children/4"
       }
@@ -10776,7 +10890,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2836,
+        "line": 2957,
         "column": 15,
         "pointer": "/root/children/3/children/8/children/5"
       }
@@ -10788,7 +10902,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2849,
+        "line": 2970,
         "column": 19,
         "pointer": "/root/children/3/children/8/children/5/children/0"
       }
@@ -10800,7 +10914,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2857,
+        "line": 2978,
         "column": 19,
         "pointer": "/root/children/3/children/8/children/5/children/1"
       }
@@ -10812,7 +10926,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2868,
+        "line": 2989,
         "column": 23,
         "pointer": "/root/children/3/children/8/children/5/children/1/children/0"
       }
@@ -10824,7 +10938,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2884,
+        "line": 3005,
         "column": 15,
         "pointer": "/root/children/3/children/8/children/6"
       }
@@ -15653,14 +15767,74 @@
     },
     {
       "from": "node:editor/integration-card",
-      "to": "part:shadcn:tianshu-integration-card",
+      "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
-      "from": "node:editor/integration-card",
+      "from": "node:editor/integration-card-head",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/integration-card-title",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/integration-card-name",
+      "to": "part:shadcn:heading",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/integration-card-meta",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/integration-card-status",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/integration-card-dot",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/integration-card-status-label",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/integration-card-packages",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/integration-card-package",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/integration-card-foot",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/integration-card-used-by",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/integration-card-toggle",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/integration-card-toggle",
       "to": "effect:integrations-action",
       "type": "handled-by",
-      "label": "toggle"
+      "label": "press"
     },
     {
       "from": "node:editor/derived-pkg-block",

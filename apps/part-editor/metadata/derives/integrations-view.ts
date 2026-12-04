@@ -7,21 +7,29 @@ import { studioMessages } from '../messages/studio.ts'
 import type { IState } from '../types.ts'
 import type { IProjectIntegrationItem } from '../types-ext.ts'
 
-/** View model for one `shadcn:tianshu-integration-card` item in the Data panel. */
+/** View model for one integration card row in the Data panel. */
 export type IIntegrationCardView = {
   readonly id: string
   readonly name: string
-  readonly category: string
-  readonly version: string
+  /** Category and version joined into the card's meta line. */
+  readonly meta: string
   readonly statusLabel: string
   readonly statusTone: string
-  readonly packages: readonly { readonly name: string; readonly version: string }[]
+  /** One tag row per package, keyed by the package name. */
+  readonly packageTags: readonly { readonly id: string; readonly name: string }[]
+  /** True when the card lists at least one package tag. */
+  readonly hasPackages: boolean
   readonly usedByLabel: string
+  /** True when another unit references the integration. */
+  readonly hasUsedBy: boolean
   readonly enabled: boolean
   readonly toggleLabel: string
   readonly disabled: boolean
   readonly disabledReason: string
 }
+
+/** Separator between the category and the version in a card's meta line. */
+const META_SEPARATOR = ' · '
 
 /** Formats the derived package manifest into a clean localized text summary (no raw JSON dump). */
 function formatDerivedManifestSummary(
@@ -78,15 +86,20 @@ export function computeIntegrationsView(stores: {
           : catalog.integrationApproved
     const statusTone =
       item.status === 'blocked' ? 'danger' : item.status === 'deprecated' ? 'warn' : 'ok'
+    /** Package names of this integration, in catalog order. */
+    const packageNames = Object.keys(item.packages)
     return {
       id: item.id,
       name: item.name,
-      category: item.category,
-      version: item.lockedVersion ?? item.version,
+      meta: [item.category, item.lockedVersion ?? item.version]
+        .filter((part) => part !== '')
+        .join(META_SEPARATOR),
       statusLabel,
       statusTone,
-      packages: item.packages,
+      packageTags: packageNames.map((name) => ({ id: name, name })),
+      hasPackages: packageNames.length > 0,
       usedByLabel: item.referrers.length > 0 ? item.referrers.join(', ') : '',
+      hasUsedBy: item.referrers.length > 0,
       enabled: item.enabled,
       toggleLabel: item.enabled ? catalog.integrationDisable : catalog.integrationEnable,
       disabled: readOnly || (!item.enabled && item.status === 'blocked'),

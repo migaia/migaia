@@ -287,17 +287,20 @@
   border-color: var(--line-soft);
   color: var(--text-2);
 }
-.ts-btn-ghost {
+.ts-btn-ghost,
+.ts-btn[aria-pressed='false'] {
   border-color: transparent;
   background: transparent;
   color: var(--text-2);
 }
-.ts-btn-ghost:hover {
+.ts-btn-ghost:hover,
+.ts-btn[aria-pressed='false']:hover {
   background: var(--surface-2);
   border-color: transparent;
   color: var(--text);
 }
-.ts-btn-ghost:active {
+.ts-btn-ghost:active,
+.ts-btn[aria-pressed='false']:active {
   background: color-mix(in oklch, var(--surface-2) 86%, var(--text));
   color: var(--text);
 }
