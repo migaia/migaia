@@ -39,6 +39,13 @@ export type IColumnCellDraft = {
   readonly text: string
 }
 
+/** Config text typed for one unit in the Data tab unit config editor, not yet saved. */
+export type IUnitConfigDraft = {
+  readonly kind: string
+  readonly id: string
+  readonly text: string
+}
+
 /** Parts palette filter: every part, recently dragged parts, or starred favourites. */
 export type IPaletteFilter = 'all' | 'recent' | 'favs'
 
@@ -101,6 +108,12 @@ export type IUiState = {
   readonly paletteClosed: readonly string[]
   /** Cell props typed in a custom column, written when the field is left. */
   readonly columnCellDraft: IColumnCellDraft
+  /** Unit kind picked in the Data tab unit config editor. */
+  readonly unitConfigKind: string
+  /** Unit picked in the unit config editor; empty picks the first unit of the kind. */
+  readonly unitConfigId: string
+  /** Config text typed for one unit, shown until another unit is picked. */
+  readonly unitConfigDraft: IUnitConfigDraft
 }
 
 /** Initial state of the UI store. */
@@ -142,7 +155,10 @@ export const initial: IUiState = {
   paletteQuery: '',
   paletteFilter: 'all',
   paletteClosed: [],
-  columnCellDraft: { nodeId: '', index: -1, text: '' }
+  columnCellDraft: { nodeId: '', index: -1, text: '' },
+  unitConfigKind: 'store',
+  unitConfigId: '',
+  unitConfigDraft: { kind: '', id: '', text: '' }
 }
 
 export default defineStore({

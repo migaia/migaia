@@ -47,6 +47,7 @@ import { computeCodeView as compute_code_view } from '../../metadata/derives/cod
 import { computePageSettingsView as compute_page_settings_view } from '../../metadata/derives/page-settings-view.ts'
 import { computeBehaviourView as compute_behaviour_view } from '../../metadata/derives/behaviour-view.ts'
 import { computeUnitDraftView as compute_unit_draft_view } from '../../metadata/derives/unit-draft-view.ts'
+import { computeUnitConfigView as compute_unit_config_view } from '../../metadata/derives/unit-config-view.ts'
 import { computeDataView as compute_data_view } from '../../metadata/derives/data-view.ts'
 import { computeIntegrationsView as compute_integrations_view } from '../../metadata/derives/integrations-view.ts'
 import { computeGraphView as compute_graph_view } from '../../metadata/derives/graph-view.ts'
@@ -96,8 +97,8 @@ import { saveBehaviourCode as effect_save_behaviour_code } from '../../metadata/
 import { setFragmentParams as effect_set_fragment_params } from '../../metadata/effects/set-fragment-params.ts'
 import { unitDraftChange as effect_unit_draft_change } from '../../metadata/effects/unit-draft-change.ts'
 import { createUnit as effect_create_unit } from '../../metadata/effects/create-unit.ts'
-import { saveUnitConfig as effect_save_unit_config } from '../../metadata/effects/save-unit-config.ts'
 import { openSource as effect_open_source } from '../../metadata/effects/open-source.ts'
+import { saveUnitConfig as effect_save_unit_config } from '../../metadata/effects/save-unit-config.ts'
 import { saveStore as effect_save_store } from '../../metadata/effects/save-store.ts'
 import { toggleProjectIntegration as effect_integrations_action } from '../../metadata/effects/integrations-action.ts'
 import { graphToggleKind as effect_graph_toggle_kind } from '../../metadata/effects/graph-toggle-kind.ts'
@@ -188,6 +189,10 @@ const sel_ui_datasetDraftValue = (s: IState_ui) => s.datasetDraftValue
 const sel_ui_boundaryDraft = (s: IState_ui) => s.boundaryDraft
 const sel_ui_generatorModel = (s: IState_ui) => s.generatorModel
 const sel_ui_unitDraftId = (s: IState_ui) => s.unitDraftId
+const sel_project_storeMsg = (s: IState_project) => s.storeMsg
+const sel_ui_unitConfigKind = (s: IState_ui) => s.unitConfigKind
+const sel_ui_unitConfigId = (s: IState_ui) => s.unitConfigId
+const sel_ui_unitConfigDraft = (s: IState_ui) => s.unitConfigDraft
 const sel_project_integrations = (s: IState_project) => s.integrations
 const sel_project_derivedPackageJson = (s: IState_project) => s.derivedPackageJson
 const sel_project_integrationsError = (s: IState_project) => s.integrationsError
@@ -771,6 +776,62 @@ export function useDerive_unit_draft_view(params?: Readonly<Record<string, unkno
       read_project_state,
       read_ui_unitDraftId,
       read_ui_locale,
+      params
+    ]
+  )
+}
+export function useDerive_unit_config_view(params?: Readonly<Record<string, unknown>>) {
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_project_storeMsg = useSelect(store_project, sel_project_storeMsg)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_unitConfigKind = useSelect(store_ui, sel_ui_unitConfigKind)
+  const read_ui_unitConfigId = useSelect(store_ui, sel_ui_unitConfigId)
+  const read_ui_unitConfigDraft = useSelect(store_ui, sel_ui_unitConfigDraft)
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_unit_config_view as any)({
+            project: {
+              projectId: read_project_projectId,
+              projects: read_project_projects,
+              state: read_project_state,
+              storeMsg: read_project_storeMsg
+            },
+            ui: {
+              locale: read_ui_locale,
+              unitConfigKind: read_ui_unitConfigKind,
+              unitConfigId: read_ui_unitConfigId,
+              unitConfigDraft: read_ui_unitConfigDraft
+            }
+          })
+        : (compute_unit_config_view as any)(
+            {
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state,
+                storeMsg: read_project_storeMsg
+              },
+              ui: {
+                locale: read_ui_locale,
+                unitConfigKind: read_ui_unitConfigKind,
+                unitConfigId: read_ui_unitConfigId,
+                unitConfigDraft: read_ui_unitConfigDraft
+              }
+            },
+            params
+          ),
+    [
+      read_project_projectId,
+      read_project_projects,
+      read_project_state,
+      read_project_storeMsg,
+      read_ui_locale,
+      read_ui_unitConfigKind,
+      read_ui_unitConfigId,
+      read_ui_unitConfigDraft,
       params
     ]
   )
@@ -1412,19 +1473,19 @@ export const run_create_unit = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
-export const run_save_unit_config = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_save_unit_config({
+export const run_open_source = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_open_source({
     detail: detail as never,
-    stores: { project: store_project, ui: store_ui },
+    stores: { project: store_project },
     resources: { 'dev-server': resource_dev_server } as never,
     raise: raiseAppError,
     signal
   })
 }
-export const run_open_source = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_open_source({
+export const run_save_unit_config = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_save_unit_config({
     detail: detail as never,
-    stores: { project: store_project },
+    stores: { project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
     raise: raiseAppError,
     signal

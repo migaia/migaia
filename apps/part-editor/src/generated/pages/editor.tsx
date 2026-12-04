@@ -71,12 +71,13 @@ import {
   useDerive_unit_draft_view,
   run_unit_draft_change,
   run_create_unit,
-  store_project,
-  type IState_project,
-  run_save_unit_config,
+  useDerive_unit_config_view,
   run_open_source,
+  run_save_unit_config,
   run_save_store,
   useDerive_data_view,
+  store_project,
+  type IState_project,
   useDerive_integrations_view,
   run_integrations_action,
   run_graph_toggle_kind,
@@ -146,7 +147,6 @@ import { StudioCodeEditor as Part_studio_code_editor } from '@migaia/part-plugin
 import { StudioFragmentEditor as Part_studio_fragment_editor } from '@migaia/part-plugin-studio/parts/fragment-editor'
 import { ShadcnTextarea as Part_shadcn_textarea } from '@migaia/part-plugin-shadcn/parts/textarea'
 import { AssetPicker as Part_studio_asset_picker } from '@migaia/part-plugin-studio/parts/asset-picker'
-import { StudioUnitConfigPanel as Part_studio_unit_config_panel } from '@migaia/part-plugin-studio/parts/unit-config-panel'
 import { StudioStoreCard as Part_studio_store_card } from '@migaia/part-plugin-studio/parts/store-card'
 import { StudioSourceRow as Part_studio_source_row } from '@migaia/part-plugin-studio/parts/source-row'
 import { useLiveTick as hookFn_live_tick } from '../../../metadata/hooks/live-tick.ts'
@@ -188,8 +188,8 @@ const sel_behaviour_draft = (s: IState_behaviour) => s.draft
 const sel_ui_unitDraftKind = (s: IState_ui) => s.unitDraftKind
 const sel_ui_unitDraftId = (s: IState_ui) => s.unitDraftId
 const sel_ui_unitDraftSource = (s: IState_ui) => s.unitDraftSource
-const sel_project_storeMsg = (s: IState_project) => s.storeMsg
 const sel_project_newStoreId = (s: IState_project) => s.newStoreId
+const sel_project_storeMsg = (s: IState_project) => s.storeMsg
 const sel_ui_graphSearch = (s: IState_ui) => s.graphSearch
 const sel_ui_graphDepth = (s: IState_ui) => s.graphDepth
 const sel_ui_graphKinds = (s: IState_ui) => s.graphKinds
@@ -5631,8 +5631,153 @@ const Node_unit_config_section_title = memo(function Node_unit_config_section_ti
   return <Part_shadcn_section_title text={t('studio:sectionUnitConfig')} />
 })
 
-/** Node "unit-config-editor" · part studio:unit-config-panel · pages/editor.json */
-const Node_unit_config_editor = memo(function Node_unit_config_editor() {
+/** Node "unit-kind-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_unit_kind_trigger = memo(function Node_unit_kind_trigger() {
+  return (
+    <Part_shadcn_select_trigger
+      size={'sm'}
+      testId={'unit-kind-select'}
+      className={'h-7 w-28 text-[11px]'}
+    />
+  )
+})
+
+/** Node "unit-kind-option" · part shadcn:select-item · pages/editor.json */
+const Node_unit_kind_option = memo(function Node_unit_kind_option(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+      className={'text-xs'}
+    />
+  )
+})
+
+/** Node "unit-kind-options" · part shadcn:select-content · pages/editor.json */
+const Node_unit_kind_options = memo(function Node_unit_kind_options() {
+  const tplRows = (useDerive_unit_config_view() as any)?.['kindOptions']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_unit_kind_option
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "unit-kind-select" · part shadcn:select · pages/editor.json */
+const Node_unit_kind_select = memo(function Node_unit_kind_select() {
+  const value = (useDerive_unit_config_view() as any)?.['kind']
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('unitConfigKind', detail)
+      store_ui.setField('unitConfigId', '')
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_select value={value} onChange={onChange}>
+      <Node_unit_kind_trigger />
+      <Node_unit_kind_options />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "unit-id-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_unit_id_trigger = memo(function Node_unit_id_trigger() {
+  const placeholder = (useDerive_unit_config_view() as any)?.['unitPlaceholder']
+  return (
+    <Part_shadcn_select_trigger
+      size={'sm'}
+      testId={'unit-id-select'}
+      placeholder={placeholder}
+      className={'h-7 flex-1 text-[11px]'}
+    />
+  )
+})
+
+/** Node "unit-id-option" · part shadcn:select-item · pages/editor.json */
+const Node_unit_id_option = memo(function Node_unit_id_option(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+      className={'text-xs'}
+    />
+  )
+})
+
+/** Node "unit-id-options" · part shadcn:select-content · pages/editor.json */
+const Node_unit_id_options = memo(function Node_unit_id_options() {
+  const tplRows = (useDerive_unit_config_view() as any)?.['unitOptions']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_unit_id_option
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "unit-id-select" · part shadcn:select · pages/editor.json */
+const Node_unit_id_select = memo(function Node_unit_id_select() {
+  const value = (useDerive_unit_config_view() as any)?.['unitId']
+  const disabled = (useDerive_unit_config_view() as any)?.['noUnits']
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('unitConfigId', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_select value={value} disabled={disabled} onChange={onChange}>
+      <Node_unit_id_trigger />
+      <Node_unit_id_options />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "unit-config-pickers" · part shadcn:stack · pages/editor.json */
+const Node_unit_config_pickers = memo(function Node_unit_config_pickers() {
+  return (
+    <Part_shadcn_stack direction={'row'} gap={'1.5'} align={'center'}>
+      <Node_unit_kind_select />
+      <Node_unit_id_select />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "unit-config-path" · part shadcn:badge · pages/editor.json */
+const Node_unit_config_path = memo(function Node_unit_config_path() {
+  const text = (useDerive_unit_config_view() as any)?.['path']
+  return <Part_shadcn_badge variant={'outline'} text={text} className={'font-mono text-[10px]'} />
+})
+
+/** Node "unit-config-open" · part shadcn:button · pages/editor.json */
+const Node_unit_config_open = memo(function Node_unit_config_open() {
+  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -5640,41 +5785,177 @@ const Node_unit_config_editor = memo(function Node_unit_config_editor() {
       mountedRef.current = false
     }
   }, [])
-  const units = (useDerive_toolbar_view() as any)?.['units']
-  const status = useSelect(store_project, sel_project_storeMsg)
-  const locale = useSelect(store_ui, sel_ui_locale)
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
-  const genRef_save = useRef(0)
-  const onSave = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_save.current
-    try {
-      await run_save_unit_config(detail)
-      if (!mountedRef.current || genRef_save.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_save.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  const genRef_open = useRef(0)
-  const onOpen = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_open.current
-    try {
-      await run_open_source(detail)
-      if (!mountedRef.current || genRef_open.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_open.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
+  const genRef_press = useRef(0)
+  const stepVal_0 = (useDerive_unit_config_view() as any)?.['path']
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_open_source(stepVal_0)
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0]
+  )
   return (
-    <Part_studio_unit_config_panel
-      units={units}
-      status={status}
-      locale={locale}
-      readOnly={readOnly}
-      onSave={onSave}
-      onOpen={onOpen}
+    <Part_shadcn_button
+      size={'sm'}
+      variant={'ghost'}
+      label={t('studio:unitConfigOpen')}
+      onPress={onPress}
     />
+  )
+})
+
+/** Node "unit-config-head" · part shadcn:stack · pages/editor.json */
+const Node_unit_config_head = memo(function Node_unit_config_head() {
+  return (
+    <Part_shadcn_stack direction={'row'} justify={'between'} align={'center'} gap={'1'}>
+      <Node_unit_config_path />
+      <Node_unit_config_open />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "unit-config-text" · part shadcn:textarea · pages/editor.json */
+const Node_unit_config_text = memo(function Node_unit_config_text() {
+  const t = useT(i18n)
+  const value = (useDerive_unit_config_view() as any)?.['configText']
+  const disabled = (useDerive_unit_config_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:unitConfigText')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const stepVal_0 = (useDerive_unit_config_view() as any)?.['kind']
+  const stepVal_1 = (useDerive_unit_config_view() as any)?.['unitId']
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_ui.setField('unitConfigDraft', { kind: stepVal_0, id: stepVal_1, text: detail })
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0, stepVal_1]
+  )
+  return (
+    <Part_shadcn_textarea
+      rows={7}
+      testId={'unit-config-editor'}
+      value={value}
+      disabled={disabled}
+      attrs={attrs}
+      className={'font-mono text-[11px] leading-snug'}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "unit-config-status" · part shadcn:text · pages/editor.json */
+const Node_unit_config_status = memo(function Node_unit_config_status() {
+  const text = (useDerive_unit_config_view() as any)?.['statusText']
+  return (
+    <Part_shadcn_text
+      variant={'mono'}
+      text={text}
+      className={'truncate text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "unit-config-save" · part shadcn:button · pages/editor.json */
+const Node_unit_config_save = memo(function Node_unit_config_save() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const disabled = (useDerive_unit_config_view() as any)?.['saveDisabled']
+  const title = (useDerive_unit_config_view() as any)?.['saveTitle']
+  const genRef_press = useRef(0)
+  const stepVal_0 = (useDerive_unit_config_view() as any)?.['kind']
+  const stepVal_1 = (useDerive_unit_config_view() as any)?.['unitId']
+  const stepVal_2 = (useDerive_unit_config_view() as any)?.['parsedConfig']
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_save_unit_config({ kind: stepVal_0, id: stepVal_1, config: stepVal_2 })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0, stepVal_1, stepVal_2]
+  )
+  return (
+    <Part_shadcn_button
+      size={'default'}
+      variant={'outline'}
+      testId={'unit-config-save'}
+      label={t('studio:unitConfigSave')}
+      disabled={disabled}
+      title={title}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "unit-config-foot" · part shadcn:stack · pages/editor.json */
+const Node_unit_config_foot = memo(function Node_unit_config_foot() {
+  return (
+    <Part_shadcn_stack direction={'row'} justify={'between'} align={'center'} gap={'2'}>
+      <Node_unit_config_status />
+      <Node_unit_config_save />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "unit-config-body" · part shadcn:stack · pages/editor.json */
+const Node_unit_config_body = memo(function Node_unit_config_body() {
+  const cond_0 = (useDerive_unit_config_view() as any)?.['hasUnit']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack gap={'1.5'}>
+      <Node_unit_config_head />
+      <Node_unit_config_text />
+      <Node_unit_config_foot />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "unit-config-empty" · part shadcn:text · pages/editor.json */
+const Node_unit_config_empty = memo(function Node_unit_config_empty() {
+  const cond_0 = (useDerive_unit_config_view() as any)?.['hasUnit']
+  const text = (useDerive_unit_config_view() as any)?.['emptyText']
+  if (cond_0) return null
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={text}
+      className={'text-[11px] text-muted-foreground'}
+    />
+  )
+})
+
+const ATTRS_unit_config_editor = { 'data-testid': 'unit-config-panel' } as const
+/** Node "unit-config-editor" · part shadcn:stack · pages/editor.json */
+const Node_unit_config_editor = memo(function Node_unit_config_editor() {
+  return (
+    <Part_shadcn_stack
+      gap={'2'}
+      attrs={ATTRS_unit_config_editor}
+      className={'rounded-md border border-border bg-card p-2 text-xs'}
+    >
+      <Node_unit_config_pickers />
+      <Node_unit_config_body />
+      <Node_unit_config_empty />
+    </Part_shadcn_stack>
   )
 })
 

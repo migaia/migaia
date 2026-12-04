@@ -21,6 +21,7 @@ export type IProjectDeriveId =
   | 'selection-depth'
   | 'agent-map-view'
   | 'selection-extras'
+  | 'unit-config-view'
   | 'fragment-param-view'
   | 'surface-view'
   | 'palette'
@@ -280,7 +281,6 @@ export type IProjectPartId =
   | 'studio:preset-preview'
   | 'studio:template-banner'
   | 'studio:source-row'
-  | 'studio:unit-config-panel'
   | 'studio:derive-row'
   | 'studio:free-box-row'
   | 'studio:layouts-list'
@@ -436,6 +436,7 @@ export type IProjectUnitExports = {
   readonly 'derive:selection-depth': 'computeSelectionDepth'
   readonly 'derive:agent-map-view': 'computeAgentMapView'
   readonly 'derive:selection-extras': 'computeSelectionExtras'
+  readonly 'derive:unit-config-view': 'computeUnitConfigView'
   readonly 'derive:fragment-param-view': 'computeFragmentParamView'
   readonly 'derive:surface-view': 'computeSurfaceView'
   readonly 'derive:palette': 'computePalette'
@@ -621,6 +622,7 @@ export type IProjectUnitExports = {
     | 'STYLE_ADD_OPTIONS'
     | 'UNSET'
   readonly 'helper:structure-request': 'applyLocalFallback' | 'buildEditRequest'
+  readonly 'helper:json-object': 'readJsonObject'
   readonly 'helper:graph-index': 'buildGraphNodeIndex'
   readonly 'helper:session': 'probeLocalDevHealth' | 'loadTicketSession'
   readonly 'helper:surface-tokens': 'SURFACE_STEPS' | 'surfaceStep' | 'withSurfaceStep'
@@ -852,7 +854,6 @@ export type IProjectUnitExports = {
   readonly 'part:studio:preset-preview': 'StudioPresetPreview'
   readonly 'part:studio:template-banner': 'StudioTemplateBanner'
   readonly 'part:studio:source-row': 'StudioSourceRow'
-  readonly 'part:studio:unit-config-panel': 'StudioUnitConfigPanel'
   readonly 'part:studio:derive-row': 'StudioDeriveRow'
   readonly 'part:studio:free-box-row': 'StudioFreeBoxRow'
   readonly 'part:studio:layouts-list': 'StudioLayoutsList'
@@ -1537,6 +1538,10 @@ export type IProjectDeriveDepsMap = {
   readonly 'selection-extras': {
     readonly draft: IProjectStoreState_draft
     readonly project: IProjectStoreState_project
+  }
+  readonly 'unit-config-view': {
+    readonly project: IProjectStoreState_project
+    readonly ui: IProjectStoreState_ui
   }
   readonly 'fragment-param-view': {
     readonly draft: IProjectStoreState_draft

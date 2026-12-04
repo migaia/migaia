@@ -8458,26 +8458,6 @@
       }
     },
     {
-      "key": "part:studio:unit-config-panel",
-      "kind": "part",
-      "id": "studio:unit-config-panel",
-      "path": "packages/part-plugin-studio/src/parts/unit-config-panel/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-studio/src/parts/unit-config-panel/index.tsx",
-        "line": 59,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "studio",
-      "material": "StudioUnitConfigPanel",
-      "propSpec": {
-        "units": "array",
-        "status": "string",
-        "locale": "string",
-        "readOnly": "boolean"
-      }
-    },
-    {
       "key": "part:studio:derive-row",
       "kind": "part",
       "id": "studio:derive-row",
