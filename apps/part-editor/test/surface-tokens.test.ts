@@ -1,34 +1,15 @@
 /**
  * The appearance section radius and shadow selects are composed in `pages/editor.json` from shadcn
- * stack, text and select parts. Each shows the step the selected node's class list sets; a pick
- * replaces that step in the class list (`rounded-*`, `shadow-*`) and writes it through patch-node,
- * so generated output carries no inline style.
+ * stack, text and select parts. Each option is the selected node's class list with that step
+ * (`rounded-*`, `shadow-*`) in place of the current one, so a pick writes it straight through
+ * patch-node and generated output carries no inline style.
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { computeSurfaceView } from '../metadata/derives/surface-view.ts'
-import { surfaceStepChange } from '../metadata/effects/surface-step-change.ts'
 import { surfaceStep, withSurfaceStep } from '../metadata/helpers/surface-tokens.ts'
 import { studioMessages } from '../metadata/messages/studio.ts'
 import type { IPage } from '../metadata/types.ts'
-
-/** In-memory store with the `get`/`update` surface effects use. */
-class FakeStore<T> {
-  /** Current value. */
-  #value: T
-  /** Creates the store with `value`. */
-  constructor(value: T) {
-    this.#value = value
-  }
-  /** Current value. */
-  get(): T {
-    return this.#value
-  }
-  /** Replaces the value with `fn(value)`. */
-  update(fn: (value: T) => T): void {
-    this.#value = fn(this.#value)
-  }
-}
 
 /** Loose metadata node shape read from page JSON. */
 type IPageNode = {
@@ -108,7 +89,7 @@ describe('surface tokens', () => {
     ]).toEqual(['p-4 rounded-t-none rounded-sm', 'shadow-md'])
   })
 
-  it('shows the selected node steps and offers every step by its local name', () => {
+  it('offers each step as the class list it makes, by its local name', () => {
     /** View of the selected card in Chinese. */
     const surface = computeSurfaceView({
       draft: { page: PAGE, selected: 'card' },
@@ -116,50 +97,23 @@ describe('surface tokens', () => {
     })
     /** Chinese studio messages. */
     const zh = studioMessages.zh
+    /** Steps with their Chinese names. */
+    const steps = [
+      ['sm', zh.tokenSm],
+      ['md', zh.tokenMd],
+      ['lg', zh.tokenLg],
+      ['xl', zh.tokenXl],
+      ['none', zh.tokenNone]
+    ]
     expect(surface).toEqual({
-      radiusStep: 'lg',
-      shadowStep: '',
-      surfaceSteps: [
-        { id: 'sm', label: zh.tokenSm },
-        { id: 'md', label: zh.tokenMd },
-        { id: 'lg', label: zh.tokenLg },
-        { id: 'xl', label: zh.tokenXl },
-        { id: 'none', label: zh.tokenNone }
-      ]
+      radiusValue: 'p-4 rounded-lg',
+      shadowValue: '',
+      radiusOptions: steps.map(([step, label]) => ({ id: `p-4 rounded-${step}`, label })),
+      shadowOptions: steps.map(([step, label]) => ({
+        id: `p-4 rounded-lg shadow-${step}`,
+        label
+      }))
     })
-  })
-
-  it('writes the class list with the picked step through patch-node', async () => {
-    /** Pages written to the dev server. */
-    const written: unknown[] = []
-    /** Draft store with the card selected. */
-    const draft = new FakeStore<Record<string, unknown>>({
-      page: PAGE,
-      selected: 'card',
-      past: [],
-      future: [],
-      i18nPast: [],
-      i18nFuture: []
-    })
-    await surfaceStepChange({
-      detail: { property: 'shadow', step: 'md' },
-      stores: {
-        draft,
-        project: new FakeStore({ projectId: 'acme/shop' }),
-        ui: new FakeStore({ writeStatus: { phase: 'idle' } })
-      },
-      resources: {
-        'dev-server': {
-          writePage: async (args: { readonly page: unknown }) => {
-            written.push(args.page)
-            return { ok: false, error: 'stop' }
-          }
-        }
-      }
-    } as never)
-    /** Card node of the written page. */
-    const card = (written[0] as IPage | undefined)?.root.children?.[0]
-    expect(card?.className).toBe('p-4 rounded-lg shadow-md')
   })
 
   it('compose the selects from stack, text and select parts', () => {
@@ -211,15 +165,10 @@ describe('surface tokens', () => {
       ].map(([property, label]) => [
         { variant: 'inherit', text: { $t: `studio:${label}` } },
         [
-          { value: view(`${property}Step`), disabled: READ_ONLY },
+          { value: view(`${property}Value`), disabled: READ_ONLY },
           {
             change: {
-              steps: [
-                {
-                  effect: 'surface-step-change',
-                  args: { property, step: { $event: true } }
-                }
-              ]
+              steps: [{ effect: 'patch-node', args: { op: 'className', value: { $event: true } } }]
             }
           }
         ],
@@ -232,7 +181,7 @@ describe('surface tokens', () => {
           }
         ],
         [
-          { rows: view('surfaceSteps'), itemKey: 'id' },
+          { rows: view(`${property}Options`), itemKey: 'id' },
           { value: { $item: 'id' }, text: { $item: 'label' } }
         ],
         label
