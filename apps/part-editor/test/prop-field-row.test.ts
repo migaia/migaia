@@ -365,6 +365,13 @@ describe('prop field patch', () => {
     ])
   })
 
+  it('skips number text that is not a number yet', () => {
+    expect([
+      normalizePropFieldPatch({ op: 'prop-number', name: 'lines', text: '-' }),
+      normalizePropFieldPatch({ op: 'prop-number', name: 'lines', text: '1e' })
+    ]).toEqual([undefined, undefined])
+  })
+
   it('turns typed number text into a number and passes other patches through', () => {
     /** Patch that needs no change. */
     const prop = { op: 'prop', name: 'text', value: 'a' } as const
@@ -578,6 +585,7 @@ describe('prop field page', () => {
       [
         { label: { $t: 'studio:i18nZhLabel' } },
         {
+          id: item('inputId'),
           testId: 'text-i18n-zh',
           value: item('zhValue'),
           placeholder: { $t: 'studio:i18nZhPlaceholder' }
@@ -667,20 +675,20 @@ describe('prop field page', () => {
       [other?.when, other?.props]
     ]).toEqual([
       [item('isSelect'), { value: item('selectValue') }, { disabled: READ_ONLY }, immediate],
-      [{ label: item('label') }, { size: 'default' }],
+      [{ label: item('label') }, { size: 'default', id: item('inputId') }],
       { rows: item('selectChoices'), itemKey: 'value' },
       { value: item('value'), text: item('label') },
       [
         item('isSwitch'),
         { label: item('label') },
-        { checked: item('checked') },
+        { checked: item('checked'), id: item('inputId') },
         { disabled: READ_ONLY },
         immediate
       ],
       [
         item('isNumber'),
         { label: item('label') },
-        { type: 'number', value: item('inputValue') },
+        { type: 'number', value: item('inputValue'), id: item('inputId') },
         { disabled: READ_ONLY, readOnly: READ_ONLY },
         {
           change: {
@@ -696,7 +704,7 @@ describe('prop field page', () => {
       [
         item('isString'),
         { label: item('label') },
-        { value: item('inputValue') },
+        { value: item('inputValue'), id: item('inputId') },
         { disabled: READ_ONLY, readOnly: READ_ONLY },
         {
           change: {
