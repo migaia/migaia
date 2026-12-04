@@ -21,6 +21,7 @@ import { ShadcnBreadcrumbPage } from '../src/parts/breadcrumb-page/index.tsx'
 import { ShadcnBreadcrumbSeparator } from '../src/parts/breadcrumb-separator/index.tsx'
 import breadcrumbPart, { ShadcnBreadcrumb } from '../src/parts/breadcrumb/index.tsx'
 import { paginationState } from '../src/pagination-state.ts'
+import { ShadcnPaginationContent } from '../src/parts/pagination-content/index.tsx'
 import { ShadcnPaginationEllipsis } from '../src/parts/pagination-ellipsis/index.tsx'
 import { ShadcnPaginationLink } from '../src/parts/pagination-link/index.tsx'
 import { ShadcnPaginationNext } from '../src/parts/pagination-next/index.tsx'
@@ -67,6 +68,7 @@ const LIST_PARTS = [
   'shadcn:select-item',
   'shadcn:pagination',
   'shadcn:pagination-previous',
+  'shadcn:pagination-content',
   'shadcn:pagination-link',
   'shadcn:pagination-ellipsis',
   'shadcn:pagination-next'
@@ -408,24 +410,28 @@ describe('list parts', () => {
         ShadcnPagination,
         { page: 2, ariaLabel: 'Pages', onChange },
         h(ShadcnPaginationPrevious, { page: 1, text: 'Back', ariaLabel: 'Previous page' }),
-        h(ShadcnPaginationLink, { page: 1 }),
-        h(ShadcnPaginationLink, { page: 2 }),
-        h(ShadcnPaginationLink, { page: 3 }),
-        h(ShadcnPaginationEllipsis, { label: 'More pages' }),
+        h(
+          ShadcnPaginationContent,
+          null,
+          h(ShadcnPaginationLink, { page: 1 }),
+          h(ShadcnPaginationLink, { page: 2 }),
+          h(ShadcnPaginationLink, { page: 3 }),
+          h(ShadcnPaginationEllipsis, { label: 'More pages' })
+        ),
         h(ShadcnPaginationNext, { page: 3, text: 'Forward', ariaLabel: 'Next page' })
       )
     )
     /** Pagination landmark. */
     const nav = all('nav')[0]
     expect(nav?.getAttribute('aria-label')).toBe('Pages')
-    expect(all('nav > ul > li')).toHaveLength(6)
+    expect(all('nav > ul > li')).toHaveLength(4)
     /** Numbered page buttons. */
     const links = all('[data-slot="pagination-link"] button')
     expect(links.map((link) => link.textContent)).toEqual(['1', '2', '3'])
     expect(links.map((link) => link.getAttribute('aria-current'))).toEqual([null, 'page', null])
     expect(all('[data-slot="pagination-ellipsis"]')[0]?.textContent).toBe('More pages')
-    expect(all('[data-slot="pagination-previous"] button')[0]?.textContent).toBe('Back')
-    expect(all('[data-slot="pagination-next"] button')[0]?.getAttribute('aria-label')).toBe(
+    expect(all('button[data-slot="pagination-previous"]')[0]?.textContent).toBe('Back')
+    expect(all('button[data-slot="pagination-next"]')[0]?.getAttribute('aria-label')).toBe(
       'Next page'
     )
     act(() => {
@@ -435,7 +441,7 @@ describe('list parts', () => {
       links[1]?.click()
     })
     act(() => {
-      all('[data-slot="pagination-previous"] button')[0]?.click()
+      all('button[data-slot="pagination-previous"]')[0]?.click()
     })
     expect(onChange.mock.calls).toEqual([[3], [1]])
   })
@@ -448,7 +454,7 @@ describe('list parts', () => {
         ShadcnPagination,
         { page: 1, onChange },
         h(ShadcnPaginationPrevious, { page: 0, disabled: true, text: 'Back' }),
-        h(ShadcnPaginationLink, { page: 1 }),
+        h(ShadcnPaginationContent, null, h(ShadcnPaginationLink, { page: 1 })),
         h(ShadcnPaginationNext, { page: 2, text: 'Forward' })
       )
     )
@@ -456,11 +462,11 @@ describe('list parts', () => {
       h(
         ShadcnPagination,
         { page: 1, disabled: true, onChange, testId: 'off' },
-        h(ShadcnPaginationLink, { page: 2 }),
+        h(ShadcnPaginationContent, null, h(ShadcnPaginationLink, { page: 2 })),
         h(ShadcnPaginationNext, { page: 2, text: 'Forward' })
       )
     )
-    expect(all('[data-slot="pagination-previous"] button')[0]?.hasAttribute('disabled')).toBe(true)
+    expect(all('button[data-slot="pagination-previous"]')[0]?.hasAttribute('disabled')).toBe(true)
     expect(
       all('[data-testid="off"] button').map((button) => button.hasAttribute('disabled'))
     ).toEqual([true, true])
