@@ -1,7 +1,7 @@
 /**
- * Verifies `StudioPartPreview` real component / preview-runtime iframe rendering, plain-language
- * fallback, `HIDDEN_INSPECTOR_PROPS` filtering (`testId`, `className`, `contentClassName`), and
- * `zh` human part/prop labels.
+ * Verifies `StudioPartPreview` preview-runtime iframe rendering, plain-language fallback,
+ * `HIDDEN_INSPECTOR_PROPS` filtering (`testId`, `className`, `contentClassName`), and `zh` human
+ * part/prop labels.
  */
 import { TooltipProvider } from '@migaia/part-plugin-shadcn/ui/tooltip'
 import { createElement } from 'react'
@@ -12,6 +12,7 @@ import { StudioEditorBar } from '../src/parts/editor-bar/index.tsx'
 import { StudioEventChainRow } from '../src/parts/event-chain-row/index.tsx'
 import { StudioPageSettingsPanel } from '../src/parts/page-settings-panel/index.tsx'
 import { StudioPaletteItem } from '../src/parts/palette-item/index.tsx'
+import partPreviewPart from '../src/parts/part-preview/index.tsx'
 import { StudioSourceRow } from '../src/parts/source-row/index.tsx'
 import { StudioStoreCard } from '../src/parts/store-card/index.tsx'
 import { StudioUnitConfigPanel } from '../src/parts/unit-config-panel/index.tsx'
@@ -26,18 +27,14 @@ import {
 } from '../src/runtime-entry.ts'
 
 describe('StudioPartPreview and human Inspector labels', () => {
-  it('renders an explicit component or project preview-runtime iframe, and plain fallback when absent', () => {
-    const compHtml = renderToStaticMarkup(
-      createElement(StudioPartPreview, {
-        partId: 'shadcn:button',
-        component: (p: Record<string, unknown>) =>
-          createElement('button', null, String(p.label ?? '')),
-        example: { label: 'Save Order' },
-        locale: 'zh'
-      })
-    )
-    expect(compHtml).toContain('data-testid="part-preview-frame"')
-    expect(compHtml).toContain('<button>Save Order</button>')
+  it('renders the project preview-runtime iframe, and plain fallback when absent', () => {
+    expect(Object.keys(partPreviewPart.props).sort()).toEqual([
+      'height',
+      'locale',
+      'partId',
+      'previewUrl',
+      'width'
+    ])
 
     const iframeHtml = renderToStaticMarkup(
       createElement(StudioPartPreview, {
