@@ -1362,7 +1362,7 @@
       "path": "helpers/palette-category.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/palette-category.ts",
-        "line": 50,
+        "line": 51,
         "column": 16
       },
       "origin": "project"

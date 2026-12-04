@@ -33,7 +33,8 @@ const CATEGORY_KEYS: Readonly<Record<string, ICategoryMsgKey>> = {
   motion: 'catMotion',
   typography: 'catTypography',
   menu: 'catMenu',
-  commerce: 'catCommerce'
+  commerce: 'catCommerce',
+  'table-cell': 'catForm'
 }
 
 /** Resolves a localized palette category heading for a scanned part unit. */
