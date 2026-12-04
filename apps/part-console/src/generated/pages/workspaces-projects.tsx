@@ -806,7 +806,7 @@ const Node_project_graph_inspector_close = memo(function Node_project_graph_insp
     <Part_shadcn_button
       variant={'ghost'}
       attrs={attrs}
-      className={'ts-btn ts-btn-sm'}
+      className={'ts-btn ts-btn-sm ts-btn-ghost'}
       onPress={onPress}
     >
       <Node_project_graph_inspector_close_icon />
@@ -859,7 +859,7 @@ const Node_project_graph_inspector_copy = memo(function Node_project_graph_inspe
     <Part_shadcn_button
       variant={'ghost'}
       label={t('console:assets.useBtn')}
-      className={'ts-btn ts-btn-sm'}
+      className={'ts-btn ts-btn-sm ts-btn-ghost'}
       onPress={onPress}
     />
   )
@@ -1574,7 +1574,7 @@ const Node_project_graph_inspector_point_agent = memo(
       <Part_shadcn_button
         variant={'ghost'}
         label={t('console:map.pointAgentBtn')}
-        className={'ts-btn ts-btn-sm'}
+        className={'ts-btn ts-btn-sm ts-btn-ghost'}
         onPress={onPress}
       />
     )

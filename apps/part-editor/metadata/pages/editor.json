@@ -2968,7 +2968,7 @@
                       {
                         "id": "graph-inspector-copy",
                         "part": "shadcn:button",
-                        "className": "ts-btn ts-btn-sm",
+                        "className": "ts-btn ts-btn-sm ts-btn-ghost",
                         "props": {
                           "variant": "ghost",
                           "label": {
@@ -3470,7 +3470,7 @@
                       {
                         "id": "graph-inspector-point-agent",
                         "part": "shadcn:button",
-                        "className": "ts-btn ts-btn-sm",
+                        "className": "ts-btn ts-btn-sm ts-btn-ghost",
                         "props": {
                           "variant": "ghost",
                           "label": {

@@ -3534,7 +3534,7 @@ const Node_graph_inspector_copy = memo(function Node_graph_inspector_copy() {
     <Part_shadcn_button
       variant={'ghost'}
       label={t('studio:graphCopyAddress')}
-      className={'ts-btn ts-btn-sm'}
+      className={'ts-btn ts-btn-sm ts-btn-ghost'}
       onPress={onPress}
     />
   )
@@ -4148,7 +4148,7 @@ const Node_graph_inspector_point_agent = memo(function Node_graph_inspector_poin
     <Part_shadcn_button
       variant={'ghost'}
       label={t('studio:graphPointAgent')}
-      className={'ts-btn ts-btn-sm'}
+      className={'ts-btn ts-btn-sm ts-btn-ghost'}
       onPress={onPress}
     />
   )
