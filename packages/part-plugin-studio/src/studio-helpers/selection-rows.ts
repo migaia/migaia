@@ -54,7 +54,6 @@ export function emptySelection() {
     emptyContent: true,
     emptyData: true,
     emptyInteractions: true,
-    propRows: [] as IPropFieldRow[],
     hasFragmentParams: false,
     fragmentParams: [] as IFragmentParamRow[],
     showContext: false,

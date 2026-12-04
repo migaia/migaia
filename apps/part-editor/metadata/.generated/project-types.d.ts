@@ -19,6 +19,7 @@ export type IProjectDeriveId =
   | 'palette-view'
   | 'selection'
   | 'selection-depth'
+  | 'prop-field-view'
   | 'agent-map-view'
   | 'selection-extras'
   | 'unit-config-view'
@@ -259,7 +260,6 @@ export type IProjectPartId =
   | 'studio:theme-token-editor'
   | 'studio:editor-bar'
   | 'studio:shell'
-  | 'studio:prop-field-row'
   | 'studio:event-step-row'
   | 'studio:agent-map-bridge'
   | 'studio:layer-extras-section'
@@ -434,6 +434,7 @@ export type IProjectUnitExports = {
   readonly 'derive:palette-view': 'computePaletteView'
   readonly 'derive:selection': 'computeSelection'
   readonly 'derive:selection-depth': 'computeSelectionDepth'
+  readonly 'derive:prop-field-view': 'computePropFieldView'
   readonly 'derive:agent-map-view': 'computeAgentMapView'
   readonly 'derive:selection-extras': 'computeSelectionExtras'
   readonly 'derive:unit-config-view': 'computeUnitConfigView'
@@ -600,6 +601,7 @@ export type IProjectUnitExports = {
     | 'applyWrapFragment'
     | 'getSiblingBounds'
     | 'safeParseJson'
+  readonly 'helper:prop-field-patch': 'normalizePropFieldPatch' | 'markPropTextCommitted'
   readonly 'helper:graph-projection':
     | 'buildContractRows'
     | 'collectTraceAndImpact'
@@ -826,7 +828,6 @@ export type IProjectUnitExports = {
   readonly 'part:studio:theme-token-editor': 'ThemeTokenEditor'
   readonly 'part:studio:editor-bar': 'StudioEditorBar'
   readonly 'part:studio:shell': 'shellShortcutOf' | 'StudioShell'
-  readonly 'part:studio:prop-field-row': 'StudioPropFieldRow'
   readonly 'part:studio:event-step-row': 'StepList' | 'stepEditContext' | 'StudioEventStepRow'
   readonly 'part:studio:agent-map-bridge': 'AgentMapBridge'
   readonly 'part:studio:layer-extras-section': 'StudioLayerExtrasSection'
@@ -1529,6 +1530,11 @@ export type IProjectDeriveDepsMap = {
     readonly ui: IProjectStoreState_ui
   }
   readonly 'selection-depth': {
+    readonly draft: IProjectStoreState_draft
+    readonly project: IProjectStoreState_project
+    readonly ui: IProjectStoreState_ui
+  }
+  readonly 'prop-field-view': {
     readonly draft: IProjectStoreState_draft
     readonly project: IProjectStoreState_project
     readonly ui: IProjectStoreState_ui

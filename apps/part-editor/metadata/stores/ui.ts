@@ -46,6 +46,18 @@ export type IUnitConfigDraft = {
   readonly text: string
 }
 
+/**
+ * Bilingual text typed into text prop `name` of node `nodeId`; `committed` once written, so the row
+ * shows the catalog text again as soon as the catalog knows it.
+ */
+export type IPropTextDraft = {
+  readonly nodeId: string
+  readonly name: string
+  readonly zh: string
+  readonly en: string
+  readonly committed: boolean
+}
+
 /** Interaction state tab picked in the states editor, with the node it was picked on. */
 export type IStateTab = {
   readonly nodeId: string
@@ -122,6 +134,8 @@ export type IUiState = {
   readonly unitConfigDraft: IUnitConfigDraft
   /** State tab picked in the states editor; ignored once another node is selected. */
   readonly stateTab: IStateTab
+  /** Bilingual text typed into one text prop row. */
+  readonly propTextDraft: IPropTextDraft
 }
 
 /** Initial state of the UI store. */
@@ -167,7 +181,8 @@ export const initial: IUiState = {
   unitConfigKind: 'store',
   unitConfigId: '',
   unitConfigDraft: { kind: '', id: '', text: '' },
-  stateTab: { nodeId: '', state: '' }
+  stateTab: { nodeId: '', state: '' },
+  propTextDraft: { nodeId: '', name: '', zh: '', en: '', committed: false }
 }
 
 export default defineStore({

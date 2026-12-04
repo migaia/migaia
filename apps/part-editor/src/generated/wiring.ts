@@ -35,6 +35,7 @@ import { computeFragmentsView as compute_fragments_view } from '../../metadata/d
 import { computePaletteView as compute_palette_view } from '../../metadata/derives/palette-view.ts'
 import { computePalette as compute_palette } from '../../metadata/derives/palette.ts'
 import { computeSelection as compute_selection } from '../../metadata/derives/selection.ts'
+import { computePropFieldView as compute_prop_field_view } from '../../metadata/derives/prop-field-view.ts'
 import { computeFragmentParamView as compute_fragment_param_view } from '../../metadata/derives/fragment-param-view.ts'
 import { computeSelectionDepth as compute_selection_depth } from '../../metadata/derives/selection-depth.ts'
 import { computeColumnView as compute_column_view } from '../../metadata/derives/column-view.ts'
@@ -183,6 +184,7 @@ const sel_ui_paletteClosed = (s: IState_ui) => s.paletteClosed
 const sel_palette_favourites = (s: IState_palette) => s.favourites
 const sel_palette_recent = (s: IState_palette) => s.recent
 const sel_ui_addedEvents = (s: IState_ui) => s.addedEvents
+const sel_ui_propTextDraft = (s: IState_ui) => s.propTextDraft
 const sel_ui_fragmentParamDrafts = (s: IState_ui) => s.fragmentParamDrafts
 const sel_ui_columnCellDraft = (s: IState_ui) => s.columnCellDraft
 const sel_ui_previewState = (s: IState_ui) => s.previewState
@@ -438,6 +440,50 @@ export function useDerive_selection(params?: Readonly<Record<string, unknown>>) 
       read_project_state,
       read_ui_locale,
       read_ui_addedEvents,
+      params
+    ]
+  )
+}
+export function useDerive_prop_field_view(params?: Readonly<Record<string, unknown>>) {
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_propTextDraft = useSelect(store_ui, sel_ui_propTextDraft)
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_prop_field_view as any)({
+            draft: { page: read_draft_page, selected: read_draft_selected },
+            project: {
+              projectId: read_project_projectId,
+              projects: read_project_projects,
+              state: read_project_state
+            },
+            ui: { locale: read_ui_locale, propTextDraft: read_ui_propTextDraft }
+          })
+        : (compute_prop_field_view as any)(
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: { locale: read_ui_locale, propTextDraft: read_ui_propTextDraft }
+            },
+            params
+          ),
+    [
+      read_draft_page,
+      read_draft_selected,
+      read_project_projectId,
+      read_project_projects,
+      read_project_state,
+      read_ui_locale,
+      read_ui_propTextDraft,
       params
     ]
   )

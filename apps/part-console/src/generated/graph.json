@@ -7953,25 +7953,6 @@
       "propSpec": {}
     },
     {
-      "key": "part:studio:prop-field-row",
-      "kind": "part",
-      "id": "studio:prop-field-row",
-      "path": "packages/part-plugin-studio/src/parts/prop-field-row/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-studio/src/parts/prop-field-row/index.tsx",
-        "line": 53,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "studio",
-      "material": "StudioPropFieldRow",
-      "propSpec": {
-        "item": "object",
-        "locale": "string",
-        "readOnly": "boolean"
-      }
-    },
-    {
       "key": "part:studio:event-step-row",
       "kind": "part",
       "id": "studio:event-step-row",

@@ -8,6 +8,11 @@ import { applyNodePatch } from '../helpers/draft-ops.ts'
 import { draftWriteOrder } from '../helpers/draft-write-order.ts'
 import { appendHistoryStep } from '../helpers/e4-ops.ts'
 import { isUnsavedLayoutPage } from '../helpers/layout-page.ts'
+import {
+  markPropTextCommitted,
+  normalizePropFieldPatch,
+  type IPropFieldPatch
+} from '../helpers/prop-field-patch.ts'
 import type { IDraftState } from '../stores/draft.ts'
 import type { IProjectState } from '../stores/project.ts'
 import type { IUiState } from '../stores/ui.ts'
@@ -60,10 +65,24 @@ export default defineEffect({
  * it.
  */
 export async function patchNode(ctx: IProjectEffectContext<'patch-node'>): Promise<void> {
-  const patch = ctx.detail as INodePatch | undefined
-  if (!patch) return
+  const detail = ctx.detail as INodePatch | IPropFieldPatch | undefined
+  if (!detail) return
+  /** Node patch, with prop row patches turned into node patches. */
+  const patch = normalizePropFieldPatch(detail)
   if (patch.op === 'i18n-text') {
+    /** Node the text belongs to, read before the write moves the selection on. */
+    const nodeId = (ctx.stores.draft.get() as IDraftState).selected ?? ''
     await executeI18nTextCommit(ctx, patch)
+    if (patch.draft === true) {
+      ctx.stores.ui.update((u) => ({
+        ...u,
+        propTextDraft: markPropTextCommitted(
+          (u as unknown as IUiState).propTextDraft,
+          nodeId,
+          patch
+        )
+      }))
+    }
     return
   }
   if (patch.op === 'event-step-move') {

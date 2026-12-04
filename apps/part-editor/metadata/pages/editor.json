@@ -1558,33 +1558,667 @@
                         },
                         "template": {
                           "rows": {
-                            "derive": "selection",
-                            "select": "propRows"
+                            "derive": "prop-field-view",
+                            "select": "rows"
                           },
-                          "itemKey": "name"
+                          "itemKey": "key"
                         },
                         "children": [
                           {
                             "id": "prop-field-row",
-                            "part": "studio:prop-field-row",
+                            "part": "shadcn:stack",
+                            "className": "min-w-0 max-w-full rounded-lg border border-border bg-card p-2.5 text-xs",
                             "props": {
-                              "item": {
-                                "$item": true
-                              }
+                              "gap": "2"
                             },
-                            "bind": {
-                              "locale": {
-                                "store": "ui",
-                                "select": "locale"
+                            "children": [
+                              {
+                                "id": "prop-field-head",
+                                "part": "shadcn:stack",
+                                "className": "min-w-0",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "center",
+                                  "justify": "between",
+                                  "gap": "2"
+                                },
+                                "children": [
+                                  {
+                                    "id": "prop-field-label",
+                                    "part": "shadcn:label",
+                                    "className": "min-w-0 truncate text-xs font-medium text-foreground",
+                                    "props": {
+                                      "htmlFor": {
+                                        "$item": "inputId"
+                                      },
+                                      "text": {
+                                        "$item": "label"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "prop-field-item",
+                                    "part": "shadcn:badge",
+                                    "className": "shrink-0 font-mono text-[10px]",
+                                    "when": {
+                                      "$item": "isItem"
+                                    },
+                                    "props": {
+                                      "variant": "secondary",
+                                      "text": {
+                                        "$item": "itemText"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "prop-field-bind",
+                                    "part": "shadcn:select",
+                                    "when": {
+                                      "$item": "showBind"
+                                    },
+                                    "props": {
+                                      "value": {
+                                        "$item": "boundKey"
+                                      }
+                                    },
+                                    "bind": {
+                                      "disabled": {
+                                        "derive": "prop-field-view",
+                                        "select": "readOnly"
+                                      }
+                                    },
+                                    "on": {
+                                      "change": {
+                                        "steps": [
+                                          {
+                                            "effect": "patch-node",
+                                            "args": {
+                                              "op": "bind-key",
+                                              "name": {
+                                                "$item": "name"
+                                              },
+                                              "key": {
+                                                "$event": true
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "prop-field-bind-trigger",
+                                        "part": "shadcn:select-trigger",
+                                        "className": "h-8 w-32 shrink-0 text-xs",
+                                        "aria": {
+                                          "label": {
+                                            "$item": "label"
+                                          }
+                                        },
+                                        "props": {
+                                          "size": "default"
+                                        }
+                                      },
+                                      {
+                                        "id": "prop-field-bind-options",
+                                        "part": "shadcn:select-content",
+                                        "template": {
+                                          "rows": {
+                                            "$item": "bindChoices"
+                                          },
+                                          "itemKey": "value"
+                                        },
+                                        "children": [
+                                          {
+                                            "id": "prop-field-bind-option",
+                                            "part": "shadcn:select-item",
+                                            "className": "font-mono text-xs",
+                                            "props": {
+                                              "value": {
+                                                "$item": "value"
+                                              },
+                                              "text": {
+                                                "$item": "label"
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
                               },
-                              "readOnly": {
-                                "derive": "toolbar-view",
-                                "select": "readOnly"
+                              {
+                                "id": "prop-field-text",
+                                "part": "shadcn:stack",
+                                "className": "min-w-0",
+                                "when": {
+                                  "$item": "isText"
+                                },
+                                "props": {
+                                  "gap": "1"
+                                },
+                                "children": [
+                                  {
+                                    "id": "prop-field-text-row",
+                                    "part": "shadcn:stack",
+                                    "className": "min-w-0",
+                                    "props": {
+                                      "direction": "row",
+                                      "gap": "1.5"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "prop-field-zh",
+                                        "part": "shadcn:stack",
+                                        "className": "min-w-0 flex-1",
+                                        "props": {
+                                          "gap": "0.5"
+                                        },
+                                        "children": [
+                                          {
+                                            "id": "prop-field-zh-label",
+                                            "part": "shadcn:text",
+                                            "className": "text-[10px] text-muted-foreground",
+                                            "props": {
+                                              "variant": "inherit",
+                                              "text": {
+                                                "$t": "studio:i18nZhLabel"
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "id": "prop-field-zh-input",
+                                            "part": "shadcn:input",
+                                            "className": "h-7 min-w-0 px-2 text-xs",
+                                            "aria": {
+                                              "label": {
+                                                "$t": "studio:i18nZhLabel"
+                                              }
+                                            },
+                                            "props": {
+                                              "testId": "text-i18n-zh",
+                                              "value": {
+                                                "$item": "zhValue"
+                                              },
+                                              "placeholder": {
+                                                "$t": "studio:i18nZhPlaceholder"
+                                              }
+                                            },
+                                            "bind": {
+                                              "disabled": {
+                                                "derive": "prop-field-view",
+                                                "select": "readOnly"
+                                              },
+                                              "readOnly": {
+                                                "derive": "prop-field-view",
+                                                "select": "readOnly"
+                                              }
+                                            },
+                                            "on": {
+                                              "change": {
+                                                "steps": [
+                                                  {
+                                                    "set": {
+                                                      "store": "ui",
+                                                      "select": "propTextDraft"
+                                                    },
+                                                    "value": {
+                                                      "nodeId": {
+                                                        "$item": "nodeId"
+                                                      },
+                                                      "name": {
+                                                        "$item": "name"
+                                                      },
+                                                      "zh": {
+                                                        "$event": true
+                                                      },
+                                                      "en": {
+                                                        "$item": "enValue"
+                                                      },
+                                                      "committed": false
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "blur": {
+                                                "steps": [
+                                                  {
+                                                    "when": {
+                                                      "$item": "textChanged"
+                                                    },
+                                                    "effect": "patch-node",
+                                                    "args": {
+                                                      "op": "i18n-text",
+                                                      "kind": "prop",
+                                                      "name": {
+                                                        "$item": "name"
+                                                      },
+                                                      "key": {
+                                                        "$item": "textKey"
+                                                      },
+                                                      "zh": {
+                                                        "$item": "zhValue"
+                                                      },
+                                                      "en": {
+                                                        "$item": "enValue"
+                                                      },
+                                                      "immediate": true,
+                                                      "draft": true
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "submit": {
+                                                "steps": [
+                                                  {
+                                                    "when": {
+                                                      "$item": "textChanged"
+                                                    },
+                                                    "effect": "patch-node",
+                                                    "args": {
+                                                      "op": "i18n-text",
+                                                      "kind": "prop",
+                                                      "name": {
+                                                        "$item": "name"
+                                                      },
+                                                      "key": {
+                                                        "$item": "textKey"
+                                                      },
+                                                      "zh": {
+                                                        "$item": "zhValue"
+                                                      },
+                                                      "en": {
+                                                        "$item": "enValue"
+                                                      },
+                                                      "immediate": true,
+                                                      "draft": true
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "id": "prop-field-en",
+                                        "part": "shadcn:stack",
+                                        "className": "min-w-0 flex-1",
+                                        "props": {
+                                          "gap": "0.5"
+                                        },
+                                        "children": [
+                                          {
+                                            "id": "prop-field-en-label",
+                                            "part": "shadcn:text",
+                                            "className": "text-[10px] text-muted-foreground",
+                                            "props": {
+                                              "variant": "inherit",
+                                              "text": {
+                                                "$t": "studio:i18nEnLabel"
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "id": "prop-field-en-input",
+                                            "part": "shadcn:input",
+                                            "className": "h-7 min-w-0 px-2 text-xs",
+                                            "aria": {
+                                              "label": {
+                                                "$t": "studio:i18nEnLabel"
+                                              }
+                                            },
+                                            "props": {
+                                              "testId": "text-i18n-en",
+                                              "value": {
+                                                "$item": "enValue"
+                                              },
+                                              "placeholder": {
+                                                "$t": "studio:i18nEnPlaceholder"
+                                              }
+                                            },
+                                            "bind": {
+                                              "disabled": {
+                                                "derive": "prop-field-view",
+                                                "select": "readOnly"
+                                              },
+                                              "readOnly": {
+                                                "derive": "prop-field-view",
+                                                "select": "readOnly"
+                                              }
+                                            },
+                                            "on": {
+                                              "change": {
+                                                "steps": [
+                                                  {
+                                                    "set": {
+                                                      "store": "ui",
+                                                      "select": "propTextDraft"
+                                                    },
+                                                    "value": {
+                                                      "nodeId": {
+                                                        "$item": "nodeId"
+                                                      },
+                                                      "name": {
+                                                        "$item": "name"
+                                                      },
+                                                      "zh": {
+                                                        "$item": "zhValue"
+                                                      },
+                                                      "en": {
+                                                        "$event": true
+                                                      },
+                                                      "committed": false
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "blur": {
+                                                "steps": [
+                                                  {
+                                                    "when": {
+                                                      "$item": "textChanged"
+                                                    },
+                                                    "effect": "patch-node",
+                                                    "args": {
+                                                      "op": "i18n-text",
+                                                      "kind": "prop",
+                                                      "name": {
+                                                        "$item": "name"
+                                                      },
+                                                      "key": {
+                                                        "$item": "textKey"
+                                                      },
+                                                      "zh": {
+                                                        "$item": "zhValue"
+                                                      },
+                                                      "en": {
+                                                        "$item": "enValue"
+                                                      },
+                                                      "immediate": true,
+                                                      "draft": true
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "submit": {
+                                                "steps": [
+                                                  {
+                                                    "when": {
+                                                      "$item": "textChanged"
+                                                    },
+                                                    "effect": "patch-node",
+                                                    "args": {
+                                                      "op": "i18n-text",
+                                                      "kind": "prop",
+                                                      "name": {
+                                                        "$item": "name"
+                                                      },
+                                                      "key": {
+                                                        "$item": "textKey"
+                                                      },
+                                                      "zh": {
+                                                        "$item": "zhValue"
+                                                      },
+                                                      "en": {
+                                                        "$item": "enValue"
+                                                      },
+                                                      "immediate": true,
+                                                      "draft": true
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "id": "prop-field-ref",
+                                    "part": "shadcn:text",
+                                    "className": "truncate font-mono text-[10px] text-muted-foreground",
+                                    "when": {
+                                      "$item": "hasRef"
+                                    },
+                                    "props": {
+                                      "variant": "inherit",
+                                      "text": {
+                                        "$item": "refText"
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "prop-field-select",
+                                "part": "shadcn:select",
+                                "when": {
+                                  "$item": "isSelect"
+                                },
+                                "props": {
+                                  "value": {
+                                    "$item": "selectValue"
+                                  }
+                                },
+                                "bind": {
+                                  "disabled": {
+                                    "derive": "prop-field-view",
+                                    "select": "readOnly"
+                                  }
+                                },
+                                "on": {
+                                  "change": {
+                                    "steps": [
+                                      {
+                                        "effect": "patch-node",
+                                        "args": {
+                                          "op": "prop",
+                                          "name": {
+                                            "$item": "name"
+                                          },
+                                          "value": {
+                                            "$event": true
+                                          },
+                                          "immediate": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "id": "prop-field-select-trigger",
+                                    "part": "shadcn:select-trigger",
+                                    "className": "h-8 text-xs",
+                                    "aria": {
+                                      "label": {
+                                        "$item": "label"
+                                      }
+                                    },
+                                    "props": {
+                                      "size": "default"
+                                    }
+                                  },
+                                  {
+                                    "id": "prop-field-select-options",
+                                    "part": "shadcn:select-content",
+                                    "template": {
+                                      "rows": {
+                                        "$item": "selectChoices"
+                                      },
+                                      "itemKey": "value"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "prop-field-select-option",
+                                        "part": "shadcn:select-item",
+                                        "className": "text-xs",
+                                        "props": {
+                                          "value": {
+                                            "$item": "value"
+                                          },
+                                          "text": {
+                                            "$item": "label"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "prop-field-switch",
+                                "part": "shadcn:switch",
+                                "when": {
+                                  "$item": "isSwitch"
+                                },
+                                "aria": {
+                                  "label": {
+                                    "$item": "label"
+                                  }
+                                },
+                                "props": {
+                                  "checked": {
+                                    "$item": "checked"
+                                  }
+                                },
+                                "bind": {
+                                  "disabled": {
+                                    "derive": "prop-field-view",
+                                    "select": "readOnly"
+                                  }
+                                },
+                                "on": {
+                                  "change": {
+                                    "steps": [
+                                      {
+                                        "effect": "patch-node",
+                                        "args": {
+                                          "op": "prop",
+                                          "name": {
+                                            "$item": "name"
+                                          },
+                                          "value": {
+                                            "$event": true
+                                          },
+                                          "immediate": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "id": "prop-field-number",
+                                "part": "shadcn:input",
+                                "className": "h-8 text-xs",
+                                "when": {
+                                  "$item": "isNumber"
+                                },
+                                "aria": {
+                                  "label": {
+                                    "$item": "label"
+                                  }
+                                },
+                                "props": {
+                                  "type": "number",
+                                  "value": {
+                                    "$item": "inputValue"
+                                  }
+                                },
+                                "bind": {
+                                  "disabled": {
+                                    "derive": "prop-field-view",
+                                    "select": "readOnly"
+                                  },
+                                  "readOnly": {
+                                    "derive": "prop-field-view",
+                                    "select": "readOnly"
+                                  }
+                                },
+                                "on": {
+                                  "change": {
+                                    "steps": [
+                                      {
+                                        "effect": "patch-node",
+                                        "args": {
+                                          "op": "prop-number",
+                                          "name": {
+                                            "$item": "name"
+                                          },
+                                          "text": {
+                                            "$event": true
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "id": "prop-field-string",
+                                "part": "shadcn:input",
+                                "className": "h-8 text-xs",
+                                "when": {
+                                  "$item": "isString"
+                                },
+                                "aria": {
+                                  "label": {
+                                    "$item": "label"
+                                  }
+                                },
+                                "props": {
+                                  "value": {
+                                    "$item": "inputValue"
+                                  }
+                                },
+                                "bind": {
+                                  "disabled": {
+                                    "derive": "prop-field-view",
+                                    "select": "readOnly"
+                                  },
+                                  "readOnly": {
+                                    "derive": "prop-field-view",
+                                    "select": "readOnly"
+                                  }
+                                },
+                                "on": {
+                                  "change": {
+                                    "steps": [
+                                      {
+                                        "effect": "patch-node",
+                                        "args": {
+                                          "op": "prop",
+                                          "name": {
+                                            "$item": "name"
+                                          },
+                                          "value": {
+                                            "$event": true
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "id": "prop-field-other",
+                                "part": "shadcn:text",
+                                "className": "font-mono text-[10px] text-muted-foreground",
+                                "when": {
+                                  "$item": "isOther"
+                                },
+                                "props": {
+                                  "variant": "inherit",
+                                  "text": {
+                                    "$item": "otherText"
+                                  }
+                                }
                               }
-                            },
-                            "on": {
-                              "patch": "patch-node"
-                            }
+                            ]
                           }
                         ]
                       },

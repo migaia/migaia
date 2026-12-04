@@ -1,6 +1,6 @@
 /**
  * Selection projection: locates the selected node (including DataTable column templates) and builds
- * fine-grained row arrays (`propRows`, `ariaRows`, `styleRows`, `eventRows`) consumed directly by
+ * fine-grained row arrays (`ariaRows`, `styleRows`, `eventRows`) consumed directly by
  * `pages/editor.json` inspector templates.
  */
 import { defineDerive, normalizeUiLocale, resolvePartDisplayInfo } from '@migaia/part-host'
@@ -113,7 +113,6 @@ export function computeSelection(stores: {
     emptyInteractions: eventRows.length === 0 && addEventOptions.length === 0,
     addEventOptions,
     dataRows: datasetRows(node.data ?? {}),
-    propRows,
     hasFragmentParams: fragmentParams.length > 0,
     fragmentParams,
     showContext,

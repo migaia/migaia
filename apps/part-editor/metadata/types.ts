@@ -373,6 +373,11 @@ export type INodePatch =
       readonly zh: string
       readonly en: string
       readonly immediate?: boolean
+      /**
+       * True when the text comes from the prop row draft, which is marked committed after the
+       * write.
+       */
+      readonly draft?: boolean
     }
 
 /** One bindable option shown in prop/aria Select menus. */

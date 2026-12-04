@@ -38,6 +38,7 @@ import {
   run_move_free_node,
   run_record_paint,
   useDerive_selection,
+  useDerive_prop_field_view,
   run_patch_node,
   run_fragment_param_draft,
   run_set_fragment_param,
@@ -124,18 +125,18 @@ import { ShadcnTabsList as Part_shadcn_tabs_list } from '@migaia/part-plugin-sha
 import { ShadcnTabs as Part_shadcn_tabs } from '@migaia/part-plugin-shadcn/parts/tabs'
 import { GraphicsTransition as Part_graphics_transition } from '@migaia/part-plugin-graphics/parts/transition'
 import { StudioTemplateBanner as Part_studio_template_banner } from '@migaia/part-plugin-studio/parts/template-banner'
-import { StudioPropFieldRow as Part_studio_prop_field_row } from '@migaia/part-plugin-studio/parts/prop-field-row'
-import { StudioInspectorSection as Part_studio_inspector_section } from '@migaia/part-plugin-studio/parts/inspector-section'
-import { StudioLayoutEditor as Part_studio_layout_editor } from '@migaia/part-plugin-studio/parts/layout-editor'
-import { StudioFreeBoxRow as Part_studio_free_box_row } from '@migaia/part-plugin-studio/parts/free-box-row'
-import { StudioColumnHeader as Part_studio_column_header } from '@migaia/part-plugin-studio/parts/column-header'
+import { ShadcnLabel as Part_shadcn_label } from '@migaia/part-plugin-shadcn/parts/label'
 import { ShadcnSelectTrigger as Part_shadcn_select_trigger } from '@migaia/part-plugin-shadcn/parts/select-trigger'
 import { ShadcnSelectItem as Part_shadcn_select_item } from '@migaia/part-plugin-shadcn/parts/select-item'
 import { ShadcnSelectContent as Part_shadcn_select_content } from '@migaia/part-plugin-shadcn/parts/select-content'
 import { ShadcnSelect as Part_shadcn_select } from '@migaia/part-plugin-shadcn/parts/select'
+import { ShadcnSwitch as Part_shadcn_switch } from '@migaia/part-plugin-shadcn/parts/switch'
+import { StudioInspectorSection as Part_studio_inspector_section } from '@migaia/part-plugin-studio/parts/inspector-section'
+import { StudioLayoutEditor as Part_studio_layout_editor } from '@migaia/part-plugin-studio/parts/layout-editor'
+import { StudioFreeBoxRow as Part_studio_free_box_row } from '@migaia/part-plugin-studio/parts/free-box-row'
+import { StudioColumnHeader as Part_studio_column_header } from '@migaia/part-plugin-studio/parts/column-header'
 import { StudioEventChainRow as Part_studio_event_chain_row } from '@migaia/part-plugin-studio/parts/event-chain-row'
 import { StudioEventAdd as Part_studio_event_add } from '@migaia/part-plugin-studio/parts/event-add'
-import { ShadcnSwitch as Part_shadcn_switch } from '@migaia/part-plugin-shadcn/parts/switch'
 import { StudioLayerKvRow as Part_studio_layer_kv_row } from '@migaia/part-plugin-studio/parts/layer-kv-row'
 import { ThemeTokenEditor as Part_studio_theme_token_editor } from '@migaia/part-plugin-studio/parts/theme-token-editor'
 import { StudioA11yEditor as Part_studio_a11y_editor } from '@migaia/part-plugin-studio/parts/a11y-editor'
@@ -1869,8 +1870,101 @@ const Node_template_banner = memo(function Node_template_banner() {
   )
 })
 
-/** Node "prop-field-row" · part studio:prop-field-row · pages/editor.json */
-const Node_prop_field_row = memo(function Node_prop_field_row(nodeProps: {
+/** Node "prop-field-label" · part shadcn:label · pages/editor.json */
+const Node_prop_field_label = memo(function Node_prop_field_label(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_label
+      htmlFor={(item as any)?.['inputId'] as any}
+      text={(item as any)?.['label'] as any}
+      className={'min-w-0 truncate text-xs font-medium text-foreground'}
+    />
+  )
+})
+
+/** Node "prop-field-item" · part shadcn:badge · pages/editor.json */
+const Node_prop_field_item = memo(function Node_prop_field_item(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!(item as any)?.['isItem']) return null
+  return (
+    <Part_shadcn_badge
+      variant={'secondary'}
+      text={(item as any)?.['itemText'] as any}
+      className={'shrink-0 font-mono text-[10px]'}
+    />
+  )
+})
+
+/** Node "prop-field-bind-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_prop_field_bind_trigger = memo(function Node_prop_field_bind_trigger(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const attr_aria_label = (item as any)?.['label']
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  return (
+    <Part_shadcn_select_trigger
+      size={'default'}
+      attrs={attrs}
+      className={'h-8 w-32 shrink-0 text-xs'}
+    />
+  )
+})
+
+/** Node "prop-field-bind-option" · part shadcn:select-item · pages/editor.json */
+const Node_prop_field_bind_option = memo(function Node_prop_field_bind_option(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+      className={'font-mono text-xs'}
+    />
+  )
+})
+
+/** Node "prop-field-bind-options" · part shadcn:select-content · pages/editor.json */
+const Node_prop_field_bind_options = memo(function Node_prop_field_bind_options(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const tplRows = (item as any)?.['bindChoices']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_prop_field_bind_option
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "prop-field-bind" · part shadcn:select · pages/editor.json */
+const Node_prop_field_bind = memo(function Node_prop_field_bind(nodeProps: {
   readonly item: any
   readonly itemIndex: number
 }) {
@@ -1884,40 +1978,671 @@ const Node_prop_field_row = memo(function Node_prop_field_row(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const locale = useSelect(store_ui, sel_ui_locale)
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
-  const genRef_patch = useRef(0)
-  const onPatch = useCallback(
+  const disabled = (useDerive_prop_field_view() as any)?.['readOnly']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
     async (detail?: unknown) => {
-      const __gen = ++genRef_patch.current
+      const __gen = ++genRef_change.current
       try {
-        await run_patch_node(detail)
-        if (!mountedRef.current || genRef_patch.current !== __gen) return
+        await run_patch_node({ op: 'bind-key', name: (item as any)?.['name'], key: detail })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
       } catch (__unhandled) {
-        if (!mountedRef.current || genRef_patch.current !== __gen) return
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  if (!(item as any)?.['showBind']) return null
+  return (
+    <Part_shadcn_select
+      value={(item as any)?.['boundKey'] as any}
+      disabled={disabled}
+      onChange={onChange}
+    >
+      <Node_prop_field_bind_trigger item={item} itemIndex={itemIndex} />
+      <Node_prop_field_bind_options item={item} itemIndex={itemIndex} />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "prop-field-head" · part shadcn:stack · pages/editor.json */
+const Node_prop_field_head = memo(function Node_prop_field_head(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      align={'center'}
+      justify={'between'}
+      gap={'2'}
+      className={'min-w-0'}
+    >
+      <Node_prop_field_label item={item} itemIndex={itemIndex} />
+      <Node_prop_field_item item={item} itemIndex={itemIndex} />
+      <Node_prop_field_bind item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "prop-field-zh-label" · part shadcn:text · pages/editor.json */
+const Node_prop_field_zh_label = memo(function Node_prop_field_zh_label(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:i18nZhLabel')}
+      className={'text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "prop-field-zh-input" · part shadcn:input · pages/editor.json */
+const Node_prop_field_zh_input = memo(function Node_prop_field_zh_input(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_prop_field_view() as any)?.['readOnly']
+  const readOnly = (useDerive_prop_field_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:i18nZhLabel')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_ui.setField('propTextDraft', {
+          nodeId: (item as any)?.['nodeId'],
+          name: (item as any)?.['name'],
+          zh: detail,
+          en: (item as any)?.['enValue'],
+          committed: false
+        })
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_blur = useRef(0)
+  const onBlur = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        if (Boolean((item as any)?.['textChanged'])) {
+          await run_patch_node({
+            op: 'i18n-text',
+            kind: 'prop',
+            name: (item as any)?.['name'],
+            key: (item as any)?.['textKey'],
+            zh: (item as any)?.['zhValue'],
+            en: (item as any)?.['enValue'],
+            immediate: true,
+            draft: true
+          })
+          if (!mountedRef.current || genRef_blur.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_submit = useRef(0)
+  const onSubmit = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_submit.current
+      try {
+        if (Boolean((item as any)?.['textChanged'])) {
+          await run_patch_node({
+            op: 'i18n-text',
+            kind: 'prop',
+            name: (item as any)?.['name'],
+            key: (item as any)?.['textKey'],
+            zh: (item as any)?.['zhValue'],
+            en: (item as any)?.['enValue'],
+            immediate: true,
+            draft: true
+          })
+          if (!mountedRef.current || genRef_submit.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
         reportAppError(__unhandled, i18n)
       }
     },
     [item, itemIndex]
   )
   return (
-    <Part_studio_prop_field_row
-      item={item as any}
-      locale={locale}
+    <Part_shadcn_input
+      testId={'text-i18n-zh'}
+      value={(item as any)?.['zhValue'] as any}
+      placeholder={t('studio:i18nZhPlaceholder')}
+      disabled={disabled}
       readOnly={readOnly}
-      onPatch={onPatch}
+      attrs={attrs}
+      className={'h-7 min-w-0 px-2 text-xs'}
+      onChange={onChange}
+      onBlur={onBlur}
+      onSubmit={onSubmit}
     />
+  )
+})
+
+/** Node "prop-field-zh" · part shadcn:stack · pages/editor.json */
+const Node_prop_field_zh = memo(function Node_prop_field_zh(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack gap={'0.5'} className={'min-w-0 flex-1'}>
+      <Node_prop_field_zh_label item={item} itemIndex={itemIndex} />
+      <Node_prop_field_zh_input item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "prop-field-en-label" · part shadcn:text · pages/editor.json */
+const Node_prop_field_en_label = memo(function Node_prop_field_en_label(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:i18nEnLabel')}
+      className={'text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "prop-field-en-input" · part shadcn:input · pages/editor.json */
+const Node_prop_field_en_input = memo(function Node_prop_field_en_input(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_prop_field_view() as any)?.['readOnly']
+  const readOnly = (useDerive_prop_field_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:i18nEnLabel')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_ui.setField('propTextDraft', {
+          nodeId: (item as any)?.['nodeId'],
+          name: (item as any)?.['name'],
+          zh: (item as any)?.['zhValue'],
+          en: detail,
+          committed: false
+        })
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_blur = useRef(0)
+  const onBlur = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        if (Boolean((item as any)?.['textChanged'])) {
+          await run_patch_node({
+            op: 'i18n-text',
+            kind: 'prop',
+            name: (item as any)?.['name'],
+            key: (item as any)?.['textKey'],
+            zh: (item as any)?.['zhValue'],
+            en: (item as any)?.['enValue'],
+            immediate: true,
+            draft: true
+          })
+          if (!mountedRef.current || genRef_blur.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_submit = useRef(0)
+  const onSubmit = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_submit.current
+      try {
+        if (Boolean((item as any)?.['textChanged'])) {
+          await run_patch_node({
+            op: 'i18n-text',
+            kind: 'prop',
+            name: (item as any)?.['name'],
+            key: (item as any)?.['textKey'],
+            zh: (item as any)?.['zhValue'],
+            en: (item as any)?.['enValue'],
+            immediate: true,
+            draft: true
+          })
+          if (!mountedRef.current || genRef_submit.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_input
+      testId={'text-i18n-en'}
+      value={(item as any)?.['enValue'] as any}
+      placeholder={t('studio:i18nEnPlaceholder')}
+      disabled={disabled}
+      readOnly={readOnly}
+      attrs={attrs}
+      className={'h-7 min-w-0 px-2 text-xs'}
+      onChange={onChange}
+      onBlur={onBlur}
+      onSubmit={onSubmit}
+    />
+  )
+})
+
+/** Node "prop-field-en" · part shadcn:stack · pages/editor.json */
+const Node_prop_field_en = memo(function Node_prop_field_en(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack gap={'0.5'} className={'min-w-0 flex-1'}>
+      <Node_prop_field_en_label item={item} itemIndex={itemIndex} />
+      <Node_prop_field_en_input item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "prop-field-text-row" · part shadcn:stack · pages/editor.json */
+const Node_prop_field_text_row = memo(function Node_prop_field_text_row(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack direction={'row'} gap={'1.5'} className={'min-w-0'}>
+      <Node_prop_field_zh item={item} itemIndex={itemIndex} />
+      <Node_prop_field_en item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "prop-field-ref" · part shadcn:text · pages/editor.json */
+const Node_prop_field_ref = memo(function Node_prop_field_ref(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!(item as any)?.['hasRef']) return null
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['refText'] as any}
+      className={'truncate font-mono text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "prop-field-text" · part shadcn:stack · pages/editor.json */
+const Node_prop_field_text = memo(function Node_prop_field_text(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!(item as any)?.['isText']) return null
+  return (
+    <Part_shadcn_stack gap={'1'} className={'min-w-0'}>
+      <Node_prop_field_text_row item={item} itemIndex={itemIndex} />
+      <Node_prop_field_ref item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "prop-field-select-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_prop_field_select_trigger = memo(function Node_prop_field_select_trigger(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const attr_aria_label = (item as any)?.['label']
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  return <Part_shadcn_select_trigger size={'default'} attrs={attrs} className={'h-8 text-xs'} />
+})
+
+/** Node "prop-field-select-option" · part shadcn:select-item · pages/editor.json */
+const Node_prop_field_select_option = memo(function Node_prop_field_select_option(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+      className={'text-xs'}
+    />
+  )
+})
+
+/** Node "prop-field-select-options" · part shadcn:select-content · pages/editor.json */
+const Node_prop_field_select_options = memo(function Node_prop_field_select_options(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const tplRows = (item as any)?.['selectChoices']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_prop_field_select_option
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "prop-field-select" · part shadcn:select · pages/editor.json */
+const Node_prop_field_select = memo(function Node_prop_field_select(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_prop_field_view() as any)?.['readOnly']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_patch_node({
+          op: 'prop',
+          name: (item as any)?.['name'],
+          value: detail,
+          immediate: true
+        })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  if (!(item as any)?.['isSelect']) return null
+  return (
+    <Part_shadcn_select
+      value={(item as any)?.['selectValue'] as any}
+      disabled={disabled}
+      onChange={onChange}
+    >
+      <Node_prop_field_select_trigger item={item} itemIndex={itemIndex} />
+      <Node_prop_field_select_options item={item} itemIndex={itemIndex} />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "prop-field-switch" · part shadcn:switch · pages/editor.json */
+const Node_prop_field_switch = memo(function Node_prop_field_switch(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_prop_field_view() as any)?.['readOnly']
+  const attr_aria_label = (item as any)?.['label']
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_patch_node({
+          op: 'prop',
+          name: (item as any)?.['name'],
+          value: detail,
+          immediate: true
+        })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  if (!(item as any)?.['isSwitch']) return null
+  return (
+    <Part_shadcn_switch
+      checked={(item as any)?.['checked'] as any}
+      disabled={disabled}
+      attrs={attrs}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "prop-field-number" · part shadcn:input · pages/editor.json */
+const Node_prop_field_number = memo(function Node_prop_field_number(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_prop_field_view() as any)?.['readOnly']
+  const readOnly = (useDerive_prop_field_view() as any)?.['readOnly']
+  const attr_aria_label = (item as any)?.['label']
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_patch_node({ op: 'prop-number', name: (item as any)?.['name'], text: detail })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  if (!(item as any)?.['isNumber']) return null
+  return (
+    <Part_shadcn_input
+      type={'number'}
+      value={(item as any)?.['inputValue'] as any}
+      disabled={disabled}
+      readOnly={readOnly}
+      attrs={attrs}
+      className={'h-8 text-xs'}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "prop-field-string" · part shadcn:input · pages/editor.json */
+const Node_prop_field_string = memo(function Node_prop_field_string(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_prop_field_view() as any)?.['readOnly']
+  const readOnly = (useDerive_prop_field_view() as any)?.['readOnly']
+  const attr_aria_label = (item as any)?.['label']
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_patch_node({ op: 'prop', name: (item as any)?.['name'], value: detail })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  if (!(item as any)?.['isString']) return null
+  return (
+    <Part_shadcn_input
+      value={(item as any)?.['inputValue'] as any}
+      disabled={disabled}
+      readOnly={readOnly}
+      attrs={attrs}
+      className={'h-8 text-xs'}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "prop-field-other" · part shadcn:text · pages/editor.json */
+const Node_prop_field_other = memo(function Node_prop_field_other(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!(item as any)?.['isOther']) return null
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['otherText'] as any}
+      className={'font-mono text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "prop-field-row" · part shadcn:stack · pages/editor.json */
+const Node_prop_field_row = memo(function Node_prop_field_row(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack
+      gap={'2'}
+      className={'min-w-0 max-w-full rounded-lg border border-border bg-card p-2.5 text-xs'}
+    >
+      <Node_prop_field_head item={item} itemIndex={itemIndex} />
+      <Node_prop_field_text item={item} itemIndex={itemIndex} />
+      <Node_prop_field_select item={item} itemIndex={itemIndex} />
+      <Node_prop_field_switch item={item} itemIndex={itemIndex} />
+      <Node_prop_field_number item={item} itemIndex={itemIndex} />
+      <Node_prop_field_string item={item} itemIndex={itemIndex} />
+      <Node_prop_field_other item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
   )
 })
 
 /** Node "props-list" · part shadcn:stack · pages/editor.json */
 const Node_props_list = memo(function Node_props_list() {
-  const tplRows = (useDerive_selection() as any)?.['propRows']
+  const tplRows = (useDerive_prop_field_view() as any)?.['rows']
   return (
     <Part_shadcn_stack gap={'1.5'}>
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
         <Node_prop_field_row
-          key={String((item as any)?.['name'] ?? itemIndex)}
+          key={String((item as any)?.['key'] ?? itemIndex)}
           item={item}
           itemIndex={itemIndex}
         />
