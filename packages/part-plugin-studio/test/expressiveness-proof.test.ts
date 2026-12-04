@@ -4,9 +4,6 @@
  * `generateModelFormNode`, `generateTableColumnsFromModel`) and verifies generated metadata + CSS.
  */
 import { emitProjectNodeStylesCss, type IProject } from '@migaia/part-host'
-import { TooltipProvider } from '@migaia/part-plugin-shadcn/ui/tooltip'
-import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import {
   applyNodeStatePatch,
@@ -16,7 +13,6 @@ import {
   generateModelFormNode,
   generateTableColumnsFromModel,
   insertNodeIntoParent,
-  StudioExpressiveInspector,
   type IExpressivePage,
   type IModelFieldSpec
 } from '../src/runtime-entry.ts'
@@ -184,21 +180,5 @@ describe('Addendum 20 §1 Expressiveness Proof (3 reference pages via editor edi
     expect(buildVscodeFileUrl('/repo/app', 'metadata/pages/dashboard.json')).toBe(
       'vscode://file//repo/app/metadata/pages/dashboard.json'
     )
-
-    const inspectorHtml = renderToStaticMarkup(
-      createElement(
-        TooltipProvider,
-        null,
-        createElement(StudioExpressiveInspector, {
-          nodeId: 'kpi-grid',
-          deviceWidth: 'desktop',
-          folderPath: '/repo/app',
-          unitPath: 'metadata/pages/dashboard.json',
-          modelIds: ['product']
-        })
-      )
-    )
-    expect(inspectorHtml).toContain('studio-expressive-inspector')
-    expect(inspectorHtml).toContain('vscode://file//repo/app/metadata/pages/dashboard.json')
   })
 })
