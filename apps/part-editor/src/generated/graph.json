@@ -150,6 +150,19 @@
       "material": "computeSelectionDepth"
     },
     {
+      "key": "derive:agent-map-view",
+      "kind": "derive",
+      "id": "agent-map-view",
+      "path": "derives/agent-map-view.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/derives/agent-map-view.ts",
+        "line": 6,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "computeAgentMapView"
+    },
+    {
       "key": "derive:selection-extras",
       "kind": "derive",
       "id": "selection-extras",
@@ -6419,6 +6432,21 @@
       }
     },
     {
+      "key": "part:studio:agent-map-bridge",
+      "kind": "part",
+      "id": "studio:agent-map-bridge",
+      "path": "packages/part-plugin-studio/src/parts/agent-map-bridge/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-studio/src/parts/agent-map-bridge/index.tsx",
+        "line": 77,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "studio",
+      "material": "AgentMapBridge",
+      "propSpec": {}
+    },
+    {
       "key": "part:studio:layer-extras-section",
       "kind": "part",
       "id": "studio:layer-extras-section",
@@ -6930,29 +6958,6 @@
         "status": "string",
         "locale": "string",
         "readOnly": "boolean"
-      }
-    },
-    {
-      "key": "part:studio:agent-map-panel",
-      "kind": "part",
-      "id": "studio:agent-map-panel",
-      "path": "packages/part-plugin-studio/src/parts/agent-map-panel/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-studio/src/parts/agent-map-panel/index.tsx",
-        "line": 105,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "studio",
-      "material": "AgentMapPanel",
-      "propSpec": {
-        "selectedAddress": "string",
-        "focusIds": "array",
-        "activity": "array",
-        "pointLabel": "string",
-        "clearLabel": "string",
-        "activityTitle": "string",
-        "emptyLabel": "string"
       }
     },
     {
@@ -11973,13 +11978,157 @@
       }
     },
     {
+      "key": "node:editor/agent-map-actions",
+      "kind": "node",
+      "id": "editor/agent-map-actions",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 4457,
+        "column": 19,
+        "pointer": "/root/children/3/children/8/children/4/children/0"
+      }
+    },
+    {
+      "key": "node:editor/agent-map-point",
+      "kind": "node",
+      "id": "editor/agent-map-point",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 4466,
+        "column": 23,
+        "pointer": "/root/children/3/children/8/children/4/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:editor/agent-map-clear",
+      "kind": "node",
+      "id": "editor/agent-map-clear",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 4499,
+        "column": 23,
+        "pointer": "/root/children/3/children/8/children/4/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:editor/agent-map-focus",
+      "kind": "node",
+      "id": "editor/agent-map-focus",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 4526,
+        "column": 19,
+        "pointer": "/root/children/3/children/8/children/4/children/1"
+      }
+    },
+    {
+      "key": "node:editor/agent-map-activity",
+      "kind": "node",
+      "id": "editor/agent-map-activity",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 4547,
+        "column": 19,
+        "pointer": "/root/children/3/children/8/children/4/children/2"
+      }
+    },
+    {
+      "key": "node:editor/agent-map-activity-title",
+      "kind": "node",
+      "id": "editor/agent-map-activity-title",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 4558,
+        "column": 23,
+        "pointer": "/root/children/3/children/8/children/4/children/2/children/0"
+      }
+    },
+    {
+      "key": "node:editor/agent-map-empty",
+      "kind": "node",
+      "id": "editor/agent-map-empty",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 4569,
+        "column": 23,
+        "pointer": "/root/children/3/children/8/children/4/children/2/children/1"
+      }
+    },
+    {
+      "key": "node:editor/agent-map-steps",
+      "kind": "node",
+      "id": "editor/agent-map-steps",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 4586,
+        "column": 23,
+        "pointer": "/root/children/3/children/8/children/4/children/2/children/2"
+      }
+    },
+    {
+      "key": "node:editor/agent-map-step",
+      "kind": "node",
+      "id": "editor/agent-map-step",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 4605,
+        "column": 27,
+        "pointer": "/root/children/3/children/8/children/4/children/2/children/2/children/0"
+      }
+    },
+    {
+      "key": "node:editor/agent-map-step-tool",
+      "kind": "node",
+      "id": "editor/agent-map-step-tool",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 4616,
+        "column": 31,
+        "pointer": "/root/children/3/children/8/children/4/children/2/children/2/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:editor/agent-map-step-addresses",
+      "kind": "node",
+      "id": "editor/agent-map-step-addresses",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 4627,
+        "column": 31,
+        "pointer": "/root/children/3/children/8/children/4/children/2/children/2/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:editor/agent-map-bridge",
+      "kind": "node",
+      "id": "editor/agent-map-bridge",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 4644,
+        "column": 19,
+        "pointer": "/root/children/3/children/8/children/4/children/3"
+      }
+    },
+    {
       "key": "node:editor/graph-target-select",
       "kind": "node",
       "id": "editor/graph-target-select",
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 4486,
+        "line": 4653,
         "column": 15,
         "pointer": "/root/children/3/children/8/children/5"
       }
@@ -11991,7 +12140,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 4499,
+        "line": 4666,
         "column": 19,
         "pointer": "/root/children/3/children/8/children/5/children/0"
       }
@@ -12003,7 +12152,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 4507,
+        "line": 4674,
         "column": 19,
         "pointer": "/root/children/3/children/8/children/5/children/1"
       }
@@ -12015,7 +12164,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 4518,
+        "line": 4685,
         "column": 23,
         "pointer": "/root/children/3/children/8/children/5/children/1/children/0"
       }
@@ -12027,7 +12176,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 4534,
+        "line": 4701,
         "column": 15,
         "pointer": "/root/children/3/children/8/children/6"
       }
@@ -12247,6 +12396,18 @@
       "from": "derive:selection-depth",
       "to": "helper:tree",
       "type": "uses-helper"
+    },
+    {
+      "from": "derive:agent-map-view",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "agentFocus"
+    },
+    {
+      "from": "derive:agent-map-view",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "agentActivity"
     },
     {
       "from": "derive:selection-extras",
@@ -18264,68 +18425,152 @@
     },
     {
       "from": "node:editor/agent-map-panel",
-      "to": "part:studio:agent-map-panel",
+      "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
-      "from": "node:editor/agent-map-panel",
-      "to": "derive:graph-view",
-      "type": "reads",
-      "label": "selectedAddress"
+      "from": "node:editor/agent-map-actions",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
     },
     {
-      "from": "node:editor/agent-map-panel",
-      "to": "derive:graph-view",
-      "type": "reads",
-      "label": "focusIds"
+      "from": "node:editor/agent-map-point",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
     },
     {
-      "from": "node:editor/agent-map-panel",
+      "from": "node:editor/agent-map-point",
       "to": "derive:graph-view",
       "type": "reads",
-      "label": "activity"
+      "label": "disabled"
     },
     {
-      "from": "node:editor/agent-map-panel",
+      "from": "node:editor/agent-map-point",
       "to": "effect:graph-point-agent",
       "type": "handled-by",
-      "label": "pointAgent"
+      "label": "press"
     },
     {
-      "from": "node:editor/agent-map-panel",
+      "from": "node:editor/agent-map-point",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:editor/agent-map-clear",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/agent-map-clear",
+      "to": "derive:agent-map-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:editor/agent-map-clear",
       "to": "effect:graph-clear-focus",
       "type": "handled-by",
-      "label": "clearFocus"
+      "label": "press"
     },
     {
-      "from": "node:editor/agent-map-panel",
+      "from": "node:editor/agent-map-clear",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:editor/agent-map-focus",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/agent-map-focus",
+      "to": "derive:agent-map-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:editor/agent-map-focus",
+      "to": "derive:agent-map-view",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:editor/agent-map-activity",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/agent-map-activity-title",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/agent-map-activity-title",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:editor/agent-map-empty",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/agent-map-empty",
+      "to": "derive:agent-map-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:editor/agent-map-empty",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:editor/agent-map-steps",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/agent-map-steps",
+      "to": "derive:agent-map-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:editor/agent-map-steps",
+      "to": "derive:agent-map-view",
+      "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:editor/agent-map-step",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/agent-map-step-tool",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/agent-map-step-addresses",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/agent-map-bridge",
+      "to": "part:studio:agent-map-bridge",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/agent-map-bridge",
       "to": "effect:graph-agent-event",
       "type": "handled-by",
       "label": "agentEvent"
-    },
-    {
-      "from": "node:editor/agent-map-panel",
-      "to": "messages:studio",
-      "type": "uses-i18n",
-      "label": "pointLabel"
-    },
-    {
-      "from": "node:editor/agent-map-panel",
-      "to": "messages:studio",
-      "type": "uses-i18n",
-      "label": "clearLabel"
-    },
-    {
-      "from": "node:editor/agent-map-panel",
-      "to": "messages:studio",
-      "type": "uses-i18n",
-      "label": "activityTitle"
-    },
-    {
-      "from": "node:editor/agent-map-panel",
-      "to": "messages:studio",
-      "type": "uses-i18n",
-      "label": "emptyLabel"
     },
     {
       "from": "node:editor/graph-target-select",

@@ -45,6 +45,7 @@ import { computeUnitDraftView as compute_unit_draft_view } from '../../metadata/
 import { computeDataView as compute_data_view } from '../../metadata/derives/data-view.ts'
 import { computeIntegrationsView as compute_integrations_view } from '../../metadata/derives/integrations-view.ts'
 import { computeGraphView as compute_graph_view } from '../../metadata/derives/graph-view.ts'
+import { computeAgentMapView as compute_agent_map_view } from '../../metadata/derives/agent-map-view.ts'
 import { loadPresets as effect_load_presets } from '../../metadata/effects/load-presets.ts'
 import { savePreset as effect_save_preset } from '../../metadata/effects/save-preset.ts'
 import { loadStudio as effect_load_studio } from '../../metadata/effects/load-studio.ts'
@@ -748,6 +749,22 @@ export function useDerive_graph_view(params?: Readonly<Record<string, unknown>>)
       read_ui_locale,
       params
     ]
+  )
+}
+export function useDerive_agent_map_view(params?: Readonly<Record<string, unknown>>) {
+  const read_ui_agentFocus = useSelect(store_ui, sel_ui_agentFocus)
+  const read_ui_agentActivity = useSelect(store_ui, sel_ui_agentActivity)
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_agent_map_view as any)({
+            ui: { agentFocus: read_ui_agentFocus, agentActivity: read_ui_agentActivity }
+          })
+        : (compute_agent_map_view as any)(
+            { ui: { agentFocus: read_ui_agentFocus, agentActivity: read_ui_agentActivity } },
+            params
+          ),
+    [read_ui_agentFocus, read_ui_agentActivity, params]
   )
 }
 

@@ -15,6 +15,7 @@ export type IProjectDeriveId =
   | 'designer-view'
   | 'selection'
   | 'selection-depth'
+  | 'agent-map-view'
   | 'selection-extras'
   | 'fragment-param-view'
   | 'surface-view'
@@ -251,6 +252,7 @@ export type IProjectPartId =
   | 'studio:shell'
   | 'studio:prop-field-row'
   | 'studio:event-step-row'
+  | 'studio:agent-map-bridge'
   | 'studio:layer-extras-section'
   | 'studio:toolbar'
   | 'studio:status-badge'
@@ -274,7 +276,6 @@ export type IProjectPartId =
   | 'studio:column-cell-config'
   | 'studio:source-row'
   | 'studio:unit-config-panel'
-  | 'studio:agent-map-panel'
   | 'studio:derive-row'
   | 'studio:free-box-row'
   | 'studio:column-row'
@@ -421,6 +422,7 @@ export type IProjectUnitExports = {
   readonly 'derive:designer-view': 'computeDesignerView'
   readonly 'derive:selection': 'computeSelection'
   readonly 'derive:selection-depth': 'computeSelectionDepth'
+  readonly 'derive:agent-map-view': 'computeAgentMapView'
   readonly 'derive:selection-extras': 'computeSelectionExtras'
   readonly 'derive:fragment-param-view': 'computeFragmentParamView'
   readonly 'derive:surface-view': 'computeSurfaceView'
@@ -802,6 +804,7 @@ export type IProjectUnitExports = {
   readonly 'part:studio:shell': 'shellShortcutOf' | 'StudioShell'
   readonly 'part:studio:prop-field-row': 'StudioPropFieldRow'
   readonly 'part:studio:event-step-row': 'StepList' | 'stepEditContext' | 'StudioEventStepRow'
+  readonly 'part:studio:agent-map-bridge': 'AgentMapBridge'
   readonly 'part:studio:layer-extras-section': 'StudioLayerExtrasSection'
   readonly 'part:studio:toolbar': 'StudioToolbar'
   readonly 'part:studio:status-badge': 'StudioStatusBadge'
@@ -830,7 +833,6 @@ export type IProjectUnitExports = {
   readonly 'part:studio:column-cell-config': 'StudioColumnCellConfig'
   readonly 'part:studio:source-row': 'StudioSourceRow'
   readonly 'part:studio:unit-config-panel': 'StudioUnitConfigPanel'
-  readonly 'part:studio:agent-map-panel': 'AgentMapPanel'
   readonly 'part:studio:derive-row': 'StudioDeriveRow'
   readonly 'part:studio:free-box-row': 'StudioFreeBoxRow'
   readonly 'part:studio:column-row': 'StudioColumnRow'
@@ -1463,6 +1465,7 @@ export type IProjectDeriveDepsMap = {
     readonly project: IProjectStoreState_project
     readonly ui: IProjectStoreState_ui
   }
+  readonly 'agent-map-view': { readonly ui: IProjectStoreState_ui }
   readonly 'selection-extras': {
     readonly draft: IProjectStoreState_draft
     readonly project: IProjectStoreState_project

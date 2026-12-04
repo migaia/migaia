@@ -8041,6 +8041,21 @@
       }
     },
     {
+      "key": "part:studio:agent-map-bridge",
+      "kind": "part",
+      "id": "studio:agent-map-bridge",
+      "path": "packages/part-plugin-studio/src/parts/agent-map-bridge/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-studio/src/parts/agent-map-bridge/index.tsx",
+        "line": 77,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "studio",
+      "material": "AgentMapBridge",
+      "propSpec": {}
+    },
+    {
       "key": "part:studio:layer-extras-section",
       "kind": "part",
       "id": "studio:layer-extras-section",
@@ -8552,29 +8567,6 @@
         "status": "string",
         "locale": "string",
         "readOnly": "boolean"
-      }
-    },
-    {
-      "key": "part:studio:agent-map-panel",
-      "kind": "part",
-      "id": "studio:agent-map-panel",
-      "path": "packages/part-plugin-studio/src/parts/agent-map-panel/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-studio/src/parts/agent-map-panel/index.tsx",
-        "line": 105,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "studio",
-      "material": "AgentMapPanel",
-      "propSpec": {
-        "selectedAddress": "string",
-        "focusIds": "array",
-        "activity": "array",
-        "pointLabel": "string",
-        "clearLabel": "string",
-        "activityTitle": "string",
-        "emptyLabel": "string"
       }
     },
     {

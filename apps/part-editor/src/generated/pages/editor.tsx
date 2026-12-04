@@ -80,6 +80,7 @@ import {
   run_graph_copy_address,
   run_graph_depth_change,
   run_graph_point_agent,
+  useDerive_agent_map_view,
   run_graph_clear_focus,
   run_graph_agent_event,
   run_set_graph_query,
@@ -143,7 +144,7 @@ import { GraphicsFocusGlow as Part_graphics_focus_glow } from '@migaia/part-plug
 import { GraphicsGraphMap3d as Part_graphics_graph_map_3d } from '@migaia/part-plugin-graphics/parts/graph-map-3d'
 import { ShadcnSegment as Part_shadcn_segment } from '@migaia/part-plugin-shadcn/parts/segment'
 import { ShadcnSegmented as Part_shadcn_segmented } from '@migaia/part-plugin-shadcn/parts/segmented'
-import { AgentMapPanel as Part_studio_agent_map_panel } from '@migaia/part-plugin-studio/parts/agent-map-panel'
+import { AgentMapBridge as Part_studio_agent_map_bridge } from '@migaia/part-plugin-studio/parts/agent-map-bridge'
 import { StudioShell as Part_studio_shell } from '@migaia/part-plugin-studio/parts/shell'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
@@ -5134,8 +5135,8 @@ const Node_graph_inspector = memo(function Node_graph_inspector() {
   )
 })
 
-/** Node "agent-map-panel" · part studio:agent-map-panel · pages/editor.json */
-const Node_agent_map_panel = memo(function Node_agent_map_panel() {
+/** Node "agent-map-point" · part shadcn:button · pages/editor.json */
+const Node_agent_map_point = memo(function Node_agent_map_point() {
   const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
@@ -5144,29 +5145,215 @@ const Node_agent_map_panel = memo(function Node_agent_map_panel() {
       mountedRef.current = false
     }
   }, [])
-  const selectedAddress = (useDerive_graph_view() as any)?.['mapSelection']
-  const focusIds = (useDerive_graph_view() as any)?.['mapFocus']
-  const activity = (useDerive_graph_view() as any)?.['agentActivity']
-  const genRef_pointAgent = useRef(0)
-  const onPointAgent = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_pointAgent.current
+  const disabled = (useDerive_graph_view() as any)?.['mapPointDisabled']
+  const genRef_press = useRef(0)
+  const stepVal_0 = (useDerive_graph_view() as any)?.['mapSelection']
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_graph_point_agent({ address: stepVal_0 })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0]
+  )
+  return (
+    <Part_shadcn_button
+      size={'xs'}
+      variant={'default'}
+      testId={'graph-point-agent'}
+      label={t('studio:graphPointAgent')}
+      disabled={disabled}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "agent-map-clear" · part shadcn:button · pages/editor.json */
+const Node_agent_map_clear = memo(function Node_agent_map_clear() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const cond_0 = (useDerive_agent_map_view() as any)?.['hasFocus']
+  const genRef_press = useRef(0)
+  const onPress = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_press.current
     try {
-      await run_graph_point_agent(detail)
-      if (!mountedRef.current || genRef_pointAgent.current !== __gen) return
+      await run_graph_clear_focus(detail)
+      if (!mountedRef.current || genRef_press.current !== __gen) return
     } catch (__unhandled) {
-      if (!mountedRef.current || genRef_pointAgent.current !== __gen) return
+      if (!mountedRef.current || genRef_press.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  const genRef_clearFocus = useRef(0)
-  const onClearFocus = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_clearFocus.current
-    try {
-      await run_graph_clear_focus(detail)
-      if (!mountedRef.current || genRef_clearFocus.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_clearFocus.current !== __gen) return
-      reportAppError(__unhandled, i18n)
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_button
+      size={'xs'}
+      variant={'outline'}
+      testId={'graph-clear-focus'}
+      label={t('studio:graphClearFocus')}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "agent-map-actions" · part shadcn:stack · pages/editor.json */
+const Node_agent_map_actions = memo(function Node_agent_map_actions() {
+  return (
+    <Part_shadcn_stack direction={'row'} align={'center'} gap={'1.5'}>
+      <Node_agent_map_point />
+      <Node_agent_map_clear />
+    </Part_shadcn_stack>
+  )
+})
+
+const ATTRS_agent_map_focus = { 'data-testid': 'graph-focus-badge' } as const
+/** Node "agent-map-focus" · part shadcn:text · pages/editor.json */
+const Node_agent_map_focus = memo(function Node_agent_map_focus() {
+  const cond_0 = (useDerive_agent_map_view() as any)?.['hasFocus']
+  const text = (useDerive_agent_map_view() as any)?.['focusText']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={text}
+      attrs={ATTRS_agent_map_focus}
+      className={
+        'rounded border border-primary/40 bg-primary/10 px-2 py-1 font-mono text-[11px] text-foreground'
+      }
+    />
+  )
+})
+
+/** Node "agent-map-activity-title" · part shadcn:text · pages/editor.json */
+const Node_agent_map_activity_title = memo(function Node_agent_map_activity_title() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:graphAgentActivity')}
+      className={'text-[11px] font-medium text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "agent-map-empty" · part shadcn:text · pages/editor.json */
+const Node_agent_map_empty = memo(function Node_agent_map_empty() {
+  const t = useT(i18n)
+  const cond_0 = (useDerive_agent_map_view() as any)?.['hasActivity']
+  if (cond_0) return null
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:graphNoActivity')}
+      className={'text-[11px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "agent-map-step-tool" · part shadcn:text · pages/editor.json */
+const Node_agent_map_step_tool = memo(function Node_agent_map_step_tool(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['tool'] as any}
+      className={'truncate text-foreground'}
+    />
+  )
+})
+
+/** Node "agent-map-step-addresses" · part shadcn:text · pages/editor.json */
+const Node_agent_map_step_addresses = memo(function Node_agent_map_step_addresses(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['addresses'] as any}
+      className={'truncate text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "agent-map-step" · part shadcn:stack · pages/editor.json */
+const Node_agent_map_step = memo(function Node_agent_map_step(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      align={'center'}
+      justify={'between'}
+      gap={'2'}
+      className={'rounded border border-border bg-card px-2 py-1 font-mono'}
+    >
+      <Node_agent_map_step_tool item={item} itemIndex={itemIndex} />
+      <Node_agent_map_step_addresses item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "agent-map-steps" · part shadcn:stack · pages/editor.json */
+const Node_agent_map_steps = memo(function Node_agent_map_steps() {
+  const cond_0 = (useDerive_agent_map_view() as any)?.['hasActivity']
+  const tplRows = (useDerive_agent_map_view() as any)?.['activityRows']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack gap={'1'} className={'grid text-[11px]'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_agent_map_step
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+const ATTRS_agent_map_activity = { 'data-testid': 'graph-agent-activity' } as const
+/** Node "agent-map-activity" · part shadcn:stack · pages/editor.json */
+const Node_agent_map_activity = memo(function Node_agent_map_activity() {
+  return (
+    <Part_shadcn_stack gap={'1'} attrs={ATTRS_agent_map_activity} className={'grid'}>
+      <Node_agent_map_activity_title />
+      <Node_agent_map_empty />
+      <Node_agent_map_steps />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "agent-map-bridge" · part studio:agent-map-bridge · pages/editor.json */
+const Node_agent_map_bridge = memo(function Node_agent_map_bridge() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
     }
   }, [])
   const genRef_agentEvent = useRef(0)
@@ -5180,19 +5367,18 @@ const Node_agent_map_panel = memo(function Node_agent_map_panel() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  return <Part_studio_agent_map_bridge onAgentEvent={onAgentEvent} />
+})
+
+/** Node "agent-map-panel" · part shadcn:stack · pages/editor.json */
+const Node_agent_map_panel = memo(function Node_agent_map_panel() {
   return (
-    <Part_studio_agent_map_panel
-      pointLabel={t('studio:graphPointAgent')}
-      clearLabel={t('studio:graphClearFocus')}
-      activityTitle={t('studio:graphAgentActivity')}
-      emptyLabel={t('studio:graphNoActivity')}
-      selectedAddress={selectedAddress}
-      focusIds={focusIds}
-      activity={activity}
-      onPointAgent={onPointAgent}
-      onClearFocus={onClearFocus}
-      onAgentEvent={onAgentEvent}
-    />
+    <Part_shadcn_stack gap={'2'} className={'grid'}>
+      <Node_agent_map_actions />
+      <Node_agent_map_focus />
+      <Node_agent_map_activity />
+      <Node_agent_map_bridge />
+    </Part_shadcn_stack>
   )
 })
 

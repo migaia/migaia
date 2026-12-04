@@ -92,6 +92,7 @@ export function computeGraphView(stores: {
     outputText: formatGraphSummary(inspectedNode, inspectedLabel, key, outEdges, inEdges, catalog),
     mapGraph: { nodes: mapNodes, edges: mapEdges },
     mapSelection,
+    mapPointDisabled: mapSelection === '',
     mapHighlight,
     mapFocus: agentFocus,
     mapTrail: agentTrail,

@@ -198,6 +198,7 @@ export function emptyGraphView(ui: {
     outputText: studioMessages[loc].graphLoading,
     mapGraph: { nodes: [] as IMapNode[], edges: [] as IMapEdge[] },
     mapSelection: '',
+    mapPointDisabled: true,
     mapHighlight: [] as string[],
     mapFocus: ui.agentFocus,
     mapTrail: ui.agentTrail,
