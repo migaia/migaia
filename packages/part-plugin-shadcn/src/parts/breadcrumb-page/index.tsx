@@ -42,12 +42,12 @@ export function ShadcnBreadcrumbPage(props: IShadcnBreadcrumbPageProps) {
   return (
     <li
       data-slot="breadcrumb-page"
-      className="inline-flex items-center"
+      className={`inline-flex items-center ${props.className ?? ''}`}
       style={props.style}
       {...(props.attrs as object)}
       {...testIdAttr(props.testId)}
     >
-      <span aria-current="page" className={`font-normal text-foreground ${props.className ?? ''}`}>
+      <span aria-current="page" className="font-normal text-foreground">
         {props.text}
       </span>
     </li>
