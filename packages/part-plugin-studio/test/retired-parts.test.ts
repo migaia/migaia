@@ -19,7 +19,8 @@ const RETIRED_STUDIO_PARTS = [
   'agent-map-panel',
   'boundary-section',
   'preset-block-form',
-  'behaviour-code-panel'
+  'behaviour-code-panel',
+  'structure-toolbar'
 ] as const
 
 describe('retired studio parts', () => {
