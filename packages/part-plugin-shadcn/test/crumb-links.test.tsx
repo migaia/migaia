@@ -9,7 +9,7 @@ import { act, createElement as h } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { testDomWindow } from './dom-setup.ts'
-import breadcrumbItemPart, { ShadcnBreadcrumbItem } from '../src/parts/breadcrumb-item/index.tsx'
+import breadcrumbLinkPart, { ShadcnBreadcrumbLink } from '../src/parts/breadcrumb-link/index.tsx'
 
 /** Mounted React roots, unmounted after each test. */
 const mounts: { readonly container: HTMLElement; readonly root: Root }[] = []
