@@ -367,4 +367,26 @@ describe('console page heads, empty states and alerts', () => {
       ]).toEqual([['shadcn:heading', 'shadcn:text'], 'row', 'end'])
     }
   })
+
+  it('compose the search trigger as a ts-search button of icon, placeholder and shortcut', () => {
+    /** Search triggers found in metadata. */
+    const triggers = pageHeads('ts-search')
+    expect(triggers.length).toBe(1)
+    /** The shell search trigger. */
+    const trigger = triggers[0]
+    expect([
+      trigger?.part,
+      trigger?.on?.press !== undefined,
+      trigger?.children?.map((child) => [child.part, child.className])
+    ]).toEqual([
+      'shadcn:button',
+      true,
+      [
+        ['shadcn:icon', 'size-3.5'],
+        ['shadcn:text', 'truncate'],
+        ['shadcn:kbd', 'ts-kbd']
+      ]
+    ])
+    expect(trigger?.children?.[2]?.props?.keys).toEqual({ $t: 'console:nav.commandShortcut' })
+  })
 })
