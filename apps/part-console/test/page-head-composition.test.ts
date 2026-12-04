@@ -560,4 +560,32 @@ describe('console page heads, empty states and alerts', () => {
       ]
     ])
   })
+
+  it('compose the map toolbar as a row holding one search input', () => {
+    /** The project map toolbar. */
+    const toolbar = nodesOfPart('shadcn:stack').find((node) => node.id === 'project-graph-toolbar')
+    /** The search input. */
+    const search = toolbar?.children?.[0]
+    expect([
+      toolbar?.className,
+      toolbar?.props,
+      toolbar?.children?.length,
+      search?.part,
+      search?.className,
+      search?.aria,
+      search?.props,
+      search?.bind,
+      search?.on
+    ]).toEqual([
+      'ts-toolbar',
+      { direction: 'row', align: 'center' },
+      1,
+      'shadcn:input',
+      'ts-input',
+      { label: { $t: 'console:map.searchPlaceholder' } },
+      { type: 'search', placeholder: { $t: 'console:map.searchPlaceholder' } },
+      { value: { store: 'ui', select: 'mapSearch' } },
+      { change: { steps: [{ set: { store: 'ui', select: 'mapSearch' }, value: { $event: true } }] } }
+    ])
+  })
 })

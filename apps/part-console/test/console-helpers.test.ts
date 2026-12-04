@@ -13,6 +13,7 @@ import { buildShellCrumbs } from '../metadata/helpers/shell-crumbs.ts'
 import { runCopyTokenName } from '../metadata/effects/copy-token-name.ts'
 import { computeHistoryView } from '../metadata/derives/history-view.ts'
 import { computeMaterialsIntegrationsView } from '../metadata/derives/materials-integrations-view.ts'
+import { computeProjectMapView } from '../metadata/derives/project-map-view.ts'
 import { computeMaterialsTokensView } from '../metadata/derives/materials-tokens-view.ts'
 import { computeProjectDialogsView } from '../metadata/derives/project-dialogs-view.ts'
 import { bcp47Locale } from '../metadata/helpers/format.ts'
@@ -291,5 +292,11 @@ describe('console metadata helper and derive regressions', () => {
       'library · 2.0.0',
       'platform'
     ])
+  })
+
+  it('keeps kind filtering in the filter rows, not in empty toolbar chips', () => {
+    /** Map view over an empty project map. */
+    const view = computeProjectMapView({ session: { locale: 'en' }, ui: {}, catalog: {} })
+    expect(['kindChips' in view, view.kindFilterRows[0]?.id]).toEqual([false, 'all'])
   })
 })
