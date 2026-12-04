@@ -19,6 +19,9 @@ import tableHeadConfig, { ShadcnTableHead } from '../src/parts/table-head/index.
 import tableHeaderConfig, { ShadcnTableHeader } from '../src/parts/table-header/index.tsx'
 import tableRowConfig, { ShadcnTableRow } from '../src/parts/table-row/index.tsx'
 import { ShadcnTable } from '../src/parts/table/index.tsx'
+import { ShadcnSelectContent } from '../src/parts/select-content/index.tsx'
+import { ShadcnSelectItem } from '../src/parts/select-item/index.tsx'
+import { ShadcnSelectTrigger } from '../src/parts/select-trigger/index.tsx'
 import { ShadcnSelect } from '../src/parts/select/index.tsx'
 
 /** Minimal JSDOM environment harness. */
@@ -189,7 +192,7 @@ describe('metadata table primitives, valid dev table DOM, and category select ke
     expect(table.querySelectorAll('thead > div, tbody > div, tr > div')).toHaveLength(0)
   })
 
-  it('binds category API records directly to shadcn:select via valueKey and labelKey', () => {
+  it('shows a category API record composed as a select item', () => {
     /** Isolated DOM harness for `ShadcnSelect`. */
     const harness = createDomHarness()
     activeHarnesses.push(harness)
@@ -201,14 +204,26 @@ describe('metadata table primitives, valid dev table DOM, and category select ke
 
     act(() => {
       harness.root.render(
-        createElement(ShadcnSelect, {
-          value: 'cat-audio',
-          valueKey: 'id',
-          labelKey: 'name',
-          options: categoryRecords,
-          placeholder: 'Choose a category',
-          testId: 'spu-category-select'
-        })
+        createElement(
+          ShadcnSelect,
+          { value: 'cat-audio' },
+          createElement(ShadcnSelectTrigger, {
+            placeholder: 'Choose a category',
+            testId: 'spu-category-select'
+          }),
+          createElement(
+            ShadcnSelectContent,
+            null,
+            // One item per record, as a template with { $item: 'id' } / { $item: 'name' } emits.
+            categoryRecords.map((record) =>
+              createElement(ShadcnSelectItem, {
+                key: record.id,
+                value: record.id,
+                text: record.name
+              })
+            )
+          )
+        )
       )
     })
 

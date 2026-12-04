@@ -22,6 +22,10 @@ import { ShadcnBreadcrumbSeparator } from '../src/parts/breadcrumb-separator/ind
 import breadcrumbPart, { ShadcnBreadcrumb } from '../src/parts/breadcrumb/index.tsx'
 import { ShadcnNavigationMenuItem } from '../src/parts/navigation-menu-item/index.tsx'
 import navigationMenuPart, { ShadcnNavigationMenu } from '../src/parts/navigation-menu/index.tsx'
+import { ShadcnSelectContent } from '../src/parts/select-content/index.tsx'
+import { ShadcnSelectItem } from '../src/parts/select-item/index.tsx'
+import { ShadcnSelectTrigger } from '../src/parts/select-trigger/index.tsx'
+import selectPart, { ShadcnSelect } from '../src/parts/select/index.tsx'
 import { ShadcnRadioGroupItem } from '../src/parts/radio-group-item/index.tsx'
 import radioGroupPart, { ShadcnRadioGroup } from '../src/parts/radio-group/index.tsx'
 import { ShadcnToggleGroupItem } from '../src/parts/toggle-group-item/index.tsx'
@@ -50,7 +54,11 @@ const LIST_PARTS = [
   'shadcn:breadcrumb-page',
   'shadcn:breadcrumb-separator',
   'shadcn:navigation-menu',
-  'shadcn:navigation-menu-item'
+  'shadcn:navigation-menu-item',
+  'shadcn:select',
+  'shadcn:select-trigger',
+  'shadcn:select-content',
+  'shadcn:select-item'
 ]
 
 /** List roots whose entries are now item parts; none may declare an item array prop. */
@@ -139,7 +147,7 @@ describe('list parts', () => {
     /** Item array props a list root still declares, as `<root>.<prop>`. */
     const arrays = Object.entries(LIST_ROOTS).flatMap(([id, config]) =>
       Object.keys(config.props)
-        .filter((name) => ['items', 'tabs', 'options'].includes(name))
+        .filter((name) => ['items', 'tabs', 'options', 'valueKey', 'labelKey'].includes(name))
         .map((name) => `${id}.${name}`)
     )
     expect(arrays).toEqual([])
@@ -328,5 +336,54 @@ describe('list parts', () => {
       links[2]?.click()
     })
     expect(onNavigate.mock.calls).toEqual([['orders']])
+  })
+
+  it('shows the composed select item of the value on a trigger carrying the field attributes', () => {
+    mount(
+      h(
+        ShadcnSelect,
+        { value: 'b', attrs: { id: 'ctl-kind', 'aria-invalid': 'true', 'data-field': 'kind' } },
+        h(ShadcnSelectTrigger, { placeholder: 'Pick', size: 'sm', testId: 'kind-select' }),
+        h(
+          ShadcnSelectContent,
+          null,
+          h(ShadcnSelectItem, { value: 'a', text: 'Alpha' }),
+          h(ShadcnSelectItem, { value: 'b', text: 'Beta' })
+        )
+      )
+    )
+    /** Select trigger. */
+    const trigger = all('[data-testid="kind-select"]')[0]
+    expect(trigger?.getAttribute('role')).toBe('combobox')
+    expect(trigger?.textContent).toContain('Beta')
+    expect(trigger?.id).toBe('ctl-kind')
+    expect(trigger?.getAttribute('aria-invalid')).toBe('true')
+    expect(trigger?.getAttribute('data-field')).toBe('kind')
+  })
+
+  it('shows the placeholder for an unmatched value and round-trips an empty item value', () => {
+    mount(
+      h(
+        ShadcnSelect,
+        { value: 'zzz' },
+        h(ShadcnSelectTrigger, { placeholder: 'Pick one', testId: 'unmatched' }),
+        h(ShadcnSelectContent, null, h(ShadcnSelectItem, { value: 'a', text: 'Alpha' }))
+      )
+    )
+    mount(
+      h(
+        ShadcnSelect,
+        { value: '' },
+        h(ShadcnSelectTrigger, { testId: 'empty-value' }),
+        h(
+          ShadcnSelectContent,
+          null,
+          h(ShadcnSelectItem, { value: '', text: 'None' }),
+          h(ShadcnSelectItem, { value: 'a', text: 'Alpha' })
+        )
+      )
+    )
+    expect(all('[data-testid="unmatched"]')[0]?.textContent).toContain('Pick one')
+    expect(all('[data-testid="empty-value"]')[0]?.textContent).toContain('None')
   })
 })
