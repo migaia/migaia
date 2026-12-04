@@ -453,4 +453,43 @@ describe('console page heads, empty states and alerts', () => {
       ])
     }
   })
+
+  it('compose the toast stack as a templated stack of toned shadcn toasts with a close', () => {
+    /** Toast stacks found in metadata. */
+    const stacks = pageHeads('ts-toast-stack')
+    expect(stacks.length).toBe(1)
+    /** The shell toast stack. */
+    const stack = stacks[0]
+    /** Templated toast. */
+    const toast = stack?.children?.[0]
+    /** Toast dismiss steps. */
+    const steps = (toast?.on?.dismiss as { steps?: readonly Record<string, unknown>[] } | undefined)
+      ?.steps
+    expect([
+      stack?.part,
+      stack?.template?.itemKey,
+      toast?.part,
+      toast?.className,
+      toast?.data,
+      toast?.props?.duration,
+      steps?.[0]?.effect,
+      (steps?.[0]?.args as Record<string, unknown> | undefined)?.value,
+      toast?.children?.map((child) => [child.part, child.className])
+    ]).toEqual([
+      'shadcn:stack',
+      'id',
+      'shadcn:toast',
+      'ts-toast',
+      { tone: { $item: 'tone' } },
+      { $item: 'durationMs' },
+      'dismiss-toast',
+      { $item: 'id' },
+      [
+        ['shadcn:stack', 'ts-dot'],
+        ['shadcn:stack', 'min-w-0 flex-1'],
+        ['shadcn:toast-close', 'ts-toast-close']
+      ]
+    ])
+    expect(toast?.children?.[2]?.props?.ariaLabel).toEqual({ $t: 'console:nav.dismissToast' })
+  })
 })
