@@ -16,6 +16,13 @@ import { ShadcnResizableHandle } from '../src/parts/resizable-handle/index.tsx'
 import { ShadcnResizablePanel } from '../src/parts/resizable-panel/index.tsx'
 import { ShadcnResizable } from '../src/parts/resizable/index.tsx'
 import { ShadcnStack } from '../src/parts/stack/index.tsx'
+import { ShadcnCollapsibleContent } from '../src/parts/collapsible-content/index.tsx'
+import { ShadcnCollapsibleTrigger } from '../src/parts/collapsible-trigger/index.tsx'
+import collapsiblePart, { ShadcnCollapsible } from '../src/parts/collapsible/index.tsx'
+import { ShadcnSectionBadge } from '../src/parts/section-badge/index.tsx'
+import { ShadcnSectionHeader } from '../src/parts/section-header/index.tsx'
+import { ShadcnSectionTitle } from '../src/parts/section-title/index.tsx'
+import sectionPart, { ShadcnSection } from '../src/parts/section/index.tsx'
 
 /** Parts that must report no escape-leaf finding. */
 const CLEAN_PARTS = [
@@ -24,7 +31,12 @@ const CLEAN_PARTS = [
   'shadcn:resizable-panel',
   'shadcn:resizable-handle',
   'shadcn:section',
+  'shadcn:section-header',
+  'shadcn:section-title',
+  'shadcn:section-badge',
   'shadcn:collapsible',
+  'shadcn:collapsible-trigger',
+  'shadcn:collapsible-content',
   'shadcn:button',
   'shadcn:input-otp'
 ]
@@ -180,5 +192,61 @@ describe('oversized leaves', () => {
     })
     expect(onResize.mock.calls).toEqual([[50], [70], [65]])
     expect(panels.map((panel) => panel.style.flexBasis)).toEqual(['65%', '35%'])
+  })
+
+  it('composes a section from a header, a title and a badge', () => {
+    /** Section host. */
+    const host = mount(
+      h(
+        ShadcnSection,
+        { testId: 'outline' },
+        h(
+          ShadcnSectionHeader,
+          null,
+          h(ShadcnSectionTitle, { text: 'Outline' }),
+          h(ShadcnSectionBadge, { text: '3' })
+        ),
+        h('p', null, 'body')
+      )
+    )
+    /** Section element. */
+    const section = host.querySelector('[data-testid="outline"]')
+    expect(section?.tagName).toBe('SECTION')
+    expect(section?.querySelector('[data-slot="section-header"] h3')?.textContent).toBe('Outline')
+    expect(section?.querySelector('[data-slot="section-badge"]')?.textContent).toBe('3')
+    expect(section?.querySelector('p')?.textContent).toBe('body')
+    expect(Object.keys(sectionPart.props).sort()).toEqual(['className', 'testId'])
+  })
+
+  it('opens composed collapsible content from its trigger and reports the change', () => {
+    /** Open-state listener. */
+    const onOpenChange = vi.fn()
+    /** Collapsible host. */
+    const host = mount(
+      h(
+        ShadcnCollapsible,
+        { defaultOpen: false, onOpenChange },
+        h(ShadcnCollapsibleTrigger, { text: 'Details' }),
+        h(ShadcnCollapsibleContent, null, h('p', null, 'hidden body'))
+      )
+    )
+    /** Trigger button. */
+    const trigger = host.querySelector<HTMLElement>('[data-slot="collapsible-trigger"]')
+    expect(trigger?.textContent).toBe('Details')
+    expect(host.querySelector('p')).toBeNull()
+    act(() => {
+      trigger?.click()
+    })
+    expect(onOpenChange.mock.calls).toEqual([[true]])
+    expect(host.querySelector('[data-slot="collapsible-content"] p')?.textContent).toBe(
+      'hidden body'
+    )
+    expect(Object.keys(collapsiblePart.props).sort()).toEqual([
+      'className',
+      'defaultOpen',
+      'disabled',
+      'open',
+      'testId'
+    ])
   })
 })
