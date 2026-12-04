@@ -29,7 +29,9 @@ const RETIRED_STUDIO_PARTS = [
   'state-editor',
   'prop-field-row',
   'page-settings-panel',
-  'outline'
+  'outline',
+  'event-chain-row',
+  'event-step-row'
 ] as const
 
 describe('retired studio parts', () => {

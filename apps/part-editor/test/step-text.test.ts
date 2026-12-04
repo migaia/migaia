@@ -1,17 +1,15 @@
 /**
- * Step forms in the inspector: every event row carries the project's resources and message units
- * for the step argument controls, and a step text edit goes to `set-i18n-text` with a step target
- * that undo can replay. An unsaved layout has no catalog yet and a step text is a string or a
- * message reference, so it keeps the text in the editor's language as a plain string. A step moved
- * while a step text is still being written waits for it and moves the step on the page the server
- * returned, so the text is kept and lands on the step it was typed into.
+ * Step texts in the inspector: a step text edit goes to `set-i18n-text` with a step target that
+ * undo can replay. An unsaved layout has no catalog yet and a step text is a string or a message
+ * reference, so it keeps the text in the editor's language as a plain string. A step moved while a
+ * step text is still being written waits for it and moves the step on the page the server returned,
+ * so the text is kept and lands on the step it was typed into.
  */
 import { describe, expect, it } from 'vitest'
-import { computeSelection } from '../metadata/derives/selection.ts'
 import { executeI18nTextCommit } from '../metadata/effects/apply-i18n-text.ts'
 import { patchNode } from '../metadata/effects/patch-node.ts'
 import type { IDraftState } from '../metadata/stores/draft.ts'
-import type { IPage, IState } from '../metadata/types.ts'
+import type { IPage } from '../metadata/types.ts'
 
 /** Page whose `go` button handles `press` with `chain`. */
 function pageWith(chain: unknown): IPage {
@@ -214,29 +212,5 @@ describe('step move after a step text', () => {
     expect(written.map((page) => page.root.children?.[0]?.on?.press)).toEqual([
       { steps: [{ dialog: 'confirm', title }, set] }
     ])
-  })
-})
-
-describe('event rows', () => {
-  it('carry the resources and message units of the project', () => {
-    /** Project with one unit of each kind a step form offers. */
-    const state = {
-      units: [
-        { kind: 'effect', id: 'load', path: 'effects/load.ts', config: {} },
-        { kind: 'store', id: 'filters', path: 'stores/filters.ts', config: {} },
-        { kind: 'resource', id: 'api', path: 'resources/api.ts', config: {} },
-        { kind: 'messages', id: 'orders', path: 'messages/orders.ts', config: {} },
-        { kind: 'part', id: 'shadcn:button', path: 'x', config: { events: ['press'] } }
-      ],
-      storeShapes: {}
-    } as unknown as IState
-    const view = computeSelection({
-      draft: { page: pageWith({ steps: [] }), selected: 'go' },
-      project: { state },
-      ui: { locale: 'en' }
-    })
-    const row = view.eventRows[0]
-    expect(row?.resources?.map((u) => u.id)).toEqual(['api'])
-    expect(row?.messageUnits?.map((u) => u.id)).toEqual(['orders'])
   })
 })

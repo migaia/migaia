@@ -9,7 +9,6 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { StudioDeriveRow } from '../src/parts/derive-row/index.tsx'
 import { StudioEditorBar } from '../src/parts/editor-bar/index.tsx'
-import { StudioEventChainRow } from '../src/parts/event-chain-row/index.tsx'
 import partPreviewPart from '../src/parts/part-preview/index.tsx'
 import { StudioSourceRow } from '../src/parts/source-row/index.tsx'
 import { StudioStoreCard } from '../src/parts/store-card/index.tsx'
@@ -190,29 +189,6 @@ describe('StudioPartPreview and human Inspector labels', () => {
       label: '类型',
       value: '状态仓库'
     })
-
-    const eventRowHtml = renderToStaticMarkup(
-      createElement(StudioEventChainRow, {
-        locale: 'zh',
-        item: {
-          event: 'press',
-          chain: {
-            modifiers: [{ use: 'debounce', ms: 300 }],
-            steps: [{ effect: 'refresh-orders' }]
-          },
-          effects: [
-            { kind: 'effect', id: 'refresh-orders', path: 'effects/refresh.ts', config: {} }
-          ],
-          stores: [],
-          storeShapes: {}
-        }
-      })
-    )
-    expect(eventRowHtml).not.toContain('on:press')
-    expect(eventRowHtml).not.toContain('args JSON')
-    expect(eventRowHtml).toContain('触发 · 点击')
-    expect(eventRowHtml).toContain('防抖')
-    expect(eventRowHtml).toContain('data-testid="step-arg-args"')
 
     const roBarHtml = renderToStaticMarkup(
       createElement(
