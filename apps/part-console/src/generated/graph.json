@@ -2109,6 +2109,33 @@
       }
     },
     {
+      "key": "part:shadcn:carousel-next",
+      "kind": "part",
+      "id": "shadcn:carousel-next",
+      "title": {
+        "zh": "下一张",
+        "en": "Next slide"
+      },
+      "description": {
+        "zh": "切换到下一张，不循环时在最后一张禁用",
+        "en": "Steps to the slide after; disabled on the last slide unless the carousel loops."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/carousel-next/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/carousel-next/index.tsx",
+        "line": 44,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnCarouselNext",
+      "propSpec": {
+        "ariaLabel": "string",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:select-trigger",
       "kind": "part",
       "id": "shadcn:select-trigger",
@@ -3667,6 +3694,34 @@
       }
     },
     {
+      "key": "part:shadcn:carousel-dot",
+      "kind": "part",
+      "id": "shadcn:carousel-dot",
+      "title": {
+        "zh": "轮播指示点",
+        "en": "Slide dot"
+      },
+      "description": {
+        "zh": "代表某一页的小圆点，当前页高亮，点击切换到该页",
+        "en": "Dot for one slide; filled while active, pressing it picks the slide."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/carousel-dot/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/carousel-dot/index.tsx",
+        "line": 45,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnCarouselDot",
+      "propSpec": {
+        "index": "number",
+        "ariaLabel": "string",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:tianshu-message-matrix",
       "kind": "part",
       "id": "shadcn:tianshu-message-matrix",
@@ -4073,6 +4128,32 @@
       }
     },
     {
+      "key": "part:shadcn:carousel-content",
+      "kind": "part",
+      "id": "shadcn:carousel-content",
+      "title": {
+        "zh": "轮播轨道",
+        "en": "Carousel track"
+      },
+      "description": {
+        "zh": "轮播图中放各页内容的区域",
+        "en": "Area holding the carousel slides."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/carousel-content/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/carousel-content/index.tsx",
+        "line": 33,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnCarouselContent",
+      "propSpec": {
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:radio-group-item",
       "kind": "part",
       "id": "shadcn:radio-group-item",
@@ -4097,6 +4178,33 @@
         "value": "string",
         "text": "string",
         "disabled": "boolean",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:carousel-previous",
+      "kind": "part",
+      "id": "shadcn:carousel-previous",
+      "title": {
+        "zh": "上一张",
+        "en": "Previous slide"
+      },
+      "description": {
+        "zh": "切换到上一张，不循环时在第一张禁用",
+        "en": "Steps to the slide before; disabled on the first slide unless the carousel loops."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/carousel-previous/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/carousel-previous/index.tsx",
+        "line": 44,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnCarouselPrevious",
+      "propSpec": {
+        "ariaLabel": "string",
         "className": "string",
         "testId": "string"
       }
@@ -4140,27 +4248,28 @@
         "en": "Carousel"
       },
       "description": {
-        "zh": "支持左右切换的多项内容轮播组件",
-        "en": "Accessible slide carousel with previous/next controls and slide indicators."
+        "zh": "一次显示一页的轮播区域，切换时上报新的页序号",
+        "en": "Slide region showing one slide; a control reports the picked slide index on change."
       },
       "path": "packages/part-plugin-shadcn/src/parts/carousel/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/carousel/index.tsx",
-        "line": 88,
+        "line": 63,
         "column": 8
       },
       "origin": "plugin",
       "source": "shadcn",
       "material": "ShadcnCarousel",
       "propSpec": {
-        "items": "array",
         "activeIndex": "number",
+        "count": "number",
+        "loop": "boolean",
         "orientation": {
           "type": "string",
           "options": ["horizontal", "vertical"]
         },
-        "loop": "boolean",
-        "showControls": "boolean",
+        "ariaLabel": "string",
+        "className": "string",
         "testId": "string"
       }
     },
@@ -4570,6 +4679,34 @@
       "propSpec": {
         "open": "boolean",
         "defaultOpen": "boolean"
+      }
+    },
+    {
+      "key": "part:shadcn:cell-select-option",
+      "kind": "part",
+      "id": "shadcn:cell-select-option",
+      "title": {
+        "zh": "单元格选项",
+        "en": "Cell option"
+      },
+      "description": {
+        "zh": "选择单元格下拉中的一个选项",
+        "en": "One option of an editable select cell."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/cell-select-option/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/cell-select-option/index.tsx",
+        "line": 44,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnCellSelectOption",
+      "propSpec": {
+        "value": "string",
+        "text": "string",
+        "disabled": "boolean",
+        "testId": "string"
       }
     },
     {
@@ -5125,6 +5262,33 @@
       "material": "ShadcnAspectRatio",
       "propSpec": {
         "ratio": "number",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:carousel-item",
+      "kind": "part",
+      "id": "shadcn:carousel-item",
+      "title": {
+        "zh": "轮播页",
+        "en": "Slide"
+      },
+      "description": {
+        "zh": "轮播图中的一页，只有当前页显示",
+        "en": "One slide; only the active slide is shown."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/carousel-item/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/carousel-item/index.tsx",
+        "line": 38,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnCarouselItem",
+      "propSpec": {
+        "index": "number",
+        "className": "string",
         "testId": "string"
       }
     },
@@ -6283,7 +6447,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/cell-select/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/cell-select/index.tsx",
-        "line": 84,
+        "line": 83,
         "column": 8
       },
       "origin": "plugin",
@@ -6293,8 +6457,8 @@
         "rowKey": "any",
         "column": "string",
         "value": "string",
-        "options": "array",
         "disabled": "boolean",
+        "className": "string",
         "testId": "string"
       }
     },

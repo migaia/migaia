@@ -1,14 +1,11 @@
 /**
- * Editable select table cell part (`shadcn:cell-select`) emitting `{ rowKey, column, value }` on
- * change.
+ * Editable select table cell part (`shadcn:cell-select`): a native select whose options metadata
+ * composes as `shadcn:cell-select-option` children. Picking one reports `{ rowKey, column, value }`
+ * on `change`.
  */
 import { definePart, type IColumn, type IRootProps } from '@migaia/part-host'
-import {
-  normalizeNamedOptions,
-  testIdAttr,
-  type IRawOption,
-  type IShadcnPartInput
-} from '../../helpers.ts'
+import type { ReactNode } from 'react'
+import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
 
 /** Detail payload emitted when an editable select cell changes value. */
 type ICellSelectChangeDetail = {
@@ -23,9 +20,9 @@ type IShadcnCellSelectProps = {
   readonly row?: Readonly<Record<string, unknown>>
   readonly column?: string | IColumn
   readonly value?: string
-  readonly options?: readonly IRawOption[]
   readonly disabled?: boolean
   readonly testId?: string
+  readonly children?: ReactNode
   readonly onChange?: (detail: ICellSelectChangeDetail) => void
 } & IRootProps
 
@@ -40,12 +37,13 @@ export default definePart({
   library: 'shadcn',
   component: 'ShadcnCellSelect',
   role: 'cell',
+  container: true,
   props: {
     rowKey: 'any',
     column: 'string',
     value: 'string',
-    options: 'array',
     disabled: 'boolean',
+    className: 'string',
     testId: 'string'
   },
   events: ['change'],
@@ -72,11 +70,12 @@ export default definePart({
         rowKey: 'sku-1',
         column: 'status',
         value: 'active',
-        options: ['active', 'draft', 'archived']
-      },
-      { disabled: true, testId: 'shadcn-cell-select' }
+        disabled: false,
+        className: 'w-32',
+        testId: 'shadcn-cell-select'
+      }
     ],
-    dropConstraints: { maxChildren: 0 }
+    dropConstraints: { accepts: ['shadcn:cell-select-option'] }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
 
@@ -86,8 +85,6 @@ export function ShadcnCellSelect(props: IShadcnCellSelectProps) {
   const rowKey = props.rowKey ?? (props.row?.id as string | number | undefined) ?? ''
   /** Stable column field key. */
   const colKey = resolveColumnKey(props.column)
-  /** Normalized option list for the cell selector. */
-  const options = normalizeNamedOptions(props.options)
   /** Optional explicit `data-testid` attribute. */
   const testAttr = testIdAttr(props.testId)
   return (
@@ -103,11 +100,7 @@ export function ShadcnCellSelect(props: IShadcnCellSelectProps) {
       {...(props.attrs as object)}
       {...testAttr}
     >
-      {options.map((opt) => (
-        <option key={opt.value} value={opt.value} disabled={opt.disabled}>
-          {opt.label}
-        </option>
-      ))}
+      {props.children}
     </select>
   )
 }

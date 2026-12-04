@@ -207,7 +207,10 @@
                           },
                           {
                             "transaction": {
-                              "stores": ["sku-editor", "admin-ui"],
+                              "stores": [
+                                "sku-editor",
+                                "admin-ui"
+                              ],
                               "steps": [
                                 {
                                   "set": {
@@ -1554,36 +1557,56 @@
                           "column": "warehouse",
                           "value": {
                             "$item": "warehouse"
-                          },
-                          "options": [
-                            {
-                              "value": "Shenzhen",
-                              "label": "Shenzhen"
-                            },
-                            {
-                              "value": "Shanghai",
-                              "label": "Shanghai"
-                            },
-                            {
-                              "value": "Frankfurt",
-                              "label": "Frankfurt"
-                            },
-                            {
-                              "value": "Dallas",
-                              "label": "Dallas"
-                            },
-                            {
-                              "value": "Tokyo",
-                              "label": "Tokyo"
-                            }
-                          ]
+                          }
                         },
                         "aria": {
                           "label": "Warehouse"
                         },
                         "on": {
                           "change": "sku-actions"
-                        }
+                        },
+                        "children": [
+                          {
+                            "id": "sku-warehouse-shenzhen",
+                            "part": "shadcn:cell-select-option",
+                            "props": {
+                              "value": "Shenzhen",
+                              "text": "Shenzhen"
+                            }
+                          },
+                          {
+                            "id": "sku-warehouse-shanghai",
+                            "part": "shadcn:cell-select-option",
+                            "props": {
+                              "value": "Shanghai",
+                              "text": "Shanghai"
+                            }
+                          },
+                          {
+                            "id": "sku-warehouse-frankfurt",
+                            "part": "shadcn:cell-select-option",
+                            "props": {
+                              "value": "Frankfurt",
+                              "text": "Frankfurt"
+                            }
+                          },
+                          {
+                            "id": "sku-warehouse-dallas",
+                            "part": "shadcn:cell-select-option",
+                            "props": {
+                              "value": "Dallas",
+                              "text": "Dallas"
+                            }
+                          },
+                          {
+                            "id": "sku-warehouse-tokyo",
+                            "part": "shadcn:cell-select-option",
+                            "props": {
+                              "value": "Tokyo",
+                              "text": "Tokyo"
+                            }
+                          }
+                        ]
                       },
                       {
                         "id": "sku-date",
