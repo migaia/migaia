@@ -13,6 +13,30 @@ export type IPresetNameDraft = {
   readonly text: string
 }
 
+/**
+ * What the last preset action did, shown in the preview status line: `idle` (nothing yet),
+ * `loading`, `offline` (built-in preset used), `loaded`, `saving`, `previewing`, `saved`,
+ * `previewed`, or `local` (the server refused, the client preview stays).
+ */
+export type IPresetStatusKind =
+  | 'idle'
+  | 'loading'
+  | 'offline'
+  | 'loaded'
+  | 'saving'
+  | 'previewing'
+  | 'saved'
+  | 'previewed'
+  | 'local'
+
+/** Last preset action with its preset id, rendered file count and server error, when they apply. */
+export type IPresetStatus = {
+  readonly kind: IPresetStatusKind
+  readonly id: string
+  readonly count: number
+  readonly error: string
+}
+
 /** Shape of the studio presets store. */
 export type IPresetsState = {
   readonly presets: readonly IPresetSummary[]
@@ -20,7 +44,7 @@ export type IPresetsState = {
   readonly draft: IPresetSpec
   readonly files: readonly IPresetRenderedFile[]
   readonly activeFile: string
-  readonly status: string
+  readonly status: IPresetStatus
   readonly loading: boolean
   /** Preset name typed and not yet saved. */
   readonly nameDraft: IPresetNameDraft
@@ -40,7 +64,7 @@ export const initial: IPresetsState = {
   draft: DEFAULT_ECOMMERCE_PRESET,
   files: renderPresetFilesClient(DEFAULT_ECOMMERCE_PRESET),
   activeFile: 'part.config.ts',
-  status: '',
+  status: { kind: 'idle', id: '', count: 0, error: '' },
   loading: false,
   nameDraft: { edited: false, text: '' },
   blockDrafts: {},

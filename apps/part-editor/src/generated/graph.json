@@ -67,7 +67,7 @@
       "path": "stores/presets.ts",
       "loc": {
         "file": "apps/part-editor/metadata/stores/presets.ts",
-        "line": 50,
+        "line": 74,
         "column": 16
       },
       "origin": "project"
@@ -273,7 +273,7 @@
       "path": "derives/presets-view.ts",
       "loc": {
         "file": "apps/part-editor/metadata/derives/presets-view.ts",
-        "line": 54,
+        "line": 76,
         "column": 8
       },
       "origin": "project",

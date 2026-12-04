@@ -26,7 +26,7 @@ export async function loadPresets(ctx: IProjectEffectContext<'load-presets'>): P
   ctx.stores.presets.update((p) => ({
     ...p,
     loading: true,
-    status: 'Loading presets…',
+    status: { kind: 'loading', id: '', count: 0, error: '' },
     // A loaded preset replaces the draft, so text typed for the previous one is dropped.
     nameDraft: { edited: false, text: '' },
     blockDrafts: {},
@@ -54,7 +54,7 @@ export async function loadPresets(ctx: IProjectEffectContext<'load-presets'>): P
       draft: DEFAULT_ECOMMERCE_PRESET,
       files,
       activeFile: files[0]?.path ?? '',
-      status: 'Using local default preset (dev server offline)'
+      status: { kind: 'offline', id: '', count: 0, error: '' }
     }))
     return
   }
@@ -87,6 +87,6 @@ export async function loadPresets(ctx: IProjectEffectContext<'load-presets'>): P
     files,
     activeFile: nextActiveFile,
     loading: false,
-    status: `Loaded ${chosen.id}.preset.json (${files.length} files)`
+    status: { kind: 'loaded', id: chosen.id, count: files.length, error: '' }
   }))
 }

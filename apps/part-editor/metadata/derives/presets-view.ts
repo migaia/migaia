@@ -6,7 +6,7 @@
 import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
 import { PRESET_BLOCK_KEYS, PRESET_BLOCK_META } from '../helpers/preset-ops.ts'
 import { studioMessages } from '../messages/studio.ts'
-import type { IPresetsState } from '../stores/presets.ts'
+import type { IPresetsState, IPresetStatus, IPresetStatusKind } from '../stores/presets.ts'
 import type { ISelectOption } from '../types.ts'
 import type { IPresetBlockKey, IPresetSpec } from '../types-ext.ts'
 
@@ -28,6 +28,28 @@ const PRESET_TEXT_KEYS = {
   IPresetBlockKey,
   { readonly title: keyof IStudioCatalog; readonly summary: keyof IStudioCatalog }
 >
+
+/** Message key of the status line of each preset status kind; `idle` shows no text. */
+const PRESET_STATUS_KEYS = {
+  loading: 'presetStatusLoading',
+  offline: 'presetStatusOffline',
+  loaded: 'presetStatusLoaded',
+  saving: 'presetStatusSaving',
+  previewing: 'presetStatusPreviewing',
+  saved: 'presetStatusSaved',
+  previewed: 'presetStatusPreviewed',
+  local: 'presetStatusLocal'
+} as const satisfies Record<Exclude<IPresetStatusKind, 'idle'>, keyof IStudioCatalog>
+
+/** Status line of `status`: its message with `{file}`, `{id}`, `{count}` and `{error}` filled. */
+function statusText(status: IPresetStatus, catalog: IStudioCatalog): string {
+  if (status.kind === 'idle') return ''
+  return catalog[PRESET_STATUS_KEYS[status.kind]]
+    .replace('{file}', `${status.id}.preset.json`)
+    .replace('{id}', status.id)
+    .replace('{count}', String(status.count))
+    .replace('{error}', status.error || catalog.presetStatusUnavailable)
+}
 
 /** One block card of the form: what it writes, its text, and why its last apply was refused. */
 function blockRow(presets: IPresetsState, key: IPresetBlockKey, catalog: IStudioCatalog) {
@@ -79,7 +101,7 @@ export function computePresetsView(stores: {
     blockRows: PRESET_BLOCK_KEYS.map((key) => blockRow(p, key, catalog)),
     files: p.files,
     activeFile: p.activeFile,
-    status: p.status,
+    status: statusText(p.status, catalog),
     loading: p.loading
   }
 }

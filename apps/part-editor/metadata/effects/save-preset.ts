@@ -64,7 +64,7 @@ export function startPresetEdit(
     ...p,
     draft: spec,
     files: clientFiles,
-    status: shouldSave ? `Saving ${spec.id}.preset.json…` : `Previewing ${spec.id}…`
+    status: { kind: shouldSave ? 'saving' : 'previewing', id: spec.id, count: 0, error: '' }
   }))
   return clientFiles
 }
@@ -93,10 +93,11 @@ export function finishPresetEdit(
     draft: spec,
     files: nextFiles,
     activeFile: nextActiveFile,
-    status: res.ok
-      ? shouldSave
-        ? `Saved ${spec.id}.preset.json (${nextFiles.length} files)`
-        : `Preview updated (${nextFiles.length} files)`
-      : `Preview updated locally (${res.error ?? 'save unavailable'})`
+    status: {
+      kind: res.ok ? (shouldSave ? 'saved' : 'previewed') : 'local',
+      id: spec.id,
+      count: nextFiles.length,
+      error: res.ok ? '' : (res.error ?? '')
+    }
   }))
 }
