@@ -374,6 +374,22 @@ describe('oversized leaves', () => {
     ])
   })
 
+  it('falls back to level 1 for an unknown level, prototype keys included', () => {
+    /** Heading host. */
+    const host = mount(
+      h(
+        'div',
+        null,
+        h(ShadcnHeading, { text: 'A', level: 'constructor' }),
+        h(ShadcnHeading, { text: 'B', level: '9' })
+      )
+    )
+    expect([...host.querySelectorAll('[data-slot="heading"]')].map((el) => el.tagName)).toEqual([
+      'H1',
+      'H1'
+    ])
+  })
+
   it('offers only heading levels 1 to 4', () => {
     expect(headingPart.props.level).toEqual({ type: 'string', options: ['1', '2', '3', '4'] })
   })

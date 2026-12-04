@@ -54,6 +54,14 @@ describe('search trigger split', () => {
     expect(html).toMatch(/class="[^"]*size-3\.5/)
   })
 
+  it('renders nothing for a name outside the glyph list, prototype keys included', () => {
+    expect(
+      ['constructor', 'toString', 'missing'].map((name) =>
+        renderToStaticMarkup(h(ShadcnIcon, { name }))
+      )
+    ).toEqual(['', '', ''])
+  })
+
   it('offers only the glyphs metadata uses', () => {
     expect(iconPart.props.name).toEqual({ type: 'string', options: ['search'] })
   })
