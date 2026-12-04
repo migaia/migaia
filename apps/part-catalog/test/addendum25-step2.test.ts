@@ -283,7 +283,9 @@ describe('Catalog Step 2: Demo copy, real presets, strict builds, theme upsert, 
         /** Starter home page node shape read here: ids, \`$t\` text props and children. */
         type IStarterNode = {
           readonly id?: string
+          readonly part?: string
           readonly props?: { readonly text?: { readonly $t?: string } }
+          readonly when?: unknown
           readonly children?: readonly IStarterNode[]
         }
         /** Starter home page. */
@@ -304,6 +306,14 @@ describe('Catalog Step 2: Demo copy, real presets, strict builds, theme upsert, 
         const messagesText = readFileSync(join(workDir, 'messages', 'common.ts'), 'utf8')
         for (const header of ['Order', 'Customer', 'Status', 'Amount'])
           expect(messagesText).toContain(`: "${header}"`)
+        /** Notice shown instead of rows when the search matches no order. */
+        const emptyNode = homePageJson.root.children?.find((c) => c.id === 'orders-empty')
+        expect(emptyNode?.part).toBe('shadcn:text')
+        expect(emptyNode?.props?.text?.$t).toBe('app.noOrders')
+        expect(emptyNode?.when).toEqual({
+          $eq: [{ derive: 'visible-orders', select: 'total' }, 0]
+        })
+        expect(messagesText).toContain(': "No orders match the search."')
         // Prove generated package.json installs cleanly in an empty temp dir with local @migaia/* resolution
         const installDir = mkdtempSync(join(tmpdir(), 'a26-install-'))
         cleanups.push(() => rmSync(installDir, { recursive: true, force: true }))
