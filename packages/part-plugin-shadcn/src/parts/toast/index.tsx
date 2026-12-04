@@ -85,9 +85,17 @@ export function ShadcnToast(props: IShadcnToastProps) {
     () => ({ dismiss: () => dismissToast(props) }),
     [props.onDismiss, props.onOpenChange]
   )
+  /**
+   * Latest dismiss reporter. The timer reads it when it fires, so a new listener identity on
+   * re-render, as generated template handlers produce, does not restart the countdown.
+   */
+  const dismissRef = useRef(scope.dismiss)
+  useEffect(() => {
+    dismissRef.current = scope.dismiss
+  }, [scope])
   useEffect(
-    () => scheduleToastDismiss(open, props.duration ?? 0, scope.dismiss),
-    [open, props.duration, scope]
+    () => scheduleToastDismiss(open, props.duration ?? 0, () => dismissRef.current()),
+    [open, props.duration]
   )
   return (
     <ToastScope.Provider value={scope}>
