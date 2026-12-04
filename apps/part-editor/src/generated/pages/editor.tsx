@@ -17,12 +17,13 @@ import {
   run_create_page,
   run_publish_build,
   run_select_node,
+  useDerive_outline_view,
   store_draft,
   type IState_draft,
-  run_hover_node,
   run_insert_node,
   run_structure_op,
   run_remove_node,
+  useDerive_fragment_save_view,
   useDerive_designer_view,
   store_designer,
   type IState_designer,
@@ -35,6 +36,7 @@ import {
   run_toggle_palette_favourite,
   run_record_palette_drag,
   useDerive_palette,
+  run_hover_node,
   run_move_free_node,
   run_record_paint,
   useDerive_selection,
@@ -99,17 +101,22 @@ import { memo, useRef, useCallback, useEffect, useMemo, Fragment } from 'react'
 import { StudioEditorBar as Part_studio_editor_bar } from '@migaia/part-plugin-studio/parts/editor-bar'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { ShadcnSectionTitle as Part_shadcn_section_title } from '@migaia/part-plugin-shadcn/parts/section-title'
-import { StudioOutline as Part_studio_outline } from '@migaia/part-plugin-studio/parts/outline'
+import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
+import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
+import { StudioDropTarget as Part_studio_drop_target } from '@migaia/part-plugin-studio/parts/drop-target'
+import { ShadcnContextMenu as Part_shadcn_context_menu } from '@migaia/part-plugin-shadcn/parts/context-menu'
+import { ShadcnDialogTitle as Part_shadcn_dialog_title } from '@migaia/part-plugin-shadcn/parts/dialog-title'
+import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
+import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
+import { ShadcnDialogFooter as Part_shadcn_dialog_footer } from '@migaia/part-plugin-shadcn/parts/dialog-footer'
+import { ShadcnDialogContent as Part_shadcn_dialog_content } from '@migaia/part-plugin-shadcn/parts/dialog-content'
+import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/parts/dialog'
 import { StudioLayoutsList as Part_studio_layouts_list } from '@migaia/part-plugin-studio/parts/layouts-list'
 import { StudioFragmentsList as Part_studio_fragments_list } from '@migaia/part-plugin-studio/parts/fragments-list'
 import { ShadcnSection as Part_shadcn_section } from '@migaia/part-plugin-shadcn/parts/section'
-import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
-import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
 import { ShadcnTooltipTrigger as Part_shadcn_tooltip_trigger } from '@migaia/part-plugin-shadcn/parts/tooltip-trigger'
 import { ShadcnTooltipContent as Part_shadcn_tooltip_content } from '@migaia/part-plugin-shadcn/parts/tooltip-content'
 import { ShadcnTooltip as Part_shadcn_tooltip } from '@migaia/part-plugin-shadcn/parts/tooltip'
-import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
-import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
 import { ShadcnBadge as Part_shadcn_badge } from '@migaia/part-plugin-shadcn/parts/badge'
 import { ShadcnLinkButton as Part_shadcn_link_button } from '@migaia/part-plugin-shadcn/parts/link-button'
 import { StudioDragSource as Part_studio_drag_source } from '@migaia/part-plugin-studio/parts/drag-source'
@@ -167,15 +174,16 @@ const sel_ui_locale = (s: IState_ui) => s.locale
 const sel_ui_deviceWidth = (s: IState_ui) => s.deviceWidth
 const sel_ui_userName = (s: IState_ui) => s.userName
 const sel_ui_userEmail = (s: IState_ui) => s.userEmail
-const sel_draft_page = (s: IState_draft) => s.page
-const sel_draft_selected = (s: IState_draft) => s.selected
-const sel_draft_hovered = (s: IState_draft) => s.hovered
 const sel_draft_dragPart = (s: IState_draft) => s.dragPart
-const sel_draft_multiSelectMode = (s: IState_draft) => s.multiSelectMode
+const sel_ui_fragmentSaveOpen = (s: IState_ui) => s.fragmentSaveOpen
 const sel_designer_layoutId = (s: IState_designer) => s.layoutId
 const sel_fragment_id = (s: IState_fragment) => s.id
 const sel_ui_paletteQuery = (s: IState_ui) => s.paletteQuery
 const sel_ui_frameKey = (s: IState_ui) => s.frameKey
+const sel_draft_selected = (s: IState_draft) => s.selected
+const sel_draft_hovered = (s: IState_draft) => s.hovered
+const sel_draft_page = (s: IState_draft) => s.page
+const sel_draft_multiSelectMode = (s: IState_draft) => s.multiSelectMode
 const sel_ui_previewState = (s: IState_ui) => s.previewState
 const sel_ui_tab = (s: IState_ui) => s.tab
 const sel_ui_resolvedTheme = (s: IState_ui) => s.resolvedTheme
@@ -445,8 +453,75 @@ const Node_outline_section_title = memo(function Node_outline_section_title() {
   return <Part_shadcn_section_title text={t('studio:outlineTitle')} />
 })
 
-/** Node "outline-tree" · part studio:outline · pages/editor.json */
-const Node_outline_tree = memo(function Node_outline_tree() {
+/** Node "outline-empty" · part shadcn:text · pages/editor.json */
+const Node_outline_empty = memo(function Node_outline_empty() {
+  const t = useT(i18n)
+  const cond_0 = (useDerive_outline_view() as any)?.['hasRoot']
+  if (cond_0) return null
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:noNodesLoaded')}
+      className={'text-xs text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "outline-slot-indent-step" · part shadcn:stack · pages/editor.json */
+const Node_outline_slot_indent_step = memo(function Node_outline_slot_indent_step(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return <Part_shadcn_stack className={'w-4 shrink-0'} />
+})
+
+/** Node "outline-slot-indent" · part shadcn:stack · pages/editor.json */
+const Node_outline_slot_indent = memo(function Node_outline_slot_indent(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const tplRows = (item as any)?.['indent']
+  return (
+    <Part_shadcn_stack direction={'row'} className={'shrink-0'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_outline_slot_indent_step
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "outline-slot-text" · part shadcn:text · pages/editor.json */
+const Node_outline_slot_text = memo(function Node_outline_slot_text(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['text'] as any}
+      className={'truncate text-[11px]'}
+    />
+  )
+})
+
+/** Node "outline-slot-row" · part studio:drop-target · pages/editor.json */
+const Node_outline_slot_row = memo(function Node_outline_slot_row(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -454,85 +529,627 @@ const Node_outline_tree = memo(function Node_outline_tree() {
       mountedRef.current = false
     }
   }, [])
-  const page = useSelect(store_draft, sel_draft_page)
-  const units = (useDerive_toolbar_view() as any)?.['units']
-  const selected = useSelect(store_draft, sel_draft_selected)
-  const hovered = useSelect(store_draft, sel_draft_hovered)
-  const dragPart = useSelect(store_draft, sel_draft_dragPart)
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
-  const multiSelectMode = useSelect(store_draft, sel_draft_multiSelectMode)
-  const locale = useSelect(store_ui, sel_ui_locale)
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const fallback = useSelect(store_draft, sel_draft_dragPart)
+  const attr_data_outline_slot = (item as any)?.['slot']
+  const attrs = useMemo(
+    () => ({ 'data-outline-slot': attr_data_outline_slot, 'data-tone': 'idle' }),
+    [attr_data_outline_slot]
+  )
+  const genRef_drop = useRef(0)
+  const onDrop = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_drop.current
+      try {
+        await run_insert_node({
+          partId: detail,
+          parentId: (item as any)?.['nodeId'],
+          slot: (item as any)?.['slot']
+        })
+        if (!mountedRef.current || genRef_drop.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_drop.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  if (!(item as any)?.['isSlot']) return null
+  return (
+    <Part_studio_drop_target
+      fallback={fallback}
+      attrs={attrs}
+      className={
+        'group flex h-7 cursor-pointer items-center justify-start rounded px-2 text-xs transition-colors data-[tone=idle]:text-muted-foreground data-[tone=idle]:hover:bg-card data-[tone=idle]:hover:text-foreground data-[tone=hovered]:bg-secondary data-[tone=hovered]:text-foreground data-[tone=selected]:bg-primary/15 data-[tone=selected]:font-medium data-[tone=selected]:text-foreground data-[drop-over=true]:bg-primary/20 data-[drop-over=true]:ring-1 data-[drop-over=true]:ring-primary italic'
+      }
+      onDrop={onDrop}
+    >
+      <Node_outline_slot_indent item={item} itemIndex={itemIndex} />
+      <Node_outline_slot_text item={item} itemIndex={itemIndex} />
+    </Part_studio_drop_target>
+  )
+})
+
+/** Node "outline-node-indent-step" · part shadcn:stack · pages/editor.json */
+const Node_outline_node_indent_step = memo(function Node_outline_node_indent_step(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return <Part_shadcn_stack className={'w-4 shrink-0'} />
+})
+
+/** Node "outline-node-indent" · part shadcn:stack · pages/editor.json */
+const Node_outline_node_indent = memo(function Node_outline_node_indent(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const tplRows = (item as any)?.['indent']
+  return (
+    <Part_shadcn_stack direction={'row'} className={'shrink-0'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_outline_node_indent_step
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "outline-node-id" · part shadcn:text · pages/editor.json */
+const Node_outline_node_id = memo(function Node_outline_node_id(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['text'] as any}
+      className={'truncate font-mono text-[11px]'}
+    />
+  )
+})
+
+/** Node "outline-node-main" · part shadcn:stack · pages/editor.json */
+const Node_outline_node_main = memo(function Node_outline_node_main(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack direction={'row'} align={'center'} className={'min-w-0'}>
+      <Node_outline_node_indent item={item} itemIndex={itemIndex} />
+      <Node_outline_node_id item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "outline-node-label" · part shadcn:text · pages/editor.json */
+const Node_outline_node_label = memo(function Node_outline_node_label(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={(item as any)?.['labelVariant'] as any}
+      text={(item as any)?.['label'] as any}
+      className={
+        'ml-1 shrink-0 text-[10px] text-muted-foreground group-data-[tone=selected]:text-inherit group-data-[tone=selected]:opacity-80'
+      }
+    />
+  )
+})
+
+/** Node "outline-node-row" · part studio:drop-target · pages/editor.json */
+const Node_outline_node_row = memo(function Node_outline_node_row(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const fallback = useSelect(store_draft, sel_draft_dragPart)
+  const attr_data_outline_node = (item as any)?.['nodeId']
+  const attr_data_tone = (item as any)?.['tone']
+  const attrs = useMemo(
+    () => ({ 'data-outline-node': attr_data_outline_node, 'data-tone': attr_data_tone }),
+    [attr_data_outline_node, attr_data_tone]
+  )
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_select_node({ id: (item as any)?.['nodeId'], scroll: true })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const onHoverStart = useCallback(
+    async (_detail?: unknown) => {
+      try {
+        store_draft.setField('hovered', (item as any)?.['nodeId'])
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const onHoverEnd = useCallback(
+    async (_detail?: unknown) => {
+      try {
+        store_draft.setField('hovered', null)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_drop = useRef(0)
+  const onDrop = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_drop.current
+      try {
+        await run_insert_node({ partId: detail, parentId: (item as any)?.['nodeId'] })
+        if (!mountedRef.current || genRef_drop.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_drop.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_studio_drop_target
+      fallback={fallback}
+      attrs={attrs}
+      className={
+        'group flex h-7 cursor-pointer items-center justify-between rounded px-2 text-xs transition-colors data-[tone=idle]:text-muted-foreground data-[tone=idle]:hover:bg-card data-[tone=idle]:hover:text-foreground data-[tone=hovered]:bg-secondary data-[tone=hovered]:text-foreground data-[tone=selected]:bg-primary/15 data-[tone=selected]:font-medium data-[tone=selected]:text-foreground data-[drop-over=true]:bg-primary/20 data-[drop-over=true]:ring-1 data-[drop-over=true]:ring-primary'
+      }
+      onPress={onPress}
+      onHoverStart={onHoverStart}
+      onHoverEnd={onHoverEnd}
+      onDrop={onDrop}
+    >
+      <Node_outline_node_main item={item} itemIndex={itemIndex} />
+      <Node_outline_node_label item={item} itemIndex={itemIndex} />
+    </Part_studio_drop_target>
+  )
+})
+
+/** Node "outline-node-menu" · part shadcn:context-menu · pages/editor.json */
+const Node_outline_node_menu = memo(function Node_outline_node_menu(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const genRef_openChange = useRef(0)
+  const onOpenChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_openChange.current
+      try {
+        if (Boolean(detail)) {
+          await run_select_node({ id: (item as any)?.['nodeId'], scroll: false })
+          if (!mountedRef.current || genRef_openChange.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_openChange.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
   const genRef_select = useRef(0)
-  const onSelect = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_select.current
+  const onSelect = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_select.current
+      try {
+        if (detail === 'move-up') {
+          await run_structure_op({ op: 'move', delta: -1 })
+          if (!mountedRef.current || genRef_select.current !== __gen) return
+        }
+        if (detail === 'move-down') {
+          await run_structure_op({ op: 'move', delta: 1 })
+          if (!mountedRef.current || genRef_select.current !== __gen) return
+        }
+        if (detail === 'duplicate') {
+          await run_structure_op({ op: 'copy' })
+          if (!mountedRef.current || genRef_select.current !== __gen) return
+        }
+        if (detail === 'wrap-fragment') {
+          store_ui.setField('fragmentDraft', { zh: '', en: '', id: '', idEdited: false })
+        }
+        if (detail === 'wrap-fragment') {
+          store_ui.setField('fragmentSaveOpen', true)
+        }
+        if (detail === 'multi-select') {
+          await run_structure_op({ op: 'toggle-multi-select' })
+          if (!mountedRef.current || genRef_select.current !== __gen) return
+        }
+        if (detail === 'delete') {
+          await run_remove_node(detail)
+          if (!mountedRef.current || genRef_select.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_select.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  if ((item as any)?.['isSlot']) return null
+  return (
+    <Part_shadcn_context_menu
+      items={(item as any)?.['menuItems'] as any}
+      onOpenChange={onOpenChange}
+      onSelect={onSelect}
+      trigger={<Node_outline_node_row item={item} itemIndex={itemIndex} />}
+    />
+  )
+})
+
+/** Node "outline-rows" · part shadcn:stack · pages/editor.json */
+const Node_outline_rows = memo(function Node_outline_rows() {
+  const cond_0 = (useDerive_outline_view() as any)?.['hasRoot']
+  const tplRows = (useDerive_outline_view() as any)?.['rows']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack gap={'0.5'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Fragment key={String((item as any)?.['key'] ?? itemIndex)}>
+          <Node_outline_slot_row item={item} itemIndex={itemIndex} />
+          <Node_outline_node_menu item={item} itemIndex={itemIndex} />
+        </Fragment>
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "outline-tree" · part shadcn:stack · pages/editor.json */
+const Node_outline_tree = memo(function Node_outline_tree() {
+  return (
+    <Part_shadcn_stack gap={'0.5'}>
+      <Node_outline_empty />
+      <Node_outline_rows />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "fragment-save-title" · part shadcn:dialog-title · pages/editor.json */
+const Node_fragment_save_title = memo(function Node_fragment_save_title() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_dialog_title
+      text={t('studio:fragmentSaveTitle')}
+      className={'text-sm font-semibold'}
+    />
+  )
+})
+
+/** Node "fragment-save-zh-label" · part shadcn:text · pages/editor.json */
+const Node_fragment_save_zh_label = memo(function Node_fragment_save_zh_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:fragmentNameZh')}
+      className={'text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "fragment-save-zh" · part shadcn:input · pages/editor.json */
+const Node_fragment_save_zh = memo(function Node_fragment_save_zh() {
+  const t = useT(i18n)
+  const value = (useDerive_fragment_save_view() as any)?.['zh']
+  const attr_aria_label = t('studio:fragmentNameZh')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const stepVal_0 = (useDerive_fragment_save_view() as any)?.['en']
+  const stepVal_1 = (useDerive_fragment_save_view() as any)?.['typedId']
+  const stepVal_2 = (useDerive_fragment_save_view() as any)?.['idEdited']
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_ui.setField('fragmentDraft', {
+          zh: detail,
+          en: stepVal_0,
+          id: stepVal_1,
+          idEdited: stepVal_2
+        })
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0, stepVal_1, stepVal_2]
+  )
+  return (
+    <Part_shadcn_input
+      testId={'fragment-name-zh'}
+      value={value}
+      attrs={attrs}
+      className={'h-7 text-xs'}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "fragment-save-zh-field" · part shadcn:stack · pages/editor.json */
+const Node_fragment_save_zh_field = memo(function Node_fragment_save_zh_field() {
+  return (
+    <Part_shadcn_stack gap={'1'}>
+      <Node_fragment_save_zh_label />
+      <Node_fragment_save_zh />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "fragment-save-en-label" · part shadcn:text · pages/editor.json */
+const Node_fragment_save_en_label = memo(function Node_fragment_save_en_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:fragmentNameEn')}
+      className={'text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "fragment-save-en" · part shadcn:input · pages/editor.json */
+const Node_fragment_save_en = memo(function Node_fragment_save_en() {
+  const t = useT(i18n)
+  const value = (useDerive_fragment_save_view() as any)?.['en']
+  const attr_aria_label = t('studio:fragmentNameEn')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const stepVal_0 = (useDerive_fragment_save_view() as any)?.['zh']
+  const stepVal_1 = (useDerive_fragment_save_view() as any)?.['typedId']
+  const stepVal_2 = (useDerive_fragment_save_view() as any)?.['idEdited']
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_ui.setField('fragmentDraft', {
+          zh: stepVal_0,
+          en: detail,
+          id: stepVal_1,
+          idEdited: stepVal_2
+        })
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0, stepVal_1, stepVal_2]
+  )
+  return (
+    <Part_shadcn_input
+      testId={'fragment-name-en'}
+      value={value}
+      attrs={attrs}
+      className={'h-7 text-xs'}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "fragment-save-en-field" · part shadcn:stack · pages/editor.json */
+const Node_fragment_save_en_field = memo(function Node_fragment_save_en_field() {
+  return (
+    <Part_shadcn_stack gap={'1'}>
+      <Node_fragment_save_en_label />
+      <Node_fragment_save_en />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "fragment-save-id-label" · part shadcn:text · pages/editor.json */
+const Node_fragment_save_id_label = memo(function Node_fragment_save_id_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:fragmentIdLabel')}
+      className={'text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "fragment-save-id" · part shadcn:input · pages/editor.json */
+const Node_fragment_save_id = memo(function Node_fragment_save_id() {
+  const t = useT(i18n)
+  const value = (useDerive_fragment_save_view() as any)?.['id']
+  const attr_aria_label = t('studio:fragmentIdLabel')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const stepVal_0 = (useDerive_fragment_save_view() as any)?.['zh']
+  const stepVal_1 = (useDerive_fragment_save_view() as any)?.['en']
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_ui.setField('fragmentDraft', {
+          zh: stepVal_0,
+          en: stepVal_1,
+          id: detail,
+          idEdited: true
+        })
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0, stepVal_1]
+  )
+  return (
+    <Part_shadcn_input
+      testId={'fragment-id'}
+      value={value}
+      attrs={attrs}
+      className={'h-7 font-mono text-xs'}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "fragment-save-id-field" · part shadcn:stack · pages/editor.json */
+const Node_fragment_save_id_field = memo(function Node_fragment_save_id_field() {
+  return (
+    <Part_shadcn_stack gap={'1'}>
+      <Node_fragment_save_id_label />
+      <Node_fragment_save_id />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "fragment-save-hint" · part shadcn:text · pages/editor.json */
+const Node_fragment_save_hint = memo(function Node_fragment_save_hint() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:fragmentIdHint')}
+      className={'text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "fragment-save-cancel" · part shadcn:button · pages/editor.json */
+const Node_fragment_save_cancel = memo(function Node_fragment_save_cancel() {
+  const t = useT(i18n)
+  const onPress = useCallback(async (_detail?: unknown) => {
     try {
-      await run_select_node(detail)
-      if (!mountedRef.current || genRef_select.current !== __gen) return
+      store_ui.setField('fragmentSaveOpen', false)
     } catch (__unhandled) {
-      if (!mountedRef.current || genRef_select.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  const genRef_hover = useRef(0)
-  const onHover = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_hover.current
-    try {
-      await run_hover_node(detail)
-      if (!mountedRef.current || genRef_hover.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_hover.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  const genRef_dropPart = useRef(0)
-  const onDropPart = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_dropPart.current
-    try {
-      await run_insert_node(detail)
-      if (!mountedRef.current || genRef_dropPart.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_dropPart.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  const genRef_structureAction = useRef(0)
-  const onStructureAction = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_structureAction.current
-    try {
-      await run_structure_op(detail)
-      if (!mountedRef.current || genRef_structureAction.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_structureAction.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  const genRef_removeNode = useRef(0)
-  const onRemoveNode = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_removeNode.current
-    try {
-      await run_remove_node(detail)
-      if (!mountedRef.current || genRef_removeNode.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_removeNode.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
   return (
-    <Part_studio_outline
-      page={page}
-      units={units}
-      selected={selected}
-      hovered={hovered}
-      dragPart={dragPart}
-      readOnly={readOnly}
-      multiSelectMode={multiSelectMode}
-      locale={locale}
-      onSelect={onSelect}
-      onHover={onHover}
-      onDropPart={onDropPart}
-      onStructureAction={onStructureAction}
-      onRemoveNode={onRemoveNode}
+    <Part_shadcn_button
+      size={'xs'}
+      variant={'outline'}
+      label={t('studio:fragmentSaveCancel')}
+      onPress={onPress}
     />
+  )
+})
+
+/** Node "fragment-save-confirm" · part shadcn:button · pages/editor.json */
+const Node_fragment_save_confirm = memo(function Node_fragment_save_confirm() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const disabled = (useDerive_fragment_save_view() as any)?.['blocked']
+  const genRef_press = useRef(0)
+  const stepVal_0 = (useDerive_fragment_save_view() as any)?.['id']
+  const stepVal_1 = (useDerive_fragment_save_view() as any)?.['titleZh']
+  const stepVal_2 = (useDerive_fragment_save_view() as any)?.['titleEn']
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_structure_op({
+          op: 'save-fragment',
+          fragmentId: stepVal_0,
+          title: { zh: stepVal_1, en: stepVal_2 }
+        })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        store_ui.setField('fragmentSaveOpen', false)
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0, stepVal_1, stepVal_2]
+  )
+  return (
+    <Part_shadcn_button
+      size={'xs'}
+      testId={'fragment-save-confirm'}
+      label={t('studio:fragmentSaveConfirm')}
+      disabled={disabled}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "fragment-save-footer" · part shadcn:dialog-footer · pages/editor.json */
+const Node_fragment_save_footer = memo(function Node_fragment_save_footer() {
+  return (
+    <Part_shadcn_dialog_footer className={'gap-2'}>
+      <Node_fragment_save_cancel />
+      <Node_fragment_save_confirm />
+    </Part_shadcn_dialog_footer>
+  )
+})
+
+/** Node "fragment-save-content" · part shadcn:dialog-content · pages/editor.json */
+const Node_fragment_save_content = memo(function Node_fragment_save_content() {
+  return (
+    <Part_shadcn_dialog_content
+      testId={'fragment-save-dialog'}
+      className={'flex w-80 flex-col gap-2.5 text-xs'}
+    >
+      <Node_fragment_save_title />
+      <Node_fragment_save_zh_field />
+      <Node_fragment_save_en_field />
+      <Node_fragment_save_id_field />
+      <Node_fragment_save_hint />
+      <Node_fragment_save_footer />
+    </Part_shadcn_dialog_content>
+  )
+})
+
+/** Node "fragment-save" · part shadcn:dialog · pages/editor.json */
+const Node_fragment_save = memo(function Node_fragment_save() {
+  const open = useSelect(store_ui, sel_ui_fragmentSaveOpen)
+  const onOpenChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('fragmentSaveOpen', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+      <Node_fragment_save_content />
+    </Part_shadcn_dialog>
   )
 })
 
@@ -610,6 +1227,7 @@ const Node_outline_section = memo(function Node_outline_section() {
     <Part_shadcn_section>
       <Node_outline_section_title />
       <Node_outline_tree />
+      <Node_fragment_save />
       <Node_layouts_list />
       <Node_fragments_list />
     </Part_shadcn_section>

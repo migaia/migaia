@@ -126,7 +126,6 @@ export const studioMessages = {
     addStylePlaceholder: '+ style',
     newStoreExample: 'orders-filter',
     previewWaiting: 'Project preview waiting for build',
-    noNodesLoaded: 'No nodes loaded',
     resizeOutlineAria: 'Resize outline and palette panes',
     bpDesktop: 'Desktop',
     bpTablet: 'Tablet',
@@ -282,7 +281,6 @@ export const studioMessages = {
     addPageIdHint: 'Use lowercase letters, numbers, and hyphens',
     addPageReadOnlyReason: 'Read-only demo project — copy to your workspace to add pages',
     livePreviewTitle: 'Live preview',
-    columnTemplateBadge: 'Template',
     ariaLayoutDisplay: 'Layout display',
     ariaFlexDirection: 'Flex direction',
     ariaLayoutGap: 'Layout gap token',
@@ -478,7 +476,6 @@ export const studioMessages = {
     fragmentParamsEmpty: 'No parameters. Promote a root prop so each instance can set it.',
     fragmentParamAdd: 'Add parameter',
     fragmentParamRemove: 'Remove parameter {name}',
-    outlineSlot: 'Slot: {name}',
     overlayPreviewDesc: 'Show this overlay open in the preview only; nothing is saved'
   },
   zh: {
@@ -602,7 +599,6 @@ export const studioMessages = {
     addStylePlaceholder: '+ 样式属性',
     newStoreExample: 'orders-filter',
     previewWaiting: '项目预览构建中…',
-    noNodesLoaded: '暂无节点',
     resizeOutlineAria: '调整大纲与组件面板高度',
     bpDesktop: '桌面端',
     bpTablet: '平板',
@@ -758,7 +754,6 @@ export const studioMessages = {
     addPageIdHint: '请使用小写字母、数字和连字符',
     addPageReadOnlyReason: '只读示例项目 — 复制到工作空间后可新建页面',
     livePreviewTitle: '实时预览',
-    columnTemplateBadge: '列模板',
     ariaLayoutDisplay: '布局方式',
     ariaFlexDirection: '排列方向',
     ariaLayoutGap: '间距档位',
@@ -953,7 +948,6 @@ export const studioMessages = {
     fragmentParamsEmpty: '没有参数。把根节点的属性提升为参数后，每个实例都能设置它。',
     fragmentParamAdd: '添加参数',
     fragmentParamRemove: '移除参数 {name}',
-    outlineSlot: '插槽：{name}',
     overlayPreviewDesc: '只在预览中打开这个浮层，不会保存'
   }
 } as const

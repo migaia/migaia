@@ -4439,7 +4439,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/context-menu/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/context-menu/index.tsx",
-        "line": 60,
+        "line": 62,
         "column": 8
       },
       "origin": "plugin",
@@ -8238,30 +8238,6 @@
       }
     },
     {
-      "key": "part:studio:outline",
-      "kind": "part",
-      "id": "studio:outline",
-      "path": "packages/part-plugin-studio/src/parts/outline/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-studio/src/parts/outline/index.tsx",
-        "line": 48,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "studio",
-      "material": "StudioOutline",
-      "propSpec": {
-        "page": "object",
-        "units": "array",
-        "selected": "string",
-        "hovered": "string",
-        "dragPart": "string",
-        "readOnly": "boolean",
-        "multiSelectMode": "boolean",
-        "locale": "string"
-      }
-    },
-    {
       "key": "part:studio:part-preview",
       "kind": "part",
       "id": "studio:part-preview",
@@ -8379,6 +8355,25 @@
         "activeFile": "string",
         "status": "string",
         "locale": "string"
+      }
+    },
+    {
+      "key": "part:studio:drop-target",
+      "kind": "part",
+      "id": "studio:drop-target",
+      "path": "packages/part-plugin-studio/src/parts/drop-target/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-studio/src/parts/drop-target/index.tsx",
+        "line": 102,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "studio",
+      "material": "StudioDropTarget",
+      "propSpec": {
+        "fallback": "string",
+        "className": "string",
+        "testId": "string"
       }
     },
     {

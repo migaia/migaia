@@ -248,48 +248,736 @@
               },
               {
                 "id": "outline-tree",
-                "part": "studio:outline",
+                "part": "shadcn:stack",
+                "props": {
+                  "gap": "0.5"
+                },
+                "children": [
+                  {
+                    "id": "outline-empty",
+                    "part": "shadcn:text",
+                    "className": "text-xs text-muted-foreground",
+                    "when": {
+                      "$not": {
+                        "derive": "outline-view",
+                        "select": "hasRoot"
+                      }
+                    },
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$t": "studio:noNodesLoaded"
+                      }
+                    }
+                  },
+                  {
+                    "id": "outline-rows",
+                    "part": "shadcn:stack",
+                    "when": {
+                      "derive": "outline-view",
+                      "select": "hasRoot"
+                    },
+                    "props": {
+                      "gap": "0.5"
+                    },
+                    "template": {
+                      "rows": {
+                        "derive": "outline-view",
+                        "select": "rows"
+                      },
+                      "itemKey": "key"
+                    },
+                    "children": [
+                      {
+                        "id": "outline-slot-row",
+                        "part": "studio:drop-target",
+                        "className": "group flex h-7 cursor-pointer items-center justify-start rounded px-2 text-xs transition-colors data-[tone=idle]:text-muted-foreground data-[tone=idle]:hover:bg-card data-[tone=idle]:hover:text-foreground data-[tone=hovered]:bg-secondary data-[tone=hovered]:text-foreground data-[tone=selected]:bg-primary/15 data-[tone=selected]:font-medium data-[tone=selected]:text-foreground data-[drop-over=true]:bg-primary/20 data-[drop-over=true]:ring-1 data-[drop-over=true]:ring-primary italic",
+                        "when": {
+                          "$item": "isSlot"
+                        },
+                        "data": {
+                          "outline-slot": {
+                            "$item": "slot"
+                          },
+                          "tone": "idle"
+                        },
+                        "bind": {
+                          "fallback": {
+                            "store": "draft",
+                            "select": "dragPart"
+                          }
+                        },
+                        "on": {
+                          "drop": {
+                            "steps": [
+                              {
+                                "effect": "insert-node",
+                                "args": {
+                                  "partId": {
+                                    "$event": true
+                                  },
+                                  "parentId": {
+                                    "$item": "nodeId"
+                                  },
+                                  "slot": {
+                                    "$item": "slot"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "children": [
+                          {
+                            "id": "outline-slot-indent",
+                            "part": "shadcn:stack",
+                            "className": "shrink-0",
+                            "props": {
+                              "direction": "row"
+                            },
+                            "template": {
+                              "rows": {
+                                "$item": "indent"
+                              },
+                              "itemKey": "key"
+                            },
+                            "children": [
+                              {
+                                "id": "outline-slot-indent-step",
+                                "part": "shadcn:stack",
+                                "className": "w-4 shrink-0"
+                              }
+                            ]
+                          },
+                          {
+                            "id": "outline-slot-text",
+                            "part": "shadcn:text",
+                            "className": "truncate text-[11px]",
+                            "props": {
+                              "variant": "inherit",
+                              "text": {
+                                "$item": "text"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "outline-node-menu",
+                        "part": "shadcn:context-menu",
+                        "when": {
+                          "$not": {
+                            "$item": "isSlot"
+                          }
+                        },
+                        "props": {
+                          "items": {
+                            "$item": "menuItems"
+                          }
+                        },
+                        "on": {
+                          "openChange": {
+                            "steps": [
+                              {
+                                "when": {
+                                  "$event": true
+                                },
+                                "effect": "select-node",
+                                "args": {
+                                  "id": {
+                                    "$item": "nodeId"
+                                  },
+                                  "scroll": false
+                                }
+                              }
+                            ]
+                          },
+                          "select": {
+                            "steps": [
+                              {
+                                "when": {
+                                  "$eq": [
+                                    {
+                                      "$event": true
+                                    },
+                                    "move-up"
+                                  ]
+                                },
+                                "effect": "structure-op",
+                                "args": {
+                                  "op": "move",
+                                  "delta": -1
+                                }
+                              },
+                              {
+                                "when": {
+                                  "$eq": [
+                                    {
+                                      "$event": true
+                                    },
+                                    "move-down"
+                                  ]
+                                },
+                                "effect": "structure-op",
+                                "args": {
+                                  "op": "move",
+                                  "delta": 1
+                                }
+                              },
+                              {
+                                "when": {
+                                  "$eq": [
+                                    {
+                                      "$event": true
+                                    },
+                                    "duplicate"
+                                  ]
+                                },
+                                "effect": "structure-op",
+                                "args": {
+                                  "op": "copy"
+                                }
+                              },
+                              {
+                                "when": {
+                                  "$eq": [
+                                    {
+                                      "$event": true
+                                    },
+                                    "wrap-fragment"
+                                  ]
+                                },
+                                "set": {
+                                  "store": "ui",
+                                  "select": "fragmentDraft"
+                                },
+                                "value": {
+                                  "zh": "",
+                                  "en": "",
+                                  "id": "",
+                                  "idEdited": false
+                                }
+                              },
+                              {
+                                "when": {
+                                  "$eq": [
+                                    {
+                                      "$event": true
+                                    },
+                                    "wrap-fragment"
+                                  ]
+                                },
+                                "set": {
+                                  "store": "ui",
+                                  "select": "fragmentSaveOpen"
+                                },
+                                "value": true
+                              },
+                              {
+                                "when": {
+                                  "$eq": [
+                                    {
+                                      "$event": true
+                                    },
+                                    "multi-select"
+                                  ]
+                                },
+                                "effect": "structure-op",
+                                "args": {
+                                  "op": "toggle-multi-select"
+                                }
+                              },
+                              {
+                                "when": {
+                                  "$eq": [
+                                    {
+                                      "$event": true
+                                    },
+                                    "delete"
+                                  ]
+                                },
+                                "effect": "remove-node"
+                              }
+                            ]
+                          }
+                        },
+                        "slots": {
+                          "trigger": {
+                            "id": "outline-node-row",
+                            "part": "studio:drop-target",
+                            "className": "group flex h-7 cursor-pointer items-center justify-between rounded px-2 text-xs transition-colors data-[tone=idle]:text-muted-foreground data-[tone=idle]:hover:bg-card data-[tone=idle]:hover:text-foreground data-[tone=hovered]:bg-secondary data-[tone=hovered]:text-foreground data-[tone=selected]:bg-primary/15 data-[tone=selected]:font-medium data-[tone=selected]:text-foreground data-[drop-over=true]:bg-primary/20 data-[drop-over=true]:ring-1 data-[drop-over=true]:ring-primary",
+                            "data": {
+                              "outline-node": {
+                                "$item": "nodeId"
+                              },
+                              "tone": {
+                                "$item": "tone"
+                              }
+                            },
+                            "bind": {
+                              "fallback": {
+                                "store": "draft",
+                                "select": "dragPart"
+                              }
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "effect": "select-node",
+                                    "args": {
+                                      "id": {
+                                        "$item": "nodeId"
+                                      },
+                                      "scroll": true
+                                    }
+                                  }
+                                ]
+                              },
+                              "hoverStart": {
+                                "steps": [
+                                  {
+                                    "set": {
+                                      "store": "draft",
+                                      "select": "hovered"
+                                    },
+                                    "value": {
+                                      "$item": "nodeId"
+                                    }
+                                  }
+                                ]
+                              },
+                              "hoverEnd": {
+                                "steps": [
+                                  {
+                                    "set": {
+                                      "store": "draft",
+                                      "select": "hovered"
+                                    },
+                                    "value": null
+                                  }
+                                ]
+                              },
+                              "drop": {
+                                "steps": [
+                                  {
+                                    "effect": "insert-node",
+                                    "args": {
+                                      "partId": {
+                                        "$event": true
+                                      },
+                                      "parentId": {
+                                        "$item": "nodeId"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            "children": [
+                              {
+                                "id": "outline-node-main",
+                                "part": "shadcn:stack",
+                                "className": "min-w-0",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "center"
+                                },
+                                "children": [
+                                  {
+                                    "id": "outline-node-indent",
+                                    "part": "shadcn:stack",
+                                    "className": "shrink-0",
+                                    "props": {
+                                      "direction": "row"
+                                    },
+                                    "template": {
+                                      "rows": {
+                                        "$item": "indent"
+                                      },
+                                      "itemKey": "key"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "outline-node-indent-step",
+                                        "part": "shadcn:stack",
+                                        "className": "w-4 shrink-0"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "id": "outline-node-id",
+                                    "part": "shadcn:text",
+                                    "className": "truncate font-mono text-[11px]",
+                                    "props": {
+                                      "variant": "inherit",
+                                      "text": {
+                                        "$item": "text"
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "outline-node-label",
+                                "part": "shadcn:text",
+                                "className": "ml-1 shrink-0 text-[10px] text-muted-foreground group-data-[tone=selected]:text-inherit group-data-[tone=selected]:opacity-80",
+                                "props": {
+                                  "variant": {
+                                    "$item": "labelVariant"
+                                  },
+                                  "text": {
+                                    "$item": "label"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "fragment-save",
+                "part": "shadcn:dialog",
                 "bind": {
-                  "page": {
-                    "store": "draft",
-                    "select": "page"
-                  },
-                  "units": {
-                    "derive": "toolbar-view",
-                    "select": "units"
-                  },
-                  "selected": {
-                    "store": "draft",
-                    "select": "selected"
-                  },
-                  "hovered": {
-                    "store": "draft",
-                    "select": "hovered"
-                  },
-                  "dragPart": {
-                    "store": "draft",
-                    "select": "dragPart"
-                  },
-                  "readOnly": {
-                    "derive": "toolbar-view",
-                    "select": "readOnly"
-                  },
-                  "multiSelectMode": {
-                    "store": "draft",
-                    "select": "multiSelectMode"
-                  },
-                  "locale": {
+                  "open": {
                     "store": "ui",
-                    "select": "locale"
+                    "select": "fragmentSaveOpen"
                   }
                 },
                 "on": {
-                  "select": "select-node",
-                  "hover": "hover-node",
-                  "dropPart": "insert-node",
-                  "structureAction": "structure-op",
-                  "removeNode": "remove-node"
-                }
+                  "openChange": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "fragmentSaveOpen"
+                        },
+                        "value": {
+                          "$event": true
+                        }
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "fragment-save-content",
+                    "part": "shadcn:dialog-content",
+                    "className": "flex w-80 flex-col gap-2.5 text-xs",
+                    "props": {
+                      "testId": "fragment-save-dialog"
+                    },
+                    "children": [
+                      {
+                        "id": "fragment-save-title",
+                        "part": "shadcn:dialog-title",
+                        "className": "text-sm font-semibold",
+                        "props": {
+                          "text": {
+                            "$t": "studio:fragmentSaveTitle"
+                          }
+                        }
+                      },
+                      {
+                        "id": "fragment-save-zh-field",
+                        "part": "shadcn:stack",
+                        "props": {
+                          "gap": "1"
+                        },
+                        "children": [
+                          {
+                            "id": "fragment-save-zh-label",
+                            "part": "shadcn:text",
+                            "className": "text-muted-foreground",
+                            "props": {
+                              "variant": "inherit",
+                              "text": {
+                                "$t": "studio:fragmentNameZh"
+                              }
+                            }
+                          },
+                          {
+                            "id": "fragment-save-zh",
+                            "part": "shadcn:input",
+                            "className": "h-7 text-xs",
+                            "aria": {
+                              "label": {
+                                "$t": "studio:fragmentNameZh"
+                              }
+                            },
+                            "props": {
+                              "testId": "fragment-name-zh"
+                            },
+                            "bind": {
+                              "value": {
+                                "derive": "fragment-save-view",
+                                "select": "zh"
+                              }
+                            },
+                            "on": {
+                              "change": {
+                                "steps": [
+                                  {
+                                    "set": {
+                                      "store": "ui",
+                                      "select": "fragmentDraft"
+                                    },
+                                    "value": {
+                                      "zh": {
+                                        "$event": true
+                                      },
+                                      "en": {
+                                        "derive": "fragment-save-view",
+                                        "select": "en"
+                                      },
+                                      "id": {
+                                        "derive": "fragment-save-view",
+                                        "select": "typedId"
+                                      },
+                                      "idEdited": {
+                                        "derive": "fragment-save-view",
+                                        "select": "idEdited"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "fragment-save-en-field",
+                        "part": "shadcn:stack",
+                        "props": {
+                          "gap": "1"
+                        },
+                        "children": [
+                          {
+                            "id": "fragment-save-en-label",
+                            "part": "shadcn:text",
+                            "className": "text-muted-foreground",
+                            "props": {
+                              "variant": "inherit",
+                              "text": {
+                                "$t": "studio:fragmentNameEn"
+                              }
+                            }
+                          },
+                          {
+                            "id": "fragment-save-en",
+                            "part": "shadcn:input",
+                            "className": "h-7 text-xs",
+                            "aria": {
+                              "label": {
+                                "$t": "studio:fragmentNameEn"
+                              }
+                            },
+                            "props": {
+                              "testId": "fragment-name-en"
+                            },
+                            "bind": {
+                              "value": {
+                                "derive": "fragment-save-view",
+                                "select": "en"
+                              }
+                            },
+                            "on": {
+                              "change": {
+                                "steps": [
+                                  {
+                                    "set": {
+                                      "store": "ui",
+                                      "select": "fragmentDraft"
+                                    },
+                                    "value": {
+                                      "zh": {
+                                        "derive": "fragment-save-view",
+                                        "select": "zh"
+                                      },
+                                      "en": {
+                                        "$event": true
+                                      },
+                                      "id": {
+                                        "derive": "fragment-save-view",
+                                        "select": "typedId"
+                                      },
+                                      "idEdited": {
+                                        "derive": "fragment-save-view",
+                                        "select": "idEdited"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "fragment-save-id-field",
+                        "part": "shadcn:stack",
+                        "props": {
+                          "gap": "1"
+                        },
+                        "children": [
+                          {
+                            "id": "fragment-save-id-label",
+                            "part": "shadcn:text",
+                            "className": "text-muted-foreground",
+                            "props": {
+                              "variant": "inherit",
+                              "text": {
+                                "$t": "studio:fragmentIdLabel"
+                              }
+                            }
+                          },
+                          {
+                            "id": "fragment-save-id",
+                            "part": "shadcn:input",
+                            "className": "h-7 font-mono text-xs",
+                            "aria": {
+                              "label": {
+                                "$t": "studio:fragmentIdLabel"
+                              }
+                            },
+                            "props": {
+                              "testId": "fragment-id"
+                            },
+                            "bind": {
+                              "value": {
+                                "derive": "fragment-save-view",
+                                "select": "id"
+                              }
+                            },
+                            "on": {
+                              "change": {
+                                "steps": [
+                                  {
+                                    "set": {
+                                      "store": "ui",
+                                      "select": "fragmentDraft"
+                                    },
+                                    "value": {
+                                      "zh": {
+                                        "derive": "fragment-save-view",
+                                        "select": "zh"
+                                      },
+                                      "en": {
+                                        "derive": "fragment-save-view",
+                                        "select": "en"
+                                      },
+                                      "id": {
+                                        "$event": true
+                                      },
+                                      "idEdited": true
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "fragment-save-hint",
+                        "part": "shadcn:text",
+                        "className": "text-[10px] text-muted-foreground",
+                        "props": {
+                          "variant": "inherit",
+                          "text": {
+                            "$t": "studio:fragmentIdHint"
+                          }
+                        }
+                      },
+                      {
+                        "id": "fragment-save-footer",
+                        "part": "shadcn:dialog-footer",
+                        "className": "gap-2",
+                        "children": [
+                          {
+                            "id": "fragment-save-cancel",
+                            "part": "shadcn:button",
+                            "props": {
+                              "size": "xs",
+                              "variant": "outline",
+                              "label": {
+                                "$t": "studio:fragmentSaveCancel"
+                              }
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "set": {
+                                      "store": "ui",
+                                      "select": "fragmentSaveOpen"
+                                    },
+                                    "value": false
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "id": "fragment-save-confirm",
+                            "part": "shadcn:button",
+                            "props": {
+                              "size": "xs",
+                              "testId": "fragment-save-confirm",
+                              "label": {
+                                "$t": "studio:fragmentSaveConfirm"
+                              }
+                            },
+                            "bind": {
+                              "disabled": {
+                                "derive": "fragment-save-view",
+                                "select": "blocked"
+                              }
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "effect": "structure-op",
+                                    "args": {
+                                      "op": "save-fragment",
+                                      "fragmentId": {
+                                        "derive": "fragment-save-view",
+                                        "select": "id"
+                                      },
+                                      "title": {
+                                        "zh": {
+                                          "derive": "fragment-save-view",
+                                          "select": "titleZh"
+                                        },
+                                        "en": {
+                                          "derive": "fragment-save-view",
+                                          "select": "titleEn"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "set": {
+                                      "store": "ui",
+                                      "select": "fragmentSaveOpen"
+                                    },
+                                    "value": false
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "id": "layouts-list",

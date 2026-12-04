@@ -24,6 +24,8 @@ export type IProjectDeriveId =
   | 'selection-extras'
   | 'unit-config-view'
   | 'fragment-param-view'
+  | 'fragment-save-view'
+  | 'outline-view'
   | 'surface-view'
   | 'palette'
   | 'code-view'
@@ -273,12 +275,12 @@ export type IProjectPartId =
   | 'studio:event-chain-row'
   | 'studio:fragments-list'
   | 'studio:store-card'
-  | 'studio:outline'
   | 'studio:part-preview'
   | 'studio:column-header'
   | 'studio:expressive-inspector'
   | 'studio:layout-designer'
   | 'studio:preset-preview'
+  | 'studio:drop-target'
   | 'studio:template-banner'
   | 'studio:source-row'
   | 'studio:derive-row'
@@ -438,6 +440,8 @@ export type IProjectUnitExports = {
   readonly 'derive:selection-extras': 'computeSelectionExtras'
   readonly 'derive:unit-config-view': 'computeUnitConfigView'
   readonly 'derive:fragment-param-view': 'computeFragmentParamView'
+  readonly 'derive:fragment-save-view': 'computeFragmentSaveView'
+  readonly 'derive:outline-view': 'computeOutlineView'
   readonly 'derive:surface-view': 'computeSurfaceView'
   readonly 'derive:palette': 'computePalette'
   readonly 'derive:code-view': 'computeCodeView'
@@ -576,6 +580,7 @@ export type IProjectUnitExports = {
     | 'ISpacingTokenOption'
     | 'updateNodeById'
     | 'appendHistoryStep'
+  readonly 'helper:outline-rows': 'declaredSlots' | 'outlineEntries'
   readonly 'helper:preset-ops':
     | 'DEFAULT_ECOMMERCE_PRESET'
     | 'PRESET_BLOCK_KEYS'
@@ -592,6 +597,7 @@ export type IProjectUnitExports = {
     | 'nearestContainer'
     | 'snapWithGuides'
   readonly 'helper:fragment-param-commit': 'fragmentParamCommit' | 'withoutParamDrafts'
+  readonly 'helper:outline-menu': 'menuItems'
   readonly 'helper:palette-classify': 'classifyPartOrigin' | 'buildMaterialUrl'
   readonly 'helper:structure-ops':
     | 'applyBatchNodes'
@@ -845,7 +851,6 @@ export type IProjectUnitExports = {
   readonly 'part:studio:event-chain-row': 'StudioEventChainRow'
   readonly 'part:studio:fragments-list': 'StudioFragmentsList'
   readonly 'part:studio:store-card': 'StudioStoreCard'
-  readonly 'part:studio:outline': 'StudioOutline'
   readonly 'part:studio:part-preview': 'StudioPartPreview'
   readonly 'part:studio:column-header': 'StudioColumnHeader'
   readonly 'part:studio:expressive-inspector': 'StudioExpressiveInspector'
@@ -856,6 +861,7 @@ export type IProjectUnitExports = {
     | 'ILayoutGapStep'
     | 'StudioLayoutDesigner'
   readonly 'part:studio:preset-preview': 'StudioPresetPreview'
+  readonly 'part:studio:drop-target': 'StudioDropTarget'
   readonly 'part:studio:template-banner': 'StudioTemplateBanner'
   readonly 'part:studio:source-row': 'StudioSourceRow'
   readonly 'part:studio:derive-row': 'StudioDeriveRow'
@@ -1552,6 +1558,12 @@ export type IProjectDeriveDepsMap = {
     readonly ui: IProjectStoreState_ui
   }
   readonly 'fragment-param-view': {
+    readonly draft: IProjectStoreState_draft
+    readonly project: IProjectStoreState_project
+    readonly ui: IProjectStoreState_ui
+  }
+  readonly 'fragment-save-view': { readonly ui: IProjectStoreState_ui }
+  readonly 'outline-view': {
     readonly draft: IProjectStoreState_draft
     readonly project: IProjectStoreState_project
     readonly ui: IProjectStoreState_ui

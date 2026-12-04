@@ -30,6 +30,8 @@ import { computePresetsView as compute_presets_view } from '../../metadata/deriv
 import { useSelect } from '@migaia/part-plugin-react/runtime'
 import { useMemo } from 'react'
 import { computeToolbarView as compute_toolbar_view } from '../../metadata/derives/toolbar-view.ts'
+import { computeOutlineView as compute_outline_view } from '../../metadata/derives/outline-view.ts'
+import { computeFragmentSaveView as compute_fragment_save_view } from '../../metadata/derives/fragment-save-view.ts'
 import { computeDesignerView as compute_designer_view } from '../../metadata/derives/designer-view.ts'
 import { computeFragmentsView as compute_fragments_view } from '../../metadata/derives/fragments-view.ts'
 import { computePaletteView as compute_palette_view } from '../../metadata/derives/palette-view.ts'
@@ -70,7 +72,6 @@ import { setLocale as effect_set_locale } from '../../metadata/effects/set-local
 import { switchPage as effect_switch_page } from '../../metadata/effects/switch-page.ts'
 import { createPage as effect_create_page } from '../../metadata/effects/create-page.ts'
 import { publishBuild as effect_publish_build } from '../../metadata/effects/publish-build.ts'
-import { hoverNode as effect_hover_node } from '../../metadata/effects/hover-node.ts'
 import { insertNode as effect_insert_node } from '../../metadata/effects/insert-node.ts'
 import { structureOp as effect_structure_op } from '../../metadata/effects/structure-op.ts'
 import { removeNode as effect_remove_node } from '../../metadata/effects/remove-node.ts'
@@ -78,6 +79,7 @@ import { openLayoutDesigner as effect_open_layout_designer } from '../../metadat
 import { openFragmentEditor as effect_open_fragment_editor } from '../../metadata/effects/open-fragment-editor.ts'
 import { recordPaletteDrag as effect_record_palette_drag } from '../../metadata/effects/record-palette-drag.ts'
 import { togglePaletteFavourite as effect_toggle_palette_favourite } from '../../metadata/effects/toggle-palette-favourite.ts'
+import { hoverNode as effect_hover_node } from '../../metadata/effects/hover-node.ts'
 import { moveFreeNode as effect_move_free_node } from '../../metadata/effects/move-free-node.ts'
 import { recordPaint as effect_record_paint } from '../../metadata/effects/record-paint.ts'
 import { designerWrite as effect_designer_write } from '../../metadata/effects/designer-write.ts'
@@ -170,11 +172,14 @@ const sel_project_projectId = (s: IState_project) => s.projectId
 const sel_project_projects = (s: IState_project) => s.projects
 const sel_project_state = (s: IState_project) => s.state
 const sel_ui_writeStatus = (s: IState_ui) => s.writeStatus
+const sel_draft_selected = (s: IState_draft) => s.selected
+const sel_draft_hovered = (s: IState_draft) => s.hovered
+const sel_draft_multiSelectMode = (s: IState_draft) => s.multiSelectMode
+const sel_ui_fragmentDraft = (s: IState_ui) => s.fragmentDraft
 const sel_designer_open = (s: IState_designer) => s.open
 const sel_designer_layoutId = (s: IState_designer) => s.layoutId
 const sel_designer_nameZh = (s: IState_designer) => s.nameZh
 const sel_designer_nameEn = (s: IState_designer) => s.nameEn
-const sel_draft_selected = (s: IState_draft) => s.selected
 const sel_project_codeData = (s: IState_project) => s.codeData
 const sel_ui_deviceWidth = (s: IState_ui) => s.deviceWidth
 const sel_fragment_id = (s: IState_fragment) => s.id
@@ -272,6 +277,75 @@ export function useDerive_toolbar_view(params?: Readonly<Record<string, unknown>
       read_ui_locale,
       params
     ]
+  )
+}
+export function useDerive_outline_view(params?: Readonly<Record<string, unknown>>) {
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
+  const read_draft_hovered = useSelect(store_draft, sel_draft_hovered)
+  const read_draft_multiSelectMode = useSelect(store_draft, sel_draft_multiSelectMode)
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_outline_view as any)({
+            draft: {
+              page: read_draft_page,
+              selected: read_draft_selected,
+              hovered: read_draft_hovered,
+              multiSelectMode: read_draft_multiSelectMode
+            },
+            project: {
+              projectId: read_project_projectId,
+              projects: read_project_projects,
+              state: read_project_state
+            },
+            ui: { locale: read_ui_locale }
+          })
+        : (compute_outline_view as any)(
+            {
+              draft: {
+                page: read_draft_page,
+                selected: read_draft_selected,
+                hovered: read_draft_hovered,
+                multiSelectMode: read_draft_multiSelectMode
+              },
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: { locale: read_ui_locale }
+            },
+            params
+          ),
+    [
+      read_draft_page,
+      read_draft_selected,
+      read_draft_hovered,
+      read_draft_multiSelectMode,
+      read_project_projectId,
+      read_project_projects,
+      read_project_state,
+      read_ui_locale,
+      params
+    ]
+  )
+}
+export function useDerive_fragment_save_view(params?: Readonly<Record<string, unknown>>) {
+  const read_ui_fragmentDraft = useSelect(store_ui, sel_ui_fragmentDraft)
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_fragment_save_view as any)({ ui: { fragmentDraft: read_ui_fragmentDraft } })
+        : (compute_fragment_save_view as any)(
+            { ui: { fragmentDraft: read_ui_fragmentDraft } },
+            params
+          ),
+    [read_ui_fragmentDraft, params]
   )
 }
 export function useDerive_designer_view(params?: Readonly<Record<string, unknown>>) {
@@ -1346,15 +1420,6 @@ export const run_publish_build = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
-export const run_hover_node = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_hover_node({
-    detail: detail as never,
-    stores: { draft: store_draft },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
 export const run_insert_node = (detail?: unknown, signal?: AbortSignal) => {
   return effect_insert_node({
     detail: detail as never,
@@ -1413,6 +1478,15 @@ export const run_toggle_palette_favourite = (detail?: unknown, signal?: AbortSig
   return effect_toggle_palette_favourite({
     detail: detail as never,
     stores: { palette: store_palette },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_hover_node = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_hover_node({
+    detail: detail as never,
+    stores: { draft: store_draft },
     resources: {} as never,
     raise: raiseAppError,
     signal

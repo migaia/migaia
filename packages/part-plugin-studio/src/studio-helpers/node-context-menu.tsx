@@ -1,7 +1,7 @@
 /**
- * Shared right-click node context menu (`role="menu"`) used by both `StudioOutline` and
- * `StudioCanvas` for node structure operations (Move Up, Move Down, Duplicate, Wrap as Fragment,
- * Delete, and Multi-Select) with Escape and outside-click dismissal.
+ * Right-click node context menu (`role="menu"`) of `StudioCanvas` for node structure operations
+ * (Move Up, Move Down, Duplicate, Wrap as Fragment, Delete, and Multi-Select) with Escape and
+ * outside-click dismissal.
  */
 import { useEffect, useRef, useState, type ReactElement } from 'react'
 import { normalizeUiLocale } from '@migaia/part-host'

@@ -69,6 +69,17 @@ export type IPageRouteDraft = {
   readonly text: string
 }
 
+/**
+ * Names and id typed into the save-as-fragment dialog; `idEdited` once the id was typed, so the
+ * English name no longer fills it.
+ */
+export type IFragmentDraft = {
+  readonly zh: string
+  readonly en: string
+  readonly id: string
+  readonly idEdited: boolean
+}
+
 /** Interaction state tab picked in the states editor, with the node it was picked on. */
 export type IStateTab = {
   readonly nodeId: string
@@ -151,6 +162,10 @@ export type IUiState = {
   readonly pageRouteDraft: IPageRouteDraft
   /** Bilingual page title or description typed into the page settings panel. */
   readonly pageTextDraft: ITextDraft
+  /** True while the save-as-fragment dialog is open. */
+  readonly fragmentSaveOpen: boolean
+  /** Names and id typed into the save-as-fragment dialog. */
+  readonly fragmentDraft: IFragmentDraft
 }
 
 /** Initial state of the UI store. */
@@ -199,7 +214,9 @@ export const initial: IUiState = {
   stateTab: { nodeId: '', state: '' },
   propTextDraft: { nodeId: '', name: '', zh: '', en: '', committed: false },
   pageRouteDraft: { pageId: '', base: '', text: '' },
-  pageTextDraft: { nodeId: '', name: '', zh: '', en: '', committed: false }
+  pageTextDraft: { nodeId: '', name: '', zh: '', en: '', committed: false },
+  fragmentSaveOpen: false,
+  fragmentDraft: { zh: '', en: '', id: '', idEdited: false }
 }
 
 export default defineStore({

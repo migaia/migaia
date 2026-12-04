@@ -131,11 +131,6 @@ export {
   type IWorkbenchMemberListProps
 } from './parts/member-list/index.tsx'
 export {
-  StudioOutline,
-  type IStudioOutlineNode,
-  type IStudioOutlineProps
-} from './parts/outline/index.tsx'
-export {
   WorkbenchReleasePipeline,
   type IWorkbenchReleaseChannel,
   type IWorkbenchReleasePipelineProps
