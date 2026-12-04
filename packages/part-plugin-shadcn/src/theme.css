@@ -462,6 +462,8 @@
   padding: var(--s4) var(--s3) var(--s2);
 }
 .ts-tenant-switch {
+  font-size: inherit;
+  font-weight: inherit;
   width: 100%;
   margin: 0;
   display: flex;
