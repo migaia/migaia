@@ -1,0 +1,19 @@
+/**
+ * Studio parts whose markup moved into editor metadata. Each composed only shadcn controls around
+ * state that now lives in the editor's stores, so its folder is gone.
+ */
+import { existsSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+
+/** Folder holding one sub-folder per studio part. */
+const PARTS_DIR = resolve(import.meta.dirname, '../src/parts')
+
+/** Retired studio part folders. */
+const RETIRED_STUDIO_PARTS = ['unit-creator'] as const
+
+describe('retired studio parts', () => {
+  it('keeps no folder for a part composed in metadata', () => {
+    expect(RETIRED_STUDIO_PARTS.filter((part) => existsSync(join(PARTS_DIR, part)))).toEqual([])
+  })
+})

@@ -16,7 +16,6 @@ import partPreviewPart from '../src/parts/part-preview/index.tsx'
 import { StudioSourceRow } from '../src/parts/source-row/index.tsx'
 import { StudioStoreCard } from '../src/parts/store-card/index.tsx'
 import { StudioUnitConfigPanel } from '../src/parts/unit-config-panel/index.tsx'
-import { StudioUnitCreator } from '../src/parts/unit-creator/index.tsx'
 import {
   buildContractRows,
   buildPropRows,
@@ -179,7 +178,7 @@ describe('StudioPartPreview and human Inspector labels', () => {
     )
   })
 
-  it('localizes graph kinds, contract rows, page settings, event rows, unit selectors, and add-page trigger in zh', () => {
+  it('localizes graph kinds, contract rows, page settings, event rows, unit config selectors, and add-page trigger in zh', () => {
     expect(localizeGraphKind('store', 'zh')).toBe('状态仓库')
     expect(localizeGraphKind('resource-op', 'zh')).toBe('数据操作')
     const contractRows = buildContractRows(
@@ -248,9 +247,6 @@ describe('StudioPartPreview and human Inspector labels', () => {
     expect(eventRowHtml).toContain('触发 · 点击')
     expect(eventRowHtml).toContain('防抖')
     expect(eventRowHtml).toContain('data-testid="step-arg-args"')
-
-    const unitCreatorHtml = renderToStaticMarkup(createElement(StudioUnitCreator, { locale: 'zh' }))
-    expect(unitCreatorHtml).toContain('数据模型')
 
     const unitConfigHtml = renderToStaticMarkup(
       createElement(StudioUnitConfigPanel, { locale: 'zh', units: [] })
