@@ -2,7 +2,7 @@
  * The console rail is composed in metadata. Its brand row needs the Tianshu mark as its own leaf
  * (`shadcn:mark`), and its tenant switch needs the up-down chevrons glyph from `shadcn:icon`.
  */
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createElement as h } from 'react'
@@ -60,5 +60,16 @@ describe('rail split', () => {
     expect(renderToStaticMarkup(h(ShadcnIcon, { name: 'chevrons' }))).toMatch(
       /^<svg[^>]*data-slot="icon"/
     )
+  })
+
+  it('keeps the tenant switch on the rail font, not the button text-sm font-medium', () => {
+    /** Theme rule of the tenant switch. */
+    const rule = /\n\.ts-tenant-switch \{([^}]*)\}/.exec(
+      readFileSync(new URL('../src/theme.css', import.meta.url), 'utf8')
+    )?.[1]
+    expect([
+      rule?.includes('font-size: inherit;'),
+      rule?.includes('font-weight: inherit;')
+    ]).toEqual([true, true])
   })
 })
