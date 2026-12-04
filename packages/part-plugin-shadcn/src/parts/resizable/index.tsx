@@ -1,31 +1,37 @@
 /**
- * Shared shadcn Resizable split container part (`shadcn:resizable`) with pointer and keyboard
- * resize handle.
+ * Shadcn resizable part (`shadcn:resizable`): a two-panel split group. Metadata composes a
+ * `shadcn:resizable-panel` on the `start` side, a `shadcn:resizable-handle` and a panel on the
+ * `end` side. Dragging the handle or pressing arrow keys on it resizes the start panel within the
+ * bounds and reports the new size in percent on `resize`.
  */
-import { Children, useRef, useState, type ReactNode } from 'react'
-import { GripVertical } from 'lucide-react'
+import { useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
+import {
+  clampPercent,
+  pointerPercent,
+  ResizableScope,
+  type IResizableDirection,
+  type IResizableScope
+} from '../../resizable-scope.ts'
 
 /** Props accepted by `ShadcnResizable`. */
 type IShadcnResizableProps = {
-  readonly direction?: 'horizontal' | 'vertical'
+  readonly direction?: IResizableDirection
   readonly defaultSize?: number
   readonly minSize?: number
   readonly maxSize?: number
-  readonly withHandle?: boolean
   readonly testId?: string
   readonly children?: ReactNode
   readonly onResize?: (sizePercent: number) => void
 } & IRootProps
 
-/** Clamps a resize percentage within `[min, max]`. */
-function clampPercent(value: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, Math.round(value)))
-}
-
 export default definePart({
-  escape: { reason: 'resizes two panels by pointer drag and keyboard', kind: 'dom-measure' },
+  escape: {
+    reason: 'measures the group to turn a pointer drag into a panel size',
+    kind: 'dom-measure',
+    transient: ['size']
+  },
   library: 'shadcn',
   component: 'ShadcnResizable',
   container: true,
@@ -34,7 +40,7 @@ export default definePart({
     defaultSize: 'number',
     minSize: 'number',
     maxSize: 'number',
-    withHandle: 'boolean',
+    className: 'string',
     testId: 'string'
   },
   events: ['resize'],
@@ -44,112 +50,79 @@ export default definePart({
     title: { zh: '可调分栏', en: 'Resizable' },
     label: 'Resizable',
     description: {
-      zh: '支持拖拽调整比例的分栏容器',
-      en: 'Two-pane resizable split container with draggable and keyboard-accessible separator.'
+      zh: '两栏分栏，拖动或用方向键调整比例',
+      en: 'Two-panel split resized by dragging its handle or with arrow keys.'
     },
     examples: [
-      { direction: 'horizontal', defaultSize: 50, withHandle: true },
-      { minSize: 1, maxSize: 1, testId: 'shadcn-resizable' }
+      {
+        direction: 'horizontal',
+        defaultSize: 50,
+        minSize: 15,
+        maxSize: 85,
+        className: 'h-24',
+        testId: 'shadcn-resizable'
+      }
     ],
-    preview: {
-      size: { className: 'h-24 w-56' },
-      children: [
-        {
-          tag: 'div',
-          className:
-            'flex h-full items-center justify-center bg-muted/40 p-2 text-xs text-muted-foreground',
-          text: { zh: '左侧面板', en: 'Left pane' }
-        },
-        {
-          tag: 'div',
-          className:
-            'flex h-full items-center justify-center bg-card p-2 text-xs text-muted-foreground',
-          text: { zh: '右侧面板', en: 'Right pane' }
-        }
-      ]
-    },
-    dropConstraints: { accepts: ['*'], maxChildren: 2 }
+    dropConstraints: {
+      accepts: ['shadcn:resizable-panel', 'shadcn:resizable-handle'],
+      maxChildren: 3
+    }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
 
-/** Shared shadcn two-pane Resizable container emitting percentage size updates on `resize`. */
+/** Sets and reports `next` as the start panel size. */
+function applySize(props: IShadcnResizableProps, setSize: (size: number) => void, next: number) {
+  setSize(next)
+  props.onResize?.(next)
+}
+
+/** Split group holding the start panel size while it is dragged or stepped. */
 export function ShadcnResizable(props: IShadcnResizableProps) {
-  /** Split orientation defaulting to horizontal. */
+  /** Split direction. */
   const direction = props.direction ?? 'horizontal'
-  /** Minimum first-pane percentage. */
-  const minSize = props.minSize ?? 15
-  /** Maximum first-pane percentage. */
-  const maxSize = props.maxSize ?? 85
-  /** Current first-pane percentage size. */
-  const [size, setSize] = useState(() => clampPercent(props.defaultSize ?? 50, minSize, maxSize))
-  /** Drag active flag for pointer capture. */
+  /** Smallest start panel size in percent. */
+  const min = props.minSize ?? 15
+  /** Largest start panel size in percent. */
+  const max = props.maxSize ?? 85
+  /** Start panel size in percent; UI-only, reported on every change. */
+  const [size, setSize] = useState(() => clampPercent(props.defaultSize ?? 50, min, max))
+  /** True while a drag that started on the handle is in progress. */
   const dragging = useRef(false)
-  /** Root container element used to measure relative pointer coordinates. */
-  const containerRef = useRef<HTMLDivElement | null>(null)
-  /** Child panes normalized to an array. */
-  const panes = Children.toArray(props.children)
-  /** Optional explicit `data-testid` attribute. */
-  const testAttr = testIdAttr(props.testId)
+  /** Scope for the panels and handle; rebuilt when the size, bounds or a listener changes. */
+  const scope = useMemo<IResizableScope>(
+    () => ({
+      direction,
+      size,
+      min,
+      max,
+      startDrag: () => {
+        dragging.current = true
+      },
+      stepBy: (delta) => applySize(props, setSize, clampPercent(size + delta, min, max))
+    }),
+    [direction, size, min, max, props.onResize]
+  )
   return (
-    <div
-      ref={containerRef}
-      data-slot="resizable-panel-group"
-      data-direction={direction}
-      className={`flex min-h-24 w-full overflow-hidden rounded-lg border ${direction === 'vertical' ? 'flex-col' : 'flex-row'} ${props.className ?? ''}`}
-      style={props.style}
-      {...(props.attrs as object)}
-      {...testAttr}
-      onPointerMove={(e) => {
-        if (!dragging.current || !containerRef.current) return
-        const rect = containerRef.current.getBoundingClientRect()
-        const raw =
-          direction === 'vertical'
-            ? ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100
-            : ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100
-        const next = clampPercent(raw, minSize, maxSize)
-        setSize(next)
-        props.onResize?.(next)
-      }}
-      onPointerUp={() => {
-        dragging.current = false
-      }}
-    >
-      <div style={{ flexBasis: `${size}%` }} className="min-h-0 min-w-0 shrink-0 overflow-auto">
-        {panes[0] ?? null}
-      </div>
+    <ResizableScope.Provider value={scope}>
       <div
-        role="separator"
-        tabIndex={0}
-        aria-orientation={direction}
-        aria-valuenow={size}
-        aria-valuemin={minSize}
-        aria-valuemax={maxSize}
-        onPointerDown={(e) => {
-          dragging.current = true
-          e.currentTarget.setPointerCapture(e.pointerId)
+        data-slot="resizable-panel-group"
+        data-direction={direction}
+        className={`flex min-h-24 w-full flex-row overflow-hidden rounded-lg border data-[direction=vertical]:flex-col ${props.className ?? ''}`}
+        style={props.style}
+        {...(props.attrs as object)}
+        {...testIdAttr(props.testId)}
+        onPointerMove={(event: PointerEvent<HTMLDivElement>) => {
+          if (!dragging.current) return
+          const rect = event.currentTarget.getBoundingClientRect()
+          const raw = pointerPercent(direction, rect, event.clientX, event.clientY)
+          applySize(props, setSize, clampPercent(raw, min, max))
         }}
-        onKeyDown={(e) => {
-          const delta =
-            e.key === 'ArrowLeft' || e.key === 'ArrowUp'
-              ? -5
-              : e.key === 'ArrowRight' || e.key === 'ArrowDown'
-                ? 5
-                : 0
-          if (delta === 0) return
-          e.preventDefault()
-          const next = clampPercent(size + delta, minSize, maxSize)
-          setSize(next)
-          props.onResize?.(next)
+        onPointerUp={() => {
+          dragging.current = false
         }}
-        className={`relative flex shrink-0 items-center justify-center bg-border hover:bg-ring/50 ${
-          direction === 'vertical' ? 'h-1.5 w-full cursor-row-resize' : 'w-1.5 cursor-col-resize'
-        }`}
       >
-        {props.withHandle !== false ? (
-          <GripVertical className="size-3 text-muted-foreground" />
-        ) : null}
+        {props.children}
       </div>
-      <div className="min-h-0 min-w-0 flex-1 overflow-auto">{panes.slice(1)}</div>
-    </div>
+    </ResizableScope.Provider>
   )
 }

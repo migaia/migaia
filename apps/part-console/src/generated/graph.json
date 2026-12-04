@@ -5798,13 +5798,13 @@
         "en": "Resizable"
       },
       "description": {
-        "zh": "支持拖拽调整比例的分栏容器",
-        "en": "Two-pane resizable split container with draggable and keyboard-accessible separator."
+        "zh": "两栏分栏，拖动或用方向键调整比例",
+        "en": "Two-panel split resized by dragging its handle or with arrow keys."
       },
       "path": "packages/part-plugin-shadcn/src/parts/resizable/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/resizable/index.tsx",
-        "line": 76,
+        "line": 80,
         "column": 8
       },
       "origin": "plugin",
@@ -5818,7 +5818,7 @@
         "defaultSize": "number",
         "minSize": "number",
         "maxSize": "number",
-        "withHandle": "boolean",
+        "className": "string",
         "testId": "string"
       }
     },
@@ -6122,7 +6122,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/stack/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/stack/index.tsx",
-        "line": 134,
+        "line": 83,
         "column": 8
       },
       "origin": "plugin",
@@ -6231,6 +6231,36 @@
       "material": "ShadcnBreadcrumb",
       "propSpec": {
         "ariaLabel": "string",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:resizable-panel",
+      "kind": "part",
+      "id": "shadcn:resizable-panel",
+      "title": {
+        "zh": "分栏面板",
+        "en": "Resizable panel"
+      },
+      "description": {
+        "zh": "分栏的一侧，起始侧随拖动改变大小",
+        "en": "One side of a split; the start side follows the drag."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/resizable-panel/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/resizable-panel/index.tsx",
+        "line": 43,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnResizablePanel",
+      "propSpec": {
+        "side": {
+          "type": "string",
+          "options": ["start", "end"]
+        },
         "className": "string",
         "testId": "string"
       }
@@ -6406,6 +6436,33 @@
       "propSpec": {
         "items": "array",
         "ariaLabel": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:resizable-handle",
+      "kind": "part",
+      "id": "shadcn:resizable-handle",
+      "title": {
+        "zh": "分栏手柄",
+        "en": "Resizable handle"
+      },
+      "description": {
+        "zh": "两栏之间的分隔条，可拖动或用方向键调整",
+        "en": "Separator between the panels, dragged or stepped with arrow keys."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/resizable-handle/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/resizable-handle/index.tsx",
+        "line": 39,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnResizableHandle",
+      "propSpec": {
+        "withHandle": "boolean",
+        "className": "string",
+        "testId": "string"
       }
     },
     {
