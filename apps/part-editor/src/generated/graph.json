@@ -2179,7 +2179,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/calendar/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/calendar/index.tsx",
-        "line": 71,
+        "line": 77,
         "column": 8
       },
       "origin": "plugin",
@@ -2976,13 +2976,13 @@
         "en": "Toast"
       },
       "description": {
-        "zh": "轻量级非阻断操作反馈消息提示",
-        "en": "Non-blocking notification toast with variant, duration, action button, position, and dismissible toggle."
+        "zh": "不打断操作的消息提示，到时、点关闭或横向滑动时关闭",
+        "en": "Non-blocking notification closed by its timer, its close part or a sideways swipe."
       },
       "path": "packages/part-plugin-shadcn/src/parts/toast/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/toast/index.tsx",
-        "line": 131,
+        "line": 76,
         "column": 8
       },
       "origin": "plugin",
@@ -2990,20 +2990,17 @@
       "material": "ShadcnToast",
       "propSpec": {
         "open": "boolean",
-        "title": "string",
-        "description": "string",
         "variant": {
           "type": "string",
           "options": ["default", "success", "warning", "destructive"]
         },
-        "duration": "number",
-        "actionLabel": "string",
         "position": {
           "type": "string",
           "options": ["top-left", "top-right", "bottom-left", "bottom-right"]
         },
-        "dismissible": "boolean",
+        "duration": "number",
         "swipeToDismiss": "boolean",
+        "className": "string",
         "testId": "string"
       }
     },
@@ -4140,6 +4137,33 @@
       }
     },
     {
+      "key": "part:shadcn:toast-close",
+      "kind": "part",
+      "id": "shadcn:toast-close",
+      "title": {
+        "zh": "关闭提示",
+        "en": "Toast close"
+      },
+      "description": {
+        "zh": "关闭所在提示的按钮",
+        "en": "Cross button dismissing its toast."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/toast-close/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/toast-close/index.tsx",
+        "line": 41,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnToastClose",
+      "propSpec": {
+        "ariaLabel": "string",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:cell-select-option",
       "kind": "part",
       "id": "shadcn:cell-select-option",
@@ -4433,6 +4457,33 @@
       "material": "ShadcnDialogContent",
       "propSpec": {
         "dismiss": "object",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:toast-title",
+      "kind": "part",
+      "id": "shadcn:toast-title",
+      "title": {
+        "zh": "提示标题",
+        "en": "Toast title"
+      },
+      "description": {
+        "zh": "提示的标题",
+        "en": "Heading line of a toast."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/toast-title/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/toast-title/index.tsx",
+        "line": 35,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnToastTitle",
+      "propSpec": {
+        "text": "string",
         "className": "string",
         "testId": "string"
       }
@@ -5327,6 +5378,33 @@
       }
     },
     {
+      "key": "part:shadcn:toast-action",
+      "kind": "part",
+      "id": "shadcn:toast-action",
+      "title": {
+        "zh": "提示操作",
+        "en": "Toast action"
+      },
+      "description": {
+        "zh": "提示里的操作按钮，点击时上报",
+        "en": "Button in a toast reporting press."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/toast-action/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/toast-action/index.tsx",
+        "line": 36,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnToastAction",
+      "propSpec": {
+        "text": "string",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:select",
       "kind": "part",
       "id": "shadcn:select",
@@ -5499,6 +5577,33 @@
         "items": "array",
         "value": "string",
         "ariaLabel": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:toast-description",
+      "kind": "part",
+      "id": "shadcn:toast-description",
+      "title": {
+        "zh": "提示说明",
+        "en": "Toast description"
+      },
+      "description": {
+        "zh": "提示的说明文字",
+        "en": "Detail line of a toast."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/toast-description/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/toast-description/index.tsx",
+        "line": 35,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnToastDescription",
+      "propSpec": {
+        "text": "string",
+        "className": "string",
+        "testId": "string"
       }
     },
     {
