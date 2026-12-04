@@ -1,8 +1,8 @@
 /**
  * The Data tab unit creator is composed in `pages/editor.json` from shadcn stack, select, input,
- * textarea and button parts. Its draft (kind, id and source) lives in the UI store; changing the kind
- * or the id refills the source with that kind's `defineXXX` template, and creating a unit sends the
- * stored draft and clears the id.
+ * textarea and button parts. Its draft (kind, id and source) lives in the UI store; changing the
+ * kind or the id refills the source with that kind's `defineXXX` template, and creating a unit
+ * sends the stored draft and clears the id.
  */
 import { readFileSync } from 'node:fs'
 import { buildDefineTemplate } from '@migaia/part-host'
@@ -141,7 +141,11 @@ describe('unit creator', () => {
     /** Effect context over `detail`. */
     const run = (detail: unknown) =>
       unitDraftChange({ detail, stores: { ui: store } } as never).then(() => ({ ...store.get() }))
-    expect([await run({ kind: 'store' }), await run({ id: 'cart' }), await run({ id: ' ' })]).toEqual([
+    expect([
+      await run({ kind: 'store' }),
+      await run({ id: 'cart' }),
+      await run({ id: ' ' })
+    ]).toEqual([
       {
         unitDraftKind: 'store',
         unitDraftId: '',
