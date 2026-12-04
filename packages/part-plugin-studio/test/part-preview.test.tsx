@@ -11,7 +11,6 @@ import { StudioDeriveRow } from '../src/parts/derive-row/index.tsx'
 import { StudioEditorBar } from '../src/parts/editor-bar/index.tsx'
 import { StudioEventChainRow } from '../src/parts/event-chain-row/index.tsx'
 import { StudioPageSettingsPanel } from '../src/parts/page-settings-panel/index.tsx'
-import { StudioPaletteItem } from '../src/parts/palette-item/index.tsx'
 import partPreviewPart from '../src/parts/part-preview/index.tsx'
 import { StudioSourceRow } from '../src/parts/source-row/index.tsx'
 import { StudioStoreCard } from '../src/parts/store-card/index.tsx'
@@ -159,22 +158,6 @@ describe('StudioPartPreview and human Inspector labels', () => {
     )
     expect(untitledSource).toContain(
       '<code class="truncate font-mono text-[11px]">orders.list</code>'
-    )
-
-    const untitledPalette = renderToStaticMarkup(
-      createElement(
-        TooltipProvider,
-        null,
-        createElement(StudioPaletteItem, {
-          id: 'custom:raw-widget',
-          isCell: true,
-          hasTitle: false,
-          locale: 'zh'
-        })
-      )
-    )
-    expect(untitledPalette).toContain(
-      '<code class="truncate font-mono font-medium">custom:raw-widget</code>'
     )
   })
 

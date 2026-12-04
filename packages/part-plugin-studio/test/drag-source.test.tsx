@@ -1,0 +1,101 @@
+/**
+ * Drag source leaf (`studio:drag-source`): a draggable element around the nodes metadata composes
+ * inside it. Starting a drag writes the payload into the browser drag data under the part drag
+ * types, allows a copy, and reports the payload; ending it reports the end. Writing drag data needs
+ * the DOM `DataTransfer`, so the leaf declares an escape.
+ */
+import { createElement, type ReactElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+import dragSourcePart, { StudioDragSource } from '../src/parts/drag-source/index.tsx'
+
+/** Drag data written by a drag start. */
+class FakeDataTransfer {
+  /** Data written per type, in write order. */
+  readonly data: [string, string][] = []
+  /** Allowed drop effect. */
+  effectAllowed = 'uninitialized'
+  /** Records `value` under `type`. */
+  setData(type: string, value: string): void {
+    this.data.push([type, value])
+  }
+}
+
+describe('StudioDragSource', () => {
+  it('declares a DOM escape, its props, examples, attrs marker and drag events', () => {
+    /** Part metadata as declared. */
+    const meta = dragSourcePart as unknown as {
+      readonly escape?: { readonly kind: string }
+      readonly container?: boolean
+      readonly marker?: string
+      readonly props: Readonly<Record<string, unknown>>
+      readonly examples: readonly Readonly<Record<string, unknown>>[]
+      readonly events: readonly string[]
+      readonly eventPayloads: Readonly<Record<string, unknown>>
+    }
+    /** Props some example sets. */
+    const shown = new Set(meta.examples.flatMap((example) => Object.keys(example)))
+    expect([
+      meta.escape?.kind,
+      meta.container,
+      meta.marker,
+      Object.keys(meta.props),
+      Object.keys(meta.props).filter((prop) => !shown.has(prop)),
+      meta.events,
+      meta.eventPayloads
+    ]).toEqual([
+      'dom-measure',
+      true,
+      'attrs',
+      ['payload', 'className', 'testId'],
+      [],
+      ['dragStart', 'dragEnd'],
+      { dragStart: { type: 'string' }, dragEnd: 'studio-action' }
+    ])
+  })
+
+  it('renders a draggable element with its attrs, class, test id and children', () => {
+    const html = renderToStaticMarkup(
+      createElement(
+        StudioDragSource,
+        {
+          payload: 'shadcn:button',
+          className: 'chip',
+          testId: 'drag',
+          attrs: { 'data-palette-part': 'shadcn:button' }
+        },
+        'Button'
+      )
+    )
+    expect(html).toBe(
+      '<div data-palette-part="shadcn:button" class="chip" draggable="true" data-testid="drag">Button</div>'
+    )
+  })
+
+  it('writes the payload under every part drag type, allows a copy and reports start and end', () => {
+    /** Reported events. */
+    const reported: unknown[] = []
+    /** Rendered element. */
+    const element = StudioDragSource({
+      payload: 'order-card',
+      onDragStart: (id) => reported.push(['start', id]),
+      onDragEnd: () => reported.push(['end'])
+    }) as ReactElement<{
+      readonly onDragStart: (event: { readonly dataTransfer: FakeDataTransfer }) => void
+      readonly onDragEnd: () => void
+    }>
+    /** Drag data of the drag. */
+    const dataTransfer = new FakeDataTransfer()
+    element.props.onDragStart({ dataTransfer })
+    element.props.onDragEnd()
+    expect([dataTransfer.data, dataTransfer.effectAllowed, reported]).toEqual([
+      [
+        ['text/part', 'order-card'],
+        ['application/x-part-id', 'order-card'],
+        ['text/plain', 'order-card']
+      ],
+      'copy',
+      [['start', 'order-card'], ['end']]
+    ])
+  })
+})

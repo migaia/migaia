@@ -20,7 +20,9 @@ const RETIRED_STUDIO_PARTS = [
   'boundary-section',
   'preset-block-form',
   'behaviour-code-panel',
-  'structure-toolbar'
+  'structure-toolbar',
+  'palette-item',
+  'palette-group'
 ] as const
 
 describe('retired studio parts', () => {
