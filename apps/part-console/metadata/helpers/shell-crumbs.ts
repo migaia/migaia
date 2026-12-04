@@ -1,7 +1,6 @@
 /** Pure helper for shell top-bar breadcrumbs. */
 import { defineHelper } from '@migaia/part-host'
 import type { ITianshuCrumb } from '@migaia/part-plugin-shadcn'
-import { navigateTo } from './nav.ts'
 import { leafCrumb } from './shell-parse.ts'
 
 /** Builds top-bar breadcrumbs from active tenant/workspace/project and current path. */
@@ -23,8 +22,7 @@ export function buildShellCrumbs(
       id: 'tenant',
       label: `${tenantName} ▾`,
       href: tPrefix,
-      current: workspace === '' && project === '' && leaf === undefined,
-      onClick: () => navigateTo(tPrefix)
+      current: workspace === '' && project === '' && leaf === undefined
     })
   }
   if (leaf !== undefined) {
@@ -37,8 +35,7 @@ export function buildShellCrumbs(
       id: 'workspace',
       label: `${wsTitle} ▾`,
       href: wsHref,
-      current: project === '',
-      onClick: () => navigateTo(wsHref)
+      current: project === ''
     })
   }
   if (project !== '') {
@@ -47,8 +44,7 @@ export function buildShellCrumbs(
       id: 'project',
       label: `${projTitle} ▾`,
       href: pHref,
-      current: true,
-      onClick: () => navigateTo(pHref)
+      current: true
     })
   }
   return crumbs

@@ -2510,6 +2510,35 @@
       }
     },
     {
+      "key": "part:shadcn:breadcrumb-link",
+      "kind": "part",
+      "id": "shadcn:breadcrumb-link",
+      "title": {
+        "zh": "路径链接",
+        "en": "Crumb link"
+      },
+      "description": {
+        "zh": "面包屑中带地址的上级路径项；点击上报地址，按住修饰键可在新标签页打开",
+        "en": "Ancestor crumb with an address; a click reports it on navigate, a modified click opens it."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/breadcrumb-link/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/breadcrumb-link/index.tsx",
+        "line": 66,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnBreadcrumbLink",
+      "propSpec": {
+        "href": "string",
+        "text": "string",
+        "current": "boolean",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:pagination-next",
       "kind": "part",
       "id": "shadcn:pagination-next",
@@ -5454,26 +5483,6 @@
         "disabled": "boolean",
         "className": "string",
         "testId": "string"
-      }
-    },
-    {
-      "key": "part:shadcn:tianshu-crumbs",
-      "kind": "part",
-      "id": "shadcn:tianshu-crumbs",
-      "title": "TianshuCrumbs",
-      "description": "Compact breadcrumb trail with active amber dot indicator.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-crumbs/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-crumbs/index.tsx",
-        "line": 33,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuCrumbsPart",
-      "propSpec": {
-        "items": "array",
-        "ariaLabel": "string"
       }
     },
     {

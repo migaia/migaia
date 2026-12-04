@@ -49,7 +49,10 @@ import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/p
 import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ShadcnSeparator as Part_shadcn_separator } from '@migaia/part-plugin-shadcn/parts/separator'
-import { TianshuCrumbsPart as Part_shadcn_tianshu_crumbs } from '@migaia/part-plugin-shadcn/parts/tianshu-crumbs'
+import { ShadcnBreadcrumbSeparator as Part_shadcn_breadcrumb_separator } from '@migaia/part-plugin-shadcn/parts/breadcrumb-separator'
+import { ShadcnBreadcrumbLink as Part_shadcn_breadcrumb_link } from '@migaia/part-plugin-shadcn/parts/breadcrumb-link'
+import { ShadcnBreadcrumbPage as Part_shadcn_breadcrumb_page } from '@migaia/part-plugin-shadcn/parts/breadcrumb-page'
+import { ShadcnBreadcrumb as Part_shadcn_breadcrumb } from '@migaia/part-plugin-shadcn/parts/breadcrumb'
 import { ShadcnIcon as Part_shadcn_icon } from '@migaia/part-plugin-shadcn/parts/icon'
 import { ShadcnKbd as Part_shadcn_kbd } from '@migaia/part-plugin-shadcn/parts/kbd'
 import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
@@ -1004,11 +1007,93 @@ const Node_profile_shell__shell_rail_toggle = memo(
   }
 )
 
-/** Node "profile-shell__shell-crumbs" · part shadcn:tianshu-crumbs · pages/profile-outbox.json */
+/**
+ * Node "profile-shell__shell-crumbs-separator" · part shadcn:breadcrumb-separator ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_shell__shell_crumbs_separator = memo(
+  function Node_profile_shell__shell_crumbs_separator(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_breadcrumb_separator text={''} className={'ts-link'} />
+  }
+)
+
+/** Node "profile-shell__shell-crumbs-link" · part shadcn:breadcrumb-link · pages/profile-outbox.json */
+const Node_profile_shell__shell_crumbs_link = memo(
+  function Node_profile_shell__shell_crumbs_link(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const genRef_navigate = useRef(0)
+    const onNavigate = useCallback(
+      async (detail?: unknown) => {
+        const __gen = ++genRef_navigate.current
+        try {
+          await run_navigate({ path: detail })
+          if (!mountedRef.current || genRef_navigate.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_navigate.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    if (!(item as any)?.['href']) return null
+    return (
+      <Part_shadcn_breadcrumb_link
+        href={(item as any)?.['href'] as any}
+        text={(item as any)?.['label'] as any}
+        current={(item as any)?.['current'] as any}
+        onNavigate={onNavigate}
+      />
+    )
+  }
+)
+
+/** Node "profile-shell__shell-crumbs-page" · part shadcn:breadcrumb-page · pages/profile-outbox.json */
+const Node_profile_shell__shell_crumbs_page = memo(
+  function Node_profile_shell__shell_crumbs_page(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    if ((item as any)?.['href']) return null
+    return <Part_shadcn_breadcrumb_page text={(item as any)?.['label'] as any} />
+  }
+)
+
+/** Node "profile-shell__shell-crumbs" · part shadcn:breadcrumb · pages/profile-outbox.json */
 const Node_profile_shell__shell_crumbs = memo(function Node_profile_shell__shell_crumbs() {
   const t = useT(i18n)
-  const items = (useDerive_shell_nav_view() as any)?.['crumbs']
-  return <Part_shadcn_tianshu_crumbs ariaLabel={t('console:nav.breadcrumbAria')} items={items} />
+  const tplRows = (useDerive_shell_nav_view() as any)?.['crumbs']
+  return (
+    <Part_shadcn_breadcrumb ariaLabel={t('console:nav.breadcrumbAria')} className={'ts-crumbs'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Fragment key={String((item as any)?.['id'] ?? itemIndex)}>
+          <Node_profile_shell__shell_crumbs_separator item={item} itemIndex={itemIndex} />
+          <Node_profile_shell__shell_crumbs_link item={item} itemIndex={itemIndex} />
+          <Node_profile_shell__shell_crumbs_page item={item} itemIndex={itemIndex} />
+        </Fragment>
+      ))}
+    </Part_shadcn_breadcrumb>
+  )
 })
 
 /** Node "profile-shell__shell-header-left" · part shadcn:stack · pages/profile-outbox.json */

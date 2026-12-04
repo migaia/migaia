@@ -786,18 +786,76 @@
                   },
                   {
                     "id": "shell-crumbs",
-                    "part": "shadcn:tianshu-crumbs",
+                    "part": "shadcn:breadcrumb",
+                    "className": "ts-crumbs",
                     "props": {
                       "ariaLabel": {
                         "$t": "console:nav.breadcrumbAria"
                       }
                     },
-                    "bind": {
-                      "items": {
+                    "template": {
+                      "rows": {
                         "derive": "shell-nav-view",
                         "select": "crumbs"
+                      },
+                      "itemKey": "id"
+                    },
+                    "children": [
+                      {
+                        "id": "shell-crumbs-separator",
+                        "part": "shadcn:breadcrumb-separator",
+                        "className": "ts-link",
+                        "props": {
+                          "text": ""
+                        }
+                      },
+                      {
+                        "id": "shell-crumbs-link",
+                        "part": "shadcn:breadcrumb-link",
+                        "when": {
+                          "$item": "href"
+                        },
+                        "props": {
+                          "href": {
+                            "$item": "href"
+                          },
+                          "text": {
+                            "$item": "label"
+                          },
+                          "current": {
+                            "$item": "current"
+                          }
+                        },
+                        "on": {
+                          "navigate": {
+                            "steps": [
+                              {
+                                "effect": "navigate",
+                                "args": {
+                                  "path": {
+                                    "$event": true
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "shell-crumbs-page",
+                        "part": "shadcn:breadcrumb-page",
+                        "when": {
+                          "$not": {
+                            "$item": "href"
+                          }
+                        },
+                        "props": {
+                          "text": {
+                            "$item": "label"
+                          }
+                        }
                       }
-                    }
+                    ]
                   }
                 ]
               },

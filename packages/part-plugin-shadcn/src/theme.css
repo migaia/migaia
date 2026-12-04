@@ -667,6 +667,39 @@
   background: var(--accent);
   box-shadow: var(--accent-glow);
 }
+.ts-crumbs > ol {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--s2);
+  min-width: 0;
+  font-size: inherit;
+  color: inherit;
+}
+.ts-crumbs [data-slot='breadcrumb-link'] > a,
+.ts-crumbs [data-slot='breadcrumb-page'] > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  color: inherit;
+  text-decoration: none;
+}
+.ts-crumbs [data-slot='breadcrumb-link'] > a::before,
+.ts-crumbs [data-slot='breadcrumb-page'] > span::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-3);
+  flex: none;
+}
+.ts-crumbs [aria-current='page'] {
+  color: var(--text);
+}
+.ts-crumbs [aria-current='page']::before {
+  background: var(--accent);
+  box-shadow: var(--accent-glow);
+}
 .ts-search {
   margin-left: auto;
   display: flex;
