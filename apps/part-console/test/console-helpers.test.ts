@@ -3,7 +3,7 @@
  *
  * - Link Local Folder dialog (supported formats only, signed-in email populated, readable preview);
  * - Project Map inspector contract row & edge kind localization (`path` -> localized label in zh/en);
- * - Materials tokens derive (no locale ternary for `messageMatrixLocale`);
+ * - Materials tokens derive (Chinese message column follows the normalised locale);
  * - History view derive (restore confirmation open only while a version id is pending).
  */
 import { describe, expect, it, vi } from 'vitest'
@@ -122,16 +122,23 @@ describe('console metadata helper and derive regressions', () => {
     expect(enRels.incoming[0]?.edgeKind).toBe('reads')
   })
 
-  it('passes active locale directly to messageMatrixLocale without a locale ternary', () => {
+  it('shows the Chinese message column for every locale except English', () => {
     const zhView = computeMaterialsTokensView({ session: { locale: 'zh' }, catalog: {} })
     const enView = computeMaterialsTokensView({ session: { locale: 'en' }, catalog: {} })
     const fallbackView = computeMaterialsTokensView({ session: {}, catalog: {} })
     const bcpEnView = computeMaterialsTokensView({ session: { locale: 'en-US' }, catalog: {} })
     expect(CONSOLE_DEFAULT_LOCALE).toBe('zh')
-    expect(zhView.messageMatrixLocale).toBe('zh')
-    expect(enView.messageMatrixLocale).toBe('en')
-    expect(fallbackView.messageMatrixLocale).toBe('zh')
-    expect(bcpEnView.messageMatrixLocale).toBe('en')
+    expect(
+      [zhView, enView, fallbackView, bcpEnView].map((view) => [
+        view.messageMatrixShowZh,
+        'messageMatrixLocale' in view
+      ])
+    ).toEqual([
+      [true, false],
+      [false, false],
+      [true, false],
+      [false, false]
+    ])
     expect(bcp47Locale('')).toBe('zh-CN')
     expect(bcp47Locale('zh-Hans')).toBe('zh-CN')
     expect(bcp47Locale('en-GB')).toBe('en-US')
