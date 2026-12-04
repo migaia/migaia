@@ -15,6 +15,7 @@ import { setFragmentParam } from '../metadata/effects/set-fragment-param.ts'
 import { setFragmentParams } from '../metadata/effects/set-fragment-params.ts'
 import { selectNode } from '../metadata/effects/select-node.ts'
 import { structureOp } from '../metadata/effects/structure-op.ts'
+import { fragmentDraftKey } from '../metadata/helpers/fragment-param-fields.ts'
 import type { IPage, IState } from '../metadata/types.ts'
 
 /** In-memory store with the `get`/`update` shape effects use. */
@@ -88,7 +89,12 @@ const STATE = {
 type ICall = { readonly op: string; readonly args: Record<string, unknown> }
 
 /** Effect context over the given detail, with a dev server answering edits with `editResult`. */
-function fakeContext(detail: unknown, editResult: Record<string, unknown>, calls: ICall[]) {
+function fakeContext(
+  detail: unknown,
+  editResult: Record<string, unknown>,
+  calls: ICall[],
+  drafts: Readonly<Record<string, string>> = {}
+) {
   return {
     detail,
     stores: {
@@ -103,7 +109,11 @@ function fakeContext(detail: unknown, editResult: Record<string, unknown>, calls
       }),
       fragment: new FakeStore<{ readonly id?: string }>({}),
       project: new FakeStore({ projectId: 'p', state: STATE }),
-      ui: new FakeStore({ tab: 'props', writeStatus: { phase: 'idle' } as Record<string, unknown> })
+      ui: new FakeStore({
+        tab: 'props',
+        writeStatus: { phase: 'idle' } as Record<string, unknown>,
+        fragmentParamDrafts: drafts
+      })
     },
     resources: {
       'dev-server': {
@@ -207,9 +217,13 @@ describe('fragment effects', () => {
     /** Texts of the parameter. */
     const text = { zh: '切换币种', en: 'Switch currency' }
     const ctx = fakeContext(
-      { name: 'label', text },
+      { name: 'label', type: 'text', zh: '', en: '', value: '' },
       { ok: true, messageKey: 'orders.currency-toggle.label', previousValues: {} },
-      calls
+      calls,
+      {
+        [fragmentDraftKey('currency-toggle', 'label', 'zh')]: text.zh,
+        [fragmentDraftKey('currency-toggle', 'label', 'en')]: text.en
+      }
     )
     await setFragmentParam(ctx as never)
     expect(calls[0]).toEqual({
@@ -231,7 +245,12 @@ describe('fragment effects', () => {
 
   it('sets any other instance parameter through set-prop on the instance node', async () => {
     const calls: ICall[] = []
-    const ctx = fakeContext({ name: 'variant', value: 'outline' }, { ok: true }, calls)
+    const ctx = fakeContext(
+      { name: 'variant', type: 'string', zh: '', en: '', value: '' },
+      { ok: true },
+      calls,
+      { [fragmentDraftKey('currency-toggle', 'variant', 'value')]: 'outline' }
+    )
     await setFragmentParam(ctx as never)
     expect(calls[0]).toEqual({
       op: 'runEditCommand',
@@ -243,6 +262,7 @@ describe('fragment effects', () => {
     })
     expect(calls[1]?.op).toBe('getState')
     expect(ctx.stores.draft.get().past).toEqual([PAGE])
+    expect(ctx.stores.ui.get().fragmentParamDrafts).toEqual({})
   })
 
   it('reports a refused save as fragment instead of staying in the writing phase', async () => {

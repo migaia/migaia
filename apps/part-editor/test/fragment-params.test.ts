@@ -8,7 +8,10 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { fragmentParamDraft } from '../metadata/effects/fragment-param-draft.ts'
-import { fragmentParamCommit } from '../metadata/helpers/fragment-param-commit.ts'
+import {
+  fragmentParamCommit,
+  withoutParamDrafts
+} from '../metadata/helpers/fragment-param-commit.ts'
 import { fragmentDraftKey, fragmentParamFields } from '../metadata/helpers/fragment-param-fields.ts'
 import { initial as uiInitial } from '../metadata/stores/ui.ts'
 
@@ -165,6 +168,20 @@ describe('fragment parameter fields', () => {
       undefined,
       undefined
     ])
+  })
+
+  it('drops only the drafts the commit wrote, keeping text typed during the write', () => {
+    /** Drafts when the zh field was left. */
+    const committed = {
+      [fragmentDraftKey('n1', 'label', 'zh')]: '切换币种',
+      [fragmentDraftKey('n1', 'tone', 'value')]: 'loud'
+    }
+    /** Drafts after the write, with en typed meanwhile. */
+    const current = { ...committed, [fragmentDraftKey('n1', 'label', 'en')]: 'Switch' }
+    expect(withoutParamDrafts(current, committed, 'n1', 'label')).toEqual({
+      [fragmentDraftKey('n1', 'label', 'en')]: 'Switch',
+      [fragmentDraftKey('n1', 'tone', 'value')]: 'loud'
+    })
   })
 
   it('stores a typed field as a draft of the selected node', async () => {
