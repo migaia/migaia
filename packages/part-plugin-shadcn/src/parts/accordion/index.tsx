@@ -1,21 +1,16 @@
-/** Shared shadcn Accordion part (`shadcn:accordion`) backed by Radix Accordion. */
+/**
+ * Shared shadcn Accordion root part (`shadcn:accordion`) backed by Radix Accordion: holds the open
+ * section value. Metadata composes one `shadcn:accordion-item` per section inside it.
+ */
 import type { ReactNode } from 'react'
-import { ChevronDown } from 'lucide-react'
 import * as AccordionPrimitive from '@radix-ui/react-accordion'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
 
-/** One structured accordion item entry. */
-type IAccordionItem = {
-  readonly value: string
-  readonly title: string
-  readonly content?: string
-}
-
 /** Props accepted by `ShadcnAccordion`. */
 type IShadcnAccordionProps = {
-  readonly items?: readonly IAccordionItem[]
   readonly value?: string
+  readonly defaultValue?: string
   readonly collapsible?: boolean
   readonly testId?: string
   readonly children?: ReactNode
@@ -28,9 +23,10 @@ export default definePart({
   component: 'ShadcnAccordion',
   container: true,
   props: {
-    items: 'array',
     value: 'string',
+    defaultValue: 'string',
     collapsible: 'boolean',
+    className: 'string',
     testId: 'string'
   },
   events: ['change'],
@@ -40,60 +36,37 @@ export default definePart({
     title: { zh: '手风琴', en: 'Accordion' },
     label: 'Accordion',
     description: {
-      zh: '可折叠的手风琴分组面板',
-      en: 'Vertically stacked disclosure sections backed by Radix Accordion.'
+      zh: '手风琴根节点；每个分组由 shadcn:accordion-item 组合',
+      en: 'Accordion root; compose one shadcn:accordion-item per section.'
     },
     examples: [
       {
+        value: 'faq',
+        defaultValue: 'faq',
         collapsible: true,
-        items: [
-          {
-            value: 'faq-1',
-            title: { zh: '概览', en: 'Overview' },
-            content: { zh: '展开查看详细说明。', en: 'Details here.' }
-          }
-        ]
-      },
-      { value: 'item-1', testId: 'shadcn-accordion' }
+        className: 'max-w-md',
+        testId: 'shadcn-accordion'
+      }
     ],
-    dropConstraints: { accepts: ['*'] }
+    dropConstraints: { accepts: ['shadcn:accordion-item'] }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
 
-/**
- * Shared shadcn Radix Accordion rendering collapsible sections and emitting active value on
- * `change`.
- */
+/** Radix accordion that reports the open section value on `change`. */
 export function ShadcnAccordion(props: IShadcnAccordionProps) {
-  /** Configured accordion items. */
-  const items = props.items ?? []
-  /** Optional explicit `data-testid` attribute. */
-  const testAttr = testIdAttr(props.testId)
   return (
     <AccordionPrimitive.Root
       type="single"
       collapsible={props.collapsible !== false}
       value={props.value}
+      defaultValue={props.defaultValue}
       onValueChange={(next) => props.onChange?.(next)}
       data-slot="accordion"
       className={`w-full divide-y rounded-lg border ${props.className ?? ''}`}
       style={props.style}
       {...(props.attrs as object)}
-      {...testAttr}
+      {...testIdAttr(props.testId)}
     >
-      {items.map((item) => (
-        <AccordionPrimitive.Item key={item.value} value={item.value} className="px-3">
-          <AccordionPrimitive.Header className="flex">
-            <AccordionPrimitive.Trigger className="flex flex-1 items-center justify-between py-3 text-left text-sm font-medium hover:underline [&[data-state=open]>svg]:rotate-180">
-              <span>{item.title}</span>
-              <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform duration-150" />
-            </AccordionPrimitive.Trigger>
-          </AccordionPrimitive.Header>
-          <AccordionPrimitive.Content className="pb-3 text-sm text-muted-foreground">
-            {item.content}
-          </AccordionPrimitive.Content>
-        </AccordionPrimitive.Item>
-      ))}
       {props.children}
     </AccordionPrimitive.Root>
   )

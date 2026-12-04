@@ -1587,6 +1587,33 @@
       }
     },
     {
+      "key": "part:shadcn:breadcrumb-separator",
+      "kind": "part",
+      "id": "shadcn:breadcrumb-separator",
+      "title": {
+        "zh": "分隔符",
+        "en": "Crumb separator"
+      },
+      "description": {
+        "zh": "两个路径项之间的分隔符，默认显示箭头；位于开头时隐藏",
+        "en": "Mark between crumbs, a chevron by default; hidden when it opens the list."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/breadcrumb-separator/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/breadcrumb-separator/index.tsx",
+        "line": 37,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnBreadcrumbSeparator",
+      "propSpec": {
+        "text": "string",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:pagination",
       "kind": "part",
       "id": "shadcn:pagination",
@@ -1936,6 +1963,32 @@
         "minDate": "string",
         "maxDate": "string",
         "disabled": "boolean",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:accordion-content",
+      "kind": "part",
+      "id": "shadcn:accordion-content",
+      "title": {
+        "zh": "手风琴内容",
+        "en": "Accordion content"
+      },
+      "description": {
+        "zh": "所在分组展开时显示的内容",
+        "en": "Body shown while its section is open."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/accordion-content/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/accordion-content/index.tsx",
+        "line": 43,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnAccordionContent",
+      "propSpec": {
+        "className": "string",
         "testId": "string"
       }
     },
@@ -2474,22 +2527,23 @@
         "en": "Accordion"
       },
       "description": {
-        "zh": "可折叠的手风琴分组面板",
-        "en": "Vertically stacked disclosure sections backed by Radix Accordion."
+        "zh": "手风琴根节点；每个分组由 shadcn:accordion-item 组合",
+        "en": "Accordion root; compose one shadcn:accordion-item per section."
       },
       "path": "packages/part-plugin-shadcn/src/parts/accordion/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/accordion/index.tsx",
-        "line": 67,
+        "line": 56,
         "column": 8
       },
       "origin": "plugin",
       "source": "shadcn",
       "material": "ShadcnAccordion",
       "propSpec": {
-        "items": "array",
         "value": "string",
+        "defaultValue": "string",
         "collapsible": "boolean",
+        "className": "string",
         "testId": "string"
       }
     },
@@ -2938,6 +2992,33 @@
       }
     },
     {
+      "key": "part:shadcn:accordion-trigger",
+      "kind": "part",
+      "id": "shadcn:accordion-trigger",
+      "title": {
+        "zh": "手风琴标题",
+        "en": "Accordion trigger"
+      },
+      "description": {
+        "zh": "点击展开或收起所在分组的标题",
+        "en": "Heading that opens or closes its section."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/accordion-trigger/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/accordion-trigger/index.tsx",
+        "line": 48,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnAccordionTrigger",
+      "propSpec": {
+        "text": "string",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:slider",
       "kind": "part",
       "id": "shadcn:slider",
@@ -3277,6 +3358,34 @@
       }
     },
     {
+      "key": "part:shadcn:breadcrumb-item",
+      "kind": "part",
+      "id": "shadcn:breadcrumb-item",
+      "title": {
+        "zh": "路径项",
+        "en": "Crumb"
+      },
+      "description": {
+        "zh": "面包屑中可跳转的上级路径项，点击上报其取值",
+        "en": "Ancestor crumb; following it reports its value on navigate."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/breadcrumb-item/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/breadcrumb-item/index.tsx",
+        "line": 45,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnBreadcrumbItem",
+      "propSpec": {
+        "value": "string",
+        "text": "string",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:tianshu-dialog",
       "kind": "part",
       "id": "shadcn:tianshu-dialog",
@@ -3581,6 +3690,33 @@
       "propSpec": {
         "open": "boolean",
         "defaultOpen": "boolean"
+      }
+    },
+    {
+      "key": "part:shadcn:accordion-item",
+      "kind": "part",
+      "id": "shadcn:accordion-item",
+      "title": {
+        "zh": "手风琴分组",
+        "en": "Accordion section"
+      },
+      "description": {
+        "zh": "手风琴中的一个分组，内含触发器与内容",
+        "en": "One section; holds its trigger and content parts."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/accordion-item/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/accordion-item/index.tsx",
+        "line": 40,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnAccordionItem",
+      "propSpec": {
+        "value": "string",
+        "className": "string",
+        "testId": "string"
       }
     },
     {
@@ -4673,6 +4809,33 @@
       }
     },
     {
+      "key": "part:shadcn:breadcrumb-page",
+      "kind": "part",
+      "id": "shadcn:breadcrumb-page",
+      "title": {
+        "zh": "当前页",
+        "en": "Current page"
+      },
+      "description": {
+        "zh": "面包屑末尾的当前页，不可点击",
+        "en": "Last crumb, marked as the current page."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/breadcrumb-page/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/breadcrumb-page/index.tsx",
+        "line": 41,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnBreadcrumbPage",
+      "propSpec": {
+        "text": "string",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:breadcrumb",
       "kind": "part",
       "id": "shadcn:breadcrumb",
@@ -4681,21 +4844,21 @@
         "en": "Breadcrumb"
       },
       "description": {
-        "zh": "展示当前页面层级路径的面包屑导航",
-        "en": "Hierarchical path indicator emitting navigate events on parent links."
+        "zh": "面包屑根节点；路径项、当前页与分隔符由 shadcn:breadcrumb-* 组合",
+        "en": "Breadcrumb root; compose its crumbs, page and separators from shadcn:breadcrumb-* parts."
       },
       "path": "packages/part-plugin-shadcn/src/parts/breadcrumb/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/breadcrumb/index.tsx",
-        "line": 65,
+        "line": 46,
         "column": 8
       },
       "origin": "plugin",
       "source": "shadcn",
       "material": "ShadcnBreadcrumb",
       "propSpec": {
-        "items": "array",
-        "separator": "string",
+        "ariaLabel": "string",
+        "className": "string",
         "testId": "string"
       }
     },
