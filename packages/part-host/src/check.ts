@@ -10,9 +10,12 @@ import { checkGridCells, checkLayoutSlots, checkNodeLayoutLayer } from './check-
 import { buildErrorCodeIndex, checkPageChainErrors } from './check-errors.ts'
 import {
   checkFragmentPropRefs,
+  checkFragmentNodeProps,
   checkFragmentRecursion,
+  checkPreviewParents,
   checkPageFormsAndSlots,
-  checkPluginConflicts
+  checkPluginConflicts,
+  reportUnknownNodeProps
 } from './check-fragments.ts'
 import { checkMetadataDiscipline } from './check-metadata-discipline.ts'
 import { checkPageRouterExtras, checkPageTransactionStores, checkUnit } from './check-units.ts'
@@ -165,6 +168,7 @@ function checkPageNode(
       })
     }
   }
+  reportUnknownNodeProps(project, page.path, `node:${page.id}/${node.id}`, node, findings)
 
   validateNodeResponsiveAndStates(page, node, findings)
   checkNodeLayoutLayer(page, node, findings)
@@ -378,6 +382,8 @@ export function checkProject(project: IProject, options?: ICheckProjectOptions):
   checkPluginConflicts(project, findings)
   checkFragmentRecursion(project, findings)
   checkFragmentPropRefs(project, findings)
+  checkPreviewParents(project, findings)
+  checkFragmentNodeProps(project, findings)
   /** Indexed application error codes across `errors/*.ts` units (checks duplicates). */
   const errorIndex = buildErrorCodeIndex(project, findings)
   for (const unit of project.units.values()) {

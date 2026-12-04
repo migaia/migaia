@@ -282,6 +282,75 @@ export function checkFragmentPropRefs(project: IProject, findings: IFinding[]): 
     reportUnknownPropRefs(frag, frag.definition.root, frag.definition.props ?? {}, findings)
 }
 
+/** Props every node accepts whatever its part declares; the generator applies them to the part root. */
+const UNIVERSAL_NODE_PROPS = new Set(['className', 'style'])
+
+/**
+ * Reports each prop or bind key of `node` that its resolved part does not declare
+ * (`NODE_PROP_UNKNOWN`) at `address`. Nodes whose part does not resolve are reported elsewhere.
+ */
+export function reportUnknownNodeProps(
+  project: IProject,
+  path: string,
+  address: string,
+  node: IPageNode,
+  findings: IFinding[]
+): void {
+  if (typeof node.part !== 'string' || node.part.length === 0) return
+  /** Resolved part of the node. */
+  const res = resolvePartId(project, node.part)
+  if (res.status !== 'found' || res.unit.config.kind !== 'part') return
+  /** Props the part declares. */
+  const declared = res.unit.config.props ?? {}
+  for (const key of [...Object.keys(node.props ?? {}), ...Object.keys(node.bind ?? {})]) {
+    if (key in declared || UNIVERSAL_NODE_PROPS.has(key)) continue
+    findings.push({
+      level: 'error',
+      path,
+      code: HostErrorCode.NODE_PROP_UNKNOWN,
+      address,
+      message: `[${HostErrorCode.NODE_PROP_UNKNOWN}] ${hostErrorText.nodePropUnknown(node.id, res.unit.id, key)}`
+    })
+  }
+}
+
+/** Walks a fragment subtree and reports undeclared node props at the fragment address. */
+function reportFragmentNodeProps(
+  project: IProject,
+  frag: IFragmentUnit,
+  node: IPageNode,
+  findings: IFinding[]
+): void {
+  reportUnknownNodeProps(project, frag.path, `fragment:${frag.id}`, node, findings)
+  for (const child of childNodesOf(node)) reportFragmentNodeProps(project, frag, child, findings)
+}
+
+/** Checks every fragment node for props its part does not declare (`NODE_PROP_UNKNOWN`). */
+export function checkFragmentNodeProps(project: IProject, findings: IFinding[]): void {
+  for (const frag of project.fragments.values())
+    reportFragmentNodeProps(project, frag, frag.definition.root, findings)
+}
+
+/**
+ * Reports each `editor.preview.parents` ancestor that resolves to no part
+ * (`PREVIEW_PARENT_UNKNOWN`).
+ */
+export function checkPreviewParents(project: IProject, findings: IFinding[]): void {
+  for (const unit of project.units.values()) {
+    if (unit.kind !== 'part' || unit.config.kind !== 'part') continue
+    for (const parent of unit.config.editor?.preview?.parents ?? []) {
+      if (resolvePartId(project, parent.part).status === 'found') continue
+      findings.push({
+        level: 'error',
+        path: unit.path,
+        code: HostErrorCode.PREVIEW_PARENT_UNKNOWN,
+        address: `part:${unit.id}`,
+        message: `[${HostErrorCode.PREVIEW_PARENT_UNKNOWN}] ${hostErrorText.previewParentUnknown(unit.id, parent.part)}`
+      })
+    }
+  }
+}
+
 /**
  * Checks all scanned fragments for unconditional self-recursion (without a `template` or `when`
  * data guard) in O(V+E) time using 3-color DFS.

@@ -23,11 +23,22 @@ export type IPartPreviewElement = {
 /** Declarative child node used by `editor.preview.children` / `before` / `after`. */
 export type IPartPreviewChild = ILocalizedText | IPartPreviewElement
 
+/** One ancestor part a preview mounts a part inside: its part id and the props it gets. */
+export type IPartPreviewParent = {
+  readonly part: string
+  readonly props?: Readonly<Record<string, unknown>>
+}
+
 /**
  * Declarative preview specification owned by a part (`definePart({ editor: { preview } })`).
  * Consumed generically by preview runtimes with zero part-id branching.
  */
 export type IPartPreviewSpec = {
+  /**
+   * Ancestor parts the preview mounts the part inside, outermost first, for parts that need a
+   * parent context (a dialog title inside a dialog). Each names a part id and its props.
+   */
+  readonly parents?: readonly IPartPreviewParent[]
   /** Ancestor tag chain wrapping the part in preview (e.g. `'table > tbody > tr'`). */
   readonly wrapper?: string
   /** Optional Tailwind class string applied to the outermost wrapper element. */

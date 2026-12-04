@@ -54,6 +54,7 @@ export {
   type IPartMessageCatalogs,
   type IPartPreviewChild,
   type IPartPreviewElement,
+  type IPartPreviewParent,
   type IPartPreviewSpec,
   type IResolvedPartDisplayInfo,
   type IUiLocale

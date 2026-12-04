@@ -7,7 +7,13 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import type { IPartPreviewSpec, IProject } from '@migaia/part-host'
+import {
+  resolvePartId,
+  type IPartPreviewParent,
+  type IPartPreviewSpec,
+  type IProject,
+  type IUnit
+} from '@migaia/part-host'
 import { PREVIEW_PREFIX, PreviewFallbackText } from './text.ts'
 
 /** Writes `content` to `filePath` only when missing or modified so Vite skips redundant HMR. */
@@ -15,6 +21,51 @@ function writeIfChanged(filePath: string, content: string): void {
   if (existsSync(filePath) && readFileSync(filePath, 'utf8') === content) return
   mkdirSync(dirname(filePath), { recursive: true })
   writeFileSync(filePath, content)
+}
+
+/** Part config fields the preview registry reads. */
+type IPreviewPartConfig = {
+  readonly component?: string
+  readonly role?: string
+  readonly container?: boolean
+  readonly editor?: {
+    readonly examples?: readonly Record<string, unknown>[]
+    readonly preview?: IPartPreviewSpec
+  }
+  readonly examples?: readonly Record<string, unknown>[]
+}
+
+/** True for a part the single-part preview registers: it exports a component and is not a cell. */
+function isPreviewablePart(unit: IUnit): boolean {
+  if (unit.kind !== 'part') return false
+  if (unit.id.startsWith('shadcn:tianshu-') || unit.id.startsWith('studio:')) return false
+  /** Part config. */
+  const cfg = unit.config as IPreviewPartConfig
+  if (cfg.role === 'cell') return false
+  return typeof cfg.component === 'string' && cfg.component.length > 0 && existsSync(unit.file)
+}
+
+/**
+ * Emits the `parents` field of a registry entry: each declared ancestor as its generated component
+ * alias and props, outermost first. An ancestor that resolves to no registered part is left out;
+ * the project check reports it (`PREVIEW_PARENT_UNKNOWN`).
+ */
+function emitPreviewParents(
+  project: IProject,
+  parents: readonly IPartPreviewParent[],
+  aliases: ReadonlyMap<string, string>
+): string {
+  /** Emitted ancestor records. */
+  const out: string[] = []
+  for (const parent of parents) {
+    /** Resolved ancestor part. */
+    const res = resolvePartId(project, parent.part)
+    /** Generated alias of the ancestor component. */
+    const alias = res.status === 'found' ? aliases.get(res.unit.id) : undefined
+    if (alias === undefined) continue
+    out.push(`{ Component: ${alias}, props: ${JSON.stringify(parent.props ?? {})} }`)
+  }
+  return `parents: [${out.join(', ')}]`
 }
 
 /** Writes `_preview_parts.tsx` and `_preview_entry.tsx` into `outDir` and returns the entry path. */
@@ -27,36 +78,26 @@ export function writePreviewRuntimeEntries(project: IProject, outDir: string): s
   ]
   /** Part entries emitted into the generated `PREVIEW_PARTS` registry. */
   const entries: string[] = []
-  let idx = 0
+  /** Parts the registry holds, in project order. */
+  const parts = [...project.units.values()].filter(isPreviewablePart)
+  /** Generated import alias of each registered part component, by part id. */
+  const aliases = new Map(parts.map((unit, index) => [unit.id, `PartComp_${index}`]))
 
-  for (const u of project.units.values()) {
-    if (u.kind !== 'part') continue
-    if (u.id.startsWith('shadcn:tianshu-') || u.id.startsWith('studio:')) continue
-    const cfg = u.config as {
-      readonly component?: string
-      readonly role?: string
-      readonly container?: boolean
-      readonly editor?: {
-        readonly examples?: readonly Record<string, unknown>[]
-        readonly preview?: IPartPreviewSpec
-      }
-      readonly examples?: readonly Record<string, unknown>[]
-    }
-    if (cfg.role === 'cell') continue
+  for (const u of parts) {
+    const cfg = u.config as IPreviewPartConfig
     /** Exported React component symbol name declared by the part. */
-    const compName =
-      typeof cfg.component === 'string' && cfg.component.length > 0 ? cfg.component : ''
-    if (!compName || !existsSync(u.file)) continue
+    const compName = cfg.component as string
     /** Unique generated import alias for the part component. */
-    const alias = `PartComp_${idx}`
-    idx += 1
+    const alias = aliases.get(u.id) as string
     /** First declared example prop map for this part. */
     const exampleProps = cfg.editor?.examples?.[0] ?? cfg.examples?.[0] ?? {}
     /** Optional declarative preview specification owned by this part. */
     const previewSpec = cfg.editor?.preview
     imports.push(`import { ${compName} as ${alias} } from ${JSON.stringify(u.file)}`)
+    /** Emitted ancestor list, empty when the part declares none. */
+    const parentsField = emitPreviewParents(project, previewSpec?.parents ?? [], aliases)
     entries.push(
-      `  ${JSON.stringify(u.id)}: { Component: ${alias} as ComponentType<Record<string, unknown>>, example: ${JSON.stringify(exampleProps)}, isContainer: ${cfg.container === true ? 'true' : 'false'}${previewSpec ? `, preview: ${JSON.stringify(previewSpec)}` : ''} }`
+      `  ${JSON.stringify(u.id)}: { Component: ${alias} as ComponentType<Record<string, unknown>>, example: ${JSON.stringify(exampleProps)}, isContainer: ${cfg.container === true ? 'true' : 'false'}, ${parentsField}${previewSpec ? `, preview: ${JSON.stringify(previewSpec)}` : ''} }`
     )
   }
 
@@ -71,6 +112,7 @@ export function writePreviewRuntimeEntries(project: IProject, outDir: string): s
     '  readonly Component: ComponentType<Record<string, unknown>>',
     '  readonly example: Readonly<Record<string, unknown>>',
     '  readonly isContainer: boolean',
+    '  readonly parents: readonly { readonly Component: ComponentType<Record<string, unknown>>; readonly props: Readonly<Record<string, unknown>> }[]',
     '  readonly preview?: IPartPreviewSpec',
     '}',
     '',
@@ -141,6 +183,15 @@ export function writePreviewRuntimeEntries(project: IProject, outDir: string): s
     '  return content',
     '}',
     '',
+    'function wrapPreviewParents(parents: IPreviewSpec["parents"], inner: ReactNode, locale: string): ReactNode {',
+    '  let wrapped = inner',
+    '  for (let i = parents.length - 1; i >= 0; i -= 1) {',
+    '    const parent = parents[i] as IPreviewSpec["parents"][number]',
+    '    wrapped = createElement(parent.Component, resolveLocalizedExampleProps(parent.props, locale), wrapped)',
+    '  }',
+    '  return wrapped',
+    '}',
+    '',
     'class SinglePartBoundary extends Component<{ readonly partId: string; readonly children: ReactNode }, { readonly error: string | null }> {',
     '  override state = { error: null as string | null }',
     '  static getDerivedStateFromError(err: unknown) {',
@@ -183,7 +234,7 @@ export function writePreviewRuntimeEntries(project: IProject, outDir: string): s
     '      <div data-testid="single-part-preview-root" data-part-id={props.partId} className="flex min-h-screen w-full items-center justify-center bg-background p-3 text-foreground">',
     '        <SinglePartBoundary partId={props.partId}>',
     '          <div className="flex min-h-[48px] min-w-[120px] max-w-full items-center justify-center">',
-    '            {wrapPreviewNode(spec.preview, <Comp {...renderProps} />, locale)}',
+    '            {wrapPreviewParents(spec.parents, wrapPreviewNode(spec.preview, <Comp {...renderProps} />, locale), locale)}',
     '          </div>',
     '        </SinglePartBoundary>',
     '      </div>',

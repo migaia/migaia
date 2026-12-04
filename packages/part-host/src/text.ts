@@ -32,6 +32,14 @@ export const hostErrorText = {
   materialMissing(path: string, role: string, name: string): string {
     return `${path}: config names ${role} "${name}" but the module does not export it`
   },
+  /** Reported when a node sets a prop or bind its part does not declare. */
+  nodePropUnknown(nodeId: string, partId: string, prop: string): string {
+    return `node "${nodeId}" sets "${prop}", which part "${partId}" does not declare`
+  },
+  /** Reported when a part preview names an ancestor that resolves to no part. */
+  previewParentUnknown(partId: string, parent: string): string {
+    return `part "${partId}" previews inside "${parent}", which is not a part`
+  },
   /** Reported when a `{ $prop }` reference names a prop its fragment does not declare. */
   fragmentPropUnknown(fragmentId: string, nodeId: string, prop: string): string {
     return `fragment "${fragmentId}" node "${nodeId}" references prop "${prop}", which the fragment does not declare`

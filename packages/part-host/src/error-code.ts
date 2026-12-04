@@ -33,6 +33,16 @@ export const HostErrorCode = {
    * `props`. The reference could never receive a host value; declare the prop or fix the name.
    */
   FRAGMENT_PROP_UNKNOWN: 'FRAGMENT_PROP_UNKNOWN',
+  /**
+   * A part's `editor.preview.parents` names an ancestor that resolves to no part. The preview could
+   * not mount the part inside it; fix the part id or remove the ancestor.
+   */
+  PREVIEW_PARENT_UNKNOWN: 'PREVIEW_PARENT_UNKNOWN',
+  /**
+   * A page or fragment node sets a prop or bind its part does not declare (`className` and `style`
+   * are accepted on every node). The value would reach nothing; remove it or use a declared prop.
+   */
+  NODE_PROP_UNKNOWN: 'NODE_PROP_UNKNOWN',
   /** Referenced unit id does not exist in the project or registered plugins. */
   UNIT_NOT_FOUND: 'UNIT_NOT_FOUND',
   /** Unqualified part id matches multiple libraries or plugins and requires `<source>:<id>`. */

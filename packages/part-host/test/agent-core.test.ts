@@ -150,6 +150,7 @@ export default definePart({
   description: 'Displays order rows with status column',
   props: {
     rows: { type: 'arrayOf', item: { type: 'model', model: 'order-input' } },
+    columns: 'array',
     extra: 'any',
     documentedAny: { type: 'any', reason: 'third-party opaque widget ref' }
   },
