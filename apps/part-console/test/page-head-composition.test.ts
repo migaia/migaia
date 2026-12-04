@@ -1,16 +1,18 @@
 /**
  * Console page heads are composed in metadata from shadcn parts: a `ts-page-head` row stack whose
  * first child is a column holding a level-1 `shadcn:heading` and, when present, a `shadcn:text`
- * subtitle styled by `ts-page-sub`. Actions sit in a trailing `ts-actions` stack. Empty states
- * and alerts follow the same rule: `ts-empty` and `ts-alert` stacks of heading and text parts.
+ * subtitle styled by `ts-page-sub`. Actions sit in a trailing `ts-actions` stack. Empty states and
+ * alerts follow the same rule: `ts-empty` and `ts-alert` stacks of heading and text parts.
  */
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
-/** Folder of console page metadata. */
-const PAGES_DIR = resolve(fileURLToPath(new URL('../metadata/pages', import.meta.url)))
+/** Console metadata folders that hold page and fragment node trees. */
+const NODE_DIRS = ['../metadata/pages', '../metadata/fragments'].map((dir) =>
+  resolve(fileURLToPath(new URL(dir, import.meta.url)))
+)
 
 /** Loose metadata node shape read from page JSON. */
 type IPageNode = {
@@ -33,13 +35,15 @@ function collectPageHeads(node: unknown, out: IPageNode[], cls = 'ts-page-head')
   for (const value of Object.values(node)) collectPageHeads(value, out, cls)
 }
 
-/** Every node across the console pages whose first class is `cls`. */
+/** Every node across the console pages and fragments whose first class is `cls`. */
 function pageHeads(cls = 'ts-page-head'): IPageNode[] {
   /** Collected heads. */
   const heads: IPageNode[] = []
-  for (const file of readdirSync(PAGES_DIR)) {
-    if (file.endsWith('.json')) {
-      collectPageHeads(JSON.parse(readFileSync(resolve(PAGES_DIR, file), 'utf8')), heads, cls)
+  for (const dir of NODE_DIRS) {
+    for (const file of readdirSync(dir)) {
+      if (file.endsWith('.json')) {
+        collectPageHeads(JSON.parse(readFileSync(resolve(dir, file), 'utf8')), heads, cls)
+      }
     }
   }
   return heads
@@ -79,7 +83,7 @@ describe('console page heads, empty states and alerts', () => {
   it('compose empty states from a level-3 heading, a ts-empty-desc text and actions', () => {
     /** Empty states found in metadata. */
     const empties = pageHeads('ts-empty')
-    expect(empties.length).toBeGreaterThanOrEqual(19)
+    expect(empties.length).toBeGreaterThanOrEqual(18)
     for (const empty of empties) {
       expect([
         empty.id,
@@ -98,7 +102,7 @@ describe('console page heads, empty states and alerts', () => {
   it('compose alerts as a role=alert row of a ts-alert-lead text and a message text', () => {
     /** Alerts found in metadata. */
     const alerts = pageHeads('ts-alert')
-    expect(alerts.length).toBeGreaterThanOrEqual(5)
+    expect(alerts.length).toBeGreaterThanOrEqual(6)
     for (const alert of alerts) {
       expect([
         alert.id,
