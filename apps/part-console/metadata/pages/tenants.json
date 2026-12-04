@@ -406,7 +406,8 @@
                               "text": {
                                 "$item": "orgDefined"
                               },
-                              "align": "right"
+                              "align": "right",
+                              "placeholder": "—"
                             }
                           },
                           {
@@ -417,7 +418,8 @@
                               "text": {
                                 "$item": "wsOverrides"
                               },
-                              "align": "right"
+                              "align": "right",
+                              "placeholder": "—"
                             }
                           },
                           {
@@ -428,7 +430,8 @@
                               "text": {
                                 "$item": "projOverrides"
                               },
-                              "align": "right"
+                              "align": "right",
+                              "placeholder": "—"
                             }
                           },
                           {
@@ -439,7 +442,8 @@
                               "text": {
                                 "$item": "syncLabel"
                               },
-                              "align": "right"
+                              "align": "right",
+                              "placeholder": "—"
                             }
                           }
                         ]

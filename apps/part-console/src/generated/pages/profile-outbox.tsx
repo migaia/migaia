@@ -1903,7 +1903,7 @@ const Node_profile_outbox_table_c_subject = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    return <Part_shadcn_table_cell text={(item as any)?.['subject'] as any} />
+    return <Part_shadcn_table_cell text={(item as any)?.['subject'] as any} placeholder={'—'} />
   }
 )
 
@@ -1919,6 +1919,7 @@ const Node_profile_outbox_table_c_when = memo(function Node_profile_outbox_table
     <Part_shadcn_table_cell
       text={(item as any)?.['when'] as any}
       align={'right'}
+      placeholder={'—'}
       className={'ts-actions'}
     />
   )

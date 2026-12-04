@@ -366,7 +366,7 @@ const Node_builds_table_c_logs = memo(function Node_builds_table_c_logs(nodeProp
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  return <Part_shadcn_table_cell text={(item as any)?.['logs'] as any} />
+  return <Part_shadcn_table_cell text={(item as any)?.['logs'] as any} placeholder={'—'} />
 })
 
 /** Node "builds-table-c-createdAt" · part shadcn:table-cell · pages/builds-envs.json */
@@ -381,6 +381,7 @@ const Node_builds_table_c_createdAt = memo(function Node_builds_table_c_createdA
     <Part_shadcn_table_cell
       text={(item as any)?.['createdAt'] as any}
       align={'right'}
+      placeholder={'—'}
       className={'ts-actions'}
     />
   )

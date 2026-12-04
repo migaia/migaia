@@ -419,6 +419,7 @@ const Node_org_matrix_table_c_orgDefined = memo(
       <Part_shadcn_table_cell
         text={(item as any)?.['orgDefined'] as any}
         align={'right'}
+        placeholder={'—'}
         className={'ts-actions'}
       />
     )
@@ -438,6 +439,7 @@ const Node_org_matrix_table_c_wsOverrides = memo(
       <Part_shadcn_table_cell
         text={(item as any)?.['wsOverrides'] as any}
         align={'right'}
+        placeholder={'—'}
         className={'ts-actions'}
       />
     )
@@ -457,6 +459,7 @@ const Node_org_matrix_table_c_projOverrides = memo(
       <Part_shadcn_table_cell
         text={(item as any)?.['projOverrides'] as any}
         align={'right'}
+        placeholder={'—'}
         className={'ts-actions'}
       />
     )
@@ -476,6 +479,7 @@ const Node_org_matrix_table_c_syncLabel = memo(
       <Part_shadcn_table_cell
         text={(item as any)?.['syncLabel'] as any}
         align={'right'}
+        placeholder={'—'}
         className={'ts-actions'}
       />
     )

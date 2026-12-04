@@ -1,6 +1,7 @@
 /**
  * Shadcn table primitive part (`shadcn:table-cell`): Data cell (<td>) holding any parts, with
- * optional text and alignment.
+ * optional text and alignment. `placeholder` stands in for empty text, such as a dash for a missing
+ * value.
  */
 import type { ReactNode } from 'react'
 import { TableCell } from '../../ui/table.tsx'
@@ -10,6 +11,7 @@ import type { IShadcnPartInput } from '../../helpers.ts'
 /** Props accepted by `ShadcnTableCell`. */
 type IShadcnTableCellProps = {
   readonly text?: string
+  readonly placeholder?: string
   readonly align?: 'left' | 'center' | 'right'
   readonly testId?: string
   readonly children?: ReactNode
@@ -23,6 +25,7 @@ export default definePart({
   marker: 'attrs',
   props: {
     text: 'string',
+    placeholder: 'string',
     align: { type: 'string', options: ['left', 'center', 'right'] },
     testId: 'string'
   },
@@ -30,7 +33,7 @@ export default definePart({
   editor: {
     examples: [
       { text: { zh: '已支付', en: 'Paid' } },
-      { align: 'left', testId: 'shadcn-table-cell' }
+      { placeholder: '—', align: 'left', testId: 'shadcn-table-cell' }
     ],
     preview: {
       wrapper: 'table > tbody > tr',
@@ -48,6 +51,13 @@ export default definePart({
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
 
+/** Cell text: `text`, or `placeholder` when `text` is missing or empty. */
+function cellText(props: IShadcnTableCellProps): string | undefined {
+  return props.text === undefined || props.text === null || props.text === ''
+    ? props.placeholder
+    : props.text
+}
+
 /** Renders the shadcn `TableCell` element with root attrs, style and children. */
 export function ShadcnTableCell(props: IShadcnTableCellProps) {
   /** Text alignment utility for the cell. */
@@ -62,7 +72,7 @@ export function ShadcnTableCell(props: IShadcnTableCellProps) {
       style={props.style}
       className={`${alignClass} ${props.className ?? ''}`}
     >
-      {props.text}
+      {cellText(props)}
       {props.children}
     </TableCell>
   )

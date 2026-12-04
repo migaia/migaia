@@ -311,7 +311,8 @@
                         "props": {
                           "text": {
                             "$item": "description"
-                          }
+                          },
+                          "placeholder": "—"
                         }
                       },
                       {
@@ -326,7 +327,8 @@
                           "text": {
                             "$item": "version"
                           },
-                          "align": "right"
+                          "align": "right",
+                          "placeholder": "—"
                         }
                       }
                     ]

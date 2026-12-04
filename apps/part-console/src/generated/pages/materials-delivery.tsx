@@ -325,7 +325,7 @@ const Node_materials_table_c_description = memo(
     void itemIndex
     const cond_0 = (useDerive_data_materials_view() as any)?.['hasMaterialDescription']
     if (!cond_0) return null
-    return <Part_shadcn_table_cell text={(item as any)?.['description'] as any} />
+    return <Part_shadcn_table_cell text={(item as any)?.['description'] as any} placeholder={'—'} />
   }
 )
 
@@ -343,6 +343,7 @@ const Node_materials_table_c_version = memo(function Node_materials_table_c_vers
     <Part_shadcn_table_cell
       text={(item as any)?.['version'] as any}
       align={'right'}
+      placeholder={'—'}
       className={'ts-actions'}
     />
   )

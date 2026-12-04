@@ -693,7 +693,8 @@
                             "props": {
                               "text": {
                                 "$item": "dark"
-                              }
+                              },
+                              "placeholder": "—"
                             }
                           },
                           {
@@ -702,7 +703,8 @@
                             "props": {
                               "text": {
                                 "$item": "light"
-                              }
+                              },
+                              "placeholder": "—"
                             }
                           }
                         ]

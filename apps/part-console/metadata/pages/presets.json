@@ -165,7 +165,8 @@
                     "props": {
                       "text": {
                         "$item": "id"
-                      }
+                      },
+                      "placeholder": "—"
                     }
                   },
                   {

@@ -266,7 +266,8 @@
                                   "text": {
                                     "$item": "version"
                                   },
-                                  "align": "right"
+                                  "align": "right",
+                                  "placeholder": "—"
                                 }
                               }
                             ]
@@ -442,7 +443,8 @@
                                 "props": {
                                   "text": {
                                     "$item": "id"
-                                  }
+                                  },
+                                  "placeholder": "—"
                                 }
                               },
                               {
@@ -457,7 +459,8 @@
                                   "text": {
                                     "$item": "version"
                                   },
-                                  "align": "right"
+                                  "align": "right",
+                                  "placeholder": "—"
                                 }
                               }
                             ]
@@ -651,7 +654,8 @@
                                 "props": {
                                   "text": {
                                     "$item": "id"
-                                  }
+                                  },
+                                  "placeholder": "—"
                                 }
                               },
                               {
@@ -666,7 +670,8 @@
                                   "text": {
                                     "$item": "version"
                                   },
-                                  "align": "right"
+                                  "align": "right",
+                                  "placeholder": "—"
                                 }
                               }
                             ]
@@ -836,7 +841,8 @@
                                 "props": {
                                   "text": {
                                     "$item": "email"
-                                  }
+                                  },
+                                  "placeholder": "—"
                                 }
                               },
                               {

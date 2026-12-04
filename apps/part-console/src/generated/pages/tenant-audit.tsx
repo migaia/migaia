@@ -112,6 +112,7 @@ const Node_audit_table_c_when = memo(function Node_audit_table_c_when(nodeProps:
     <Part_shadcn_table_cell
       text={(item as any)?.['when'] as any}
       align={'right'}
+      placeholder={'—'}
       className={'ts-actions'}
     />
   )

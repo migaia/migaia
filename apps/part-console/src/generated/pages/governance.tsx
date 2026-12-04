@@ -739,7 +739,7 @@ const Node_gov_structured_theme_table_c_dark = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    return <Part_shadcn_table_cell text={(item as any)?.['dark'] as any} />
+    return <Part_shadcn_table_cell text={(item as any)?.['dark'] as any} placeholder={'—'} />
   }
 )
 
@@ -752,7 +752,7 @@ const Node_gov_structured_theme_table_c_light = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    return <Part_shadcn_table_cell text={(item as any)?.['light'] as any} />
+    return <Part_shadcn_table_cell text={(item as any)?.['light'] as any} placeholder={'—'} />
   }
 )
 

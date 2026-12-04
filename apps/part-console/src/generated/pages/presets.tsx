@@ -179,7 +179,7 @@ const Node_presets_table_c_id = memo(function Node_presets_table_c_id(nodeProps:
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  return <Part_shadcn_table_cell text={(item as any)?.['id'] as any} />
+  return <Part_shadcn_table_cell text={(item as any)?.['id'] as any} placeholder={'—'} />
 })
 
 /** Node "presets-table-c-version-text" · part shadcn:text · pages/presets.json */

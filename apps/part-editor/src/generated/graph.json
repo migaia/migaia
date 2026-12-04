@@ -4497,7 +4497,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/table-cell/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/table-cell/index.tsx",
-        "line": 52,
+        "line": 62,
         "column": 8
       },
       "origin": "plugin",
@@ -4505,6 +4505,7 @@
       "material": "ShadcnTableCell",
       "propSpec": {
         "text": "string",
+        "placeholder": "string",
         "align": {
           "type": "string",
           "options": ["left", "center", "right"]

@@ -342,7 +342,8 @@
                     "props": {
                       "text": {
                         "$item": "logs"
-                      }
+                      },
+                      "placeholder": "—"
                     }
                   },
                   {
@@ -353,7 +354,8 @@
                       "text": {
                         "$item": "createdAt"
                       },
-                      "align": "right"
+                      "align": "right",
+                      "placeholder": "—"
                     }
                   }
                 ]

@@ -2063,6 +2063,7 @@ const Node_platform_integrations_table_c_version = memo(
       <Part_shadcn_table_cell
         text={(item as any)?.['version'] as any}
         align={'right'}
+        placeholder={'—'}
         className={'ts-actions'}
       />
     )
@@ -2273,7 +2274,7 @@ const Node_platform_presets_table_c_id = memo(function Node_platform_presets_tab
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  return <Part_shadcn_table_cell text={(item as any)?.['id'] as any} />
+  return <Part_shadcn_table_cell text={(item as any)?.['id'] as any} placeholder={'—'} />
 })
 
 /** Node "platform-presets-table-c-version" · part shadcn:table-cell · pages/platform-admin.json */
@@ -2291,6 +2292,7 @@ const Node_platform_presets_table_c_version = memo(
       <Part_shadcn_table_cell
         text={(item as any)?.['version'] as any}
         align={'right'}
+        placeholder={'—'}
         className={'ts-actions'}
       />
     )
@@ -2512,7 +2514,7 @@ const Node_platform_libraries_table_c_id = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    return <Part_shadcn_table_cell text={(item as any)?.['id'] as any} />
+    return <Part_shadcn_table_cell text={(item as any)?.['id'] as any} placeholder={'—'} />
   }
 )
 
@@ -2531,6 +2533,7 @@ const Node_platform_libraries_table_c_version = memo(
       <Part_shadcn_table_cell
         text={(item as any)?.['version'] as any}
         align={'right'}
+        placeholder={'—'}
         className={'ts-actions'}
       />
     )
@@ -2722,7 +2725,7 @@ const Node_platform_users_table_c_email = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    return <Part_shadcn_table_cell text={(item as any)?.['email'] as any} />
+    return <Part_shadcn_table_cell text={(item as any)?.['email'] as any} placeholder={'—'} />
   }
 )
 
