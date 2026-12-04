@@ -504,12 +504,14 @@ describe('console page heads, empty states and alerts', () => {
       table?.children?.[1]?.template?.itemKey,
       cells.map((cell) => cell.part),
       name?.data,
+      name?.props?.gap,
       name?.children?.map((child) => [child.part, child.when]),
       cells.slice(1).map((cell) => cell.children?.[0]?.children?.map((child) => child.part))
     ]).toEqual([
       'name',
       ['shadcn:table-cell', 'shadcn:table-cell', 'shadcn:table-cell'],
       { labelled: { $item: 'labelled' } },
+      '2px',
       [
         ['shadcn:text', { $item: 'labelled' }],
         ['shadcn:button', undefined]
