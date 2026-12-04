@@ -10,7 +10,10 @@ import { bindingText, humanPropLabel } from '@migaia/part-plugin-studio'
 import { describe, expect, it } from 'vitest'
 import { computePropFieldView } from '../metadata/derives/prop-field-view.ts'
 import { computeSelection } from '../metadata/derives/selection.ts'
-import { normalizePropFieldPatch } from '../metadata/helpers/prop-field-patch.ts'
+import {
+  markPropTextCommitted,
+  normalizePropFieldPatch
+} from '../metadata/helpers/prop-field-patch.ts'
 import { studioMessages } from '../metadata/messages/studio.ts'
 import { initial as uiInitial, type IPropTextDraft } from '../metadata/stores/ui.ts'
 import type { IPage, IState } from '../metadata/types.ts'
@@ -339,6 +342,19 @@ describe('prop field view', () => {
 })
 
 describe('prop field patch', () => {
+  it('marks typed text committed only while it still equals the text that was written', () => {
+    /** Draft typed into the title text. */
+    const typed = { nodeId: 'title', name: 'text', zh: '您好', en: 'Hello', committed: false }
+    /** Text written for the title text. */
+    const written = { name: 'text', zh: '您好', en: 'Hello' }
+    expect([
+      markPropTextCommitted(typed, 'title', written),
+      markPropTextCommitted({ ...typed, zh: '您好呀' }, 'title', written),
+      markPropTextCommitted(typed, 'plain', written),
+      markPropTextCommitted(typed, 'title', { ...written, name: 'label' })
+    ]).toEqual([{ ...typed, committed: true }, { ...typed, zh: '您好呀' }, typed, typed])
+  })
+
   it('turns a picked binding key into a binding and the fixed value into no binding', () => {
     expect([
       normalizePropFieldPatch({ op: 'bind-key', name: 'tone', key: TOTAL_KEY }),
@@ -385,18 +401,8 @@ const COMMIT = {
         key: item('textKey'),
         zh: item('zhValue'),
         en: item('enValue'),
-        immediate: true
-      }
-    },
-    {
-      when: item('textChanged'),
-      set: { store: 'ui', select: 'propTextDraft' },
-      value: {
-        nodeId: item('nodeId'),
-        name: item('name'),
-        zh: item('zhValue'),
-        en: item('enValue'),
-        committed: true
+        immediate: true,
+        draft: true
       }
     }
   ]
