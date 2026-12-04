@@ -11,6 +11,8 @@ import { SelectRootAttrs } from '../../select-attrs.ts'
 
 /** Props accepted by `ShadcnSelectTrigger`. */
 type IShadcnSelectTriggerProps = {
+  /** Element id, so a label with a matching `htmlFor` focuses the control. */
+  readonly id?: string
   readonly placeholder?: string
   readonly size?: 'default' | 'sm'
   readonly testId?: string
@@ -28,7 +30,8 @@ export default definePart({
       optionLabels: { default: { zh: '默认', en: 'Default' }, sm: { zh: '小', en: 'Small' } }
     },
     className: 'string',
-    testId: 'string'
+    testId: 'string',
+    id: 'string'
   },
   events: [],
   editor: {
@@ -45,7 +48,8 @@ export default definePart({
         placeholder: { zh: '请选择选项', en: 'Select option' },
         size: 'sm',
         className: 'w-40',
-        testId: 'shadcn-select-trigger'
+        testId: 'shadcn-select-trigger',
+        id: 'status'
       }
     ],
     dropConstraints: { maxChildren: 0 }
@@ -64,6 +68,7 @@ export function ShadcnSelectTrigger(props: IShadcnSelectTriggerProps) {
       {...rootAttrs}
       {...(props.attrs as object)}
       {...testIdAttr(props.testId)}
+      {...(props.id === undefined ? undefined : { id: props.id })}
     >
       <SelectValue placeholder={props.placeholder} />
     </SelectTrigger>

@@ -8,6 +8,8 @@ import type { IShadcnPartInput } from '../../helpers.ts'
 
 /** Props accepted by `ShadcnInput`. */
 type IShadcnInputProps = {
+  /** Element id, so a label with a matching `htmlFor` focuses the control. */
+  readonly id?: string
   readonly value?: string
   readonly placeholder?: string
   readonly type?: string
@@ -30,7 +32,8 @@ export default definePart({
     type: { type: 'string', options: ['text', 'number', 'password', 'email', 'search', 'url'] },
     disabled: 'boolean',
     readOnly: 'boolean',
-    testId: 'string'
+    testId: 'string',
+    id: 'string'
   },
   events: ['change', 'submit', 'blur'],
   eventPayloads: { change: { type: 'string' }, blur: { type: 'string' } },
@@ -44,7 +47,14 @@ export default definePart({
     },
     examples: [
       { placeholder: { zh: '搜索…', en: 'Search...' } },
-      { value: 'Ada', type: 'text', disabled: true, readOnly: true, testId: 'shadcn-input' }
+      {
+        value: 'Ada',
+        type: 'text',
+        disabled: true,
+        readOnly: true,
+        testId: 'shadcn-input',
+        id: 'name'
+      }
     ],
     dropConstraints: { maxChildren: 0 }
   }
@@ -59,6 +69,7 @@ export function ShadcnInput(props: IShadcnInputProps) {
       {...(props.attrs as object)}
       {...testAttr}
       style={props.style}
+      {...(props.id === undefined ? undefined : { id: props.id })}
       type={props.type}
       value={props.value ?? ''}
       placeholder={props.placeholder}

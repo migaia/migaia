@@ -5,6 +5,8 @@ import type { IShadcnPartInput } from '../../helpers.ts'
 
 /** Props accepted by `ShadcnSwitch`. */
 type IShadcnSwitchProps = {
+  /** Element id, so a label with a matching `htmlFor` focuses the control. */
+  readonly id?: string
   readonly checked?: boolean
   readonly label?: string
   readonly disabled?: boolean
@@ -29,7 +31,8 @@ export default definePart({
         sm: { zh: '小', en: 'Small' }
       }
     },
-    testId: 'string'
+    testId: 'string',
+    id: 'string'
   },
   events: ['change'],
   eventPayloads: { change: { type: 'boolean' } },
@@ -43,7 +46,7 @@ export default definePart({
     },
     examples: [
       { label: { zh: '开启通知提醒', en: 'Enable notifications' }, checked: true },
-      { disabled: true, size: 'default', testId: 'shadcn-switch' }
+      { disabled: true, size: 'default', testId: 'shadcn-switch', id: 'notify' }
     ],
     dropConstraints: { maxChildren: 0 }
   }
@@ -61,6 +64,7 @@ export function ShadcnSwitch(props: IShadcnSwitchProps) {
         style={props.style}
         className={props.className}
         size={props.size ?? 'default'}
+        {...(props.id === undefined ? undefined : { id: props.id })}
         checked={Boolean(props.checked)}
         disabled={props.disabled}
         onCheckedChange={(next) => props.onChange?.(Boolean(next))}
@@ -76,6 +80,7 @@ export function ShadcnSwitch(props: IShadcnSwitchProps) {
     >
       <Switch
         size={props.size ?? 'default'}
+        {...(props.id === undefined ? undefined : { id: props.id })}
         checked={Boolean(props.checked)}
         disabled={props.disabled}
         onCheckedChange={(next) => props.onChange?.(Boolean(next))}
