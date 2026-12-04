@@ -44,16 +44,19 @@ export async function setFragmentParam(
   if (!saved?.name || draft.page === undefined || !draft.selected) return
   /** Selected fragment instance. */
   const nodeId = draft.selected
+  /** Drafts when the field was left. */
+  const committed = (ctx.stores.ui.get() as IUiState).fragmentParamDrafts
   /** Value to write, if the drafts changed the parameter. */
-  const detail = fragmentParamCommit(
-    nodeId,
-    saved,
-    (ctx.stores.ui.get() as IUiState).fragmentParamDrafts
-  )
+  const detail = fragmentParamCommit(nodeId, saved, committed)
   if (detail !== undefined) await writeFragmentParam(ctx, draft, detail)
   ctx.stores.ui.update((u) => ({
     ...u,
-    fragmentParamDrafts: withoutParamDrafts((u as IUiState).fragmentParamDrafts, nodeId, saved.name)
+    fragmentParamDrafts: withoutParamDrafts(
+      (u as IUiState).fragmentParamDrafts,
+      committed,
+      nodeId,
+      saved.name
+    )
   }))
 }
 

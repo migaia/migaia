@@ -1343,7 +1343,7 @@
       "path": "helpers/fragment-param-commit.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/fragment-param-commit.ts",
-        "line": 61,
+        "line": 68,
         "column": 16
       },
       "origin": "project"

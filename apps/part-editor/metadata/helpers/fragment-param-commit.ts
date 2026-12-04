@@ -44,17 +44,24 @@ export function fragmentParamCommit(
     : { name: saved.name, value: paramValueOf(saved.type, text) }
 }
 
-/** `drafts` without the fields of parameter `name` on node `nodeId`. */
+/**
+ * `drafts` without the fields of parameter `name` on node `nodeId` that still hold the text
+ * `committed` had for them; text typed into a field while the commit wrote stays a draft.
+ */
 export function withoutParamDrafts(
   drafts: IFragmentParamDrafts,
+  committed: IFragmentParamDrafts,
   nodeId: string,
   name: string
 ): IFragmentParamDrafts {
   /** Drafts kept. */
   const next = { ...drafts }
   // Bounded by the three fields of one parameter.
-  for (const field of ['zh', 'en', 'value'] as const)
-    delete next[fragmentDraftKey(nodeId, name, field)]
+  for (const field of ['zh', 'en', 'value'] as const) {
+    /** Draft key of this field. */
+    const key = fragmentDraftKey(nodeId, name, field)
+    if (next[key] === committed[key]) delete next[key]
+  }
   return next
 }
 
