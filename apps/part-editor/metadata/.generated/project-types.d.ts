@@ -40,6 +40,7 @@ export type IProjectEffectId =
   | 'select-node'
   | 'hover-node'
   | 'set-theme'
+  | 'preset-block-draft'
   | 'open-fragment-editor'
   | 'create-unit'
   | 'graph-clear-focus'
@@ -73,6 +74,7 @@ export type IProjectEffectId =
   | 'designer-write'
   | 'set-fragment-param'
   | 'save-store'
+  | 'apply-preset-block'
   | 'apply-state'
   | 'designer-save'
   | 'switch-page'
@@ -242,7 +244,6 @@ export type IProjectPartId =
   | 'studio:asset-picker'
   | 'studio:a11y-editor'
   | 'studio:event-add'
-  | 'studio:preset-block-form'
   | 'studio:audit-table'
   | 'studio:layout-editor'
   | 'studio:structure-toolbar'
@@ -460,6 +461,7 @@ export type IProjectUnitExports = {
   readonly 'effect:select-node': 'selectNode'
   readonly 'effect:hover-node': 'hoverNode'
   readonly 'effect:set-theme': 'resolveThemeMode' | 'applyThemeToDocument' | 'setTheme'
+  readonly 'effect:preset-block-draft': 'presetBlockDraft'
   readonly 'effect:open-fragment-editor': 'openFragmentEditor'
   readonly 'effect:create-unit': 'createUnit'
   readonly 'effect:graph-clear-focus': 'graphClearFocus'
@@ -467,7 +469,7 @@ export type IProjectUnitExports = {
   readonly 'effect:add-event': 'addEvent'
   readonly 'effect:apply-page-settings': 'applyPageSettings'
   readonly 'effect:graph-toggle-kind': 'graphToggleKind'
-  readonly 'effect:save-preset': 'savePreset'
+  readonly 'effect:save-preset': 'savePreset' | 'startPresetEdit' | 'finishPresetEdit'
   readonly 'effect:designer-select': 'designerSelect'
   readonly 'effect:unit-draft-change': 'unitDraftChange'
   readonly 'effect:switch-target': 'switchTarget'
@@ -493,6 +495,7 @@ export type IProjectUnitExports = {
   readonly 'effect:designer-write': 'designerWrite'
   readonly 'effect:set-fragment-param': 'setFragmentParam'
   readonly 'effect:save-store': 'saveStore'
+  readonly 'effect:apply-preset-block': 'applyPresetBlock'
   readonly 'effect:apply-state': 'applyState'
   readonly 'effect:designer-save': 'designerSave'
   readonly 'effect:switch-page': 'switchPage'
@@ -543,6 +546,7 @@ export type IProjectUnitExports = {
     | 'updateChainModifierMs'
   readonly 'helper:fragment-param-fields': 'fragmentDraftKey' | 'draftOr' | 'fragmentParamFields'
   readonly 'helper:draft-write-order': 'draftWriteOrder'
+  readonly 'helper:preset-drafts': 'withoutKey'
   readonly 'helper:e4-ops':
     | 'applyBaseLayoutClassName'
     | 'applyResponsiveLayoutPatch'
@@ -794,7 +798,6 @@ export type IProjectUnitExports = {
   readonly 'part:studio:asset-picker': 'AssetPicker'
   readonly 'part:studio:a11y-editor': 'StudioA11yEditor'
   readonly 'part:studio:event-add': 'eventLabel' | 'StudioEventAdd'
-  readonly 'part:studio:preset-block-form': 'StudioPresetBlockForm'
   readonly 'part:studio:audit-table': 'WorkbenchAuditTable'
   readonly 'part:studio:layout-editor': 'StudioLayoutEditor'
   readonly 'part:studio:structure-toolbar': 'StudioStructureToolbar'
@@ -944,6 +947,14 @@ export type IProjectEffectContextMap = {
   readonly 'set-theme': {
     readonly detail: IProjectModel_studio_action
     readonly stores: { readonly ui: IStoreHandle<IProjectStoreState_ui> }
+    readonly resources: {}
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
+  readonly 'preset-block-draft': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: { readonly presets: IStoreHandle<IProjectStoreState_presets> }
     readonly resources: {}
     readonly features?: {}
     readonly raise: IErrorRaiser<string>
@@ -1291,6 +1302,17 @@ export type IProjectEffectContextMap = {
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
   }
+  readonly 'apply-preset-block': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: {
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+      readonly presets: IStoreHandle<IProjectStoreState_presets>
+    }
+    readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
   readonly 'apply-state': {
     readonly detail: IProjectModel_studio_action
     readonly stores: {
@@ -1497,7 +1519,10 @@ export type IProjectDeriveDepsMap = {
     readonly project: IProjectStoreState_project
     readonly ui: IProjectStoreState_ui
   }
-  readonly 'presets-view': { readonly presets: IProjectStoreState_presets }
+  readonly 'presets-view': {
+    readonly presets: IProjectStoreState_presets
+    readonly ui: IProjectStoreState_ui
+  }
   readonly 'fragments-view': {
     readonly project: IProjectStoreState_project
     readonly ui: IProjectStoreState_ui

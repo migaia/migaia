@@ -5,12 +5,14 @@ import {
   i18n,
   useDerive_presets_view,
   run_load_presets,
-  store_ui,
-  type IState_ui,
+  store_presets,
   run_save_preset,
-  store_presets
+  run_preset_block_draft,
+  run_apply_preset_block,
+  store_ui,
+  type IState_ui
 } from '../wiring.ts'
-import { memo, useRef, useCallback, useEffect } from 'react'
+import { memo, useRef, useCallback, useEffect, useMemo } from 'react'
 import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ShadcnSelectTrigger as Part_shadcn_select_trigger } from '@migaia/part-plugin-shadcn/parts/select-trigger'
@@ -19,7 +21,14 @@ import { ShadcnSelectContent as Part_shadcn_select_content } from '@migaia/part-
 import { ShadcnSelect as Part_shadcn_select } from '@migaia/part-plugin-shadcn/parts/select'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { StudioToolbar as Part_studio_toolbar } from '@migaia/part-plugin-studio/parts/toolbar'
-import { StudioPresetBlockForm as Part_studio_preset_block_form } from '@migaia/part-plugin-studio/parts/preset-block-form'
+import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
+import { ShadcnBadge as Part_shadcn_badge } from '@migaia/part-plugin-shadcn/parts/badge'
+import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
+import { ShadcnCardTitle as Part_shadcn_card_title } from '@migaia/part-plugin-shadcn/parts/card-title'
+import { ShadcnCardHeader as Part_shadcn_card_header } from '@migaia/part-plugin-shadcn/parts/card-header'
+import { ShadcnTextarea as Part_shadcn_textarea } from '@migaia/part-plugin-shadcn/parts/textarea'
+import { ShadcnCardContent as Part_shadcn_card_content } from '@migaia/part-plugin-shadcn/parts/card-content'
+import { ShadcnCard as Part_shadcn_card } from '@migaia/part-plugin-shadcn/parts/card'
 import { StudioPresetPreview as Part_studio_preset_preview } from '@migaia/part-plugin-studio/parts/preset-preview'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
@@ -146,8 +155,67 @@ const Node_presets_toolbar = memo(function Node_presets_toolbar() {
   )
 })
 
-/** Node "presets-form" · part studio:preset-block-form · pages/presets.json */
-const Node_presets_form = memo(function Node_presets_form() {
+/** Node "preset-name-label" · part shadcn:text · pages/presets.json */
+const Node_preset_name_label = memo(function Node_preset_name_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:presetNameLabel')}
+      className={'text-xs font-medium text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "preset-name-input" · part shadcn:input · pages/presets.json */
+const Node_preset_name_input = memo(function Node_preset_name_input() {
+  const t = useT(i18n)
+  const value = (useDerive_presets_view() as any)?.['nameValue']
+  const attr_aria_label = t('studio:presetNameLabel')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_presets.setField('nameDraft', { edited: true, text: detail })
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_input
+      placeholder={t('studio:presetNameHint')}
+      value={value}
+      attrs={attrs}
+      className={'h-8 text-xs'}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "preset-name-field" · part shadcn:stack · pages/presets.json */
+const Node_preset_name_field = memo(function Node_preset_name_field() {
+  return (
+    <Part_shadcn_stack gap={'2'} className={'flex-1'}>
+      <Node_preset_name_label />
+      <Node_preset_name_input />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "preset-id" · part shadcn:badge · pages/presets.json */
+const Node_preset_id = memo(function Node_preset_id() {
+  const text = (useDerive_presets_view() as any)?.['presetId']
+  return (
+    <Part_shadcn_badge
+      variant={'outline'}
+      text={text}
+      className={'h-8 px-2.5 font-mono text-[11px]'}
+    />
+  )
+})
+
+/** Node "preset-save" · part shadcn:button · pages/presets.json */
+const Node_preset_save = memo(function Node_preset_save() {
+  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -155,20 +223,318 @@ const Node_presets_form = memo(function Node_presets_form() {
       mountedRef.current = false
     }
   }, [])
-  const preset = (useDerive_presets_view() as any)?.['draft']
-  const locale = useSelect(store_ui, sel_ui_locale)
-  const genRef_change = useRef(0)
-  const onChange = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_change.current
-    try {
-      await run_save_preset(detail)
-      if (!mountedRef.current || genRef_change.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_change.current !== __gen) return
-      reportAppError(__unhandled, i18n)
+  const genRef_press = useRef(0)
+  const stepVal_0 = (useDerive_presets_view() as any)?.['namedDraft']
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_save_preset({ preset: stepVal_0, save: true })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        store_presets.setField('nameDraft', { edited: false, text: '' })
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0]
+  )
+  return (
+    <Part_shadcn_button
+      variant={'outline'}
+      testId={'btn-preset-save'}
+      label={t('studio:presetSaveBtn')}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "preset-name-row" · part shadcn:stack · pages/presets.json */
+const Node_preset_name_row = memo(function Node_preset_name_row() {
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      align={'end'}
+      gap={'3'}
+      className={'rounded-md border border-border bg-card p-3'}
+    >
+      <Node_preset_name_field />
+      <Node_preset_id />
+      <Node_preset_save />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "preset-block-title" · part shadcn:card-title · pages/presets.json */
+const Node_preset_block_title = memo(function Node_preset_block_title(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const text = (item as any)?.['title']
+  return <Part_shadcn_card_title text={text} className={'text-xs font-semibold'} />
+})
+
+/** Node "preset-block-file" · part shadcn:badge · pages/presets.json */
+const Node_preset_block_file = memo(function Node_preset_block_file(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const text = (item as any)?.['outputFile']
+  return <Part_shadcn_badge variant={'outline'} text={text} className={'font-mono text-[10px]'} />
+})
+
+/** Node "preset-block-heading" · part shadcn:stack · pages/presets.json */
+const Node_preset_block_heading = memo(function Node_preset_block_heading(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack direction={'row'} align={'center'} gap={'2'}>
+      <Node_preset_block_title item={item} itemIndex={itemIndex} />
+      <Node_preset_block_file item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "preset-block-version" · part shadcn:badge · pages/presets.json */
+const Node_preset_block_version = memo(function Node_preset_block_version(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const text = (item as any)?.['version']
+  return <Part_shadcn_badge variant={'secondary'} text={text} className={'font-mono text-[10px]'} />
+})
+
+/** Node "preset-block-header" · part shadcn:card-header · pages/presets.json */
+const Node_preset_block_header = memo(function Node_preset_block_header(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_card_header className={'flex flex-row items-center justify-between px-3 py-0'}>
+      <Node_preset_block_heading item={item} itemIndex={itemIndex} />
+      <Node_preset_block_version item={item} itemIndex={itemIndex} />
+    </Part_shadcn_card_header>
+  )
+})
+
+/** Node "preset-block-summary" · part shadcn:text · pages/presets.json */
+const Node_preset_block_summary = memo(function Node_preset_block_summary(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['summary'] as any}
+      className={'text-[11px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "preset-block-input" · part shadcn:textarea · pages/presets.json */
+const Node_preset_block_input = memo(function Node_preset_block_input(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
     }
   }, [])
-  return <Part_studio_preset_block_form preset={preset} locale={locale} onChange={onChange} />
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const value = (item as any)?.['text']
+  const testId = (item as any)?.['inputTestId']
+  const attr_aria_invalid = (item as any)?.['hasError']
+  const attr_aria_label = (item as any)?.['title']
+  const attrs = useMemo(
+    () => ({ 'aria-invalid': attr_aria_invalid, 'aria-label': attr_aria_label }),
+    [attr_aria_invalid, attr_aria_label]
+  )
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_preset_block_draft({ key: (item as any)?.['key'], text: detail })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_textarea
+      rows={4}
+      value={value}
+      testId={testId}
+      attrs={attrs}
+      className={'font-mono text-[11px] leading-snug'}
+      onChange={onChange}
+    />
+  )
+})
+
+const ATTRS_preset_block_error = { role: 'alert' } as const
+/** Node "preset-block-error" · part shadcn:text · pages/presets.json */
+const Node_preset_block_error = memo(function Node_preset_block_error(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!(item as any)?.['hasError']) return null
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['error'] as any}
+      attrs={ATTRS_preset_block_error}
+      className={'font-mono text-[11px] text-destructive'}
+    />
+  )
+})
+
+/** Node "preset-block-apply" · part shadcn:button · pages/presets.json */
+const Node_preset_block_apply = memo(function Node_preset_block_apply(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const label = (item as any)?.['applyLabel']
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_apply_preset_block({ key: (item as any)?.['key'] })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_button
+      variant={'outline'}
+      label={label}
+      className={'rounded-[6px]'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "preset-block-actions" · part shadcn:stack · pages/presets.json */
+const Node_preset_block_actions = memo(function Node_preset_block_actions(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack direction={'row'} justify={'end'} gap={'2'}>
+      <Node_preset_block_apply item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "preset-block-content" · part shadcn:card-content · pages/presets.json */
+const Node_preset_block_content = memo(function Node_preset_block_content(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_card_content className={'flex flex-col gap-2 px-3 py-0'}>
+      <Node_preset_block_summary item={item} itemIndex={itemIndex} />
+      <Node_preset_block_input item={item} itemIndex={itemIndex} />
+      <Node_preset_block_error item={item} itemIndex={itemIndex} />
+      <Node_preset_block_actions item={item} itemIndex={itemIndex} />
+    </Part_shadcn_card_content>
+  )
+})
+
+/** Node "preset-block" · part shadcn:card · pages/presets.json */
+const Node_preset_block = memo(function Node_preset_block(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const attr_data_testid = (item as any)?.['cardTestId']
+  const attrs = useMemo(() => ({ 'data-testid': attr_data_testid }), [attr_data_testid])
+  return (
+    <Part_shadcn_card attrs={attrs} className={'gap-2 py-2.5'}>
+      <Node_preset_block_header item={item} itemIndex={itemIndex} />
+      <Node_preset_block_content item={item} itemIndex={itemIndex} />
+    </Part_shadcn_card>
+  )
+})
+
+/** Node "preset-blocks" · part shadcn:stack · pages/presets.json */
+const Node_preset_blocks = memo(function Node_preset_blocks() {
+  const tplRows = (useDerive_presets_view() as any)?.['blockRows']
+  return (
+    <Part_shadcn_stack className={'grid grid-cols-1 gap-4 xl:grid-cols-2'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_preset_block
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+const ATTRS_presets_form = { 'data-testid': 'preset-block-form' } as const
+/** Node "presets-form" · part shadcn:stack · pages/presets.json */
+const Node_presets_form = memo(function Node_presets_form() {
+  return (
+    <Part_shadcn_stack gap={'4'} attrs={ATTRS_presets_form}>
+      <Node_preset_name_row />
+      <Node_preset_blocks />
+    </Part_shadcn_stack>
+  )
 })
 
 /** Node "presets-preview" · part studio:preset-preview · pages/presets.json */

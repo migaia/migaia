@@ -117,20 +117,332 @@
         "children": [
           {
             "id": "presets-form",
-            "part": "studio:preset-block-form",
-            "bind": {
-              "preset": {
-                "derive": "presets-view",
-                "select": "draft"
-              },
-              "locale": {
-                "store": "ui",
-                "select": "locale"
-              }
+            "part": "shadcn:stack",
+            "data": {
+              "testid": "preset-block-form"
             },
-            "on": {
-              "change": "save-preset"
-            }
+            "props": {
+              "gap": "4"
+            },
+            "children": [
+              {
+                "id": "preset-name-row",
+                "part": "shadcn:stack",
+                "className": "rounded-md border border-border bg-card p-3",
+                "props": {
+                  "direction": "row",
+                  "align": "end",
+                  "gap": "3"
+                },
+                "children": [
+                  {
+                    "id": "preset-name-field",
+                    "part": "shadcn:stack",
+                    "className": "flex-1",
+                    "props": {
+                      "gap": "2"
+                    },
+                    "children": [
+                      {
+                        "id": "preset-name-label",
+                        "part": "shadcn:text",
+                        "className": "text-xs font-medium text-muted-foreground",
+                        "props": {
+                          "variant": "inherit",
+                          "text": {
+                            "$t": "studio:presetNameLabel"
+                          }
+                        }
+                      },
+                      {
+                        "id": "preset-name-input",
+                        "part": "shadcn:input",
+                        "className": "h-8 text-xs",
+                        "aria": {
+                          "label": {
+                            "$t": "studio:presetNameLabel"
+                          }
+                        },
+                        "props": {
+                          "placeholder": {
+                            "$t": "studio:presetNameHint"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "derive": "presets-view",
+                            "select": "nameValue"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "presets",
+                                  "select": "nameDraft"
+                                },
+                                "value": {
+                                  "edited": true,
+                                  "text": {
+                                    "$event": true
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "preset-id",
+                    "part": "shadcn:badge",
+                    "className": "h-8 px-2.5 font-mono text-[11px]",
+                    "props": {
+                      "variant": "outline"
+                    },
+                    "bind": {
+                      "text": {
+                        "derive": "presets-view",
+                        "select": "presetId"
+                      }
+                    }
+                  },
+                  {
+                    "id": "preset-save",
+                    "part": "shadcn:button",
+                    "props": {
+                      "variant": "outline",
+                      "testId": "btn-preset-save",
+                      "label": {
+                        "$t": "studio:presetSaveBtn"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "save-preset",
+                            "args": {
+                              "preset": {
+                                "derive": "presets-view",
+                                "select": "namedDraft"
+                              },
+                              "save": true
+                            }
+                          },
+                          {
+                            "set": {
+                              "store": "presets",
+                              "select": "nameDraft"
+                            },
+                            "value": {
+                              "edited": false,
+                              "text": ""
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "preset-blocks",
+                "part": "shadcn:stack",
+                "className": "grid grid-cols-1 gap-4 xl:grid-cols-2",
+                "template": {
+                  "rows": {
+                    "derive": "presets-view",
+                    "select": "blockRows"
+                  },
+                  "itemKey": "key"
+                },
+                "children": [
+                  {
+                    "id": "preset-block",
+                    "part": "shadcn:card",
+                    "className": "gap-2 py-2.5",
+                    "data": {
+                      "testid": {
+                        "$item": "cardTestId"
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "preset-block-header",
+                        "part": "shadcn:card-header",
+                        "className": "flex flex-row items-center justify-between px-3 py-0",
+                        "children": [
+                          {
+                            "id": "preset-block-heading",
+                            "part": "shadcn:stack",
+                            "props": {
+                              "direction": "row",
+                              "align": "center",
+                              "gap": "2"
+                            },
+                            "children": [
+                              {
+                                "id": "preset-block-title",
+                                "part": "shadcn:card-title",
+                                "className": "text-xs font-semibold",
+                                "bind": {
+                                  "text": {
+                                    "$item": "title"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "preset-block-file",
+                                "part": "shadcn:badge",
+                                "className": "font-mono text-[10px]",
+                                "props": {
+                                  "variant": "outline"
+                                },
+                                "bind": {
+                                  "text": {
+                                    "$item": "outputFile"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "preset-block-version",
+                            "part": "shadcn:badge",
+                            "className": "font-mono text-[10px]",
+                            "props": {
+                              "variant": "secondary"
+                            },
+                            "bind": {
+                              "text": {
+                                "$item": "version"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "preset-block-content",
+                        "part": "shadcn:card-content",
+                        "className": "flex flex-col gap-2 px-3 py-0",
+                        "children": [
+                          {
+                            "id": "preset-block-summary",
+                            "part": "shadcn:text",
+                            "className": "text-[11px] text-muted-foreground",
+                            "props": {
+                              "variant": "inherit",
+                              "text": {
+                                "$item": "summary"
+                              }
+                            }
+                          },
+                          {
+                            "id": "preset-block-input",
+                            "part": "shadcn:textarea",
+                            "className": "font-mono text-[11px] leading-snug",
+                            "aria": {
+                              "invalid": {
+                                "$item": "hasError"
+                              },
+                              "label": {
+                                "$item": "title"
+                              }
+                            },
+                            "props": {
+                              "rows": 4
+                            },
+                            "bind": {
+                              "value": {
+                                "$item": "text"
+                              },
+                              "testId": {
+                                "$item": "inputTestId"
+                              }
+                            },
+                            "on": {
+                              "change": {
+                                "steps": [
+                                  {
+                                    "effect": "preset-block-draft",
+                                    "args": {
+                                      "key": {
+                                        "$item": "key"
+                                      },
+                                      "text": {
+                                        "$event": true
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "id": "preset-block-error",
+                            "part": "shadcn:text",
+                            "className": "font-mono text-[11px] text-destructive",
+                            "when": {
+                              "$item": "hasError"
+                            },
+                            "aria": {
+                              "role": "alert"
+                            },
+                            "props": {
+                              "variant": "inherit",
+                              "text": {
+                                "$item": "error"
+                              }
+                            }
+                          },
+                          {
+                            "id": "preset-block-actions",
+                            "part": "shadcn:stack",
+                            "props": {
+                              "direction": "row",
+                              "justify": "end",
+                              "gap": "2"
+                            },
+                            "children": [
+                              {
+                                "id": "preset-block-apply",
+                                "part": "shadcn:button",
+                                "className": "rounded-[6px]",
+                                "props": {
+                                  "variant": "outline"
+                                },
+                                "bind": {
+                                  "label": {
+                                    "$item": "applyLabel"
+                                  }
+                                },
+                                "on": {
+                                  "press": {
+                                    "steps": [
+                                      {
+                                        "effect": "apply-preset-block",
+                                        "args": {
+                                          "key": {
+                                            "$item": "key"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           },
           {
             "id": "presets-preview",

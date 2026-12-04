@@ -26,7 +26,11 @@ export async function loadPresets(ctx: IProjectEffectContext<'load-presets'>): P
   ctx.stores.presets.update((p) => ({
     ...p,
     loading: true,
-    status: 'Loading presets…'
+    status: 'Loading presets…',
+    // A loaded preset replaces the draft, so text typed for the previous one is dropped.
+    nameDraft: { edited: false, text: '' },
+    blockDrafts: {},
+    blockErrors: {}
   }))
 
   const res = (await ctx.resources['dev-server'].listPresets()) as {

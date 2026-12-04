@@ -49,6 +49,8 @@ import { computeGraphView as compute_graph_view } from '../../metadata/derives/g
 import { computeAgentMapView as compute_agent_map_view } from '../../metadata/derives/agent-map-view.ts'
 import { loadPresets as effect_load_presets } from '../../metadata/effects/load-presets.ts'
 import { savePreset as effect_save_preset } from '../../metadata/effects/save-preset.ts'
+import { presetBlockDraft as effect_preset_block_draft } from '../../metadata/effects/preset-block-draft.ts'
+import { applyPresetBlock as effect_apply_preset_block } from '../../metadata/effects/apply-preset-block.ts'
 import { loadStudio as effect_load_studio } from '../../metadata/effects/load-studio.ts'
 import { undoDraft as effect_undo } from '../../metadata/effects/undo.ts'
 import { redoDraft as effect_redo } from '../../metadata/effects/redo.ts'
@@ -145,6 +147,7 @@ export const resource_dev_server = {
 
 // derives: hoisted module-level selectors with field-level subscriptions
 const selectIdentity = <T>(state: T): T => state
+const sel_ui_locale = (s: IState_ui) => s.locale
 const sel_draft_page = (s: IState_draft) => s.page
 const sel_draft_past = (s: IState_draft) => s.past
 const sel_draft_future = (s: IState_draft) => s.future
@@ -152,7 +155,6 @@ const sel_project_projectId = (s: IState_project) => s.projectId
 const sel_project_projects = (s: IState_project) => s.projects
 const sel_project_state = (s: IState_project) => s.state
 const sel_ui_writeStatus = (s: IState_ui) => s.writeStatus
-const sel_ui_locale = (s: IState_ui) => s.locale
 const sel_designer_open = (s: IState_designer) => s.open
 const sel_designer_layoutId = (s: IState_designer) => s.layoutId
 const sel_designer_nameZh = (s: IState_designer) => s.nameZh
@@ -186,12 +188,16 @@ const sel_ui_agentActivity = (s: IState_ui) => s.agentActivity
 const sel_ui_resolvedTheme = (s: IState_ui) => s.resolvedTheme
 export function useDerive_presets_view(params?: Readonly<Record<string, unknown>>) {
   const read_presets = useSelect(store_presets, selectIdentity)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
   return useMemo(
     () =>
       params === undefined
-        ? (compute_presets_view as any)({ presets: read_presets })
-        : (compute_presets_view as any)({ presets: read_presets }, params),
-    [read_presets, params]
+        ? (compute_presets_view as any)({ presets: read_presets, ui: { locale: read_ui_locale } })
+        : (compute_presets_view as any)(
+            { presets: read_presets, ui: { locale: read_ui_locale } },
+            params
+          ),
+    [read_presets, read_ui_locale, params]
   )
 }
 export function useDerive_toolbar_view(params?: Readonly<Record<string, unknown>>) {
@@ -887,6 +893,24 @@ export const run_save_preset = (detail?: unknown, signal?: AbortSignal) => {
   return effect_save_preset({
     detail: detail as never,
     stores: { presets: store_presets },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_preset_block_draft = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_preset_block_draft({
+    detail: detail as never,
+    stores: { presets: store_presets },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_apply_preset_block = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_apply_preset_block({
+    detail: detail as never,
+    stores: { ui: store_ui, presets: store_presets },
     resources: { 'dev-server': resource_dev_server } as never,
     raise: raiseAppError,
     signal

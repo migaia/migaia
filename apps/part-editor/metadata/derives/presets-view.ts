@@ -1,24 +1,81 @@
 /**
- * Presets page projection: maps `stores/presets.ts` into Select options, active preset spec,
- * rendered preview files, and status text for `/studio/presets`.
+ * Presets page projection: maps `stores/presets.ts` into Select options, the active preset spec,
+ * the name and block cards of the form, rendered preview files, and status text for
+ * `/studio/presets`.
  */
-import { defineDerive } from '@migaia/part-host'
+import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
+import { PRESET_BLOCK_KEYS, PRESET_BLOCK_META } from '../helpers/preset-ops.ts'
+import { studioMessages } from '../messages/studio.ts'
 import type { IPresetsState } from '../stores/presets.ts'
 import type { ISelectOption } from '../types.ts'
+import type { IPresetBlockKey, IPresetSpec } from '../types-ext.ts'
 
-/** Projects preset switcher options and active preset view state. */
-export function computePresetsView(stores: { readonly presets: IPresetsState }) {
+/** Localized studio messages of one locale. */
+type IStudioCatalog = (typeof studioMessages)[keyof typeof studioMessages]
+
+/** Message key of the summary of each preset block. */
+const PRESET_SUMMARY_KEYS = {
+  shadcn: 'presetSummaryShadcn',
+  tailwind: 'presetSummaryTailwind',
+  vite: 'presetSummaryVite',
+  tsconfig: 'presetSummaryTsconfig',
+  oxc: 'presetSummaryOxc',
+  packageManager: 'presetSummaryPackageManager',
+  packageJson: 'presetSummaryPackageJson',
+  git: 'presetSummaryGit',
+  partConfig: 'presetSummaryPartConfig'
+} as const satisfies Record<IPresetBlockKey, keyof IStudioCatalog>
+
+/** One block card of the form: what it writes, its text, and why its last apply was refused. */
+function blockRow(presets: IPresetsState, key: IPresetBlockKey, catalog: IStudioCatalog) {
+  /** Saved block, if the preset has one. */
+  const block = presets.draft.blocks?.[key]
+  /** Fixed title and output file of the block. */
+  const meta = PRESET_BLOCK_META[key]
+  /** Refusal of the last apply, empty when there is none. */
+  const error = presets.blockErrors[key] ?? ''
+  return {
+    key,
+    title: meta.title,
+    outputFile: meta.outputFile,
+    summary: catalog[PRESET_SUMMARY_KEYS[key]],
+    version: `v${String(block?.version ?? '1.0.0')}`,
+    text: presets.blockDrafts[key] ?? JSON.stringify(block ?? { version: '1.0.0' }, null, 2),
+    error,
+    hasError: error !== '',
+    cardTestId: `preset-block-${key}`,
+    inputTestId: `preset-block-input-${key}`,
+    applyLabel: `${catalog.presetApplyPrefix} ${key}`
+  }
+}
+
+/** Projects preset switcher options, the active preset and the form cards. */
+export function computePresetsView(stores: {
+  readonly presets: IPresetsState
+  readonly ui: { readonly locale: 'en' | 'zh' }
+}) {
   /** Current presets store snapshot. */
   const p = stores.presets
+  /** Localized studio messages. */
+  const catalog = studioMessages[normalizeUiLocale(stores.ui.locale)]
   /** Select options for switching between local `.preset.json` templates. */
   const presetOptions: ISelectOption[] = p.presets.map((item) => ({
     value: item.id,
     label: item.name ? `${item.name} (${item.id})` : item.id
   }))
+  /** Name the form shows: the typed one, else the saved one. */
+  const nameValue = p.nameDraft.edited ? p.nameDraft.text : (p.draft.name ?? '')
+  /** Active preset under the name the form shows. */
+  const namedDraft: IPresetSpec = p.nameDraft.edited ? { ...p.draft, name: nameValue } : p.draft
   return {
     activeId: p.activeId,
     presetOptions,
     draft: p.draft,
+    presetId: p.draft.id,
+    nameValue,
+    namedDraft,
+    // Bounded: PRESET_BLOCK_KEYS is the fixed list of 9 preset blocks.
+    blockRows: PRESET_BLOCK_KEYS.map((key) => blockRow(p, key, catalog)),
     files: p.files,
     activeFile: p.activeFile,
     status: p.status,
@@ -27,6 +84,6 @@ export function computePresetsView(stores: { readonly presets: IPresetsState }) 
 }
 
 export default defineDerive({
-  reads: ['presets'],
+  reads: ['presets', 'ui.locale'],
   compute: 'computePresetsView'
 })

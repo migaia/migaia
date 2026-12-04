@@ -17,57 +17,45 @@ export const PRESET_BLOCK_KEYS: readonly IPresetBlockKey[] = [
   'partConfig'
 ] as const
 
-/** Human-readable metadata for each of the 9 versioned preset blocks. */
+/** Title and generated file of each of the 9 versioned preset blocks; summaries are app messages. */
 export const PRESET_BLOCK_META: Readonly<
-  Record<
-    IPresetBlockKey,
-    { readonly title: string; readonly outputFile: string; readonly summary: string }
-  >
+  Record<IPresetBlockKey, { readonly title: string; readonly outputFile: string }>
 > = {
   shadcn: {
     title: 'shadcn/ui',
-    outputFile: 'components.json',
-    summary: 'UI component registry, style, aliases, and RSC flags'
+    outputFile: 'components.json'
   },
   tailwind: {
     title: 'Tailwind CSS',
-    outputFile: 'src/index.css',
-    summary: 'Tailwind v4 theme import and design tokens'
+    outputFile: 'src/index.css'
   },
   vite: {
     title: 'Vite',
-    outputFile: 'vite.config.ts',
-    summary: 'Vite dev/build config with partCodegen plugin'
+    outputFile: 'vite.config.ts'
   },
   tsconfig: {
     title: 'TypeScript',
-    outputFile: 'tsconfig.json',
-    summary: 'Compiler strictness, JSX mode, and path aliases'
+    outputFile: 'tsconfig.json'
   },
   oxc: {
     title: 'OXC Lint & Format',
-    outputFile: '.oxlintrc.json',
-    summary: 'oxlint + oxfmt rules and formatting options'
+    outputFile: '.oxlintrc.json'
   },
   packageManager: {
     title: 'Package Manager',
-    outputFile: 'bunfig.toml',
-    summary: 'Package manager choice (`bun` or `pnpm`) and registry settings'
+    outputFile: 'bunfig.toml'
   },
   packageJson: {
     title: 'package.json',
-    outputFile: 'package.json',
-    summary: 'Project name, scripts, and runtime dependencies'
+    outputFile: 'package.json'
   },
   git: {
     title: 'Git',
-    outputFile: '.gitignore',
-    summary: 'Git ignore patterns and initial commit metadata'
+    outputFile: '.gitignore'
   },
   partConfig: {
     title: 'Part Config',
-    outputFile: 'part.config.ts',
-    summary: 'Enabled Part plugins, router, HTTP feature, and libraries'
+    outputFile: 'part.config.ts'
   }
 }
 

@@ -67,7 +67,7 @@
       "path": "stores/presets.ts",
       "loc": {
         "file": "apps/part-editor/metadata/stores/presets.ts",
-        "line": 34,
+        "line": 50,
         "column": 16
       },
       "origin": "project"
@@ -273,7 +273,7 @@
       "path": "derives/presets-view.ts",
       "loc": {
         "file": "apps/part-editor/metadata/derives/presets-view.ts",
-        "line": 10,
+        "line": 53,
         "column": 8
       },
       "origin": "project",
@@ -571,6 +571,19 @@
       },
       "origin": "project",
       "material": "setTheme"
+    },
+    {
+      "key": "effect:preset-block-draft",
+      "kind": "effect",
+      "id": "preset-block-draft",
+      "path": "effects/preset-block-draft.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/effects/preset-block-draft.ts",
+        "line": 18,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "presetBlockDraft"
     },
     {
       "key": "effect:open-fragment-editor",
@@ -1002,6 +1015,19 @@
       "material": "saveStore"
     },
     {
+      "key": "effect:apply-preset-block",
+      "kind": "effect",
+      "id": "apply-preset-block",
+      "path": "effects/apply-preset-block.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/effects/apply-preset-block.ts",
+        "line": 41,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "applyPresetBlock"
+    },
+    {
       "key": "effect:apply-state",
       "kind": "effect",
       "id": "apply-state",
@@ -1324,6 +1350,18 @@
       "loc": {
         "file": "apps/part-editor/metadata/helpers/draft-write-order.ts",
         "line": 31,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "helper:preset-drafts",
+      "kind": "helper",
+      "id": "preset-drafts",
+      "path": "helpers/preset-drafts.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/helpers/preset-drafts.ts",
+        "line": 16,
         "column": 16
       },
       "origin": "project"
@@ -6205,24 +6243,6 @@
       }
     },
     {
-      "key": "part:studio:preset-block-form",
-      "kind": "part",
-      "id": "studio:preset-block-form",
-      "path": "packages/part-plugin-studio/src/parts/preset-block-form/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-studio/src/parts/preset-block-form/index.tsx",
-        "line": 36,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "studio",
-      "material": "StudioPresetBlockForm",
-      "propSpec": {
-        "preset": "object",
-        "locale": "string"
-      }
-    },
-    {
       "key": "part:studio:audit-table",
       "kind": "part",
       "id": "studio:audit-table",
@@ -9246,13 +9266,241 @@
       }
     },
     {
+      "key": "node:presets/preset-name-row",
+      "kind": "node",
+      "id": "presets/preset-name-row",
+      "path": "pages/presets.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/presets.json",
+        "line": 128,
+        "column": 15,
+        "pointer": "/root/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:presets/preset-name-field",
+      "kind": "node",
+      "id": "presets/preset-name-field",
+      "path": "pages/presets.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/presets.json",
+        "line": 138,
+        "column": 19,
+        "pointer": "/root/children/1/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:presets/preset-name-label",
+      "kind": "node",
+      "id": "presets/preset-name-label",
+      "path": "pages/presets.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/presets.json",
+        "line": 146,
+        "column": 23,
+        "pointer": "/root/children/1/children/0/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:presets/preset-name-input",
+      "kind": "node",
+      "id": "presets/preset-name-input",
+      "path": "pages/presets.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/presets.json",
+        "line": 157,
+        "column": 23,
+        "pointer": "/root/children/1/children/0/children/0/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:presets/preset-id",
+      "kind": "node",
+      "id": "presets/preset-id",
+      "path": "pages/presets.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/presets.json",
+        "line": 198,
+        "column": 19,
+        "pointer": "/root/children/1/children/0/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:presets/preset-save",
+      "kind": "node",
+      "id": "presets/preset-save",
+      "path": "pages/presets.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/presets.json",
+        "line": 212,
+        "column": 19,
+        "pointer": "/root/children/1/children/0/children/0/children/2"
+      }
+    },
+    {
+      "key": "node:presets/preset-blocks",
+      "kind": "node",
+      "id": "presets/preset-blocks",
+      "path": "pages/presets.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/presets.json",
+        "line": 251,
+        "column": 15,
+        "pointer": "/root/children/1/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:presets/preset-block",
+      "kind": "node",
+      "id": "presets/preset-block",
+      "path": "pages/presets.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/presets.json",
+        "line": 263,
+        "column": 19,
+        "pointer": "/root/children/1/children/0/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:presets/preset-block-header",
+      "kind": "node",
+      "id": "presets/preset-block-header",
+      "path": "pages/presets.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/presets.json",
+        "line": 273,
+        "column": 23,
+        "pointer": "/root/children/1/children/0/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:presets/preset-block-heading",
+      "kind": "node",
+      "id": "presets/preset-block-heading",
+      "path": "pages/presets.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/presets.json",
+        "line": 278,
+        "column": 27,
+        "pointer": "/root/children/1/children/0/children/1/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:presets/preset-block-title",
+      "kind": "node",
+      "id": "presets/preset-block-title",
+      "path": "pages/presets.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/presets.json",
+        "line": 287,
+        "column": 31,
+        "pointer": "/root/children/1/children/0/children/1/children/0/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:presets/preset-block-file",
+      "kind": "node",
+      "id": "presets/preset-block-file",
+      "path": "pages/presets.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/presets.json",
+        "line": 297,
+        "column": 31,
+        "pointer": "/root/children/1/children/0/children/1/children/0/children/0/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:presets/preset-block-version",
+      "kind": "node",
+      "id": "presets/preset-block-version",
+      "path": "pages/presets.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/presets.json",
+        "line": 312,
+        "column": 27,
+        "pointer": "/root/children/1/children/0/children/1/children/0/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:presets/preset-block-content",
+      "kind": "node",
+      "id": "presets/preset-block-content",
+      "path": "pages/presets.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/presets.json",
+        "line": 327,
+        "column": 23,
+        "pointer": "/root/children/1/children/0/children/1/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:presets/preset-block-summary",
+      "kind": "node",
+      "id": "presets/preset-block-summary",
+      "path": "pages/presets.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/presets.json",
+        "line": 332,
+        "column": 27,
+        "pointer": "/root/children/1/children/0/children/1/children/0/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:presets/preset-block-input",
+      "kind": "node",
+      "id": "presets/preset-block-input",
+      "path": "pages/presets.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/presets.json",
+        "line": 343,
+        "column": 27,
+        "pointer": "/root/children/1/children/0/children/1/children/0/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:presets/preset-block-error",
+      "kind": "node",
+      "id": "presets/preset-block-error",
+      "path": "pages/presets.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/presets.json",
+        "line": 384,
+        "column": 27,
+        "pointer": "/root/children/1/children/0/children/1/children/0/children/1/children/2"
+      }
+    },
+    {
+      "key": "node:presets/preset-block-actions",
+      "kind": "node",
+      "id": "presets/preset-block-actions",
+      "path": "pages/presets.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/presets.json",
+        "line": 401,
+        "column": 27,
+        "pointer": "/root/children/1/children/0/children/1/children/0/children/1/children/3"
+      }
+    },
+    {
+      "key": "node:presets/preset-block-apply",
+      "kind": "node",
+      "id": "presets/preset-block-apply",
+      "path": "pages/presets.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/presets.json",
+        "line": 410,
+        "column": 31,
+        "pointer": "/root/children/1/children/0/children/1/children/0/children/1/children/3/children/0"
+      }
+    },
+    {
       "key": "node:presets/presets-preview",
       "kind": "node",
       "id": "presets/presets-preview",
       "path": "pages/presets.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/presets.json",
-        "line": 135,
+        "line": 447,
         "column": 11,
         "pointer": "/root/children/1/children/1"
       }
@@ -12745,6 +12993,17 @@
       "type": "reads"
     },
     {
+      "from": "derive:presets-view",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "locale"
+    },
+    {
+      "from": "derive:presets-view",
+      "to": "helper:preset-ops",
+      "type": "uses-helper"
+    },
+    {
       "from": "derive:fragments-view",
       "to": "store:project",
       "type": "reads",
@@ -13233,6 +13492,16 @@
       "from": "effect:set-theme",
       "to": "store:ui",
       "type": "writes"
+    },
+    {
+      "from": "effect:preset-block-draft",
+      "to": "store:presets",
+      "type": "writes"
+    },
+    {
+      "from": "effect:preset-block-draft",
+      "to": "helper:preset-drafts",
+      "type": "uses-helper"
     },
     {
       "from": "effect:open-fragment-editor",
@@ -13798,6 +14067,31 @@
       "from": "effect:save-store",
       "to": "resource:dev-server",
       "type": "calls"
+    },
+    {
+      "from": "effect:apply-preset-block",
+      "to": "store:ui",
+      "type": "reads"
+    },
+    {
+      "from": "effect:apply-preset-block",
+      "to": "store:presets",
+      "type": "writes"
+    },
+    {
+      "from": "effect:apply-preset-block",
+      "to": "resource:dev-server",
+      "type": "calls"
+    },
+    {
+      "from": "effect:apply-preset-block",
+      "to": "helper:preset-drafts",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:apply-preset-block",
+      "to": "helper:structure-ops",
+      "type": "uses-helper"
     },
     {
       "from": "effect:apply-state",
@@ -14659,26 +14953,175 @@
     },
     {
       "from": "node:presets/presets-form",
-      "to": "part:studio:preset-block-form",
+      "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
-      "from": "node:presets/presets-form",
+      "from": "node:presets/preset-name-row",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/preset-name-field",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/preset-name-label",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/preset-name-label",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:presets/preset-name-input",
+      "to": "part:shadcn:input",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/preset-name-input",
       "to": "derive:presets-view",
       "type": "reads",
-      "label": "preset"
+      "label": "value"
     },
     {
-      "from": "node:presets/presets-form",
-      "to": "store:ui",
+      "from": "node:presets/preset-name-input",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "aria-label"
+    },
+    {
+      "from": "node:presets/preset-name-input",
+      "to": "store:presets",
+      "type": "writes",
+      "label": "change → nameDraft"
+    },
+    {
+      "from": "node:presets/preset-name-input",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "placeholder"
+    },
+    {
+      "from": "node:presets/preset-id",
+      "to": "part:shadcn:badge",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/preset-id",
+      "to": "derive:presets-view",
       "type": "reads",
-      "label": "locale"
+      "label": "text"
     },
     {
-      "from": "node:presets/presets-form",
+      "from": "node:presets/preset-save",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/preset-save",
       "to": "effect:save-preset",
       "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:presets/preset-save",
+      "to": "store:presets",
+      "type": "writes",
+      "label": "press → nameDraft"
+    },
+    {
+      "from": "node:presets/preset-save",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:presets/preset-blocks",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/preset-blocks",
+      "to": "derive:presets-view",
+      "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:presets/preset-block",
+      "to": "part:shadcn:card",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/preset-block-header",
+      "to": "part:shadcn:card-header",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/preset-block-heading",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/preset-block-title",
+      "to": "part:shadcn:card-title",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/preset-block-file",
+      "to": "part:shadcn:badge",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/preset-block-version",
+      "to": "part:shadcn:badge",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/preset-block-content",
+      "to": "part:shadcn:card-content",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/preset-block-summary",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/preset-block-input",
+      "to": "part:shadcn:textarea",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/preset-block-input",
+      "to": "effect:preset-block-draft",
+      "type": "handled-by",
       "label": "change"
+    },
+    {
+      "from": "node:presets/preset-block-error",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/preset-block-actions",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/preset-block-apply",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/preset-block-apply",
+      "to": "effect:apply-preset-block",
+      "type": "handled-by",
+      "label": "press"
     },
     {
       "from": "node:presets/presets-preview",

@@ -7801,24 +7801,6 @@
       }
     },
     {
-      "key": "part:studio:preset-block-form",
-      "kind": "part",
-      "id": "studio:preset-block-form",
-      "path": "packages/part-plugin-studio/src/parts/preset-block-form/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-studio/src/parts/preset-block-form/index.tsx",
-        "line": 36,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "studio",
-      "material": "StudioPresetBlockForm",
-      "propSpec": {
-        "preset": "object",
-        "locale": "string"
-      }
-    },
-    {
       "key": "part:studio:audit-table",
       "kind": "part",
       "id": "studio:audit-table",
