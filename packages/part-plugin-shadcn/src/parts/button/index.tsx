@@ -1,17 +1,11 @@
 /**
- * Shared shadcn Button part (`shadcn:button`) supporting press events, links, and optional
- * tooltips.
+ * Shadcn button part (`shadcn:button`): an action button reporting `press`. A link styled as a
+ * button is `shadcn:link-button`, and a hint on hover is a `shadcn:tooltip` composition around it.
  */
 import { Button } from '../../ui/button.tsx'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../../ui/tooltip.tsx'
 import { definePart, type IRootProps } from '@migaia/part-host'
-import type { IShadcnPartInput } from '../../helpers.ts'
-
-/** Allowed shadcn button visual variants. */
-type IButtonVariant = 'default' | 'outline' | 'secondary' | 'ghost' | 'destructive' | 'link'
-
-/** Allowed shadcn button sizes. */
-type IButtonSize = 'default' | 'xs' | 'sm' | 'lg' | 'icon' | 'icon-xs' | 'icon-sm' | 'icon-lg'
+import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
+import type { IButtonSize, IButtonVariant } from '../../button-options.ts'
 
 /** Props accepted by `ShadcnButton`. */
 type IShadcnButtonProps = {
@@ -20,14 +14,12 @@ type IShadcnButtonProps = {
   readonly size?: IButtonSize
   readonly disabled?: boolean
   readonly title?: string
-  readonly href?: string
-  readonly tooltip?: string
   readonly testId?: string
   readonly onPress?: () => void
 } & IRootProps
 
 export default definePart({
-  escape: { reason: 'wraps Radix Slot and Tooltip', kind: 'third-party' },
+  escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnButton',
   marker: 'attrs',
@@ -61,8 +53,7 @@ export default definePart({
     },
     disabled: 'boolean',
     title: 'string',
-    href: 'string',
-    tooltip: 'string',
+    className: 'string',
     testId: 'string'
   },
   events: ['press'],
@@ -71,17 +62,17 @@ export default definePart({
     title: { zh: '按钮', en: 'Button' },
     label: 'Button',
     description: {
-      zh: '触发提交、跳转或交互动作的按钮',
-      en: 'Action trigger button supporting variants, sizes, links, and tooltips.'
+      zh: '触发提交或交互动作的按钮',
+      en: 'Action button reporting press, in the shadcn variants and sizes.'
     },
     examples: [
-      { label: { zh: '保存', en: 'Save' }, variant: 'default' },
       {
+        label: { zh: '保存', en: 'Save' },
+        variant: 'default',
         size: 'default',
-        disabled: true,
-        title: { zh: '示例', en: 'Sample' },
-        href: 'href',
-        tooltip: 'tooltip',
+        disabled: false,
+        title: { zh: '保存更改', en: 'Save changes' },
+        className: 'min-w-20',
         testId: 'shadcn-button'
       }
     ],
@@ -89,27 +80,9 @@ export default definePart({
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
 
-/** Shared shadcn Button wrapper emitting `press`, supporting external `href` and optional `tooltip`. */
+/** Shadcn button showing `label` and reporting `press`. */
 export function ShadcnButton(props: IShadcnButtonProps) {
-  /** Optional explicit `data-testid` override when `testId` prop is supplied. */
-  const testAttr = props.testId !== undefined ? { 'data-testid': props.testId } : undefined
-  /** Rendered button or link-wrapped button element. */
-  const buttonEl = props.href ? (
-    <Button
-      variant={props.variant ?? 'default'}
-      size={props.size ?? 'default'}
-      title={props.title}
-      className={props.className}
-      asChild
-      {...(props.attrs as object)}
-      {...testAttr}
-      style={props.style}
-    >
-      <a href={props.href} target="_blank" rel="noreferrer">
-        {props.label}
-      </a>
-    </Button>
-  ) : (
+  return (
     <Button
       variant={props.variant ?? 'default'}
       size={props.size ?? 'default'}
@@ -118,22 +91,10 @@ export function ShadcnButton(props: IShadcnButtonProps) {
       className={props.className}
       onClick={() => props.onPress?.()}
       {...(props.attrs as object)}
-      {...testAttr}
+      {...testIdAttr(props.testId)}
       style={props.style}
     >
       {props.label}
     </Button>
-  )
-
-  if (!props.tooltip) return buttonEl
-  return (
-    <TooltipProvider delayDuration={300}>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          {props.disabled ? <span className="inline-flex">{buttonEl}</span> : buttonEl}
-        </TooltipTrigger>
-        <TooltipContent side="bottom">{props.tooltip}</TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
   )
 }

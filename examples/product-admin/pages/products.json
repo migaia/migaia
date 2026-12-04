@@ -1289,27 +1289,46 @@
                                 }
                               },
                               {
-                                "id": "product-sku-copy",
-                                "part": "shadcn:button",
-                                "props": {
-                                  "label": "Copy",
-                                  "variant": "ghost",
-                                  "size": "xs",
-                                  "tooltip": "Copy SKU code"
-                                },
-                                "on": {
-                                  "press": {
-                                    "steps": [
+                                "id": "product-sku-copy-tip",
+                                "part": "shadcn:tooltip",
+                                "children": [
+                                  {
+                                    "id": "product-sku-copy-trigger",
+                                    "part": "shadcn:tooltip-trigger",
+                                    "children": [
                                       {
-                                        "clipboard": {
-                                          "write": {
-                                            "$item": "sku"
+                                        "id": "product-sku-copy",
+                                        "part": "shadcn:button",
+                                        "props": {
+                                          "label": "Copy",
+                                          "variant": "ghost",
+                                          "size": "xs"
+                                        },
+                                        "on": {
+                                          "press": {
+                                            "steps": [
+                                              {
+                                                "clipboard": {
+                                                  "write": {
+                                                    "$item": "sku"
+                                                  }
+                                                }
+                                              }
+                                            ]
                                           }
                                         }
                                       }
                                     ]
+                                  },
+                                  {
+                                    "id": "product-sku-copy-hint",
+                                    "part": "shadcn:tooltip-content",
+                                    "props": {
+                                      "text": "Copy SKU code",
+                                      "side": "bottom"
+                                    }
                                   }
-                                }
+                                ]
                               }
                             ]
                           },
