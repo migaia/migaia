@@ -20,6 +20,14 @@ import { ShadcnBreadcrumbItem } from '../src/parts/breadcrumb-item/index.tsx'
 import { ShadcnBreadcrumbPage } from '../src/parts/breadcrumb-page/index.tsx'
 import { ShadcnBreadcrumbSeparator } from '../src/parts/breadcrumb-separator/index.tsx'
 import breadcrumbPart, { ShadcnBreadcrumb } from '../src/parts/breadcrumb/index.tsx'
+import { ShadcnCarouselContent } from '../src/parts/carousel-content/index.tsx'
+import { ShadcnCarouselDot } from '../src/parts/carousel-dot/index.tsx'
+import { ShadcnCarouselItem } from '../src/parts/carousel-item/index.tsx'
+import { ShadcnCarouselNext } from '../src/parts/carousel-next/index.tsx'
+import { ShadcnCarouselPrevious } from '../src/parts/carousel-previous/index.tsx'
+import carouselPart, { ShadcnCarousel } from '../src/parts/carousel/index.tsx'
+import { ShadcnCellSelectOption } from '../src/parts/cell-select-option/index.tsx'
+import cellSelectPart, { ShadcnCellSelect } from '../src/parts/cell-select/index.tsx'
 import { ShadcnCommandEmpty } from '../src/parts/command-empty/index.tsx'
 import { ShadcnCommandInput } from '../src/parts/command-input/index.tsx'
 import { ShadcnCommandItem } from '../src/parts/command-item/index.tsx'
@@ -81,7 +89,15 @@ const LIST_PARTS = [
   'shadcn:command-input',
   'shadcn:command-list',
   'shadcn:command-item',
-  'shadcn:command-empty'
+  'shadcn:command-empty',
+  'shadcn:cell-select',
+  'shadcn:cell-select-option',
+  'shadcn:carousel',
+  'shadcn:carousel-content',
+  'shadcn:carousel-item',
+  'shadcn:carousel-previous',
+  'shadcn:carousel-next',
+  'shadcn:carousel-dot'
 ]
 
 /** List roots whose entries are now item parts; none may declare an item array prop. */
@@ -94,7 +110,9 @@ const LIST_ROOTS = {
   'navigation-menu': navigationMenuPart,
   select: selectPart,
   pagination: paginationPart,
-  command: commandPart
+  command: commandPart,
+  'cell-select': cellSelectPart,
+  carousel: carouselPart
 }
 
 /** Temporary project that enables the shadcn plugin. */
@@ -616,5 +634,84 @@ describe('list parts', () => {
       items[1]?.click()
     })
     expect(onSelect.mock.calls).toEqual([['open']])
+  })
+
+  it('renders composed cell select options and reports the row, column and picked value', () => {
+    /** Change listener. */
+    const onChange = vi.fn()
+    mount(
+      h(
+        ShadcnCellSelect,
+        { rowKey: 'sku-1', column: 'warehouse', value: 'b', onChange },
+        h(ShadcnCellSelectOption, { value: 'a', text: 'Alpha' }),
+        h(ShadcnCellSelectOption, { value: 'b', text: 'Beta' }),
+        h(ShadcnCellSelectOption, { value: 'c', text: 'Gamma', disabled: true })
+      )
+    )
+    /** Native select. */
+    const select = all('select')[0] as HTMLSelectElement | undefined
+    expect(select?.value).toBe('b')
+    expect([...(select?.options ?? [])].map((option) => option.textContent)).toEqual([
+      'Alpha',
+      'Beta',
+      'Gamma'
+    ])
+    expect(select?.options[2]?.disabled).toBe(true)
+    act(() => {
+      if (select === undefined) return
+      select.value = 'a'
+      select.dispatchEvent(new testDomWindow.Event('change', { bubbles: true }))
+    })
+    expect(onChange).toHaveBeenCalledWith({ rowKey: 'sku-1', column: 'warehouse', value: 'a' })
+  })
+
+  it('shows the composed carousel slide of the active index and steps through the count', () => {
+    /** Slide listener. */
+    const onChange = vi.fn()
+    mount(
+      h(
+        ShadcnCarousel,
+        { activeIndex: 2, count: 3, onChange, testId: 'end' },
+        h(
+          ShadcnCarouselContent,
+          null,
+          h(ShadcnCarouselItem, { index: 0 }, h('i', null, 'A')),
+          h(ShadcnCarouselItem, { index: 1 }, h('i', null, 'B')),
+          h(ShadcnCarouselItem, { index: 2 }, h('i', null, 'C'))
+        ),
+        h(ShadcnCarouselPrevious, { ariaLabel: 'Previous slide' }),
+        h(ShadcnCarouselDot, { index: 0, ariaLabel: 'Slide 1' }),
+        h(ShadcnCarouselDot, { index: 2, ariaLabel: 'Slide 3' }),
+        h(ShadcnCarouselNext, { ariaLabel: 'Next slide' })
+      )
+    )
+    mount(
+      h(
+        ShadcnCarousel,
+        { activeIndex: 2, count: 3, loop: true, onChange, testId: 'loop' },
+        h(ShadcnCarouselNext, { ariaLabel: 'Next slide' })
+      )
+    )
+    /** Slides of the first carousel. */
+    const slides = all('[data-testid="end"] [aria-roledescription="slide"]')
+    expect(slides.map((slide) => slide.hidden)).toEqual([true, true, false])
+    expect(
+      all('[data-testid="end"] [data-slot="carousel-dot"]').map((dot) =>
+        dot.getAttribute('aria-current')
+      )
+    ).toEqual(['false', 'true'])
+    expect(
+      all('[data-testid="end"] [data-slot="carousel-next"]')[0]?.hasAttribute('disabled')
+    ).toBe(true)
+    act(() => {
+      all('[data-testid="end"] [data-slot="carousel-previous"]')[0]?.click()
+    })
+    act(() => {
+      all('[data-testid="end"] [data-slot="carousel-dot"]')[0]?.click()
+    })
+    act(() => {
+      all('[data-testid="loop"] [data-slot="carousel-next"]')[0]?.click()
+    })
+    expect(onChange.mock.calls).toEqual([[1], [0], [0]])
   })
 })
