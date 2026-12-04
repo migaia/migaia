@@ -8577,33 +8577,6 @@
       }
     },
     {
-      "key": "part:studio:surface-tokens",
-      "kind": "part",
-      "id": "studio:surface-tokens",
-      "title": {
-        "zh": "圆角与阴影",
-        "en": "Radius and shadow"
-      },
-      "description": {
-        "zh": "从主题刻度中选择节点的圆角和阴影",
-        "en": "Picks the node corner radius and shadow from the theme scale"
-      },
-      "path": "packages/part-plugin-studio/src/parts/surface-tokens/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-studio/src/parts/surface-tokens/index.tsx",
-        "line": 103,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "studio",
-      "material": "StudioSurfaceTokens",
-      "propSpec": {
-        "nodeClassName": "string",
-        "locale": "string",
-        "readOnly": "boolean"
-      }
-    },
-    {
       "key": "part:studio:agent-map-panel",
       "kind": "part",
       "id": "studio:agent-map-panel",

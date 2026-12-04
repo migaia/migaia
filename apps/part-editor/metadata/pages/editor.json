@@ -929,7 +929,10 @@
                           "gap": "2"
                         },
                         "template": {
-                          "rows": { "derive": "fragment-param-view", "select": "fragmentParams" },
+                          "rows": {
+                            "derive": "fragment-param-view",
+                            "select": "fragmentParams"
+                          },
                           "itemKey": "name"
                         },
                         "children": [
@@ -1504,24 +1507,203 @@
                     "children": [
                       {
                         "id": "surface-tokens",
-                        "part": "studio:surface-tokens",
-                        "bind": {
-                          "nodeClassName": {
-                            "derive": "selection",
-                            "select": "className"
-                          },
-                          "locale": {
-                            "store": "ui",
-                            "select": "locale"
-                          },
-                          "readOnly": {
-                            "derive": "toolbar-view",
-                            "select": "readOnly"
-                          }
+                        "part": "shadcn:stack",
+                        "className": "grid grid-cols-2",
+                        "props": {
+                          "gap": "1.5"
                         },
-                        "on": {
-                          "change": "patch-node"
-                        }
+                        "children": [
+                          {
+                            "id": "surface-radius-field",
+                            "part": "shadcn:stack",
+                            "className": "min-w-0",
+                            "props": {
+                              "gap": "1"
+                            },
+                            "children": [
+                              {
+                                "id": "surface-radius-label",
+                                "part": "shadcn:text",
+                                "className": "text-[10px] text-muted-foreground",
+                                "props": {
+                                  "variant": "inherit",
+                                  "text": {
+                                    "$t": "studio:styleRadius"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "surface-radius",
+                                "part": "shadcn:select",
+                                "bind": {
+                                  "value": {
+                                    "derive": "surface-view",
+                                    "select": "radiusValue"
+                                  },
+                                  "disabled": {
+                                    "derive": "toolbar-view",
+                                    "select": "readOnly"
+                                  }
+                                },
+                                "on": {
+                                  "change": {
+                                    "steps": [
+                                      {
+                                        "effect": "patch-node",
+                                        "args": {
+                                          "op": "className",
+                                          "value": {
+                                            "$event": true
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "id": "surface-radius-trigger",
+                                    "part": "shadcn:select-trigger",
+                                    "className": "h-7 text-xs",
+                                    "aria": {
+                                      "label": {
+                                        "$t": "studio:styleRadius"
+                                      }
+                                    },
+                                    "props": {
+                                      "size": "sm",
+                                      "testId": "style-radius",
+                                      "placeholder": {
+                                        "$t": "studio:tokenUnset"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "surface-radius-list",
+                                    "part": "shadcn:select-content",
+                                    "template": {
+                                      "rows": {
+                                        "derive": "surface-view",
+                                        "select": "radiusOptions"
+                                      },
+                                      "itemKey": "id"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "surface-radius-item",
+                                        "part": "shadcn:select-item",
+                                        "className": "text-xs",
+                                        "bind": {
+                                          "value": {
+                                            "$item": "id"
+                                          },
+                                          "text": {
+                                            "$item": "label"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "id": "surface-shadow-field",
+                            "part": "shadcn:stack",
+                            "className": "min-w-0",
+                            "props": {
+                              "gap": "1"
+                            },
+                            "children": [
+                              {
+                                "id": "surface-shadow-label",
+                                "part": "shadcn:text",
+                                "className": "text-[10px] text-muted-foreground",
+                                "props": {
+                                  "variant": "inherit",
+                                  "text": {
+                                    "$t": "studio:styleShadow"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "surface-shadow",
+                                "part": "shadcn:select",
+                                "bind": {
+                                  "value": {
+                                    "derive": "surface-view",
+                                    "select": "shadowValue"
+                                  },
+                                  "disabled": {
+                                    "derive": "toolbar-view",
+                                    "select": "readOnly"
+                                  }
+                                },
+                                "on": {
+                                  "change": {
+                                    "steps": [
+                                      {
+                                        "effect": "patch-node",
+                                        "args": {
+                                          "op": "className",
+                                          "value": {
+                                            "$event": true
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "id": "surface-shadow-trigger",
+                                    "part": "shadcn:select-trigger",
+                                    "className": "h-7 text-xs",
+                                    "aria": {
+                                      "label": {
+                                        "$t": "studio:styleShadow"
+                                      }
+                                    },
+                                    "props": {
+                                      "size": "sm",
+                                      "testId": "style-shadow",
+                                      "placeholder": {
+                                        "$t": "studio:tokenUnset"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "surface-shadow-list",
+                                    "part": "shadcn:select-content",
+                                    "template": {
+                                      "rows": {
+                                        "derive": "surface-view",
+                                        "select": "shadowOptions"
+                                      },
+                                      "itemKey": "id"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "surface-shadow-item",
+                                        "part": "shadcn:select-item",
+                                        "className": "text-xs",
+                                        "bind": {
+                                          "value": {
+                                            "$item": "id"
+                                          },
+                                          "text": {
+                                            "$item": "label"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
                       },
                       {
                         "id": "state-editor",

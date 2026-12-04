@@ -17,6 +17,7 @@ export type IProjectDeriveId =
   | 'selection-depth'
   | 'selection-extras'
   | 'fragment-param-view'
+  | 'surface-view'
   | 'palette'
   | 'code-view'
   | 'integrations-view'
@@ -273,7 +274,6 @@ export type IProjectPartId =
   | 'studio:column-cell-config'
   | 'studio:source-row'
   | 'studio:unit-config-panel'
-  | 'studio:surface-tokens'
   | 'studio:agent-map-panel'
   | 'studio:derive-row'
   | 'studio:free-box-row'
@@ -423,6 +423,7 @@ export type IProjectUnitExports = {
   readonly 'derive:selection-depth': 'computeSelectionDepth'
   readonly 'derive:selection-extras': 'computeSelectionExtras'
   readonly 'derive:fragment-param-view': 'computeFragmentParamView'
+  readonly 'derive:surface-view': 'computeSurfaceView'
   readonly 'derive:palette': 'computePalette'
   readonly 'derive:code-view': 'computeCodeView'
   readonly 'derive:integrations-view': 'computeIntegrationsView'
@@ -602,6 +603,7 @@ export type IProjectUnitExports = {
   readonly 'helper:structure-request': 'applyLocalFallback' | 'buildEditRequest'
   readonly 'helper:graph-index': 'buildGraphNodeIndex'
   readonly 'helper:session': 'probeLocalDevHealth' | 'loadTicketSession'
+  readonly 'helper:surface-tokens': 'SURFACE_STEPS' | 'surfaceStep' | 'withSurfaceStep'
   readonly 'helper:page-title': 'resolvePageTitle' | 'resolveTextValues'
   readonly 'helper:boot': 'detectInitialLocale' | 'detectInitialThemeMode'
   readonly 'helper:palette-category': 'resolvePaletteCategory'
@@ -828,7 +830,6 @@ export type IProjectUnitExports = {
   readonly 'part:studio:column-cell-config': 'StudioColumnCellConfig'
   readonly 'part:studio:source-row': 'StudioSourceRow'
   readonly 'part:studio:unit-config-panel': 'StudioUnitConfigPanel'
-  readonly 'part:studio:surface-tokens': 'surfaceStep' | 'withSurfaceStep' | 'StudioSurfaceTokens'
   readonly 'part:studio:agent-map-panel': 'AgentMapPanel'
   readonly 'part:studio:derive-row': 'StudioDeriveRow'
   readonly 'part:studio:free-box-row': 'StudioFreeBoxRow'
@@ -1469,6 +1470,10 @@ export type IProjectDeriveDepsMap = {
   readonly 'fragment-param-view': {
     readonly draft: IProjectStoreState_draft
     readonly project: IProjectStoreState_project
+    readonly ui: IProjectStoreState_ui
+  }
+  readonly 'surface-view': {
+    readonly draft: IProjectStoreState_draft
     readonly ui: IProjectStoreState_ui
   }
   readonly palette: {

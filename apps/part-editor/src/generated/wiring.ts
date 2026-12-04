@@ -35,6 +35,7 @@ import { computePalette as compute_palette } from '../../metadata/derives/palett
 import { computeSelection as compute_selection } from '../../metadata/derives/selection.ts'
 import { computeFragmentParamView as compute_fragment_param_view } from '../../metadata/derives/fragment-param-view.ts'
 import { computeSelectionDepth as compute_selection_depth } from '../../metadata/derives/selection-depth.ts'
+import { computeSurfaceView as compute_surface_view } from '../../metadata/derives/surface-view.ts'
 import { computeDatasetView as compute_dataset_view } from '../../metadata/derives/dataset-view.ts'
 import { computeSelectionExtras as compute_selection_extras } from '../../metadata/derives/selection-extras.ts'
 import { computeCodeView as compute_code_view } from '../../metadata/derives/code-view.ts'
@@ -414,6 +415,27 @@ export function useDerive_selection_depth(params?: Readonly<Record<string, unkno
             params
           ),
     [read_draft_page, read_draft_selected, read_project_state, read_ui_deviceWidth, params]
+  )
+}
+export function useDerive_surface_view(params?: Readonly<Record<string, unknown>>) {
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_surface_view as any)({
+            draft: { page: read_draft_page, selected: read_draft_selected },
+            ui: { locale: read_ui_locale }
+          })
+        : (compute_surface_view as any)(
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              ui: { locale: read_ui_locale }
+            },
+            params
+          ),
+    [read_draft_page, read_draft_selected, read_ui_locale, params]
   )
 }
 export function useDerive_dataset_view(params?: Readonly<Record<string, unknown>>) {

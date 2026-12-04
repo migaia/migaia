@@ -44,6 +44,7 @@ import {
   run_apply_i18n_text,
   run_open_behaviour_code,
   run_add_event,
+  useDerive_surface_view,
   run_apply_state,
   useDerive_dataset_view,
   useDerive_selection_extras,
@@ -117,7 +118,6 @@ import { ShadcnSelectContent as Part_shadcn_select_content } from '@migaia/part-
 import { ShadcnSelect as Part_shadcn_select } from '@migaia/part-plugin-shadcn/parts/select'
 import { StudioEventChainRow as Part_studio_event_chain_row } from '@migaia/part-plugin-studio/parts/event-chain-row'
 import { StudioEventAdd as Part_studio_event_add } from '@migaia/part-plugin-studio/parts/event-add'
-import { StudioSurfaceTokens as Part_studio_surface_tokens } from '@migaia/part-plugin-studio/parts/surface-tokens'
 import { StudioStateEditor as Part_studio_state_editor } from '@migaia/part-plugin-studio/parts/state-editor'
 import { StudioLayerKvRow as Part_studio_layer_kv_row } from '@migaia/part-plugin-studio/parts/layer-kv-row'
 import { ThemeTokenEditor as Part_studio_theme_token_editor } from '@migaia/part-plugin-studio/parts/theme-token-editor'
@@ -1808,8 +1808,65 @@ const Node_section_interactions = memo(function Node_section_interactions() {
   )
 })
 
-/** Node "surface-tokens" · part studio:surface-tokens · pages/editor.json */
-const Node_surface_tokens = memo(function Node_surface_tokens() {
+/** Node "surface-radius-label" · part shadcn:text · pages/editor.json */
+const Node_surface_radius_label = memo(function Node_surface_radius_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:styleRadius')}
+      className={'text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "surface-radius-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_surface_radius_trigger = memo(function Node_surface_radius_trigger() {
+  const t = useT(i18n)
+  const attr_aria_label = t('studio:styleRadius')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  return (
+    <Part_shadcn_select_trigger
+      size={'sm'}
+      testId={'style-radius'}
+      placeholder={t('studio:tokenUnset')}
+      attrs={attrs}
+      className={'h-7 text-xs'}
+    />
+  )
+})
+
+/** Node "surface-radius-item" · part shadcn:select-item · pages/editor.json */
+const Node_surface_radius_item = memo(function Node_surface_radius_item(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const value = (item as any)?.['id']
+  const text = (item as any)?.['label']
+  return <Part_shadcn_select_item value={value} text={text} className={'text-xs'} />
+})
+
+/** Node "surface-radius-list" · part shadcn:select-content · pages/editor.json */
+const Node_surface_radius_list = memo(function Node_surface_radius_list() {
+  const tplRows = (useDerive_surface_view() as any)?.['radiusOptions']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_surface_radius_item
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "surface-radius" · part shadcn:select · pages/editor.json */
+const Node_surface_radius = memo(function Node_surface_radius() {
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -1817,14 +1874,13 @@ const Node_surface_tokens = memo(function Node_surface_tokens() {
       mountedRef.current = false
     }
   }, [])
-  const nodeClassName = (useDerive_selection() as any)?.['className']
-  const locale = useSelect(store_ui, sel_ui_locale)
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
+  const value = (useDerive_surface_view() as any)?.['radiusValue']
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_change.current
     try {
-      await run_patch_node(detail)
+      await run_patch_node({ op: 'className', value: detail })
       if (!mountedRef.current || genRef_change.current !== __gen) return
     } catch (__unhandled) {
       if (!mountedRef.current || genRef_change.current !== __gen) return
@@ -1832,12 +1888,127 @@ const Node_surface_tokens = memo(function Node_surface_tokens() {
     }
   }, [])
   return (
-    <Part_studio_surface_tokens
-      nodeClassName={nodeClassName}
-      locale={locale}
-      readOnly={readOnly}
-      onChange={onChange}
+    <Part_shadcn_select value={value} disabled={disabled} onChange={onChange}>
+      <Node_surface_radius_trigger />
+      <Node_surface_radius_list />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "surface-radius-field" · part shadcn:stack · pages/editor.json */
+const Node_surface_radius_field = memo(function Node_surface_radius_field() {
+  return (
+    <Part_shadcn_stack gap={'1'} className={'min-w-0'}>
+      <Node_surface_radius_label />
+      <Node_surface_radius />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "surface-shadow-label" · part shadcn:text · pages/editor.json */
+const Node_surface_shadow_label = memo(function Node_surface_shadow_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:styleShadow')}
+      className={'text-[10px] text-muted-foreground'}
     />
+  )
+})
+
+/** Node "surface-shadow-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_surface_shadow_trigger = memo(function Node_surface_shadow_trigger() {
+  const t = useT(i18n)
+  const attr_aria_label = t('studio:styleShadow')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  return (
+    <Part_shadcn_select_trigger
+      size={'sm'}
+      testId={'style-shadow'}
+      placeholder={t('studio:tokenUnset')}
+      attrs={attrs}
+      className={'h-7 text-xs'}
+    />
+  )
+})
+
+/** Node "surface-shadow-item" · part shadcn:select-item · pages/editor.json */
+const Node_surface_shadow_item = memo(function Node_surface_shadow_item(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const value = (item as any)?.['id']
+  const text = (item as any)?.['label']
+  return <Part_shadcn_select_item value={value} text={text} className={'text-xs'} />
+})
+
+/** Node "surface-shadow-list" · part shadcn:select-content · pages/editor.json */
+const Node_surface_shadow_list = memo(function Node_surface_shadow_list() {
+  const tplRows = (useDerive_surface_view() as any)?.['shadowOptions']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_surface_shadow_item
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "surface-shadow" · part shadcn:select · pages/editor.json */
+const Node_surface_shadow = memo(function Node_surface_shadow() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const value = (useDerive_surface_view() as any)?.['shadowValue']
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_change.current
+    try {
+      await run_patch_node({ op: 'className', value: detail })
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_select value={value} disabled={disabled} onChange={onChange}>
+      <Node_surface_shadow_trigger />
+      <Node_surface_shadow_list />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "surface-shadow-field" · part shadcn:stack · pages/editor.json */
+const Node_surface_shadow_field = memo(function Node_surface_shadow_field() {
+  return (
+    <Part_shadcn_stack gap={'1'} className={'min-w-0'}>
+      <Node_surface_shadow_label />
+      <Node_surface_shadow />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "surface-tokens" · part shadcn:stack · pages/editor.json */
+const Node_surface_tokens = memo(function Node_surface_tokens() {
+  return (
+    <Part_shadcn_stack gap={'1.5'} className={'grid grid-cols-2'}>
+      <Node_surface_radius_field />
+      <Node_surface_shadow_field />
+    </Part_shadcn_stack>
   )
 })
 
