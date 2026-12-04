@@ -18,6 +18,7 @@ type IPageNode = {
   readonly when?: unknown
   readonly on?: Readonly<Record<string, unknown>>
   readonly props?: Readonly<Record<string, unknown>>
+  readonly bind?: Readonly<Record<string, unknown>>
   readonly children?: readonly IPageNode[]
 }
 
@@ -199,12 +200,14 @@ describe('project map inspector', () => {
       findNode(PROJECTS_PAGE, 'project-graph-inspector-title')?.when,
       findNode(PROJECTS_PAGE, 'project-graph-inspector-title-mono')?.when,
       findNode(PROJECTS_PAGE, 'project-graph-inspector-title-mono')?.props,
+      findNode(PROJECTS_PAGE, 'project-graph-inspector-title-mono')?.bind,
       findNode(PROJECTS_PAGE, 'project-graph-inspector-location')?.when,
       findNode(PROJECTS_PAGE, 'project-graph-inspector-description')?.when
     ]).toEqual([
       { $not: view('inspectorTitleMono') },
       view('inspectorTitleMono'),
-      { level: '3', text: view('inspectorTitle') },
+      { level: '3' },
+      { text: view('inspectorTitle') },
       view('inspectorLocation'),
       view('inspectorDescription')
     ])
@@ -231,16 +234,14 @@ describe('project map inspector', () => {
     expect([
       contract?.when,
       contract?.children?.[1]?.template,
-      [depth?.props, depth?.template, depth?.on],
+      [depth?.props, depth?.bind, depth?.template, depth?.on],
       depth?.children?.[0]?.props
     ]).toEqual([
       view('inspectorHasContract'),
       { rows: view('inspectorContractRows'), itemKey: 'id' },
       [
-        {
-          ariaLabel: { $t: 'console:map.localGraphLabel' },
-          value: view('inspectorDepth')
-        },
+        { ariaLabel: { $t: 'console:map.localGraphLabel' } },
+        { value: view('inspectorDepth') },
         { rows: view('inspectorDepthOptions'), itemKey: 'id' },
         {
           change: {

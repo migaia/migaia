@@ -18,6 +18,7 @@ type IPageNode = {
   readonly when?: unknown
   readonly on?: Readonly<Record<string, unknown>>
   readonly props?: Readonly<Record<string, unknown>>
+  readonly bind?: Readonly<Record<string, unknown>>
   readonly children?: readonly IPageNode[]
 }
 
@@ -223,11 +224,13 @@ describe('graph inspector', () => {
       findNode(EDITOR_PAGE, 'graph-inspector-title')?.when,
       findNode(EDITOR_PAGE, 'graph-inspector-title-mono')?.when,
       findNode(EDITOR_PAGE, 'graph-inspector-title-mono')?.props,
+      findNode(EDITOR_PAGE, 'graph-inspector-title-mono')?.bind,
       findNode(EDITOR_PAGE, 'graph-inspector-location')?.when
     ]).toEqual([
       { $not: view('inspectorTitleMono') },
       view('inspectorTitleMono'),
-      { level: '3', text: view('inspectorTitle') },
+      { level: '3' },
+      { text: view('inspectorTitle') },
       view('inspectorLocation')
     ])
   })
@@ -241,7 +244,7 @@ describe('graph inspector', () => {
       contract?.when,
       contract?.children?.[1]?.template,
       contract?.children?.[1]?.children?.map((child) => child.props),
-      [depth?.props, depth?.template, depth?.on],
+      [depth?.props, depth?.bind, depth?.template, depth?.on],
       depth?.children?.[0]?.props
     ]).toEqual([
       view('inspectorHasContract'),
@@ -251,7 +254,8 @@ describe('graph inspector', () => {
         { variant: 'inherit', text: { $item: 'value' } }
       ],
       [
-        { ariaLabel: { $t: 'studio:graphDepth' }, value: view('depthStr') },
+        { ariaLabel: { $t: 'studio:graphDepth' } },
+        { value: view('depthStr') },
         { rows: view('depthOptions'), itemKey: 'id' },
         {
           change: {
