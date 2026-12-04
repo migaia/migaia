@@ -1,6 +1,7 @@
 /**
  * The console rail is composed in metadata. Its brand row needs the Tianshu mark as its own leaf
- * (`shadcn:mark`), and its tenant switch needs the up-down chevrons glyph from `shadcn:icon`.
+ * (`shadcn:mark`), and its tenant switch needs the up-down chevrons glyph from `shadcn:icon`. Theme
+ * classes on a composed shadcn button keep the type of the bare buttons they replace.
  */
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -71,5 +72,13 @@ describe('rail split', () => {
       rule?.includes('font-size: inherit;'),
       rule?.includes('font-weight: inherit;')
     ]).toEqual([true, true])
+  })
+
+  it('keeps ts-btn buttons on the theme weight, not the button font-medium', () => {
+    /** Theme rule of the base ts button. */
+    const rule = /\n\.ts-btn \{([^}]*)\}/.exec(
+      readFileSync(new URL('../src/theme.css', import.meta.url), 'utf8')
+    )?.[1]
+    expect(rule?.includes('font-weight: inherit;')).toBe(true)
   })
 })
