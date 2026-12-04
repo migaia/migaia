@@ -38,6 +38,16 @@ const DOM_GLOBAL_KEYS: readonly string[] = [
   'getComputedStyle'
 ]
 
+/** Animation-frame shim for Radix Popper inside JSDOM, which has no frames: runs on a timer. */
+function testRequestAnimationFrame(callback: (time: number) => void): number {
+  return setTimeout(() => callback(Date.now()), 0) as unknown as number
+}
+
+/** Cancels a frame scheduled by `testRequestAnimationFrame`. */
+function testCancelAnimationFrame(handle: number): void {
+  clearTimeout(handle)
+}
+
 /** No-op ResizeObserver shim for Radix primitives inside JSDOM. */
 class TestResizeObserver {
   /** Observes target element (no-op in JSDOM). */
@@ -70,6 +80,8 @@ function bootstrapSharedDom(): ITestDomWindow {
   }
   g.PointerEvent = dom.window.PointerEvent ?? dom.window.MouseEvent
   g.ResizeObserver = TestResizeObserver
+  w.requestAnimationFrame ??= testRequestAnimationFrame
+  w.cancelAnimationFrame ??= testCancelAnimationFrame
   g.IS_REACT_ACT_ENVIRONMENT = true
   return dom.window
 }

@@ -2395,7 +2395,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/tooltip/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tooltip/index.tsx",
-        "line": 38,
+        "line": 41,
         "column": 8
       },
       "origin": "plugin",
@@ -2403,6 +2403,7 @@
       "material": "ShadcnTooltip",
       "propSpec": {
         "delayDuration": "number",
+        "open": "boolean",
         "defaultOpen": "boolean"
       }
     },
@@ -3389,7 +3390,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/hover-card/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/hover-card/index.tsx",
-        "line": 41,
+        "line": 42,
         "column": 8
       },
       "origin": "plugin",
@@ -3398,6 +3399,7 @@
       "propSpec": {
         "openDelay": "number",
         "closeDelay": "number",
+        "open": "boolean",
         "defaultOpen": "boolean"
       }
     },

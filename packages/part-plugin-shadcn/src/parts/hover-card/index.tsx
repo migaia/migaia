@@ -11,6 +11,7 @@ import type { IShadcnPartInput } from '../../helpers.ts'
 type IShadcnHoverCardProps = {
   readonly openDelay?: number
   readonly closeDelay?: number
+  readonly open?: boolean
   readonly defaultOpen?: boolean
   readonly children?: ReactNode
   readonly onOpenChange?: (open: boolean) => void
@@ -21,7 +22,7 @@ export default definePart({
   library: 'shadcn',
   component: 'ShadcnHoverCard',
   container: true,
-  props: { openDelay: 'number', closeDelay: 'number', defaultOpen: 'boolean' },
+  props: { openDelay: 'number', closeDelay: 'number', open: 'boolean', defaultOpen: 'boolean' },
   events: ['openChange'],
   eventPayloads: { openChange: { type: 'boolean' } },
   editor: {
@@ -32,7 +33,7 @@ export default definePart({
       zh: '悬停时显示的卡片根节点；触发器与内容由 shadcn:hover-card-* 组合',
       en: 'Hover card root; compose its trigger and content from shadcn:hover-card-* parts.'
     },
-    examples: [{ openDelay: 200, closeDelay: 150, defaultOpen: false }],
+    examples: [{ openDelay: 200, closeDelay: 150, open: false, defaultOpen: false }],
     dropConstraints: { accepts: ['*'] }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
@@ -43,6 +44,7 @@ export function ShadcnHoverCard(props: IShadcnHoverCardProps) {
     <HoverCardPrimitive.Root
       openDelay={props.openDelay ?? 200}
       closeDelay={props.closeDelay ?? 150}
+      open={props.open}
       defaultOpen={props.defaultOpen}
       onOpenChange={(next) => props.onOpenChange?.(next)}
     >
