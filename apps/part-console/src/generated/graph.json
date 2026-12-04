@@ -8090,28 +8090,6 @@
       }
     },
     {
-      "key": "part:studio:state-editor",
-      "kind": "part",
-      "id": "studio:state-editor",
-      "path": "packages/part-plugin-studio/src/parts/state-editor/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-studio/src/parts/state-editor/index.tsx",
-        "line": 65,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "studio",
-      "material": "StudioStateEditor",
-      "propSpec": {
-        "nodeId": "string",
-        "supportedStates": "array",
-        "states": "object",
-        "previewState": "string",
-        "locale": "string",
-        "readOnly": "boolean"
-      }
-    },
-    {
       "key": "part:studio:layer-kv-row",
       "kind": "part",
       "id": "studio:layer-kv-row",
