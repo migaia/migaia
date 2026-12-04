@@ -4,7 +4,7 @@
  */
 import * as AvatarPrimitive from '@radix-ui/react-avatar'
 import { definePart, type IRootProps } from '@migaia/part-host'
-import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
+import { ownEntry, testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
 
 /** Allowed avatar size presets. */
 type IAvatarSize = 'sm' | 'default' | 'lg'
@@ -66,7 +66,7 @@ export default definePart({
 /** Shared shadcn Radix Avatar rendering an optional image and fallback initials badge. */
 export function ShadcnAvatar(props: IShadcnAvatarProps) {
   /** Resolved dimension class for the active avatar size. */
-  const sizeClass = SIZE_CLASSES[props.size ?? 'default'] ?? SIZE_CLASSES.default
+  const sizeClass = ownEntry(SIZE_CLASSES, props.size) ?? SIZE_CLASSES.default
   /** Fallback text derived from explicit fallback or alt initials. */
   const fallbackText = props.fallback ?? (props.alt ? props.alt.slice(0, 2).toUpperCase() : '?')
   /** Optional explicit `data-testid` attribute. */

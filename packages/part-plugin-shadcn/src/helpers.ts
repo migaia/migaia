@@ -48,6 +48,17 @@ export function testIdAttr(
   return testId !== undefined ? { 'data-testid': testId } : undefined
 }
 
+/**
+ * Value of `key` in a prop lookup table, or `undefined` when the table has no own entry for it.
+ * Reading only own keys keeps a prop value such as `constructor` from reaching `Object.prototype`.
+ */
+export function ownEntry<V>(
+  table: Readonly<Record<string, V>>,
+  key: string | undefined
+): V | undefined {
+  return key !== undefined && Object.hasOwn(table, key) ? table[key] : undefined
+}
+
 /** Normalizes string or object options in one O(n) pass without sorting or mutation. */
 export function normalizeNamedOptions(
   raw: readonly IRawOption[] | undefined

@@ -4,7 +4,7 @@
  * it.
  */
 import { definePart, type IRootProps } from '@migaia/part-host'
-import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
+import { ownEntry, testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
 
 /** Props accepted by `ShadcnHeading`. */
 type IShadcnHeadingProps = {
@@ -51,10 +51,8 @@ export default definePart({
 
 /** Heading element showing `text`; level 1 when `level` is not set or unknown. */
 export function ShadcnHeading(props: IShadcnHeadingProps) {
-  /** Requested level; level 1 when unset. */
-  const level = props.level ?? '1'
-  /** Element for the level, read only from the table's own keys so prototype names miss. */
-  const Tag = Object.hasOwn(HEADING_TAGS, level) ? HEADING_TAGS[level] : 'h1'
+  /** Element for the requested level. */
+  const Tag = ownEntry(HEADING_TAGS, props.level) ?? 'h1'
   return (
     <Tag
       data-slot="heading"

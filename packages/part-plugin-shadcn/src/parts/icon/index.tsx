@@ -6,7 +6,7 @@
 import type { ComponentType, SVGProps } from 'react'
 import { Search } from 'lucide-react'
 import { definePart, type IRootProps } from '@migaia/part-host'
-import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
+import { ownEntry, testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
 
 /** Props accepted by `ShadcnIcon`. */
 type IShadcnIconProps = {
@@ -47,10 +47,8 @@ export default definePart({
 
 /** Decorative glyph for `name`; renders nothing when the name is not in the list. */
 export function ShadcnIcon(props: IShadcnIconProps) {
-  /** Requested glyph name; empty when unset. */
-  const name = props.name ?? ''
-  /** Glyph component, read only from the table's own keys so prototype names miss. */
-  const Glyph = Object.hasOwn(ICONS, name) ? ICONS[name] : undefined
+  /** Glyph component for the requested name. */
+  const Glyph = ownEntry(ICONS, props.name)
   if (Glyph === undefined) return null
   return (
     <Glyph

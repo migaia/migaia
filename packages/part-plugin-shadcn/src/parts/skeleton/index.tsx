@@ -1,7 +1,7 @@
 /** Shared shadcn Skeleton part (`shadcn:skeleton`) displaying pulsing loading placeholder blocks. */
 import { Skeleton } from '../../ui/skeleton.tsx'
 import { definePart, type IRootProps } from '@migaia/part-host'
-import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
+import { ownEntry, testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
 
 /** Allowed skeleton corner rounding presets. */
 type ISkeletonRounded = 'default' | 'full' | 'none'
@@ -54,7 +54,7 @@ export default definePart({
 /** Shared shadcn Skeleton placeholder rendering one or more pulsing bars. */
 export function ShadcnSkeleton(props: IShadcnSkeletonProps) {
   /** Corner class for the active preset. */
-  const roundedClass = ROUNDED_CLASSES[props.rounded ?? 'default'] ?? ROUNDED_CLASSES.default
+  const roundedClass = ownEntry(ROUNDED_CLASSES, props.rounded) ?? ROUNDED_CLASSES.default
   /** Bounded line count in `[1, 12]`. */
   const count = Math.max(1, Math.min(12, Math.floor(props.lines ?? 1)))
   /** Inline dimensions merged with root styles. */

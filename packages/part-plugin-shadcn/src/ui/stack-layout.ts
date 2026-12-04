@@ -66,9 +66,9 @@ export function buildStackStyle(
   paddingKey: string | undefined
 ): CSSProperties | undefined {
   /** Whether gap needs an inline CSS fallback. */
-  const customGap = gapKey !== undefined && !(gapKey in GAP_CLASSES)
+  const customGap = gapKey !== undefined && !Object.hasOwn(GAP_CLASSES, gapKey)
   /** Whether padding needs an inline CSS fallback. */
-  const customPadding = paddingKey !== undefined && !(paddingKey in PADDING_CLASSES)
+  const customPadding = paddingKey !== undefined && !Object.hasOwn(PADDING_CLASSES, paddingKey)
   if (!customGap && !customPadding) return base
   return {
     ...base,

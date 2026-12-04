@@ -4,7 +4,7 @@
  */
 import type { PointerEvent, ReactNode } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
-import type { IShadcnPartInput } from '../../helpers.ts'
+import { ownEntry, type IShadcnPartInput } from '../../helpers.ts'
 import { cn } from '../../lib/utils.ts'
 import {
   ALIGN_CLASSES,
@@ -88,13 +88,15 @@ export function ShadcnStack(props: IShadcnStackProps) {
   /** Normalized padding key when supplied. */
   const paddingKey = props.padding !== undefined ? String(props.padding) : undefined
   /** Resolved alignment defaulting to center for rows and stretch for columns. */
-  const alignClass = ALIGN_CLASSES[props.align ?? (direction === 'row' ? 'center' : 'stretch')]
+  const alignClass =
+    ownEntry(ALIGN_CLASSES, props.align) ??
+    ALIGN_CLASSES[direction === 'row' ? 'center' : 'stretch']
   /** Optional justification class. */
-  const justifyClass = props.justify ? JUSTIFY_CLASSES[props.justify] : ''
+  const justifyClass = ownEntry(JUSTIFY_CLASSES, props.justify) ?? ''
   /** Resolved gap Tailwind class when in the static map. */
-  const gapClass = GAP_CLASSES[gapKey] ?? ''
+  const gapClass = ownEntry(GAP_CLASSES, gapKey) ?? ''
   /** Resolved padding Tailwind class when in the static map. */
-  const paddingClass = paddingKey !== undefined ? (PADDING_CLASSES[paddingKey] ?? '') : ''
+  const paddingClass = ownEntry(PADDING_CLASSES, paddingKey) ?? ''
   /** Optional wrap utility class. */
   const wrapClass = props.wrap ? 'flex-wrap' : ''
   /** Direction utility class. */

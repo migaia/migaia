@@ -1,7 +1,7 @@
 /** Shared shadcn Spinner part (`shadcn:spinner`) rendering an accessible loading indicator. */
 import { Loader2 } from 'lucide-react'
 import { definePart, type IRootProps } from '@migaia/part-host'
-import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
+import { ownEntry, testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
 
 /** Allowed spinner size presets. */
 type ISpinnerSize = 'sm' | 'default' | 'lg'
@@ -55,7 +55,7 @@ export default definePart({
 /** Shared shadcn loading spinner with `role="status"` accessibility semantics. */
 export function ShadcnSpinner(props: IShadcnSpinnerProps) {
   /** Resolved icon size class. */
-  const iconClass = SIZE_CLASSES[props.size ?? 'default'] ?? SIZE_CLASSES.default
+  const iconClass = ownEntry(SIZE_CLASSES, props.size) ?? SIZE_CLASSES.default
   /** Optional explicit `data-testid` attribute. */
   const testAttr = testIdAttr(props.testId)
   return (

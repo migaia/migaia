@@ -3,7 +3,7 @@
  * and errors.
  */
 import { definePart, type IRootProps } from '@migaia/part-host'
-import type { IShadcnPartInput } from '../../helpers.ts'
+import { ownEntry, type IShadcnPartInput } from '../../helpers.ts'
 
 /** Allowed typography variants for `ShadcnText`. */
 type ITextVariant = 'brand' | 'title' | 'subtitle' | 'muted' | 'mono' | 'label' | 'body' | 'error'
@@ -97,11 +97,13 @@ export function ShadcnText(props: IShadcnTextProps) {
   if (!content) return null
   /** Resolved typography variant key. */
   const variant: ITextVariant =
-    props.variant !== undefined && props.variant in VARIANT_BASE_CLASSES ? props.variant : 'body'
+    ownEntry(VARIANT_BASE_CLASSES, props.variant) !== undefined
+      ? (props.variant as ITextVariant)
+      : 'body'
   /** Resolved size token (explicit `size` prop takes precedence over variant default). */
   const sizeKey: ITextSize =
-    props.size !== undefined && props.size in SIZE_CLASSES
-      ? props.size
+    ownEntry(SIZE_CLASSES, props.size) !== undefined
+      ? (props.size as ITextSize)
       : VARIANT_DEFAULT_SIZE[variant]
   /** Resolved Tailwind class string for the selected typography variant and size. */
   const variantClass = `${SIZE_CLASSES[sizeKey]} ${VARIANT_BASE_CLASSES[variant]}`
