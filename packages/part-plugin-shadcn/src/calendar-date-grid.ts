@@ -1,4 +1,4 @@
-/** Pure date grid helpers for `shadcn:calendar` (O(1) fixed 42-day grid). */
+/** Pure date grid helpers behind `calendarMonth` (O(1) fixed 42-day grid). */
 
 /** One cell rendered inside the 42-day calendar month grid. */
 export type ICalendarCell = {

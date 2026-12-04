@@ -631,7 +631,7 @@
       "path": "effects/apply-expressive.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/apply-expressive.ts",
-        "line": 86,
+        "line": 103,
         "column": 8
       },
       "origin": "project",
@@ -1432,6 +1432,32 @@
       }
     },
     {
+      "key": "part:shadcn:calendar-heading",
+      "kind": "part",
+      "id": "shadcn:calendar-heading",
+      "title": {
+        "zh": "月份标题",
+        "en": "Month heading"
+      },
+      "description": {
+        "zh": "显示日历当前月份",
+        "en": "Shows the month the calendar displays."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/calendar-heading/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/calendar-heading/index.tsx",
+        "line": 31,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnCalendarHeading",
+      "propSpec": {
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:carousel-next",
       "kind": "part",
       "id": "shadcn:carousel-next",
@@ -1760,6 +1786,33 @@
         "currentTenantLabel": "string",
         "tenantPages": "array",
         "ariaLabel": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:calendar-previous",
+      "kind": "part",
+      "id": "shadcn:calendar-previous",
+      "title": {
+        "zh": "上个月",
+        "en": "Previous month"
+      },
+      "description": {
+        "zh": "切换到上个月",
+        "en": "Shows the month before."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/calendar-previous/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/calendar-previous/index.tsx",
+        "line": 41,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnCalendarPrevious",
+      "propSpec": {
+        "ariaLabel": "string",
+        "className": "string",
+        "testId": "string"
       }
     },
     {
@@ -2120,13 +2173,13 @@
         "en": "Calendar"
       },
       "description": {
-        "zh": "支持单选或区间选择的日期日历",
-        "en": "Interactive monthly date picker emitting YYYY-MM-DD strings on change."
+        "zh": "按月显示的日期选择，选中日期或翻月时上报",
+        "en": "Month view reporting a picked date on change and a new month on monthChange."
       },
       "path": "packages/part-plugin-shadcn/src/parts/calendar/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/calendar/index.tsx",
-        "line": 73,
+        "line": 71,
         "column": 8
       },
       "origin": "plugin",
@@ -2138,6 +2191,7 @@
         "minDate": "string",
         "maxDate": "string",
         "disabled": "boolean",
+        "className": "string",
         "testId": "string"
       }
     },
@@ -2233,6 +2287,33 @@
           "type": "string",
           "options": ["horizontal", "vertical"]
         },
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:calendar-weekday",
+      "kind": "part",
+      "id": "shadcn:calendar-weekday",
+      "title": {
+        "zh": "星期标签",
+        "en": "Weekday"
+      },
+      "description": {
+        "zh": "日期网格一列顶部的星期名",
+        "en": "Weekday name above a grid column."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/calendar-weekday/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/calendar-weekday/index.tsx",
+        "line": 34,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnCalendarWeekday",
+      "propSpec": {
+        "text": "string",
         "className": "string",
         "testId": "string"
       }
@@ -2645,6 +2726,33 @@
         "text": "string",
         "ariaLabel": "string",
         "disabled": "boolean",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:calendar-next",
+      "kind": "part",
+      "id": "shadcn:calendar-next",
+      "title": {
+        "zh": "下个月",
+        "en": "Next month"
+      },
+      "description": {
+        "zh": "切换到下个月",
+        "en": "Shows the month after."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/calendar-next/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/calendar-next/index.tsx",
+        "line": 41,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnCalendarNext",
+      "propSpec": {
+        "ariaLabel": "string",
         "className": "string",
         "testId": "string"
       }
@@ -4498,6 +4606,32 @@
       }
     },
     {
+      "key": "part:shadcn:calendar-grid",
+      "kind": "part",
+      "id": "shadcn:calendar-grid",
+      "title": {
+        "zh": "日期网格",
+        "en": "Day grid"
+      },
+      "description": {
+        "zh": "每行七天的日期网格，放星期标签和日期",
+        "en": "Seven-column grid holding weekday labels and days."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/calendar-grid/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/calendar-grid/index.tsx",
+        "line": 36,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnCalendarGrid",
+      "propSpec": {
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:table-cell",
       "kind": "part",
       "id": "shadcn:table-cell",
@@ -5629,6 +5763,35 @@
       "source": "shadcn",
       "material": "ShadcnCardContent",
       "propSpec": {
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:calendar-day",
+      "kind": "part",
+      "id": "shadcn:calendar-day",
+      "title": {
+        "zh": "日期",
+        "en": "Day"
+      },
+      "description": {
+        "zh": "日历中的一天，选中时高亮，超出范围时禁用",
+        "en": "One day; highlighted while selected, disabled outside the allowed range."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/calendar-day/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/calendar-day/index.tsx",
+        "line": 54,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnCalendarDay",
+      "propSpec": {
+        "iso": "string",
+        "day": "number",
+        "inMonth": "boolean",
         "className": "string",
         "testId": "string"
       }

@@ -1,26 +1,14 @@
-/** Shared shadcn Calendar part (`shadcn:calendar`) providing an accessible month grid date picker. */
-import { useState } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { DEFAULT_UI_LOCALE, definePart, type IRootProps } from '@migaia/part-host'
-import { readDelegatedAttr, testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
-import { buildMonthGrid, parseYearMonth, stepMonth } from './date-grid.ts'
-
-/** Computes localized narrow weekday headings starting Sunday via `Intl.DateTimeFormat`. */
-function resolveWeekdayHeadings(): readonly string[] {
-  /** Active document locale defaulting to `DEFAULT_UI_LOCALE` during SSR. */
-  const locale =
-    typeof document !== 'undefined' && document.documentElement.lang
-      ? document.documentElement.lang
-      : DEFAULT_UI_LOCALE
-  /** Formatter producing narrow weekday labels for the active locale. */
-  const fmt = new Intl.DateTimeFormat(locale, { weekday: 'narrow', timeZone: 'UTC' })
-  /** Seven weekday labels starting from Sunday (compile-time fixed bound: 7 days). */
-  const out: string[] = []
-  for (let i = 0; i < 7; i += 1) {
-    out.push(fmt.format(new Date(Date.UTC(2024, 0, 7 + i))))
-  }
-  return out
-}
+/**
+ * Shadcn calendar part (`shadcn:calendar`): a month view. Metadata composes previous and next
+ * steps, a heading and a `shadcn:calendar-grid` of weekday labels and `shadcn:calendar-day` days,
+ * usually from a template over `calendarMonth`. `month` picks the shown month and `value` the
+ * selected day; a step reports the new month on `monthChange` and a day reports its date on
+ * `change`, both as ISO text that metadata writes back to the bound stores.
+ */
+import { useMemo, type ReactNode } from 'react'
+import { definePart, type IRootProps } from '@migaia/part-host'
+import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
+import { CalendarScope, steppedMonth, type ICalendarScope } from '../../calendar-scope.ts'
 
 /** Props accepted by `ShadcnCalendar`. */
 type IShadcnCalendarProps = {
@@ -30,126 +18,89 @@ type IShadcnCalendarProps = {
   readonly maxDate?: string
   readonly disabled?: boolean
   readonly testId?: string
+  readonly children?: ReactNode
   readonly onChange?: (value: string) => void
+  readonly onMonthChange?: (month: string) => void
 } & IRootProps
 
 export default definePart({
   escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnCalendar',
+  container: true,
   props: {
     value: 'string',
     month: 'string',
     minDate: 'string',
     maxDate: 'string',
     disabled: 'boolean',
+    className: 'string',
     testId: 'string'
   },
-  events: ['change'],
-  eventPayloads: { change: { type: 'string' } },
+  events: ['change', 'monthChange'],
+  eventPayloads: { change: { type: 'string' }, monthChange: { type: 'string' } },
   editor: {
     category: 'form',
     title: { zh: '日历', en: 'Calendar' },
     label: 'Calendar',
     description: {
-      zh: '支持单选或区间选择的日期日历',
-      en: 'Interactive monthly date picker emitting YYYY-MM-DD strings on change.'
+      zh: '按月显示的日期选择，选中日期或翻月时上报',
+      en: 'Month view reporting a picked date on change and a new month on monthChange.'
     },
     examples: [
-      { value: '2026-11-25' },
       {
-        month: 'month',
-        minDate: 'minDate',
-        maxDate: 'maxDate',
-        disabled: true,
+        value: '2026-11-25',
+        month: '2026-11',
+        minDate: '2026-11-01',
+        maxDate: '2026-12-31',
+        disabled: false,
+        className: 'shadow-sm',
         testId: 'shadcn-calendar'
       }
-    ],
-    dropConstraints: { maxChildren: 0 }
+    ]
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
 
-/** Shared shadcn monthly calendar grid emitting ISO `YYYY-MM-DD` values on `change`. */
+/** Reports `iso` through `props.onChange` unless it is already the selected day. */
+function pickDay(props: IShadcnCalendarProps, iso: string): void {
+  if (iso === props.value) return
+  props.onChange?.(iso)
+}
+
+/** Month view sharing the selection, month and range with its composed children. */
 export function ShadcnCalendar(props: IShadcnCalendarProps) {
-  /** Active displayed `{ year, month }` controlled locally with month navigation. */
-  const [cursor, setCursor] = useState(() => parseYearMonth(props.month ?? props.value))
-  /** 42-day grid cells for the active month. */
-  const cells = buildMonthGrid(cursor.year, cursor.month)
-  /** Readable month-year header label. */
-  const heading = `${cursor.year}-${String(cursor.month + 1).padStart(2, '0')}`
-  /** Localized weekday headings for the 7-column calendar header. */
-  const weekdays = resolveWeekdayHeadings()
-  /** Optional explicit `data-testid` attribute. */
-  const testAttr = testIdAttr(props.testId)
+  /** Scope for children; rebuilt when the selection, month, range, flag or a listener changes. */
+  const scope = useMemo<ICalendarScope>(
+    () => ({
+      value: props.value ?? '',
+      month: props.month ?? '',
+      minDate: props.minDate ?? '',
+      maxDate: props.maxDate ?? '',
+      disabled: props.disabled === true,
+      pick: (iso) => pickDay(props, iso),
+      step: (delta) => props.onMonthChange?.(steppedMonth(props.month ?? '', delta))
+    }),
+    [
+      props.value,
+      props.month,
+      props.minDate,
+      props.maxDate,
+      props.disabled,
+      props.onChange,
+      props.onMonthChange
+    ]
+  )
   return (
-    <div
-      data-slot="calendar"
-      className={`w-fit rounded-lg border bg-card p-3 text-card-foreground ${props.className ?? ''}`}
-      style={props.style}
-      {...(props.attrs as object)}
-      {...testAttr}
-      onClick={(e) => {
-        if (props.disabled) return
-        const iso = readDelegatedAttr(e.target, 'calendar-iso')
-        if (iso === undefined) return
-        if ((props.minDate && iso < props.minDate) || (props.maxDate && iso > props.maxDate)) return
-        props.onChange?.(iso)
-      }}
-    >
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <button
-          type="button"
-          aria-label="Previous month"
-          disabled={props.disabled}
-          onClick={() => setCursor(stepMonth(cursor, -1))}
-          className="inline-flex size-7 items-center justify-center rounded-md border hover:bg-accent disabled:opacity-50"
-        >
-          <ChevronLeft className="size-4" />
-        </button>
-        <span className="text-xs font-medium tabular-nums">{heading}</span>
-        <button
-          type="button"
-          aria-label="Next month"
-          disabled={props.disabled}
-          onClick={() => setCursor(stepMonth(cursor, 1))}
-          className="inline-flex size-7 items-center justify-center rounded-md border hover:bg-accent disabled:opacity-50"
-        >
-          <ChevronRight className="size-4" />
-        </button>
+    <CalendarScope.Provider value={scope}>
+      <div
+        data-slot="calendar"
+        className={`grid w-fit grid-cols-[auto_1fr_auto] items-center gap-2 rounded-lg border bg-card p-3 text-card-foreground ${props.className ?? ''}`}
+        style={props.style}
+        {...(props.attrs as object)}
+        {...testIdAttr(props.testId)}
+      >
+        {props.children}
       </div>
-      <div className="grid grid-cols-7 gap-1 text-center text-[11px] text-muted-foreground">
-        {weekdays.map((wd, idx) => (
-          <div key={idx} className="size-7 leading-7 font-medium">
-            {wd}
-          </div>
-        ))}
-        {cells.map((cell) => {
-          const selected = props.value === cell.iso
-          const blocked = Boolean(
-            props.disabled ||
-            (props.minDate && cell.iso < props.minDate) ||
-            (props.maxDate && cell.iso > props.maxDate)
-          )
-          return (
-            <button
-              key={cell.iso}
-              type="button"
-              data-calendar-iso={cell.iso}
-              disabled={blocked}
-              aria-pressed={selected}
-              className={`size-7 rounded-md text-xs tabular-nums transition-colors ${
-                selected
-                  ? 'bg-primary text-primary-foreground'
-                  : cell.inMonth
-                    ? 'hover:bg-accent text-foreground'
-                    : 'text-muted-foreground/50 hover:bg-accent/50'
-              } disabled:pointer-events-none disabled:opacity-40`}
-            >
-              {cell.day}
-            </button>
-          )
-        })}
-      </div>
-    </div>
+    </CalendarScope.Provider>
   )
 }
