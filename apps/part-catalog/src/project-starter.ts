@@ -148,6 +148,29 @@ export function buildScaffoldTreeChanges(
   return out
 }
 
+/** Starter page node as written to a page JSON file. */
+type IStarterNode = Readonly<Record<string, unknown>>
+
+/**
+ * Starter card `id` composed from shadcn card parts: a header holding a title read from message
+ * `titleKey`, and a content area around `children` when there are any.
+ */
+function titledCard(
+  id: string,
+  titleKey: string,
+  children: readonly IStarterNode[] = []
+): IStarterNode {
+  /** Card header with its title. */
+  const header = {
+    id: `${id}-header`,
+    part: 'shadcn:card-header',
+    children: [{ id: `${id}-title`, part: 'shadcn:card-title', props: { text: { $t: titleKey } } }]
+  }
+  /** Card content around the given children. */
+  const content = { id: `${id}-content`, part: 'shadcn:card-content', children }
+  return { id, part: 'shadcn:card', children: children.length > 0 ? [header, content] : [header] }
+}
+
 /**
  * Builds a valid, zero-strict-diagnostic starter Tianshu project tree for `ref` using `title`,
  * `preset` (`admin`, `landing`, `blank`, or `tianshu-web`), and inherited governance assets.
@@ -459,33 +482,28 @@ export function buildStarterTreeChanges(
             part: 'shadcn:stack',
             props: { direction: 'column', gap: '4' },
             children: [
-              {
-                id: 'hero-1',
-                part: 'shadcn:card',
-                props: { title: { $t: 'app.title' } },
-                children: [
-                  {
-                    id: 'filter-row',
-                    part: 'shadcn:stack',
-                    props: { direction: 'row', gap: '3', align: 'center' },
-                    children: [
-                      {
-                        id: 'search-input',
-                        part: 'shadcn:input',
-                        props: { placeholder: { $t: 'app.filterPlaceholder' } },
-                        bind: { value: { store: 'orders-state', select: 'search' } },
-                        on: { change: { steps: [{ effect: 'set-order-search' }] } }
-                      },
-                      {
-                        id: 'refresh-btn',
-                        part: 'shadcn:button',
-                        props: { label: { $t: 'app.refresh' } },
-                        on: { click: { steps: [{ effect: 'refresh-orders' }] } }
-                      }
-                    ]
-                  }
-                ]
-              },
+              titledCard('hero-1', 'app.title', [
+                {
+                  id: 'filter-row',
+                  part: 'shadcn:stack',
+                  props: { direction: 'row', gap: '3', align: 'center' },
+                  children: [
+                    {
+                      id: 'search-input',
+                      part: 'shadcn:input',
+                      props: { placeholder: { $t: 'app.filterPlaceholder' } },
+                      bind: { value: { store: 'orders-state', select: 'search' } },
+                      on: { change: { steps: [{ effect: 'set-order-search' }] } }
+                    },
+                    {
+                      id: 'refresh-btn',
+                      part: 'shadcn:button',
+                      props: { label: { $t: 'app.refresh' } },
+                      on: { click: { steps: [{ effect: 'refresh-orders' }] } }
+                    }
+                  ]
+                }
+              ]),
               {
                 id: 'orders-table',
                 part: 'shadcn:table',
@@ -516,13 +534,7 @@ export function buildStarterTreeChanges(
             id: 'settings-root',
             part: 'shadcn:stack',
             props: { direction: 'column', gap: '4' },
-            children: [
-              {
-                id: 'settings-card',
-                part: 'shadcn:card',
-                props: { title: { $t: 'app.settingsTitle' } }
-              }
-            ]
+            children: [titledCard('settings-card', 'app.settingsTitle')]
           }
         },
         null,
@@ -541,33 +553,20 @@ export function buildStarterTreeChanges(
             part: 'shadcn:stack',
             props: { direction: 'column', gap: '6' },
             children: [
-              {
-                id: 'hero-1',
-                part: 'shadcn:card',
-                props: { title: { $t: 'app.title' } },
-                children: [
-                  {
-                    id: 'hero-cta',
-                    part: 'shadcn:button',
-                    props: { label: { $t: 'app.getStarted' } }
-                  }
-                ]
-              },
+              titledCard('hero-1', 'app.title', [
+                {
+                  id: 'hero-cta',
+                  part: 'shadcn:button',
+                  props: { label: { $t: 'app.getStarted' } }
+                }
+              ]),
               {
                 id: 'features-row',
                 part: 'shadcn:stack',
                 props: { direction: 'row', gap: '4' },
                 children: [
-                  {
-                    id: 'feat-1',
-                    part: 'shadcn:card',
-                    props: { title: { $t: 'app.featureFast' } }
-                  },
-                  {
-                    id: 'feat-2',
-                    part: 'shadcn:card',
-                    props: { title: { $t: 'app.featureTheme' } }
-                  }
+                  titledCard('feat-1', 'app.featureFast'),
+                  titledCard('feat-2', 'app.featureTheme')
                 ]
               }
             ]
@@ -588,13 +587,7 @@ export function buildStarterTreeChanges(
             id: 'blank-root',
             part: 'shadcn:stack',
             props: { direction: 'column', gap: '4' },
-            children: [
-              {
-                id: 'hero-1',
-                part: 'shadcn:card',
-                props: { title: { $t: 'app.title' } }
-              }
-            ]
+            children: [titledCard('hero-1', 'app.title')]
           }
         },
         null,
