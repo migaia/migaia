@@ -1,8 +1,8 @@
 /**
  * UI store: active inspector tab, canvas select/grid toggles, graph query, iframe reload counter,
- * active locale, live write/paint status, and pending write timestamp.
+ * active locale, live write/paint status, pending write timestamp, and the unit creator draft.
  */
-import { defineStore } from '@migaia/part-host'
+import { buildDefineTemplate, defineStore } from '@migaia/part-host'
 import type { IWriteStatus } from '../types.ts'
 
 /** Active right-rail tab identifier. */
@@ -52,6 +52,12 @@ export type IUiState = {
    * empty chain row shows until a step is added.
    */
   readonly addedEvents: readonly string[]
+  /** Unit kind picked in the Data tab unit creator, one of the `defineXXX` kinds. */
+  readonly unitDraftKind: string
+  /** Unit id typed in the unit creator; empty until the user types one. */
+  readonly unitDraftId: string
+  /** Editable `defineXXX` source of the new unit, refilled when the kind or the id changes. */
+  readonly unitDraftSource: string
 }
 
 /** Initial state of the UI store. */
@@ -81,7 +87,10 @@ export const initial: IUiState = {
   pendingWriteAt: undefined,
   userName: '',
   userEmail: '',
-  addedEvents: []
+  addedEvents: [],
+  unitDraftKind: 'model',
+  unitDraftId: '',
+  unitDraftSource: buildDefineTemplate('model', 'new-model')
 }
 
 export default defineStore({

@@ -2004,34 +2004,209 @@
                   },
                   {
                     "id": "create-unit-form",
-                    "part": "studio:unit-creator",
+                    "part": "shadcn:stack",
+                    "className": "w-full min-w-0 rounded-lg border border-border bg-card p-3 text-xs",
                     "props": {
-                      "idPlaceholder": {
-                        "$t": "studio:unitIdPlaceholder"
-                      },
-                      "createLabel": {
-                        "$t": "studio:createUnitBtn"
-                      }
+                      "gap": "2",
+                      "testId": "editor-create-unit-form"
                     },
-                    "bind": {
-                      "readOnly": {
-                        "derive": "toolbar-view",
-                        "select": "readOnly"
-                      },
-                      "locale": {
-                        "store": "ui",
-                        "select": "locale"
-                      }
-                    },
-                    "on": {
-                      "createUnit": {
-                        "steps": [
+                    "children": [
+                      {
+                        "id": "create-unit-row",
+                        "part": "shadcn:stack",
+                        "className": "min-w-0",
+                        "props": {
+                          "direction": "row",
+                          "align": "center",
+                          "gap": "1.5"
+                        },
+                        "children": [
                           {
-                            "effect": "create-unit"
+                            "id": "create-unit-kind",
+                            "part": "shadcn:select",
+                            "bind": {
+                              "value": {
+                                "store": "ui",
+                                "select": "unitDraftKind"
+                              },
+                              "disabled": {
+                                "derive": "toolbar-view",
+                                "select": "readOnly"
+                              }
+                            },
+                            "on": {
+                              "change": {
+                                "steps": [
+                                  {
+                                    "effect": "unit-draft-change",
+                                    "args": {
+                                      "kind": {
+                                        "$event": true
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            "children": [
+                              {
+                                "id": "create-unit-kind-trigger",
+                                "part": "shadcn:select-trigger",
+                                "className": "h-8 w-28 shrink-0 text-xs",
+                                "props": {
+                                  "size": "sm",
+                                  "testId": "create-unit-kind"
+                                }
+                              },
+                              {
+                                "id": "create-unit-kind-list",
+                                "part": "shadcn:select-content",
+                                "template": {
+                                  "rows": {
+                                    "derive": "unit-draft-view",
+                                    "select": "unitKindOptions"
+                                  },
+                                  "itemKey": "id"
+                                },
+                                "children": [
+                                  {
+                                    "id": "create-unit-kind-item",
+                                    "part": "shadcn:select-item",
+                                    "className": "text-xs",
+                                    "bind": {
+                                      "value": {
+                                        "$item": "id"
+                                      },
+                                      "text": {
+                                        "$item": "label"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "id": "create-unit-id",
+                            "part": "shadcn:input",
+                            "className": "h-8 min-w-0 flex-1 font-mono text-xs",
+                            "aria": {
+                              "label": {
+                                "$t": "studio:unitIdPlaceholder"
+                              }
+                            },
+                            "props": {
+                              "placeholder": {
+                                "$t": "studio:unitIdPlaceholder"
+                              },
+                              "testId": "create-unit-id"
+                            },
+                            "bind": {
+                              "value": {
+                                "store": "ui",
+                                "select": "unitDraftId"
+                              },
+                              "disabled": {
+                                "derive": "toolbar-view",
+                                "select": "readOnly"
+                              },
+                              "readOnly": {
+                                "derive": "toolbar-view",
+                                "select": "readOnly"
+                              }
+                            },
+                            "on": {
+                              "change": {
+                                "steps": [
+                                  {
+                                    "effect": "unit-draft-change",
+                                    "args": {
+                                      "id": {
+                                        "$event": true
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
                           }
                         ]
+                      },
+                      {
+                        "id": "create-unit-source",
+                        "part": "shadcn:textarea",
+                        "className": "w-full min-w-0 rounded border border-border bg-background p-2 font-mono text-[11px] text-foreground",
+                        "aria": {
+                          "label": {
+                            "$t": "studio:unitSourceAria"
+                          }
+                        },
+                        "props": {
+                          "rows": 4,
+                          "testId": "create-unit-source"
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "ui",
+                            "select": "unitDraftSource"
+                          },
+                          "disabled": {
+                            "derive": "toolbar-view",
+                            "select": "readOnly"
+                          },
+                          "readOnly": {
+                            "derive": "toolbar-view",
+                            "select": "readOnly"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "unitDraftSource"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "create-unit-submit",
+                        "part": "shadcn:button",
+                        "props": {
+                          "variant": "outline",
+                          "size": "sm",
+                          "label": {
+                            "$t": "studio:createUnitBtn"
+                          },
+                          "testId": "create-unit-submit"
+                        },
+                        "bind": {
+                          "disabled": {
+                            "derive": "unit-draft-view",
+                            "select": "unitCreateDisabled"
+                          },
+                          "title": {
+                            "derive": "unit-draft-view",
+                            "select": "unitCreateTitle"
+                          }
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "create-unit"
+                              }
+                            ]
+                          }
+                        }
                       }
-                    }
+                    ]
                   }
                 ]
               },

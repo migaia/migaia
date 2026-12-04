@@ -57,6 +57,8 @@ import {
   type IState_behaviour,
   run_save_behaviour_code,
   run_set_fragment_params,
+  useDerive_unit_draft_view,
+  run_unit_draft_change,
   run_create_unit,
   store_project,
   type IState_project,
@@ -126,12 +128,12 @@ import { StudioCodeBlock as Part_studio_code_block } from '@migaia/part-plugin-s
 import { StudioPageSettingsPanel as Part_studio_page_settings_panel } from '@migaia/part-plugin-studio/parts/page-settings-panel'
 import { StudioBehaviourCodePanel as Part_studio_behaviour_code_panel } from '@migaia/part-plugin-studio/parts/behaviour-code-panel'
 import { StudioFragmentEditor as Part_studio_fragment_editor } from '@migaia/part-plugin-studio/parts/fragment-editor'
-import { StudioUnitCreator as Part_studio_unit_creator } from '@migaia/part-plugin-studio/parts/unit-creator'
+import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
+import { ShadcnTextarea as Part_shadcn_textarea } from '@migaia/part-plugin-shadcn/parts/textarea'
+import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
 import { AssetPicker as Part_studio_asset_picker } from '@migaia/part-plugin-studio/parts/asset-picker'
 import { StudioUnitConfigPanel as Part_studio_unit_config_panel } from '@migaia/part-plugin-studio/parts/unit-config-panel'
 import { StudioStoreCard as Part_studio_store_card } from '@migaia/part-plugin-studio/parts/store-card'
-import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
-import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
 import { StudioSourceRow as Part_studio_source_row } from '@migaia/part-plugin-studio/parts/source-row'
 import { useLiveTick as hookFn_live_tick } from '../../../metadata/hooks/live-tick.ts'
 import { StudioDeriveRow as Part_studio_derive_row } from '@migaia/part-plugin-studio/parts/derive-row'
@@ -170,6 +172,9 @@ const sel_behaviour_source = (s: IState_behaviour) => s.source
 const sel_behaviour_types = (s: IState_behaviour) => s.types
 const sel_behaviour_sourceUrl = (s: IState_behaviour) => s.sourceUrl
 const sel_behaviour_error = (s: IState_behaviour) => s.error
+const sel_ui_unitDraftKind = (s: IState_ui) => s.unitDraftKind
+const sel_ui_unitDraftId = (s: IState_ui) => s.unitDraftId
+const sel_ui_unitDraftSource = (s: IState_ui) => s.unitDraftSource
 const sel_project_storeMsg = (s: IState_project) => s.storeMsg
 const sel_project_newStoreId = (s: IState_project) => s.newStoreId
 const sel_ui_graphSearch = (s: IState_ui) => s.graphSearch
@@ -2452,8 +2457,78 @@ const Node_create_unit_section_title = memo(function Node_create_unit_section_ti
   return <Part_shadcn_section_title text={t('studio:sectionCreateUnit')} />
 })
 
-/** Node "create-unit-form" · part studio:unit-creator · pages/editor.json */
-const Node_create_unit_form = memo(function Node_create_unit_form() {
+/** Node "create-unit-kind-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_create_unit_kind_trigger = memo(function Node_create_unit_kind_trigger() {
+  return (
+    <Part_shadcn_select_trigger
+      size={'sm'}
+      testId={'create-unit-kind'}
+      className={'h-8 w-28 shrink-0 text-xs'}
+    />
+  )
+})
+
+/** Node "create-unit-kind-item" · part shadcn:select-item · pages/editor.json */
+const Node_create_unit_kind_item = memo(function Node_create_unit_kind_item(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const value = (item as any)?.['id']
+  const text = (item as any)?.['label']
+  return <Part_shadcn_select_item value={value} text={text} className={'text-xs'} />
+})
+
+/** Node "create-unit-kind-list" · part shadcn:select-content · pages/editor.json */
+const Node_create_unit_kind_list = memo(function Node_create_unit_kind_list() {
+  const tplRows = (useDerive_unit_draft_view() as any)?.['unitKindOptions']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_create_unit_kind_item
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "create-unit-kind" · part shadcn:select · pages/editor.json */
+const Node_create_unit_kind = memo(function Node_create_unit_kind() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const value = useSelect(store_ui, sel_ui_unitDraftKind)
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_change.current
+    try {
+      await run_unit_draft_change({ kind: detail })
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_select value={value} disabled={disabled} onChange={onChange}>
+      <Node_create_unit_kind_trigger />
+      <Node_create_unit_kind_list />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "create-unit-id" · part shadcn:input · pages/editor.json */
+const Node_create_unit_id = memo(function Node_create_unit_id() {
   const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
@@ -2462,27 +2537,125 @@ const Node_create_unit_form = memo(function Node_create_unit_form() {
       mountedRef.current = false
     }
   }, [])
+  const value = useSelect(store_ui, sel_ui_unitDraftId)
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
-  const locale = useSelect(store_ui, sel_ui_locale)
-  const genRef_createUnit = useRef(0)
-  const onCreateUnit = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_createUnit.current
+  const attr_aria_label = t('studio:unitIdPlaceholder')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const genRef_change = useRef(0)
+  const onChange = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_change.current
     try {
-      await run_create_unit(detail)
-      if (!mountedRef.current || genRef_createUnit.current !== __gen) return
+      await run_unit_draft_change({ id: detail })
+      if (!mountedRef.current || genRef_change.current !== __gen) return
     } catch (__unhandled) {
-      if (!mountedRef.current || genRef_createUnit.current !== __gen) return
+      if (!mountedRef.current || genRef_change.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
   return (
-    <Part_studio_unit_creator
-      idPlaceholder={t('studio:unitIdPlaceholder')}
-      createLabel={t('studio:createUnitBtn')}
+    <Part_shadcn_input
+      placeholder={t('studio:unitIdPlaceholder')}
+      testId={'create-unit-id'}
+      value={value}
+      disabled={disabled}
       readOnly={readOnly}
-      locale={locale}
-      onCreateUnit={onCreateUnit}
+      attrs={attrs}
+      className={'h-8 min-w-0 flex-1 font-mono text-xs'}
+      onChange={onChange}
     />
+  )
+})
+
+/** Node "create-unit-row" · part shadcn:stack · pages/editor.json */
+const Node_create_unit_row = memo(function Node_create_unit_row() {
+  return (
+    <Part_shadcn_stack direction={'row'} align={'center'} gap={'1.5'} className={'min-w-0'}>
+      <Node_create_unit_kind />
+      <Node_create_unit_id />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "create-unit-source" · part shadcn:textarea · pages/editor.json */
+const Node_create_unit_source = memo(function Node_create_unit_source() {
+  const t = useT(i18n)
+  const value = useSelect(store_ui, sel_ui_unitDraftSource)
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:unitSourceAria')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('unitDraftSource', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_textarea
+      rows={4}
+      testId={'create-unit-source'}
+      value={value}
+      disabled={disabled}
+      readOnly={readOnly}
+      attrs={attrs}
+      className={
+        'w-full min-w-0 rounded border border-border bg-background p-2 font-mono text-[11px] text-foreground'
+      }
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "create-unit-submit" · part shadcn:button · pages/editor.json */
+const Node_create_unit_submit = memo(function Node_create_unit_submit() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const disabled = (useDerive_unit_draft_view() as any)?.['unitCreateDisabled']
+  const title = (useDerive_unit_draft_view() as any)?.['unitCreateTitle']
+  const genRef_press = useRef(0)
+  const onPress = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_press.current
+    try {
+      await run_create_unit(detail)
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_button
+      variant={'outline'}
+      size={'sm'}
+      label={t('studio:createUnitBtn')}
+      testId={'create-unit-submit'}
+      disabled={disabled}
+      title={title}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "create-unit-form" · part shadcn:stack · pages/editor.json */
+const Node_create_unit_form = memo(function Node_create_unit_form() {
+  return (
+    <Part_shadcn_stack
+      gap={'2'}
+      testId={'editor-create-unit-form'}
+      className={'w-full min-w-0 rounded-lg border border-border bg-card p-3 text-xs'}
+    >
+      <Node_create_unit_row />
+      <Node_create_unit_source />
+      <Node_create_unit_submit />
+    </Part_shadcn_stack>
   )
 })
 

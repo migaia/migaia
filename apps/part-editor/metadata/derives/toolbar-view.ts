@@ -4,6 +4,7 @@
  */
 import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
 import { partApiUrl } from '../helpers/api-origin.ts'
+import { isProjectReadOnly } from '../helpers/project-access.ts'
 import { resolvePageTitle } from '../helpers/page-title.ts'
 import { studioMessages } from '../messages/studio.ts'
 import type { IPage, IProjectSummary, ISelectOption, IState, IWriteStatus } from '../types.ts'
@@ -42,7 +43,7 @@ export function computeToolbarView(stores: {
       ? ''
       : activeProject?.title || project.state?.title || rawSlug
   /** True when the opened project is read-only (e.g. Demo tenant viewer). */
-  const readOnly = Boolean(project.state?.readOnly || activeProject?.readOnly)
+  const readOnly = isProjectReadOnly(project)
   /** Select options for the open-project switcher (`data-testid="target-switch"`). */
   const projectOptions: ISelectOption[] =
     knownProjects.length > 0

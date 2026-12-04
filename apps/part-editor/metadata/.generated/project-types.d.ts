@@ -21,6 +21,7 @@ export type IProjectDeriveId =
   | 'integrations-view'
   | 'presets-view'
   | 'fragments-view'
+  | 'unit-draft-view'
   | 'graph-view'
   | 'toolbar-view'
 export type IProjectResourceId = 'dev-server'
@@ -42,6 +43,7 @@ export type IProjectEffectId =
   | 'graph-toggle-kind'
   | 'save-preset'
   | 'designer-select'
+  | 'unit-draft-change'
   | 'switch-target'
   | 'redo'
   | 'apply-expressive'
@@ -240,7 +242,6 @@ export type IProjectPartId =
   | 'studio:structure-toolbar'
   | 'studio:code-block'
   | 'studio:theme-token-editor'
-  | 'studio:unit-creator'
   | 'studio:fragment-params'
   | 'studio:palette-group'
   | 'studio:dataset-editor'
@@ -425,6 +426,7 @@ export type IProjectUnitExports = {
   readonly 'derive:integrations-view': 'computeIntegrationsView'
   readonly 'derive:presets-view': 'computePresetsView'
   readonly 'derive:fragments-view': 'computeFragmentsView'
+  readonly 'derive:unit-draft-view': 'computeUnitDraftView'
   readonly 'derive:graph-view': 'computeGraphView'
   readonly 'derive:toolbar-view': 'computeToolbarView'
   readonly 'resource:dev-server':
@@ -459,6 +461,7 @@ export type IProjectUnitExports = {
   readonly 'effect:graph-toggle-kind': 'graphToggleKind'
   readonly 'effect:save-preset': 'savePreset'
   readonly 'effect:designer-select': 'designerSelect'
+  readonly 'effect:unit-draft-change': 'unitDraftChange'
   readonly 'effect:switch-target': 'switchTarget'
   readonly 'effect:redo': 'redoDraft'
   readonly 'effect:apply-expressive': 'applyExpressive'
@@ -549,6 +552,7 @@ export type IProjectUnitExports = {
     | 'PRESET_BLOCK_META'
     | 'renderPresetFilesClient'
   readonly 'helper:graph-relations': 'mapInspectorRelations' | 'formatGraphSummary'
+  readonly 'helper:unit-kinds': 'UNIT_KINDS' | 'draftTemplateId'
   readonly 'helper:canvas-geometry':
     | 'findNodeElement'
     | 'HighlightTracker'
@@ -620,6 +624,7 @@ export type IProjectUnitExports = {
     | 'STYLE_PROPS'
     | 'IPartLookup'
   readonly 'helper:event-options': 'handledEvents' | 'addableEvents'
+  readonly 'helper:project-access': 'isProjectReadOnly'
   readonly 'messages:studio': 'studioMessages'
   readonly 'part:shadcn:command-empty': 'ShadcnCommandEmpty'
   readonly 'part:shadcn:calendar-heading': 'ShadcnCalendarHeading'
@@ -783,7 +788,6 @@ export type IProjectUnitExports = {
   readonly 'part:studio:structure-toolbar': 'StudioStructureToolbar'
   readonly 'part:studio:code-block': 'StudioCodeBlock'
   readonly 'part:studio:theme-token-editor': 'ThemeTokenEditor'
-  readonly 'part:studio:unit-creator': 'StudioUnitCreator'
   readonly 'part:studio:fragment-params': 'StudioFragmentParams'
   readonly 'part:studio:palette-group': 'StudioPaletteGroup'
   readonly 'part:studio:dataset-editor': 'isDatasetKeyAllowed' | 'StudioDatasetEditor'
@@ -1017,6 +1021,14 @@ export type IProjectEffectContextMap = {
   readonly 'designer-select': {
     readonly detail: IProjectModel_studio_action
     readonly stores: { readonly draft: IStoreHandle<IProjectStoreState_draft> }
+    readonly resources: {}
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
+  readonly 'unit-draft-change': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: { readonly ui: IStoreHandle<IProjectStoreState_ui> }
     readonly resources: {}
     readonly features?: {}
     readonly raise: IErrorRaiser<string>
@@ -1452,6 +1464,10 @@ export type IProjectDeriveDepsMap = {
     readonly project: IProjectStoreState_project
     readonly ui: IProjectStoreState_ui
     readonly fragment: IProjectStoreState_fragment
+  }
+  readonly 'unit-draft-view': {
+    readonly project: IProjectStoreState_project
+    readonly ui: IProjectStoreState_ui
   }
   readonly 'graph-view': {
     readonly project: IProjectStoreState_project

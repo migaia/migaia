@@ -7937,26 +7937,6 @@
       }
     },
     {
-      "key": "part:studio:unit-creator",
-      "kind": "part",
-      "id": "studio:unit-creator",
-      "path": "packages/part-plugin-studio/src/parts/unit-creator/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-studio/src/parts/unit-creator/index.tsx",
-        "line": 60,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "studio",
-      "material": "StudioUnitCreator",
-      "propSpec": {
-        "idPlaceholder": "string",
-        "createLabel": "string",
-        "readOnly": "boolean",
-        "locale": "string"
-      }
-    },
-    {
       "key": "part:studio:fragment-params",
       "kind": "part",
       "id": "studio:fragment-params",

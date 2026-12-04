@@ -37,6 +37,7 @@ import { computeSelectionDepth as compute_selection_depth } from '../../metadata
 import { computeSelectionExtras as compute_selection_extras } from '../../metadata/derives/selection-extras.ts'
 import { computeCodeView as compute_code_view } from '../../metadata/derives/code-view.ts'
 import { computePageSettingsView as compute_page_settings_view } from '../../metadata/derives/page-settings-view.ts'
+import { computeUnitDraftView as compute_unit_draft_view } from '../../metadata/derives/unit-draft-view.ts'
 import { computeDataView as compute_data_view } from '../../metadata/derives/data-view.ts'
 import { computeIntegrationsView as compute_integrations_view } from '../../metadata/derives/integrations-view.ts'
 import { computeGraphView as compute_graph_view } from '../../metadata/derives/graph-view.ts'
@@ -78,6 +79,7 @@ import { applyExpressive as effect_apply_expressive } from '../../metadata/effec
 import { applyPageSettings as effect_apply_page_settings } from '../../metadata/effects/apply-page-settings.ts'
 import { saveBehaviourCode as effect_save_behaviour_code } from '../../metadata/effects/save-behaviour-code.ts'
 import { setFragmentParams as effect_set_fragment_params } from '../../metadata/effects/set-fragment-params.ts'
+import { unitDraftChange as effect_unit_draft_change } from '../../metadata/effects/unit-draft-change.ts'
 import { createUnit as effect_create_unit } from '../../metadata/effects/create-unit.ts'
 import { saveUnitConfig as effect_save_unit_config } from '../../metadata/effects/save-unit-config.ts'
 import { openSource as effect_open_source } from '../../metadata/effects/open-source.ts'
@@ -155,6 +157,7 @@ const sel_fragment_id = (s: IState_fragment) => s.id
 const sel_ui_addedEvents = (s: IState_ui) => s.addedEvents
 const sel_draft_multiSelectMode = (s: IState_draft) => s.multiSelectMode
 const sel_draft_selectedIds = (s: IState_draft) => s.selectedIds
+const sel_ui_unitDraftId = (s: IState_ui) => s.unitDraftId
 const sel_project_integrations = (s: IState_project) => s.integrations
 const sel_project_derivedPackageJson = (s: IState_project) => s.derivedPackageJson
 const sel_project_integrationsError = (s: IState_project) => s.integrationsError
@@ -446,6 +449,44 @@ export function useDerive_page_settings_view(params?: Readonly<Record<string, un
             params
           ),
     [read_draft_page, read_project_state, read_ui_locale, params]
+  )
+}
+export function useDerive_unit_draft_view(params?: Readonly<Record<string, unknown>>) {
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_unitDraftId = useSelect(store_ui, sel_ui_unitDraftId)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_unit_draft_view as any)({
+            project: {
+              projectId: read_project_projectId,
+              projects: read_project_projects,
+              state: read_project_state
+            },
+            ui: { unitDraftId: read_ui_unitDraftId, locale: read_ui_locale }
+          })
+        : (compute_unit_draft_view as any)(
+            {
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: { unitDraftId: read_ui_unitDraftId, locale: read_ui_locale }
+            },
+            params
+          ),
+    [
+      read_project_projectId,
+      read_project_projects,
+      read_project_state,
+      read_ui_unitDraftId,
+      read_ui_locale,
+      params
+    ]
   )
 }
 export function useDerive_data_view(params?: Readonly<Record<string, unknown>>) {
@@ -1002,6 +1043,15 @@ export const run_set_fragment_params = (detail?: unknown, signal?: AbortSignal) 
     detail: detail as never,
     stores: { fragment: store_fragment, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_unit_draft_change = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_unit_draft_change({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
     raise: raiseAppError,
     signal
   })

@@ -18,15 +18,18 @@ export default defineEffect({
   result: 'studio-result'
 })
 
-/** Submits a new unit file creation to `POST /__part/unit` and refreshes studio state. */
+/**
+ * Submits the unit creator draft from the UI store to `POST /__part/unit` and refreshes studio
+ * state. The draft id is cleared as soon as the draft is read, as the creator form did on submit.
+ */
 export async function createUnit(ctx: IProjectEffectContext<'create-unit'>): Promise<void> {
-  const detail = ctx.detail as
-    | { readonly kind?: string; readonly id?: string; readonly source?: string }
-    | undefined
-  const kind = detail?.kind?.trim() ?? ''
-  const id = detail?.id?.trim() ?? ''
+  /** UI state holding the draft. */
+  const draft = ctx.stores.ui.get() as IUiState
+  const kind = draft.unitDraftKind.trim()
+  const id = draft.unitDraftId.trim()
   if (!kind || !id) return
-  const locale = normalizeUiLocale((ctx.stores.ui.get() as IUiState).locale)
+  ctx.stores.ui.update((u) => ({ ...u, unitDraftId: '' }))
+  const locale = normalizeUiLocale(draft.locale)
   const catalog = studioMessages[locale]
   if (!/^[a-z][a-z0-9-]*$/.test(id)) {
     ctx.stores.project.update((s) => ({ ...s, storeMsg: catalog.errIdKebab }))
@@ -37,7 +40,7 @@ export async function createUnit(ctx: IProjectEffectContext<'create-unit'>): Pro
     project: project.projectId,
     kind,
     id,
-    source: detail?.source?.trim() || undefined
+    source: draft.unitDraftSource.trim() || undefined
   } as never)) as { readonly ok: boolean; readonly path?: string; readonly error?: string }
   if (!res.ok) {
     ctx.stores.project.update((s) => ({

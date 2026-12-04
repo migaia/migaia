@@ -41,6 +41,7 @@
         "graph-toggle-kind",
         "save-preset",
         "designer-select",
+        "unit-draft-change",
         "switch-target",
         "redo",
         "apply-expressive",
@@ -117,6 +118,7 @@
                 "integrations-view",
                 "presets-view",
                 "fragments-view",
+                "unit-draft-view",
                 "graph-view",
                 "toolbar-view"
               ]
@@ -544,8 +546,6 @@
             "code-block",
             "studio:theme-token-editor",
             "theme-token-editor",
-            "studio:unit-creator",
-            "unit-creator",
             "studio:fragment-params",
             "fragment-params",
             "studio:palette-group",
