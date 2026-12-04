@@ -2082,6 +2082,33 @@
       }
     },
     {
+      "key": "part:shadcn:command-empty",
+      "kind": "part",
+      "id": "shadcn:command-empty",
+      "title": {
+        "zh": "无结果提示",
+        "en": "No results"
+      },
+      "description": {
+        "zh": "没有命令匹配搜索词时显示的提示",
+        "en": "Text shown when no command matches the query."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/command-empty/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/command-empty/index.tsx",
+        "line": 42,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnCommandEmpty",
+      "propSpec": {
+        "text": "string",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:select-trigger",
       "kind": "part",
       "id": "shadcn:select-trigger",
@@ -3934,6 +3961,33 @@
       }
     },
     {
+      "key": "part:shadcn:command-input",
+      "kind": "part",
+      "id": "shadcn:command-input",
+      "title": {
+        "zh": "命令搜索框",
+        "en": "Command search"
+      },
+      "description": {
+        "zh": "命令面板顶部的搜索框，输入内容会筛选命令",
+        "en": "Search box of a command; typing filters its items."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/command-input/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/command-input/index.tsx",
+        "line": 44,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnCommandInput",
+      "propSpec": {
+        "placeholder": "string",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:alert-title",
       "kind": "part",
       "id": "shadcn:alert-title",
@@ -5023,6 +5077,32 @@
       }
     },
     {
+      "key": "part:shadcn:command-list",
+      "kind": "part",
+      "id": "shadcn:command-list",
+      "title": {
+        "zh": "命令列表",
+        "en": "Command list"
+      },
+      "description": {
+        "zh": "命令面板里放命令项和空状态的列表",
+        "en": "List box holding the command items and the empty state."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/command-list/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/command-list/index.tsx",
+        "line": 36,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnCommandList",
+      "propSpec": {
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:aspect-ratio",
       "kind": "part",
       "id": "shadcn:aspect-ratio",
@@ -5307,6 +5387,36 @@
       }
     },
     {
+      "key": "part:shadcn:command-item",
+      "kind": "part",
+      "id": "shadcn:command-item",
+      "title": {
+        "zh": "命令项",
+        "en": "Command item"
+      },
+      "description": {
+        "zh": "命令列表中的一项，不匹配搜索词时隐藏，点击时上报取值",
+        "en": "One command; hidden while the query does not match it, reports its value when picked."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/command-item/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/command-item/index.tsx",
+        "line": 58,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnCommandItem",
+      "propSpec": {
+        "value": "string",
+        "text": "string",
+        "shortcut": "string",
+        "disabled": "boolean",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:resizable",
       "kind": "part",
       "id": "shadcn:resizable",
@@ -5459,24 +5569,22 @@
         "en": "Command"
       },
       "description": {
-        "zh": "支持快速检索与执行的命令面板",
-        "en": "Searchable command list emitting select and searchChange events."
+        "zh": "可搜索的命令列表，输入时上报查询词，选中时上报取值",
+        "en": "Searchable command list reporting the query on searchChange and a pick on select."
       },
       "path": "packages/part-plugin-shadcn/src/parts/command/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/command/index.tsx",
-        "line": 90,
+        "line": 46,
         "column": 8
       },
       "origin": "plugin",
       "source": "shadcn",
       "material": "ShadcnCommand",
       "propSpec": {
-        "items": "array",
         "query": "string",
-        "placeholder": "string",
-        "emptyText": "string",
         "selectedValues": "array",
+        "className": "string",
         "testId": "string"
       }
     },
@@ -10418,13 +10526,85 @@
       }
     },
     {
+      "key": "node:fragment:shadcn:multi-select/multi-select-command-input",
+      "kind": "node",
+      "id": "fragment:shadcn:multi-select/multi-select-command-input",
+      "path": "plugins/shadcn/./src/fragments/multi-select.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/multi-select.json",
+        "line": 71,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:multi-select/multi-select-command-list",
+      "kind": "node",
+      "id": "fragment:shadcn:multi-select/multi-select-command-list",
+      "path": "plugins/shadcn/./src/fragments/multi-select.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/multi-select.json",
+        "line": 81,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:multi-select/multi-select-option-alpha",
+      "kind": "node",
+      "id": "fragment:shadcn:multi-select/multi-select-option-alpha",
+      "path": "plugins/shadcn/./src/fragments/multi-select.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/multi-select.json",
+        "line": 85,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:multi-select/multi-select-option-beta",
+      "kind": "node",
+      "id": "fragment:shadcn:multi-select/multi-select-option-beta",
+      "path": "plugins/shadcn/./src/fragments/multi-select.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/multi-select.json",
+        "line": 93,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:multi-select/multi-select-option-gamma",
+      "kind": "node",
+      "id": "fragment:shadcn:multi-select/multi-select-option-gamma",
+      "path": "plugins/shadcn/./src/fragments/multi-select.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/multi-select.json",
+        "line": 101,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/1/children/2"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:multi-select/multi-select-command-empty",
+      "kind": "node",
+      "id": "fragment:shadcn:multi-select/multi-select-command-empty",
+      "path": "plugins/shadcn/./src/fragments/multi-select.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/multi-select.json",
+        "line": 109,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/1/children/3"
+      }
+    },
+    {
       "key": "node:fragment:shadcn:multi-select/multi-select-badges",
       "kind": "node",
       "id": "fragment:shadcn:multi-select/multi-select-badges",
       "path": "plugins/shadcn/./src/fragments/multi-select.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/multi-select.json",
-        "line": 83,
+        "line": 127,
         "column": 7,
         "pointer": "/root/children/1"
       }
@@ -10436,7 +10616,7 @@
       "path": "plugins/shadcn/./src/fragments/multi-select.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/multi-select.json",
-        "line": 92,
+        "line": 136,
         "column": 11,
         "pointer": "/root/children/1/children/0"
       }
@@ -20148,6 +20328,36 @@
     {
       "from": "node:fragment:shadcn:multi-select/multi-select-command",
       "to": "part:shadcn:command",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:multi-select/multi-select-command-input",
+      "to": "part:shadcn:command-input",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:multi-select/multi-select-command-list",
+      "to": "part:shadcn:command-list",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:multi-select/multi-select-option-alpha",
+      "to": "part:shadcn:command-item",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:multi-select/multi-select-option-beta",
+      "to": "part:shadcn:command-item",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:multi-select/multi-select-option-gamma",
+      "to": "part:shadcn:command-item",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:multi-select/multi-select-command-empty",
+      "to": "part:shadcn:command-empty",
       "type": "instance-of"
     },
     {

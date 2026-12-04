@@ -1,22 +1,18 @@
-/** Shared shadcn Command palette part (`shadcn:command`) with search filtering and selectable items. */
-import { useState, type ReactNode } from 'react'
-import { Check, Search } from 'lucide-react'
+/**
+ * Shadcn command part (`shadcn:command`): a searchable list of commands. Metadata composes a
+ * `shadcn:command-input` and a `shadcn:command-list` of `shadcn:command-item` and
+ * `shadcn:command-empty` children. Items filter by `query`; typing reports the new query on
+ * `searchChange`, which metadata writes back to the store `query` is bound to. A picked item
+ * reports its value on `select`.
+ */
+import { useMemo, type ReactNode } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
-import {
-  normalizeNamedOptions,
-  readDelegatedAttr,
-  testIdAttr,
-  type INamedOption,
-  type IRawOption,
-  type IShadcnPartInput
-} from '../../helpers.ts'
+import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
+import { CommandScope, type ICommandScope } from '../../command-scope.ts'
 
 /** Props accepted by `ShadcnCommand`. */
 type IShadcnCommandProps = {
-  readonly items?: readonly IRawOption[]
   readonly query?: string
-  readonly placeholder?: string
-  readonly emptyText?: string
   readonly selectedValues?: readonly string[]
   readonly testId?: string
   readonly children?: ReactNode
@@ -24,42 +20,12 @@ type IShadcnCommandProps = {
   readonly onSearchChange?: (query: string) => void
 } & IRootProps
 
-/** Filters normalized command items case-insensitively in one O(n) pass. */
-function filterCommandItems(
-  items: readonly INamedOption[],
-  query: string
-): readonly INamedOption[] {
-  /** Trimmed lowercase needle. */
-  const needle = query.trim().toLowerCase()
-  if (needle.length === 0) return items
-  /** Matching command entries. */
-  const matched: INamedOption[] = []
-  for (let i = 0; i < items.length; i += 1) {
-    const item = items[i]
-    if (
-      item.label.toLowerCase().includes(needle) ||
-      item.value.toLowerCase().includes(needle) ||
-      (item.group?.toLowerCase().includes(needle) ?? false)
-    ) {
-      matched.push(item)
-    }
-  }
-  return matched
-}
-
 export default definePart({
   escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnCommand',
   container: true,
-  props: {
-    items: 'array',
-    query: 'string',
-    placeholder: 'string',
-    emptyText: 'string',
-    selectedValues: 'array',
-    testId: 'string'
-  },
+  props: { query: 'string', selectedValues: 'array', className: 'string', testId: 'string' },
   events: ['select', 'searchChange'],
   eventPayloads: { select: { type: 'string' }, searchChange: { type: 'string' } },
   editor: {
@@ -67,89 +33,38 @@ export default definePart({
     title: { zh: '命令面板', en: 'Command' },
     label: 'Command',
     description: {
-      zh: '支持快速检索与执行的命令面板',
-      en: 'Searchable command list emitting select and searchChange events.'
+      zh: '可搜索的命令列表，输入时上报查询词，选中时上报取值',
+      en: 'Searchable command list reporting the query on searchChange and a pick on select.'
     },
     examples: [
-      {
-        placeholder: { zh: '输入命令…', en: 'Type a command...' },
-        emptyText: { zh: '未找到匹配项。', en: 'No results found.' },
-        items: [
-          { value: 'open', label: { zh: '打开', en: 'Open' } },
-          { value: 'save', label: { zh: '保存', en: 'Save' } },
-          { value: 'export', label: { zh: '导出', en: 'Export' } }
-        ]
-      },
-      { query: 'set', selectedValues: [], testId: 'shadcn-command' }
-    ],
-    dropConstraints: { accepts: ['*'] }
+      { query: 'sa', selectedValues: ['save'], className: 'max-w-sm', testId: 'shadcn-command' }
+    ]
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
 
-/** Shared shadcn searchable command menu with delegated O(1) item selection. */
+/** Panel sharing the query and selection with its composed children. */
 export function ShadcnCommand(props: IShadcnCommandProps) {
-  /** Local query fallback when `props.query` is uncontrolled. */
-  const [localQuery, setLocalQuery] = useState('')
-  /** Active filter query string. */
-  const activeQuery = props.query ?? localQuery
-  /** Normalized items filtered by `activeQuery`. */
-  const visible = filterCommandItems(normalizeNamedOptions(props.items), activeQuery)
-  /** O(1) lookup set for checked/selected item values. */
-  const selectedSet = new Set(props.selectedValues ?? [])
-  /** Optional explicit `data-testid` attribute. */
-  const testAttr = testIdAttr(props.testId)
+  /** Scope for children; rebuilt when the query, selection or listeners change. */
+  const scope = useMemo<ICommandScope>(
+    () => ({
+      query: props.query ?? '',
+      selected: new Set(props.selectedValues ?? []),
+      search: (next) => props.onSearchChange?.(next),
+      select: (value) => props.onSelect?.(value)
+    }),
+    [props.query, props.selectedValues, props.onSearchChange, props.onSelect]
+  )
   return (
-    <div
-      data-slot="command"
-      className={`flex w-full flex-col overflow-hidden rounded-lg border bg-popover text-popover-foreground ${props.className ?? ''}`}
-      style={props.style}
-      {...(props.attrs as object)}
-      {...testAttr}
-      onClick={(e) => {
-        /** Delegated selected item value. */
-        const val = readDelegatedAttr(e.target, 'cmd-value')
-        if (val !== undefined) props.onSelect?.(val)
-      }}
-    >
-      <div className="flex items-center gap-2 border-b px-2.5 py-1.5">
-        <Search className="size-3.5 shrink-0 text-muted-foreground" />
-        <input
-          type="text"
-          value={activeQuery}
-          placeholder={props.placeholder ?? 'Search...'}
-          onChange={(e) => {
-            setLocalQuery(e.target.value)
-            props.onSearchChange?.(e.target.value)
-          }}
-          className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-        />
-      </div>
-      <div role="listbox" className="max-h-60 overflow-y-auto p-1">
-        {visible.length === 0 ? (
-          <div className="py-4 text-center text-xs text-muted-foreground">
-            {props.emptyText ?? 'No results found.'}
-          </div>
-        ) : (
-          visible.map((item) => (
-            <button
-              key={item.value}
-              type="button"
-              role="option"
-              aria-selected={selectedSet.has(item.value)}
-              disabled={item.disabled}
-              data-cmd-value={item.value}
-              className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent hover:text-accent-foreground disabled:opacity-50"
-            >
-              {selectedSet.has(item.value) ? <Check className="size-3.5 shrink-0" /> : null}
-              <span className="flex-1 truncate">{item.label}</span>
-              {item.shortcut ? (
-                <span className="text-xs text-muted-foreground">{item.shortcut}</span>
-              ) : null}
-            </button>
-          ))
-        )}
+    <CommandScope.Provider value={scope}>
+      <div
+        data-slot="command"
+        className={`flex w-full flex-col overflow-hidden rounded-lg border bg-popover text-popover-foreground ${props.className ?? ''}`}
+        style={props.style}
+        {...(props.attrs as object)}
+        {...testIdAttr(props.testId)}
+      >
         {props.children}
       </div>
-    </div>
+    </CommandScope.Provider>
   )
 }

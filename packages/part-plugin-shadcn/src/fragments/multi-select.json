@@ -3,7 +3,7 @@
   "props": {
     "triggerLabel": "string",
     "placeholder": "string",
-    "options": "array",
+    "query": "string",
     "selectedValues": "array",
     "selectedSummary": "string",
     "emptyText": "string",
@@ -57,24 +57,68 @@
                 "id": "multi-select-command",
                 "part": "shadcn:command",
                 "props": {
-                  "placeholder": "Filter options...",
-                  "emptyText": "No matching options.",
-                  "items": [
-                    {
-                      "value": "alpha",
-                      "label": "Alpha"
-                    },
-                    {
-                      "value": "beta",
-                      "label": "Beta"
-                    },
-                    {
-                      "value": "gamma",
-                      "label": "Gamma"
-                    }
-                  ],
+                  "query": {
+                    "$prop": "query",
+                    "default": ""
+                  },
+                  "selectedValues": {
+                    "$prop": "selectedValues",
+                    "default": []
+                  },
                   "testId": "multi-select-command"
-                }
+                },
+                "children": [
+                  {
+                    "id": "multi-select-command-input",
+                    "part": "shadcn:command-input",
+                    "props": {
+                      "placeholder": {
+                        "$prop": "placeholder",
+                        "default": "Filter options..."
+                      }
+                    }
+                  },
+                  {
+                    "id": "multi-select-command-list",
+                    "part": "shadcn:command-list",
+                    "children": [
+                      {
+                        "id": "multi-select-option-alpha",
+                        "part": "shadcn:command-item",
+                        "props": {
+                          "value": "alpha",
+                          "text": "Alpha"
+                        }
+                      },
+                      {
+                        "id": "multi-select-option-beta",
+                        "part": "shadcn:command-item",
+                        "props": {
+                          "value": "beta",
+                          "text": "Beta"
+                        }
+                      },
+                      {
+                        "id": "multi-select-option-gamma",
+                        "part": "shadcn:command-item",
+                        "props": {
+                          "value": "gamma",
+                          "text": "Gamma"
+                        }
+                      },
+                      {
+                        "id": "multi-select-command-empty",
+                        "part": "shadcn:command-empty",
+                        "props": {
+                          "text": {
+                            "$prop": "emptyText",
+                            "default": "No matching options."
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -93,7 +137,10 @@
             "id": "multi-select-summary-badge",
             "part": "shadcn:badge",
             "props": {
-              "text": "0 selected",
+              "text": {
+                "$prop": "selectedSummary",
+                "default": "0 selected"
+              },
               "variant": "secondary",
               "testId": "multi-select-badge"
             }
