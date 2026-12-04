@@ -854,6 +854,9 @@
                             "id": "create-proj-preset-grid",
                             "part": "shadcn:radio-group",
                             "className": "ts-presets",
+                            "props": {
+                              "orientation": "horizontal"
+                            },
                             "bind": {
                               "value": {
                                 "derive": "workspace-wizard-view",

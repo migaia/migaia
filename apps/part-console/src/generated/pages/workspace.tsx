@@ -883,7 +883,12 @@ const Node_create_proj_preset_grid = memo(function Node_create_proj_preset_grid(
   )
   const tplRows = (useDerive_workspace_wizard_view() as any)?.['presetCards']
   return (
-    <Part_shadcn_radio_group value={value} className={'ts-presets'} onChange={onChange}>
+    <Part_shadcn_radio_group
+      orientation={'horizontal'}
+      value={value}
+      className={'ts-presets'}
+      onChange={onChange}
+    >
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
         <Node_create_proj_preset_grid_card
           key={String((item as any)?.['id'] ?? itemIndex)}

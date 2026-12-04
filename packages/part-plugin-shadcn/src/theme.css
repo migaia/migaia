@@ -1609,6 +1609,7 @@
 .ts-presets {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
+  align-items: stretch;
   gap: var(--s3);
 }
 .ts-preset {
