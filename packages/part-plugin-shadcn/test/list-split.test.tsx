@@ -28,6 +28,11 @@ import { ShadcnCarouselPrevious } from '../src/parts/carousel-previous/index.tsx
 import carouselPart, { ShadcnCarousel } from '../src/parts/carousel/index.tsx'
 import { ShadcnCellSelectOption } from '../src/parts/cell-select-option/index.tsx'
 import cellSelectPart, { ShadcnCellSelect } from '../src/parts/cell-select/index.tsx'
+import { ShadcnTableCaption } from '../src/parts/table-caption/index.tsx'
+import { ShadcnTableBody } from '../src/parts/table-body/index.tsx'
+import { ShadcnTableCell } from '../src/parts/table-cell/index.tsx'
+import { ShadcnTableRow } from '../src/parts/table-row/index.tsx'
+import tablePart, { ShadcnTable } from '../src/parts/table/index.tsx'
 import { ShadcnCommandEmpty } from '../src/parts/command-empty/index.tsx'
 import { ShadcnCommandInput } from '../src/parts/command-input/index.tsx'
 import { ShadcnCommandItem } from '../src/parts/command-item/index.tsx'
@@ -97,7 +102,9 @@ const LIST_PARTS = [
   'shadcn:carousel-item',
   'shadcn:carousel-previous',
   'shadcn:carousel-next',
-  'shadcn:carousel-dot'
+  'shadcn:carousel-dot',
+  'shadcn:table',
+  'shadcn:table-caption'
 ]
 
 /** List roots whose entries are now item parts; none may declare an item array prop. */
@@ -112,7 +119,8 @@ const LIST_ROOTS = {
   pagination: paginationPart,
   command: commandPart,
   'cell-select': cellSelectPart,
-  carousel: carouselPart
+  carousel: carouselPart,
+  table: tablePart
 }
 
 /** Temporary project that enables the shadcn plugin. */
@@ -239,7 +247,10 @@ describe('list parts', () => {
             'labelKey',
             'total',
             'totalPages',
-            'pageSize'
+            'pageSize',
+            'columns',
+            'rows',
+            'cells'
           ].includes(name)
         )
         .map((name) => `${id}.${name}`)
@@ -716,5 +727,21 @@ describe('list parts', () => {
       all('[data-testid="end"] [data-slot="carousel-dot"]')[1]?.click()
     })
     expect(onChange.mock.calls).toEqual([[1], [0], [0]])
+  })
+
+  it('renders a composed table with its caption first and no structured rows', () => {
+    mount(
+      h(
+        ShadcnTable,
+        { testId: 'tbl' },
+        h(ShadcnTableCaption, { text: 'Recent orders' }),
+        h(ShadcnTableBody, null, h(ShadcnTableRow, null, h(ShadcnTableCell, { text: 'ORD-1' })))
+      )
+    )
+    /** Native table. */
+    const table = all('[data-testid="tbl"] table')[0]
+    expect([...(table?.children ?? [])].map((child) => child.tagName)).toEqual(['CAPTION', 'TBODY'])
+    expect(table?.querySelector('caption')?.textContent).toBe('Recent orders')
+    expect(Object.keys(tablePart.props).sort()).toEqual(['className', 'testId'])
   })
 })
