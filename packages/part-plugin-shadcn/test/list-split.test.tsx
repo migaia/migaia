@@ -12,13 +12,33 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { checkEscapeLeaves, scanProject, type IFinding, type IProject } from '@migaia/part-host'
 import { testDomWindow } from './dom-setup.ts'
+import { ShadcnRadioGroupItem } from '../src/parts/radio-group-item/index.tsx'
+import radioGroupPart, { ShadcnRadioGroup } from '../src/parts/radio-group/index.tsx'
+import { ShadcnToggleGroupItem } from '../src/parts/toggle-group-item/index.tsx'
+import toggleGroupPart, { ShadcnToggleGroup } from '../src/parts/toggle-group/index.tsx'
 import { ShadcnTabsContent } from '../src/parts/tabs-content/index.tsx'
 import { ShadcnTabsList } from '../src/parts/tabs-list/index.tsx'
 import { ShadcnTabsTrigger } from '../src/parts/tabs-trigger/index.tsx'
 import tabsPart, { ShadcnTabs } from '../src/parts/tabs/index.tsx'
 
 /** List parts after the split; each must exist and be a clean escape leaf. */
-const LIST_PARTS = ['shadcn:tabs', 'shadcn:tabs-list', 'shadcn:tabs-trigger', 'shadcn:tabs-content']
+const LIST_PARTS = [
+  'shadcn:tabs',
+  'shadcn:tabs-list',
+  'shadcn:tabs-trigger',
+  'shadcn:tabs-content',
+  'shadcn:radio-group',
+  'shadcn:radio-group-item',
+  'shadcn:toggle-group',
+  'shadcn:toggle-group-item'
+]
+
+/** List roots whose entries are now item parts; none may declare an item array prop. */
+const LIST_ROOTS = {
+  tabs: tabsPart,
+  'radio-group': radioGroupPart,
+  'toggle-group': toggleGroupPart
+}
 
 /** Temporary project that enables the shadcn plugin. */
 let projectRoot = ''
@@ -96,9 +116,13 @@ describe('list parts', () => {
         .filter((finding) => LIST_PARTS.some((id) => finding.address === `part:${id}`))
         .map((finding) => finding.message)
     ).toEqual([])
-    /** Props the tabs root declares. */
-    const tabProps = Object.keys(tabsPart.props)
-    expect(tabProps.filter((name) => name === 'items' || name === 'tabs')).toEqual([])
+    /** Item array props a list root still declares, as `<root>.<prop>`. */
+    const arrays = Object.entries(LIST_ROOTS).flatMap(([id, config]) =>
+      Object.keys(config.props)
+        .filter((name) => ['items', 'tabs', 'options'].includes(name))
+        .map((name) => `${id}.${name}`)
+    )
+    expect(arrays).toEqual([])
   })
 
   it('renders composed tab triggers and the panel of the selected value', () => {
@@ -141,5 +165,64 @@ describe('list parts', () => {
     )
     press(all('[role="tab"]')[1])
     expect(onChange).toHaveBeenCalledWith('b')
+  })
+
+  it('renders composed radio items and reports the picked value', () => {
+    /** Change listener. */
+    const onChange = vi.fn()
+    mount(
+      h(
+        ShadcnRadioGroup,
+        { value: 'a', orientation: 'horizontal', onChange },
+        h(ShadcnRadioGroupItem, { value: 'a', text: 'Alpha' }),
+        h(ShadcnRadioGroupItem, { value: 'b', text: 'Beta', disabled: true }),
+        h(ShadcnRadioGroupItem, { value: 'c', text: 'Gamma' })
+      )
+    )
+    /** Radio buttons. */
+    const radios = all('[role="radio"]')
+    expect(radios.map((radio) => radio.closest('label')?.textContent)).toEqual([
+      'Alpha',
+      'Beta',
+      'Gamma'
+    ])
+    expect(radios[0]?.getAttribute('aria-checked')).toBe('true')
+    expect(radios[1]?.hasAttribute('disabled')).toBe(true)
+    act(() => {
+      radios[2]?.click()
+    })
+    expect(onChange).toHaveBeenCalledWith('c')
+  })
+
+  it('renders composed toggle items in single and multiple mode', () => {
+    /** Change listener. */
+    const onChange = vi.fn()
+    mount(
+      h(
+        ShadcnToggleGroup,
+        { type: 'multiple', value: ['a'], variant: 'outline', onChange },
+        h(ShadcnToggleGroupItem, { value: 'a', text: 'Bold' }),
+        h(ShadcnToggleGroupItem, { value: 'b', text: 'Italic' })
+      )
+    )
+    mount(
+      h(
+        ShadcnToggleGroup,
+        { type: 'single', value: 'x', onChange },
+        h(ShadcnToggleGroupItem, { value: 'x', text: 'Left' }),
+        h(ShadcnToggleGroupItem, { value: 'y', text: 'Right' })
+      )
+    )
+    /** Toggle buttons, multiple group first. */
+    const toggles = all('[data-slot="toggle-group-item"]')
+    expect(toggles.map((toggle) => toggle.textContent)).toEqual(['Bold', 'Italic', 'Left', 'Right'])
+    act(() => {
+      toggles[1]?.click()
+    })
+    expect(onChange).toHaveBeenLastCalledWith(['a', 'b'])
+    act(() => {
+      toggles[3]?.click()
+    })
+    expect(onChange).toHaveBeenLastCalledWith('y')
   })
 })
