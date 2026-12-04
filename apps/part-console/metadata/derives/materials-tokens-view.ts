@@ -68,7 +68,6 @@ export function computeMaterialsTokensView(stores: {
     hasThemeTokens: tokenSwatchRows.length > 0,
     messageMatrixRows,
     hasMessages: messageMatrixRows.length > 0,
-    messageMatrixLocale: locale,
     messageMatrixShowZh: locale !== 'en'
   }
 }
