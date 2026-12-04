@@ -285,13 +285,14 @@ describe('list parts', () => {
         h(ShadcnBreadcrumbSeparator, null),
         h(ShadcnBreadcrumbItem, { value: 'home', text: 'Home', onNavigate }),
         h(ShadcnBreadcrumbSeparator, { text: '/' }),
-        h(ShadcnBreadcrumbPage, { text: 'Orders' })
+        h(ShadcnBreadcrumbPage, { text: 'Orders', className: 'pg' })
       )
     )
     /** Trail landmark. */
     const nav = all('nav')[0]
     expect(nav?.getAttribute('aria-label')).toBe('Trail')
     expect(nav?.textContent).toBe('Home/Orders')
+    expect(all('li[data-slot="breadcrumb-page"].pg')).toHaveLength(1)
     expect(all('[aria-current="page"]').map((page) => page.textContent)).toEqual(['Orders'])
     act(() => {
       all('[data-slot="breadcrumb-item"] button')[0]?.click()
