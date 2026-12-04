@@ -10,12 +10,10 @@ import { bindingText, humanPropLabel } from '@migaia/part-plugin-studio'
 import { describe, expect, it } from 'vitest'
 import { computePropFieldView } from '../metadata/derives/prop-field-view.ts'
 import { computeSelection } from '../metadata/derives/selection.ts'
-import {
-  markPropTextCommitted,
-  normalizePropFieldPatch
-} from '../metadata/helpers/prop-field-patch.ts'
+import { normalizePropFieldPatch } from '../metadata/helpers/prop-field-patch.ts'
+import { markTextCommitted } from '../metadata/helpers/text-draft.ts'
 import { studioMessages } from '../metadata/messages/studio.ts'
-import { initial as uiInitial, type IPropTextDraft } from '../metadata/stores/ui.ts'
+import { initial as uiInitial, type ITextDraft } from '../metadata/stores/ui.ts'
 import type { IPage, IState } from '../metadata/types.ts'
 
 /** Loose metadata node shape read from page JSON. */
@@ -126,7 +124,7 @@ const PAGE = {
 } as unknown as IPage
 
 /** Draft with nothing typed. */
-const NO_DRAFT: IPropTextDraft = { nodeId: '', name: '', zh: '', en: '', committed: false }
+const NO_DRAFT: ITextDraft = { nodeId: '', name: '', zh: '', en: '', committed: false }
 
 /** Prop field view of node `selected` with the typed text `draft`, read-only or not. */
 function fieldView(
@@ -348,10 +346,10 @@ describe('prop field patch', () => {
     /** Text written for the title text. */
     const written = { name: 'text', zh: '您好', en: 'Hello' }
     expect([
-      markPropTextCommitted(typed, 'title', written),
-      markPropTextCommitted({ ...typed, zh: '您好呀' }, 'title', written),
-      markPropTextCommitted(typed, 'plain', written),
-      markPropTextCommitted(typed, 'title', { ...written, name: 'label' })
+      markTextCommitted(typed, 'title', written),
+      markTextCommitted({ ...typed, zh: '您好呀' }, 'title', written),
+      markTextCommitted(typed, 'plain', written),
+      markTextCommitted(typed, 'title', { ...written, name: 'label' })
     ]).toEqual([{ ...typed, committed: true }, { ...typed, zh: '您好呀' }, typed, typed])
   })
 

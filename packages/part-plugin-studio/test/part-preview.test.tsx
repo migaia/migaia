@@ -10,7 +10,6 @@ import { describe, expect, it } from 'vitest'
 import { StudioDeriveRow } from '../src/parts/derive-row/index.tsx'
 import { StudioEditorBar } from '../src/parts/editor-bar/index.tsx'
 import { StudioEventChainRow } from '../src/parts/event-chain-row/index.tsx'
-import { StudioPageSettingsPanel } from '../src/parts/page-settings-panel/index.tsx'
 import partPreviewPart from '../src/parts/part-preview/index.tsx'
 import { StudioSourceRow } from '../src/parts/source-row/index.tsx'
 import { StudioStoreCard } from '../src/parts/store-card/index.tsx'
@@ -191,21 +190,6 @@ describe('StudioPartPreview and human Inspector labels', () => {
       label: '类型',
       value: '状态仓库'
     })
-
-    const pageSettingsHtml = renderToStaticMarkup(
-      createElement(
-        TooltipProvider,
-        null,
-        createElement(StudioPageSettingsPanel, {
-          locale: 'zh',
-          page: { id: 'orders', route: '/orders', root: { id: 'r', part: 'shadcn:stack' } }
-        })
-      )
-    )
-    expect(pageSettingsHtml).not.toContain('auth / role')
-    expect(pageSettingsHtml).not.toContain('layout id')
-    expect(pageSettingsHtml).not.toContain('onMount effect id')
-    expect(pageSettingsHtml).toContain('进入守卫')
 
     const eventRowHtml = renderToStaticMarkup(
       createElement(StudioEventChainRow, {

@@ -17,7 +17,6 @@ import {
   generateTableColumnsFromModel,
   insertNodeIntoParent,
   StudioExpressiveInspector,
-  StudioPageSettingsPanel,
   type IExpressivePage,
   type IModelFieldSpec
 } from '../src/runtime-entry.ts'
@@ -201,16 +200,5 @@ describe('Addendum 20 §1 Expressiveness Proof (3 reference pages via editor edi
     )
     expect(inspectorHtml).toContain('studio-expressive-inspector')
     expect(inspectorHtml).toContain('vscode://file//repo/app/metadata/pages/dashboard.json')
-
-    const settingsHtml = renderToStaticMarkup(
-      createElement(
-        TooltipProvider,
-        null,
-        createElement(StudioPageSettingsPanel, {
-          page: { id: 'dashboard', route: '/dashboard', root: { id: 'r', part: 'shadcn:stack' } }
-        })
-      )
-    )
-    expect(settingsHtml).toContain('data-testid="page-settings"')
   })
 })
