@@ -2645,56 +2645,133 @@
             "children": [
               {
                 "id": "graph-toolbar",
-                "part": "shadcn:tianshu-graph-toolbar",
+                "part": "shadcn:stack",
+                "className": "ts-toolbar",
                 "props": {
-                  "searchPlaceholder": {
-                    "$t": "studio:graphSearchPlaceholder"
-                  },
-                  "searchAriaLabel": {
-                    "$t": "studio:graphSearchAria"
-                  }
+                  "direction": "row",
+                  "align": "center"
                 },
-                "bind": {
-                  "searchValue": {
-                    "store": "ui",
-                    "select": "graphSearch"
-                  },
-                  "kinds": {
-                    "derive": "graph-view",
-                    "select": "toolbarKinds"
-                  },
-                  "countLabel": {
-                    "derive": "graph-view",
-                    "select": "toolbarCountLabel"
-                  }
-                },
-                "on": {
-                  "searchChange": {
-                    "steps": [
-                      {
-                        "set": {
-                          "store": "ui",
-                          "select": "graphSearch"
-                        },
-                        "value": {
-                          "$event": true
-                        }
+                "children": [
+                  {
+                    "id": "graph-toolbar-search",
+                    "part": "shadcn:input",
+                    "className": "ts-input",
+                    "aria": {
+                      "label": {
+                        "$t": "studio:graphSearchAria"
                       }
-                    ]
-                  },
-                  "toggleKind": {
-                    "steps": [
-                      {
-                        "effect": "graph-toggle-kind",
-                        "args": {
-                          "kind": {
-                            "$event": true
+                    },
+                    "props": {
+                      "type": "search",
+                      "placeholder": {
+                        "$t": "studio:graphSearchPlaceholder"
+                      }
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "ui",
+                        "select": "graphSearch"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "graphSearch"
+                            },
+                            "value": {
+                              "$event": true
+                            }
                           }
-                        }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "graph-toolbar-kinds",
+                    "part": "shadcn:stack",
+                    "className": "flex-wrap",
+                    "when": {
+                      "derive": "graph-view",
+                      "select": "hasToolbarKinds"
+                    },
+                    "props": {
+                      "direction": "row",
+                      "align": "center",
+                      "gap": "1"
+                    },
+                    "template": {
+                      "rows": {
+                        "derive": "graph-view",
+                        "select": "toolbarKinds"
+                      },
+                      "itemKey": "id"
+                    },
+                    "children": [
+                      {
+                        "id": "graph-toolbar-kind",
+                        "part": "shadcn:button",
+                        "className": "ts-btn ts-btn-sm",
+                        "aria": {
+                          "pressed": {
+                            "$item": "active"
+                          }
+                        },
+                        "props": {
+                          "variant": "ghost"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "graph-toggle-kind",
+                                "args": {
+                                  "kind": {
+                                    "$item": "id"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "children": [
+                          {
+                            "id": "graph-toolbar-kind-label",
+                            "part": "shadcn:text",
+                            "props": {
+                              "text": {
+                                "$item": "label"
+                              }
+                            }
+                          },
+                          {
+                            "id": "graph-toolbar-kind-count",
+                            "part": "shadcn:text",
+                            "className": "ts-num ts-faint",
+                            "props": {
+                              "text": {
+                                "$item": "count"
+                              }
+                            }
+                          }
+                        ]
                       }
                     ]
+                  },
+                  {
+                    "id": "graph-toolbar-count",
+                    "part": "shadcn:text",
+                    "className": "ts-faint ts-num ml-auto text-[13px]",
+                    "bind": {
+                      "text": {
+                        "derive": "graph-view",
+                        "select": "toolbarCountLabel"
+                      }
+                    }
                   }
-                }
+                ]
               },
               {
                 "id": "graph-focus-glow",

@@ -203,6 +203,7 @@ export function emptyGraphView(ui: {
     mapTheme: ui.resolvedTheme,
     agentActivity: ui.agentActivity,
     toolbarKinds: [] as IKindChip[],
+    hasToolbarKinds: false,
     toolbarCountLabel: '0 · 0',
     depthStr: String(ui.graphDepth),
     depthOptions: STUDIO_GRAPH_DEPTH_OPTIONS,

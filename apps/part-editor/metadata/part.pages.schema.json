@@ -496,8 +496,6 @@
             "select-item",
             "shadcn:resizable-handle",
             "resizable-handle",
-            "shadcn:tianshu-graph-toolbar",
-            "tianshu-graph-toolbar",
             "shadcn:alert-dialog-action",
             "alert-dialog-action",
             "shadcn:table-row",

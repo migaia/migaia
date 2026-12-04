@@ -99,6 +99,7 @@ export function computeGraphView(stores: {
     mapTheme: resolvedTheme,
     agentActivity,
     toolbarKinds,
+    hasToolbarKinds: toolbarKinds.length > 0,
     toolbarCountLabel: `${mapNodes.length} · ${mapEdges.length}`,
     depthStr: String(graphDepth),
     depthOptions: DEPTH_OPTIONS,

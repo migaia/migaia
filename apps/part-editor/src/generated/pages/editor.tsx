@@ -66,8 +66,8 @@ import {
   useDerive_data_view,
   useDerive_integrations_view,
   run_integrations_action,
-  useDerive_graph_view,
   run_graph_toggle_kind,
+  useDerive_graph_view,
   run_graph_select,
   run_graph_open_editor,
   run_graph_depth_change,
@@ -136,7 +136,6 @@ import { StudioSourceRow as Part_studio_source_row } from '@migaia/part-plugin-s
 import { useLiveTick as hookFn_live_tick } from '../../../metadata/hooks/live-tick.ts'
 import { StudioDeriveRow as Part_studio_derive_row } from '@migaia/part-plugin-studio/parts/derive-row'
 import { ShadcnHeading as Part_shadcn_heading } from '@migaia/part-plugin-shadcn/parts/heading'
-import { TianshuGraphToolbarPart as Part_shadcn_tianshu_graph_toolbar } from '@migaia/part-plugin-shadcn/parts/tianshu-graph-toolbar'
 import { GraphicsFocusGlow as Part_graphics_focus_glow } from '@migaia/part-plugin-graphics/parts/focus-glow'
 import { GraphicsGraphMap3d as Part_graphics_graph_map_3d } from '@migaia/part-plugin-graphics/parts/graph-map-3d'
 import { TianshuGraphInspectorPart as Part_shadcn_tianshu_graph_inspector } from '@migaia/part-plugin-shadcn/parts/tianshu-graph-inspector'
@@ -3237,9 +3236,58 @@ const Node_data_panel = memo(function Node_data_panel() {
   )
 })
 
-/** Node "graph-toolbar" · part shadcn:tianshu-graph-toolbar · pages/editor.json */
-const Node_graph_toolbar = memo(function Node_graph_toolbar() {
+/** Node "graph-toolbar-search" · part shadcn:input · pages/editor.json */
+const Node_graph_toolbar_search = memo(function Node_graph_toolbar_search() {
   const t = useT(i18n)
+  const value = useSelect(store_ui, sel_ui_graphSearch)
+  const attr_aria_label = t('studio:graphSearchAria')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('graphSearch', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_input
+      type={'search'}
+      placeholder={t('studio:graphSearchPlaceholder')}
+      value={value}
+      attrs={attrs}
+      className={'ts-input'}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "graph-toolbar-kind-label" · part shadcn:text · pages/editor.json */
+const Node_graph_toolbar_kind_label = memo(function Node_graph_toolbar_kind_label(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return <Part_shadcn_text text={(item as any)?.['label'] as any} />
+})
+
+/** Node "graph-toolbar-kind-count" · part shadcn:text · pages/editor.json */
+const Node_graph_toolbar_kind_count = memo(function Node_graph_toolbar_kind_count(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return <Part_shadcn_text text={(item as any)?.['count'] as any} className={'ts-num ts-faint'} />
+})
+
+/** Node "graph-toolbar-kind" · part shadcn:button · pages/editor.json */
+const Node_graph_toolbar_kind = memo(function Node_graph_toolbar_kind(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -3247,37 +3295,70 @@ const Node_graph_toolbar = memo(function Node_graph_toolbar() {
       mountedRef.current = false
     }
   }, [])
-  const searchValue = useSelect(store_ui, sel_ui_graphSearch)
-  const kinds = (useDerive_graph_view() as any)?.['toolbarKinds']
-  const countLabel = (useDerive_graph_view() as any)?.['toolbarCountLabel']
-  const onSearchChange = useCallback(async (detail?: unknown) => {
-    try {
-      store_ui.setField('graphSearch', detail)
-    } catch (__unhandled) {
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  const genRef_toggleKind = useRef(0)
-  const onToggleKind = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_toggleKind.current
-    try {
-      await run_graph_toggle_kind({ kind: detail })
-      if (!mountedRef.current || genRef_toggleKind.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_toggleKind.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const attr_aria_pressed = (item as any)?.['active']
+  const attrs = useMemo(() => ({ 'aria-pressed': attr_aria_pressed }), [attr_aria_pressed])
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_graph_toggle_kind({ kind: (item as any)?.['id'] })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
   return (
-    <Part_shadcn_tianshu_graph_toolbar
-      searchPlaceholder={t('studio:graphSearchPlaceholder')}
-      searchAriaLabel={t('studio:graphSearchAria')}
-      searchValue={searchValue}
-      kinds={kinds}
-      countLabel={countLabel}
-      onSearchChange={onSearchChange}
-      onToggleKind={onToggleKind}
-    />
+    <Part_shadcn_button
+      variant={'ghost'}
+      attrs={attrs}
+      className={'ts-btn ts-btn-sm'}
+      onPress={onPress}
+    >
+      <Node_graph_toolbar_kind_label item={item} itemIndex={itemIndex} />
+      <Node_graph_toolbar_kind_count item={item} itemIndex={itemIndex} />
+    </Part_shadcn_button>
+  )
+})
+
+/** Node "graph-toolbar-kinds" · part shadcn:stack · pages/editor.json */
+const Node_graph_toolbar_kinds = memo(function Node_graph_toolbar_kinds() {
+  const cond_0 = (useDerive_graph_view() as any)?.['hasToolbarKinds']
+  const tplRows = (useDerive_graph_view() as any)?.['toolbarKinds']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack direction={'row'} align={'center'} gap={'1'} className={'flex-wrap'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_graph_toolbar_kind
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "graph-toolbar-count" · part shadcn:text · pages/editor.json */
+const Node_graph_toolbar_count = memo(function Node_graph_toolbar_count() {
+  const text = (useDerive_graph_view() as any)?.['toolbarCountLabel']
+  return <Part_shadcn_text text={text} className={'ts-faint ts-num ml-auto text-[13px]'} />
+})
+
+/** Node "graph-toolbar" · part shadcn:stack · pages/editor.json */
+const Node_graph_toolbar = memo(function Node_graph_toolbar() {
+  return (
+    <Part_shadcn_stack direction={'row'} align={'center'} className={'ts-toolbar'}>
+      <Node_graph_toolbar_search />
+      <Node_graph_toolbar_kinds />
+      <Node_graph_toolbar_count />
+    </Part_shadcn_stack>
   )
 })
 

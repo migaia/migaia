@@ -5450,29 +5450,6 @@
       }
     },
     {
-      "key": "part:shadcn:tianshu-graph-toolbar",
-      "kind": "part",
-      "id": "shadcn:tianshu-graph-toolbar",
-      "title": "TianshuGraphToolbar",
-      "description": "Graph search input, metadata kind filter chips, and node/edge count toolbar.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-graph-toolbar/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-graph-toolbar/index.tsx",
-        "line": 32,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuGraphToolbarPart",
-      "propSpec": {
-        "searchValue": "string",
-        "searchPlaceholder": "string",
-        "searchAriaLabel": "string",
-        "kinds": "array",
-        "countLabel": "string"
-      }
-    },
-    {
       "key": "part:shadcn:alert-dialog-action",
       "kind": "part",
       "id": "shadcn:alert-dialog-action",
@@ -10836,13 +10813,85 @@
       }
     },
     {
+      "key": "node:editor/graph-toolbar-search",
+      "kind": "node",
+      "id": "editor/graph-toolbar-search",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 2655,
+        "column": 19,
+        "pointer": "/root/children/3/children/8/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:editor/graph-toolbar-kinds",
+      "kind": "node",
+      "id": "editor/graph-toolbar-kinds",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 2692,
+        "column": 19,
+        "pointer": "/root/children/3/children/8/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:editor/graph-toolbar-kind",
+      "kind": "node",
+      "id": "editor/graph-toolbar-kind",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 2713,
+        "column": 23,
+        "pointer": "/root/children/3/children/8/children/0/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:editor/graph-toolbar-kind-label",
+      "kind": "node",
+      "id": "editor/graph-toolbar-kind-label",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 2740,
+        "column": 27,
+        "pointer": "/root/children/3/children/8/children/0/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:editor/graph-toolbar-kind-count",
+      "kind": "node",
+      "id": "editor/graph-toolbar-kind-count",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 2749,
+        "column": 27,
+        "pointer": "/root/children/3/children/8/children/0/children/1/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:editor/graph-toolbar-count",
+      "kind": "node",
+      "id": "editor/graph-toolbar-count",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 2763,
+        "column": 19,
+        "pointer": "/root/children/3/children/8/children/0/children/2"
+      }
+    },
+    {
       "key": "node:editor/graph-focus-glow",
       "kind": "node",
       "id": "editor/graph-focus-glow",
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2699,
+        "line": 2776,
         "column": 15,
         "pointer": "/root/children/3/children/8/children/1"
       }
@@ -10854,7 +10903,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2709,
+        "line": 2786,
         "column": 15,
         "pointer": "/root/children/3/children/8/children/2"
       }
@@ -10866,7 +10915,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2776,
+        "line": 2853,
         "column": 15,
         "pointer": "/root/children/3/children/8/children/3"
       }
@@ -10878,7 +10927,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2920,
+        "line": 2997,
         "column": 15,
         "pointer": "/root/children/3/children/8/children/4"
       }
@@ -10890,7 +10939,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2957,
+        "line": 3034,
         "column": 15,
         "pointer": "/root/children/3/children/8/children/5"
       }
@@ -10902,7 +10951,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2970,
+        "line": 3047,
         "column": 19,
         "pointer": "/root/children/3/children/8/children/5/children/0"
       }
@@ -10914,7 +10963,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2978,
+        "line": 3055,
         "column": 19,
         "pointer": "/root/children/3/children/8/children/5/children/1"
       }
@@ -10926,7 +10975,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2989,
+        "line": 3066,
         "column": 23,
         "pointer": "/root/children/3/children/8/children/5/children/1/children/0"
       }
@@ -10938,7 +10987,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 3005,
+        "line": 3082,
         "column": 15,
         "pointer": "/root/children/3/children/8/children/6"
       }
@@ -15866,50 +15915,86 @@
     },
     {
       "from": "node:editor/graph-toolbar",
-      "to": "part:shadcn:tianshu-graph-toolbar",
+      "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
-      "from": "node:editor/graph-toolbar",
+      "from": "node:editor/graph-toolbar-search",
+      "to": "part:shadcn:input",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-toolbar-search",
       "to": "store:ui",
       "type": "reads",
-      "label": "searchValue"
+      "label": "value"
     },
     {
-      "from": "node:editor/graph-toolbar",
-      "to": "derive:graph-view",
-      "type": "reads",
-      "label": "kinds"
+      "from": "node:editor/graph-toolbar-search",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "aria-label"
     },
     {
-      "from": "node:editor/graph-toolbar",
-      "to": "derive:graph-view",
-      "type": "reads",
-      "label": "countLabel"
-    },
-    {
-      "from": "node:editor/graph-toolbar",
+      "from": "node:editor/graph-toolbar-search",
       "to": "store:ui",
       "type": "writes",
-      "label": "searchChange → graphSearch"
+      "label": "change → graphSearch"
     },
     {
-      "from": "node:editor/graph-toolbar",
+      "from": "node:editor/graph-toolbar-search",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "placeholder"
+    },
+    {
+      "from": "node:editor/graph-toolbar-kinds",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-toolbar-kinds",
+      "to": "derive:graph-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:editor/graph-toolbar-kinds",
+      "to": "derive:graph-view",
+      "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:editor/graph-toolbar-kind",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-toolbar-kind",
       "to": "effect:graph-toggle-kind",
       "type": "handled-by",
-      "label": "toggleKind"
+      "label": "press"
     },
     {
-      "from": "node:editor/graph-toolbar",
-      "to": "messages:studio",
-      "type": "uses-i18n",
-      "label": "searchPlaceholder"
+      "from": "node:editor/graph-toolbar-kind-label",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
     },
     {
-      "from": "node:editor/graph-toolbar",
-      "to": "messages:studio",
-      "type": "uses-i18n",
-      "label": "searchAriaLabel"
+      "from": "node:editor/graph-toolbar-kind-count",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-toolbar-count",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-toolbar-count",
+      "to": "derive:graph-view",
+      "type": "reads",
+      "label": "text"
     },
     {
       "from": "node:editor/graph-focus-glow",

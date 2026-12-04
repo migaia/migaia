@@ -1,7 +1,7 @@
 /** Reactive derivation for the 3-column Project Map (kind filters, 3D/2D graph, Obsidian inspector). */
 import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
-import type { ITianshuGraphKindChip, ITianshuSegmentOption } from '@migaia/part-plugin-shadcn'
+import type { ITianshuSegmentOption } from '@migaia/part-plugin-shadcn'
 import { formatMessage } from '@migaia/part-runtime'
 import { govKindLabel } from '../helpers/gov-labels.ts'
 import { filterUnusedParts } from '../helpers/map-filter.ts'
@@ -69,7 +69,6 @@ export function computeProjectMapView(stores: {
       active: isActive
     })
   }
-  const kindChips: readonly ITianshuGraphKindChip[] = []
   const rawProj = Array.isArray(stores.catalog.projects)
     ? (stores.catalog.projects as readonly Record<string, unknown>[])
     : []
@@ -113,7 +112,6 @@ export function computeProjectMapView(stores: {
     nodeCount: graph.nodes.length,
     hasGraph: graph.nodes.length > 0,
     isEmptyGraph: graph.nodes.length === 0,
-    kindChips,
     kindFilterRows,
     kindFilters: activeKind === 'all' ? undefined : [activeKind],
     selectedNodeId: hasSelection ? resolvedSelectedId : undefined,

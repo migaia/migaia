@@ -265,53 +265,51 @@
       },
       {
         "id": "project-graph-toolbar",
-        "part": "shadcn:tianshu-graph-toolbar",
+        "part": "shadcn:stack",
+        "className": "ts-toolbar",
         "props": {
-          "searchPlaceholder": {
-            "$t": "console:map.searchPlaceholder"
-          },
-          "searchAriaLabel": {
-            "$t": "console:map.searchPlaceholder"
-          }
+          "direction": "row",
+          "align": "center"
         },
-        "bind": {
-          "searchValue": {
-            "store": "ui",
-            "select": "mapSearch"
-          },
-          "kinds": {
-            "derive": "project-map-view",
-            "select": "kindChips"
-          }
-        },
-        "on": {
-          "searchChange": {
-            "steps": [
-              {
-                "set": {
-                  "store": "ui",
-                  "select": "mapSearch"
-                },
-                "value": {
-                  "$event": true
-                }
+        "children": [
+          {
+            "id": "project-graph-toolbar-search",
+            "part": "shadcn:input",
+            "className": "ts-input",
+            "aria": {
+              "label": {
+                "$t": "console:map.searchPlaceholder"
               }
-            ]
-          },
-          "toggleKind": {
-            "steps": [
-              {
-                "set": {
-                  "store": "ui",
-                  "select": "mapKindFilter"
-                },
-                "value": {
-                  "$event": true
-                }
+            },
+            "props": {
+              "type": "search",
+              "placeholder": {
+                "$t": "console:map.searchPlaceholder"
               }
-            ]
+            },
+            "bind": {
+              "value": {
+                "store": "ui",
+                "select": "mapSearch"
+              }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "set": {
+                      "store": "ui",
+                      "select": "mapSearch"
+                    },
+                    "value": {
+                      "$event": true
+                    }
+                  }
+                ]
+              }
+            }
           }
-        }
+        ]
       },
       {
         "id": "project-map-split",

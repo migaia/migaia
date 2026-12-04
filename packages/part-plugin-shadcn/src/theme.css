@@ -1638,6 +1638,10 @@
   background: var(--surface-2);
   color: var(--text);
 }
+.ts-toolbar .ts-btn[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--text);
+}
 .ts-presets {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

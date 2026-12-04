@@ -30,14 +30,14 @@ import {
   createStore_forms,
   StoreContext_forms
 } from '../wiring.ts'
-import { memo, useRef, useCallback, useEffect } from 'react'
+import { memo, useRef, useCallback, useEffect, useMemo } from 'react'
 import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { StatusPill as Part_status_pill } from '../../../metadata/parts/status-pill.tsx'
 import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { useT, useSelect, useStoreInstance } from '@migaia/part-plugin-react/runtime'
-import { TianshuGraphToolbarPart as Part_shadcn_tianshu_graph_toolbar } from '@migaia/part-plugin-shadcn/parts/tianshu-graph-toolbar'
+import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
 import { ShadcnSegment as Part_shadcn_segment } from '@migaia/part-plugin-shadcn/parts/segment'
 import { ShadcnSegmented as Part_shadcn_segmented } from '@migaia/part-plugin-shadcn/parts/segmented'
 import { GraphicsGraphControl as Part_graphics_graph_control } from '@migaia/part-plugin-graphics/parts/graph-control'
@@ -343,34 +343,37 @@ const Node_project_head = memo(function Node_project_head() {
   )
 })
 
-/** Node "project-graph-toolbar" · part shadcn:tianshu-graph-toolbar · pages/workspaces-projects.json */
-const Node_project_graph_toolbar = memo(function Node_project_graph_toolbar() {
+/** Node "project-graph-toolbar-search" · part shadcn:input · pages/workspaces-projects.json */
+const Node_project_graph_toolbar_search = memo(function Node_project_graph_toolbar_search() {
   const t = useT(i18n)
-  const searchValue = useSelect(store_ui, sel_ui_mapSearch)
-  const kinds = (useDerive_project_map_view() as any)?.['kindChips']
-  const onSearchChange = useCallback(async (detail?: unknown) => {
+  const value = useSelect(store_ui, sel_ui_mapSearch)
+  const attr_aria_label = t('console:map.searchPlaceholder')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('mapSearch', detail)
     } catch (__unhandled) {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  const onToggleKind = useCallback(async (detail?: unknown) => {
-    try {
-      store_ui.setField('mapKindFilter', detail)
-    } catch (__unhandled) {
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
   return (
-    <Part_shadcn_tianshu_graph_toolbar
-      searchPlaceholder={t('console:map.searchPlaceholder')}
-      searchAriaLabel={t('console:map.searchPlaceholder')}
-      searchValue={searchValue}
-      kinds={kinds}
-      onSearchChange={onSearchChange}
-      onToggleKind={onToggleKind}
+    <Part_shadcn_input
+      type={'search'}
+      placeholder={t('console:map.searchPlaceholder')}
+      value={value}
+      attrs={attrs}
+      className={'ts-input'}
+      onChange={onChange}
     />
+  )
+})
+
+/** Node "project-graph-toolbar" · part shadcn:stack · pages/workspaces-projects.json */
+const Node_project_graph_toolbar = memo(function Node_project_graph_toolbar() {
+  return (
+    <Part_shadcn_stack direction={'row'} align={'center'} className={'ts-toolbar'}>
+      <Node_project_graph_toolbar_search />
+    </Part_shadcn_stack>
   )
 })
 
