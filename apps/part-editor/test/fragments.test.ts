@@ -265,6 +265,19 @@ describe('fragment effects', () => {
     expect(ctx.stores.ui.get().fragmentParamDrafts).toEqual({})
   })
 
+  it('keeps the typed value as a draft when the write is refused', async () => {
+    /** Typed value of the parameter. */
+    const drafts = { [fragmentDraftKey('currency-toggle', 'variant', 'value')]: 'outline' }
+    const ctx = fakeContext(
+      { name: 'variant', type: 'string', zh: '', en: '', value: '' },
+      { ok: false, error: 'refused' },
+      [],
+      drafts
+    )
+    await setFragmentParam(ctx as never)
+    expect(ctx.stores.ui.get().fragmentParamDrafts).toEqual(drafts)
+  })
+
   it('reports a refused save as fragment instead of staying in the writing phase', async () => {
     const ctx = fakeContext(
       { op: 'save-fragment', fragmentId: 'currency-switch', title: TITLE },
