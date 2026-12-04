@@ -3755,6 +3755,7 @@ const Node_state_tab = memo(function Node_state_tab(nodeProps: {
     async (_detail?: unknown) => {
       try {
         store_ui.setField('stateTab', { nodeId: stepVal_0, state: (item as any)?.['value'] })
+        store_ui.setField('previewState', '')
       } catch (__unhandled) {
         reportAppError(__unhandled, i18n)
       }

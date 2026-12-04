@@ -58,12 +58,25 @@ type IStateChoice = { readonly value: string; readonly label: string }
 /** Token pairs of one style select. */
 type ITokenList = readonly (readonly [string, keyof ICatalog])[]
 
-/** Choices of one style select: unset first, then `tokens` with localized labels. */
-function tokenOptions(tokens: ITokenList, catalog: ICatalog): readonly IStateChoice[] {
+/**
+ * Choices of one style select: unset first, then `tokens` with localized labels, then `current`
+ * when it is a hand-written value that no token matches, so the select can still show it.
+ */
+function tokenOptions(
+  tokens: ITokenList,
+  catalog: ICatalog,
+  current: string | undefined
+): readonly IStateChoice[] {
   /** Choices in picker order. */
   const options: IStateChoice[] = [{ value: UNSET, label: catalog.layoutUnset }]
+  /** True once `current` matched a token. */
+  let matched = current === undefined
   // Bounded: every token list is a fixed `as const` list of at most 5 entries.
-  for (const [value, key] of tokens) options.push({ value, label: catalog[key] })
+  for (const [value, key] of tokens) {
+    options.push({ value, label: catalog[key] })
+    if (value === current) matched = true
+  }
+  if (!matched && current !== undefined) options.push({ value: current, label: current })
   return options
 }
 
@@ -95,17 +108,26 @@ export function computeStateView(stores: {
     readonly stateTab: IStateTab
   }
 }) {
+  /** Messages of the UI locale. */
   const catalog = studioMessages[normalizeUiLocale(stores.ui.locale)]
+  /** Selected node id, empty without a selection. */
   const nodeId = stores.draft.selected ?? ''
+  /** Supported states and per-state specs of the selected node. */
   const read = readNodeStates(stores.draft.page, stores.draft.selected, stores.project.state)
+  /** States the selected part supports, in tab order. */
   const supported = read?.supported ?? []
+  /** Tab the user last picked, with its node. */
   const picked = stores.ui.stateTab
   /** Picked tab when it belongs to this node and the part supports it, else the first state. */
   const activeState =
     picked.nodeId === nodeId && supported.includes(picked.state as NodeStateName)
       ? (picked.state as NodeStateName)
       : supported[0]
+  /** Spec of the active state on the node. */
   const spec = activeState === undefined ? undefined : read?.specs[activeState]
+  /** Style tokens of the active state. */
+  const style = spec?.style
+  /** True while the canvas previews the active state. */
   const previewing = activeState !== undefined && stores.ui.previewState === activeState
   return {
     hasStates: supported.length > 0,
@@ -119,12 +141,12 @@ export function computeStateView(stores: {
       variant: st === activeState ? 'secondary' : 'outline'
     })),
     activeState: activeState ?? '',
-    opacity: spec?.style?.opacity ?? UNSET,
-    background: spec?.style?.backgroundColor ?? UNSET,
-    outline: spec?.style?.outline ?? UNSET,
-    opacityOptions: tokenOptions(OPACITY_TOKENS, catalog),
-    backgroundOptions: tokenOptions(BACKGROUND_TOKENS, catalog),
-    outlineOptions: tokenOptions(OUTLINE_TOKENS, catalog),
+    opacity: style?.opacity ?? UNSET,
+    background: style?.backgroundColor ?? UNSET,
+    outline: style?.outline ?? UNSET,
+    opacityOptions: tokenOptions(OPACITY_TOKENS, catalog, style?.opacity),
+    backgroundOptions: tokenOptions(BACKGROUND_TOKENS, catalog, style?.backgroundColor),
+    outlineOptions: tokenOptions(OUTLINE_TOKENS, catalog, style?.outline),
     showDisabledProp: activeState === 'disabled',
     disabledChecked: spec?.props?.disabled === true,
     previewing,

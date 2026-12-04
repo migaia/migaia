@@ -3222,6 +3222,13 @@
                                             "$item": "value"
                                           }
                                         }
+                                      },
+                                      {
+                                        "set": {
+                                          "store": "ui",
+                                          "select": "previewState"
+                                        },
+                                        "value": ""
                                       }
                                     ]
                                   }
