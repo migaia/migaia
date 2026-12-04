@@ -1,10 +1,11 @@
 /**
  * The advanced section dataset editor is composed in `pages/editor.json` from shadcn stack, text,
- * input and button parts. The typed key and value live in the UI store; the add button patches the
- * selected node's `data` layer with them and clears both, and each listed entry removes itself. A
- * key must not replace an attribute the runtime itself writes (the preview marks each node with
- * `data-node`, `data-part`, `data-address` and `data-preview-state`; shadcn components style
- * themselves through `data-slot`).
+ * input and button parts. The typed key and value live in the UI store; the add button clears both
+ * first, so a second press cannot repeat the add, then patches the selected node's `data` layer
+ * with the key and value it showed. Each listed entry removes itself. A key must not replace an
+ * attribute the runtime itself writes (the preview marks each node with `data-node`, `data-part`,
+ * `data-address` and `data-preview-state`; shadcn components style themselves through
+ * `data-slot`).
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
@@ -72,7 +73,7 @@ const READ_ONLY = { derive: 'toolbar-view', select: 'readOnly' }
 function datasetStores(key: string, readOnly: boolean) {
   return {
     project: { projectId: 'acme/shop', projects: [], state: { readOnly } as never },
-    ui: { datasetDraftKey: key }
+    ui: { datasetDraftKey: key, datasetDraftValue: 'orders' }
   }
 }
 
@@ -103,7 +104,7 @@ describe('dataset editor', () => {
     expect([uiInitial.datasetDraftKey, uiInitial.datasetDraftValue]).toEqual(['', ''])
   })
 
-  it('trims the typed key and blocks a refused or read-only add', () => {
+  it('trims the typed key, keeps the typed value and blocks a refused or read-only add', () => {
     expect(
       [
         datasetStores(' panel ', false),
@@ -112,10 +113,10 @@ describe('dataset editor', () => {
         datasetStores('panel', true)
       ].map((stores) => computeDatasetView(stores))
     ).toEqual([
-      { datasetDraftName: 'panel', datasetAddDisabled: false },
-      { datasetDraftName: 'slot', datasetAddDisabled: true },
-      { datasetDraftName: '', datasetAddDisabled: true },
-      { datasetDraftName: 'panel', datasetAddDisabled: true }
+      { datasetDraftName: 'panel', datasetDraftValue: 'orders', datasetAddDisabled: false },
+      { datasetDraftName: 'slot', datasetDraftValue: 'orders', datasetAddDisabled: true },
+      { datasetDraftName: '', datasetDraftValue: 'orders', datasetAddDisabled: true },
+      { datasetDraftName: 'panel', datasetDraftValue: 'orders', datasetAddDisabled: true }
     ])
   })
 
@@ -209,12 +210,16 @@ describe('dataset editor', () => {
         {
           press: {
             steps: [
+              { set: ui('datasetDraftKey'), value: '' },
+              { set: ui('datasetDraftValue'), value: '' },
               {
                 effect: 'patch-node',
-                args: { op: 'data', name: view('datasetDraftName'), value: ui('datasetDraftValue') }
-              },
-              { set: ui('datasetDraftKey'), value: '' },
-              { set: ui('datasetDraftValue'), value: '' }
+                args: {
+                  op: 'data',
+                  name: view('datasetDraftName'),
+                  value: view('datasetDraftValue')
+                }
+              }
             ]
           }
         }
