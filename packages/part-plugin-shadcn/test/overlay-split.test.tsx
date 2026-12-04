@@ -417,6 +417,25 @@ describe('overlay parts', () => {
     expect(onOpenChange).toHaveBeenCalledWith(false)
   })
 
+  it('renders a dropdown item without text as its children only', () => {
+    mount(
+      h(
+        ShadcnDropdownMenu,
+        { defaultOpen: true },
+        h(ShadcnDropdownMenuTrigger, null, h('b', null, 'Menu')),
+        h(
+          ShadcnDropdownMenuContent,
+          null,
+          h(ShadcnDropdownMenuItem, null, h('i', { id: 'only-child' }, 'Custom'))
+        )
+      )
+    )
+    /** The only menu item. */
+    const item = testDomWindow.document.querySelector<HTMLElement>('[role="menuitem"]')
+    expect(item?.querySelector('span')).toBeNull()
+    expect(item?.firstElementChild?.id).toBe('only-child')
+  })
+
   it('reports the value of a selected dropdown item', () => {
     /** Selection listener. */
     const onSelect = vi.fn()
