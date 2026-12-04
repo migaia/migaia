@@ -7508,9 +7508,9 @@
       }
     },
     {
-      "key": "node:fragment:shadcn:confirm-dialog/confirm-dialog-cancel",
+      "key": "node:fragment:shadcn:confirm-dialog/confirm-dialog-cancel-action",
       "kind": "node",
-      "id": "fragment:shadcn:confirm-dialog/confirm-dialog-cancel",
+      "id": "fragment:shadcn:confirm-dialog/confirm-dialog-cancel-action",
       "path": "plugins/shadcn/./src/fragments/confirm-dialog.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/confirm-dialog.json",
@@ -7520,15 +7520,39 @@
       }
     },
     {
+      "key": "node:fragment:shadcn:confirm-dialog/confirm-dialog-cancel",
+      "kind": "node",
+      "id": "fragment:shadcn:confirm-dialog/confirm-dialog-cancel",
+      "path": "plugins/shadcn/./src/fragments/confirm-dialog.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/confirm-dialog.json",
+        "line": 106,
+        "column": 19,
+        "pointer": "/root/children/1/children/2/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:confirm-dialog/confirm-dialog-confirm-action",
+      "kind": "node",
+      "id": "fragment:shadcn:confirm-dialog/confirm-dialog-confirm-action",
+      "path": "plugins/shadcn/./src/fragments/confirm-dialog.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/confirm-dialog.json",
+        "line": 120,
+        "column": 15,
+        "pointer": "/root/children/1/children/2/children/1"
+      }
+    },
+    {
       "key": "node:fragment:shadcn:confirm-dialog/confirm-dialog-confirm",
       "kind": "node",
       "id": "fragment:shadcn:confirm-dialog/confirm-dialog-confirm",
       "path": "plugins/shadcn/./src/fragments/confirm-dialog.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/confirm-dialog.json",
-        "line": 114,
-        "column": 15,
-        "pointer": "/root/children/1/children/2/children/1"
+        "line": 124,
+        "column": 19,
+        "pointer": "/root/children/1/children/2/children/1/children/0"
       }
     },
     {
@@ -11132,12 +11156,12 @@
     },
     {
       "from": "node:fragment:shadcn:confirm-dialog/confirm-dialog-root",
-      "to": "part:shadcn:dialog",
+      "to": "part:shadcn:alert-dialog",
       "type": "instance-of"
     },
     {
       "from": "node:fragment:shadcn:confirm-dialog/confirm-dialog-trigger",
-      "to": "part:shadcn:dialog-trigger",
+      "to": "part:shadcn:alert-dialog-trigger",
       "type": "instance-of"
     },
     {
@@ -11147,7 +11171,7 @@
     },
     {
       "from": "node:fragment:shadcn:confirm-dialog/confirm-dialog-content",
-      "to": "part:shadcn:dialog-content",
+      "to": "part:shadcn:alert-dialog-content",
       "type": "instance-of"
     },
     {
@@ -11157,12 +11181,12 @@
     },
     {
       "from": "node:fragment:shadcn:confirm-dialog/confirm-dialog-title",
-      "to": "part:shadcn:dialog-title",
+      "to": "part:shadcn:alert-dialog-title",
       "type": "instance-of"
     },
     {
       "from": "node:fragment:shadcn:confirm-dialog/confirm-dialog-description",
-      "to": "part:shadcn:dialog-description",
+      "to": "part:shadcn:alert-dialog-description",
       "type": "instance-of"
     },
     {
@@ -11171,8 +11195,18 @@
       "type": "instance-of"
     },
     {
+      "from": "node:fragment:shadcn:confirm-dialog/confirm-dialog-cancel-action",
+      "to": "part:shadcn:alert-dialog-cancel",
+      "type": "instance-of"
+    },
+    {
       "from": "node:fragment:shadcn:confirm-dialog/confirm-dialog-cancel",
       "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:confirm-dialog/confirm-dialog-confirm-action",
+      "to": "part:shadcn:alert-dialog-action",
       "type": "instance-of"
     },
     {

@@ -19,7 +19,7 @@
   },
   "root": {
     "id": "confirm-dialog-root",
-    "part": "shadcn:dialog",
+    "part": "shadcn:alert-dialog",
     "props": {
       "open": {
         "$prop": "open"
@@ -28,7 +28,7 @@
     "children": [
       {
         "id": "confirm-dialog-trigger",
-        "part": "shadcn:dialog-trigger",
+        "part": "shadcn:alert-dialog-trigger",
         "children": [
           {
             "id": "confirm-dialog-trigger-button",
@@ -45,7 +45,7 @@
       },
       {
         "id": "confirm-dialog-content",
-        "part": "shadcn:dialog-content",
+        "part": "shadcn:alert-dialog-content",
         "props": {
           "dismiss": {
             "$prop": "dismiss",
@@ -66,7 +66,7 @@
             "children": [
               {
                 "id": "confirm-dialog-title",
-                "part": "shadcn:dialog-title",
+                "part": "shadcn:alert-dialog-title",
                 "props": {
                   "text": {
                     "$prop": "title",
@@ -76,7 +76,7 @@
               },
               {
                 "id": "confirm-dialog-description",
-                "part": "shadcn:dialog-description",
+                "part": "shadcn:alert-dialog-description",
                 "props": {
                   "text": {
                     "$prop": "description",
@@ -100,31 +100,43 @@
             "part": "shadcn:dialog-footer",
             "children": [
               {
-                "id": "confirm-dialog-cancel",
-                "part": "shadcn:button",
-                "props": {
-                  "label": {
-                    "$prop": "cancelLabel",
-                    "default": "Cancel"
-                  },
-                  "variant": "outline",
-                  "testId": "confirm-dialog-cancel"
-                }
+                "id": "confirm-dialog-cancel-action",
+                "part": "shadcn:alert-dialog-cancel",
+                "children": [
+                  {
+                    "id": "confirm-dialog-cancel",
+                    "part": "shadcn:button",
+                    "props": {
+                      "label": {
+                        "$prop": "cancelLabel",
+                        "default": "Cancel"
+                      },
+                      "variant": "outline",
+                      "testId": "confirm-dialog-cancel"
+                    }
+                  }
+                ]
               },
               {
-                "id": "confirm-dialog-confirm",
-                "part": "shadcn:button",
-                "props": {
-                  "label": {
-                    "$prop": "confirmLabel",
-                    "default": "Confirm"
-                  },
-                  "variant": {
-                    "$prop": "confirmVariant",
-                    "default": "default"
-                  },
-                  "testId": "confirm-dialog-confirm"
-                }
+                "id": "confirm-dialog-confirm-action",
+                "part": "shadcn:alert-dialog-action",
+                "children": [
+                  {
+                    "id": "confirm-dialog-confirm",
+                    "part": "shadcn:button",
+                    "props": {
+                      "label": {
+                        "$prop": "confirmLabel",
+                        "default": "Confirm"
+                      },
+                      "variant": {
+                        "$prop": "confirmVariant",
+                        "default": "default"
+                      },
+                      "testId": "confirm-dialog-confirm"
+                    }
+                  }
+                ]
               }
             ]
           }
