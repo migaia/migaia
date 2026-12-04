@@ -334,8 +334,6 @@
             "segment",
             "shadcn:hover-card",
             "hover-card",
-            "shadcn:tianshu-toast-stack",
-            "tianshu-toast-stack",
             "shadcn:tianshu-rail-tree",
             "tianshu-rail-tree",
             "shadcn:carousel-dot",

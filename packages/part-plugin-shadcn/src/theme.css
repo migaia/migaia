@@ -1788,6 +1788,9 @@
 }
 .ts-toast {
   pointer-events: auto;
+  position: relative;
+  inset: auto;
+  width: auto;
   display: flex;
   align-items: center;
   gap: var(--s3);
@@ -1799,10 +1802,12 @@
   box-shadow: var(--shadow-pop);
   font-size: 13px;
 }
-.ts-toast-danger {
+.ts-toast-danger,
+.ts-toast[data-tone='danger'] {
   border-color: color-mix(in oklch, var(--danger) 50%, var(--line));
 }
-.ts-toast-warn {
+.ts-toast-warn,
+.ts-toast[data-tone='warn'] {
   border-color: color-mix(in oklch, var(--warn) 50%, var(--line));
 }
 .ts-toast-close {

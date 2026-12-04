@@ -1436,27 +1436,106 @@
         "children": [
           {
             "id": "shell-toast-stack",
-            "part": "shadcn:tianshu-toast-stack",
-            "bind": {
-              "items": {
+            "part": "shadcn:stack",
+            "className": "ts-toast-stack",
+            "props": {
+              "gap": "0"
+            },
+            "template": {
+              "rows": {
                 "derive": "shell-view",
                 "select": "activeToasts"
-              }
+              },
+              "itemKey": "id"
             },
-            "on": {
-              "dismiss": {
-                "steps": [
+            "children": [
+              {
+                "id": "shell-toast-stack-toast",
+                "part": "shadcn:toast",
+                "className": "ts-toast",
+                "data": {
+                  "tone": {
+                    "$item": "tone"
+                  }
+                },
+                "props": {
+                  "duration": {
+                    "$item": "durationMs"
+                  }
+                },
+                "on": {
+                  "dismiss": {
+                    "steps": [
+                      {
+                        "effect": "dismiss-toast",
+                        "args": {
+                          "value": {
+                            "$item": "id"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "children": [
                   {
-                    "effect": "dismiss-toast",
-                    "args": {
-                      "value": {
-                        "$event": true
+                    "id": "shell-toast-stack-dot",
+                    "part": "shadcn:stack",
+                    "className": "ts-dot",
+                    "data": {
+                      "tone": {
+                        "$item": "tone"
+                      }
+                    },
+                    "aria": {
+                      "hidden": "true"
+                    }
+                  },
+                  {
+                    "id": "shell-toast-stack-body",
+                    "part": "shadcn:stack",
+                    "className": "min-w-0 flex-1",
+                    "props": {
+                      "gap": "2px"
+                    },
+                    "children": [
+                      {
+                        "id": "shell-toast-stack-lead",
+                        "part": "shadcn:text",
+                        "className": "font-bold",
+                        "when": {
+                          "$item": "lead"
+                        },
+                        "props": {
+                          "text": {
+                            "$item": "lead"
+                          }
+                        }
+                      },
+                      {
+                        "id": "shell-toast-stack-message",
+                        "part": "shadcn:text",
+                        "props": {
+                          "text": {
+                            "$item": "message"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "shell-toast-stack-close",
+                    "part": "shadcn:toast-close",
+                    "className": "ts-toast-close",
+                    "props": {
+                      "ariaLabel": {
+                        "$t": "console:nav.dismissToast"
                       }
                     }
                   }
                 ]
               }
-            }
+            ]
           }
         ]
       },

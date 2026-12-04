@@ -67,7 +67,8 @@ import { ShadcnTableHeader as Part_shadcn_table_header } from '@migaia/part-plug
 import { ShadcnTableCell as Part_shadcn_table_cell } from '@migaia/part-plugin-shadcn/parts/table-cell'
 import { ShadcnTableBody as Part_shadcn_table_body } from '@migaia/part-plugin-shadcn/parts/table-body'
 import { ShadcnTable as Part_shadcn_table } from '@migaia/part-plugin-shadcn/parts/table'
-import { TianshuToastStackPart as Part_shadcn_tianshu_toast_stack } from '@migaia/part-plugin-shadcn/parts/tianshu-toast-stack'
+import { ShadcnToastClose as Part_shadcn_toast_close } from '@migaia/part-plugin-shadcn/parts/toast-close'
+import { ShadcnToast as Part_shadcn_toast } from '@migaia/part-plugin-shadcn/parts/toast'
 import { ShadcnDialogTitle as Part_shadcn_dialog_title } from '@migaia/part-plugin-shadcn/parts/dialog-title'
 import { ShadcnDialogDescription as Part_shadcn_dialog_description } from '@migaia/part-plugin-shadcn/parts/dialog-description'
 import { ShadcnDialogHeader as Part_shadcn_dialog_header } from '@migaia/part-plugin-shadcn/parts/dialog-header'
@@ -2251,12 +2252,97 @@ const Node_profile_shell__shell_body = memo(function Node_profile_shell__shell_b
   )
 })
 
+/** Node "profile-shell__shell-toast-stack-dot" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_shell__shell_toast_stack_dot = memo(
+  function Node_profile_shell__shell_toast_stack_dot(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const attr_data_tone = (item as any)?.['tone']
+    const attrs = useMemo(
+      () => ({ 'aria-hidden': 'true', 'data-tone': attr_data_tone }),
+      [attr_data_tone]
+    )
+    return <Part_shadcn_stack attrs={attrs} className={'ts-dot'} />
+  }
+)
+
+/** Node "profile-shell__shell-toast-stack-lead" · part shadcn:text · pages/profile-outbox.json */
+const Node_profile_shell__shell_toast_stack_lead = memo(
+  function Node_profile_shell__shell_toast_stack_lead(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    if (!(item as any)?.['lead']) return null
+    return <Part_shadcn_text text={(item as any)?.['lead'] as any} className={'font-bold'} />
+  }
+)
+
+/** Node "profile-shell__shell-toast-stack-message" · part shadcn:text · pages/profile-outbox.json */
+const Node_profile_shell__shell_toast_stack_message = memo(
+  function Node_profile_shell__shell_toast_stack_message(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text text={(item as any)?.['message'] as any} />
+  }
+)
+
+/** Node "profile-shell__shell-toast-stack-body" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_shell__shell_toast_stack_body = memo(
+  function Node_profile_shell__shell_toast_stack_body(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_stack gap={'2px'} className={'min-w-0 flex-1'}>
+        <Node_profile_shell__shell_toast_stack_lead item={item} itemIndex={itemIndex} />
+        <Node_profile_shell__shell_toast_stack_message item={item} itemIndex={itemIndex} />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
 /**
- * Node "profile-shell__shell-toast-stack" · part shadcn:tianshu-toast-stack ·
+ * Node "profile-shell__shell-toast-stack-close" · part shadcn:toast-close ·
  * pages/profile-outbox.json
  */
-const Node_profile_shell__shell_toast_stack = memo(
-  function Node_profile_shell__shell_toast_stack() {
+const Node_profile_shell__shell_toast_stack_close = memo(
+  function Node_profile_shell__shell_toast_stack_close(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const t = useT(i18n)
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_toast_close
+        ariaLabel={t('console:nav.dismissToast')}
+        className={'ts-toast-close'}
+      />
+    )
+  }
+)
+
+/** Node "profile-shell__shell-toast-stack-toast" · part shadcn:toast · pages/profile-outbox.json */
+const Node_profile_shell__shell_toast_stack_toast = memo(
+  function Node_profile_shell__shell_toast_stack_toast(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
     const mountedRef = useRef(true)
     useEffect(() => {
       mountedRef.current = true
@@ -2264,19 +2350,55 @@ const Node_profile_shell__shell_toast_stack = memo(
         mountedRef.current = false
       }
     }, [])
-    const items = (useDerive_shell_view() as any)?.['activeToasts']
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const attr_data_tone = (item as any)?.['tone']
+    const attrs = useMemo(() => ({ 'data-tone': attr_data_tone }), [attr_data_tone])
     const genRef_dismiss = useRef(0)
-    const onDismiss = useCallback(async (detail?: unknown) => {
-      const __gen = ++genRef_dismiss.current
-      try {
-        await run_dismiss_toast({ value: detail })
-        if (!mountedRef.current || genRef_dismiss.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_dismiss.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
-    return <Part_shadcn_tianshu_toast_stack items={items} onDismiss={onDismiss} />
+    const onDismiss = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_dismiss.current
+        try {
+          await run_dismiss_toast({ value: (item as any)?.['id'] })
+          if (!mountedRef.current || genRef_dismiss.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_dismiss.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    return (
+      <Part_shadcn_toast
+        duration={(item as any)?.['durationMs'] as any}
+        attrs={attrs}
+        className={'ts-toast'}
+        onDismiss={onDismiss}
+      >
+        <Node_profile_shell__shell_toast_stack_dot item={item} itemIndex={itemIndex} />
+        <Node_profile_shell__shell_toast_stack_body item={item} itemIndex={itemIndex} />
+        <Node_profile_shell__shell_toast_stack_close item={item} itemIndex={itemIndex} />
+      </Part_shadcn_toast>
+    )
+  }
+)
+
+/** Node "profile-shell__shell-toast-stack" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_shell__shell_toast_stack = memo(
+  function Node_profile_shell__shell_toast_stack() {
+    const tplRows = (useDerive_shell_view() as any)?.['activeToasts']
+    return (
+      <Part_shadcn_stack gap={'0'} className={'ts-toast-stack'}>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_profile_shell__shell_toast_stack_toast
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_stack>
+    )
   }
 )
 

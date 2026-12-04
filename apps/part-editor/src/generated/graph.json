@@ -3046,27 +3046,6 @@
       }
     },
     {
-      "key": "part:shadcn:tianshu-toast-stack",
-      "kind": "part",
-      "id": "shadcn:tianshu-toast-stack",
-      "title": "TianshuToastStack",
-      "description": "Bottom-right floating transient toast stack with auto-dismiss and zero layout shift.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-toast-stack/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-toast-stack/index.tsx",
-        "line": 30,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuToastStackPart",
-      "propSpec": {
-        "items": "array",
-        "dismissLabel": "string",
-        "ariaLabel": "string"
-      }
-    },
-    {
       "key": "part:shadcn:tianshu-rail-tree",
       "kind": "part",
       "id": "shadcn:tianshu-rail-tree",
