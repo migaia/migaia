@@ -22,7 +22,9 @@ const RETIRED_STUDIO_PARTS = [
   'behaviour-code-panel',
   'structure-toolbar',
   'palette-item',
-  'palette-group'
+  'palette-group',
+  'column-row',
+  'column-cell-config'
 ] as const
 
 describe('retired studio parts', () => {
