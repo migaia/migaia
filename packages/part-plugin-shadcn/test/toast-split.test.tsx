@@ -180,4 +180,25 @@ describe('split leaf parts', () => {
       'variant'
     ])
   })
+
+  it('keeps its dismiss timer when only the listener identity changes', () => {
+    vi.useFakeTimers()
+    /** Dismiss calls, from whichever listener was current. */
+    const calls: string[] = []
+    /** Mount container. */
+    const container = testDomWindow.document.createElement('div')
+    testDomWindow.document.body.appendChild(container)
+    /** React root. */
+    const root = createRoot(container)
+    mounts.push({ container, root })
+    for (let step = 0; step < 5; step += 1) {
+      act(() => {
+        root.render(h(ShadcnToast, { duration: 100, onDismiss: () => calls.push(String(step)) }))
+      })
+      act(() => {
+        vi.advanceTimersByTime(40)
+      })
+    }
+    expect(calls).toEqual(['2'])
+  })
 })
