@@ -193,7 +193,7 @@ function press(element: HTMLElement | undefined): void {
 function StoreBoundCommand(props: {
   readonly selectedValues: readonly string[]
   readonly onSearchChange: (query: string) => void
-  readonly children: ReactNode
+  readonly children?: ReactNode
 }): ReactElement {
   /** Query held by the stand-in store. */
   const [query, setQuery] = useState('')
