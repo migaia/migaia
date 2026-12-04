@@ -1,15 +1,13 @@
 /**
- * Acceptance tests for DataTable custom cell renderers (`role: 'cell'`): verifies custom JSX cell
- * rendering with `value`, `row`, and `cellProps`, static `cells` generation without runtime lookup,
- * graph `uses-cell` edge emission, and build-time rejection of missing or non-cell parts.
+ * Acceptance tests for data table custom cells (`role: 'cell'`): a column naming a cell part
+ * generates a static `cells` map without runtime lookup and a graph `uses-cell` edge, and a column
+ * naming a missing or non-cell part fails at build time. The host table is a project part with a
+ * `columns` prop; the shadcn table is composed from parts and takes no columns.
  */
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { act, createElement, useState, type ReactElement } from 'react'
-import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
   buildGraph,
@@ -17,36 +15,13 @@ import {
   generate,
   HostErrorCode,
   scanProject,
-  type ICellRenderProps,
   type IGenerateTarget
 } from '@migaia/part-host'
-import { ShadcnTable } from '../src/parts/table/index.tsx'
-
-/** Minimal JSDOM environment harness. */
-type IDomHarness = {
-  readonly container: HTMLDivElement
-  readonly root: Root
-  readonly cleanup: () => void
-}
-
-/** Extra JSON-literal props forwarded to `OrderStatusCell`. */
-type IOrderStatusCellExtras = {
-  readonly showIcon?: boolean
-  readonly tone?: string
-}
-
-/** Workspace require scoped to load JSDOM without touching package manifests. */
-const workspaceRequire = createRequire(
-  resolve(import.meta.dirname, '../../storage-plugin-browser/package.json')
-)
 
 /** Temporary directories cleaned up after each test. */
 const tempDirs: string[] = []
-/** Active DOM harnesses cleaned up after each test. */
-const activeHarnesses: IDomHarness[] = []
 
 afterEach(() => {
-  while (activeHarnesses.length > 0) activeHarnesses.pop()?.cleanup()
   while (tempDirs.length > 0) {
     const dir = tempDirs.pop()
     if (dir !== undefined) rmSync(dir, { recursive: true, force: true })
@@ -64,95 +39,6 @@ async function loadReactTarget(): Promise<IGenerateTarget> {
   return mod.reactTarget
 }
 
-/** Creates an isolated JSDOM harness for React 19 rendering. */
-function createDomHarness(): IDomHarness {
-  /** JSDOM constructor. */
-  const { JSDOM } = workspaceRequire('jsdom') as {
-    readonly JSDOM: new (
-      html: string,
-      opts: { readonly url: string }
-    ) => {
-      readonly window: Window & typeof globalThis
-    }
-  }
-  /** Isolated browser window. */
-  const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', {
-    url: 'http://localhost/'
-  })
-  /** Previous globals restored on cleanup. */
-  const prev = {
-    window: globalThis.window,
-    document: globalThis.document,
-    HTMLElement: globalThis.HTMLElement,
-    actEnv: (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT
-  }
-  Object.assign(globalThis, {
-    window: dom.window,
-    document: dom.window.document,
-    HTMLElement: dom.window.HTMLElement,
-    IS_REACT_ACT_ENVIRONMENT: true
-  })
-  /** Root DOM container. */
-  const container = dom.window.document.getElementById('root') as HTMLDivElement
-  /** React 19 root. */
-  const root = createRoot(container)
-  return {
-    container,
-    root,
-    cleanup(): void {
-      act(() => {
-        root.unmount()
-      })
-      dom.window.close()
-      Object.assign(globalThis, {
-        window: prev.window,
-        document: prev.document,
-        HTMLElement: prev.HTMLElement,
-        IS_REACT_ACT_ENVIRONMENT: prev.actEnv
-      })
-    }
-  }
-}
-
-/**
- * Custom `role: 'cell'` JSX component rendering an icon and badge from `value`, `row`, and
- * `cellProps`.
- */
-function OrderStatusCell(props: ICellRenderProps<IOrderStatusCellExtras>) {
-  /** Local hook state verifying custom cells are mounted as React components (not called directly). */
-  const [renderedTag] = useState('mounted-hook')
-  /** Stringified status value from the cell. */
-  const status = String(props.value ?? '')
-  /** Order number read from the full `row` record. */
-  const orderNo = String(props.row.orderNo ?? '')
-  return createElement(
-    'span',
-    {
-      'data-testid': `status-cell-${orderNo}`,
-      'data-tone': props.tone ?? 'default',
-      'data-hook': renderedTag
-    },
-    props.showIcon
-      ? createElement('svg', { 'data-testid': `status-icon-${orderNo}`, 'aria-hidden': 'true' })
-      : null,
-    createElement(
-      'span',
-      { 'data-testid': `status-badge-${orderNo}`, 'data-column': props.column.field },
-      `${status} (${orderNo})`
-    )
-  )
-}
-
-/** Builds a cell renderer spy forwarding to `OrderStatusCell` while recording every call. */
-function createTrackedOrderStatusCell(
-  capturedCalls: ICellRenderProps<IOrderStatusCellExtras>[]
-): (cellProps: ICellRenderProps<IOrderStatusCellExtras>) => ReactElement {
-  return (cellProps) => {
-    capturedCalls.push(cellProps)
-    return createElement(OrderStatusCell, cellProps)
-  }
-}
-
 /** Source code for the temp project's `parts/order-status-cell/index.tsx` unit. */
 const ORDER_STATUS_CELL_SOURCE = [
   "import { definePart, type ICellRenderProps } from '@migaia/part-host'",
@@ -164,6 +50,15 @@ const ORDER_STATUS_CELL_SOURCE = [
   '})',
   'export function OrderStatusCell(props: ICellRenderProps<{ readonly showIcon?: boolean; readonly tone?: string }>) {',
   '  return <span>{String(props.value ?? "")}</span>',
+  '}'
+].join('\n')
+
+/** Source code for the temp project's `parts/data-table/index.tsx` host taking `columns`. */
+const DATA_TABLE_SOURCE = [
+  "import { definePart } from '@migaia/part-host'",
+  "export default definePart({ component: 'DataTable', props: { columns: 'columns' }, events: [] })",
+  'export function DataTable() {',
+  '  return null',
   '}'
 ].join('\n')
 
@@ -184,6 +79,8 @@ function createCustomCellProject(columns: readonly Readonly<Record<string, unkno
   )
   mkdirSync(join(dir, 'parts', 'order-status-cell'), { recursive: true })
   writeFileSync(join(dir, 'parts', 'order-status-cell', 'index.tsx'), ORDER_STATUS_CELL_SOURCE)
+  mkdirSync(join(dir, 'parts', 'data-table'), { recursive: true })
+  writeFileSync(join(dir, 'parts', 'data-table', 'index.tsx'), DATA_TABLE_SOURCE)
   mkdirSync(join(dir, 'pages'), { recursive: true })
   writeFileSync(
     join(dir, 'pages', 'orders.json'),
@@ -193,7 +90,7 @@ function createCustomCellProject(columns: readonly Readonly<Record<string, unkno
         route: '/orders',
         root: {
           id: 'orders-table',
-          part: 'shadcn:table',
+          part: 'data-table',
           props: { columns }
         }
       },
@@ -204,8 +101,8 @@ function createCustomCellProject(columns: readonly Readonly<Record<string, unkno
   return dir
 }
 
-describe('DataTable custom cell rendering and static codegen', () => {
-  it('generates static cell imports, records uses-cell graph edges, and renders custom JSX cells', async () => {
+describe('DataTable custom cell static codegen', () => {
+  it('generates static cell imports, records uses-cell graph edges, and passes a module-constant cells map', async () => {
     /** Temp project referencing `order-status-cell` on column 1. */
     const projectDir = createCustomCellProject([
       { field: 'orderNo', header: 'Order' },
@@ -245,57 +142,6 @@ describe('DataTable custom cell rendering and static codegen', () => {
     expect(pageCode).toContain('cells={CELLS_')
     // Runtime `columns` constant strips the string `cell` id — no runtime registry lookup.
     expect(pageCode).not.toContain('"cell":"order-status-cell"')
-
-    /**
-     * Render `ShadcnTable` with the static `cells` map and verify icon, badge, value, row, and
-     * cellProps.
-     */
-    const harness = createDomHarness()
-    activeHarnesses.push(harness)
-    /** Recorded cell props received by `OrderStatusCell`. */
-    const capturedCalls: ICellRenderProps<IOrderStatusCellExtras>[] = []
-    /** Spy wrapper forwarding to `OrderStatusCell`. */
-    const trackedCell = createTrackedOrderStatusCell(capturedCalls)
-
-    act(() => {
-      harness.root.render(
-        createElement(ShadcnTable, {
-          columns: [
-            { field: 'orderNo', header: 'Order' },
-            {
-              field: 'status',
-              header: 'Status',
-              cellProps: { showIcon: true, tone: 'emerald' }
-            }
-          ],
-          rows: [
-            { id: '1', orderNo: 'ORD-101', status: 'shipped' },
-            { id: '2', orderNo: 'ORD-102', status: 'paid' }
-          ],
-          cells: { 1: trackedCell }
-        })
-      )
-    })
-
-    expect(harness.container.querySelector('[data-testid="status-icon-ORD-101"]')).not.toBeNull()
-    expect(
-      harness.container.querySelector('[data-testid="status-badge-ORD-101"]')?.textContent
-    ).toBe('shipped (ORD-101)')
-    expect(
-      harness.container
-        .querySelector('[data-testid="status-cell-ORD-102"]')
-        ?.getAttribute('data-tone')
-    ).toBe('emerald')
-    expect(
-      harness.container
-        .querySelector('[data-testid="status-cell-ORD-102"]')
-        ?.getAttribute('data-hook')
-    ).toBe('mounted-hook')
-    expect(capturedCalls).toHaveLength(2)
-    expect(capturedCalls[0].value).toBe('shipped')
-    expect(capturedCalls[0].row.orderNo).toBe('ORD-101')
-    expect(capturedCalls[0].showIcon).toBe(true)
-    expect(capturedCalls[0].tone).toBe('emerald')
   })
 
   it('fails checkProject, buildGraph, and generate when a column references a missing or non-cell part', async () => {
