@@ -417,4 +417,38 @@ describe('console page heads, empty states and alerts', () => {
       ])
     }
   })
+
+  it('compose the preset picker as a radio group of templated radio cards', () => {
+    /** Preset pickers found in metadata. */
+    const pickers = pageHeads('ts-presets')
+    expect(pickers.length).toBeGreaterThanOrEqual(1)
+    for (const picker of pickers) {
+      /** Templated card. */
+      const card = picker.children?.[0]
+      expect([
+        picker.part,
+        picker.bind?.value !== undefined,
+        picker.on?.change !== undefined,
+        picker.template?.itemKey,
+        card?.part,
+        card?.className,
+        card?.props?.value,
+        card?.props?.disabled,
+        card?.children?.map((child) => [child.part, child.className, child.props?.text])
+      ]).toEqual([
+        'shadcn:radio-group',
+        true,
+        true,
+        'id',
+        'shadcn:radio-card',
+        'ts-preset',
+        { $item: 'id' },
+        { $item: 'disabled' },
+        [
+          ['shadcn:text', 'font-bold', { $item: 'title' }],
+          ['shadcn:text', 'ts-preset-desc', { $item: 'description' }]
+        ]
+      ])
+    }
+  })
 })
