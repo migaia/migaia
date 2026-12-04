@@ -435,6 +435,13 @@
   background: var(--bg-rail);
   border-right: 1px solid var(--line-soft);
 }
+/* A rail with no workspace tree shrinks to its brand row and tenant switch. */
+.ts-rail-compact {
+  height: auto;
+  min-height: 0;
+  flex: none;
+  border-right: 0;
+}
 .ts-brand {
   flex: none;
   display: flex;
@@ -444,7 +451,8 @@
   padding: 0 var(--s5);
   border-bottom: 1px solid var(--line-soft);
 }
-.ts-brand b {
+.ts-brand b,
+.ts-brand .ts-brand-title {
   font-weight: 600;
   letter-spacing: 0.02em;
 }
@@ -482,7 +490,8 @@
   line-height: 1.25;
   min-width: 0;
 }
-.ts-tenant-switch .ts-meta small {
+.ts-tenant-switch .ts-meta small,
+.ts-tenant-switch .ts-meta .ts-meta-sub {
   color: var(--text-3);
   font-size: 12px;
 }

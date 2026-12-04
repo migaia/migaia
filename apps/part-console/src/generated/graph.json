@@ -68,7 +68,7 @@
       "path": "derives/shell-nav-view.ts",
       "loc": {
         "file": "apps/part-console/metadata/derives/shell-nav-view.ts",
-        "line": 14,
+        "line": 19,
         "column": 8
       },
       "origin": "project",
@@ -3746,32 +3746,6 @@
       }
     },
     {
-      "key": "part:shadcn:tianshu-rail-tree",
-      "kind": "part",
-      "id": "shadcn:tianshu-rail-tree",
-      "title": "TianshuRailTree",
-      "description": "Fixed 248px pivot rail with brand row, tenant switcher card, and workspace tree.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-rail-tree/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-rail-tree/index.tsx",
-        "line": 40,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuRailTreePart",
-      "propSpec": {
-        "brandTitle": "string",
-        "tenantName": "string",
-        "tenantMeta": "string",
-        "tenantAvatar": "string",
-        "tenantMenuOpen": "boolean",
-        "sectionLabel": "string",
-        "workspaces": "array",
-        "ariaLabel": "string"
-      }
-    },
-    {
       "key": "part:shadcn:carousel-dot",
       "kind": "part",
       "id": "shadcn:carousel-dot",
@@ -3824,6 +3798,33 @@
         "checked": "boolean",
         "label": "string",
         "disabled": "boolean",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:mark",
+      "kind": "part",
+      "id": "shadcn:mark",
+      "title": {
+        "zh": "品牌标记",
+        "en": "Mark"
+      },
+      "description": {
+        "zh": "天枢品牌标记，放在产品名称旁边",
+        "en": "Tianshu brand mark placed beside the product name."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/mark/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/mark/index.tsx",
+        "line": 38,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnMark",
+      "propSpec": {
+        "size": "number",
+        "className": "string",
         "testId": "string"
       }
     },
@@ -5950,7 +5951,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/icon/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/icon/index.tsx",
-        "line": 49,
+        "line": 50,
         "column": 8
       },
       "origin": "plugin",
@@ -5959,7 +5960,7 @@
       "propSpec": {
         "name": {
           "type": "string",
-          "options": ["search"]
+          "options": ["search", "chevrons"]
         },
         "className": "string",
         "testId": "string"
@@ -9109,13 +9110,145 @@
       }
     },
     {
+      "key": "node:fragment:console-shell/shell-rail-tree-brand",
+      "kind": "node",
+      "id": "fragment:console-shell/shell-rail-tree-brand",
+      "path": "fragments/console-shell.json",
+      "loc": {
+        "file": "fragments/console-shell.json",
+        "line": 61,
+        "column": 15,
+        "pointer": "/root/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:console-shell/shell-rail-tree-mark",
+      "kind": "node",
+      "id": "fragment:console-shell/shell-rail-tree-mark",
+      "path": "fragments/console-shell.json",
+      "loc": {
+        "file": "fragments/console-shell.json",
+        "line": 70,
+        "column": 19,
+        "pointer": "/root/children/0/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:console-shell/shell-rail-tree-brand-title",
+      "kind": "node",
+      "id": "fragment:console-shell/shell-rail-tree-brand-title",
+      "path": "fragments/console-shell.json",
+      "loc": {
+        "file": "fragments/console-shell.json",
+        "line": 77,
+        "column": 19,
+        "pointer": "/root/children/0/children/0/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:console-shell/shell-rail-tree-tenant",
+      "kind": "node",
+      "id": "fragment:console-shell/shell-rail-tree-tenant",
+      "path": "fragments/console-shell.json",
+      "loc": {
+        "file": "fragments/console-shell.json",
+        "line": 90,
+        "column": 15,
+        "pointer": "/root/children/0/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:console-shell/shell-rail-tree-tenant-switch",
+      "kind": "node",
+      "id": "fragment:console-shell/shell-rail-tree-tenant-switch",
+      "path": "fragments/console-shell.json",
+      "loc": {
+        "file": "fragments/console-shell.json",
+        "line": 98,
+        "column": 19,
+        "pointer": "/root/children/0/children/0/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:console-shell/shell-rail-tree-avatar",
+      "kind": "node",
+      "id": "fragment:console-shell/shell-rail-tree-avatar",
+      "path": "fragments/console-shell.json",
+      "loc": {
+        "file": "fragments/console-shell.json",
+        "line": 122,
+        "column": 23,
+        "pointer": "/root/children/0/children/0/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:console-shell/shell-rail-tree-avatar-letter",
+      "kind": "node",
+      "id": "fragment:console-shell/shell-rail-tree-avatar-letter",
+      "path": "fragments/console-shell.json",
+      "loc": {
+        "file": "fragments/console-shell.json",
+        "line": 127,
+        "column": 27,
+        "pointer": "/root/children/0/children/0/children/1/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:console-shell/shell-rail-tree-meta",
+      "kind": "node",
+      "id": "fragment:console-shell/shell-rail-tree-meta",
+      "path": "fragments/console-shell.json",
+      "loc": {
+        "file": "fragments/console-shell.json",
+        "line": 142,
+        "column": 23,
+        "pointer": "/root/children/0/children/0/children/1/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:console-shell/shell-rail-tree-tenant-name",
+      "kind": "node",
+      "id": "fragment:console-shell/shell-rail-tree-tenant-name",
+      "path": "fragments/console-shell.json",
+      "loc": {
+        "file": "fragments/console-shell.json",
+        "line": 150,
+        "column": 27,
+        "pointer": "/root/children/0/children/0/children/1/children/0/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:console-shell/shell-rail-tree-tenant-meta",
+      "kind": "node",
+      "id": "fragment:console-shell/shell-rail-tree-tenant-meta",
+      "path": "fragments/console-shell.json",
+      "loc": {
+        "file": "fragments/console-shell.json",
+        "line": 164,
+        "column": 27,
+        "pointer": "/root/children/0/children/0/children/1/children/0/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:console-shell/shell-rail-tree-chevrons",
+      "kind": "node",
+      "id": "fragment:console-shell/shell-rail-tree-chevrons",
+      "path": "fragments/console-shell.json",
+      "loc": {
+        "file": "fragments/console-shell.json",
+        "line": 180,
+        "column": 23,
+        "pointer": "/root/children/0/children/0/children/1/children/0/children/2"
+      }
+    },
+    {
       "key": "node:fragment:console-shell/shell-rail-up-btn",
       "kind": "node",
       "id": "fragment:console-shell/shell-rail-up-btn",
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 88,
+        "line": 194,
         "column": 11,
         "pointer": "/root/children/0/children/1"
       }
@@ -9127,7 +9260,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 127,
+        "line": 233,
         "column": 11,
         "pointer": "/root/children/0/children/2"
       }
@@ -9139,7 +9272,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 138,
+        "line": 244,
         "column": 11,
         "pointer": "/root/children/0/children/3"
       }
@@ -9151,7 +9284,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 157,
+        "line": 263,
         "column": 15,
         "pointer": "/root/children/0/children/3/children/0"
       }
@@ -9163,7 +9296,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 190,
+        "line": 296,
         "column": 11,
         "pointer": "/root/children/0/children/4"
       }
@@ -9175,7 +9308,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 201,
+        "line": 307,
         "column": 15,
         "pointer": "/root/children/0/children/4/children/0"
       }
@@ -9187,7 +9320,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 212,
+        "line": 318,
         "column": 15,
         "pointer": "/root/children/0/children/4/children/1"
       }
@@ -9199,7 +9332,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 228,
+        "line": 334,
         "column": 19,
         "pointer": "/root/children/0/children/4/children/1/children/0"
       }
@@ -9211,7 +9344,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 263,
+        "line": 369,
         "column": 11,
         "pointer": "/root/children/0/children/5"
       }
@@ -9223,7 +9356,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 280,
+        "line": 386,
         "column": 15,
         "pointer": "/root/children/0/children/5/children/0"
       }
@@ -9235,7 +9368,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 291,
+        "line": 397,
         "column": 15,
         "pointer": "/root/children/0/children/5/children/1"
       }
@@ -9247,7 +9380,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 305,
+        "line": 411,
         "column": 19,
         "pointer": "/root/children/0/children/5/children/1/children/0"
       }
@@ -9259,7 +9392,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 339,
+        "line": 445,
         "column": 19,
         "pointer": "/root/children/0/children/5/children/1/children/1"
       }
@@ -9271,7 +9404,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 384,
+        "line": 490,
         "column": 11,
         "pointer": "/root/children/0/children/6"
       }
@@ -9283,7 +9416,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 398,
+        "line": 504,
         "column": 15,
         "pointer": "/root/children/0/children/6/children/0"
       }
@@ -9295,7 +9428,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 409,
+        "line": 515,
         "column": 15,
         "pointer": "/root/children/0/children/6/children/1"
       }
@@ -9307,7 +9440,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 425,
+        "line": 531,
         "column": 19,
         "pointer": "/root/children/0/children/6/children/1/children/0"
       }
@@ -9319,7 +9452,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 460,
+        "line": 566,
         "column": 11,
         "pointer": "/root/children/0/children/7"
       }
@@ -9331,7 +9464,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 496,
+        "line": 602,
         "column": 15,
         "pointer": "/root/children/0/children/7/children/0"
       }
@@ -9343,7 +9476,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 504,
+        "line": 610,
         "column": 19,
         "pointer": "/root/children/0/children/7/children/0/children/0"
       }
@@ -9355,7 +9488,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 514,
+        "line": 620,
         "column": 19,
         "pointer": "/root/children/0/children/7/children/0/children/1"
       }
@@ -9367,7 +9500,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 528,
+        "line": 634,
         "column": 19,
         "pointer": "/root/children/0/children/7/children/0/children/2"
       }
@@ -9379,7 +9512,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 542,
+        "line": 648,
         "column": 23,
         "pointer": "/root/children/0/children/7/children/0/children/2/children/0"
       }
@@ -9391,7 +9524,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 575,
+        "line": 681,
         "column": 19,
         "pointer": "/root/children/0/children/7/children/0/children/3"
       }
@@ -9403,7 +9536,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 607,
+        "line": 713,
         "column": 19,
         "pointer": "/root/children/0/children/7/children/0/children/4"
       }
@@ -9415,7 +9548,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 615,
+        "line": 721,
         "column": 19,
         "pointer": "/root/children/0/children/7/children/0/children/5"
       }
@@ -9427,7 +9560,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 625,
+        "line": 731,
         "column": 19,
         "pointer": "/root/children/0/children/7/children/0/children/6"
       }
@@ -9439,7 +9572,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 639,
+        "line": 745,
         "column": 23,
         "pointer": "/root/children/0/children/7/children/0/children/6/children/0"
       }
@@ -9451,7 +9584,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 674,
+        "line": 780,
         "column": 15,
         "pointer": "/root/children/0/children/7/children/1"
       }
@@ -9463,7 +9596,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 688,
+        "line": 794,
         "column": 19,
         "pointer": "/root/children/0/children/7/children/1/children/0"
       }
@@ -9475,7 +9608,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 728,
+        "line": 834,
         "column": 7,
         "pointer": "/root/children/1"
       }
@@ -9487,7 +9620,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 736,
+        "line": 842,
         "column": 11,
         "pointer": "/root/children/1/children/0"
       }
@@ -9499,7 +9632,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 753,
+        "line": 859,
         "column": 15,
         "pointer": "/root/children/1/children/0/children/0"
       }
@@ -9511,7 +9644,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 763,
+        "line": 869,
         "column": 19,
         "pointer": "/root/children/1/children/0/children/0/children/0"
       }
@@ -9523,7 +9656,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 787,
+        "line": 893,
         "column": 19,
         "pointer": "/root/children/1/children/0/children/0/children/1"
       }
@@ -9535,7 +9668,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 804,
+        "line": 910,
         "column": 23,
         "pointer": "/root/children/1/children/0/children/0/children/1/children/0"
       }
@@ -9547,7 +9680,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 812,
+        "line": 918,
         "column": 23,
         "pointer": "/root/children/1/children/0/children/0/children/1/children/1"
       }
@@ -9559,7 +9692,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 844,
+        "line": 950,
         "column": 23,
         "pointer": "/root/children/1/children/0/children/0/children/1/children/2"
       }
@@ -9571,7 +9704,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 862,
+        "line": 968,
         "column": 15,
         "pointer": "/root/children/1/children/0/children/1"
       }
@@ -9583,7 +9716,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 872,
+        "line": 978,
         "column": 19,
         "pointer": "/root/children/1/children/0/children/1/children/0"
       }
@@ -9595,7 +9728,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 895,
+        "line": 1001,
         "column": 23,
         "pointer": "/root/children/1/children/0/children/1/children/0/children/0"
       }
@@ -9607,7 +9740,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 903,
+        "line": 1009,
         "column": 23,
         "pointer": "/root/children/1/children/0/children/1/children/0/children/1"
       }
@@ -9619,7 +9752,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 914,
+        "line": 1020,
         "column": 23,
         "pointer": "/root/children/1/children/0/children/1/children/0/children/2"
       }
@@ -9631,7 +9764,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 926,
+        "line": 1032,
         "column": 19,
         "pointer": "/root/children/1/children/0/children/1/children/1"
       }
@@ -9643,7 +9776,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 955,
+        "line": 1061,
         "column": 19,
         "pointer": "/root/children/1/children/0/children/1/children/2"
       }
@@ -9655,7 +9788,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 991,
+        "line": 1097,
         "column": 23,
         "pointer": "/root/children/1/children/0/children/1/children/2/children/0"
       }
@@ -9667,7 +9800,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 999,
+        "line": 1105,
         "column": 27,
         "pointer": "/root/children/1/children/0/children/1/children/2/children/0/children/0"
       }
@@ -9679,7 +9812,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1008,
+        "line": 1114,
         "column": 31,
         "pointer": "/root/children/1/children/0/children/1/children/2/children/0/children/0/children/0"
       }
@@ -9691,7 +9824,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1022,
+        "line": 1128,
         "column": 31,
         "pointer": "/root/children/1/children/0/children/1/children/2/children/0/children/0/children/1"
       }
@@ -9703,7 +9836,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1038,
+        "line": 1144,
         "column": 27,
         "pointer": "/root/children/1/children/0/children/1/children/2/children/0/children/1"
       }
@@ -9715,7 +9848,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1046,
+        "line": 1152,
         "column": 27,
         "pointer": "/root/children/1/children/0/children/1/children/2/children/0/children/2"
       }
@@ -9727,7 +9860,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1057,
+        "line": 1163,
         "column": 31,
         "pointer": "/root/children/1/children/0/children/1/children/2/children/0/children/2/children/0"
       }
@@ -9739,7 +9872,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1066,
+        "line": 1172,
         "column": 31,
         "pointer": "/root/children/1/children/0/children/1/children/2/children/0/children/2/children/1"
       }
@@ -9751,7 +9884,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1102,
+        "line": 1208,
         "column": 35,
         "pointer": "/root/children/1/children/0/children/1/children/2/children/0/children/2/children/1/children/0"
       }
@@ -9763,7 +9896,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1121,
+        "line": 1227,
         "column": 27,
         "pointer": "/root/children/1/children/0/children/1/children/2/children/0/children/3"
       }
@@ -9775,7 +9908,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1132,
+        "line": 1238,
         "column": 31,
         "pointer": "/root/children/1/children/0/children/1/children/2/children/0/children/3/children/0"
       }
@@ -9787,7 +9920,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1141,
+        "line": 1247,
         "column": 31,
         "pointer": "/root/children/1/children/0/children/1/children/2/children/0/children/3/children/1"
       }
@@ -9799,7 +9932,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1177,
+        "line": 1283,
         "column": 35,
         "pointer": "/root/children/1/children/0/children/1/children/2/children/0/children/3/children/1/children/0"
       }
@@ -9811,7 +9944,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1196,
+        "line": 1302,
         "column": 27,
         "pointer": "/root/children/1/children/0/children/1/children/2/children/0/children/4"
       }
@@ -9823,7 +9956,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1204,
+        "line": 1310,
         "column": 27,
         "pointer": "/root/children/1/children/0/children/1/children/2/children/0/children/5"
       }
@@ -9835,7 +9968,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1239,
+        "line": 1345,
         "column": 27,
         "pointer": "/root/children/1/children/0/children/1/children/2/children/0/children/6"
       }
@@ -9847,7 +9980,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1267,
+        "line": 1373,
         "column": 27,
         "pointer": "/root/children/1/children/0/children/1/children/2/children/0/children/7"
       }
@@ -9859,7 +9992,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1294,
+        "line": 1400,
         "column": 27,
         "pointer": "/root/children/1/children/0/children/1/children/2/children/0/children/8"
       }
@@ -9871,7 +10004,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1329,
+        "line": 1435,
         "column": 27,
         "pointer": "/root/children/1/children/0/children/1/children/2/children/0/children/9"
       }
@@ -9883,7 +10016,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1361,
+        "line": 1467,
         "column": 11,
         "pointer": "/root/children/1/children/1"
       }
@@ -9895,7 +10028,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1375,
+        "line": 1481,
         "column": 15,
         "pointer": "/root/children/1/children/1/children/0"
       }
@@ -9907,7 +10040,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1386,
+        "line": 1492,
         "column": 19,
         "pointer": "/root/children/1/children/1/children/0/children/0"
       }
@@ -9919,7 +10052,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1399,
+        "line": 1505,
         "column": 23,
         "pointer": "/root/children/1/children/1/children/0/children/0/children/0"
       }
@@ -9931,7 +10064,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1409,
+        "line": 1515,
         "column": 23,
         "pointer": "/root/children/1/children/1/children/0/children/0/children/1"
       }
@@ -9943,7 +10076,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1434,
+        "line": 1540,
         "column": 7,
         "pointer": "/root/children/2"
       }
@@ -9955,7 +10088,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1441,
+        "line": 1547,
         "column": 11,
         "pointer": "/root/children/2/children/0"
       }
@@ -9967,7 +10100,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1456,
+        "line": 1562,
         "column": 15,
         "pointer": "/root/children/2/children/0/children/0"
       }
@@ -9979,7 +10112,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1485,
+        "line": 1591,
         "column": 19,
         "pointer": "/root/children/2/children/0/children/0/children/0"
       }
@@ -9991,7 +10124,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1498,
+        "line": 1604,
         "column": 19,
         "pointer": "/root/children/2/children/0/children/0/children/1"
       }
@@ -10003,7 +10136,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1506,
+        "line": 1612,
         "column": 23,
         "pointer": "/root/children/2/children/0/children/0/children/1/children/0"
       }
@@ -10015,7 +10148,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1520,
+        "line": 1626,
         "column": 23,
         "pointer": "/root/children/2/children/0/children/0/children/1/children/1"
       }
@@ -10027,7 +10160,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1532,
+        "line": 1638,
         "column": 19,
         "pointer": "/root/children/2/children/0/children/0/children/2"
       }
@@ -10039,7 +10172,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1548,
+        "line": 1654,
         "column": 7,
         "pointer": "/root/children/3"
       }
@@ -10051,7 +10184,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1567,
+        "line": 1673,
         "column": 11,
         "pointer": "/root/children/3/children/0"
       }
@@ -10063,7 +10196,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1572,
+        "line": 1678,
         "column": 15,
         "pointer": "/root/children/3/children/0/children/0"
       }
@@ -10075,7 +10208,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1577,
+        "line": 1683,
         "column": 19,
         "pointer": "/root/children/3/children/0/children/0/children/0"
       }
@@ -10087,7 +10220,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1586,
+        "line": 1692,
         "column": 19,
         "pointer": "/root/children/3/children/0/children/0/children/1"
       }
@@ -10099,7 +10232,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1597,
+        "line": 1703,
         "column": 15,
         "pointer": "/root/children/3/children/0/children/1"
       }
@@ -10111,7 +10244,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1605,
+        "line": 1711,
         "column": 19,
         "pointer": "/root/children/3/children/0/children/1/children/0"
       }
@@ -10123,7 +10256,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1639,
+        "line": 1745,
         "column": 19,
         "pointer": "/root/children/3/children/0/children/1/children/1"
       }
@@ -10135,7 +10268,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1651,
+        "line": 1757,
         "column": 23,
         "pointer": "/root/children/3/children/0/children/1/children/1/children/0"
       }
@@ -10147,7 +10280,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1692,
+        "line": 1798,
         "column": 7,
         "pointer": "/root/children/4"
       }
@@ -10159,7 +10292,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1714,
+        "line": 1820,
         "column": 11,
         "pointer": "/root/children/4/children/0"
       }
@@ -10171,7 +10304,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1719,
+        "line": 1825,
         "column": 15,
         "pointer": "/root/children/4/children/0/children/0"
       }
@@ -10183,7 +10316,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1724,
+        "line": 1830,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/0/children/0"
       }
@@ -10195,7 +10328,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1733,
+        "line": 1839,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/0/children/1"
       }
@@ -10207,7 +10340,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1744,
+        "line": 1850,
         "column": 15,
         "pointer": "/root/children/4/children/0/children/1"
       }
@@ -10219,7 +10352,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1752,
+        "line": 1858,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/1/children/0"
       }
@@ -10231,7 +10364,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1775,
+        "line": 1881,
         "column": 23,
         "pointer": "/root/children/4/children/0/children/1/children/0/children/0"
       }
@@ -10243,7 +10376,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1813,
+        "line": 1919,
         "column": 23,
         "pointer": "/root/children/4/children/0/children/1/children/0/children/1"
       }
@@ -10255,7 +10388,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1832,
+        "line": 1938,
         "column": 23,
         "pointer": "/root/children/4/children/0/children/1/children/0/children/2"
       }
@@ -10267,7 +10400,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1881,
+        "line": 1987,
         "column": 23,
         "pointer": "/root/children/4/children/0/children/1/children/0/children/3"
       }
@@ -10279,7 +10412,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1908,
+        "line": 2014,
         "column": 7,
         "pointer": "/root/children/5"
       }
@@ -25195,50 +25328,105 @@
     },
     {
       "from": "node:fragment:console-shell/shell-rail-tree",
-      "to": "part:shadcn:tianshu-rail-tree",
+      "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
       "from": "node:fragment:console-shell/shell-rail-tree",
-      "to": "derive:shell-nav-view",
-      "type": "reads",
-      "label": "tenantName"
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "aria-label"
     },
     {
-      "from": "node:fragment:console-shell/shell-rail-tree",
-      "to": "derive:shell-nav-view",
-      "type": "reads",
-      "label": "tenantMeta"
+      "from": "node:fragment:console-shell/shell-rail-tree-brand",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
     },
     {
-      "from": "node:fragment:console-shell/shell-rail-tree",
+      "from": "node:fragment:console-shell/shell-rail-tree-mark",
+      "to": "part:shadcn:mark",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:console-shell/shell-rail-tree-brand-title",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:console-shell/shell-rail-tree-brand-title",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:console-shell/shell-rail-tree-tenant",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:console-shell/shell-rail-tree-tenant-switch",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:console-shell/shell-rail-tree-tenant-switch",
       "to": "store:ui",
       "type": "reads",
-      "label": "tenantMenuOpen"
+      "label": "aria-expanded"
     },
     {
-      "from": "node:fragment:console-shell/shell-rail-tree",
-      "to": "derive:shell-nav-view",
-      "type": "reads",
-      "label": "workspaces"
-    },
-    {
-      "from": "node:fragment:console-shell/shell-rail-tree",
+      "from": "node:fragment:console-shell/shell-rail-tree-tenant-switch",
       "to": "effect:toggle-tenant-menu",
       "type": "handled-by",
-      "label": "tenantClick"
+      "label": "press"
     },
     {
-      "from": "node:fragment:console-shell/shell-rail-tree",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "brandTitle"
+      "from": "node:fragment:console-shell/shell-rail-tree-avatar",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
     },
     {
-      "from": "node:fragment:console-shell/shell-rail-tree",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "ariaLabel"
+      "from": "node:fragment:console-shell/shell-rail-tree-avatar-letter",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:console-shell/shell-rail-tree-avatar-letter",
+      "to": "derive:shell-nav-view",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:console-shell/shell-rail-tree-meta",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:console-shell/shell-rail-tree-tenant-name",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:console-shell/shell-rail-tree-tenant-name",
+      "to": "derive:shell-nav-view",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:console-shell/shell-rail-tree-tenant-meta",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:console-shell/shell-rail-tree-tenant-meta",
+      "to": "derive:shell-nav-view",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:console-shell/shell-rail-tree-chevrons",
+      "to": "part:shadcn:icon",
+      "type": "instance-of"
     },
     {
       "from": "node:fragment:console-shell/shell-rail-up-btn",

@@ -1,7 +1,7 @@
 /** Reactive derivation for scoped rail navigation, breadcrumbs, and cross-level command palette. */
 import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
-import type { ITianshuRailWorkspace, ITianshuTenantMenuItem } from '@migaia/part-plugin-shadcn'
+import type { ITianshuTenantMenuItem } from '@migaia/part-plugin-shadcn'
 import { navigateTo } from '../helpers/nav.ts'
 import { buildScopedRail } from '../helpers/rail-scope.ts'
 import { buildShellCrumbs } from '../helpers/shell-crumbs.ts'
@@ -11,6 +11,11 @@ import { buildTenantPages } from '../helpers/shell-tenant-nav.ts'
 import { tConsole } from '../messages/console.ts'
 
 /** Computes per-level scoped rail, breadcrumbs, tenant/workspace switchers, and `⌘K` palette rows. */
+/** Letter shown in the rail avatar: the first letter of the switch title, `T` when it is blank. */
+function railAvatarLetter(title: string): string {
+  return title.trim().slice(0, 1) || 'T'
+}
+
 export function computeShellNavView(stores: {
   readonly session: Record<string, unknown>
   readonly ui: Record<string, unknown>
@@ -67,7 +72,6 @@ export function computeShellNavView(stores: {
     href: `${tPrefix}/w/${encodeURIComponent(ws.id)}`,
     active: ws.id === workspace
   }))
-  const railWorkspaces: readonly ITianshuRailWorkspace[] = []
 
   const tenantMenuItems: readonly ITianshuTenantMenuItem[] = me.tenants.map((t) => {
     const isDemo = t.name === 'Demo' || t.id === 'demo' || t.role === 'viewer'
@@ -120,15 +124,17 @@ export function computeShellNavView(stores: {
     locale
   )
 
+  /** Title of the rail tenant switch: the scope card, the active workspace, or a none hint. */
+  const workspaceSwitcherTitle =
+    scoped.scopeCardTitle || activeWsItem?.title || tConsole(locale, 'workspace.noneSelected')
   return {
     ...scoped,
     showDomainNav: scoped.scopeLevel !== 'project' && domainNavItems.length > 0,
     hasSecondaryNav: scoped.secondaryNavItems.length > 0,
     hasFooterNav: scoped.footerNavItems.length > 0,
     crumbs,
-    railWorkspaces,
-    workspaceSwitcherTitle:
-      scoped.scopeCardTitle || activeWsItem?.title || tConsole(locale, 'workspace.noneSelected'),
+    workspaceSwitcherTitle,
+    railTenantAvatar: railAvatarLetter(workspaceSwitcherTitle),
     workspaceSwitcherMeta: scoped.scopeCardMeta || tenantName,
     workspaceMenuItems,
     hasNoWorkspaces: workspaceMenuItems.length === 0,

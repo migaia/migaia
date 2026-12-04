@@ -46,44 +46,150 @@
         "children": [
           {
             "id": "shell-rail-tree",
-            "part": "shadcn:tianshu-rail-tree",
-            "props": {
-              "brandTitle": {
-                "$t": "console:app.brand"
-              },
-              "ariaLabel": {
+            "part": "shadcn:stack",
+            "className": "ts-rail ts-rail-compact",
+            "aria": {
+              "role": "complementary",
+              "label": {
                 "$t": "console:nav.railAria"
-              },
-              "sectionLabel": "",
-              "className": "h-auto min-h-0 flex-none"
-            },
-            "bind": {
-              "tenantName": {
-                "derive": "shell-nav-view",
-                "select": "workspaceSwitcherTitle"
-              },
-              "tenantMeta": {
-                "derive": "shell-nav-view",
-                "select": "workspaceSwitcherMeta"
-              },
-              "tenantMenuOpen": {
-                "store": "ui",
-                "select": "tenantMenuOpen"
-              },
-              "workspaces": {
-                "derive": "shell-nav-view",
-                "select": "railWorkspaces"
               }
             },
-            "on": {
-              "tenantClick": {
-                "steps": [
+            "props": {
+              "gap": "0"
+            },
+            "children": [
+              {
+                "id": "shell-rail-tree-brand",
+                "part": "shadcn:stack",
+                "className": "ts-brand",
+                "props": {
+                  "direction": "row",
+                  "align": "center"
+                },
+                "children": [
                   {
-                    "effect": "toggle-tenant-menu"
+                    "id": "shell-rail-tree-mark",
+                    "part": "shadcn:mark",
+                    "props": {
+                      "size": 20
+                    }
+                  },
+                  {
+                    "id": "shell-rail-tree-brand-title",
+                    "part": "shadcn:text",
+                    "className": "ts-brand-title",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$t": "console:app.brand"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "shell-rail-tree-tenant",
+                "part": "shadcn:stack",
+                "className": "ts-tenant-wrap",
+                "props": {
+                  "gap": "0"
+                },
+                "children": [
+                  {
+                    "id": "shell-rail-tree-tenant-switch",
+                    "part": "shadcn:button",
+                    "className": "ts-tenant-switch h-auto",
+                    "aria": {
+                      "haspopup": "menu",
+                      "expanded": {
+                        "store": "ui",
+                        "select": "tenantMenuOpen"
+                      }
+                    },
+                    "props": {
+                      "variant": "ghost"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "toggle-tenant-menu"
+                          }
+                        ]
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "shell-rail-tree-avatar",
+                        "part": "shadcn:stack",
+                        "className": "ts-avatar",
+                        "children": [
+                          {
+                            "id": "shell-rail-tree-avatar-letter",
+                            "part": "shadcn:text",
+                            "props": {
+                              "variant": "inherit"
+                            },
+                            "bind": {
+                              "text": {
+                                "derive": "shell-nav-view",
+                                "select": "railTenantAvatar"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "shell-rail-tree-meta",
+                        "part": "shadcn:stack",
+                        "className": "ts-meta",
+                        "props": {
+                          "gap": "0"
+                        },
+                        "children": [
+                          {
+                            "id": "shell-rail-tree-tenant-name",
+                            "part": "shadcn:text",
+                            "className": "truncate font-medium",
+                            "props": {
+                              "variant": "inherit"
+                            },
+                            "bind": {
+                              "text": {
+                                "derive": "shell-nav-view",
+                                "select": "workspaceSwitcherTitle"
+                              }
+                            }
+                          },
+                          {
+                            "id": "shell-rail-tree-tenant-meta",
+                            "part": "shadcn:text",
+                            "className": "ts-meta-sub",
+                            "props": {
+                              "variant": "inherit"
+                            },
+                            "bind": {
+                              "text": {
+                                "derive": "shell-nav-view",
+                                "select": "workspaceSwitcherMeta"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "shell-rail-tree-chevrons",
+                        "part": "shadcn:icon",
+                        "className": "ml-auto text-[var(--text-3)]",
+                        "props": {
+                          "name": "chevrons"
+                        }
+                      }
+                    ]
                   }
                 ]
               }
-            }
+            ]
           },
           {
             "id": "shell-rail-up-btn",

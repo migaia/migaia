@@ -3043,32 +3043,6 @@
       }
     },
     {
-      "key": "part:shadcn:tianshu-rail-tree",
-      "kind": "part",
-      "id": "shadcn:tianshu-rail-tree",
-      "title": "TianshuRailTree",
-      "description": "Fixed 248px pivot rail with brand row, tenant switcher card, and workspace tree.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-rail-tree/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-rail-tree/index.tsx",
-        "line": 40,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuRailTreePart",
-      "propSpec": {
-        "brandTitle": "string",
-        "tenantName": "string",
-        "tenantMeta": "string",
-        "tenantAvatar": "string",
-        "tenantMenuOpen": "boolean",
-        "sectionLabel": "string",
-        "workspaces": "array",
-        "ariaLabel": "string"
-      }
-    },
-    {
       "key": "part:shadcn:carousel-dot",
       "kind": "part",
       "id": "shadcn:carousel-dot",
@@ -3121,6 +3095,33 @@
         "checked": "boolean",
         "label": "string",
         "disabled": "boolean",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:mark",
+      "kind": "part",
+      "id": "shadcn:mark",
+      "title": {
+        "zh": "品牌标记",
+        "en": "Mark"
+      },
+      "description": {
+        "zh": "天枢品牌标记，放在产品名称旁边",
+        "en": "Tianshu brand mark placed beside the product name."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/mark/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/mark/index.tsx",
+        "line": 38,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnMark",
+      "propSpec": {
+        "size": "number",
+        "className": "string",
         "testId": "string"
       }
     },
@@ -5247,7 +5248,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/icon/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/icon/index.tsx",
-        "line": 49,
+        "line": 50,
         "column": 8
       },
       "origin": "plugin",
@@ -5256,7 +5257,7 @@
       "propSpec": {
         "name": {
           "type": "string",
-          "options": ["search"]
+          "options": ["search", "chevrons"]
         },
         "className": "string",
         "testId": "string"
