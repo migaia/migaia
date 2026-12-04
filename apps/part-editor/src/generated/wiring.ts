@@ -157,6 +157,7 @@ const sel_ui_deviceWidth = (s: IState_ui) => s.deviceWidth
 const sel_fragment_id = (s: IState_fragment) => s.id
 const sel_ui_addedEvents = (s: IState_ui) => s.addedEvents
 const sel_ui_datasetDraftKey = (s: IState_ui) => s.datasetDraftKey
+const sel_ui_datasetDraftValue = (s: IState_ui) => s.datasetDraftValue
 const sel_draft_multiSelectMode = (s: IState_draft) => s.multiSelectMode
 const sel_draft_selectedIds = (s: IState_draft) => s.selectedIds
 const sel_ui_unitDraftId = (s: IState_ui) => s.unitDraftId
@@ -385,6 +386,7 @@ export function useDerive_dataset_view(params?: Readonly<Record<string, unknown>
   const read_project_projects = useSelect(store_project, sel_project_projects)
   const read_project_state = useSelect(store_project, sel_project_state)
   const read_ui_datasetDraftKey = useSelect(store_ui, sel_ui_datasetDraftKey)
+  const read_ui_datasetDraftValue = useSelect(store_ui, sel_ui_datasetDraftValue)
   return useMemo(
     () =>
       params === undefined
@@ -394,7 +396,10 @@ export function useDerive_dataset_view(params?: Readonly<Record<string, unknown>
               projects: read_project_projects,
               state: read_project_state
             },
-            ui: { datasetDraftKey: read_ui_datasetDraftKey }
+            ui: {
+              datasetDraftKey: read_ui_datasetDraftKey,
+              datasetDraftValue: read_ui_datasetDraftValue
+            }
           })
         : (compute_dataset_view as any)(
             {
@@ -403,7 +408,10 @@ export function useDerive_dataset_view(params?: Readonly<Record<string, unknown>
                 projects: read_project_projects,
                 state: read_project_state
               },
-              ui: { datasetDraftKey: read_ui_datasetDraftKey }
+              ui: {
+                datasetDraftKey: read_ui_datasetDraftKey,
+                datasetDraftValue: read_ui_datasetDraftValue
+              }
             },
             params
           ),
@@ -412,6 +420,7 @@ export function useDerive_dataset_view(params?: Readonly<Record<string, unknown>
       read_project_projects,
       read_project_state,
       read_ui_datasetDraftKey,
+      read_ui_datasetDraftValue,
       params
     ]
   )

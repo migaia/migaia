@@ -1833,20 +1833,6 @@
                                   "press": {
                                     "steps": [
                                       {
-                                        "effect": "patch-node",
-                                        "args": {
-                                          "op": "data",
-                                          "name": {
-                                            "derive": "dataset-view",
-                                            "select": "datasetDraftName"
-                                          },
-                                          "value": {
-                                            "store": "ui",
-                                            "select": "datasetDraftValue"
-                                          }
-                                        }
-                                      },
-                                      {
                                         "set": {
                                           "store": "ui",
                                           "select": "datasetDraftKey"
@@ -1859,6 +1845,20 @@
                                           "select": "datasetDraftValue"
                                         },
                                         "value": ""
+                                      },
+                                      {
+                                        "effect": "patch-node",
+                                        "args": {
+                                          "op": "data",
+                                          "name": {
+                                            "derive": "dataset-view",
+                                            "select": "datasetDraftName"
+                                          },
+                                          "value": {
+                                            "derive": "dataset-view",
+                                            "select": "datasetDraftValue"
+                                          }
+                                        }
                                       }
                                     ]
                                   }

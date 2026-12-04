@@ -12289,6 +12289,12 @@
     },
     {
       "from": "derive:dataset-view",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "datasetDraftValue"
+    },
+    {
+      "from": "derive:dataset-view",
       "to": "helper:dataset-keys",
       "type": "uses-helper"
     },
@@ -15937,12 +15943,6 @@
     },
     {
       "from": "node:editor/dataset-add",
-      "to": "effect:patch-node",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:editor/dataset-add",
       "to": "store:ui",
       "type": "writes",
       "label": "press → datasetDraftKey"
@@ -15952,6 +15952,12 @@
       "to": "store:ui",
       "type": "writes",
       "label": "press → datasetDraftValue"
+    },
+    {
+      "from": "node:editor/dataset-add",
+      "to": "effect:patch-node",
+      "type": "handled-by",
+      "label": "press"
     },
     {
       "from": "node:editor/dataset-add",

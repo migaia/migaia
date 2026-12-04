@@ -2142,24 +2142,21 @@ const Node_dataset_add = memo(function Node_dataset_add() {
   const disabled = (useDerive_dataset_view() as any)?.['datasetAddDisabled']
   const genRef_press = useRef(0)
   const stepVal_0 = (useDerive_dataset_view() as any)?.['datasetDraftName']
+  const stepVal_1 = (useDerive_dataset_view() as any)?.['datasetDraftValue']
   const onPress = useCallback(
     async (_detail?: unknown) => {
       const __gen = ++genRef_press.current
       try {
-        await run_patch_node({
-          op: 'data',
-          name: stepVal_0,
-          value: (store_ui.get() as any).datasetDraftValue
-        })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
         store_ui.setField('datasetDraftKey', '')
         store_ui.setField('datasetDraftValue', '')
+        await run_patch_node({ op: 'data', name: stepVal_0, value: stepVal_1 })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
       } catch (__unhandled) {
         if (!mountedRef.current || genRef_press.current !== __gen) return
         reportAppError(__unhandled, i18n)
       }
     },
-    [stepVal_0]
+    [stepVal_0, stepVal_1]
   )
   return (
     <Part_shadcn_button
