@@ -2203,27 +2203,6 @@
       }
     },
     {
-      "key": "part:shadcn:tianshu-event-chain",
-      "kind": "part",
-      "id": "shadcn:tianshu-event-chain",
-      "title": "TianshuEventChain",
-      "description": "Connected-steps event chain list for editor inspectors.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-event-chain/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-event-chain/index.tsx",
-        "line": 30,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuEventChainPart",
-      "propSpec": {
-        "steps": "array",
-        "emptyLabel": "string",
-        "addLabel": "string"
-      }
-    },
-    {
       "key": "part:shadcn:tabs",
       "kind": "part",
       "id": "shadcn:tabs",
@@ -2249,29 +2228,6 @@
         "defaultValue": "string",
         "className": "string",
         "testId": "string"
-      }
-    },
-    {
-      "key": "part:shadcn:tianshu-form-field",
-      "kind": "part",
-      "id": "shadcn:tianshu-form-field",
-      "title": "TianshuFormField",
-      "description": "Form field enforcing visible label above control with inline danger error message.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-form-field/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-form-field/index.tsx",
-        "line": 31,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuFormFieldPart",
-      "propSpec": {
-        "label": "string",
-        "htmlFor": "string",
-        "help": "string",
-        "error": "string",
-        "errorId": "string"
       }
     },
     {
@@ -2468,31 +2424,6 @@
       }
     },
     {
-      "key": "part:shadcn:tianshu-tenant-menu",
-      "kind": "part",
-      "id": "shadcn:tianshu-tenant-menu",
-      "title": "TianshuTenantMenu",
-      "description": "Tenant switcher and tenant-level navigation popover menu.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-tenant-menu/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-tenant-menu/index.tsx",
-        "line": 44,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuTenantMenuPart",
-      "propSpec": {
-        "open": "boolean",
-        "switchSectionLabel": "string",
-        "tenants": "array",
-        "createTenantLabel": "string",
-        "currentTenantLabel": "string",
-        "tenantPages": "array",
-        "ariaLabel": "string"
-      }
-    },
-    {
       "key": "part:shadcn:calendar-previous",
       "kind": "part",
       "id": "shadcn:calendar-previous",
@@ -2517,31 +2448,6 @@
         "ariaLabel": "string",
         "className": "string",
         "testId": "string"
-      }
-    },
-    {
-      "key": "part:shadcn:tianshu-list-page",
-      "kind": "part",
-      "id": "shadcn:tianshu-list-page",
-      "title": "TianshuListPage",
-      "description": "List page container with search input, segmented filters, count label, and body slot.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-list-page/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-list-page/index.tsx",
-        "line": 39,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuListPagePart",
-      "propSpec": {
-        "searchValue": "string",
-        "searchPlaceholder": "string",
-        "searchAriaLabel": "string",
-        "filters": "array",
-        "activeFilter": "string",
-        "filtersAriaLabel": "string",
-        "countLabel": "string"
       }
     },
     {
@@ -2619,33 +2525,6 @@
       }
     },
     {
-      "key": "part:shadcn:tianshu-upgrade-diff",
-      "kind": "part",
-      "id": "shadcn:tianshu-upgrade-diff",
-      "title": "TianshuUpgradeDiff",
-      "description": "Audited upgrade-offer diff panel with Apply and Undo actions.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-upgrade-diff/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-upgrade-diff/index.tsx",
-        "line": 43,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuUpgradeDiffPart",
-      "propSpec": {
-        "title": "string",
-        "subtitle": "string",
-        "packageHeader": "string",
-        "beforeHeader": "string",
-        "afterHeader": "string",
-        "rows": "array",
-        "notes": "string",
-        "applyLabel": "string",
-        "undoLabel": "string"
-      }
-    },
-    {
       "key": "part:shadcn:card-header",
       "kind": "part",
       "id": "shadcn:card-header",
@@ -2698,32 +2577,6 @@
         "disabled": "boolean",
         "className": "string",
         "testId": "string"
-      }
-    },
-    {
-      "key": "part:shadcn:tianshu-project-card",
-      "kind": "part",
-      "id": "shadcn:tianshu-project-card",
-      "title": "TianshuProjectCard",
-      "description": "Project summary card with avatar, slug, status tag, environment rows, and footer.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-project-card/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-project-card/index.tsx",
-        "line": 38,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuProjectCardPart",
-      "propSpec": {
-        "avatar": "string",
-        "title": "string",
-        "slug": "string",
-        "statusLabel": "string",
-        "statusTone": "string",
-        "rows": "array",
-        "footerLeft": "string",
-        "footerRight": "string"
       }
     },
     {
@@ -3336,44 +3189,6 @@
       }
     },
     {
-      "key": "part:shadcn:tianshu-form-footer",
-      "kind": "part",
-      "id": "shadcn:tianshu-form-footer",
-      "title": "TianshuFormFooter",
-      "description": "Hairline-separated form footer aligning secondary and primary actions.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-form-footer/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-form-footer/index.tsx",
-        "line": 30,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuFormFooterPart",
-      "propSpec": {}
-    },
-    {
-      "key": "part:shadcn:tianshu-project-tabs",
-      "kind": "part",
-      "id": "shadcn:tianshu-project-tabs",
-      "title": "TianshuProjectTabs",
-      "description": "Horizontal project navigation tab bar with 2px accent underline.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-project-tabs/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-project-tabs/index.tsx",
-        "line": 29,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuProjectTabsPart",
-      "propSpec": {
-        "items": "array",
-        "activeId": "string",
-        "ariaLabel": "string"
-      }
-    },
-    {
       "key": "part:shadcn:section-header",
       "kind": "part",
       "id": "shadcn:section-header",
@@ -3837,49 +3652,6 @@
       }
     },
     {
-      "key": "part:shadcn:tianshu-editor-layout",
-      "kind": "part",
-      "id": "shadcn:tianshu-editor-layout",
-      "title": "TianshuEditorLayout",
-      "description": "Three-pane editor shell (48px bar + 264px left / 1fr canvas / 320px right).",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-editor-layout/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-editor-layout/index.tsx",
-        "line": 36,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuEditorLayoutPart",
-      "propSpec": {
-        "leftAriaLabel": "string",
-        "canvasAriaLabel": "string",
-        "rightAriaLabel": "string"
-      }
-    },
-    {
-      "key": "part:shadcn:tianshu-header-bar",
-      "kind": "part",
-      "id": "shadcn:tianshu-header-bar",
-      "title": "TianshuHeaderBar",
-      "description": "Sticky 56px header bar with connected-point crumbs, search trigger, and utility slot.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-header-bar/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-header-bar/index.tsx",
-        "line": 36,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuHeaderBarPart",
-      "propSpec": {
-        "crumbs": "array",
-        "crumbsAriaLabel": "string",
-        "searchPlaceholder": "string",
-        "searchShortcut": "string"
-      }
-    },
-    {
       "key": "part:shadcn:hover-card",
       "kind": "part",
       "id": "shadcn:hover-card",
@@ -4220,37 +3992,6 @@
       }
     },
     {
-      "key": "part:shadcn:tianshu-material-detail",
-      "kind": "part",
-      "id": "shadcn:tianshu-material-detail",
-      "title": "TianshuMaterialDetail",
-      "description": "Material Management Center detail view with contract, source, relations, and actions.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-material-detail/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-material-detail/index.tsx",
-        "line": 44,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuMaterialDetailPart",
-      "propSpec": {
-        "kindLabel": "string",
-        "scopeLabel": "string",
-        "title": "string",
-        "address": "string",
-        "location": "string",
-        "description": "string",
-        "contractLabel": "string",
-        "contractRows": "array",
-        "sourceLabel": "string",
-        "source": "string",
-        "relationsLabel": "string",
-        "relations": "array",
-        "actions": "array"
-      }
-    },
-    {
       "key": "part:shadcn:hover-card-trigger",
       "kind": "part",
       "id": "shadcn:hover-card-trigger",
@@ -4532,27 +4273,6 @@
         "ariaLabel": "string",
         "className": "string",
         "testId": "string"
-      }
-    },
-    {
-      "key": "part:shadcn:tianshu-inspector-section",
-      "kind": "part",
-      "id": "shadcn:tianshu-inspector-section",
-      "title": "TianshuInspectorSection",
-      "description": "Inspector section with 12px muted heading and key-value property grid.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-inspector-section/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-inspector-section/index.tsx",
-        "line": 30,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuInspectorSectionPart",
-      "propSpec": {
-        "title": "string",
-        "rows": "array",
-        "emptyLabel": "string"
       }
     },
     {
@@ -4897,26 +4617,6 @@
       }
     },
     {
-      "key": "part:shadcn:tianshu-map-panel",
-      "kind": "part",
-      "id": "shadcn:tianshu-map-panel",
-      "title": "TianshuMapPanel",
-      "description": "520px radial map container with floating tools, legend, and optional agent card.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-map-panel/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-map-panel/index.tsx",
-        "line": 30,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuMapPanelPart",
-      "propSpec": {
-        "ariaLabel": "string",
-        "legend": "array"
-      }
-    },
-    {
       "key": "part:shadcn:popover",
       "kind": "part",
       "id": "shadcn:popover",
@@ -5079,27 +4779,6 @@
         "label": "string",
         "className": "string",
         "testId": "string"
-      }
-    },
-    {
-      "key": "part:shadcn:tianshu-auth-split",
-      "kind": "part",
-      "id": "shadcn:tianshu-auth-split",
-      "title": "TianshuAuthSplit",
-      "description": "Split sign-in layout with ambient left art column and centered 380px form column.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-auth-split/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-auth-split/index.tsx",
-        "line": 30,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuAuthSplitPart",
-      "propSpec": {
-        "brandTitle": "string",
-        "title": "string",
-        "subtitle": "string"
       }
     },
     {
@@ -5343,37 +5022,6 @@
       "propSpec": {
         "className": "string",
         "testId": "string"
-      }
-    },
-    {
-      "key": "part:shadcn:tianshu-avatar-menu",
-      "kind": "part",
-      "id": "shadcn:tianshu-avatar-menu",
-      "title": "TianshuAvatarMenu",
-      "description": "User-level avatar popover menu with theme/locale segmented controls, profile, and sign out.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-avatar-menu/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-avatar-menu/index.tsx",
-        "line": 46,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuAvatarMenuPart",
-      "propSpec": {
-        "open": "boolean",
-        "userName": "string",
-        "userEmail": "string",
-        "themeLabel": "string",
-        "themeValue": "string",
-        "themeOptions": "array",
-        "localeLabel": "string",
-        "localeValue": "string",
-        "localeOptions": "array",
-        "profileLabel": "string",
-        "profileHref": "string",
-        "signOutLabel": "string",
-        "ariaLabel": "string"
       }
     },
     {
@@ -5805,33 +5453,6 @@
         "text": "string",
         "className": "string",
         "testId": "string"
-      }
-    },
-    {
-      "key": "part:shadcn:tianshu-editor-bar",
-      "kind": "part",
-      "id": "shadcn:tianshu-editor-bar",
-      "title": "TianshuEditorBar",
-      "description": "48px editor top bar with brand mark, crumbs, segmented controls, undo/redo, and sync dot.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-editor-bar/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-editor-bar/index.tsx",
-        "line": 41,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuEditorBarPart",
-      "propSpec": {
-        "brandTitle": "string",
-        "crumbs": "array",
-        "crumbsAriaLabel": "string",
-        "modeGroups": "array",
-        "undoLabel": "string",
-        "canUndo": "boolean",
-        "redoLabel": "string",
-        "canRedo": "boolean",
-        "syncStatus": "object"
       }
     },
     {
@@ -6698,27 +6319,6 @@
       }
     },
     {
-      "key": "part:shadcn:tianshu-table-skeleton",
-      "kind": "part",
-      "id": "shadcn:tianshu-table-skeleton",
-      "title": "TianshuTableSkeleton",
-      "description": "52px-row table loading skeleton matching TianshuDataTable geometry.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-table-skeleton/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-table-skeleton/index.tsx",
-        "line": 29,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuTableSkeletonPart",
-      "propSpec": {
-        "columns": "number",
-        "rows": "number",
-        "ariaLabel": "string"
-      }
-    },
-    {
       "key": "part:shadcn:tianshu-delivery-pipeline",
       "kind": "part",
       "id": "shadcn:tianshu-delivery-pipeline",
@@ -7202,26 +6802,6 @@
           }
         },
         "testId": "string"
-      }
-    },
-    {
-      "key": "part:shadcn:tianshu-app-shell",
-      "kind": "part",
-      "id": "shadcn:tianshu-app-shell",
-      "title": "TianshuAppShell",
-      "description": "Two-column Tianshu app shell (248px rail + sticky header + content column).",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-app-shell/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-app-shell/index.tsx",
-        "line": 30,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuAppShellPart",
-      "propSpec": {
-        "rail": "object",
-        "header": "object"
       }
     },
     {
