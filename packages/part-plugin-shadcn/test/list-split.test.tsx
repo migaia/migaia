@@ -807,6 +807,24 @@ describe('list parts', () => {
     expect(onMonthChange.mock.calls).toEqual([['2026-02'], ['2026-04']])
   })
 
+  it('shows and steps from the selected day month when no month is bound', () => {
+    /** Month listener. */
+    const onMonthChange = vi.fn()
+    mount(
+      h(
+        ShadcnCalendar,
+        { value: '2026-03-10', onMonthChange },
+        h(ShadcnCalendarHeading, null),
+        h(ShadcnCalendarNext, { ariaLabel: 'Next month' })
+      )
+    )
+    expect(all('[data-slot="calendar-heading"]')[0]?.textContent).toBe('2026-03')
+    act(() => {
+      all('[data-slot="calendar-next"]')[0]?.click()
+    })
+    expect(onMonthChange.mock.calls).toEqual([['2026-04']])
+  })
+
   it('computes a six-week month grid with neighbouring months', () => {
     /** Grid of March 2026. */
     const march = calendarMonth({ month: '2026-03' })
