@@ -1,7 +1,8 @@
 /**
  * Layout scale of `shadcn:stack`: the Tailwind classes for each direction, alignment,
  * justification, gap and padding key, plus the inline style for gap and padding values off that
- * scale. The class names stay literal so Tailwind finds them when it scans the plugin.
+ * scale. The class names stay literal and the file stays under `ui/`, one of the folders the theme
+ * and the production build scan, so Tailwind emits a rule for every scale class.
  */
 import type { CSSProperties } from 'react'
 

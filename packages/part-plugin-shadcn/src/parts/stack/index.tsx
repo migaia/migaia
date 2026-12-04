@@ -15,7 +15,7 @@ import {
   type IStackAlign,
   type IStackDirection,
   type IStackJustify
-} from '../../stack-layout.ts'
+} from '../../ui/stack-layout.ts'
 
 /** Props accepted by `ShadcnStack`. */
 type IShadcnStackProps = {
