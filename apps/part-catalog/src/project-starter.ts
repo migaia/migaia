@@ -171,12 +171,12 @@ function titledCard(
   return { id, part: 'shadcn:card', children: children.length > 0 ? [header, content] : [header] }
 }
 
-/** Columns of the admin starter's orders table: the row field each shows and its heading. */
+/** Columns of the admin starter's orders table: the row field each shows and its heading message. */
 const ORDER_COLUMNS = [
-  { field: 'id', header: 'Order' },
-  { field: 'customer', header: 'Customer' },
-  { field: 'status', header: 'Status' },
-  { field: 'amount', header: 'Amount' }
+  { field: 'id', header: 'app.colOrder' },
+  { field: 'customer', header: 'app.colCustomer' },
+  { field: 'status', header: 'app.colStatus' },
+  { field: 'amount', header: 'app.colAmount' }
 ] as const
 
 /**
@@ -310,7 +310,11 @@ export function buildStarterTreeChanges(
           'app.title': title,
           'app.settingsTitle': `${title} — Settings`,
           'app.filterPlaceholder': 'Filter records…',
-          'app.refresh': 'Refresh'
+          'app.refresh': 'Refresh',
+          'app.colOrder': 'Order',
+          'app.colCustomer': 'Customer',
+          'app.colStatus': 'Status',
+          'app.colAmount': 'Amount'
         }
       : normalizedPreset === 'landing'
         ? {
@@ -328,7 +332,11 @@ export function buildStarterTreeChanges(
           'app.title': zhTitle,
           'app.settingsTitle': `${zhTitle} — 设置`,
           'app.filterPlaceholder': '筛选记录…',
-          'app.refresh': '刷新'
+          'app.refresh': '刷新',
+          'app.colOrder': '订单',
+          'app.colCustomer': '客户',
+          'app.colStatus': '状态',
+          'app.colAmount': '金额'
         }
       : normalizedPreset === 'landing'
         ? {
@@ -526,7 +534,7 @@ export function buildStarterTreeChanges(
                         children: ORDER_COLUMNS.map((column) => ({
                           id: `orders-head-${column.field}`,
                           part: 'shadcn:table-head',
-                          props: { text: column.header }
+                          props: { text: { $t: column.header } }
                         }))
                       }
                     ]
