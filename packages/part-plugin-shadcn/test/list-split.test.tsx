@@ -33,6 +33,14 @@ import { ShadcnTableBody } from '../src/parts/table-body/index.tsx'
 import { ShadcnTableCell } from '../src/parts/table-cell/index.tsx'
 import { ShadcnTableRow } from '../src/parts/table-row/index.tsx'
 import tablePart, { ShadcnTable } from '../src/parts/table/index.tsx'
+import { calendarMonth } from '../src/calendar-scope.ts'
+import { ShadcnCalendarDay } from '../src/parts/calendar-day/index.tsx'
+import { ShadcnCalendarGrid } from '../src/parts/calendar-grid/index.tsx'
+import { ShadcnCalendarHeading } from '../src/parts/calendar-heading/index.tsx'
+import { ShadcnCalendarNext } from '../src/parts/calendar-next/index.tsx'
+import { ShadcnCalendarPrevious } from '../src/parts/calendar-previous/index.tsx'
+import { ShadcnCalendarWeekday } from '../src/parts/calendar-weekday/index.tsx'
+import calendarPart, { ShadcnCalendar } from '../src/parts/calendar/index.tsx'
 import { ShadcnCommandEmpty } from '../src/parts/command-empty/index.tsx'
 import { ShadcnCommandInput } from '../src/parts/command-input/index.tsx'
 import { ShadcnCommandItem } from '../src/parts/command-item/index.tsx'
@@ -104,7 +112,14 @@ const LIST_PARTS = [
   'shadcn:carousel-next',
   'shadcn:carousel-dot',
   'shadcn:table',
-  'shadcn:table-caption'
+  'shadcn:table-caption',
+  'shadcn:calendar',
+  'shadcn:calendar-previous',
+  'shadcn:calendar-next',
+  'shadcn:calendar-heading',
+  'shadcn:calendar-grid',
+  'shadcn:calendar-weekday',
+  'shadcn:calendar-day'
 ]
 
 /** List roots whose entries are now item parts; none may declare an item array prop. */
@@ -120,7 +135,8 @@ const LIST_ROOTS = {
   command: commandPart,
   'cell-select': cellSelectPart,
   carousel: carouselPart,
-  table: tablePart
+  table: tablePart,
+  calendar: calendarPart
 }
 
 /** Temporary project that enables the shadcn plugin. */
@@ -743,5 +759,67 @@ describe('list parts', () => {
     expect([...(table?.children ?? [])].map((child) => child.tagName)).toEqual(['CAPTION', 'TBODY'])
     expect(table?.querySelector('caption')?.textContent).toBe('Recent orders')
     expect(Object.keys(tablePart.props).sort()).toEqual(['className', 'testId'])
+  })
+
+  it('renders composed calendar days, blocks days outside the range and reports picks', () => {
+    /** Day listener. */
+    const onChange = vi.fn()
+    /** Month listener. */
+    const onMonthChange = vi.fn()
+    mount(
+      h(
+        ShadcnCalendar,
+        { value: '2026-03-10', month: '2026-03', minDate: '2026-03-05', onChange, onMonthChange },
+        h(ShadcnCalendarPrevious, { ariaLabel: 'Previous month' }),
+        h(ShadcnCalendarHeading, null),
+        h(ShadcnCalendarNext, { ariaLabel: 'Next month' }),
+        h(
+          ShadcnCalendarGrid,
+          null,
+          h(ShadcnCalendarWeekday, { text: 'S' }),
+          h(ShadcnCalendarDay, { iso: '2026-03-04', day: 4, inMonth: true }),
+          h(ShadcnCalendarDay, { iso: '2026-03-10', day: 10, inMonth: true }),
+          h(ShadcnCalendarDay, { iso: '2026-04-01', day: 1, inMonth: false })
+        )
+      )
+    )
+    expect(all('[data-slot="calendar-heading"]')[0]?.textContent).toBe('2026-03')
+    expect(all('[data-slot="calendar-weekday"]')[0]?.textContent).toBe('S')
+    /** Day buttons. */
+    const days = all('[data-slot="calendar-day"]')
+    expect(days.map((day) => day.textContent)).toEqual(['4', '10', '1'])
+    expect(days.map((day) => day.hasAttribute('disabled'))).toEqual([true, false, false])
+    expect(days.map((day) => day.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false'])
+    expect(days[2]?.getAttribute('data-outside')).toBe('true')
+    act(() => {
+      days[1]?.click()
+    })
+    act(() => {
+      days[2]?.click()
+    })
+    act(() => {
+      all('[data-slot="calendar-previous"]')[0]?.click()
+    })
+    act(() => {
+      all('[data-slot="calendar-next"]')[0]?.click()
+    })
+    expect(onChange.mock.calls).toEqual([['2026-04-01']])
+    expect(onMonthChange.mock.calls).toEqual([['2026-02'], ['2026-04']])
+  })
+
+  it('computes a six-week month grid with neighbouring months', () => {
+    /** Grid of March 2026. */
+    const march = calendarMonth({ month: '2026-03' })
+    expect(march.month).toBe('2026-03')
+    expect(march.days).toHaveLength(42)
+    expect(march.days.filter((day) => day.inMonth)).toHaveLength(31)
+    expect(march.days.find((day) => day.iso === '2026-03-10')).toEqual({
+      key: '2026-03-10',
+      iso: '2026-03-10',
+      day: 10,
+      inMonth: true
+    })
+    expect([march.previous, march.next]).toEqual(['2026-02', '2026-04'])
+    expect(calendarMonth({ month: '2026-01' }).previous).toBe('2025-12')
   })
 })
