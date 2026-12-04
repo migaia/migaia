@@ -7,6 +7,8 @@
  * - History view derive (restore confirmation open only while a version id is pending).
  */
 import { describe, expect, it } from 'vitest'
+import { computeHomeView } from '../metadata/derives/home-view.ts'
+import { computeWorkspaceView } from '../metadata/derives/workspace-view.ts'
 import { computeHistoryView } from '../metadata/derives/history-view.ts'
 import { computeMaterialsTokensView } from '../metadata/derives/materials-tokens-view.ts'
 import { computeProjectDialogsView } from '../metadata/derives/project-dialogs-view.ts'
@@ -167,6 +169,25 @@ describe('console metadata helper and derive regressions', () => {
   it('opens the restore confirmation only while a version id is pending', () => {
     expect(
       ['', 'latest'].map((id) => computeHistoryView({ ui: { restoreVersionId: id } }).restoreOpen)
+    ).toEqual([false, true])
+  })
+
+  it('reports activity presence and keeps zero stat values visible as text', () => {
+    /** Home view over an empty catalog. */
+    const empty = computeHomeView({ session: {}, ui: {}, catalog: {}, forms: {} })
+    /** Home view over one audit record. */
+    const busy = computeHomeView({
+      session: {},
+      ui: {},
+      catalog: { audit: [{ id: 'a1', action: 'create' }] },
+      forms: {}
+    })
+    expect([empty.hasActivity, busy.hasActivity]).toEqual([false, true])
+    expect(empty.stats.map((stat) => stat.value)).toEqual(['0', '0', '0', '0'])
+    expect(
+      [{}, { audit: [{ id: 'a1', action: 'create' }] }].map(
+        (catalog) => computeWorkspaceView({ session: {}, ui: {}, catalog }).hasRecentActivity
+      )
     ).toEqual([false, true])
   })
 })

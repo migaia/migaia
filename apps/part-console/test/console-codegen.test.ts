@@ -241,9 +241,7 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
     expect(emittedBySuffix(result.files, '/pages/workspaces-projects.tsx')).not.toContain(
       'data-node='
     )
-    expect(emittedBySuffix(result.files, '/pages/builds-envs.tsx')).toContain(
-      'TianshuDeliveryPipelinePart'
-    )
+    expect(emittedBySuffix(result.files, '/pages/builds-envs.tsx')).toContain('ts-pipeline')
 
     /**
      * Persistent fragment shell node lives on `console-layout`; materials page mounts its content

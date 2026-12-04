@@ -20,6 +20,7 @@ type IPageNode = {
   readonly part?: string
   readonly className?: string
   readonly aria?: Readonly<Record<string, unknown>>
+  readonly data?: Readonly<Record<string, unknown>>
   readonly bind?: Readonly<Record<string, unknown>>
   readonly template?: Readonly<Record<string, unknown>>
   readonly when?: unknown
@@ -255,6 +256,115 @@ describe('console page heads, empty states and alerts', () => {
         'shadcn:dialog-title',
         ['shadcn:dialog-description']
       ])
+    }
+  })
+
+  it('compose stat strips as a ts-stats stack templated into ts-stat label and value texts', () => {
+    /** Stat strips found in metadata. */
+    const strips = pageHeads('ts-stats')
+    expect(strips.length).toBeGreaterThanOrEqual(1)
+    for (const strip of strips) {
+      /** Templated stat cell. */
+      const stat = strip.children?.[0]
+      expect([
+        strip.part,
+        strip.template?.rows !== undefined,
+        strip.template?.itemKey,
+        stat?.className,
+        stat?.children?.map((child) => [child.part, child.className])
+      ]).toEqual([
+        'shadcn:stack',
+        true,
+        'id',
+        'ts-stat',
+        [
+          ['shadcn:text', 'ts-k'],
+          ['shadcn:text', 'ts-v ts-num']
+        ]
+      ])
+    }
+  })
+
+  it('compose activity timelines as a ts-timeline list with tone dots and an empty text', () => {
+    /** Timeline panels found in metadata. */
+    const panels = pageHeads('ts-panel').filter((panel) =>
+      panel.children?.some((child) => child.className === 'ts-timeline')
+    )
+    expect(panels.length).toBeGreaterThanOrEqual(2)
+    for (const panel of panels) {
+      /** List stack and empty text. */
+      const [list, empty] = panel.children ?? []
+      /** Templated list item. */
+      const item = list?.children?.[0]
+      expect([
+        list?.aria?.role,
+        list?.template?.itemKey,
+        item?.aria?.role,
+        item?.children?.[0]?.className,
+        item?.children?.[0]?.data,
+        item?.children?.[1]?.children?.map((child) => child.className),
+        (empty?.when as { $not?: unknown } | undefined)?.$not,
+        empty?.part
+      ]).toEqual([
+        'list',
+        'id',
+        'listitem',
+        'ts-dot',
+        { tone: { $item: 'tone' } },
+        ['ts-t', 'ts-when'],
+        list?.when,
+        'shadcn:text'
+      ])
+    }
+  })
+
+  it('compose delivery pipelines as a titled ts-panel of live-flagged ts-pipe steps', () => {
+    /** Pipeline panels found in metadata. */
+    const panels = pageHeads('ts-panel').filter((panel) =>
+      panel.children?.some((child) => child.className === 'ts-pipeline')
+    )
+    expect(panels.length).toBeGreaterThanOrEqual(1)
+    for (const panel of panels) {
+      /** Title heading and step list. */
+      const [title, list] = panel.children ?? []
+      /** Templated step. */
+      const step = list?.children?.[0]
+      expect([
+        title?.part,
+        title?.className,
+        list?.template?.itemKey,
+        step?.className,
+        step?.data,
+        step?.children?.[0]?.className,
+        step?.children?.[0]?.aria,
+        step?.children?.[1]?.children?.map((child) => child.className)
+      ]).toEqual([
+        'shadcn:heading',
+        'ts-sec-title',
+        'id',
+        'ts-pipe',
+        { live: { $item: 'live' } },
+        'ts-pt',
+        { hidden: 'true' },
+        ['ts-title', 'ts-sub']
+      ])
+    }
+  })
+
+  it('compose danger zones as danger settings sections with a trailing action row', () => {
+    /** Danger sections found in metadata. */
+    const zones = pageHeads('ts-set-sec').filter(
+      (zone) => zone.className === 'ts-set-sec ts-set-sec-danger'
+    )
+    expect(zones.length).toBeGreaterThanOrEqual(2)
+    for (const zone of zones) {
+      /** Section body holding the action row. */
+      const body = zone.children?.[1]
+      expect([
+        zone.children?.[0]?.children?.map((child) => child.part),
+        body?.children?.[0]?.props?.direction,
+        body?.children?.[0]?.props?.justify
+      ]).toEqual([['shadcn:heading', 'shadcn:text'], 'row', 'end'])
     }
   })
 })
