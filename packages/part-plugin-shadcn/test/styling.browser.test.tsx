@@ -11,6 +11,9 @@ import { page } from 'vitest/browser'
 import { cn } from '../src/lib/utils.ts'
 import { ShadcnButton } from '../src/parts/button/index.tsx'
 import { ShadcnStack } from '../src/parts/stack/index.tsx'
+import { ShadcnTooltipContent } from '../src/parts/tooltip-content/index.tsx'
+import { ShadcnTooltipTrigger } from '../src/parts/tooltip-trigger/index.tsx'
+import { ShadcnTooltip } from '../src/parts/tooltip/index.tsx'
 import { TianshuGraphInspector } from '../src/tianshu/graph-inspector.tsx'
 import { TianshuTokenSwatches } from '../src/tianshu/token-swatches.tsx'
 import { Button } from '../src/ui/button.tsx'
@@ -139,12 +142,12 @@ describe('Tailwind v4 + shadcn theme CSS in real Chromium', () => {
               </TooltipTrigger>
               <TooltipContent side="bottom">没有可撤销的更改</TooltipContent>
             </Tooltip>
-            <ShadcnButton
-              label="重做"
-              disabled
-              tooltip="没有可重做的更改"
-              testId="tip-part-disabled-btn"
-            />
+            <ShadcnTooltip delayDuration={300}>
+              <ShadcnTooltipTrigger>
+                <ShadcnButton label="重做" disabled testId="tip-part-disabled-btn" />
+              </ShadcnTooltipTrigger>
+              <ShadcnTooltipContent text="没有可重做的更改" side="bottom" />
+            </ShadcnTooltip>
           </div>
         </TooltipProvider>
         <TianshuTokenSwatches

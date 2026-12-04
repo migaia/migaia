@@ -16,6 +16,11 @@ import { ShadcnResizableHandle } from '../src/parts/resizable-handle/index.tsx'
 import { ShadcnResizablePanel } from '../src/parts/resizable-panel/index.tsx'
 import { ShadcnResizable } from '../src/parts/resizable/index.tsx'
 import { ShadcnStack } from '../src/parts/stack/index.tsx'
+import buttonPart, { ShadcnButton } from '../src/parts/button/index.tsx'
+import { ShadcnLinkButton } from '../src/parts/link-button/index.tsx'
+import { ShadcnInputOtpSeparator } from '../src/parts/input-otp-separator/index.tsx'
+import { ShadcnInputOtpSlot } from '../src/parts/input-otp-slot/index.tsx'
+import { ShadcnInputOtp } from '../src/parts/input-otp/index.tsx'
 import { ShadcnCollapsibleContent } from '../src/parts/collapsible-content/index.tsx'
 import { ShadcnCollapsibleTrigger } from '../src/parts/collapsible-trigger/index.tsx'
 import collapsiblePart, { ShadcnCollapsible } from '../src/parts/collapsible/index.tsx'
@@ -38,7 +43,10 @@ const CLEAN_PARTS = [
   'shadcn:collapsible-trigger',
   'shadcn:collapsible-content',
   'shadcn:button',
-  'shadcn:input-otp'
+  'shadcn:link-button',
+  'shadcn:input-otp',
+  'shadcn:input-otp-slot',
+  'shadcn:input-otp-separator'
 ]
 
 /** Temporary project that enables the shadcn plugin. */
@@ -80,6 +88,17 @@ afterEach(() => {
   }
 })
 
+/** Types `text` into `input` the way React's change tracking sees a user edit. */
+function typeInto(input: HTMLInputElement | undefined, text: string): void {
+  /** Native value setter bypassing React's tracked value. */
+  const setter = Object.getOwnPropertyDescriptor(testDomWindow.HTMLInputElement.prototype, 'value')
+  act(() => {
+    if (input === undefined) return
+    if (setter?.set !== undefined) Reflect.apply(setter.set, input, [text])
+    input.dispatchEvent(new testDomWindow.Event('input', { bubbles: true }))
+  })
+}
+
 /** Mounts `element` in the test document and returns its container. */
 function mount(element: ReactElement): HTMLElement {
   /** Mount container. */
@@ -92,6 +111,23 @@ function mount(element: ReactElement): HTMLElement {
   })
   mounts.push({ container, root })
   return container
+}
+
+/** Four composed passcode slots with a separator in the middle, holding `value`. */
+function passcode(
+  value: string,
+  onChange: (value: string) => void,
+  onComplete: (value: string) => void
+): ReactElement {
+  return h(
+    ShadcnInputOtp,
+    { value, maxLength: 4, testId: 'otp', onChange, onComplete },
+    h(ShadcnInputOtpSlot, { index: 0, ariaLabel: 'Digit 1' }),
+    h(ShadcnInputOtpSlot, { index: 1, ariaLabel: 'Digit 2' }),
+    h(ShadcnInputOtpSeparator, null),
+    h(ShadcnInputOtpSlot, { index: 2, ariaLabel: 'Digit 3' }),
+    h(ShadcnInputOtpSlot, { index: 3, ariaLabel: 'Digit 4' })
+  )
 }
 
 describe('oversized leaves', () => {
@@ -248,5 +284,73 @@ describe('oversized leaves', () => {
       'open',
       'testId'
     ])
+  })
+
+  it('presses a plain button and opens a link button in a new tab', () => {
+    /** Press listener. */
+    const onPress = vi.fn()
+    /** Button host. */
+    const host = mount(
+      h(
+        'div',
+        null,
+        h(ShadcnButton, { label: 'Save', variant: 'outline', testId: 'save', onPress }),
+        h(ShadcnLinkButton, { label: 'Docs', href: 'https://example.com/docs', testId: 'docs' })
+      )
+    )
+    act(() => {
+      host.querySelector<HTMLElement>('[data-testid="save"]')?.click()
+    })
+    expect(onPress).toHaveBeenCalledTimes(1)
+    /** Link element. */
+    const link = host.querySelector<HTMLAnchorElement>('[data-testid="docs"]')
+    expect([link?.tagName, link?.getAttribute('href'), link?.target, link?.textContent]).toEqual([
+      'A',
+      'https://example.com/docs',
+      '_blank',
+      'Docs'
+    ])
+    expect(Object.keys(buttonPart.props)).not.toEqual(expect.arrayContaining(['href']))
+    expect(Object.keys(buttonPart.props)).not.toEqual(expect.arrayContaining(['tooltip']))
+  })
+
+  it('fills composed passcode slots by typing, moving focus, pasting and backspacing', () => {
+    /** Change listener. */
+    const onChange = vi.fn()
+    /** Completion listener. */
+    const onComplete = vi.fn()
+    /** Passcode host. */
+    const host = mount(passcode('', onChange, onComplete))
+    /** Slot inputs. */
+    const slots = [...host.querySelectorAll<HTMLInputElement>('[data-slot="input-otp-slot"]')]
+    expect(slots.map((slot) => slot.getAttribute('aria-label'))).toEqual([
+      'Digit 1',
+      'Digit 2',
+      'Digit 3',
+      'Digit 4'
+    ])
+    expect(host.querySelector('[data-slot="input-otp-separator"]')?.textContent).toBe('')
+    typeInto(slots[0], '1')
+    expect(onChange.mock.calls).toEqual([['1']])
+    expect(testDomWindow.document.activeElement).toBe(slots[1])
+    /** Root element receiving the paste. */
+    const otp = host.querySelector<HTMLElement>('[data-testid="otp"]')
+    /** Paste event carrying spaced digits. */
+    const paste = new testDomWindow.Event('paste', { bubbles: true, cancelable: true })
+    Object.defineProperty(paste, 'clipboardData', { value: { getData: () => '98 76' } })
+    act(() => {
+      otp?.dispatchEvent(paste)
+    })
+    expect(onChange.mock.calls.at(-1)).toEqual(['9876'])
+    expect(onComplete.mock.calls).toEqual([['9876']])
+    act(() => {
+      mounts[0]?.root.render(passcode('12', onChange, onComplete))
+    })
+    act(() => {
+      slots[2]?.dispatchEvent(
+        new testDomWindow.KeyboardEvent('keydown', { key: 'Backspace', bubbles: true })
+      )
+    })
+    expect(testDomWindow.document.activeElement).toBe(slots[1])
   })
 })
