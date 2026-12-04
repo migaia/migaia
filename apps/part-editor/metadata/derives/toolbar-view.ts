@@ -73,7 +73,7 @@ export function computeToolbarView(stores: {
   const previewUrl = baseUrl.length > 0 ? `${baseUrl}${previewSep}${previewQuery}` : baseUrl
   /** Localized message catalog for the current UI locale. */
   const catalog = studioMessages[locale]
-  /** Localized right-rail tab items passed to `shadcn:tabs`. */
+  /** Localized right-rail tab entries, the rows of the `shadcn:tabs-trigger` template. */
   const tabItems: ISelectOption[] = [
     { value: 'inspect', label: catalog.tabInspect },
     { value: 'code', label: catalog.tabCode },

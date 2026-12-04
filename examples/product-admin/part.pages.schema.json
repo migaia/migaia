@@ -3,10 +3,7 @@
   "$id": "partom://acme/product-admin/part.pages.schema.json",
   "title": "Tianshu Page Schema (acme/product-admin)",
   "type": "object",
-  "required": [
-    "id",
-    "root"
-  ],
+  "required": ["id", "root"],
   "properties": {
     "$schema": {
       "type": "string"
@@ -44,10 +41,7 @@
       "oneOf": [
         {
           "type": "object",
-          "required": [
-            "store",
-            "select"
-          ],
+          "required": ["store", "select"],
           "properties": {
             "store": {
               "type": "string",
@@ -70,9 +64,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "derive"
-          ],
+          "required": ["derive"],
           "properties": {
             "derive": {
               "type": "string",
@@ -94,9 +86,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "resource"
-          ],
+          "required": ["resource"],
           "properties": {
             "resource": {
               "type": "string"
@@ -108,18 +98,11 @@
         },
         {
           "type": "object",
-          "required": [
-            "context",
-            "field"
-          ],
+          "required": ["context", "field"],
           "properties": {
             "context": {
               "type": "string",
-              "enum": [
-                "compat-brand",
-                "density-prefs",
-                "operator-prefs"
-              ]
+              "enum": ["compat-brand", "density-prefs", "operator-prefs"]
             },
             "field": {
               "type": "string"
@@ -128,9 +111,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "$asset"
-          ],
+          "required": ["$asset"],
           "properties": {
             "$asset": {
               "type": "string"
@@ -139,9 +120,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "$t"
-          ],
+          "required": ["$t"],
           "properties": {
             "$t": {
               "type": "string"
@@ -150,27 +129,21 @@
         },
         {
           "type": "object",
-          "required": [
-            "$item"
-          ],
+          "required": ["$item"],
           "properties": {
             "$item": {}
           }
         },
         {
           "type": "object",
-          "required": [
-            "$route"
-          ],
+          "required": ["$route"],
           "properties": {
             "$route": {}
           }
         },
         {
           "type": "object",
-          "required": [
-            "$field"
-          ],
+          "required": ["$field"],
           "properties": {
             "$field": {
               "type": "string"
@@ -182,9 +155,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "$form"
-          ],
+          "required": ["$form"],
           "properties": {
             "$form": {
               "type": "string"
@@ -195,9 +166,7 @@
     },
     "PageNode": {
       "type": "object",
-      "required": [
-        "id"
-      ],
+      "required": ["id"],
       "properties": {
         "id": {
           "type": "string",
@@ -387,6 +356,8 @@
             "tianshu-auth-split",
             "shadcn:button",
             "button",
+            "shadcn:tabs-list",
+            "tabs-list",
             "shadcn:dialog-content",
             "dialog-content",
             "shadcn:scroll-area",
@@ -409,6 +380,8 @@
             "aspect-ratio",
             "shadcn:switch",
             "switch",
+            "shadcn:tabs-trigger",
+            "tabs-trigger",
             "shadcn:alert-description",
             "alert-description",
             "shadcn:tianshu-segmented-control",
@@ -477,6 +450,8 @@
             "tooltip-content",
             "shadcn:cell-select",
             "cell-select",
+            "shadcn:tabs-content",
+            "tabs-content",
             "shadcn:badge",
             "badge",
             "shadcn:tianshu-app-shell",
@@ -575,9 +550,7 @@
         },
         "form": {
           "type": "object",
-          "required": [
-            "model"
-          ],
+          "required": ["model"],
           "properties": {
             "model": {
               "type": "string",

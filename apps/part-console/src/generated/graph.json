@@ -2111,13 +2111,13 @@
         "en": "Tabs"
       },
       "description": {
-        "zh": "受控选项卡切换栏与内容面板",
-        "en": "Controlled tab bar with optional panel content."
+        "zh": "标签页根节点；标签栏、标签与面板由 shadcn:tabs-* 组合",
+        "en": "Tabs root; compose its list, triggers and panels from shadcn:tabs-* parts."
       },
       "path": "packages/part-plugin-shadcn/src/parts/tabs/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tabs/index.tsx",
-        "line": 95,
+        "line": 44,
         "column": 8
       },
       "origin": "plugin",
@@ -2125,22 +2125,8 @@
       "material": "ShadcnTabs",
       "propSpec": {
         "value": "string",
-        "items": "array",
-        "tabs": "array",
-        "variant": {
-          "type": "string",
-          "options": ["default", "line"],
-          "optionLabels": {
-            "default": {
-              "zh": "默认",
-              "en": "Default"
-            },
-            "line": {
-              "zh": "下划线",
-              "en": "Line"
-            }
-          }
-        },
+        "defaultValue": "string",
+        "className": "string",
         "testId": "string"
       }
     },
@@ -4422,6 +4408,46 @@
       }
     },
     {
+      "key": "part:shadcn:tabs-list",
+      "kind": "part",
+      "id": "shadcn:tabs-list",
+      "title": {
+        "zh": "标签栏",
+        "en": "Tab list"
+      },
+      "description": {
+        "zh": "放置标签的横栏，放在 shadcn:tabs 内",
+        "en": "Row holding the tab triggers; place it inside shadcn:tabs."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/tabs-list/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tabs-list/index.tsx",
+        "line": 50,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnTabsList",
+      "propSpec": {
+        "variant": {
+          "type": "string",
+          "options": ["default", "line"],
+          "optionLabels": {
+            "default": {
+              "zh": "默认",
+              "en": "Default"
+            },
+            "line": {
+              "zh": "下划线",
+              "en": "Line"
+            }
+          }
+        },
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:dialog-content",
       "kind": "part",
       "id": "shadcn:dialog-content",
@@ -4747,6 +4773,35 @@
             }
           }
         },
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:tabs-trigger",
+      "kind": "part",
+      "id": "shadcn:tabs-trigger",
+      "title": {
+        "zh": "标签",
+        "en": "Tab"
+      },
+      "description": {
+        "zh": "标签栏中的一个标签，选中时成为标签页的当前值",
+        "en": "One tab; selecting it makes its value the tabs value."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/tabs-trigger/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tabs-trigger/index.tsx",
+        "line": 57,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnTabsTrigger",
+      "propSpec": {
+        "value": "string",
+        "text": "string",
+        "disabled": "boolean",
+        "className": "string",
         "testId": "string"
       }
     },
@@ -5696,6 +5751,33 @@
         "value": "string",
         "options": "array",
         "disabled": "boolean",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:tabs-content",
+      "kind": "part",
+      "id": "shadcn:tabs-content",
+      "title": {
+        "zh": "标签面板",
+        "en": "Tab panel"
+      },
+      "description": {
+        "zh": "标签页当前值等于其取值时显示的面板",
+        "en": "Panel shown while the tabs value equals its value."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/tabs-content/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tabs-content/index.tsx",
+        "line": 39,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnTabsContent",
+      "propSpec": {
+        "value": "string",
+        "className": "string",
         "testId": "string"
       }
     },

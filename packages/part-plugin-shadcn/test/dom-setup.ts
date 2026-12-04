@@ -82,6 +82,8 @@ function bootstrapSharedDom(): ITestDomWindow {
   g.ResizeObserver = TestResizeObserver
   w.requestAnimationFrame ??= testRequestAnimationFrame
   w.cancelAnimationFrame ??= testCancelAnimationFrame
+  g.requestAnimationFrame ??= w.requestAnimationFrame
+  g.cancelAnimationFrame ??= w.cancelAnimationFrame
   g.IS_REACT_ACT_ENVIRONMENT = true
   return dom.window
 }

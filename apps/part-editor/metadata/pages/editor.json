@@ -567,10 +567,6 @@
               "value": {
                 "store": "ui",
                 "select": "tab"
-              },
-              "items": {
-                "derive": "toolbar-view",
-                "select": "tabItems"
               }
             },
             "on": {
@@ -588,7 +584,34 @@
                 ]
               }
             },
-            "className": "min-w-0 max-w-full"
+            "className": "min-w-0 max-w-full",
+            "children": [
+              {
+                "id": "right-tabs-list",
+                "part": "shadcn:tabs-list",
+                "template": {
+                  "rows": {
+                    "derive": "toolbar-view",
+                    "select": "tabItems"
+                  },
+                  "itemKey": "value"
+                },
+                "children": [
+                  {
+                    "id": "right-tabs-tab",
+                    "part": "shadcn:tabs-trigger",
+                    "props": {
+                      "value": {
+                        "$item": "value"
+                      },
+                      "text": {
+                        "$item": "label"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
           },
           {
             "id": "panel-transition-fx",

@@ -91,6 +91,8 @@ import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/par
 import { StudioSidebar as Part_studio_sidebar } from '@migaia/part-plugin-studio/parts/sidebar'
 import { StudioCanvas as Part_studio_canvas } from '@migaia/part-plugin-studio/parts/canvas'
 import { useCanvasOverlay as hookFn_canvas_overlay } from '../../../metadata/hooks/canvas-overlay.ts'
+import { ShadcnTabsTrigger as Part_shadcn_tabs_trigger } from '@migaia/part-plugin-shadcn/parts/tabs-trigger'
+import { ShadcnTabsList as Part_shadcn_tabs_list } from '@migaia/part-plugin-shadcn/parts/tabs-list'
 import { ShadcnTabs as Part_shadcn_tabs } from '@migaia/part-plugin-shadcn/parts/tabs'
 import { GraphicsTransition as Part_graphics_transition } from '@migaia/part-plugin-graphics/parts/transition'
 import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
@@ -833,10 +835,41 @@ const Node_canvas_stage = memo(function Node_canvas_stage() {
   )
 })
 
+/** Node "right-tabs-tab" · part shadcn:tabs-trigger · pages/editor.json */
+const Node_right_tabs_tab = memo(function Node_right_tabs_tab(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_tabs_trigger
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+    />
+  )
+})
+
+/** Node "right-tabs-list" · part shadcn:tabs-list · pages/editor.json */
+const Node_right_tabs_list = memo(function Node_right_tabs_list() {
+  const tplRows = (useDerive_toolbar_view() as any)?.['tabItems']
+  return (
+    <Part_shadcn_tabs_list>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_right_tabs_tab
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_tabs_list>
+  )
+})
+
 /** Node "right-tabs" · part shadcn:tabs · pages/editor.json */
 const Node_right_tabs = memo(function Node_right_tabs() {
   const value = useSelect(store_ui, sel_ui_tab)
-  const items = (useDerive_toolbar_view() as any)?.['tabItems']
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('tab', detail)
@@ -845,12 +878,9 @@ const Node_right_tabs = memo(function Node_right_tabs() {
     }
   }, [])
   return (
-    <Part_shadcn_tabs
-      value={value}
-      items={items}
-      className={'min-w-0 max-w-full'}
-      onChange={onChange}
-    />
+    <Part_shadcn_tabs value={value} className={'min-w-0 max-w-full'} onChange={onChange}>
+      <Node_right_tabs_list />
+    </Part_shadcn_tabs>
   )
 })
 
