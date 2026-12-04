@@ -198,6 +198,22 @@ describe('shadcn primitive composites, editable SKU cells, and custom slots', ()
     expect(numberEvents).toEqual([{ rowKey: 'SKU-1001', column: 'price', value: 349 }])
   })
 
+  it('declares only the top-nav props its nodes read or its root accepts', async () => {
+    /** Top-nav fragment definition. */
+    const nav = JSON.parse(
+      readFileSync(resolve(import.meta.dirname, '../src/fragments/top-nav.json'), 'utf8')
+    ) as { readonly props: Record<string, string>; readonly root: unknown }
+    /** Prop names some `{ $prop }` in the fragment reads. */
+    const read = new Set(
+      [...JSON.stringify(nav.root).matchAll(/"\$prop":"(\w+)"/g)].map((m) => m[1])
+    )
+    /** Props the root part accepts; an unread host prop is merged onto the root. */
+    const rootProps = Object.keys((await import('../src/parts/stack/index.tsx')).default.props)
+    expect(
+      Object.keys(nav.props).filter((name) => !read.has(name) && !rootProps.includes(name))
+    ).toEqual([])
+  })
+
   it('renders a custom user TSX part directly in a top-nav slot and rejects disallowed slot contracts', async () => {
     /** Temporary project overriding `shadcn:top-nav` `brand` slot with a custom TSX part. */
     const projectDir = mkdtempSync(join(tmpdir(), 'part-shadcn-slots-'))

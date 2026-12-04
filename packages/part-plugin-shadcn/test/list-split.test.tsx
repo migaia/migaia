@@ -20,6 +20,8 @@ import { ShadcnBreadcrumbItem } from '../src/parts/breadcrumb-item/index.tsx'
 import { ShadcnBreadcrumbPage } from '../src/parts/breadcrumb-page/index.tsx'
 import { ShadcnBreadcrumbSeparator } from '../src/parts/breadcrumb-separator/index.tsx'
 import breadcrumbPart, { ShadcnBreadcrumb } from '../src/parts/breadcrumb/index.tsx'
+import { ShadcnNavigationMenuItem } from '../src/parts/navigation-menu-item/index.tsx'
+import navigationMenuPart, { ShadcnNavigationMenu } from '../src/parts/navigation-menu/index.tsx'
 import { ShadcnRadioGroupItem } from '../src/parts/radio-group-item/index.tsx'
 import radioGroupPart, { ShadcnRadioGroup } from '../src/parts/radio-group/index.tsx'
 import { ShadcnToggleGroupItem } from '../src/parts/toggle-group-item/index.tsx'
@@ -46,7 +48,9 @@ const LIST_PARTS = [
   'shadcn:breadcrumb',
   'shadcn:breadcrumb-item',
   'shadcn:breadcrumb-page',
-  'shadcn:breadcrumb-separator'
+  'shadcn:breadcrumb-separator',
+  'shadcn:navigation-menu',
+  'shadcn:navigation-menu-item'
 ]
 
 /** List roots whose entries are now item parts; none may declare an item array prop. */
@@ -298,5 +302,31 @@ describe('list parts', () => {
       all('[data-slot="breadcrumb-item"] button')[0]?.click()
     })
     expect(onNavigate).toHaveBeenCalledWith('home')
+  })
+
+  it('renders composed navigation links and reports a followed one', () => {
+    /** Navigation listener. */
+    const onNavigate = vi.fn()
+    mount(
+      h(
+        ShadcnNavigationMenu,
+        { orientation: 'vertical' },
+        h(ShadcnNavigationMenuItem, { value: 'home', text: 'Home', active: true, onNavigate }),
+        h(ShadcnNavigationMenuItem, { value: 'orders', text: 'Orders', onNavigate }),
+        h(ShadcnNavigationMenuItem, { value: 'admin', text: 'Admin', disabled: true, onNavigate })
+      )
+    )
+    /** Navigation links. */
+    const links = all('[data-slot="navigation-menu-item"] a')
+    expect(links.map((link) => link.textContent)).toEqual(['Home', 'Orders', 'Admin'])
+    expect(links[0]?.getAttribute('aria-current')).toBe('page')
+    expect(links[2]?.getAttribute('aria-disabled')).toBe('true')
+    act(() => {
+      links[1]?.click()
+    })
+    act(() => {
+      links[2]?.click()
+    })
+    expect(onNavigate.mock.calls).toEqual([['orders']])
   })
 })
