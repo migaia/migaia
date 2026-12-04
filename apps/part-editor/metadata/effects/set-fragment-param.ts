@@ -5,9 +5,14 @@
  * through `set-prop`. Refreshes the draft page and the state.
  */
 import { defineEffect } from '@migaia/part-host'
-import type { IStudioFragmentParamSet } from '@migaia/part-plugin-studio'
+import type { IFragmentParamRow } from '@migaia/part-plugin-studio'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { appendHistoryStep } from '../helpers/e4-ops.ts'
+import {
+  fragmentParamCommit,
+  withoutParamDrafts,
+  type IFragmentParamSet
+} from '../helpers/fragment-param-commit.ts'
 import { executeI18nTextCommit } from './apply-i18n-text.ts'
 import { refreshedPage } from '../helpers/layout-page.ts'
 import type { IEditCommandHttpResult } from '../resources/dev-server.ts'
@@ -24,13 +29,41 @@ export default defineEffect({
   result: 'studio-result'
 })
 
-/** Effect entry point for the `set` event of `studio:fragment-params`. */
+/**
+ * Commits the drafts of one parameter when its field is left. `detail` carries the parameter's
+ * saved values; drafts that match them write nothing. The drafts are dropped after the write, so
+ * the field keeps the typed text until the refreshed value replaces it; a write that throws keeps
+ * them for the next try.
+ */
 export async function setFragmentParam(
   ctx: IProjectEffectContext<'set-fragment-param'>
 ): Promise<void> {
-  const detail = ctx.detail as IStudioFragmentParamSet | undefined
+  /** Saved values of the parameter whose field was left. */
+  const saved = ctx.detail as IFragmentParamRow | undefined
   const draft = ctx.stores.draft.get() as IDraftState
-  if (!detail?.name || draft.page === undefined || !draft.selected) return
+  if (!saved?.name || draft.page === undefined || !draft.selected) return
+  /** Selected fragment instance. */
+  const nodeId = draft.selected
+  /** Value to write, if the drafts changed the parameter. */
+  const detail = fragmentParamCommit(
+    nodeId,
+    saved,
+    (ctx.stores.ui.get() as IUiState).fragmentParamDrafts
+  )
+  if (detail !== undefined) await writeFragmentParam(ctx, draft, detail)
+  ctx.stores.ui.update((u) => ({
+    ...u,
+    fragmentParamDrafts: withoutParamDrafts((u as IUiState).fragmentParamDrafts, nodeId, saved.name)
+  }))
+}
+
+/** Writes `detail` on the selected instance of `draft` and refreshes the draft page and state. */
+async function writeFragmentParam(
+  ctx: IProjectEffectContext<'set-fragment-param'>,
+  draft: IDraftState,
+  detail: IFragmentParamSet
+): Promise<void> {
+  if (draft.page === undefined || !draft.selected) return
   if (detail.text !== undefined) {
     await executeI18nTextCommit(ctx, { kind: 'prop', name: detail.name, ...detail.text })
     return

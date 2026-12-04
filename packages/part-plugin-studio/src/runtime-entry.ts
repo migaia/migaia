@@ -459,8 +459,3 @@ export {
   type IStudioFragmentEditorProps,
   type IStudioFragmentParamsChange
 } from './parts/fragment-editor/index.tsx'
-export {
-  StudioFragmentParams,
-  type IStudioFragmentParamSet,
-  type IStudioFragmentParamsProps
-} from './parts/fragment-params/index.tsx'

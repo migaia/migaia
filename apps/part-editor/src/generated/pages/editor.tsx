@@ -36,7 +36,9 @@ import {
   run_record_paint,
   useDerive_selection,
   run_patch_node,
+  run_fragment_param_draft,
   run_set_fragment_param,
+  useDerive_fragment_param_view,
   useDerive_selection_depth,
   run_apply_layout,
   run_apply_i18n_text,
@@ -103,7 +105,7 @@ import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts
 import { ShadcnBadge as Part_shadcn_badge } from '@migaia/part-plugin-shadcn/parts/badge'
 import { StudioTemplateBanner as Part_studio_template_banner } from '@migaia/part-plugin-studio/parts/template-banner'
 import { StudioPropFieldRow as Part_studio_prop_field_row } from '@migaia/part-plugin-studio/parts/prop-field-row'
-import { StudioFragmentParams as Part_studio_fragment_params } from '@migaia/part-plugin-studio/parts/fragment-params'
+import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
 import { StudioInspectorSection as Part_studio_inspector_section } from '@migaia/part-plugin-studio/parts/inspector-section'
 import { StudioLayoutEditor as Part_studio_layout_editor } from '@migaia/part-plugin-studio/parts/layout-editor'
 import { StudioFreeBoxRow as Part_studio_free_box_row } from '@migaia/part-plugin-studio/parts/free-box-row'
@@ -121,7 +123,6 @@ import { StudioLayerKvRow as Part_studio_layer_kv_row } from '@migaia/part-plugi
 import { ThemeTokenEditor as Part_studio_theme_token_editor } from '@migaia/part-plugin-studio/parts/theme-token-editor'
 import { StudioA11yEditor as Part_studio_a11y_editor } from '@migaia/part-plugin-studio/parts/a11y-editor'
 import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
-import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
 import { StudioBoundarySection as Part_studio_boundary_section } from '@migaia/part-plugin-studio/parts/boundary-section'
 import { StudioLayerExtrasSection as Part_studio_layer_extras_section } from '@migaia/part-plugin-studio/parts/layer-extras-section'
 import { StudioAdvancedTools as Part_studio_advanced_tools } from '@migaia/part-plugin-studio/parts/advanced-tools'
@@ -1088,8 +1089,28 @@ const Node_props_list = memo(function Node_props_list() {
   )
 })
 
-/** Node "fragment-params" · part studio:fragment-params · pages/editor.json */
-const Node_fragment_params = memo(function Node_fragment_params() {
+/** Node "fragment-param-name" · part shadcn:text · pages/editor.json */
+const Node_fragment_param_name = memo(function Node_fragment_param_name(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['name'] as any}
+      className={'text-[11px] font-medium text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "fragment-param-zh" · part shadcn:input · pages/editor.json */
+const Node_fragment_param_zh = memo(function Node_fragment_param_zh(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -1097,29 +1118,258 @@ const Node_fragment_params = memo(function Node_fragment_params() {
       mountedRef.current = false
     }
   }, [])
-  const cond_0 = (useDerive_selection() as any)?.['hasFragmentParams']
-  const params = (useDerive_selection() as any)?.['fragmentParams']
-  const locale = useSelect(store_ui, sel_ui_locale)
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const value = (item as any)?.['zh']
+  const testId = (item as any)?.['zhTestId']
   const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
-  const genRef_set = useRef(0)
-  const onSet = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_set.current
-    try {
-      await run_set_fragment_param(detail)
-      if (!mountedRef.current || genRef_set.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_set.current !== __gen) return
-      reportAppError(__unhandled, i18n)
+  const attr_aria_label = (item as any)?.['zhLabel']
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_fragment_param_draft({
+          name: (item as any)?.['name'],
+          field: 'zh',
+          value: detail
+        })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_blur = useRef(0)
+  const onBlur = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        await run_set_fragment_param({
+          name: (item as any)?.['name'],
+          type: (item as any)?.['type'],
+          zh: (item as any)?.['savedZh'],
+          en: (item as any)?.['savedEn'],
+          value: (item as any)?.['savedValue']
+        })
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_input
+      value={value}
+      testId={testId}
+      readOnly={readOnly}
+      attrs={attrs}
+      className={'h-7 text-xs'}
+      onChange={onChange}
+      onBlur={onBlur}
+    />
+  )
+})
+
+/** Node "fragment-param-en" · part shadcn:input · pages/editor.json */
+const Node_fragment_param_en = memo(function Node_fragment_param_en(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
     }
   }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const value = (item as any)?.['en']
+  const testId = (item as any)?.['enTestId']
+  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
+  const attr_aria_label = (item as any)?.['enLabel']
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_fragment_param_draft({
+          name: (item as any)?.['name'],
+          field: 'en',
+          value: detail
+        })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_blur = useRef(0)
+  const onBlur = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        await run_set_fragment_param({
+          name: (item as any)?.['name'],
+          type: (item as any)?.['type'],
+          zh: (item as any)?.['savedZh'],
+          en: (item as any)?.['savedEn'],
+          value: (item as any)?.['savedValue']
+        })
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_input
+      value={value}
+      testId={testId}
+      readOnly={readOnly}
+      attrs={attrs}
+      className={'h-7 text-xs'}
+      onChange={onChange}
+      onBlur={onBlur}
+    />
+  )
+})
+
+/** Node "fragment-param-pair" · part shadcn:stack · pages/editor.json */
+const Node_fragment_param_pair = memo(function Node_fragment_param_pair(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!(item as any)?.['isText']) return null
+  return (
+    <Part_shadcn_stack gap={'1'} className={'grid grid-cols-2'}>
+      <Node_fragment_param_zh item={item} itemIndex={itemIndex} />
+      <Node_fragment_param_en item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "fragment-param-value" · part shadcn:input · pages/editor.json */
+const Node_fragment_param_value = memo(function Node_fragment_param_value(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const value = (item as any)?.['value']
+  const testId = (item as any)?.['valueTestId']
+  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
+  const attr_aria_label = (item as any)?.['name']
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_fragment_param_draft({
+          name: (item as any)?.['name'],
+          field: 'value',
+          value: detail
+        })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_blur = useRef(0)
+  const onBlur = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        await run_set_fragment_param({
+          name: (item as any)?.['name'],
+          type: (item as any)?.['type'],
+          zh: (item as any)?.['savedZh'],
+          en: (item as any)?.['savedEn'],
+          value: (item as any)?.['savedValue']
+        })
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  if ((item as any)?.['isText']) return null
+  return (
+    <Part_shadcn_input
+      value={value}
+      testId={testId}
+      readOnly={readOnly}
+      attrs={attrs}
+      className={'h-7 font-mono text-xs'}
+      onChange={onChange}
+      onBlur={onBlur}
+    />
+  )
+})
+
+/** Node "fragment-param" · part shadcn:stack · pages/editor.json */
+const Node_fragment_param = memo(function Node_fragment_param(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack gap={'1'}>
+      <Node_fragment_param_name item={item} itemIndex={itemIndex} />
+      <Node_fragment_param_pair item={item} itemIndex={itemIndex} />
+      <Node_fragment_param_value item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+const ATTRS_fragment_params = { 'data-testid': 'fragment-params-fields' } as const
+/** Node "fragment-params" · part shadcn:stack · pages/editor.json */
+const Node_fragment_params = memo(function Node_fragment_params() {
+  const cond_0 = (useDerive_selection() as any)?.['hasFragmentParams']
+  const tplRows = (useDerive_fragment_param_view() as any)?.['fragmentParams']
   if (!cond_0) return null
   return (
-    <Part_studio_fragment_params
-      params={params}
-      locale={locale}
-      readOnly={readOnly}
-      onSet={onSet}
-    />
+    <Part_shadcn_stack gap={'2'} attrs={ATTRS_fragment_params} className={'min-w-0'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_fragment_param
+          key={String((item as any)?.['name'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
   )
 })
 

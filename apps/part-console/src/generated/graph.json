@@ -3214,12 +3214,12 @@
       },
       "description": {
         "zh": "单行文本输入控件",
-        "en": "Single-line text input emitting change and submit events."
+        "en": "Single-line text input emitting change, submit and blur events."
       },
       "path": "packages/part-plugin-shadcn/src/parts/input/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/input/index.tsx",
-        "line": 50,
+        "line": 54,
         "column": 8
       },
       "origin": "plugin",
@@ -7933,33 +7933,6 @@
       "material": "ThemeTokenEditor",
       "propSpec": {
         "theme": "string",
-        "readOnly": "boolean"
-      }
-    },
-    {
-      "key": "part:studio:fragment-params",
-      "kind": "part",
-      "id": "studio:fragment-params",
-      "title": {
-        "zh": "片段参数",
-        "en": "Fragment parameters"
-      },
-      "description": {
-        "zh": "设置选中片段实例的参数",
-        "en": "Sets the parameters of the selected fragment instance"
-      },
-      "path": "packages/part-plugin-studio/src/parts/fragment-params/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-studio/src/parts/fragment-params/index.tsx",
-        "line": 126,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "studio",
-      "material": "StudioFragmentParams",
-      "propSpec": {
-        "params": "array",
-        "locale": "string",
         "readOnly": "boolean"
       }
     },

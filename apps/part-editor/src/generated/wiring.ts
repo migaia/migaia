@@ -33,6 +33,7 @@ import { computeDesignerView as compute_designer_view } from '../../metadata/der
 import { computeFragmentsView as compute_fragments_view } from '../../metadata/derives/fragments-view.ts'
 import { computePalette as compute_palette } from '../../metadata/derives/palette.ts'
 import { computeSelection as compute_selection } from '../../metadata/derives/selection.ts'
+import { computeFragmentParamView as compute_fragment_param_view } from '../../metadata/derives/fragment-param-view.ts'
 import { computeSelectionDepth as compute_selection_depth } from '../../metadata/derives/selection-depth.ts'
 import { computeDatasetView as compute_dataset_view } from '../../metadata/derives/dataset-view.ts'
 import { computeSelectionExtras as compute_selection_extras } from '../../metadata/derives/selection-extras.ts'
@@ -70,6 +71,7 @@ import { designerSave as effect_designer_save } from '../../metadata/effects/des
 import { designerApply as effect_designer_apply } from '../../metadata/effects/designer-apply.ts'
 import { designerClose as effect_designer_close } from '../../metadata/effects/designer-close.ts'
 import { patchNode as effect_patch_node } from '../../metadata/effects/patch-node.ts'
+import { fragmentParamDraft as effect_fragment_param_draft } from '../../metadata/effects/fragment-param-draft.ts'
 import { setFragmentParam as effect_set_fragment_param } from '../../metadata/effects/set-fragment-param.ts'
 import { applyLayout as effect_apply_layout } from '../../metadata/effects/apply-layout.ts'
 import { applyI18nText as effect_apply_i18n_text } from '../../metadata/effects/apply-i18n-text.ts'
@@ -156,6 +158,7 @@ const sel_project_codeData = (s: IState_project) => s.codeData
 const sel_ui_deviceWidth = (s: IState_ui) => s.deviceWidth
 const sel_fragment_id = (s: IState_fragment) => s.id
 const sel_ui_addedEvents = (s: IState_ui) => s.addedEvents
+const sel_ui_fragmentParamDrafts = (s: IState_ui) => s.fragmentParamDrafts
 const sel_ui_datasetDraftKey = (s: IState_ui) => s.datasetDraftKey
 const sel_ui_datasetDraftValue = (s: IState_ui) => s.datasetDraftValue
 const sel_draft_multiSelectMode = (s: IState_draft) => s.multiSelectMode
@@ -353,6 +356,38 @@ export function useDerive_selection(params?: Readonly<Record<string, unknown>>) 
       read_project_state,
       read_ui_locale,
       read_ui_addedEvents,
+      params
+    ]
+  )
+}
+export function useDerive_fragment_param_view(params?: Readonly<Record<string, unknown>>) {
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_fragmentParamDrafts = useSelect(store_ui, sel_ui_fragmentParamDrafts)
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_fragment_param_view as any)({
+            draft: { page: read_draft_page, selected: read_draft_selected },
+            project: { state: read_project_state },
+            ui: { locale: read_ui_locale, fragmentParamDrafts: read_ui_fragmentParamDrafts }
+          })
+        : (compute_fragment_param_view as any)(
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: { state: read_project_state },
+              ui: { locale: read_ui_locale, fragmentParamDrafts: read_ui_fragmentParamDrafts }
+            },
+            params
+          ),
+    [
+      read_draft_page,
+      read_draft_selected,
+      read_project_state,
+      read_ui_locale,
+      read_ui_fragmentParamDrafts,
       params
     ]
   )
@@ -1000,6 +1035,15 @@ export const run_patch_node = (detail?: unknown, signal?: AbortSignal) => {
     detail: detail as never,
     stores: { draft: store_draft, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_fragment_param_draft = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_fragment_param_draft({
+    detail: detail as never,
+    stores: { draft: store_draft, ui: store_ui },
+    resources: {} as never,
     raise: raiseAppError,
     signal
   })

@@ -16,6 +16,7 @@ export type IProjectDeriveId =
   | 'selection'
   | 'selection-depth'
   | 'selection-extras'
+  | 'fragment-param-view'
   | 'palette'
   | 'code-view'
   | 'integrations-view'
@@ -57,6 +58,7 @@ export type IProjectEffectId =
   | 'save-behaviour-code'
   | 'sign-out'
   | 'load-studio'
+  | 'fragment-param-draft'
   | 'apply-layout'
   | 'insert-node'
   | 'designer-close'
@@ -243,7 +245,6 @@ export type IProjectPartId =
   | 'studio:structure-toolbar'
   | 'studio:code-block'
   | 'studio:theme-token-editor'
-  | 'studio:fragment-params'
   | 'studio:palette-group'
   | 'studio:editor-bar'
   | 'studio:shell'
@@ -421,6 +422,7 @@ export type IProjectUnitExports = {
   readonly 'derive:selection': 'computeSelection'
   readonly 'derive:selection-depth': 'computeSelectionDepth'
   readonly 'derive:selection-extras': 'computeSelectionExtras'
+  readonly 'derive:fragment-param-view': 'computeFragmentParamView'
   readonly 'derive:palette': 'computePalette'
   readonly 'derive:code-view': 'computeCodeView'
   readonly 'derive:integrations-view': 'computeIntegrationsView'
@@ -475,6 +477,7 @@ export type IProjectUnitExports = {
   readonly 'effect:save-behaviour-code': 'saveBehaviourCode'
   readonly 'effect:sign-out': 'signOut'
   readonly 'effect:load-studio': 'loadStudio'
+  readonly 'effect:fragment-param-draft': 'fragmentParamDraft'
   readonly 'effect:apply-layout': 'applyLayout'
   readonly 'effect:insert-node': 'insertNode'
   readonly 'effect:designer-close': 'designerClose'
@@ -533,6 +536,7 @@ export type IProjectUnitExports = {
     | 'removeChainStep'
     | 'replaceChainStep'
     | 'updateChainModifierMs'
+  readonly 'helper:fragment-param-fields': 'fragmentDraftKey' | 'draftOr' | 'fragmentParamFields'
   readonly 'helper:draft-write-order': 'draftWriteOrder'
   readonly 'helper:e4-ops':
     | 'applyBaseLayoutClassName'
@@ -563,6 +567,7 @@ export type IProjectUnitExports = {
     | 'measureNodeRect'
     | 'nearestContainer'
     | 'snapWithGuides'
+  readonly 'helper:fragment-param-commit': 'fragmentParamCommit' | 'withoutParamDrafts'
   readonly 'helper:palette-classify': 'classifyPartOrigin' | 'buildMaterialUrl'
   readonly 'helper:structure-ops':
     | 'applyBatchNodes'
@@ -790,7 +795,6 @@ export type IProjectUnitExports = {
   readonly 'part:studio:structure-toolbar': 'StudioStructureToolbar'
   readonly 'part:studio:code-block': 'StudioCodeBlock'
   readonly 'part:studio:theme-token-editor': 'ThemeTokenEditor'
-  readonly 'part:studio:fragment-params': 'StudioFragmentParams'
   readonly 'part:studio:palette-group': 'StudioPaletteGroup'
   readonly 'part:studio:editor-bar': 'StudioEditorBar'
   readonly 'part:studio:shell': 'shellShortcutOf' | 'StudioShell'
@@ -1166,6 +1170,17 @@ export type IProjectEffectContextMap = {
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
   }
+  readonly 'fragment-param-draft': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: {
+      readonly draft: IStoreHandle<IProjectStoreState_draft>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+    }
+    readonly resources: {}
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
   readonly 'apply-layout': {
     readonly detail: IProjectModel_studio_action
     readonly stores: {
@@ -1450,6 +1465,11 @@ export type IProjectDeriveDepsMap = {
   readonly 'selection-extras': {
     readonly draft: IProjectStoreState_draft
     readonly project: IProjectStoreState_project
+  }
+  readonly 'fragment-param-view': {
+    readonly draft: IProjectStoreState_draft
+    readonly project: IProjectStoreState_project
+    readonly ui: IProjectStoreState_ui
   }
   readonly palette: {
     readonly project: IProjectStoreState_project
