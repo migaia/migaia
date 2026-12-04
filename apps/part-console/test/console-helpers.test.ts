@@ -14,6 +14,7 @@ import { runCopyTokenName } from '../metadata/effects/copy-token-name.ts'
 import { computeHistoryView } from '../metadata/derives/history-view.ts'
 import { computeMaterialsIntegrationsView } from '../metadata/derives/materials-integrations-view.ts'
 import { computeProjectMapView } from '../metadata/derives/project-map-view.ts'
+import { computeShellNavView } from '../metadata/derives/shell-nav-view.ts'
 import { computeMaterialsTokensView } from '../metadata/derives/materials-tokens-view.ts'
 import { computeProjectDialogsView } from '../metadata/derives/project-dialogs-view.ts'
 import { bcp47Locale } from '../metadata/helpers/format.ts'
@@ -288,15 +289,22 @@ describe('console metadata helper and derive regressions', () => {
         }
       }
     })
-    expect(view.integrationCards.map((card) => card.meta)).toEqual([
-      'library · 2.0.0',
-      'platform'
-    ])
+    expect(view.integrationCards.map((card) => card.meta)).toEqual(['library · 2.0.0', 'platform'])
   })
 
   it('keeps kind filtering in the filter rows, not in empty toolbar chips', () => {
     /** Map view over an empty project map. */
     const view = computeProjectMapView({ session: { locale: 'en' }, ui: {}, catalog: {} })
     expect(['kindChips' in view, view.kindFilterRows[0]?.id]).toEqual([false, 'all'])
+  })
+
+  it('gives the rail tenant switch an avatar letter and no unused workspace tree', () => {
+    /** Shell nav over an empty session, which shows the no-workspace title. */
+    const view = computeShellNavView({ session: { locale: 'en' }, ui: {}, catalog: {} })
+    expect([
+      'railWorkspaces' in view,
+      view.railTenantAvatar,
+      view.railTenantAvatar === view.workspaceSwitcherTitle.trim().slice(0, 1)
+    ]).toEqual([false, view.workspaceSwitcherTitle.trim().slice(0, 1) || 'T', true])
   })
 })

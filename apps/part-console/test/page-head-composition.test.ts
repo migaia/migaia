@@ -654,4 +654,62 @@ describe('console page heads, empty states and alerts', () => {
     }
     expect(offenders).toEqual([])
   })
+
+  it('compose the rail from a brand row and a tenant switch button', () => {
+    /** The shell rail. */
+    const rail = nodesOfPart('shadcn:stack').find((node) => node.id === 'shell-rail-tree')
+    /** Brand row and tenant wrapper. */
+    const [brand, tenant] = rail?.children ?? []
+    /** Tenant switch button. */
+    const button = tenant?.children?.[0]
+    /** Avatar, meta column and chevrons. */
+    const [avatar, meta, chevrons] = button?.children ?? []
+    expect([
+      [rail?.className, rail?.aria, (rail as { style?: unknown } | undefined)?.style],
+      [
+        brand?.className,
+        brand?.children?.map((child) => [child.part, child.className, child.props])
+      ],
+      [tenant?.className, button?.part, button?.className, button?.aria, button?.on],
+      [avatar?.className, avatar?.children?.[0]?.bind],
+      [meta?.className, meta?.children?.map((child) => [child.className, child.bind])],
+      [chevrons?.part, chevrons?.props]
+    ]).toEqual([
+      [
+        'ts-rail',
+        { role: 'complementary', label: { $t: 'console:nav.railAria' } },
+        { height: 'auto', minHeight: 0, flex: 'none', borderRight: 0 }
+      ],
+      [
+        'ts-brand',
+        [
+          ['shadcn:mark', undefined, { size: 20 }],
+          [
+            'shadcn:text',
+            'ts-brand-title',
+            { variant: 'inherit', text: { $t: 'console:app.brand' } }
+          ]
+        ]
+      ],
+      [
+        'ts-tenant-wrap',
+        'shadcn:button',
+        'ts-tenant-switch h-auto',
+        { haspopup: 'menu', expanded: { store: 'ui', select: 'tenantMenuOpen' } },
+        { press: { steps: [{ effect: 'toggle-tenant-menu' }] } }
+      ],
+      ['ts-avatar', { text: { derive: 'shell-nav-view', select: 'railTenantAvatar' } }],
+      [
+        'ts-meta',
+        [
+          [
+            'truncate font-medium',
+            { text: { derive: 'shell-nav-view', select: 'workspaceSwitcherTitle' } }
+          ],
+          ['ts-meta-sub', { text: { derive: 'shell-nav-view', select: 'workspaceSwitcherMeta' } }]
+        ]
+      ],
+      ['shadcn:icon', { name: 'chevrons' }]
+    ])
+  })
 })

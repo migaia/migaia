@@ -63,7 +63,7 @@ describe('search trigger split', () => {
   })
 
   it('offers only the glyphs metadata uses', () => {
-    expect(iconPart.props.name).toEqual({ type: 'string', options: ['search'] })
+    expect(iconPart.props.name).toEqual({ type: 'string', options: ['search', 'chevrons'] })
   })
 
   it('renders composed children after the button label', () => {
