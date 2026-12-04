@@ -1,7 +1,7 @@
 /**
  * Shadcn mark part (`shadcn:mark`): the Tianshu brand mark, a pivot point with its orbit and one
- * pointer. A brand row places it beside the product name, which carries the readable label, so
- * the mark is hidden from assistive technology.
+ * pointer. A brand row places it beside the product name, which carries the readable label, so the
+ * mark is hidden from assistive technology.
  */
 import { definePart, type IRootProps } from '@migaia/part-host'
 import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'

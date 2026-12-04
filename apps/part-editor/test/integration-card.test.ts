@@ -1,8 +1,8 @@
 /**
- * Data panel integration cards are composed in `pages/editor.json` from shadcn stack, heading,
- * text and button parts. The integrations view gives each card its meta line, its package tags
- * and the flags that hide the empty package row and the empty "used by" note. The catalog sends
- * each integration's packages as a name-to-version record.
+ * Data panel integration cards are composed in `pages/editor.json` from shadcn stack, heading, text
+ * and button parts. The integrations view gives each card its meta line, its package tags and the
+ * flags that hide the empty package row and the empty "used by" note. The catalog sends each
+ * integration's packages as a name-to-version record.
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
@@ -79,7 +79,12 @@ describe('integration cards', () => {
       ui: { locale: 'en' }
     })
     expect(
-      view.integrations.map((card) => [card.meta, card.packageTags, card.hasPackages, card.hasUsedBy])
+      view.integrations.map((card) => [
+        card.meta,
+        card.packageTags,
+        card.hasPackages,
+        card.hasUsedBy
+      ])
     ).toEqual([
       [
         'library · 2.0.0',
@@ -105,7 +110,10 @@ describe('integration cards', () => {
     const foot = card?.children?.[2]
     expect([
       [card?.part, card?.className, card?.aria],
-      [head?.className, head?.children?.[0]?.children?.map((child) => [child.part, child.className])],
+      [
+        head?.className,
+        head?.children?.[0]?.children?.map((child) => [child.part, child.className])
+      ],
       [
         head?.children?.[1]?.className,
         head?.children?.[1]?.children?.map((child) => [child.part, child.data])
