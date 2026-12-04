@@ -28,6 +28,30 @@ function updateNodeById(node: INode, targetId: string, transform: (n: INode) => 
   return changed ? { ...node, children: nextChildren } : node
 }
 
+/**
+ * Table sections for model `modelId` mapped onto table `tableId`: a header row with an ID column
+ * and a column named after the model. The composed table takes sections as children, so mapping
+ * replaces them.
+ */
+function mappedColumnHeader(tableId: string, modelId: string): INode[] {
+  return [
+    {
+      id: `${tableId}-head`,
+      part: 'shadcn:table-header',
+      children: [
+        {
+          id: `${tableId}-head-row`,
+          part: 'shadcn:table-row',
+          children: [
+            { id: `${tableId}-head-id`, part: 'shadcn:table-head', props: { text: 'ID' } },
+            { id: `${tableId}-head-name`, part: 'shadcn:table-head', props: { text: modelId } }
+          ]
+        }
+      ]
+    }
+  ]
+}
+
 /** Transforms a selected node according to an expressive inspector action using schema-valid fields. */
 function applyExpressiveToNode(node: INode, action: IExpressiveAction): INode {
   const rec = { ...(node as Record<string, unknown>) }
@@ -61,14 +85,7 @@ function applyExpressiveToNode(node: INode, action: IExpressiveAction): INode {
     return rec as unknown as INode
   }
   if (action.op === 'mapColumns' && typeof payload.modelId === 'string') {
-    const curProps = (rec.props as Record<string, unknown> | undefined) ?? {}
-    rec.props = {
-      ...curProps,
-      columns: [
-        { key: 'id', header: 'ID' },
-        { key: 'name', header: payload.modelId }
-      ]
-    }
+    rec.children = mappedColumnHeader(String(rec.id), payload.modelId)
     return rec as unknown as INode
   }
   return node
