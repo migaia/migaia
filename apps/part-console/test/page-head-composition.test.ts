@@ -1,7 +1,8 @@
 /**
  * Console page heads are composed in metadata from shadcn parts: a `ts-page-head` row stack whose
  * first child is a column holding a level-1 `shadcn:heading` and, when present, a `shadcn:text`
- * subtitle styled by `ts-page-sub`. Actions sit in a trailing `ts-actions` stack.
+ * subtitle styled by `ts-page-sub`. Actions sit in a trailing `ts-actions` stack. Empty states
+ * and alerts follow the same rule: `ts-empty` and `ts-alert` stacks of heading and text parts.
  */
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -16,28 +17,29 @@ type IPageNode = {
   readonly id?: string
   readonly part?: string
   readonly className?: string
+  readonly aria?: Readonly<Record<string, unknown>>
   readonly props?: Readonly<Record<string, unknown>>
   readonly children?: readonly IPageNode[]
 }
 
-/** Collects every node with `className` `ts-page-head` below `node` into `out`. */
-function collectPageHeads(node: unknown, out: IPageNode[]): void {
+/** Collects every node with `className` `cls` below `node` into `out`. */
+function collectPageHeads(node: unknown, out: IPageNode[], cls = 'ts-page-head'): void {
   if (Array.isArray(node)) {
-    for (const item of node) collectPageHeads(item, out)
+    for (const item of node) collectPageHeads(item, out, cls)
     return
   }
   if (node === null || typeof node !== 'object') return
-  if ((node as IPageNode).className === 'ts-page-head') out.push(node as IPageNode)
-  for (const value of Object.values(node)) collectPageHeads(value, out)
+  if ((node as IPageNode).className?.split(' ')[0] === cls) out.push(node as IPageNode)
+  for (const value of Object.values(node)) collectPageHeads(value, out, cls)
 }
 
-/** Every composed page head across the console pages. */
-function pageHeads(): IPageNode[] {
+/** Every node across the console pages whose first class is `cls`. */
+function pageHeads(cls = 'ts-page-head'): IPageNode[] {
   /** Collected heads. */
   const heads: IPageNode[] = []
   for (const file of readdirSync(PAGES_DIR)) {
     if (file.endsWith('.json')) {
-      collectPageHeads(JSON.parse(readFileSync(resolve(PAGES_DIR, file), 'utf8')), heads)
+      collectPageHeads(JSON.parse(readFileSync(resolve(PAGES_DIR, file), 'utf8')), heads, cls)
     }
   }
   return heads
@@ -56,7 +58,7 @@ function describeHead(head: IPageNode): unknown {
   }
 }
 
-describe('console page heads', () => {
+describe('console page heads, empty states and alerts', () => {
   it('compose a level-1 heading and a ts-page-sub subtitle in a stack', () => {
     /** Heads found in metadata. */
     const heads = pageHeads()
@@ -71,6 +73,47 @@ describe('console page heads', () => {
           .slice(1)
           .map(() => ['shadcn:text', 'ts-page-sub'])
       })
+    }
+  })
+
+  it('compose empty states from a level-3 heading, a ts-empty-desc text and actions', () => {
+    /** Empty states found in metadata. */
+    const empties = pageHeads('ts-empty')
+    expect(empties.length).toBeGreaterThanOrEqual(19)
+    for (const empty of empties) {
+      expect([
+        empty.id,
+        empty.part,
+        empty.children?.[0]?.part,
+        empty.children?.[0]?.props?.level
+      ]).toEqual([empty.id, 'shadcn:stack', 'shadcn:heading', '3'])
+      expect(empty.children?.slice(1).map((child) => child.className)).toEqual(
+        (empty.children ?? [])
+          .slice(1)
+          .map((child) => (child.part === 'shadcn:text' ? 'ts-empty-desc' : 'ts-empty-act'))
+      )
+    }
+  })
+
+  it('compose alerts as a role=alert row of a ts-alert-lead text and a message text', () => {
+    /** Alerts found in metadata. */
+    const alerts = pageHeads('ts-alert')
+    expect(alerts.length).toBeGreaterThanOrEqual(5)
+    for (const alert of alerts) {
+      expect([
+        alert.id,
+        alert.part,
+        alert.aria?.role,
+        alert.children?.map((child) => [child.part, child.className])
+      ]).toEqual([
+        alert.id,
+        'shadcn:stack',
+        'alert',
+        [
+          ['shadcn:text', 'ts-alert-lead'],
+          ['shadcn:text', undefined]
+        ]
+      ])
     }
   })
 })

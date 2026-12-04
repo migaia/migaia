@@ -40,7 +40,9 @@ const RETIRED_TIANSHU_PARTS = [
   'tianshu-project-tabs',
   'tianshu-material-detail',
   'tianshu-upgrade-diff',
-  'tianshu-page-head'
+  'tianshu-page-head',
+  'tianshu-empty-state',
+  'tianshu-alert'
 ] as const
 
 /** Counts non-blank, non-comment code lines in a TypeScript/TSX file. */
