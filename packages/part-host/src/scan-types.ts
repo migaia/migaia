@@ -111,6 +111,10 @@ export type IBinding =
   | {
       readonly derive: string
       readonly select?: string
+      /**
+       * Extra input passed to the derive's compute. A value may be a literal or a binding; a bound
+       * value is read live, so the derive recomputes when it changes.
+       */
       readonly params?: Readonly<Record<string, unknown>>
     }
   | { readonly context: string; readonly field: string }

@@ -176,7 +176,10 @@ function checkUnitBindingShape(
   }
 }
 
-/** Records the graph edge for one binding (using O(1) Set lookup for `inScope`). */
+/**
+ * Records the graph edge for one binding (using O(1) Set lookup for `inScope`). A derive binding
+ * also records an edge for each param that is itself a binding, labelled `<prop>.<param>`.
+ */
 function bindEdge(
   project: IProject,
   binding: IBinding,
@@ -194,6 +197,21 @@ function bindEdge(
   } else if ('derive' in binding) {
     checkUnitBindingShape(binding, 'derive', prop, where, problems)
     addRef(project, edges, problems, where, key, 'derive', binding.derive, 'reads', prop)
+    for (const [param, value] of Object.entries(binding.params ?? {})) {
+      if (isBinding(value)) {
+        bindEdge(
+          project,
+          value,
+          key,
+          `${prop}.${param}`,
+          where,
+          inScope,
+          inTemplate,
+          edges,
+          problems
+        )
+      }
+    }
   } else if ('resource' in binding) {
     /** Resource unit id before any `.op[.progress...]` path segments. */
     const resId = binding.resource.split('.')[0]

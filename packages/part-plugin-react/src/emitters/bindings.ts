@@ -4,7 +4,7 @@
  * plugin `emit`), `hook`, `$t`, and `$item` using hoisted selectors.
  */
 import { createHostError, HostErrorCode } from '@migaia/part-host'
-import { isItemRef, type IBinding, type IPageNode } from '@migaia/part-host'
+import { isBinding, isItemRef, type IBinding, type IPageNode } from '@migaia/part-host'
 import { hostErrorText } from '@migaia/part-host'
 import {
   canonicalStoreId,
@@ -52,6 +52,46 @@ export function parseResourceBinding(binding: {
   return { res, op, fieldPath }
 }
 
+/**
+ * Emits the params argument of a derive hook call. Literal-only params hoist to one module
+ * constant. When a param is a binding, each bound value is read in the component body and the
+ * params object is memoized on those values, so the derive recomputes only when a bound value
+ * changes.
+ */
+function deriveParamsExpr(
+  ctx: IPageEmitCtx,
+  state: INodeEmitState,
+  params: Readonly<Record<string, unknown>>
+): string {
+  /** Position of this params object among the node's hoisted and body lines; keeps names unique. */
+  const slot = `${state.name}_${state.hoisted.length}_${state.lines.length}`
+  /** Object-literal fields of the params argument, in declaration order. */
+  const fields: string[] = []
+  /** Body variables holding bound param values; also the memo dependencies. */
+  const deps: string[] = []
+  for (const [key, value] of Object.entries(params)) {
+    if (!isBinding(value)) {
+      fields.push(`${JSON.stringify(key)}: ${JSON.stringify(value)}`)
+      continue
+    }
+    const varName = `deriveParam_${slot}_${deps.length}`
+    state.lines.push(`  const ${varName} = ${bindingExpr(ctx, state, value)}`)
+    fields.push(`${JSON.stringify(key)}: ${varName}`)
+    deps.push(varName)
+  }
+  if (deps.length === 0) {
+    const paramConst = `DERIVE_PARAMS_${slot}`
+    state.hoisted.push(`const ${paramConst} = ${JSON.stringify(params)} as const`)
+    return paramConst
+  }
+  ctx.imports.add('react', 'useMemo')
+  const memoVar = `deriveParams_${slot}`
+  state.lines.push(
+    `  const ${memoVar} = useMemo(() => ({ ${fields.join(', ')} }), [${deps.join(', ')}])`
+  )
+  return memoVar
+}
+
 /** Emits a reactive expression reading one binding using hoisted selectors and pluggable emitters. */
 export function bindingExpr(ctx: IPageEmitCtx, state: INodeEmitState, binding: IBinding): string {
   const reactRuntime = spec(ctx.file, RUNTIME_REACT)
@@ -91,12 +131,11 @@ export function bindingExpr(ctx: IPageEmitCtx, state: INodeEmitState, binding: I
     noteDerivePageStores(ctx, binding.derive)
     const did = ident(binding.derive)
     ctx.imports.add(wiringSpec, `useDerive_${did}`)
-    let callExpr = `useDerive_${did}()`
-    if (binding.params !== undefined) {
-      const paramConst = `DERIVE_PARAMS_${state.name}_${state.hoisted.length}`
-      state.hoisted.push(`const ${paramConst} = ${JSON.stringify(binding.params)} as const`)
-      callExpr = `useDerive_${did}(${paramConst})`
-    }
+    /** Hook call reading the derive, with its params argument when declared. */
+    const callExpr =
+      binding.params === undefined
+        ? `useDerive_${did}()`
+        : `useDerive_${did}(${deriveParamsExpr(ctx, state, binding.params)})`
     return binding.select ? `(${callExpr} as any)?.[${JSON.stringify(binding.select)}]` : callExpr
   }
   if ('resource' in binding) {
