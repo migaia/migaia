@@ -632,7 +632,10 @@ export type IProjectUnitExports = {
   readonly 'helper:column-cell-props': 'readCellProps' | 'cellPropsText'
   readonly 'helper:page-title': 'resolvePageTitle' | 'resolveTextValues'
   readonly 'helper:boot': 'detectInitialLocale' | 'detectInitialThemeMode'
-  readonly 'helper:page-settings-patch': 'pageStoreIds' | 'normalizePageSettingsChange'
+  readonly 'helper:page-settings-patch':
+    | 'pageStoreIds'
+    | 'normalizePageSettingsChange'
+    | 'routeDraftAfterWrite'
   readonly 'helper:palette-category': 'resolvePaletteCategory'
   readonly 'helper:tree':
     | 'ARIA_KEYS'

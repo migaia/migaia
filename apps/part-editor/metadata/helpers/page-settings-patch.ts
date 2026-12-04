@@ -5,6 +5,7 @@
  */
 import { defineHelper } from '@migaia/part-host'
 import { pageFieldChange, routeCommit, type IPageSettingsChange } from '@migaia/part-plugin-studio'
+import type { IPageRouteDraft } from '../stores/ui.ts'
 import type { IPage } from '../types.ts'
 
 /** Page text write; `draft` marks the panel's typed text committed once written. */
@@ -73,6 +74,19 @@ export function normalizePageSettingsChange(
   }
   if (change.op === 'store-remove') return { op: 'stores', value: storesWithout(page, change.id) }
   return change
+}
+
+/**
+ * Route draft after `written` was written: empty after a route write, so a later undo that brings
+ * back the route the draft was typed over shows that route, not the stale typed text; unchanged
+ * after any other write.
+ */
+export function routeDraftAfterWrite(
+  draft: IPageRouteDraft,
+  written: IPageSettingsChange
+): IPageRouteDraft {
+  if (written.op !== 'field' || written.field !== 'route') return draft
+  return { pageId: '', base: '', text: '' }
 }
 
 export default defineHelper({})

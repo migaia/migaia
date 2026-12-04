@@ -11,6 +11,7 @@ import { appendHistoryStep } from '../helpers/e4-ops.ts'
 import { refreshedPage } from '../helpers/layout-page.ts'
 import {
   normalizePageSettingsChange,
+  routeDraftAfterWrite,
   type IPageSettingsInput
 } from '../helpers/page-settings-patch.ts'
 import { markTextCommitted } from '../helpers/text-draft.ts'
@@ -128,6 +129,10 @@ export async function applyPageSettings(
     page: refreshedPage(nextState, prevPage.id, prevPage)
   }))
   ctx.stores.project.update((s) => ({ ...s, state: nextState }))
+  ctx.stores.ui.update((u) => ({
+    ...u,
+    pageRouteDraft: routeDraftAfterWrite((u as unknown as IUiState).pageRouteDraft, change)
+  }))
   if (change.op === 'text' && input.op === 'text' && input.draft === true) {
     ctx.stores.ui.update((u) => ({
       ...u,

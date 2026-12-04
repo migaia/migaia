@@ -747,7 +747,7 @@
       "path": "effects/apply-page-settings.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/apply-page-settings.ts",
-        "line": 78,
+        "line": 79,
         "column": 8
       },
       "origin": "project",
@@ -1765,7 +1765,7 @@
       "path": "helpers/page-settings-patch.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/page-settings-patch.ts",
-        "line": 78,
+        "line": 92,
         "column": 16
       },
       "origin": "project"
