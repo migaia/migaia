@@ -446,6 +446,15 @@
                         "select": "buildLogTitle"
                       }
                     }
+                  },
+                  {
+                    "id": "builds-log-dialog-description",
+                    "part": "shadcn:dialog-description",
+                    "props": {
+                      "text": {
+                        "$t": "console:builds.logsDesc"
+                      }
+                    }
                   }
                 ]
               },

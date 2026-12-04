@@ -1407,6 +1407,15 @@
                         "$t": "console:nav.commandPlaceholder"
                       }
                     }
+                  },
+                  {
+                    "id": "shell-palette-dialog-description",
+                    "part": "shadcn:dialog-description",
+                    "props": {
+                      "text": {
+                        "$t": "console:nav.commandHint"
+                      }
+                    }
                   }
                 ]
               },

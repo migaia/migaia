@@ -62,11 +62,11 @@ import { ShadcnTableBody as Part_shadcn_table_body } from '@migaia/part-plugin-s
 import { ShadcnTable as Part_shadcn_table } from '@migaia/part-plugin-shadcn/parts/table'
 import { TianshuToastStackPart as Part_shadcn_tianshu_toast_stack } from '@migaia/part-plugin-shadcn/parts/tianshu-toast-stack'
 import { ShadcnDialogTitle as Part_shadcn_dialog_title } from '@migaia/part-plugin-shadcn/parts/dialog-title'
+import { ShadcnDialogDescription as Part_shadcn_dialog_description } from '@migaia/part-plugin-shadcn/parts/dialog-description'
 import { ShadcnDialogHeader as Part_shadcn_dialog_header } from '@migaia/part-plugin-shadcn/parts/dialog-header'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { ShadcnDialogContent as Part_shadcn_dialog_content } from '@migaia/part-plugin-shadcn/parts/dialog-content'
 import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/parts/dialog'
-import { ShadcnDialogDescription as Part_shadcn_dialog_description } from '@migaia/part-plugin-shadcn/parts/dialog-description'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
@@ -2956,6 +2956,17 @@ const Node_platform_admin_shell__shell_palette_dialog_title = memo(
 )
 
 /**
+ * Node "platform-admin-shell__shell-palette-dialog-description" · part shadcn:dialog-description ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_palette_dialog_description = memo(
+  function Node_platform_admin_shell__shell_palette_dialog_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_dialog_description text={t('console:nav.commandHint')} />
+  }
+)
+
+/**
  * Node "platform-admin-shell__shell-palette-dialog-header" · part shadcn:dialog-header ·
  * pages/platform-admin.json
  */
@@ -2964,6 +2975,7 @@ const Node_platform_admin_shell__shell_palette_dialog_header = memo(
     return (
       <Part_shadcn_dialog_header className={'ts-dialog-h'}>
         <Node_platform_admin_shell__shell_palette_dialog_title />
+        <Node_platform_admin_shell__shell_palette_dialog_description />
       </Part_shadcn_dialog_header>
     )
   }

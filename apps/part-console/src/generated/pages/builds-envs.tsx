@@ -31,10 +31,10 @@ import { ShadcnTableCell as Part_shadcn_table_cell } from '@migaia/part-plugin-s
 import { ShadcnTableBody as Part_shadcn_table_body } from '@migaia/part-plugin-shadcn/parts/table-body'
 import { ShadcnTable as Part_shadcn_table } from '@migaia/part-plugin-shadcn/parts/table'
 import { ShadcnDialogTitle as Part_shadcn_dialog_title } from '@migaia/part-plugin-shadcn/parts/dialog-title'
+import { ShadcnDialogDescription as Part_shadcn_dialog_description } from '@migaia/part-plugin-shadcn/parts/dialog-description'
 import { ShadcnDialogHeader as Part_shadcn_dialog_header } from '@migaia/part-plugin-shadcn/parts/dialog-header'
 import { ShadcnDialogContent as Part_shadcn_dialog_content } from '@migaia/part-plugin-shadcn/parts/dialog-content'
 import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/parts/dialog'
-import { ShadcnDialogDescription as Part_shadcn_dialog_description } from '@migaia/part-plugin-shadcn/parts/dialog-description'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_ui_buildLogTitle = (s: IState_ui) => s.buildLogTitle
@@ -489,11 +489,18 @@ const Node_builds_log_dialog_title = memo(function Node_builds_log_dialog_title(
   return <Part_shadcn_dialog_title text={text} />
 })
 
+/** Node "builds-log-dialog-description" · part shadcn:dialog-description · pages/builds-envs.json */
+const Node_builds_log_dialog_description = memo(function Node_builds_log_dialog_description() {
+  const t = useT(i18n)
+  return <Part_shadcn_dialog_description text={t('console:builds.logsDesc')} />
+})
+
 /** Node "builds-log-dialog-header" · part shadcn:dialog-header · pages/builds-envs.json */
 const Node_builds_log_dialog_header = memo(function Node_builds_log_dialog_header() {
   return (
     <Part_shadcn_dialog_header className={'ts-dialog-h'}>
       <Node_builds_log_dialog_title />
+      <Node_builds_log_dialog_description />
     </Part_shadcn_dialog_header>
   )
 })
