@@ -16,6 +16,7 @@ import { ShadcnResizableHandle } from '../src/parts/resizable-handle/index.tsx'
 import { ShadcnResizablePanel } from '../src/parts/resizable-panel/index.tsx'
 import { ShadcnResizable } from '../src/parts/resizable/index.tsx'
 import { ShadcnStack } from '../src/parts/stack/index.tsx'
+import { ShadcnHeading } from '../src/parts/heading/index.tsx'
 import buttonPart, { ShadcnButton } from '../src/parts/button/index.tsx'
 import { ShadcnLinkButton } from '../src/parts/link-button/index.tsx'
 import { ShadcnInputOtpSeparator } from '../src/parts/input-otp-separator/index.tsx'
@@ -46,7 +47,8 @@ const CLEAN_PARTS = [
   'shadcn:link-button',
   'shadcn:input-otp',
   'shadcn:input-otp-slot',
-  'shadcn:input-otp-separator'
+  'shadcn:input-otp-separator',
+  'shadcn:heading'
 ]
 
 /** Temporary project that enables the shadcn plugin. */
@@ -352,5 +354,23 @@ describe('oversized leaves', () => {
       )
     })
     expect(testDomWindow.document.activeElement).toBe(slots[1])
+  })
+
+  it('renders a heading at its level', () => {
+    /** Heading host. */
+    const host = mount(
+      h(
+        'div',
+        null,
+        h(ShadcnHeading, { text: 'Orders' }),
+        h(ShadcnHeading, { text: 'Rows', level: 3 })
+      )
+    )
+    expect(
+      [...host.querySelectorAll('[data-slot="heading"]')].map((el) => [el.tagName, el.textContent])
+    ).toEqual([
+      ['H1', 'Orders'],
+      ['H3', 'Rows']
+    ])
   })
 })

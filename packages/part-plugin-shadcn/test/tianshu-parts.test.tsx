@@ -17,11 +17,11 @@ import { TianshuMaterialDetail } from '../src/tianshu/material-detail.tsx'
 const PKG_ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)))
 
 /**
- * Tianshu wrapper parts no page, layout or fragment uses. Each only forwarded its props to one
- * `src/tianshu` component, a pass-through layer, so the plugin no longer declares them; the
- * components stay exported for TSX callers.
+ * Retired tianshu wrapper parts. Each only forwarded its props to one `src/tianshu` component, a
+ * pass-through layer: unused ones are gone, and used ones are composed from shadcn parts in the
+ * consuming metadata. The components stay exported for TSX callers.
  */
-const UNUSED_TIANSHU_PARTS = [
+const RETIRED_TIANSHU_PARTS = [
   'tianshu-app-shell',
   'tianshu-header-bar',
   'tianshu-project-card',
@@ -39,7 +39,8 @@ const UNUSED_TIANSHU_PARTS = [
   'tianshu-event-chain',
   'tianshu-project-tabs',
   'tianshu-material-detail',
-  'tianshu-upgrade-diff'
+  'tianshu-upgrade-diff',
+  'tianshu-page-head'
 ] as const
 
 /** Counts non-blank, non-comment code lines in a TypeScript/TSX file. */
@@ -56,9 +57,9 @@ function countCodeLines(source: string): number {
 }
 
 describe('@migaia/part-plugin-shadcn fine-grained Tianshu parts', () => {
-  it('declares no unused pass-through tianshu wrapper part', () => {
+  it('declares no retired pass-through tianshu wrapper part', () => {
     expect(
-      UNUSED_TIANSHU_PARTS.filter((partDir) => existsSync(join(PKG_ROOT, 'src', 'parts', partDir)))
+      RETIRED_TIANSHU_PARTS.filter((partDir) => existsSync(join(PKG_ROOT, 'src', 'parts', partDir)))
     ).toEqual([])
   })
 
