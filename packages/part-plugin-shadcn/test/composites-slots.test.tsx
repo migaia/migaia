@@ -214,6 +214,30 @@ describe('shadcn primitive composites, editable SKU cells, and custom slots', ()
     ).toEqual([])
   })
 
+  it('composes the multi-select command from parts and declares only props it reads', async () => {
+    /** Multi-select fragment definition. */
+    const fragment = JSON.parse(
+      readFileSync(resolve(import.meta.dirname, '../src/fragments/multi-select.json'), 'utf8')
+    ) as { readonly props: Record<string, string>; readonly root: unknown }
+    /** Fragment root as text, for `$prop` and part lookups. */
+    const text = JSON.stringify(fragment.root)
+    /** Prop names some `{ $prop }` in the fragment reads. */
+    const read = new Set([...text.matchAll(/"\$prop":"(\w+)"/g)].map((m) => m[1]))
+    /** Props the root part accepts; an unread host prop is merged onto the root. */
+    const rootProps = Object.keys((await import('../src/parts/stack/index.tsx')).default.props)
+    expect(
+      Object.keys(fragment.props).filter((name) => !read.has(name) && !rootProps.includes(name))
+    ).toEqual([])
+    for (const part of [
+      'shadcn:command-input',
+      'shadcn:command-list',
+      'shadcn:command-item',
+      'shadcn:command-empty'
+    ])
+      expect(text).toContain(`"part":"${part}"`)
+    expect(text).not.toContain('"items":')
+  })
+
   it('renders a custom user TSX part directly in a top-nav slot and rejects disallowed slot contracts', async () => {
     /** Temporary project overriding `shadcn:top-nav` `brand` slot with a custom TSX part. */
     const projectDir = mkdtempSync(join(tmpdir(), 'part-shadcn-slots-'))
