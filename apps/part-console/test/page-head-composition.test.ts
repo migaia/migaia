@@ -427,6 +427,7 @@ describe('console page heads, empty states and alerts', () => {
       const card = picker.children?.[0]
       expect([
         picker.part,
+        picker.props?.orientation,
         picker.bind?.value !== undefined,
         picker.on?.change !== undefined,
         picker.template?.itemKey,
@@ -437,6 +438,7 @@ describe('console page heads, empty states and alerts', () => {
         card?.children?.map((child) => [child.part, child.className, child.props?.text])
       ]).toEqual([
         'shadcn:radio-group',
+        'horizontal',
         true,
         true,
         'id',
