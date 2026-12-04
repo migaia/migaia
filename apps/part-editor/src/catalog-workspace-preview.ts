@@ -46,14 +46,38 @@ function isPreviewablePart(unit: IUnit): boolean {
 }
 
 /**
+ * Generated alias of ancestor part `unit`. A part the registry leaves out (a cell, a studio part)
+ * is imported on first use under a `ParentComp_` alias, so the child still mounts inside it.
+ * Returns undefined for an ancestor with no component to import.
+ */
+function previewParentAlias(
+  unit: IUnit,
+  aliases: Map<string, string>,
+  imports: string[]
+): string | undefined {
+  /** Alias already registered or imported for this ancestor. */
+  const known = aliases.get(unit.id)
+  if (known !== undefined) return known
+  /** Exported component of the ancestor. */
+  const component = (unit.config as IPreviewPartConfig).component
+  if (typeof component !== 'string' || component.length === 0) return undefined
+  /** New import alias of the ancestor component. */
+  const alias = `ParentComp_${aliases.size}`
+  aliases.set(unit.id, alias)
+  imports.push(`import { ${component} as ${alias} } from ${JSON.stringify(unit.file)}`)
+  return alias
+}
+
+/**
  * Emits the `parents` field of a registry entry: each declared ancestor as its generated component
- * alias and props, outermost first. An ancestor that resolves to no registered part is left out;
- * the project check reports it (`PREVIEW_PARENT_UNKNOWN`).
+ * alias and props, outermost first. An ancestor that resolves to no part, or to several, is left
+ * out; the project check reports it.
  */
 function emitPreviewParents(
   project: IProject,
   parents: readonly IPartPreviewParent[],
-  aliases: ReadonlyMap<string, string>
+  aliases: Map<string, string>,
+  imports: string[]
 ): string {
   /** Emitted ancestor records. */
   const out: string[] = []
@@ -61,7 +85,8 @@ function emitPreviewParents(
     /** Resolved ancestor part. */
     const res = resolvePartId(project, parent.part)
     /** Generated alias of the ancestor component. */
-    const alias = res.status === 'found' ? aliases.get(res.unit.id) : undefined
+    const alias =
+      res.status === 'found' ? previewParentAlias(res.unit, aliases, imports) : undefined
     if (alias === undefined) continue
     out.push(`{ Component: ${alias}, props: ${JSON.stringify(parent.props ?? {})} }`)
   }
@@ -95,7 +120,7 @@ export function writePreviewRuntimeEntries(project: IProject, outDir: string): s
     const previewSpec = cfg.editor?.preview
     imports.push(`import { ${compName} as ${alias} } from ${JSON.stringify(u.file)}`)
     /** Emitted ancestor list, empty when the part declares none. */
-    const parentsField = emitPreviewParents(project, previewSpec?.parents ?? [], aliases)
+    const parentsField = emitPreviewParents(project, previewSpec?.parents ?? [], aliases, imports)
     entries.push(
       `  ${JSON.stringify(u.id)}: { Component: ${alias} as ComponentType<Record<string, unknown>>, example: ${JSON.stringify(exampleProps)}, isContainer: ${cfg.container === true ? 'true' : 'false'}, ${parentsField}${previewSpec ? `, preview: ${JSON.stringify(previewSpec)}` : ''} }`
     )

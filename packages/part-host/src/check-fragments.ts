@@ -333,19 +333,32 @@ export function checkFragmentNodeProps(project: IProject, findings: IFinding[]):
 
 /**
  * Reports each `editor.preview.parents` ancestor that resolves to no part
- * (`PREVIEW_PARENT_UNKNOWN`).
+ * (`PREVIEW_PARENT_UNKNOWN`). An ancestor that resolves to several parts is reported as ambiguous,
+ * with the candidates.
  */
 export function checkPreviewParents(project: IProject, findings: IFinding[]): void {
   for (const unit of project.units.values()) {
     if (unit.kind !== 'part' || unit.config.kind !== 'part') continue
     for (const parent of unit.config.editor?.preview?.parents ?? []) {
-      if (resolvePartId(project, parent.part).status === 'found') continue
+      /** Resolution of the named ancestor. */
+      const res = resolvePartId(project, parent.part)
+      if (res.status === 'found') continue
+      /** Code for an ancestor that names no part or several. */
+      const code =
+        res.status === 'ambiguous'
+          ? HostErrorCode.AMBIGUOUS_UNIT_ID
+          : HostErrorCode.PREVIEW_PARENT_UNKNOWN
+      /** Finding text naming the candidates when the ancestor is ambiguous. */
+      const text =
+        res.status === 'ambiguous'
+          ? hostErrorText.ambiguousUnitId('part', parent.part, res.candidates)
+          : hostErrorText.previewParentUnknown(unit.id, parent.part)
       findings.push({
         level: 'error',
         path: unit.path,
-        code: HostErrorCode.PREVIEW_PARENT_UNKNOWN,
+        code,
         address: `part:${unit.id}`,
-        message: `[${HostErrorCode.PREVIEW_PARENT_UNKNOWN}] ${hostErrorText.previewParentUnknown(unit.id, parent.part)}`
+        message: `[${code}] ${text}`
       })
     }
   }
