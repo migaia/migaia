@@ -280,9 +280,8 @@ export function StudioCanvas(props: IStudioCanvasProps) {
   const dropHint = overlay?.dropHint
   const guides = overlay?.guides ?? []
   const partLookup = buildPartLookup(props.units ?? [])
-  const resolvedSrc = props.src
   const showOverlay = Boolean(props.selectMode || dragPart)
-  const previewBlocked = isSelfDocumentUrl(resolvedSrc)
+  const previewBlocked = isSelfDocumentUrl(props.src)
   const deviceKey = props.deviceWidth ?? 'desktop'
   const framePx = DEVICE_WIDTH_PX[deviceKey] ?? 1280
   const breadcrumbs = computeSelectionPath(page?.root, selected)
@@ -387,9 +386,9 @@ export function StudioCanvas(props: IStudioCanvasProps) {
               </div>
             ) : (
               <iframe
-                key={`${resolvedSrc}-${props.frameKey ?? 0}`}
+                key={`${props.src}-${props.frameKey ?? 0}`}
                 ref={overlay?.iframeRef}
-                src={resolvedSrc}
+                src={props.src}
                 data-testid="live-preview-iframe"
                 title={msg.livePreviewTitle}
                 onLoad={() => {
