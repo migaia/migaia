@@ -941,21 +941,7 @@
                       "type": "single",
                       "variant": "outline",
                       "size": "sm",
-                      "testId": "detail-3d-asset",
-                      "options": [
-                        {
-                          "value": "icosahedron",
-                          "label": "Standard edition"
-                        },
-                        {
-                          "value": "torus",
-                          "label": "Collector edition"
-                        },
-                        {
-                          "value": "obj-scan",
-                          "label": "Legacy scan (.obj)"
-                        }
-                      ]
+                      "testId": "detail-3d-asset"
                     },
                     "aria": {
                       "label": "3D asset"
@@ -980,7 +966,33 @@
                           }
                         ]
                       }
-                    }
+                    },
+                    "children": [
+                      {
+                        "id": "detail-3d-asset-icosahedron",
+                        "part": "shadcn:toggle-group-item",
+                        "props": {
+                          "value": "icosahedron",
+                          "text": "Standard edition"
+                        }
+                      },
+                      {
+                        "id": "detail-3d-asset-torus",
+                        "part": "shadcn:toggle-group-item",
+                        "props": {
+                          "value": "torus",
+                          "text": "Collector edition"
+                        }
+                      },
+                      {
+                        "id": "detail-3d-asset-obj-scan",
+                        "part": "shadcn:toggle-group-item",
+                        "props": {
+                          "value": "obj-scan",
+                          "text": "Legacy scan (.obj)"
+                        }
+                      }
+                    ]
                   },
                   {
                     "id": "detail-3d-boundary-box",

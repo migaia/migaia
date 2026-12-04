@@ -3789,6 +3789,35 @@
       }
     },
     {
+      "key": "part:shadcn:radio-group-item",
+      "kind": "part",
+      "id": "shadcn:radio-group-item",
+      "title": {
+        "zh": "单选项",
+        "en": "Radio option"
+      },
+      "description": {
+        "zh": "单选组中的一个带文字的选项",
+        "en": "One labelled option; place it inside shadcn:radio-group."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/radio-group-item/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/radio-group-item/index.tsx",
+        "line": 53,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnRadioGroupItem",
+      "propSpec": {
+        "value": "string",
+        "text": "string",
+        "disabled": "boolean",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:dropdown-menu-content",
       "kind": "part",
       "id": "shadcn:dropdown-menu-content",
@@ -4003,13 +4032,13 @@
         "en": "Toggle Group"
       },
       "description": {
-        "zh": "支持单选或多选的切换按钮组",
-        "en": "Segmented group of single- or multi-select toggle buttons."
+        "zh": "切换按钮组根节点；每个按钮由 shadcn:toggle-group-item 组合",
+        "en": "Toggle group root; compose one shadcn:toggle-group-item per option."
       },
       "path": "packages/part-plugin-shadcn/src/parts/toggle-group/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/toggle-group/index.tsx",
-        "line": 66,
+        "line": 77,
         "column": 8
       },
       "origin": "plugin",
@@ -4021,7 +4050,6 @@
           "options": ["single", "multiple"]
         },
         "value": "any",
-        "options": "array",
         "variant": {
           "type": "string",
           "options": ["default", "outline"]
@@ -4031,6 +4059,7 @@
           "options": ["default", "sm", "lg"]
         },
         "disabled": "boolean",
+        "className": "string",
         "testId": "string"
       }
     },
@@ -5144,13 +5173,13 @@
         "en": "Radio Group"
       },
       "description": {
-        "zh": "从多个互斥选项中单选的控件组",
-        "en": "Mutually exclusive radio options backed by Radix RadioGroup."
+        "zh": "单选组根节点；每个选项由 shadcn:radio-group-item 组合",
+        "en": "Radio group root; compose one shadcn:radio-group-item per option."
       },
       "path": "packages/part-plugin-shadcn/src/parts/radio-group/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/radio-group/index.tsx",
-        "line": 58,
+        "line": 56,
         "column": 8
       },
       "origin": "plugin",
@@ -5158,12 +5187,12 @@
       "material": "ShadcnRadioGroup",
       "propSpec": {
         "value": "string",
-        "options": "array",
         "orientation": {
           "type": "string",
           "options": ["vertical", "horizontal"]
         },
         "disabled": "boolean",
+        "className": "string",
         "testId": "string"
       }
     },
@@ -5751,6 +5780,35 @@
         "value": "string",
         "options": "array",
         "disabled": "boolean",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:toggle-group-item",
+      "kind": "part",
+      "id": "shadcn:toggle-group-item",
+      "title": {
+        "zh": "切换按钮",
+        "en": "Toggle option"
+      },
+      "description": {
+        "zh": "切换按钮组中的一个按钮",
+        "en": "One button; place it inside shadcn:toggle-group."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/toggle-group-item/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/toggle-group-item/index.tsx",
+        "line": 54,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnToggleGroupItem",
+      "propSpec": {
+        "value": "string",
+        "text": "string",
+        "disabled": "boolean",
+        "className": "string",
         "testId": "string"
       }
     },

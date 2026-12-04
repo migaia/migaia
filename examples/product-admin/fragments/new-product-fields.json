@@ -48,29 +48,45 @@
             "field": "productType",
             "part": "shadcn:radio-group",
             "props": {
-              "orientation": "horizontal",
-              "options": [
-                {
-                  "value": "physical",
-                  "label": "Physical goods"
-                },
-                {
-                  "value": "digital",
-                  "label": "Digital license"
-                },
-                {
-                  "value": "service",
-                  "label": "Service"
-                },
-                {
-                  "value": "bundle",
-                  "label": "Bundle"
-                }
-              ]
+              "orientation": "horizontal"
             },
             "data": {
               "testid": "np-productType"
-            }
+            },
+            "children": [
+              {
+                "id": "ctl-productType-physical",
+                "part": "shadcn:radio-group-item",
+                "props": {
+                  "value": "physical",
+                  "text": "Physical goods"
+                }
+              },
+              {
+                "id": "ctl-productType-digital",
+                "part": "shadcn:radio-group-item",
+                "props": {
+                  "value": "digital",
+                  "text": "Digital license"
+                }
+              },
+              {
+                "id": "ctl-productType-service",
+                "part": "shadcn:radio-group-item",
+                "props": {
+                  "value": "service",
+                  "text": "Service"
+                }
+              },
+              {
+                "id": "ctl-productType-bundle",
+                "part": "shadcn:radio-group-item",
+                "props": {
+                  "value": "bundle",
+                  "text": "Bundle"
+                }
+              }
+            ]
           },
           {
             "id": "err-productType",
@@ -440,21 +456,29 @@
                 "field": "shippingMethod",
                 "part": "shadcn:radio-group",
                 "props": {
-                  "orientation": "horizontal",
-                  "options": [
-                    {
-                      "value": "free",
-                      "label": "Free shipping"
-                    },
-                    {
-                      "value": "paid",
-                      "label": "Paid shipping"
-                    }
-                  ]
+                  "orientation": "horizontal"
                 },
                 "data": {
                   "testid": "np-shippingMethod"
-                }
+                },
+                "children": [
+                  {
+                    "id": "ctl-shippingMethod-free",
+                    "part": "shadcn:radio-group-item",
+                    "props": {
+                      "value": "free",
+                      "text": "Free shipping"
+                    }
+                  },
+                  {
+                    "id": "ctl-shippingMethod-paid",
+                    "part": "shadcn:radio-group-item",
+                    "props": {
+                      "value": "paid",
+                      "text": "Paid shipping"
+                    }
+                  }
+                ]
               },
               {
                 "id": "err-shippingMethod",
@@ -693,21 +717,29 @@
                 "field": "licenseType",
                 "part": "shadcn:radio-group",
                 "props": {
-                  "orientation": "horizontal",
-                  "options": [
-                    {
-                      "value": "single",
-                      "label": "Single seat"
-                    },
-                    {
-                      "value": "team",
-                      "label": "Team"
-                    }
-                  ]
+                  "orientation": "horizontal"
                 },
                 "data": {
                   "testid": "np-licenseType"
-                }
+                },
+                "children": [
+                  {
+                    "id": "ctl-licenseType-single",
+                    "part": "shadcn:radio-group-item",
+                    "props": {
+                      "value": "single",
+                      "text": "Single seat"
+                    }
+                  },
+                  {
+                    "id": "ctl-licenseType-team",
+                    "part": "shadcn:radio-group-item",
+                    "props": {
+                      "value": "team",
+                      "text": "Team"
+                    }
+                  }
+                ]
               },
               {
                 "id": "err-licenseType",
