@@ -25,7 +25,9 @@ export default defineEffect({
 export async function createUnit(ctx: IProjectEffectContext<'create-unit'>): Promise<void> {
   /** UI state holding the draft. */
   const draft = ctx.stores.ui.get() as IUiState
+  /** Unit kind to create. */
   const kind = draft.unitDraftKind.trim()
+  /** Unit id to create, without surrounding blanks. */
   const id = draft.unitDraftId.trim()
   if (!kind || !id) return
   ctx.stores.ui.update((u) => ({ ...u, unitDraftId: '' }))
