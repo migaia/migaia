@@ -18,6 +18,8 @@ type IShadcnContextMenuProps = {
   readonly testId?: string
   readonly children?: ReactNode
   readonly onSelect?: (value: string) => void
+  /** Called with the new open state when the menu opens or closes. */
+  readonly onOpenChange?: (open: boolean) => void
 } & IRootProps
 
 export default definePart({
@@ -31,8 +33,8 @@ export default definePart({
     triggerLabel: 'string',
     testId: 'string'
   },
-  events: ['select'],
-  eventPayloads: { select: { type: 'string' } },
+  events: ['select', 'openChange'],
+  eventPayloads: { select: { type: 'string' }, openChange: { type: 'boolean' } },
   editor: {
     category: 'menu',
     title: { zh: '右键菜单', en: 'Context Menu' },
@@ -89,7 +91,7 @@ export function ShadcnContextMenu(props: IShadcnContextMenuProps) {
   /** Optional explicit `data-testid` attribute. */
   const testAttr = testIdAttr(props.testId)
   return (
-    <ContextMenuPrimitive.Root>
+    <ContextMenuPrimitive.Root onOpenChange={(open) => props.onOpenChange?.(open)}>
       <ContextMenuPrimitive.Trigger asChild>
         <div
           data-slot="context-menu-trigger"
