@@ -21,7 +21,6 @@ import {
   StudioInspectorSection,
   StudioLayoutEditor,
   StudioOutline,
-  StudioStateEditor,
   type INode,
   type IPage,
   type IUnit
@@ -271,18 +270,6 @@ describe('Studio E4 Phase 1 workbench depth controls', () => {
     expect(layoutHtml).toContain('data-testid="layout-direction-column"')
     expect(layoutHtml).toContain('data-testid="layout-gap"')
     expect(layoutHtml).toContain('data-testid="layout-align-center"')
-
-    const stateHtml = renderToStaticMarkup(
-      createElement(StudioStateEditor, {
-        nodeId: 'reload',
-        supportedStates: ['hover', 'focus', 'disabled'],
-        locale: 'zh'
-      })
-    )
-    expect(stateHtml).toContain('data-testid="state-tab-hover"')
-    expect(stateHtml).toContain('data-testid="state-tab-disabled"')
-    expect(stateHtml).toContain('data-testid="state-style-opacity"')
-    expect(stateHtml).toContain('data-testid="state-preview"')
 
     const a11yHtml = renderToStaticMarkup(
       createElement(StudioA11yEditor, {
