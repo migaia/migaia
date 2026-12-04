@@ -13,39 +13,70 @@
     "children": [
       {
         "id": "members-head",
-        "part": "shadcn:tianshu-page-head",
+        "part": "shadcn:stack",
+        "className": "ts-page-head",
         "props": {
-          "title": {
-            "$t": "console:member.title"
-          }
+          "direction": "row",
+          "align": "end",
+          "gap": "6"
         },
         "children": [
           {
-            "id": "members-invite-btn",
-            "part": "console-action-btn",
-            "when": {
-              "derive": "shell-view",
-              "select": "canWrite"
-            },
+            "id": "members-head-text",
+            "part": "shadcn:stack",
             "props": {
-              "label": {
-                "$t": "console:member.inviteBtn"
-              },
-              "variant": "primary",
-              "testId": "invite-member-trigger"
+              "gap": "1"
             },
-            "on": {
-              "press": {
-                "steps": [
-                  {
-                    "effect": "open-dialog",
-                    "args": {
-                      "dialog": "inviteMemberOpen"
-                    }
+            "children": [
+              {
+                "id": "members-head-title",
+                "part": "shadcn:heading",
+                "props": {
+                  "level": 1,
+                  "text": {
+                    "$t": "console:member.title"
                   }
-                ]
+                }
               }
-            }
+            ]
+          },
+          {
+            "id": "members-head-actions",
+            "part": "shadcn:stack",
+            "className": "ts-actions",
+            "props": {
+              "direction": "row",
+              "gap": "2"
+            },
+            "children": [
+              {
+                "id": "members-invite-btn",
+                "part": "console-action-btn",
+                "when": {
+                  "derive": "shell-view",
+                  "select": "canWrite"
+                },
+                "props": {
+                  "label": {
+                    "$t": "console:member.inviteBtn"
+                  },
+                  "variant": "primary",
+                  "testId": "invite-member-trigger"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "open-dialog",
+                        "args": {
+                          "dialog": "inviteMemberOpen"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
           }
         ]
       },

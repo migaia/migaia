@@ -14,7 +14,7 @@ import { memo, useCallback, useMemo, useRef, useEffect } from 'react'
 import { GraphicsVignette as Part_graphics_vignette } from '@migaia/part-plugin-graphics/parts/vignette'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
-import { TianshuPageHeadPart as Part_shadcn_tianshu_page_head } from '@migaia/part-plugin-shadcn/parts/tianshu-page-head'
+import { ShadcnHeading as Part_shadcn_heading } from '@migaia/part-plugin-shadcn/parts/heading'
 import { TianshuAlertPart as Part_shadcn_tianshu_alert } from '@migaia/part-plugin-shadcn/parts/tianshu-alert'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { reportAppError } from '@migaia/part-runtime/shell'
@@ -108,14 +108,34 @@ const Node_signup_brand = memo(function Node_signup_brand() {
   )
 })
 
-/** Node "signup-head" · part shadcn:tianshu-page-head · pages/signup.json */
-const Node_signup_head = memo(function Node_signup_head() {
+/** Node "signup-head-title" · part shadcn:heading · pages/signup.json */
+const Node_signup_head_title = memo(function Node_signup_head_title() {
   const t = useT(i18n)
+  return <Part_shadcn_heading level={1} text={t('console:auth.signupTitle')} />
+})
+
+/** Node "signup-head-subtitle" · part shadcn:text · pages/signup.json */
+const Node_signup_head_subtitle = memo(function Node_signup_head_subtitle() {
+  const t = useT(i18n)
+  return <Part_shadcn_text text={t('console:auth.signupSubtitle')} className={'ts-page-sub'} />
+})
+
+/** Node "signup-head-text" · part shadcn:stack · pages/signup.json */
+const Node_signup_head_text = memo(function Node_signup_head_text() {
   return (
-    <Part_shadcn_tianshu_page_head
-      title={t('console:auth.signupTitle')}
-      subtitle={t('console:auth.signupSubtitle')}
-    />
+    <Part_shadcn_stack gap={'1'}>
+      <Node_signup_head_title />
+      <Node_signup_head_subtitle />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "signup-head" · part shadcn:stack · pages/signup.json */
+const Node_signup_head = memo(function Node_signup_head() {
+  return (
+    <Part_shadcn_stack direction={'row'} align={'end'} gap={'6'} className={'ts-page-head'}>
+      <Node_signup_head_text />
+    </Part_shadcn_stack>
   )
 })
 

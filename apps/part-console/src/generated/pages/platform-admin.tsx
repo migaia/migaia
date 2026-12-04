@@ -53,7 +53,7 @@ import { TianshuCrumbsPart as Part_shadcn_tianshu_crumbs } from '@migaia/part-pl
 import { TianshuSearchTriggerPart as Part_shadcn_tianshu_search_trigger } from '@migaia/part-plugin-shadcn/parts/tianshu-search-trigger'
 import { TianshuSegmentedControlPart as Part_shadcn_tianshu_segmented_control } from '@migaia/part-plugin-shadcn/parts/tianshu-segmented-control'
 import { TianshuAlertPart as Part_shadcn_tianshu_alert } from '@migaia/part-plugin-shadcn/parts/tianshu-alert'
-import { TianshuPageHeadPart as Part_shadcn_tianshu_page_head } from '@migaia/part-plugin-shadcn/parts/tianshu-page-head'
+import { ShadcnHeading as Part_shadcn_heading } from '@migaia/part-plugin-shadcn/parts/heading'
 import { TianshuEmptyStatePart as Part_shadcn_tianshu_empty_state } from '@migaia/part-plugin-shadcn/parts/tianshu-empty-state'
 import { TianshuDataTablePart as Part_shadcn_tianshu_data_table } from '@migaia/part-plugin-shadcn/parts/tianshu-data-table'
 import { TianshuSettingsSectionPart as Part_shadcn_tianshu_settings_section } from '@migaia/part-plugin-shadcn/parts/tianshu-settings-section'
@@ -1726,6 +1726,28 @@ const Node_platform_admin_shell__shell_error_wrap = memo(
   }
 )
 
+/** Node "platform-admin-head-title" · part shadcn:heading · pages/platform-admin.json */
+const Node_platform_admin_head_title = memo(function Node_platform_admin_head_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_heading level={1} text={t('console:platform.title')} />
+})
+
+/** Node "platform-admin-head-subtitle" · part shadcn:text · pages/platform-admin.json */
+const Node_platform_admin_head_subtitle = memo(function Node_platform_admin_head_subtitle() {
+  const t = useT(i18n)
+  return <Part_shadcn_text text={t('console:platform.subtitle')} className={'ts-page-sub'} />
+})
+
+/** Node "platform-admin-head-text" · part shadcn:stack · pages/platform-admin.json */
+const Node_platform_admin_head_text = memo(function Node_platform_admin_head_text() {
+  return (
+    <Part_shadcn_stack gap={'1'}>
+      <Node_platform_admin_head_title />
+      <Node_platform_admin_head_subtitle />
+    </Part_shadcn_stack>
+  )
+})
+
 /** Node "platform-back-org-btn" · part console-action-btn · pages/platform-admin.json */
 const Node_platform_back_org_btn = memo(function Node_platform_back_org_btn() {
   const t = useT(i18n)
@@ -1761,16 +1783,22 @@ const Node_platform_back_org_btn = memo(function Node_platform_back_org_btn() {
   )
 })
 
-/** Node "platform-admin-head" · part shadcn:tianshu-page-head · pages/platform-admin.json */
-const Node_platform_admin_head = memo(function Node_platform_admin_head() {
-  const t = useT(i18n)
+/** Node "platform-admin-head-actions" · part shadcn:stack · pages/platform-admin.json */
+const Node_platform_admin_head_actions = memo(function Node_platform_admin_head_actions() {
   return (
-    <Part_shadcn_tianshu_page_head
-      title={t('console:platform.title')}
-      subtitle={t('console:platform.subtitle')}
-    >
+    <Part_shadcn_stack direction={'row'} gap={'2'} className={'ts-actions'}>
       <Node_platform_back_org_btn />
-    </Part_shadcn_tianshu_page_head>
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "platform-admin-head" · part shadcn:stack · pages/platform-admin.json */
+const Node_platform_admin_head = memo(function Node_platform_admin_head() {
+  return (
+    <Part_shadcn_stack direction={'row'} align={'end'} gap={'6'} className={'ts-page-head'}>
+      <Node_platform_admin_head_text />
+      <Node_platform_admin_head_actions />
+    </Part_shadcn_stack>
   )
 })
 

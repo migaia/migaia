@@ -53,7 +53,7 @@ import { TianshuCrumbsPart as Part_shadcn_tianshu_crumbs } from '@migaia/part-pl
 import { TianshuSearchTriggerPart as Part_shadcn_tianshu_search_trigger } from '@migaia/part-plugin-shadcn/parts/tianshu-search-trigger'
 import { TianshuSegmentedControlPart as Part_shadcn_tianshu_segmented_control } from '@migaia/part-plugin-shadcn/parts/tianshu-segmented-control'
 import { TianshuAlertPart as Part_shadcn_tianshu_alert } from '@migaia/part-plugin-shadcn/parts/tianshu-alert'
-import { TianshuPageHeadPart as Part_shadcn_tianshu_page_head } from '@migaia/part-plugin-shadcn/parts/tianshu-page-head'
+import { ShadcnHeading as Part_shadcn_heading } from '@migaia/part-plugin-shadcn/parts/heading'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
 import { TianshuSettingsSectionPart as Part_shadcn_tianshu_settings_section } from '@migaia/part-plugin-shadcn/parts/tianshu-settings-section'
@@ -1604,14 +1604,34 @@ const Node_profile_shell__shell_error_wrap = memo(function Node_profile_shell__s
   )
 })
 
-/** Node "profile-head" · part shadcn:tianshu-page-head · pages/profile-outbox.json */
-const Node_profile_head = memo(function Node_profile_head() {
+/** Node "profile-head-title" · part shadcn:heading · pages/profile-outbox.json */
+const Node_profile_head_title = memo(function Node_profile_head_title() {
   const t = useT(i18n)
+  return <Part_shadcn_heading level={1} text={t('console:nav.profile')} />
+})
+
+/** Node "profile-head-subtitle" · part shadcn:text · pages/profile-outbox.json */
+const Node_profile_head_subtitle = memo(function Node_profile_head_subtitle() {
+  const t = useT(i18n)
+  return <Part_shadcn_text text={t('console:profile.subtitle')} className={'ts-page-sub'} />
+})
+
+/** Node "profile-head-text" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_head_text = memo(function Node_profile_head_text() {
   return (
-    <Part_shadcn_tianshu_page_head
-      title={t('console:nav.profile')}
-      subtitle={t('console:profile.subtitle')}
-    />
+    <Part_shadcn_stack gap={'1'}>
+      <Node_profile_head_title />
+      <Node_profile_head_subtitle />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "profile-head" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_head = memo(function Node_profile_head() {
+  return (
+    <Part_shadcn_stack direction={'row'} align={'end'} gap={'6'} className={'ts-page-head'}>
+      <Node_profile_head_text />
+    </Part_shadcn_stack>
   )
 })
 

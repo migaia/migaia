@@ -16,42 +16,80 @@
     "children": [
       {
         "id": "governance-head",
-        "part": "shadcn:tianshu-page-head",
+        "part": "shadcn:stack",
+        "className": "ts-page-head",
         "props": {
-          "title": {
-            "$t": "console:gov.title"
-          },
-          "subtitle": {
-            "$t": "console:gov.subtitle"
-          }
+          "direction": "row",
+          "align": "end",
+          "gap": "6"
         },
         "children": [
           {
-            "id": "governance-create-btn",
-            "part": "console-action-btn",
-            "when": {
-              "derive": "governance-view",
-              "select": "canWrite"
-            },
+            "id": "governance-head-text",
+            "part": "shadcn:stack",
             "props": {
-              "label": {
-                "$t": "console:gov.createBtn"
-              },
-              "ariaLabel": {
-                "$t": "console:gov.createBtn"
-              },
-              "variant": "primary",
-              "testId": "governance-create-btn"
+              "gap": "1"
             },
-            "on": {
-              "press": {
-                "steps": [
-                  {
-                    "effect": "gov-open-create"
+            "children": [
+              {
+                "id": "governance-head-title",
+                "part": "shadcn:heading",
+                "props": {
+                  "level": 1,
+                  "text": {
+                    "$t": "console:gov.title"
                   }
-                ]
+                }
+              },
+              {
+                "id": "governance-head-subtitle",
+                "part": "shadcn:text",
+                "className": "ts-page-sub",
+                "props": {
+                  "text": {
+                    "$t": "console:gov.subtitle"
+                  }
+                }
               }
-            }
+            ]
+          },
+          {
+            "id": "governance-head-actions",
+            "part": "shadcn:stack",
+            "className": "ts-actions",
+            "props": {
+              "direction": "row",
+              "gap": "2"
+            },
+            "children": [
+              {
+                "id": "governance-create-btn",
+                "part": "console-action-btn",
+                "when": {
+                  "derive": "governance-view",
+                  "select": "canWrite"
+                },
+                "props": {
+                  "label": {
+                    "$t": "console:gov.createBtn"
+                  },
+                  "ariaLabel": {
+                    "$t": "console:gov.createBtn"
+                  },
+                  "variant": "primary",
+                  "testId": "governance-create-btn"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "gov-open-create"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
           }
         ]
       },

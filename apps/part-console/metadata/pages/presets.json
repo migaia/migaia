@@ -13,38 +13,69 @@
     "children": [
       {
         "id": "presets-head",
-        "part": "shadcn:tianshu-page-head",
+        "part": "shadcn:stack",
+        "className": "ts-page-head",
         "props": {
-          "title": {
-            "$t": "console:preset.title"
-          }
+          "direction": "row",
+          "align": "end",
+          "gap": "6"
         },
         "children": [
           {
-            "id": "presets-create-btn",
-            "part": "console-action-btn",
-            "when": {
-              "derive": "shell-view",
-              "select": "canWrite"
-            },
+            "id": "presets-head-text",
+            "part": "shadcn:stack",
             "props": {
-              "label": {
-                "$t": "console:preset.createBtn"
-              },
-              "variant": "primary"
+              "gap": "1"
             },
-            "on": {
-              "press": {
-                "steps": [
-                  {
-                    "effect": "open-dialog",
-                    "args": {
-                      "dialog": "createPresetOpen"
-                    }
+            "children": [
+              {
+                "id": "presets-head-title",
+                "part": "shadcn:heading",
+                "props": {
+                  "level": 1,
+                  "text": {
+                    "$t": "console:preset.title"
                   }
-                ]
+                }
               }
-            }
+            ]
+          },
+          {
+            "id": "presets-head-actions",
+            "part": "shadcn:stack",
+            "className": "ts-actions",
+            "props": {
+              "direction": "row",
+              "gap": "2"
+            },
+            "children": [
+              {
+                "id": "presets-create-btn",
+                "part": "console-action-btn",
+                "when": {
+                  "derive": "shell-view",
+                  "select": "canWrite"
+                },
+                "props": {
+                  "label": {
+                    "$t": "console:preset.createBtn"
+                  },
+                  "variant": "primary"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "open-dialog",
+                        "args": {
+                          "dialog": "createPresetOpen"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
           }
         ]
       },

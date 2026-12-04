@@ -13,121 +13,152 @@
     "children": [
       {
         "id": "builds-head",
-        "part": "shadcn:tianshu-page-head",
+        "part": "shadcn:stack",
+        "className": "ts-page-head",
         "props": {
-          "title": {
-            "$t": "console:nav.builds"
-          }
+          "direction": "row",
+          "align": "end",
+          "gap": "6"
         },
         "children": [
           {
-            "id": "builds-trigger-btn",
-            "part": "console-action-btn",
-            "when": {
-              "derive": "project-view",
-              "select": "canWrite"
-            },
+            "id": "builds-head-text",
+            "part": "shadcn:stack",
             "props": {
-              "label": {
-                "$t": "console:delivery.buildBtn"
-              },
-              "variant": "primary",
-              "testId": "builds-trigger-btn"
+              "gap": "1"
             },
-            "on": {
-              "press": {
-                "steps": [
-                  {
-                    "effect": "enqueue-build"
+            "children": [
+              {
+                "id": "builds-head-title",
+                "part": "shadcn:heading",
+                "props": {
+                  "level": 1,
+                  "text": {
+                    "$t": "console:nav.builds"
                   }
-                ]
+                }
               }
-            }
+            ]
           },
           {
-            "id": "builds-promote-btn",
-            "part": "console-action-btn",
-            "when": {
-              "derive": "project-view",
-              "select": "canWrite"
-            },
+            "id": "builds-head-actions",
+            "part": "shadcn:stack",
+            "className": "ts-actions",
             "props": {
-              "label": {
-                "$t": "console:delivery.promoteProdBtn"
-              },
-              "variant": "default",
-              "testId": "builds-promote-btn"
+              "direction": "row",
+              "gap": "2"
             },
-            "on": {
-              "press": {
-                "steps": [
-                  {
-                    "effect": "promote-env"
+            "children": [
+              {
+                "id": "builds-trigger-btn",
+                "part": "console-action-btn",
+                "when": {
+                  "derive": "project-view",
+                  "select": "canWrite"
+                },
+                "props": {
+                  "label": {
+                    "$t": "console:delivery.buildBtn"
+                  },
+                  "variant": "primary",
+                  "testId": "builds-trigger-btn"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "enqueue-build"
+                      }
+                    ]
                   }
-                ]
-              }
-            },
-            "bind": {
-              "disabled": {
-                "derive": "builds-audit-view",
-                "select": "noSucceededBuild"
-              }
-            }
-          },
-          {
-            "id": "builds-open-staged-link",
-            "part": "console-action-btn",
-            "when": {
-              "derive": "builds-audit-view",
-              "select": "hasStagedApp"
-            },
-            "props": {
-              "label": {
-                "$t": "console:builds.openStagedApp"
+                }
               },
-              "variant": "ghost",
-              "target": "_blank",
-              "testId": "builds-open-staged-link"
-            },
-            "bind": {
-              "href": {
-                "derive": "builds-audit-view",
-                "select": "stagedAppHref"
-              }
-            }
-          },
-          {
-            "id": "builds-rollback-btn",
-            "part": "console-action-btn",
-            "when": {
-              "derive": "project-view",
-              "select": "canWrite"
-            },
-            "props": {
-              "label": {
-                "$t": "console:builds.rollbackShort"
-              },
-              "variant": "ghost",
-              "testId": "builds-rollback-btn"
-            },
-            "on": {
-              "press": {
-                "steps": [
-                  {
-                    "effect": "open-dialog",
-                    "args": {
-                      "dialog": "rollbackConfirmOpen"
-                    }
+              {
+                "id": "builds-promote-btn",
+                "part": "console-action-btn",
+                "when": {
+                  "derive": "project-view",
+                  "select": "canWrite"
+                },
+                "props": {
+                  "label": {
+                    "$t": "console:delivery.promoteProdBtn"
+                  },
+                  "variant": "default",
+                  "testId": "builds-promote-btn"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "promote-env"
+                      }
+                    ]
                   }
-                ]
+                },
+                "bind": {
+                  "disabled": {
+                    "derive": "builds-audit-view",
+                    "select": "noSucceededBuild"
+                  }
+                }
+              },
+              {
+                "id": "builds-open-staged-link",
+                "part": "console-action-btn",
+                "when": {
+                  "derive": "builds-audit-view",
+                  "select": "hasStagedApp"
+                },
+                "props": {
+                  "label": {
+                    "$t": "console:builds.openStagedApp"
+                  },
+                  "variant": "ghost",
+                  "target": "_blank",
+                  "testId": "builds-open-staged-link"
+                },
+                "bind": {
+                  "href": {
+                    "derive": "builds-audit-view",
+                    "select": "stagedAppHref"
+                  }
+                }
+              },
+              {
+                "id": "builds-rollback-btn",
+                "part": "console-action-btn",
+                "when": {
+                  "derive": "project-view",
+                  "select": "canWrite"
+                },
+                "props": {
+                  "label": {
+                    "$t": "console:builds.rollbackShort"
+                  },
+                  "variant": "ghost",
+                  "testId": "builds-rollback-btn"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "open-dialog",
+                        "args": {
+                          "dialog": "rollbackConfirmOpen"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "bind": {
+                  "disabled": {
+                    "derive": "builds-audit-view",
+                    "select": "noSucceededBuild"
+                  }
+                }
               }
-            },
-            "bind": {
-              "disabled": {
-                "derive": "builds-audit-view",
-                "select": "noSucceededBuild"
-              }
-            }
+            ]
           }
         ]
       },

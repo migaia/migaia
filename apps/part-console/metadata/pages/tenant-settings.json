@@ -13,15 +13,44 @@
     "children": [
       {
         "id": "settings-head",
-        "part": "shadcn:tianshu-page-head",
+        "part": "shadcn:stack",
+        "className": "ts-page-head",
         "props": {
-          "title": {
-            "$t": "console:tenant.settingsTitle"
-          },
-          "subtitle": {
-            "$t": "console:settings.tenantSubtitle"
+          "direction": "row",
+          "align": "end",
+          "gap": "6"
+        },
+        "children": [
+          {
+            "id": "settings-head-text",
+            "part": "shadcn:stack",
+            "props": {
+              "gap": "1"
+            },
+            "children": [
+              {
+                "id": "settings-head-title",
+                "part": "shadcn:heading",
+                "props": {
+                  "level": 1,
+                  "text": {
+                    "$t": "console:tenant.settingsTitle"
+                  }
+                }
+              },
+              {
+                "id": "settings-head-subtitle",
+                "part": "shadcn:text",
+                "className": "ts-page-sub",
+                "props": {
+                  "text": {
+                    "$t": "console:settings.tenantSubtitle"
+                  }
+                }
+              }
+            ]
           }
-        }
+        ]
       },
       {
         "id": "settings-basic-section",

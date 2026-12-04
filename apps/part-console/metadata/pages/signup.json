@@ -60,15 +60,44 @@
       },
       {
         "id": "signup-head",
-        "part": "shadcn:tianshu-page-head",
+        "part": "shadcn:stack",
+        "className": "ts-page-head",
         "props": {
-          "title": {
-            "$t": "console:auth.signupTitle"
-          },
-          "subtitle": {
-            "$t": "console:auth.signupSubtitle"
+          "direction": "row",
+          "align": "end",
+          "gap": "6"
+        },
+        "children": [
+          {
+            "id": "signup-head-text",
+            "part": "shadcn:stack",
+            "props": {
+              "gap": "1"
+            },
+            "children": [
+              {
+                "id": "signup-head-title",
+                "part": "shadcn:heading",
+                "props": {
+                  "level": 1,
+                  "text": {
+                    "$t": "console:auth.signupTitle"
+                  }
+                }
+              },
+              {
+                "id": "signup-head-subtitle",
+                "part": "shadcn:text",
+                "className": "ts-page-sub",
+                "props": {
+                  "text": {
+                    "$t": "console:auth.signupSubtitle"
+                  }
+                }
+              }
+            ]
           }
-        }
+        ]
       },
       {
         "id": "signup-alert",

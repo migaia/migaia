@@ -13,213 +13,253 @@
     "children": [
       {
         "id": "project-head",
-        "part": "shadcn:tianshu-page-head",
-        "bind": {
-          "title": {
-            "derive": "project-view",
-            "select": "projectTitle"
-          },
-          "subtitle": {
-            "derive": "project-view",
-            "select": "graphCountLabel"
-          }
+        "part": "shadcn:stack",
+        "className": "ts-page-head",
+        "props": {
+          "direction": "row",
+          "align": "end",
+          "gap": "6"
         },
         "children": [
           {
-            "id": "project-local-running-chip",
-            "part": "status-pill",
-            "when": {
-              "derive": "project-view",
-              "select": "hasLocalDevSession"
-            },
-            "data": {
-              "testid": "project-local-running-chip"
-            },
-            "bind": {
-              "label": {
-                "derive": "project-view",
-                "select": "localRunningLabel"
-              },
-              "tone": {
-                "derive": "project-view",
-                "select": "localStatusTone"
-              }
-            }
-          },
-          {
-            "id": "project-copy-btn",
-            "part": "console-action-btn",
+            "id": "project-head-text",
+            "part": "shadcn:stack",
             "props": {
-              "label": {
-                "$t": "console:project.copyBtn"
-              },
-              "testId": "project-copy-toggle-btn"
+              "gap": "1"
             },
-            "bind": {
-              "variant": {
-                "derive": "project-view",
-                "select": "copyActionVariant"
-              }
-            },
-            "on": {
-              "press": {
-                "steps": [
-                  {
-                    "effect": "open-dialog",
-                    "args": {
-                      "dialog": "copyProjOpen"
-                    }
+            "children": [
+              {
+                "id": "project-head-title",
+                "part": "shadcn:heading",
+                "props": {
+                  "level": 1
+                },
+                "bind": {
+                  "text": {
+                    "derive": "project-view",
+                    "select": "projectTitle"
                   }
-                ]
-              }
-            }
-          },
-          {
-            "id": "project-sync-governance-btn",
-            "part": "console-action-btn",
-            "when": {
-              "derive": "project-view",
-              "select": "canWrite"
-            },
-            "props": {
-              "label": {
-                "$t": "console:project.syncGovBtn"
+                }
               },
-              "variant": "ghost",
-              "testId": "project-sync-governance-btn"
-            },
-            "on": {
-              "press": {
-                "steps": [
-                  {
-                    "effect": "sync-project-governance"
+              {
+                "id": "project-head-subtitle",
+                "part": "shadcn:text",
+                "className": "ts-page-sub",
+                "bind": {
+                  "text": {
+                    "derive": "project-view",
+                    "select": "graphCountLabel"
                   }
-                ]
+                }
               }
-            }
+            ]
           },
           {
-            "id": "project-link-local-btn",
-            "part": "console-action-btn",
+            "id": "project-head-actions",
+            "part": "shadcn:stack",
+            "className": "ts-actions",
             "props": {
-              "label": {
-                "$t": "console:project.linkLocalBtn"
-              },
-              "variant": "ghost",
-              "testId": "project-link-local-btn"
+              "direction": "row",
+              "gap": "2"
             },
-            "bind": {
-              "disabled": {
-                "derive": "project-view",
-                "select": "isReadOnlyDemo"
-              },
-              "title": {
-                "derive": "project-view",
-                "select": "linkLocalDisabledTitle"
-              }
-            },
-            "on": {
-              "press": {
-                "steps": [
-                  {
-                    "effect": "open-link-folder"
+            "children": [
+              {
+                "id": "project-local-running-chip",
+                "part": "status-pill",
+                "when": {
+                  "derive": "project-view",
+                  "select": "hasLocalDevSession"
+                },
+                "data": {
+                  "testid": "project-local-running-chip"
+                },
+                "bind": {
+                  "label": {
+                    "derive": "project-view",
+                    "select": "localRunningLabel"
+                  },
+                  "tone": {
+                    "derive": "project-view",
+                    "select": "localStatusTone"
                   }
-                ]
-              }
-            }
-          },
-          {
-            "id": "project-build-btn",
-            "part": "console-action-btn",
-            "when": {
-              "derive": "project-view",
-              "select": "canWrite"
-            },
-            "props": {
-              "label": {
-                "$t": "console:delivery.buildBtn"
+                }
               },
-              "variant": "ghost",
-              "testId": "trigger-build-btn"
-            },
-            "on": {
-              "press": {
-                "steps": [
-                  {
-                    "effect": "enqueue-build"
+              {
+                "id": "project-copy-btn",
+                "part": "console-action-btn",
+                "props": {
+                  "label": {
+                    "$t": "console:project.copyBtn"
+                  },
+                  "testId": "project-copy-toggle-btn"
+                },
+                "bind": {
+                  "variant": {
+                    "derive": "project-view",
+                    "select": "copyActionVariant"
                   }
-                ]
-              }
-            }
-          },
-          {
-            "id": "project-open-dev-app",
-            "part": "console-action-btn",
-            "when": {
-              "derive": "project-view",
-              "select": "hasDevApp"
-            },
-            "props": {
-              "label": {
-                "$t": "console:delivery.stageStaging"
-              },
-              "variant": "default",
-              "target": "_blank",
-              "testId": "open-dev-app-link"
-            },
-            "bind": {
-              "href": {
-                "derive": "project-view",
-                "select": "devAppHref"
-              }
-            }
-          },
-          {
-            "id": "project-open-editor-local-btn",
-            "part": "console-action-btn",
-            "when": {
-              "derive": "project-view",
-              "select": "isLocalReachable"
-            },
-            "props": {
-              "label": {
-                "$t": "console:project.openEditorLocalBtn"
-              },
-              "variant": "primary",
-              "testId": "project-open-editor-local-btn"
-            },
-            "on": {
-              "press": {
-                "steps": [
-                  {
-                    "effect": "open-editor",
-                    "args": {
-                      "mode": "local"
-                    }
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "open-dialog",
+                        "args": {
+                          "dialog": "copyProjOpen"
+                        }
+                      }
+                    ]
                   }
-                ]
-              }
-            }
-          },
-          {
-            "id": "project-open-editor-btn",
-            "part": "console-action-btn",
-            "props": {
-              "label": {
-                "$t": "console:project.openEditorBtn"
+                }
               },
-              "variant": "default",
-              "testId": "project-home-primary-btn"
-            },
-            "on": {
-              "press": {
-                "steps": [
-                  {
-                    "effect": "open-editor"
+              {
+                "id": "project-sync-governance-btn",
+                "part": "console-action-btn",
+                "when": {
+                  "derive": "project-view",
+                  "select": "canWrite"
+                },
+                "props": {
+                  "label": {
+                    "$t": "console:project.syncGovBtn"
+                  },
+                  "variant": "ghost",
+                  "testId": "project-sync-governance-btn"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "sync-project-governance"
+                      }
+                    ]
                   }
-                ]
+                }
+              },
+              {
+                "id": "project-link-local-btn",
+                "part": "console-action-btn",
+                "props": {
+                  "label": {
+                    "$t": "console:project.linkLocalBtn"
+                  },
+                  "variant": "ghost",
+                  "testId": "project-link-local-btn"
+                },
+                "bind": {
+                  "disabled": {
+                    "derive": "project-view",
+                    "select": "isReadOnlyDemo"
+                  },
+                  "title": {
+                    "derive": "project-view",
+                    "select": "linkLocalDisabledTitle"
+                  }
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "open-link-folder"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "project-build-btn",
+                "part": "console-action-btn",
+                "when": {
+                  "derive": "project-view",
+                  "select": "canWrite"
+                },
+                "props": {
+                  "label": {
+                    "$t": "console:delivery.buildBtn"
+                  },
+                  "variant": "ghost",
+                  "testId": "trigger-build-btn"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "enqueue-build"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "project-open-dev-app",
+                "part": "console-action-btn",
+                "when": {
+                  "derive": "project-view",
+                  "select": "hasDevApp"
+                },
+                "props": {
+                  "label": {
+                    "$t": "console:delivery.stageStaging"
+                  },
+                  "variant": "default",
+                  "target": "_blank",
+                  "testId": "open-dev-app-link"
+                },
+                "bind": {
+                  "href": {
+                    "derive": "project-view",
+                    "select": "devAppHref"
+                  }
+                }
+              },
+              {
+                "id": "project-open-editor-local-btn",
+                "part": "console-action-btn",
+                "when": {
+                  "derive": "project-view",
+                  "select": "isLocalReachable"
+                },
+                "props": {
+                  "label": {
+                    "$t": "console:project.openEditorLocalBtn"
+                  },
+                  "variant": "primary",
+                  "testId": "project-open-editor-local-btn"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "open-editor",
+                        "args": {
+                          "mode": "local"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "project-open-editor-btn",
+                "part": "console-action-btn",
+                "props": {
+                  "label": {
+                    "$t": "console:project.openEditorBtn"
+                  },
+                  "variant": "default",
+                  "testId": "project-home-primary-btn"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "open-editor"
+                      }
+                    ]
+                  }
+                }
               }
-            }
+            ]
           }
         ]
       },

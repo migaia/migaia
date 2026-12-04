@@ -16,15 +16,44 @@
         "children": [
           {
             "id": "profile-head",
-            "part": "shadcn:tianshu-page-head",
+            "part": "shadcn:stack",
+            "className": "ts-page-head",
             "props": {
-              "title": {
-                "$t": "console:nav.profile"
-              },
-              "subtitle": {
-                "$t": "console:profile.subtitle"
+              "direction": "row",
+              "align": "end",
+              "gap": "6"
+            },
+            "children": [
+              {
+                "id": "profile-head-text",
+                "part": "shadcn:stack",
+                "props": {
+                  "gap": "1"
+                },
+                "children": [
+                  {
+                    "id": "profile-head-title",
+                    "part": "shadcn:heading",
+                    "props": {
+                      "level": 1,
+                      "text": {
+                        "$t": "console:nav.profile"
+                      }
+                    }
+                  },
+                  {
+                    "id": "profile-head-subtitle",
+                    "part": "shadcn:text",
+                    "className": "ts-page-sub",
+                    "props": {
+                      "text": {
+                        "$t": "console:profile.subtitle"
+                      }
+                    }
+                  }
+                ]
               }
-            }
+            ]
           },
           {
             "id": "profile-pat-section",

@@ -14,7 +14,7 @@ import { memo, useCallback, useMemo, useRef, useEffect } from 'react'
 import { GraphicsVignette as Part_graphics_vignette } from '@migaia/part-plugin-graphics/parts/vignette'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
-import { TianshuPageHeadPart as Part_shadcn_tianshu_page_head } from '@migaia/part-plugin-shadcn/parts/tianshu-page-head'
+import { ShadcnHeading as Part_shadcn_heading } from '@migaia/part-plugin-shadcn/parts/heading'
 import { TianshuAlertPart as Part_shadcn_tianshu_alert } from '@migaia/part-plugin-shadcn/parts/tianshu-alert'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { reportAppError } from '@migaia/part-runtime/shell'
@@ -107,14 +107,34 @@ const Node_forgot_brand = memo(function Node_forgot_brand() {
   )
 })
 
-/** Node "forgot-head" · part shadcn:tianshu-page-head · pages/forgot-reset.json */
-const Node_forgot_head = memo(function Node_forgot_head() {
+/** Node "forgot-head-title" · part shadcn:heading · pages/forgot-reset.json */
+const Node_forgot_head_title = memo(function Node_forgot_head_title() {
   const t = useT(i18n)
+  return <Part_shadcn_heading level={1} text={t('console:auth.forgotTitle')} />
+})
+
+/** Node "forgot-head-subtitle" · part shadcn:text · pages/forgot-reset.json */
+const Node_forgot_head_subtitle = memo(function Node_forgot_head_subtitle() {
+  const t = useT(i18n)
+  return <Part_shadcn_text text={t('console:auth.forgotSubtitle')} className={'ts-page-sub'} />
+})
+
+/** Node "forgot-head-text" · part shadcn:stack · pages/forgot-reset.json */
+const Node_forgot_head_text = memo(function Node_forgot_head_text() {
   return (
-    <Part_shadcn_tianshu_page_head
-      title={t('console:auth.forgotTitle')}
-      subtitle={t('console:auth.forgotSubtitle')}
-    />
+    <Part_shadcn_stack gap={'1'}>
+      <Node_forgot_head_title />
+      <Node_forgot_head_subtitle />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "forgot-head" · part shadcn:stack · pages/forgot-reset.json */
+const Node_forgot_head = memo(function Node_forgot_head() {
+  return (
+    <Part_shadcn_stack direction={'row'} align={'end'} gap={'6'} className={'ts-page-head'}>
+      <Node_forgot_head_text />
+    </Part_shadcn_stack>
   )
 })
 

@@ -19,41 +19,79 @@
         "children": [
           {
             "id": "platform-admin-head",
-            "part": "shadcn:tianshu-page-head",
+            "part": "shadcn:stack",
+            "className": "ts-page-head",
             "props": {
-              "title": {
-                "$t": "console:platform.title"
-              },
-              "subtitle": {
-                "$t": "console:platform.subtitle"
-              }
+              "direction": "row",
+              "align": "end",
+              "gap": "6"
             },
             "children": [
               {
-                "id": "platform-back-org-btn",
-                "part": "console-action-btn",
+                "id": "platform-admin-head-text",
+                "part": "shadcn:stack",
                 "props": {
-                  "label": {
-                    "$t": "console:platform.backToOrg"
-                  },
-                  "variant": "outline",
-                  "size": "sm"
+                  "gap": "1"
                 },
-                "on": {
-                  "press": {
-                    "steps": [
-                      {
-                        "effect": "navigate",
-                        "args": {
-                          "path": {
-                            "derive": "platform-admin-view",
-                            "select": "backHref"
-                          }
-                        }
+                "children": [
+                  {
+                    "id": "platform-admin-head-title",
+                    "part": "shadcn:heading",
+                    "props": {
+                      "level": 1,
+                      "text": {
+                        "$t": "console:platform.title"
                       }
-                    ]
+                    }
+                  },
+                  {
+                    "id": "platform-admin-head-subtitle",
+                    "part": "shadcn:text",
+                    "className": "ts-page-sub",
+                    "props": {
+                      "text": {
+                        "$t": "console:platform.subtitle"
+                      }
+                    }
                   }
-                }
+                ]
+              },
+              {
+                "id": "platform-admin-head-actions",
+                "part": "shadcn:stack",
+                "className": "ts-actions",
+                "props": {
+                  "direction": "row",
+                  "gap": "2"
+                },
+                "children": [
+                  {
+                    "id": "platform-back-org-btn",
+                    "part": "console-action-btn",
+                    "props": {
+                      "label": {
+                        "$t": "console:platform.backToOrg"
+                      },
+                      "variant": "outline",
+                      "size": "sm"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "navigate",
+                            "args": {
+                              "path": {
+                                "derive": "platform-admin-view",
+                                "select": "backHref"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
               }
             ]
           },

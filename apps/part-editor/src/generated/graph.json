@@ -2839,6 +2839,34 @@
       }
     },
     {
+      "key": "part:shadcn:heading",
+      "kind": "part",
+      "id": "shadcn:heading",
+      "title": {
+        "zh": "标题",
+        "en": "Heading"
+      },
+      "description": {
+        "zh": "一级到四级标题元素",
+        "en": "Heading element, level 1 to 4."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/heading/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/heading/index.tsx",
+        "line": 48,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnHeading",
+      "propSpec": {
+        "text": "string",
+        "level": "number",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:tianshu-danger-zone",
       "kind": "part",
       "id": "shadcn:tianshu-danger-zone",
@@ -5436,26 +5464,6 @@
       "propSpec": {
         "className": "string",
         "testId": "string"
-      }
-    },
-    {
-      "key": "part:shadcn:tianshu-page-head",
-      "kind": "part",
-      "id": "shadcn:tianshu-page-head",
-      "title": "TianshuPageHead",
-      "description": "Page header with 24px title, subtitle, and right-aligned action slots.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-page-head/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-page-head/index.tsx",
-        "line": 30,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuPageHeadPart",
-      "propSpec": {
-        "title": "string",
-        "subtitle": "string"
       }
     },
     {

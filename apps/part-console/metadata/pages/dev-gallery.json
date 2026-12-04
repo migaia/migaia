@@ -14,15 +14,44 @@
     "children": [
       {
         "id": "gallery-head",
-        "part": "shadcn:tianshu-page-head",
+        "part": "shadcn:stack",
+        "className": "ts-page-head",
         "props": {
-          "title": {
-            "$t": "console:gallery.title"
-          },
-          "subtitle": {
-            "$t": "console:gallery.subtitle"
+          "direction": "row",
+          "align": "end",
+          "gap": "6"
+        },
+        "children": [
+          {
+            "id": "gallery-head-text",
+            "part": "shadcn:stack",
+            "props": {
+              "gap": "1"
+            },
+            "children": [
+              {
+                "id": "gallery-head-title",
+                "part": "shadcn:heading",
+                "props": {
+                  "level": 1,
+                  "text": {
+                    "$t": "console:gallery.title"
+                  }
+                }
+              },
+              {
+                "id": "gallery-head-subtitle",
+                "part": "shadcn:text",
+                "className": "ts-page-sub",
+                "props": {
+                  "text": {
+                    "$t": "console:gallery.subtitle"
+                  }
+                }
+              }
+            ]
           }
-        }
+        ]
       },
       {
         "id": "gallery-alert",
@@ -38,15 +67,44 @@
       },
       {
         "id": "gallery-shaders-head",
-        "part": "shadcn:tianshu-page-head",
+        "part": "shadcn:stack",
+        "className": "ts-page-head",
         "props": {
-          "title": {
-            "$t": "console:gallery.shadersTitle"
-          },
-          "subtitle": {
-            "$t": "console:gallery.shadersSubtitle"
+          "direction": "row",
+          "align": "end",
+          "gap": "6"
+        },
+        "children": [
+          {
+            "id": "gallery-shaders-head-text",
+            "part": "shadcn:stack",
+            "props": {
+              "gap": "1"
+            },
+            "children": [
+              {
+                "id": "gallery-shaders-head-title",
+                "part": "shadcn:heading",
+                "props": {
+                  "level": 1,
+                  "text": {
+                    "$t": "console:gallery.shadersTitle"
+                  }
+                }
+              },
+              {
+                "id": "gallery-shaders-head-subtitle",
+                "part": "shadcn:text",
+                "className": "ts-page-sub",
+                "props": {
+                  "text": {
+                    "$t": "console:gallery.shadersSubtitle"
+                  }
+                }
+              }
+            ]
           }
-        }
+        ]
       },
       {
         "id": "gallery-shaders-grid",

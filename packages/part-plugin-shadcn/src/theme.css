@@ -727,6 +727,10 @@
   margin: var(--s1) 0 0;
   color: var(--text-2);
 }
+/* Subtitle text under a composed page heading. */
+.ts-page-head .ts-page-sub {
+  color: var(--text-2);
+}
 .ts-page-head .ts-actions {
   margin-left: auto;
   display: flex;

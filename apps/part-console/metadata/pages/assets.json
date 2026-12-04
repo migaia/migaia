@@ -13,38 +13,69 @@
     "children": [
       {
         "id": "assets-head",
-        "part": "shadcn:tianshu-page-head",
+        "part": "shadcn:stack",
+        "className": "ts-page-head",
         "props": {
-          "title": {
-            "$t": "console:assets.title"
-          }
+          "direction": "row",
+          "align": "end",
+          "gap": "6"
         },
         "children": [
           {
-            "id": "assets-upload-btn",
-            "part": "console-action-btn",
-            "when": {
-              "derive": "project-view",
-              "select": "canWrite"
-            },
+            "id": "assets-head-text",
+            "part": "shadcn:stack",
             "props": {
-              "label": {
-                "$t": "console:assets.uploadBtn"
-              },
-              "variant": "primary"
+              "gap": "1"
             },
-            "on": {
-              "press": {
-                "steps": [
-                  {
-                    "effect": "open-dialog",
-                    "args": {
-                      "dialog": "uploadAssetOpen"
-                    }
+            "children": [
+              {
+                "id": "assets-head-title",
+                "part": "shadcn:heading",
+                "props": {
+                  "level": 1,
+                  "text": {
+                    "$t": "console:assets.title"
                   }
-                ]
+                }
               }
-            }
+            ]
+          },
+          {
+            "id": "assets-head-actions",
+            "part": "shadcn:stack",
+            "className": "ts-actions",
+            "props": {
+              "direction": "row",
+              "gap": "2"
+            },
+            "children": [
+              {
+                "id": "assets-upload-btn",
+                "part": "console-action-btn",
+                "when": {
+                  "derive": "project-view",
+                  "select": "canWrite"
+                },
+                "props": {
+                  "label": {
+                    "$t": "console:assets.uploadBtn"
+                  },
+                  "variant": "primary"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "open-dialog",
+                        "args": {
+                          "dialog": "uploadAssetOpen"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
           }
         ]
       },
