@@ -84,13 +84,14 @@ type IStarterNode = {
 
 /**
  * Sets the title text of the page's first starter card. The starter composes a card as card >
- * header > title, so the visible title lives on the title node's `text` prop. Throws when the page
- * lacks that node, so a changed starter fails loudly instead of skipping.
+ * header > title, so the visible title lives on the title node's `text` prop. Fails the test when
+ * the page lacks that node, so a changed starter fails loudly instead of skipping.
  */
 function setFirstCardTitle(root: IStarterNode, text: string): void {
   /** Card title node under the first card's header. */
   const title = root.children?.[0]?.children?.[0]?.children?.[0]
-  if (title === undefined) throw new TypeError('starter page has no card title node')
+  expect(title).toBeDefined()
+  if (title === undefined) return
   title.props = { ...title.props, text }
 }
 
