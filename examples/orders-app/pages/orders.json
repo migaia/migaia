@@ -13,7 +13,7 @@
     "context": "shop",
     "children": [
       {
-        "id": "toolbar",
+        "id": "toolbar-card",
         "part": "shadcn:card",
         "children": [
           {
@@ -37,7 +37,7 @@
             ]
           },
           {
-            "id": "toolbar-content",
+            "id": "toolbar",
             "part": "shadcn:card-content",
             "props": {
               "className": "flex flex-wrap items-end gap-3"
