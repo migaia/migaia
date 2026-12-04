@@ -1,4 +1,7 @@
-/** Shared shadcn Input part (`shadcn:input`) emitting `change` (string) and `submit` (Enter key). */
+/**
+ * Shared shadcn Input part (`shadcn:input`) emitting `change` and `blur` (string) and `submit`
+ * (Enter key).
+ */
 import { Input } from '../../ui/input.tsx'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import type { IShadcnPartInput } from '../../helpers.ts'
@@ -13,6 +16,7 @@ type IShadcnInputProps = {
   readonly testId?: string
   readonly onChange?: (value: string) => void
   readonly onSubmit?: () => void
+  readonly onBlur?: (value: string) => void
 } & IRootProps
 
 export default definePart({
@@ -28,15 +32,15 @@ export default definePart({
     readOnly: 'boolean',
     testId: 'string'
   },
-  events: ['change', 'submit'],
-  eventPayloads: { change: { type: 'string' } },
+  events: ['change', 'submit', 'blur'],
+  eventPayloads: { change: { type: 'string' }, blur: { type: 'string' } },
   editor: {
     category: 'form',
     title: { zh: '输入框', en: 'Input' },
     label: 'Input',
     description: {
       zh: '单行文本输入控件',
-      en: 'Single-line text input emitting change and submit events.'
+      en: 'Single-line text input emitting change, submit and blur events.'
     },
     examples: [
       { placeholder: { zh: '搜索…', en: 'Search...' } },
@@ -46,7 +50,7 @@ export default definePart({
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
 
-/** Shared shadcn single-line input emitting string values on `change` and firing `submit` on Enter. */
+/** Shared shadcn single-line input: string values on `change` and `blur`, `submit` on Enter. */
 export function ShadcnInput(props: IShadcnInputProps) {
   /** Optional explicit `data-testid` override when `testId` prop is supplied. */
   const testAttr = props.testId !== undefined ? { 'data-testid': props.testId } : undefined
@@ -61,6 +65,7 @@ export function ShadcnInput(props: IShadcnInputProps) {
       disabled={props.disabled}
       readOnly={props.readOnly}
       onChange={(e) => props.onChange?.(e.target.value)}
+      onBlur={(e) => props.onBlur?.(e.target.value)}
       onKeyDown={(e) => {
         if (e.key === 'Enter') props.onSubmit?.()
       }}
