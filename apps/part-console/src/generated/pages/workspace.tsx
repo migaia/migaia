@@ -31,7 +31,8 @@ import { StatusPill as Part_status_pill } from '../../../metadata/parts/status-p
 import { TianshuActivityTimelinePart as Part_shadcn_tianshu_activity_timeline } from '@migaia/part-plugin-shadcn/parts/tianshu-activity-timeline'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { TianshuPresetCardsPart as Part_shadcn_tianshu_preset_cards } from '@migaia/part-plugin-shadcn/parts/tianshu-preset-cards'
-import { TianshuSegmentedControlPart as Part_shadcn_tianshu_segmented_control } from '@migaia/part-plugin-shadcn/parts/tianshu-segmented-control'
+import { ShadcnSegment as Part_shadcn_segment } from '@migaia/part-plugin-shadcn/parts/segment'
+import { ShadcnSegmented as Part_shadcn_segmented } from '@migaia/part-plugin-shadcn/parts/segmented'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
 import { TianshuDialogPart as Part_shadcn_tianshu_dialog } from '@migaia/part-plugin-shadcn/parts/tianshu-dialog'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
@@ -683,12 +684,27 @@ const Node_create_proj_preset_grid = memo(function Node_create_proj_preset_grid(
   return <Part_shadcn_tianshu_preset_cards items={items} value={value} onChange={onChange} />
 })
 
-/** Node "create-proj-pkg-kind" · part shadcn:tianshu-segmented-control · pages/workspace.json */
+/** Node "create-proj-pkg-kind-segment" · part shadcn:segment · pages/workspace.json */
+const Node_create_proj_pkg_kind_segment = memo(
+  function Node_create_proj_pkg_kind_segment(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const value = (item as any)?.['id']
+    const text = (item as any)?.['label']
+    const disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+  }
+)
+
+/** Node "create-proj-pkg-kind" · part shadcn:segmented · pages/workspace.json */
 const Node_create_proj_pkg_kind = memo(function Node_create_proj_pkg_kind() {
   const t = useT(i18n)
   const store_forms = useStore_forms()
   const value = useSelect(store_forms, sel_forms_newProjectKind)
-  const items = (useDerive_workspace_wizard_view() as any)?.['projectKindOptions']
   const onChange = useCallback(
     async (detail?: unknown) => {
       try {
@@ -699,13 +715,21 @@ const Node_create_proj_pkg_kind = memo(function Node_create_proj_pkg_kind() {
     },
     [store_forms]
   )
+  const tplRows = (useDerive_workspace_wizard_view() as any)?.['projectKindOptions']
   return (
-    <Part_shadcn_tianshu_segmented_control
+    <Part_shadcn_segmented
       ariaLabel={t('console:project.kindLabel')}
       value={value}
-      items={items}
       onChange={onChange}
-    />
+    >
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_create_proj_pkg_kind_segment
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_segmented>
   )
 })
 
@@ -722,12 +746,27 @@ const Node_wizard_step_2_pane = memo(function Node_wizard_step_2_pane() {
   )
 })
 
-/** Node "create-proj-theme-mode" · part shadcn:tianshu-segmented-control · pages/workspace.json */
+/** Node "create-proj-theme-mode-segment" · part shadcn:segment · pages/workspace.json */
+const Node_create_proj_theme_mode_segment = memo(
+  function Node_create_proj_theme_mode_segment(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const value = (item as any)?.['id']
+    const text = (item as any)?.['label']
+    const disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+  }
+)
+
+/** Node "create-proj-theme-mode" · part shadcn:segmented · pages/workspace.json */
 const Node_create_proj_theme_mode = memo(function Node_create_proj_theme_mode() {
   const t = useT(i18n)
   const store_forms = useStore_forms()
   const value = useSelect(store_forms, sel_forms_newProjectThemeMode)
-  const items = (useDerive_workspace_wizard_view() as any)?.['themeModeOptions']
   const onChange = useCallback(
     async (detail?: unknown) => {
       try {
@@ -738,13 +777,21 @@ const Node_create_proj_theme_mode = memo(function Node_create_proj_theme_mode() 
     },
     [store_forms]
   )
+  const tplRows = (useDerive_workspace_wizard_view() as any)?.['themeModeOptions']
   return (
-    <Part_shadcn_tianshu_segmented_control
+    <Part_shadcn_segmented
       ariaLabel={t('console:project.themeModeLabel')}
       value={value}
-      items={items}
       onChange={onChange}
-    />
+    >
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_create_proj_theme_mode_segment
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_segmented>
   )
 })
 
@@ -805,12 +852,27 @@ const Node_create_proj_manifest_preview = memo(function Node_create_proj_manifes
   )
 })
 
-/** Node "create-proj-entry-css" · part shadcn:tianshu-segmented-control · pages/workspace.json */
+/** Node "create-proj-entry-css-segment" · part shadcn:segment · pages/workspace.json */
+const Node_create_proj_entry_css_segment = memo(
+  function Node_create_proj_entry_css_segment(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const value = (item as any)?.['id']
+    const text = (item as any)?.['label']
+    const disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+  }
+)
+
+/** Node "create-proj-entry-css" · part shadcn:segmented · pages/workspace.json */
 const Node_create_proj_entry_css = memo(function Node_create_proj_entry_css() {
   const t = useT(i18n)
   const store_forms = useStore_forms()
   const value = useSelect(store_forms, sel_forms_newProjectEntryCss)
-  const items = (useDerive_workspace_wizard_view() as any)?.['entryCssOptions']
   const onChange = useCallback(
     async (detail?: unknown) => {
       try {
@@ -821,13 +883,21 @@ const Node_create_proj_entry_css = memo(function Node_create_proj_entry_css() {
     },
     [store_forms]
   )
+  const tplRows = (useDerive_workspace_wizard_view() as any)?.['entryCssOptions']
   return (
-    <Part_shadcn_tianshu_segmented_control
+    <Part_shadcn_segmented
       ariaLabel={t('console:project.entryCssLabel')}
       value={value}
-      items={items}
       onChange={onChange}
-    />
+    >
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_create_proj_entry_css_segment
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_segmented>
   )
 })
 

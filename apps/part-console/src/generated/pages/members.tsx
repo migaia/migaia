@@ -27,7 +27,8 @@ import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/par
 import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
-import { TianshuSegmentedControlPart as Part_shadcn_tianshu_segmented_control } from '@migaia/part-plugin-shadcn/parts/tianshu-segmented-control'
+import { ShadcnSegment as Part_shadcn_segment } from '@migaia/part-plugin-shadcn/parts/segment'
+import { ShadcnSegmented as Part_shadcn_segmented } from '@migaia/part-plugin-shadcn/parts/segmented'
 import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
 import { TianshuDialogPart as Part_shadcn_tianshu_dialog } from '@migaia/part-plugin-shadcn/parts/tianshu-dialog'
@@ -137,11 +138,24 @@ const Node_members_search = memo(function Node_members_search() {
   )
 })
 
-/** Node "members-role-filter" · part shadcn:tianshu-segmented-control · pages/members.json */
+/** Node "members-role-filter-segment" · part shadcn:segment · pages/members.json */
+const Node_members_role_filter_segment = memo(function Node_members_role_filter_segment(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const value = (item as any)?.['id']
+  const text = (item as any)?.['label']
+  const disabled = (item as any)?.['disabled']
+  return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+})
+
+/** Node "members-role-filter" · part shadcn:segmented · pages/members.json */
 const Node_members_role_filter = memo(function Node_members_role_filter() {
   const t = useT(i18n)
   const value = useSelect(store_ui, sel_ui_roleFilter)
-  const items = (useDerive_members_outbox_view() as any)?.['roleFilterOptions']
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('roleFilter', detail)
@@ -149,13 +163,21 @@ const Node_members_role_filter = memo(function Node_members_role_filter() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  const tplRows = (useDerive_members_outbox_view() as any)?.['roleFilterOptions']
   return (
-    <Part_shadcn_tianshu_segmented_control
+    <Part_shadcn_segmented
       ariaLabel={t('console:members.colRole')}
       value={value}
-      items={items}
       onChange={onChange}
-    />
+    >
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_members_role_filter_segment
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_segmented>
   )
 })
 
@@ -426,11 +448,24 @@ const Node_members_role_target = memo(function Node_members_role_target() {
   return <Part_shadcn_text text={text} />
 })
 
-/** Node "members-role-picker" · part shadcn:tianshu-segmented-control · pages/members.json */
+/** Node "members-role-picker-segment" · part shadcn:segment · pages/members.json */
+const Node_members_role_picker_segment = memo(function Node_members_role_picker_segment(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const value = (item as any)?.['id']
+  const text = (item as any)?.['label']
+  const disabled = (item as any)?.['disabled']
+  return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+})
+
+/** Node "members-role-picker" · part shadcn:segmented · pages/members.json */
 const Node_members_role_picker = memo(function Node_members_role_picker() {
   const t = useT(i18n)
   const value = useSelect(store_ui, sel_ui_selectedMemberRole)
-  const items = (useDerive_members_outbox_view() as any)?.['roleEditOptions']
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('selectedMemberRole', detail)
@@ -438,13 +473,21 @@ const Node_members_role_picker = memo(function Node_members_role_picker() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  const tplRows = (useDerive_members_outbox_view() as any)?.['roleEditOptions']
   return (
-    <Part_shadcn_tianshu_segmented_control
+    <Part_shadcn_segmented
       ariaLabel={t('console:members.colRole')}
       value={value}
-      items={items}
       onChange={onChange}
-    />
+    >
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_members_role_picker_segment
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_segmented>
   )
 })
 
@@ -556,11 +599,26 @@ const Node_members_grant_ws_field = memo(function Node_members_grant_ws_field() 
   )
 })
 
-/** Node "members-grant-access-picker" · part shadcn:tianshu-segmented-control · pages/members.json */
+/** Node "members-grant-access-picker-segment" · part shadcn:segment · pages/members.json */
+const Node_members_grant_access_picker_segment = memo(
+  function Node_members_grant_access_picker_segment(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const value = (item as any)?.['id']
+    const text = (item as any)?.['label']
+    const disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+  }
+)
+
+/** Node "members-grant-access-picker" · part shadcn:segmented · pages/members.json */
 const Node_members_grant_access_picker = memo(function Node_members_grant_access_picker() {
   const t = useT(i18n)
   const value = useSelect(store_ui, sel_ui_grantAccess)
-  const items = (useDerive_members_outbox_view() as any)?.['grantAccessOptions']
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('grantAccess', detail)
@@ -568,13 +626,21 @@ const Node_members_grant_access_picker = memo(function Node_members_grant_access
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  const tplRows = (useDerive_members_outbox_view() as any)?.['grantAccessOptions']
   return (
-    <Part_shadcn_tianshu_segmented_control
+    <Part_shadcn_segmented
       ariaLabel={t('console:member.accessLabel')}
       value={value}
-      items={items}
       onChange={onChange}
-    />
+    >
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_members_grant_access_picker_segment
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_segmented>
   )
 })
 

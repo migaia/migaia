@@ -16,8 +16,8 @@ import {
   run_select_map_node,
   run_copy_address,
   type IState_forms,
-  useDerive_project_dialogs_view,
   run_load_copy_workspaces,
+  useDerive_project_dialogs_view,
   run_copy_title_change,
   run_validate_copy,
   run_copy_project,
@@ -38,7 +38,8 @@ import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/p
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { useT, useSelect, useStoreInstance } from '@migaia/part-plugin-react/runtime'
 import { TianshuGraphToolbarPart as Part_shadcn_tianshu_graph_toolbar } from '@migaia/part-plugin-shadcn/parts/tianshu-graph-toolbar'
-import { TianshuSegmentedControlPart as Part_shadcn_tianshu_segmented_control } from '@migaia/part-plugin-shadcn/parts/tianshu-segmented-control'
+import { ShadcnSegment as Part_shadcn_segment } from '@migaia/part-plugin-shadcn/parts/segment'
+import { ShadcnSegmented as Part_shadcn_segmented } from '@migaia/part-plugin-shadcn/parts/segmented'
 import { GraphicsGraphControl as Part_graphics_graph_control } from '@migaia/part-plugin-graphics/parts/graph-control'
 import { GraphicsGraphMap3d as Part_graphics_graph_map_3d } from '@migaia/part-plugin-graphics/parts/graph-map-3d'
 import { TianshuGraphInspectorPart as Part_shadcn_tianshu_graph_inspector } from '@migaia/part-plugin-shadcn/parts/tianshu-graph-inspector'
@@ -453,14 +454,26 @@ const Node_project_map_unused_toggle = memo(function Node_project_map_unused_tog
   )
 })
 
-/**
- * Node "project-map-view-mode" · part shadcn:tianshu-segmented-control ·
- * pages/workspaces-projects.json
- */
+/** Node "project-map-view-mode-segment" · part shadcn:segment · pages/workspaces-projects.json */
+const Node_project_map_view_mode_segment = memo(
+  function Node_project_map_view_mode_segment(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const value = (item as any)?.['id']
+    const text = (item as any)?.['label']
+    const disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+  }
+)
+
+/** Node "project-map-view-mode" · part shadcn:segmented · pages/workspaces-projects.json */
 const Node_project_map_view_mode = memo(function Node_project_map_view_mode() {
   const t = useT(i18n)
   const value = useSelect(store_ui, sel_ui_mapViewMode)
-  const items = (useDerive_project_map_view() as any)?.['viewModeOptions']
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('mapViewMode', detail)
@@ -468,13 +481,21 @@ const Node_project_map_view_mode = memo(function Node_project_map_view_mode() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  const tplRows = (useDerive_project_map_view() as any)?.['viewModeOptions']
   return (
-    <Part_shadcn_tianshu_segmented_control
+    <Part_shadcn_segmented
       ariaLabel={t('console:nav.projectMap')}
       value={value}
-      items={items}
       onChange={onChange}
-    />
+    >
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_project_map_view_mode_segment
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_segmented>
   )
 })
 
@@ -484,10 +505,23 @@ const Node_project_map_depth_label = memo(function Node_project_map_depth_label(
   return <Part_shadcn_text text={t('console:map.localGraphLabel')} className={'v2-rail-sec'} />
 })
 
-/**
- * Node "project-map-depth-control" · part shadcn:tianshu-segmented-control ·
- * pages/workspaces-projects.json
- */
+/** Node "project-map-depth-control-segment" · part shadcn:segment · pages/workspaces-projects.json */
+const Node_project_map_depth_control_segment = memo(
+  function Node_project_map_depth_control_segment(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const value = (item as any)?.['id']
+    const text = (item as any)?.['label']
+    const disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+  }
+)
+
+/** Node "project-map-depth-control" · part shadcn:segmented · pages/workspaces-projects.json */
 const Node_project_map_depth_control = memo(function Node_project_map_depth_control() {
   const t = useT(i18n)
   const mountedRef = useRef(true)
@@ -498,7 +532,6 @@ const Node_project_map_depth_control = memo(function Node_project_map_depth_cont
     }
   }, [])
   const value = (useDerive_project_map_view() as any)?.['inspectorDepth']
-  const items = (useDerive_project_map_view() as any)?.['depthOptions']
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_change.current
@@ -510,13 +543,21 @@ const Node_project_map_depth_control = memo(function Node_project_map_depth_cont
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  const tplRows = (useDerive_project_map_view() as any)?.['depthOptions']
   return (
-    <Part_shadcn_tianshu_segmented_control
+    <Part_shadcn_segmented
       ariaLabel={t('console:map.localGraphLabel')}
       value={value}
-      items={items}
       onChange={onChange}
-    />
+    >
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_project_map_depth_control_segment
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_segmented>
   )
 })
 
@@ -858,11 +899,24 @@ const Node_copy_proj_org_label = memo(function Node_copy_proj_org_label() {
   )
 })
 
+/** Node "copy-proj-org-picker-segment" · part shadcn:segment · pages/workspaces-projects.json */
+const Node_copy_proj_org_picker_segment = memo(
+  function Node_copy_proj_org_picker_segment(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const value = (item as any)?.['id']
+    const text = (item as any)?.['label']
+    const disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+  }
+)
+
 const ATTRS_copy_proj_org_picker = { 'data-testid': 'copy-target-org-picker' } as const
-/**
- * Node "copy-proj-org-picker" · part shadcn:tianshu-segmented-control ·
- * pages/workspaces-projects.json
- */
+/** Node "copy-proj-org-picker" · part shadcn:segmented · pages/workspaces-projects.json */
 const Node_copy_proj_org_picker = memo(function Node_copy_proj_org_picker() {
   const t = useT(i18n)
   const mountedRef = useRef(true)
@@ -874,7 +928,6 @@ const Node_copy_proj_org_picker = memo(function Node_copy_proj_org_picker() {
   }, [])
   const store_forms = useStore_forms()
   const value = useSelect(store_forms, sel_forms_copyTargetTenant)
-  const items = (useDerive_project_dialogs_view() as any)?.['copyTenantOptions']
   const genRef_change = useRef(0)
   const onChange = useCallback(
     async (detail?: unknown) => {
@@ -890,14 +943,22 @@ const Node_copy_proj_org_picker = memo(function Node_copy_proj_org_picker() {
     },
     [store_forms]
   )
+  const tplRows = (useDerive_project_dialogs_view() as any)?.['copyTenantOptions']
   return (
-    <Part_shadcn_tianshu_segmented_control
+    <Part_shadcn_segmented
       ariaLabel={t('console:project.copyTargetOrgLabel')}
       value={value}
-      items={items}
       attrs={ATTRS_copy_proj_org_picker}
       onChange={onChange}
-    />
+    >
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_copy_proj_org_picker_segment
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_segmented>
   )
 })
 
@@ -912,15 +973,25 @@ const Node_copy_proj_ws_label = memo(function Node_copy_proj_ws_label() {
   )
 })
 
-/**
- * Node "copy-proj-ws-picker" · part shadcn:tianshu-segmented-control ·
- * pages/workspaces-projects.json
- */
+/** Node "copy-proj-ws-picker-segment" · part shadcn:segment · pages/workspaces-projects.json */
+const Node_copy_proj_ws_picker_segment = memo(function Node_copy_proj_ws_picker_segment(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const value = (item as any)?.['id']
+  const text = (item as any)?.['label']
+  const disabled = (item as any)?.['disabled']
+  return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+})
+
+/** Node "copy-proj-ws-picker" · part shadcn:segmented · pages/workspaces-projects.json */
 const Node_copy_proj_ws_picker = memo(function Node_copy_proj_ws_picker() {
   const t = useT(i18n)
   const store_forms = useStore_forms()
   const value = useSelect(store_forms, sel_forms_copyTargetWorkspace)
-  const items = (useDerive_project_dialogs_view() as any)?.['copyWorkspaceOptions']
   const onChange = useCallback(
     async (detail?: unknown) => {
       try {
@@ -931,13 +1002,21 @@ const Node_copy_proj_ws_picker = memo(function Node_copy_proj_ws_picker() {
     },
     [store_forms]
   )
+  const tplRows = (useDerive_project_dialogs_view() as any)?.['copyWorkspaceOptions']
   return (
-    <Part_shadcn_tianshu_segmented_control
+    <Part_shadcn_segmented
       ariaLabel={t('console:project.copyTargetWsLabel')}
       value={value}
-      items={items}
       onChange={onChange}
-    />
+    >
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_copy_proj_ws_picker_segment
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_segmented>
   )
 })
 
@@ -1153,14 +1232,26 @@ const Node_project_link_meta_field = memo(function Node_project_link_meta_field(
   )
 })
 
-/**
- * Node "project-link-format-picker" · part shadcn:tianshu-segmented-control ·
- * pages/workspaces-projects.json
- */
+/** Node "project-link-format-picker-segment" · part shadcn:segment · pages/workspaces-projects.json */
+const Node_project_link_format_picker_segment = memo(
+  function Node_project_link_format_picker_segment(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const value = (item as any)?.['id']
+    const text = (item as any)?.['label']
+    const disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+  }
+)
+
+/** Node "project-link-format-picker" · part shadcn:segmented · pages/workspaces-projects.json */
 const Node_project_link_format_picker = memo(function Node_project_link_format_picker() {
   const t = useT(i18n)
   const value = useSelect(store_ui, sel_ui_linkLocalFormat)
-  const items = (useDerive_project_dialogs_view() as any)?.['linkFormatOptions']
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('linkLocalFormat', detail)
@@ -1168,13 +1259,21 @@ const Node_project_link_format_picker = memo(function Node_project_link_format_p
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  const tplRows = (useDerive_project_dialogs_view() as any)?.['linkFormatOptions']
   return (
-    <Part_shadcn_tianshu_segmented_control
+    <Part_shadcn_segmented
       ariaLabel={t('console:project.linkConfigLabel')}
       value={value}
-      items={items}
       onChange={onChange}
-    />
+    >
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_project_link_format_picker_segment
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_segmented>
   )
 })
 

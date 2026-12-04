@@ -974,22 +974,7 @@
                               },
                               {
                                 "id": "shell-avatar-theme-seg",
-                                "part": "shadcn:tianshu-segmented-control",
-                                "props": {
-                                  "ariaLabel": {
-                                    "$t": "console:user.theme"
-                                  }
-                                },
-                                "bind": {
-                                  "items": {
-                                    "derive": "shell-view",
-                                    "select": "themeOptions"
-                                  },
-                                  "value": {
-                                    "store": "session",
-                                    "select": "theme"
-                                  }
-                                },
+                                "part": "shadcn:segmented",
                                 "on": {
                                   "change": {
                                     "steps": [
@@ -1003,7 +988,42 @@
                                       }
                                     ]
                                   }
-                                }
+                                },
+                                "props": {
+                                  "ariaLabel": {
+                                    "$t": "console:user.theme"
+                                  }
+                                },
+                                "bind": {
+                                  "value": {
+                                    "store": "session",
+                                    "select": "theme"
+                                  }
+                                },
+                                "template": {
+                                  "rows": {
+                                    "derive": "shell-view",
+                                    "select": "themeOptions"
+                                  },
+                                  "itemKey": "id"
+                                },
+                                "children": [
+                                  {
+                                    "id": "shell-avatar-theme-seg-segment",
+                                    "part": "shadcn:segment",
+                                    "bind": {
+                                      "value": {
+                                        "$item": "id"
+                                      },
+                                      "text": {
+                                        "$item": "label"
+                                      },
+                                      "disabled": {
+                                        "$item": "disabled"
+                                      }
+                                    }
+                                  }
+                                ]
                               }
                             ]
                           },
@@ -1029,22 +1049,7 @@
                               },
                               {
                                 "id": "shell-avatar-locale-seg",
-                                "part": "shadcn:tianshu-segmented-control",
-                                "props": {
-                                  "ariaLabel": {
-                                    "$t": "console:user.locale"
-                                  }
-                                },
-                                "bind": {
-                                  "items": {
-                                    "derive": "shell-view",
-                                    "select": "localeOptions"
-                                  },
-                                  "value": {
-                                    "store": "session",
-                                    "select": "locale"
-                                  }
-                                },
+                                "part": "shadcn:segmented",
                                 "on": {
                                   "change": {
                                     "steps": [
@@ -1058,7 +1063,42 @@
                                       }
                                     ]
                                   }
-                                }
+                                },
+                                "props": {
+                                  "ariaLabel": {
+                                    "$t": "console:user.locale"
+                                  }
+                                },
+                                "bind": {
+                                  "value": {
+                                    "store": "session",
+                                    "select": "locale"
+                                  }
+                                },
+                                "template": {
+                                  "rows": {
+                                    "derive": "shell-view",
+                                    "select": "localeOptions"
+                                  },
+                                  "itemKey": "id"
+                                },
+                                "children": [
+                                  {
+                                    "id": "shell-avatar-locale-seg-segment",
+                                    "part": "shadcn:segment",
+                                    "bind": {
+                                      "value": {
+                                        "$item": "id"
+                                      },
+                                      "text": {
+                                        "$item": "label"
+                                      },
+                                      "disabled": {
+                                        "$item": "disabled"
+                                      }
+                                    }
+                                  }
+                                ]
                               }
                             ]
                           },

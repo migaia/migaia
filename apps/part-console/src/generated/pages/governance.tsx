@@ -22,7 +22,8 @@ import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/par
 import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
-import { TianshuSegmentedControlPart as Part_shadcn_tianshu_segmented_control } from '@migaia/part-plugin-shadcn/parts/tianshu-segmented-control'
+import { ShadcnSegment as Part_shadcn_segment } from '@migaia/part-plugin-shadcn/parts/segment'
+import { ShadcnSegmented as Part_shadcn_segmented } from '@migaia/part-plugin-shadcn/parts/segmented'
 import { TianshuDataTablePart as Part_shadcn_tianshu_data_table } from '@migaia/part-plugin-shadcn/parts/tianshu-data-table'
 import { ConsoleCodeEditor as Part_console_code_editor } from '../../../metadata/parts/console-code-editor.tsx'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
@@ -168,11 +169,26 @@ const Node_governance_scope_bar = memo(function Node_governance_scope_bar() {
   )
 })
 
-/** Node "governance-kind-picker" · part shadcn:tianshu-segmented-control · pages/governance.json */
+/** Node "governance-kind-picker-segment" · part shadcn:segment · pages/governance.json */
+const Node_governance_kind_picker_segment = memo(
+  function Node_governance_kind_picker_segment(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const value = (item as any)?.['id']
+    const text = (item as any)?.['label']
+    const disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+  }
+)
+
+/** Node "governance-kind-picker" · part shadcn:segmented · pages/governance.json */
 const Node_governance_kind_picker = memo(function Node_governance_kind_picker() {
   const t = useT(i18n)
   const value = useSelect(store_ui, sel_ui_assetKindFilter)
-  const items = (useDerive_governance_view() as any)?.['kindOptions']
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('assetKindFilter', detail)
@@ -180,14 +196,22 @@ const Node_governance_kind_picker = memo(function Node_governance_kind_picker() 
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  const tplRows = (useDerive_governance_view() as any)?.['kindOptions']
   return (
-    <Part_shadcn_tianshu_segmented_control
+    <Part_shadcn_segmented
       ariaLabel={t('console:common.kind')}
       value={value}
-      items={items}
       className={'gov-kind-strip'}
       onChange={onChange}
-    />
+    >
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_governance_kind_picker_segment
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_segmented>
   )
 })
 
@@ -578,11 +602,26 @@ const Node_governance_asset_empty = memo(function Node_governance_asset_empty() 
   )
 })
 
-/** Node "gov-detail-tab-picker" · part shadcn:tianshu-segmented-control · pages/governance.json */
+/** Node "gov-detail-tab-picker-segment" · part shadcn:segment · pages/governance.json */
+const Node_gov_detail_tab_picker_segment = memo(
+  function Node_gov_detail_tab_picker_segment(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const value = (item as any)?.['id']
+    const text = (item as any)?.['label']
+    const disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+  }
+)
+
+/** Node "gov-detail-tab-picker" · part shadcn:segmented · pages/governance.json */
 const Node_gov_detail_tab_picker = memo(function Node_gov_detail_tab_picker() {
   const t = useT(i18n)
   const value = useSelect(store_ui, sel_ui_govDetailTab)
-  const items = (useDerive_governance_editor_view() as any)?.['detailTabOptions']
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('govDetailTab', detail)
@@ -590,13 +629,21 @@ const Node_gov_detail_tab_picker = memo(function Node_gov_detail_tab_picker() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  const tplRows = (useDerive_governance_editor_view() as any)?.['detailTabOptions']
   return (
-    <Part_shadcn_tianshu_segmented_control
+    <Part_shadcn_segmented
       ariaLabel={t('console:gov.tabStructured')}
       value={value}
-      items={items}
       onChange={onChange}
-    />
+    >
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_gov_detail_tab_picker_segment
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_segmented>
   )
 })
 
@@ -909,11 +956,26 @@ const Node_gov_ship_target = memo(function Node_gov_ship_target() {
   return <Part_shadcn_text text={text} className={'gov-ledger-name'} />
 })
 
-/** Node "gov-ship-bump-picker" · part shadcn:tianshu-segmented-control · pages/governance.json */
+/** Node "gov-ship-bump-picker-segment" · part shadcn:segment · pages/governance.json */
+const Node_gov_ship_bump_picker_segment = memo(
+  function Node_gov_ship_bump_picker_segment(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const value = (item as any)?.['id']
+    const text = (item as any)?.['label']
+    const disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+  }
+)
+
+/** Node "gov-ship-bump-picker" · part shadcn:segmented · pages/governance.json */
 const Node_gov_ship_bump_picker = memo(function Node_gov_ship_bump_picker() {
   const t = useT(i18n)
   const value = useSelect(store_ui, sel_ui_govShipBump)
-  const items = (useDerive_governance_editor_view() as any)?.['bumpOptions']
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('govShipBump', detail)
@@ -921,21 +983,44 @@ const Node_gov_ship_bump_picker = memo(function Node_gov_ship_bump_picker() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  const tplRows = (useDerive_governance_editor_view() as any)?.['bumpOptions']
   return (
-    <Part_shadcn_tianshu_segmented_control
+    <Part_shadcn_segmented
       ariaLabel={t('console:gov.shipBumpLabel')}
       value={value}
-      items={items}
       onChange={onChange}
-    />
+    >
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_gov_ship_bump_picker_segment
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_segmented>
   )
 })
 
-/** Node "gov-ship-channel-picker" · part shadcn:tianshu-segmented-control · pages/governance.json */
+/** Node "gov-ship-channel-picker-segment" · part shadcn:segment · pages/governance.json */
+const Node_gov_ship_channel_picker_segment = memo(
+  function Node_gov_ship_channel_picker_segment(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const value = (item as any)?.['id']
+    const text = (item as any)?.['label']
+    const disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+  }
+)
+
+/** Node "gov-ship-channel-picker" · part shadcn:segmented · pages/governance.json */
 const Node_gov_ship_channel_picker = memo(function Node_gov_ship_channel_picker() {
   const t = useT(i18n)
   const value = useSelect(store_ui, sel_ui_govShipChannel)
-  const items = (useDerive_governance_editor_view() as any)?.['channelOptions']
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('govShipChannel', detail)
@@ -943,13 +1028,21 @@ const Node_gov_ship_channel_picker = memo(function Node_gov_ship_channel_picker(
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  const tplRows = (useDerive_governance_editor_view() as any)?.['channelOptions']
   return (
-    <Part_shadcn_tianshu_segmented_control
+    <Part_shadcn_segmented
       ariaLabel={t('console:gov.shipChannelLabel')}
       value={value}
-      items={items}
       onChange={onChange}
-    />
+    >
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_gov_ship_channel_picker_segment
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_segmented>
   )
 })
 

@@ -776,22 +776,7 @@
                       },
                       {
                         "id": "create-proj-pkg-kind",
-                        "part": "shadcn:tianshu-segmented-control",
-                        "props": {
-                          "ariaLabel": {
-                            "$t": "console:project.kindLabel"
-                          }
-                        },
-                        "bind": {
-                          "value": {
-                            "store": "forms",
-                            "select": "newProjectKind"
-                          },
-                          "items": {
-                            "derive": "workspace-wizard-view",
-                            "select": "projectKindOptions"
-                          }
-                        },
+                        "part": "shadcn:segmented",
                         "on": {
                           "change": {
                             "steps": [
@@ -806,7 +791,42 @@
                               }
                             ]
                           }
-                        }
+                        },
+                        "props": {
+                          "ariaLabel": {
+                            "$t": "console:project.kindLabel"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "newProjectKind"
+                          }
+                        },
+                        "template": {
+                          "rows": {
+                            "derive": "workspace-wizard-view",
+                            "select": "projectKindOptions"
+                          },
+                          "itemKey": "id"
+                        },
+                        "children": [
+                          {
+                            "id": "create-proj-pkg-kind-segment",
+                            "part": "shadcn:segment",
+                            "bind": {
+                              "value": {
+                                "$item": "id"
+                              },
+                              "text": {
+                                "$item": "label"
+                              },
+                              "disabled": {
+                                "$item": "disabled"
+                              }
+                            }
+                          }
+                        ]
                       }
                     ]
                   },
@@ -827,22 +847,7 @@
                     "children": [
                       {
                         "id": "create-proj-theme-mode",
-                        "part": "shadcn:tianshu-segmented-control",
-                        "props": {
-                          "ariaLabel": {
-                            "$t": "console:project.themeModeLabel"
-                          }
-                        },
-                        "bind": {
-                          "value": {
-                            "store": "forms",
-                            "select": "newProjectThemeMode"
-                          },
-                          "items": {
-                            "derive": "workspace-wizard-view",
-                            "select": "themeModeOptions"
-                          }
-                        },
+                        "part": "shadcn:segmented",
                         "on": {
                           "change": {
                             "steps": [
@@ -857,7 +862,42 @@
                               }
                             ]
                           }
-                        }
+                        },
+                        "props": {
+                          "ariaLabel": {
+                            "$t": "console:project.themeModeLabel"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "newProjectThemeMode"
+                          }
+                        },
+                        "template": {
+                          "rows": {
+                            "derive": "workspace-wizard-view",
+                            "select": "themeModeOptions"
+                          },
+                          "itemKey": "id"
+                        },
+                        "children": [
+                          {
+                            "id": "create-proj-theme-mode-segment",
+                            "part": "shadcn:segment",
+                            "bind": {
+                              "value": {
+                                "$item": "id"
+                              },
+                              "text": {
+                                "$item": "label"
+                              },
+                              "disabled": {
+                                "$item": "disabled"
+                              }
+                            }
+                          }
+                        ]
                       },
                       {
                         "id": "wizard-advanced-toggle",
@@ -920,22 +960,7 @@
                           },
                           {
                             "id": "create-proj-entry-css",
-                            "part": "shadcn:tianshu-segmented-control",
-                            "props": {
-                              "ariaLabel": {
-                                "$t": "console:project.entryCssLabel"
-                              }
-                            },
-                            "bind": {
-                              "value": {
-                                "store": "forms",
-                                "select": "newProjectEntryCss"
-                              },
-                              "items": {
-                                "derive": "workspace-wizard-view",
-                                "select": "entryCssOptions"
-                              }
-                            },
+                            "part": "shadcn:segmented",
                             "on": {
                               "change": {
                                 "steps": [
@@ -950,7 +975,42 @@
                                   }
                                 ]
                               }
-                            }
+                            },
+                            "props": {
+                              "ariaLabel": {
+                                "$t": "console:project.entryCssLabel"
+                              }
+                            },
+                            "bind": {
+                              "value": {
+                                "store": "forms",
+                                "select": "newProjectEntryCss"
+                              }
+                            },
+                            "template": {
+                              "rows": {
+                                "derive": "workspace-wizard-view",
+                                "select": "entryCssOptions"
+                              },
+                              "itemKey": "id"
+                            },
+                            "children": [
+                              {
+                                "id": "create-proj-entry-css-segment",
+                                "part": "shadcn:segment",
+                                "bind": {
+                                  "value": {
+                                    "$item": "id"
+                                  },
+                                  "text": {
+                                    "$item": "label"
+                                  },
+                                  "disabled": {
+                                    "$item": "disabled"
+                                  }
+                                }
+                              }
+                            ]
                           },
                           {
                             "id": "create-proj-repo",

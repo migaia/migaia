@@ -84,23 +84,8 @@
       },
       {
         "id": "materials-scope-filter",
-        "part": "shadcn:tianshu-segmented-control",
+        "part": "shadcn:segmented",
         "className": "gov-seg-compact",
-        "props": {
-          "ariaLabel": {
-            "$t": "console:materials.colScope"
-          }
-        },
-        "bind": {
-          "items": {
-            "derive": "data-materials-view",
-            "select": "scopeOptions"
-          },
-          "value": {
-            "store": "ui",
-            "select": "scopeFilter"
-          }
-        },
         "on": {
           "change": {
             "steps": [
@@ -115,7 +100,42 @@
               }
             ]
           }
-        }
+        },
+        "props": {
+          "ariaLabel": {
+            "$t": "console:materials.colScope"
+          }
+        },
+        "bind": {
+          "value": {
+            "store": "ui",
+            "select": "scopeFilter"
+          }
+        },
+        "template": {
+          "rows": {
+            "derive": "data-materials-view",
+            "select": "scopeOptions"
+          },
+          "itemKey": "id"
+        },
+        "children": [
+          {
+            "id": "materials-scope-filter-segment",
+            "part": "shadcn:segment",
+            "bind": {
+              "value": {
+                "$item": "id"
+              },
+              "text": {
+                "$item": "label"
+              },
+              "disabled": {
+                "$item": "disabled"
+              }
+            }
+          }
+        ]
       },
       {
         "id": "materials-table-scroll",

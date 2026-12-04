@@ -51,7 +51,8 @@ import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/par
 import { ShadcnSeparator as Part_shadcn_separator } from '@migaia/part-plugin-shadcn/parts/separator'
 import { TianshuCrumbsPart as Part_shadcn_tianshu_crumbs } from '@migaia/part-plugin-shadcn/parts/tianshu-crumbs'
 import { TianshuSearchTriggerPart as Part_shadcn_tianshu_search_trigger } from '@migaia/part-plugin-shadcn/parts/tianshu-search-trigger'
-import { TianshuSegmentedControlPart as Part_shadcn_tianshu_segmented_control } from '@migaia/part-plugin-shadcn/parts/tianshu-segmented-control'
+import { ShadcnSegment as Part_shadcn_segment } from '@migaia/part-plugin-shadcn/parts/segment'
+import { ShadcnSegmented as Part_shadcn_segmented } from '@migaia/part-plugin-shadcn/parts/segmented'
 import { ShadcnHeading as Part_shadcn_heading } from '@migaia/part-plugin-shadcn/parts/heading'
 import { TianshuDataTablePart as Part_shadcn_tianshu_data_table } from '@migaia/part-plugin-shadcn/parts/tianshu-data-table'
 import { TianshuToastStackPart as Part_shadcn_tianshu_toast_stack } from '@migaia/part-plugin-shadcn/parts/tianshu-toast-stack'
@@ -1232,7 +1233,26 @@ const Node_platform_admin_shell__shell_avatar_theme_label = memo(
 )
 
 /**
- * Node "platform-admin-shell__shell-avatar-theme-seg" · part shadcn:tianshu-segmented-control ·
+ * Node "platform-admin-shell__shell-avatar-theme-seg-segment" · part shadcn:segment ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_avatar_theme_seg_segment = memo(
+  function Node_platform_admin_shell__shell_avatar_theme_seg_segment(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const value = (item as any)?.['id']
+    const text = (item as any)?.['label']
+    const disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+  }
+)
+
+/**
+ * Node "platform-admin-shell__shell-avatar-theme-seg" · part shadcn:segmented ·
  * pages/platform-admin.json
  */
 const Node_platform_admin_shell__shell_avatar_theme_seg = memo(
@@ -1245,7 +1265,6 @@ const Node_platform_admin_shell__shell_avatar_theme_seg = memo(
         mountedRef.current = false
       }
     }, [])
-    const items = (useDerive_shell_view() as any)?.['themeOptions']
     const value = useSelect(store_session, sel_session_theme)
     const genRef_change = useRef(0)
     const onChange = useCallback(async (detail?: unknown) => {
@@ -1258,13 +1277,17 @@ const Node_platform_admin_shell__shell_avatar_theme_seg = memo(
         reportAppError(__unhandled, i18n)
       }
     }, [])
+    const tplRows = (useDerive_shell_view() as any)?.['themeOptions']
     return (
-      <Part_shadcn_tianshu_segmented_control
-        ariaLabel={t('console:user.theme')}
-        items={items}
-        value={value}
-        onChange={onChange}
-      />
+      <Part_shadcn_segmented ariaLabel={t('console:user.theme')} value={value} onChange={onChange}>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_platform_admin_shell__shell_avatar_theme_seg_segment
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_segmented>
     )
   }
 )
@@ -1302,7 +1325,26 @@ const Node_platform_admin_shell__shell_avatar_locale_label = memo(
 )
 
 /**
- * Node "platform-admin-shell__shell-avatar-locale-seg" · part shadcn:tianshu-segmented-control ·
+ * Node "platform-admin-shell__shell-avatar-locale-seg-segment" · part shadcn:segment ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_avatar_locale_seg_segment = memo(
+  function Node_platform_admin_shell__shell_avatar_locale_seg_segment(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const value = (item as any)?.['id']
+    const text = (item as any)?.['label']
+    const disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+  }
+)
+
+/**
+ * Node "platform-admin-shell__shell-avatar-locale-seg" · part shadcn:segmented ·
  * pages/platform-admin.json
  */
 const Node_platform_admin_shell__shell_avatar_locale_seg = memo(
@@ -1315,7 +1357,6 @@ const Node_platform_admin_shell__shell_avatar_locale_seg = memo(
         mountedRef.current = false
       }
     }, [])
-    const items = (useDerive_shell_view() as any)?.['localeOptions']
     const value = useSelect(store_session, sel_session_locale)
     const genRef_change = useRef(0)
     const onChange = useCallback(async (detail?: unknown) => {
@@ -1328,13 +1369,17 @@ const Node_platform_admin_shell__shell_avatar_locale_seg = memo(
         reportAppError(__unhandled, i18n)
       }
     }, [])
+    const tplRows = (useDerive_shell_view() as any)?.['localeOptions']
     return (
-      <Part_shadcn_tianshu_segmented_control
-        ariaLabel={t('console:user.locale')}
-        items={items}
-        value={value}
-        onChange={onChange}
-      />
+      <Part_shadcn_segmented ariaLabel={t('console:user.locale')} value={value} onChange={onChange}>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_platform_admin_shell__shell_avatar_locale_seg_segment
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_segmented>
     )
   }
 )

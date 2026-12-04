@@ -152,23 +152,8 @@
       },
       {
         "id": "governance-kind-picker",
-        "part": "shadcn:tianshu-segmented-control",
+        "part": "shadcn:segmented",
         "className": "gov-kind-strip",
-        "props": {
-          "ariaLabel": {
-            "$t": "console:common.kind"
-          }
-        },
-        "bind": {
-          "value": {
-            "store": "ui",
-            "select": "assetKindFilter"
-          },
-          "items": {
-            "derive": "governance-view",
-            "select": "kindOptions"
-          }
-        },
         "on": {
           "change": {
             "steps": [
@@ -183,7 +168,42 @@
               }
             ]
           }
-        }
+        },
+        "props": {
+          "ariaLabel": {
+            "$t": "console:common.kind"
+          }
+        },
+        "bind": {
+          "value": {
+            "store": "ui",
+            "select": "assetKindFilter"
+          }
+        },
+        "template": {
+          "rows": {
+            "derive": "governance-view",
+            "select": "kindOptions"
+          },
+          "itemKey": "id"
+        },
+        "children": [
+          {
+            "id": "governance-kind-picker-segment",
+            "part": "shadcn:segment",
+            "bind": {
+              "value": {
+                "$item": "id"
+              },
+              "text": {
+                "$item": "label"
+              },
+              "disabled": {
+                "$item": "disabled"
+              }
+            }
+          }
+        ]
       },
       {
         "id": "governance-asset-list",
@@ -525,22 +545,7 @@
         "children": [
           {
             "id": "gov-detail-tab-picker",
-            "part": "shadcn:tianshu-segmented-control",
-            "props": {
-              "ariaLabel": {
-                "$t": "console:gov.tabStructured"
-              }
-            },
-            "bind": {
-              "value": {
-                "store": "ui",
-                "select": "govDetailTab"
-              },
-              "items": {
-                "derive": "governance-editor-view",
-                "select": "detailTabOptions"
-              }
-            },
+            "part": "shadcn:segmented",
             "on": {
               "change": {
                 "steps": [
@@ -555,7 +560,42 @@
                   }
                 ]
               }
-            }
+            },
+            "props": {
+              "ariaLabel": {
+                "$t": "console:gov.tabStructured"
+              }
+            },
+            "bind": {
+              "value": {
+                "store": "ui",
+                "select": "govDetailTab"
+              }
+            },
+            "template": {
+              "rows": {
+                "derive": "governance-editor-view",
+                "select": "detailTabOptions"
+              },
+              "itemKey": "id"
+            },
+            "children": [
+              {
+                "id": "gov-detail-tab-picker-segment",
+                "part": "shadcn:segment",
+                "bind": {
+                  "value": {
+                    "$item": "id"
+                  },
+                  "text": {
+                    "$item": "label"
+                  },
+                  "disabled": {
+                    "$item": "disabled"
+                  }
+                }
+              }
+            ]
           },
           {
             "id": "gov-structured-theme-wrap",
@@ -952,22 +992,7 @@
               },
               {
                 "id": "gov-ship-bump-picker",
-                "part": "shadcn:tianshu-segmented-control",
-                "props": {
-                  "ariaLabel": {
-                    "$t": "console:gov.shipBumpLabel"
-                  }
-                },
-                "bind": {
-                  "value": {
-                    "store": "ui",
-                    "select": "govShipBump"
-                  },
-                  "items": {
-                    "derive": "governance-editor-view",
-                    "select": "bumpOptions"
-                  }
-                },
+                "part": "shadcn:segmented",
                 "on": {
                   "change": {
                     "steps": [
@@ -982,26 +1007,46 @@
                       }
                     ]
                   }
-                }
-              },
-              {
-                "id": "gov-ship-channel-picker",
-                "part": "shadcn:tianshu-segmented-control",
+                },
                 "props": {
                   "ariaLabel": {
-                    "$t": "console:gov.shipChannelLabel"
+                    "$t": "console:gov.shipBumpLabel"
                   }
                 },
                 "bind": {
                   "value": {
                     "store": "ui",
-                    "select": "govShipChannel"
-                  },
-                  "items": {
-                    "derive": "governance-editor-view",
-                    "select": "channelOptions"
+                    "select": "govShipBump"
                   }
                 },
+                "template": {
+                  "rows": {
+                    "derive": "governance-editor-view",
+                    "select": "bumpOptions"
+                  },
+                  "itemKey": "id"
+                },
+                "children": [
+                  {
+                    "id": "gov-ship-bump-picker-segment",
+                    "part": "shadcn:segment",
+                    "bind": {
+                      "value": {
+                        "$item": "id"
+                      },
+                      "text": {
+                        "$item": "label"
+                      },
+                      "disabled": {
+                        "$item": "disabled"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "gov-ship-channel-picker",
+                "part": "shadcn:segmented",
                 "on": {
                   "change": {
                     "steps": [
@@ -1016,7 +1061,42 @@
                       }
                     ]
                   }
-                }
+                },
+                "props": {
+                  "ariaLabel": {
+                    "$t": "console:gov.shipChannelLabel"
+                  }
+                },
+                "bind": {
+                  "value": {
+                    "store": "ui",
+                    "select": "govShipChannel"
+                  }
+                },
+                "template": {
+                  "rows": {
+                    "derive": "governance-editor-view",
+                    "select": "channelOptions"
+                  },
+                  "itemKey": "id"
+                },
+                "children": [
+                  {
+                    "id": "gov-ship-channel-picker-segment",
+                    "part": "shadcn:segment",
+                    "bind": {
+                      "value": {
+                        "$item": "id"
+                      },
+                      "text": {
+                        "$item": "label"
+                      },
+                      "disabled": {
+                        "$item": "disabled"
+                      }
+                    }
+                  }
+                ]
               },
               {
                 "id": "gov-ship-submit",

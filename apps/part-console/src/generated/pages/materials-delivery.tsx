@@ -6,9 +6,9 @@ import {
   useDerive_project_view,
   run_open_dialog,
   useStore_forms,
-  useDerive_data_materials_view,
   store_ui,
   type IState_ui,
+  useDerive_data_materials_view,
   useDerive_materials_tokens_view,
   useDerive_materials_integrations_view,
   createStore_forms,
@@ -18,7 +18,8 @@ import { memo, useRef, useCallback, useEffect } from 'react'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
 import { reportAppError } from '@migaia/part-runtime/shell'
-import { TianshuSegmentedControlPart as Part_shadcn_tianshu_segmented_control } from '@migaia/part-plugin-shadcn/parts/tianshu-segmented-control'
+import { ShadcnSegment as Part_shadcn_segment } from '@migaia/part-plugin-shadcn/parts/segment'
+import { ShadcnSegmented as Part_shadcn_segmented } from '@migaia/part-plugin-shadcn/parts/segmented'
 import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
 import { TianshuDataTablePart as Part_shadcn_tianshu_data_table } from '@migaia/part-plugin-shadcn/parts/tianshu-data-table'
 import { TianshuTokenSwatchesPart as Part_shadcn_tianshu_token_swatches } from '@migaia/part-plugin-shadcn/parts/tianshu-token-swatches'
@@ -102,13 +103,25 @@ const Node_materials_head = memo(function Node_materials_head() {
   )
 })
 
-/**
- * Node "materials-scope-filter" · part shadcn:tianshu-segmented-control ·
- * pages/materials-delivery.json
- */
+/** Node "materials-scope-filter-segment" · part shadcn:segment · pages/materials-delivery.json */
+const Node_materials_scope_filter_segment = memo(
+  function Node_materials_scope_filter_segment(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const value = (item as any)?.['id']
+    const text = (item as any)?.['label']
+    const disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+  }
+)
+
+/** Node "materials-scope-filter" · part shadcn:segmented · pages/materials-delivery.json */
 const Node_materials_scope_filter = memo(function Node_materials_scope_filter() {
   const t = useT(i18n)
-  const items = (useDerive_data_materials_view() as any)?.['scopeOptions']
   const value = useSelect(store_ui, sel_ui_scopeFilter)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
@@ -117,14 +130,22 @@ const Node_materials_scope_filter = memo(function Node_materials_scope_filter() 
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  const tplRows = (useDerive_data_materials_view() as any)?.['scopeOptions']
   return (
-    <Part_shadcn_tianshu_segmented_control
+    <Part_shadcn_segmented
       ariaLabel={t('console:materials.colScope')}
-      items={items}
       value={value}
       className={'gov-seg-compact'}
       onChange={onChange}
-    />
+    >
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_materials_scope_filter_segment
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_segmented>
   )
 })
 

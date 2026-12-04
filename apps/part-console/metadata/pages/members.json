@@ -125,22 +125,7 @@
           },
           {
             "id": "members-role-filter",
-            "part": "shadcn:tianshu-segmented-control",
-            "props": {
-              "ariaLabel": {
-                "$t": "console:members.colRole"
-              }
-            },
-            "bind": {
-              "value": {
-                "store": "ui",
-                "select": "roleFilter"
-              },
-              "items": {
-                "derive": "members-outbox-view",
-                "select": "roleFilterOptions"
-              }
-            },
+            "part": "shadcn:segmented",
             "on": {
               "change": {
                 "steps": [
@@ -155,7 +140,42 @@
                   }
                 ]
               }
-            }
+            },
+            "props": {
+              "ariaLabel": {
+                "$t": "console:members.colRole"
+              }
+            },
+            "bind": {
+              "value": {
+                "store": "ui",
+                "select": "roleFilter"
+              }
+            },
+            "template": {
+              "rows": {
+                "derive": "members-outbox-view",
+                "select": "roleFilterOptions"
+              },
+              "itemKey": "id"
+            },
+            "children": [
+              {
+                "id": "members-role-filter-segment",
+                "part": "shadcn:segment",
+                "bind": {
+                  "value": {
+                    "$item": "id"
+                  },
+                  "text": {
+                    "$item": "label"
+                  },
+                  "disabled": {
+                    "$item": "disabled"
+                  }
+                }
+              }
+            ]
           }
         ]
       },
@@ -422,22 +442,7 @@
               },
               {
                 "id": "members-role-picker",
-                "part": "shadcn:tianshu-segmented-control",
-                "props": {
-                  "ariaLabel": {
-                    "$t": "console:members.colRole"
-                  }
-                },
-                "bind": {
-                  "value": {
-                    "store": "ui",
-                    "select": "selectedMemberRole"
-                  },
-                  "items": {
-                    "derive": "members-outbox-view",
-                    "select": "roleEditOptions"
-                  }
-                },
+                "part": "shadcn:segmented",
                 "on": {
                   "change": {
                     "steps": [
@@ -452,7 +457,42 @@
                       }
                     ]
                   }
-                }
+                },
+                "props": {
+                  "ariaLabel": {
+                    "$t": "console:members.colRole"
+                  }
+                },
+                "bind": {
+                  "value": {
+                    "store": "ui",
+                    "select": "selectedMemberRole"
+                  }
+                },
+                "template": {
+                  "rows": {
+                    "derive": "members-outbox-view",
+                    "select": "roleEditOptions"
+                  },
+                  "itemKey": "id"
+                },
+                "children": [
+                  {
+                    "id": "members-role-picker-segment",
+                    "part": "shadcn:segment",
+                    "bind": {
+                      "value": {
+                        "$item": "id"
+                      },
+                      "text": {
+                        "$item": "label"
+                      },
+                      "disabled": {
+                        "$item": "disabled"
+                      }
+                    }
+                  }
+                ]
               },
               {
                 "id": "members-role-submit",
@@ -570,22 +610,7 @@
               },
               {
                 "id": "members-grant-access-picker",
-                "part": "shadcn:tianshu-segmented-control",
-                "props": {
-                  "ariaLabel": {
-                    "$t": "console:member.accessLabel"
-                  }
-                },
-                "bind": {
-                  "value": {
-                    "store": "ui",
-                    "select": "grantAccess"
-                  },
-                  "items": {
-                    "derive": "members-outbox-view",
-                    "select": "grantAccessOptions"
-                  }
-                },
+                "part": "shadcn:segmented",
                 "on": {
                   "change": {
                     "steps": [
@@ -600,7 +625,42 @@
                       }
                     ]
                   }
-                }
+                },
+                "props": {
+                  "ariaLabel": {
+                    "$t": "console:member.accessLabel"
+                  }
+                },
+                "bind": {
+                  "value": {
+                    "store": "ui",
+                    "select": "grantAccess"
+                  }
+                },
+                "template": {
+                  "rows": {
+                    "derive": "members-outbox-view",
+                    "select": "grantAccessOptions"
+                  },
+                  "itemKey": "id"
+                },
+                "children": [
+                  {
+                    "id": "members-grant-access-picker-segment",
+                    "part": "shadcn:segment",
+                    "bind": {
+                      "value": {
+                        "$item": "id"
+                      },
+                      "text": {
+                        "$item": "label"
+                      },
+                      "disabled": {
+                        "$item": "disabled"
+                      }
+                    }
+                  }
+                ]
               },
               {
                 "id": "members-grant-actions",
