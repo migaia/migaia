@@ -1490,6 +1490,11 @@
   color: var(--text-2);
   font-size: 13px;
 }
+/* Description text under a composed settings-section heading. */
+.ts-set-sec .ts-set-desc {
+  color: var(--text-2);
+  font-size: 13px;
+}
 .ts-set-sec-danger {
   border-color: color-mix(in oklch, var(--danger) 40%, var(--line-soft));
 }

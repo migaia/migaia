@@ -176,129 +176,210 @@
       },
       {
         "id": "materials-tokens-sec",
-        "part": "shadcn:tianshu-settings-section",
+        "part": "shadcn:stack",
         "when": {
           "derive": "materials-tokens-view",
           "select": "hasThemeTokens"
         },
+        "className": "ts-set-sec",
         "props": {
-          "title": {
-            "$t": "console:materials.tokensTitle"
-          }
+          "gap": "0"
         },
         "children": [
           {
-            "id": "materials-token-swatches",
-            "part": "shadcn:tianshu-token-swatches",
+            "id": "materials-tokens-sec-intro",
+            "part": "shadcn:stack",
             "props": {
-              "tokenHeader": {
-                "$t": "console:materials.colToken"
-              },
-              "darkHeader": {
-                "$t": "console:materials.colDark"
-              },
-              "lightHeader": {
-                "$t": "console:materials.colLight"
-              }
+              "gap": "0"
             },
-            "bind": {
-              "rows": {
-                "derive": "materials-tokens-view",
-                "select": "tokenSwatchRows"
+            "children": [
+              {
+                "id": "materials-tokens-sec-title",
+                "part": "shadcn:heading",
+                "props": {
+                  "level": "3",
+                  "text": {
+                    "$t": "console:materials.tokensTitle"
+                  }
+                }
               }
-            }
+            ]
+          },
+          {
+            "id": "materials-tokens-sec-body",
+            "part": "shadcn:stack",
+            "props": {
+              "gap": "0"
+            },
+            "children": [
+              {
+                "id": "materials-token-swatches",
+                "part": "shadcn:tianshu-token-swatches",
+                "props": {
+                  "tokenHeader": {
+                    "$t": "console:materials.colToken"
+                  },
+                  "darkHeader": {
+                    "$t": "console:materials.colDark"
+                  },
+                  "lightHeader": {
+                    "$t": "console:materials.colLight"
+                  }
+                },
+                "bind": {
+                  "rows": {
+                    "derive": "materials-tokens-view",
+                    "select": "tokenSwatchRows"
+                  }
+                }
+              }
+            ]
           }
         ]
       },
       {
         "id": "materials-messages-sec",
-        "part": "shadcn:tianshu-settings-section",
+        "part": "shadcn:stack",
         "when": {
           "derive": "materials-tokens-view",
           "select": "hasMessages"
         },
+        "className": "ts-set-sec",
         "props": {
-          "title": {
-            "$t": "console:materials.messagesTitle"
-          }
+          "gap": "0"
         },
         "children": [
           {
-            "id": "materials-message-matrix",
-            "part": "shadcn:tianshu-message-matrix",
+            "id": "materials-messages-sec-intro",
+            "part": "shadcn:stack",
             "props": {
-              "keyHeader": {
-                "$t": "console:materials.colKey"
-              },
-              "zhHeader": {
-                "$t": "console:materials.colZh"
-              },
-              "enHeader": {
-                "$t": "console:materials.colEn"
-              },
-              "readOnly": true
+              "gap": "0"
             },
-            "bind": {
-              "rows": {
-                "derive": "materials-tokens-view",
-                "select": "messageMatrixRows"
-              },
-              "activeLocale": {
-                "derive": "materials-tokens-view",
-                "select": "messageMatrixLocale"
+            "children": [
+              {
+                "id": "materials-messages-sec-title",
+                "part": "shadcn:heading",
+                "props": {
+                  "level": "3",
+                  "text": {
+                    "$t": "console:materials.messagesTitle"
+                  }
+                }
               }
-            }
+            ]
+          },
+          {
+            "id": "materials-messages-sec-body",
+            "part": "shadcn:stack",
+            "props": {
+              "gap": "0"
+            },
+            "children": [
+              {
+                "id": "materials-message-matrix",
+                "part": "shadcn:tianshu-message-matrix",
+                "props": {
+                  "keyHeader": {
+                    "$t": "console:materials.colKey"
+                  },
+                  "zhHeader": {
+                    "$t": "console:materials.colZh"
+                  },
+                  "enHeader": {
+                    "$t": "console:materials.colEn"
+                  },
+                  "readOnly": true
+                },
+                "bind": {
+                  "rows": {
+                    "derive": "materials-tokens-view",
+                    "select": "messageMatrixRows"
+                  },
+                  "activeLocale": {
+                    "derive": "materials-tokens-view",
+                    "select": "messageMatrixLocale"
+                  }
+                }
+              }
+            ]
           }
         ]
       },
       {
         "id": "materials-integrations-sec",
-        "part": "shadcn:tianshu-settings-section",
+        "part": "shadcn:stack",
         "when": {
           "derive": "materials-integrations-view",
           "select": "hasIntegrations"
         },
+        "className": "ts-set-sec",
         "props": {
-          "title": {
-            "$t": "console:materials.integrationsTitle"
-          }
+          "gap": "0"
         },
         "children": [
           {
-            "id": "materials-integrations-grid",
+            "id": "materials-integrations-sec-intro",
             "part": "shadcn:stack",
-            "className": "grid grid-cols-3 gap-3",
-            "template": {
-              "rows": {
-                "derive": "materials-integrations-view",
-                "select": "integrationCards"
-              },
-              "itemKey": "id"
+            "props": {
+              "gap": "0"
             },
             "children": [
               {
-                "id": "materials-integration-card",
-                "part": "shadcn:tianshu-integration-card",
-                "bind": {
-                  "name": {
-                    "$item": "name"
-                  },
-                  "category": {
-                    "$item": "category"
-                  },
-                  "version": {
-                    "$item": "version"
-                  },
-                  "statusLabel": {
-                    "$item": "statusLabel"
-                  },
-                  "statusTone": {
-                    "$item": "statusTone"
-                  },
-                  "enabled": {
-                    "$item": "enabled"
+                "id": "materials-integrations-sec-title",
+                "part": "shadcn:heading",
+                "props": {
+                  "level": "3",
+                  "text": {
+                    "$t": "console:materials.integrationsTitle"
                   }
                 }
+              }
+            ]
+          },
+          {
+            "id": "materials-integrations-sec-body",
+            "part": "shadcn:stack",
+            "props": {
+              "gap": "0"
+            },
+            "children": [
+              {
+                "id": "materials-integrations-grid",
+                "part": "shadcn:stack",
+                "className": "grid grid-cols-3 gap-3",
+                "template": {
+                  "rows": {
+                    "derive": "materials-integrations-view",
+                    "select": "integrationCards"
+                  },
+                  "itemKey": "id"
+                },
+                "children": [
+                  {
+                    "id": "materials-integration-card",
+                    "part": "shadcn:tianshu-integration-card",
+                    "bind": {
+                      "name": {
+                        "$item": "name"
+                      },
+                      "category": {
+                        "$item": "category"
+                      },
+                      "version": {
+                        "$item": "version"
+                      },
+                      "statusLabel": {
+                        "$item": "statusLabel"
+                      },
+                      "statusTone": {
+                        "$item": "statusTone"
+                      },
+                      "enabled": {
+                        "$item": "enabled"
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }

@@ -22,7 +22,6 @@ import { TianshuSegmentedControlPart as Part_shadcn_tianshu_segmented_control } 
 import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
 import { TianshuDataTablePart as Part_shadcn_tianshu_data_table } from '@migaia/part-plugin-shadcn/parts/tianshu-data-table'
 import { TianshuTokenSwatchesPart as Part_shadcn_tianshu_token_swatches } from '@migaia/part-plugin-shadcn/parts/tianshu-token-swatches'
-import { TianshuSettingsSectionPart as Part_shadcn_tianshu_settings_section } from '@migaia/part-plugin-shadcn/parts/tianshu-settings-section'
 import { TianshuMessageMatrixPart as Part_shadcn_tianshu_message_matrix } from '@migaia/part-plugin-shadcn/parts/tianshu-message-matrix'
 import { TianshuIntegrationCardPart as Part_shadcn_tianshu_integration_card } from '@migaia/part-plugin-shadcn/parts/tianshu-integration-card'
 import { GraphicsTransition as Part_graphics_transition } from '@migaia/part-plugin-graphics/parts/transition'
@@ -174,6 +173,21 @@ const Node_materials_table_scroll = memo(function Node_materials_table_scroll() 
   )
 })
 
+/** Node "materials-tokens-sec-title" · part shadcn:heading · pages/materials-delivery.json */
+const Node_materials_tokens_sec_title = memo(function Node_materials_tokens_sec_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_heading level={'3'} text={t('console:materials.tokensTitle')} />
+})
+
+/** Node "materials-tokens-sec-intro" · part shadcn:stack · pages/materials-delivery.json */
+const Node_materials_tokens_sec_intro = memo(function Node_materials_tokens_sec_intro() {
+  return (
+    <Part_shadcn_stack gap={'0'}>
+      <Node_materials_tokens_sec_title />
+    </Part_shadcn_stack>
+  )
+})
+
 /**
  * Node "materials-token-swatches" · part shadcn:tianshu-token-swatches ·
  * pages/materials-delivery.json
@@ -191,18 +205,39 @@ const Node_materials_token_swatches = memo(function Node_materials_token_swatche
   )
 })
 
-/**
- * Node "materials-tokens-sec" · part shadcn:tianshu-settings-section ·
- * pages/materials-delivery.json
- */
+/** Node "materials-tokens-sec-body" · part shadcn:stack · pages/materials-delivery.json */
+const Node_materials_tokens_sec_body = memo(function Node_materials_tokens_sec_body() {
+  return (
+    <Part_shadcn_stack gap={'0'}>
+      <Node_materials_token_swatches />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "materials-tokens-sec" · part shadcn:stack · pages/materials-delivery.json */
 const Node_materials_tokens_sec = memo(function Node_materials_tokens_sec() {
-  const t = useT(i18n)
   const cond_0 = (useDerive_materials_tokens_view() as any)?.['hasThemeTokens']
   if (!cond_0) return null
   return (
-    <Part_shadcn_tianshu_settings_section title={t('console:materials.tokensTitle')}>
-      <Node_materials_token_swatches />
-    </Part_shadcn_tianshu_settings_section>
+    <Part_shadcn_stack gap={'0'} className={'ts-set-sec'}>
+      <Node_materials_tokens_sec_intro />
+      <Node_materials_tokens_sec_body />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "materials-messages-sec-title" · part shadcn:heading · pages/materials-delivery.json */
+const Node_materials_messages_sec_title = memo(function Node_materials_messages_sec_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_heading level={'3'} text={t('console:materials.messagesTitle')} />
+})
+
+/** Node "materials-messages-sec-intro" · part shadcn:stack · pages/materials-delivery.json */
+const Node_materials_messages_sec_intro = memo(function Node_materials_messages_sec_intro() {
+  return (
+    <Part_shadcn_stack gap={'0'}>
+      <Node_materials_messages_sec_title />
+    </Part_shadcn_stack>
   )
 })
 
@@ -226,20 +261,45 @@ const Node_materials_message_matrix = memo(function Node_materials_message_matri
   )
 })
 
-/**
- * Node "materials-messages-sec" · part shadcn:tianshu-settings-section ·
- * pages/materials-delivery.json
- */
+/** Node "materials-messages-sec-body" · part shadcn:stack · pages/materials-delivery.json */
+const Node_materials_messages_sec_body = memo(function Node_materials_messages_sec_body() {
+  return (
+    <Part_shadcn_stack gap={'0'}>
+      <Node_materials_message_matrix />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "materials-messages-sec" · part shadcn:stack · pages/materials-delivery.json */
 const Node_materials_messages_sec = memo(function Node_materials_messages_sec() {
-  const t = useT(i18n)
   const cond_0 = (useDerive_materials_tokens_view() as any)?.['hasMessages']
   if (!cond_0) return null
   return (
-    <Part_shadcn_tianshu_settings_section title={t('console:materials.messagesTitle')}>
-      <Node_materials_message_matrix />
-    </Part_shadcn_tianshu_settings_section>
+    <Part_shadcn_stack gap={'0'} className={'ts-set-sec'}>
+      <Node_materials_messages_sec_intro />
+      <Node_materials_messages_sec_body />
+    </Part_shadcn_stack>
   )
 })
+
+/** Node "materials-integrations-sec-title" · part shadcn:heading · pages/materials-delivery.json */
+const Node_materials_integrations_sec_title = memo(
+  function Node_materials_integrations_sec_title() {
+    const t = useT(i18n)
+    return <Part_shadcn_heading level={'3'} text={t('console:materials.integrationsTitle')} />
+  }
+)
+
+/** Node "materials-integrations-sec-intro" · part shadcn:stack · pages/materials-delivery.json */
+const Node_materials_integrations_sec_intro = memo(
+  function Node_materials_integrations_sec_intro() {
+    return (
+      <Part_shadcn_stack gap={'0'}>
+        <Node_materials_integrations_sec_title />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
 /**
  * Node "materials-integration-card" · part shadcn:tianshu-integration-card ·
@@ -286,18 +346,24 @@ const Node_materials_integrations_grid = memo(function Node_materials_integratio
   )
 })
 
-/**
- * Node "materials-integrations-sec" · part shadcn:tianshu-settings-section ·
- * pages/materials-delivery.json
- */
+/** Node "materials-integrations-sec-body" · part shadcn:stack · pages/materials-delivery.json */
+const Node_materials_integrations_sec_body = memo(function Node_materials_integrations_sec_body() {
+  return (
+    <Part_shadcn_stack gap={'0'}>
+      <Node_materials_integrations_grid />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "materials-integrations-sec" · part shadcn:stack · pages/materials-delivery.json */
 const Node_materials_integrations_sec = memo(function Node_materials_integrations_sec() {
-  const t = useT(i18n)
   const cond_0 = (useDerive_materials_integrations_view() as any)?.['hasIntegrations']
   if (!cond_0) return null
   return (
-    <Part_shadcn_tianshu_settings_section title={t('console:materials.integrationsTitle')}>
-      <Node_materials_integrations_grid />
-    </Part_shadcn_tianshu_settings_section>
+    <Part_shadcn_stack gap={'0'} className={'ts-set-sec'}>
+      <Node_materials_integrations_sec_intro />
+      <Node_materials_integrations_sec_body />
+    </Part_shadcn_stack>
   )
 })
 

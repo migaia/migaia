@@ -55,7 +55,6 @@ import { TianshuSegmentedControlPart as Part_shadcn_tianshu_segmented_control } 
 import { ShadcnHeading as Part_shadcn_heading } from '@migaia/part-plugin-shadcn/parts/heading'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
-import { TianshuSettingsSectionPart as Part_shadcn_tianshu_settings_section } from '@migaia/part-plugin-shadcn/parts/tianshu-settings-section'
 import { TianshuDataTablePart as Part_shadcn_tianshu_data_table } from '@migaia/part-plugin-shadcn/parts/tianshu-data-table'
 import { TianshuToastStackPart as Part_shadcn_tianshu_toast_stack } from '@migaia/part-plugin-shadcn/parts/tianshu-toast-stack'
 import { TianshuDialogPart as Part_shadcn_tianshu_dialog } from '@migaia/part-plugin-shadcn/parts/tianshu-dialog'
@@ -1653,6 +1652,28 @@ const Node_profile_head = memo(function Node_profile_head() {
   )
 })
 
+/** Node "profile-pat-section-title" · part shadcn:heading · pages/profile-outbox.json */
+const Node_profile_pat_section_title = memo(function Node_profile_pat_section_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_heading level={'3'} text={t('console:profile.tokenSecTitle')} />
+})
+
+/** Node "profile-pat-section-description" · part shadcn:text · pages/profile-outbox.json */
+const Node_profile_pat_section_description = memo(function Node_profile_pat_section_description() {
+  const t = useT(i18n)
+  return <Part_shadcn_text text={t('console:profile.tokenSecDesc')} className={'ts-set-desc'} />
+})
+
+/** Node "profile-pat-section-intro" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_pat_section_intro = memo(function Node_profile_pat_section_intro() {
+  return (
+    <Part_shadcn_stack gap={'0'}>
+      <Node_profile_pat_section_title />
+      <Node_profile_pat_section_description />
+    </Part_shadcn_stack>
+  )
+})
+
 /** Node "profile-pat-name" · part console-auth-field · pages/profile-outbox.json */
 const Node_profile_pat_name = memo(function Node_profile_pat_name() {
   const t = useT(i18n)
@@ -1723,16 +1744,37 @@ const Node_profile_pat_form = memo(function Node_profile_pat_form() {
   )
 })
 
-/** Node "profile-pat-section" · part shadcn:tianshu-settings-section · pages/profile-outbox.json */
-const Node_profile_pat_section = memo(function Node_profile_pat_section() {
-  const t = useT(i18n)
+/** Node "profile-pat-section-body" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_pat_section_body = memo(function Node_profile_pat_section_body() {
   return (
-    <Part_shadcn_tianshu_settings_section
-      title={t('console:profile.tokenSecTitle')}
-      description={t('console:profile.tokenSecDesc')}
-    >
+    <Part_shadcn_stack gap={'0'}>
       <Node_profile_pat_form />
-    </Part_shadcn_tianshu_settings_section>
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "profile-pat-section" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_pat_section = memo(function Node_profile_pat_section() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-set-sec'}>
+      <Node_profile_pat_section_intro />
+      <Node_profile_pat_section_body />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "profile-outbox-section-title" · part shadcn:heading · pages/profile-outbox.json */
+const Node_profile_outbox_section_title = memo(function Node_profile_outbox_section_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_heading level={'3'} text={t('console:profile.outboxTitle')} />
+})
+
+/** Node "profile-outbox-section-intro" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_outbox_section_intro = memo(function Node_profile_outbox_section_intro() {
+  return (
+    <Part_shadcn_stack gap={'0'}>
+      <Node_profile_outbox_section_title />
+    </Part_shadcn_stack>
   )
 })
 
@@ -1771,13 +1813,46 @@ const Node_profile_outbox_table = memo(function Node_profile_outbox_table() {
   )
 })
 
-/** Node "profile-outbox-section" · part shadcn:tianshu-settings-section · pages/profile-outbox.json */
-const Node_profile_outbox_section = memo(function Node_profile_outbox_section() {
-  const t = useT(i18n)
+/** Node "profile-outbox-section-body" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_outbox_section_body = memo(function Node_profile_outbox_section_body() {
   return (
-    <Part_shadcn_tianshu_settings_section title={t('console:profile.outboxTitle')}>
+    <Part_shadcn_stack gap={'0'}>
       <Node_profile_outbox_table />
-    </Part_shadcn_tianshu_settings_section>
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "profile-outbox-section" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_outbox_section = memo(function Node_profile_outbox_section() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-set-sec'}>
+      <Node_profile_outbox_section_intro />
+      <Node_profile_outbox_section_body />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "profile-session-section-title" · part shadcn:heading · pages/profile-outbox.json */
+const Node_profile_session_section_title = memo(function Node_profile_session_section_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_heading level={'3'} text={t('console:profile.sessionTitle')} />
+})
+
+/** Node "profile-session-section-description" · part shadcn:text · pages/profile-outbox.json */
+const Node_profile_session_section_description = memo(
+  function Node_profile_session_section_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:profile.sessionDesc')} className={'ts-set-desc'} />
+  }
+)
+
+/** Node "profile-session-section-intro" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_session_section_intro = memo(function Node_profile_session_section_intro() {
+  return (
+    <Part_shadcn_stack gap={'0'}>
+      <Node_profile_session_section_title />
+      <Node_profile_session_section_description />
+    </Part_shadcn_stack>
   )
 })
 
@@ -1812,16 +1887,22 @@ const Node_profile_logout_btn = memo(function Node_profile_logout_btn() {
   )
 })
 
-/** Node "profile-session-section" · part shadcn:tianshu-settings-section · pages/profile-outbox.json */
-const Node_profile_session_section = memo(function Node_profile_session_section() {
-  const t = useT(i18n)
+/** Node "profile-session-section-body" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_session_section_body = memo(function Node_profile_session_section_body() {
   return (
-    <Part_shadcn_tianshu_settings_section
-      title={t('console:profile.sessionTitle')}
-      description={t('console:profile.sessionDesc')}
-    >
+    <Part_shadcn_stack gap={'0'}>
       <Node_profile_logout_btn />
-    </Part_shadcn_tianshu_settings_section>
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "profile-session-section" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_session_section = memo(function Node_profile_session_section() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-set-sec'}>
+      <Node_profile_session_section_intro />
+      <Node_profile_session_section_body />
+    </Part_shadcn_stack>
   )
 })
 

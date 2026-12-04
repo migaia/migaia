@@ -2409,27 +2409,6 @@
       }
     },
     {
-      "key": "part:shadcn:tianshu-settings-section",
-      "kind": "part",
-      "id": "shadcn:tianshu-settings-section",
-      "title": "TianshuSettingsSection",
-      "description": "Two-column settings section (280px description column + form controls column).",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-settings-section/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-settings-section/index.tsx",
-        "line": 30,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuSettingsSectionPart",
-      "propSpec": {
-        "title": "string",
-        "description": "string",
-        "danger": "boolean"
-      }
-    },
-    {
       "key": "part:shadcn:alert-dialog",
       "kind": "part",
       "id": "shadcn:alert-dialog",

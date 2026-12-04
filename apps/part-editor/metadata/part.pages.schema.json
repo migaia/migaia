@@ -292,8 +292,6 @@
             "alert-dialog-content",
             "shadcn:sheet-content",
             "sheet-content",
-            "shadcn:tianshu-settings-section",
-            "tianshu-settings-section",
             "shadcn:alert-dialog",
             "alert-dialog",
             "shadcn:dropdown-menu-trigger",

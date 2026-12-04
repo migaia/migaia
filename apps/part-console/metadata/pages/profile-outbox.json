@@ -57,74 +57,108 @@
           },
           {
             "id": "profile-pat-section",
-            "part": "shadcn:tianshu-settings-section",
+            "part": "shadcn:stack",
+            "className": "ts-set-sec",
             "props": {
-              "title": {
-                "$t": "console:profile.tokenSecTitle"
-              },
-              "description": {
-                "$t": "console:profile.tokenSecDesc"
-              }
+              "gap": "0"
             },
             "children": [
               {
-                "id": "profile-pat-form",
-                "part": "console-form-box",
-                "className": "ts-form",
-                "on": {
-                  "submit": {
-                    "steps": [
-                      {
-                        "effect": "auth-create-pat"
-                      }
-                    ]
-                  }
+                "id": "profile-pat-section-intro",
+                "part": "shadcn:stack",
+                "props": {
+                  "gap": "0"
                 },
                 "children": [
                   {
-                    "id": "profile-pat-name",
-                    "part": "console-auth-field",
+                    "id": "profile-pat-section-title",
+                    "part": "shadcn:heading",
                     "props": {
-                      "fieldId": "profile-pat-name",
-                      "label": {
-                        "$t": "console:profile.tokenNameLabel"
-                      },
-                      "placeholder": {
-                        "$t": "console:profile.tokenNameExample"
-                      }
-                    },
-                    "bind": {
-                      "value": {
-                        "store": "forms",
-                        "select": "tokenName"
-                      }
-                    },
-                    "on": {
-                      "change": {
-                        "steps": [
-                          {
-                            "set": {
-                              "store": "forms",
-                              "select": "tokenName"
-                            },
-                            "value": {
-                              "$event": true
-                            }
-                          }
-                        ]
+                      "level": "3",
+                      "text": {
+                        "$t": "console:profile.tokenSecTitle"
                       }
                     }
                   },
                   {
-                    "id": "profile-pat-submit",
-                    "part": "console-action-btn",
+                    "id": "profile-pat-section-description",
+                    "part": "shadcn:text",
+                    "className": "ts-set-desc",
                     "props": {
-                      "label": {
-                        "$t": "console:profile.createPatBtn"
-                      },
-                      "variant": "primary",
-                      "type": "submit"
+                      "text": {
+                        "$t": "console:profile.tokenSecDesc"
+                      }
                     }
+                  }
+                ]
+              },
+              {
+                "id": "profile-pat-section-body",
+                "part": "shadcn:stack",
+                "props": {
+                  "gap": "0"
+                },
+                "children": [
+                  {
+                    "id": "profile-pat-form",
+                    "part": "console-form-box",
+                    "className": "ts-form",
+                    "on": {
+                      "submit": {
+                        "steps": [
+                          {
+                            "effect": "auth-create-pat"
+                          }
+                        ]
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "profile-pat-name",
+                        "part": "console-auth-field",
+                        "props": {
+                          "fieldId": "profile-pat-name",
+                          "label": {
+                            "$t": "console:profile.tokenNameLabel"
+                          },
+                          "placeholder": {
+                            "$t": "console:profile.tokenNameExample"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "tokenName"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "tokenName"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "profile-pat-submit",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:profile.createPatBtn"
+                          },
+                          "variant": "primary",
+                          "type": "submit"
+                        }
+                      }
+                    ]
                   }
                 ]
               }
@@ -132,55 +166,82 @@
           },
           {
             "id": "profile-outbox-section",
-            "part": "shadcn:tianshu-settings-section",
+            "part": "shadcn:stack",
+            "className": "ts-set-sec",
             "props": {
-              "title": {
-                "$t": "console:profile.outboxTitle"
-              }
+              "gap": "0"
             },
             "children": [
               {
-                "id": "profile-outbox-table",
-                "part": "shadcn:tianshu-data-table",
-                "bind": {
-                  "columns": {
-                    "derive": "members-outbox-view",
-                    "select": "outboxColumns"
-                  },
-                  "rows": {
-                    "derive": "members-outbox-view",
-                    "select": "outboxRows"
-                  }
+                "id": "profile-outbox-section-intro",
+                "part": "shadcn:stack",
+                "props": {
+                  "gap": "0"
                 },
                 "children": [
                   {
-                    "id": "profile-outbox-empty",
-                    "part": "shadcn:stack",
-                    "className": "ts-empty",
+                    "id": "profile-outbox-section-title",
+                    "part": "shadcn:heading",
                     "props": {
-                      "gap": "3",
-                      "align": "center"
+                      "level": "3",
+                      "text": {
+                        "$t": "console:profile.outboxTitle"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "profile-outbox-section-body",
+                "part": "shadcn:stack",
+                "props": {
+                  "gap": "0"
+                },
+                "children": [
+                  {
+                    "id": "profile-outbox-table",
+                    "part": "shadcn:tianshu-data-table",
+                    "bind": {
+                      "columns": {
+                        "derive": "members-outbox-view",
+                        "select": "outboxColumns"
+                      },
+                      "rows": {
+                        "derive": "members-outbox-view",
+                        "select": "outboxRows"
+                      }
                     },
                     "children": [
                       {
-                        "id": "profile-outbox-empty-title",
-                        "part": "shadcn:heading",
+                        "id": "profile-outbox-empty",
+                        "part": "shadcn:stack",
+                        "className": "ts-empty",
                         "props": {
-                          "level": "3",
-                          "text": {
-                            "$t": "console:profile.outboxTitle"
+                          "gap": "3",
+                          "align": "center"
+                        },
+                        "children": [
+                          {
+                            "id": "profile-outbox-empty-title",
+                            "part": "shadcn:heading",
+                            "props": {
+                              "level": "3",
+                              "text": {
+                                "$t": "console:profile.outboxTitle"
+                              }
+                            }
+                          },
+                          {
+                            "id": "profile-outbox-empty-description",
+                            "part": "shadcn:text",
+                            "className": "ts-empty-desc",
+                            "props": {
+                              "text": {
+                                "$t": "console:profile.outboxEmpty"
+                              }
+                            }
                           }
-                        }
-                      },
-                      {
-                        "id": "profile-outbox-empty-description",
-                        "part": "shadcn:text",
-                        "className": "ts-empty-desc",
-                        "props": {
-                          "text": {
-                            "$t": "console:profile.outboxEmpty"
-                          }
-                        }
+                        ]
                       }
                     ]
                   }
@@ -190,35 +251,69 @@
           },
           {
             "id": "profile-session-section",
-            "part": "shadcn:tianshu-settings-section",
+            "part": "shadcn:stack",
+            "className": "ts-set-sec",
             "props": {
-              "title": {
-                "$t": "console:profile.sessionTitle"
-              },
-              "description": {
-                "$t": "console:profile.sessionDesc"
-              }
+              "gap": "0"
             },
             "children": [
               {
-                "id": "profile-logout-btn",
-                "part": "console-action-btn",
+                "id": "profile-session-section-intro",
+                "part": "shadcn:stack",
                 "props": {
-                  "label": {
-                    "$t": "console:profile.logoutBtn"
-                  },
-                  "variant": "danger",
-                  "testId": "profile-logout-btn"
+                  "gap": "0"
                 },
-                "on": {
-                  "press": {
-                    "steps": [
-                      {
-                        "effect": "auth-logout"
+                "children": [
+                  {
+                    "id": "profile-session-section-title",
+                    "part": "shadcn:heading",
+                    "props": {
+                      "level": "3",
+                      "text": {
+                        "$t": "console:profile.sessionTitle"
                       }
-                    ]
+                    }
+                  },
+                  {
+                    "id": "profile-session-section-description",
+                    "part": "shadcn:text",
+                    "className": "ts-set-desc",
+                    "props": {
+                      "text": {
+                        "$t": "console:profile.sessionDesc"
+                      }
+                    }
                   }
-                }
+                ]
+              },
+              {
+                "id": "profile-session-section-body",
+                "part": "shadcn:stack",
+                "props": {
+                  "gap": "0"
+                },
+                "children": [
+                  {
+                    "id": "profile-logout-btn",
+                    "part": "console-action-btn",
+                    "props": {
+                      "label": {
+                        "$t": "console:profile.logoutBtn"
+                      },
+                      "variant": "danger",
+                      "testId": "profile-logout-btn"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "auth-logout"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }

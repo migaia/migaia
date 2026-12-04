@@ -54,7 +54,6 @@ import { TianshuSearchTriggerPart as Part_shadcn_tianshu_search_trigger } from '
 import { TianshuSegmentedControlPart as Part_shadcn_tianshu_segmented_control } from '@migaia/part-plugin-shadcn/parts/tianshu-segmented-control'
 import { ShadcnHeading as Part_shadcn_heading } from '@migaia/part-plugin-shadcn/parts/heading'
 import { TianshuDataTablePart as Part_shadcn_tianshu_data_table } from '@migaia/part-plugin-shadcn/parts/tianshu-data-table'
-import { TianshuSettingsSectionPart as Part_shadcn_tianshu_settings_section } from '@migaia/part-plugin-shadcn/parts/tianshu-settings-section'
 import { TianshuToastStackPart as Part_shadcn_tianshu_toast_stack } from '@migaia/part-plugin-shadcn/parts/tianshu-toast-stack'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { TianshuDialogPart as Part_shadcn_tianshu_dialog } from '@migaia/part-plugin-shadcn/parts/tianshu-dialog'
@@ -1823,6 +1822,21 @@ const Node_platform_admin_head = memo(function Node_platform_admin_head() {
   )
 })
 
+/** Node "platform-integrations-sec-title" · part shadcn:heading · pages/platform-admin.json */
+const Node_platform_integrations_sec_title = memo(function Node_platform_integrations_sec_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_heading level={'3'} text={t('console:platform.integrationsTitle')} />
+})
+
+/** Node "platform-integrations-sec-intro" · part shadcn:stack · pages/platform-admin.json */
+const Node_platform_integrations_sec_intro = memo(function Node_platform_integrations_sec_intro() {
+  return (
+    <Part_shadcn_stack gap={'0'}>
+      <Node_platform_integrations_sec_title />
+    </Part_shadcn_stack>
+  )
+})
+
 /** Node "platform-integrations-empty-title" · part shadcn:heading · pages/platform-admin.json */
 const Node_platform_integrations_empty_title = memo(
   function Node_platform_integrations_empty_title() {
@@ -1865,16 +1879,37 @@ const Node_platform_integrations_table = memo(function Node_platform_integration
   )
 })
 
-/**
- * Node "platform-integrations-sec" · part shadcn:tianshu-settings-section ·
- * pages/platform-admin.json
- */
-const Node_platform_integrations_sec = memo(function Node_platform_integrations_sec() {
-  const t = useT(i18n)
+/** Node "platform-integrations-sec-body" · part shadcn:stack · pages/platform-admin.json */
+const Node_platform_integrations_sec_body = memo(function Node_platform_integrations_sec_body() {
   return (
-    <Part_shadcn_tianshu_settings_section title={t('console:platform.integrationsTitle')}>
+    <Part_shadcn_stack gap={'0'}>
       <Node_platform_integrations_table />
-    </Part_shadcn_tianshu_settings_section>
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "platform-integrations-sec" · part shadcn:stack · pages/platform-admin.json */
+const Node_platform_integrations_sec = memo(function Node_platform_integrations_sec() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-set-sec'}>
+      <Node_platform_integrations_sec_intro />
+      <Node_platform_integrations_sec_body />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "platform-presets-sec-title" · part shadcn:heading · pages/platform-admin.json */
+const Node_platform_presets_sec_title = memo(function Node_platform_presets_sec_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_heading level={'3'} text={t('console:platform.presetsTitle')} />
+})
+
+/** Node "platform-presets-sec-intro" · part shadcn:stack · pages/platform-admin.json */
+const Node_platform_presets_sec_intro = memo(function Node_platform_presets_sec_intro() {
+  return (
+    <Part_shadcn_stack gap={'0'}>
+      <Node_platform_presets_sec_title />
+    </Part_shadcn_stack>
   )
 })
 
@@ -1915,13 +1950,37 @@ const Node_platform_presets_table = memo(function Node_platform_presets_table() 
   )
 })
 
-/** Node "platform-presets-sec" · part shadcn:tianshu-settings-section · pages/platform-admin.json */
-const Node_platform_presets_sec = memo(function Node_platform_presets_sec() {
-  const t = useT(i18n)
+/** Node "platform-presets-sec-body" · part shadcn:stack · pages/platform-admin.json */
+const Node_platform_presets_sec_body = memo(function Node_platform_presets_sec_body() {
   return (
-    <Part_shadcn_tianshu_settings_section title={t('console:platform.presetsTitle')}>
+    <Part_shadcn_stack gap={'0'}>
       <Node_platform_presets_table />
-    </Part_shadcn_tianshu_settings_section>
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "platform-presets-sec" · part shadcn:stack · pages/platform-admin.json */
+const Node_platform_presets_sec = memo(function Node_platform_presets_sec() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-set-sec'}>
+      <Node_platform_presets_sec_intro />
+      <Node_platform_presets_sec_body />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "platform-libraries-sec-title" · part shadcn:heading · pages/platform-admin.json */
+const Node_platform_libraries_sec_title = memo(function Node_platform_libraries_sec_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_heading level={'3'} text={t('console:platform.librariesTitle')} />
+})
+
+/** Node "platform-libraries-sec-intro" · part shadcn:stack · pages/platform-admin.json */
+const Node_platform_libraries_sec_intro = memo(function Node_platform_libraries_sec_intro() {
+  return (
+    <Part_shadcn_stack gap={'0'}>
+      <Node_platform_libraries_sec_title />
+    </Part_shadcn_stack>
   )
 })
 
@@ -1962,13 +2021,37 @@ const Node_platform_libraries_table = memo(function Node_platform_libraries_tabl
   )
 })
 
-/** Node "platform-libraries-sec" · part shadcn:tianshu-settings-section · pages/platform-admin.json */
-const Node_platform_libraries_sec = memo(function Node_platform_libraries_sec() {
-  const t = useT(i18n)
+/** Node "platform-libraries-sec-body" · part shadcn:stack · pages/platform-admin.json */
+const Node_platform_libraries_sec_body = memo(function Node_platform_libraries_sec_body() {
   return (
-    <Part_shadcn_tianshu_settings_section title={t('console:platform.librariesTitle')}>
+    <Part_shadcn_stack gap={'0'}>
       <Node_platform_libraries_table />
-    </Part_shadcn_tianshu_settings_section>
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "platform-libraries-sec" · part shadcn:stack · pages/platform-admin.json */
+const Node_platform_libraries_sec = memo(function Node_platform_libraries_sec() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-set-sec'}>
+      <Node_platform_libraries_sec_intro />
+      <Node_platform_libraries_sec_body />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "platform-users-sec-title" · part shadcn:heading · pages/platform-admin.json */
+const Node_platform_users_sec_title = memo(function Node_platform_users_sec_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_heading level={'3'} text={t('console:platform.usersTitle')} />
+})
+
+/** Node "platform-users-sec-intro" · part shadcn:stack · pages/platform-admin.json */
+const Node_platform_users_sec_intro = memo(function Node_platform_users_sec_intro() {
+  return (
+    <Part_shadcn_stack gap={'0'}>
+      <Node_platform_users_sec_title />
+    </Part_shadcn_stack>
   )
 })
 
@@ -2007,13 +2090,22 @@ const Node_platform_users_table = memo(function Node_platform_users_table() {
   )
 })
 
-/** Node "platform-users-sec" · part shadcn:tianshu-settings-section · pages/platform-admin.json */
-const Node_platform_users_sec = memo(function Node_platform_users_sec() {
-  const t = useT(i18n)
+/** Node "platform-users-sec-body" · part shadcn:stack · pages/platform-admin.json */
+const Node_platform_users_sec_body = memo(function Node_platform_users_sec_body() {
   return (
-    <Part_shadcn_tianshu_settings_section title={t('console:platform.usersTitle')}>
+    <Part_shadcn_stack gap={'0'}>
       <Node_platform_users_table />
-    </Part_shadcn_tianshu_settings_section>
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "platform-users-sec" · part shadcn:stack · pages/platform-admin.json */
+const Node_platform_users_sec = memo(function Node_platform_users_sec() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-set-sec'}>
+      <Node_platform_users_sec_intro />
+      <Node_platform_users_sec_body />
+    </Part_shadcn_stack>
   )
 })
 

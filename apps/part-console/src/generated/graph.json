@@ -3086,27 +3086,6 @@
       }
     },
     {
-      "key": "part:shadcn:tianshu-settings-section",
-      "kind": "part",
-      "id": "shadcn:tianshu-settings-section",
-      "title": "TianshuSettingsSection",
-      "description": "Two-column settings section (280px description column + form controls column).",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-settings-section/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-settings-section/index.tsx",
-        "line": 30,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuSettingsSectionPart",
-      "propSpec": {
-        "title": "string",
-        "description": "string",
-        "danger": "boolean"
-      }
-    },
-    {
       "key": "part:shadcn:alert-dialog",
       "kind": "part",
       "id": "shadcn:alert-dialog",
@@ -12691,15 +12670,63 @@
       }
     },
     {
+      "key": "node:profile-outbox/profile-pat-section-intro",
+      "kind": "node",
+      "id": "profile-outbox/profile-pat-section-intro",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 66,
+        "column": 15,
+        "pointer": "/root/slots/content/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-pat-section-title",
+      "kind": "node",
+      "id": "profile-outbox/profile-pat-section-title",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 73,
+        "column": 19,
+        "pointer": "/root/slots/content/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-pat-section-description",
+      "kind": "node",
+      "id": "profile-outbox/profile-pat-section-description",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 83,
+        "column": 19,
+        "pointer": "/root/slots/content/children/1/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-pat-section-body",
+      "kind": "node",
+      "id": "profile-outbox/profile-pat-section-body",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 95,
+        "column": 15,
+        "pointer": "/root/slots/content/children/1/children/1"
+      }
+    },
+    {
       "key": "node:profile-outbox/profile-pat-form",
       "kind": "node",
       "id": "profile-outbox/profile-pat-form",
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 70,
-        "column": 15,
-        "pointer": "/root/slots/content/children/1/children/0"
+        "line": 102,
+        "column": 19,
+        "pointer": "/root/slots/content/children/1/children/1/children/0"
       }
     },
     {
@@ -12709,9 +12736,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 84,
-        "column": 19,
-        "pointer": "/root/slots/content/children/1/children/0/children/0"
+        "line": 116,
+        "column": 23,
+        "pointer": "/root/slots/content/children/1/children/1/children/0/children/0"
       }
     },
     {
@@ -12721,9 +12748,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 118,
-        "column": 19,
-        "pointer": "/root/slots/content/children/1/children/0/children/1"
+        "line": 150,
+        "column": 23,
+        "pointer": "/root/slots/content/children/1/children/1/children/0/children/1"
       }
     },
     {
@@ -12733,9 +12760,45 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 133,
+        "line": 167,
         "column": 11,
         "pointer": "/root/slots/content/children/2"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-outbox-section-intro",
+      "kind": "node",
+      "id": "profile-outbox/profile-outbox-section-intro",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 175,
+        "column": 15,
+        "pointer": "/root/slots/content/children/2/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-outbox-section-title",
+      "kind": "node",
+      "id": "profile-outbox/profile-outbox-section-title",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 182,
+        "column": 19,
+        "pointer": "/root/slots/content/children/2/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-outbox-section-body",
+      "kind": "node",
+      "id": "profile-outbox/profile-outbox-section-body",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 194,
+        "column": 15,
+        "pointer": "/root/slots/content/children/2/children/1"
       }
     },
     {
@@ -12745,9 +12808,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 142,
-        "column": 15,
-        "pointer": "/root/slots/content/children/2/children/0"
+        "line": 201,
+        "column": 19,
+        "pointer": "/root/slots/content/children/2/children/1/children/0"
       }
     },
     {
@@ -12757,9 +12820,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 156,
-        "column": 19,
-        "pointer": "/root/slots/content/children/2/children/0/children/0"
+        "line": 215,
+        "column": 23,
+        "pointer": "/root/slots/content/children/2/children/1/children/0/children/0"
       }
     },
     {
@@ -12769,9 +12832,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 165,
-        "column": 23,
-        "pointer": "/root/slots/content/children/2/children/0/children/0/children/0"
+        "line": 224,
+        "column": 27,
+        "pointer": "/root/slots/content/children/2/children/1/children/0/children/0/children/0"
       }
     },
     {
@@ -12781,9 +12844,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 175,
-        "column": 23,
-        "pointer": "/root/slots/content/children/2/children/0/children/0/children/1"
+        "line": 234,
+        "column": 27,
+        "pointer": "/root/slots/content/children/2/children/1/children/0/children/0/children/1"
       }
     },
     {
@@ -12793,9 +12856,57 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 191,
+        "line": 252,
         "column": 11,
         "pointer": "/root/slots/content/children/3"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-session-section-intro",
+      "kind": "node",
+      "id": "profile-outbox/profile-session-section-intro",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 260,
+        "column": 15,
+        "pointer": "/root/slots/content/children/3/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-session-section-title",
+      "kind": "node",
+      "id": "profile-outbox/profile-session-section-title",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 267,
+        "column": 19,
+        "pointer": "/root/slots/content/children/3/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-session-section-description",
+      "kind": "node",
+      "id": "profile-outbox/profile-session-section-description",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 277,
+        "column": 19,
+        "pointer": "/root/slots/content/children/3/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-session-section-body",
+      "kind": "node",
+      "id": "profile-outbox/profile-session-section-body",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 289,
+        "column": 15,
+        "pointer": "/root/slots/content/children/3/children/1"
       }
     },
     {
@@ -12805,9 +12916,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 203,
-        "column": 15,
-        "pointer": "/root/slots/content/children/3/children/0"
+        "line": 296,
+        "column": 19,
+        "pointer": "/root/slots/content/children/3/children/1/children/0"
       }
     },
     {
@@ -15620,15 +15731,63 @@
       }
     },
     {
+      "key": "node:tenant-settings/settings-basic-section-intro",
+      "kind": "node",
+      "id": "tenant-settings/settings-basic-section-intro",
+      "path": "pages/tenant-settings.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/tenant-settings.json",
+        "line": 63,
+        "column": 11,
+        "pointer": "/root/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:tenant-settings/settings-basic-section-title",
+      "kind": "node",
+      "id": "tenant-settings/settings-basic-section-title",
+      "path": "pages/tenant-settings.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/tenant-settings.json",
+        "line": 70,
+        "column": 15,
+        "pointer": "/root/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:tenant-settings/settings-basic-section-description",
+      "kind": "node",
+      "id": "tenant-settings/settings-basic-section-description",
+      "path": "pages/tenant-settings.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/tenant-settings.json",
+        "line": 80,
+        "column": 15,
+        "pointer": "/root/children/1/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:tenant-settings/settings-basic-section-body",
+      "kind": "node",
+      "id": "tenant-settings/settings-basic-section-body",
+      "path": "pages/tenant-settings.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/tenant-settings.json",
+        "line": 92,
+        "column": 11,
+        "pointer": "/root/children/1/children/1"
+      }
+    },
+    {
       "key": "node:tenant-settings/settings-rename-form",
       "kind": "node",
       "id": "tenant-settings/settings-rename-form",
       "path": "pages/tenant-settings.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenant-settings.json",
-        "line": 67,
-        "column": 11,
-        "pointer": "/root/children/1/children/0"
+        "line": 99,
+        "column": 15,
+        "pointer": "/root/children/1/children/1/children/0"
       }
     },
     {
@@ -15638,9 +15797,9 @@
       "path": "pages/tenant-settings.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenant-settings.json",
-        "line": 81,
-        "column": 15,
-        "pointer": "/root/children/1/children/0/children/0"
+        "line": 113,
+        "column": 19,
+        "pointer": "/root/children/1/children/1/children/0/children/0"
       }
     },
     {
@@ -15650,9 +15809,9 @@
       "path": "pages/tenant-settings.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenant-settings.json",
-        "line": 115,
-        "column": 15,
-        "pointer": "/root/children/1/children/0/children/1"
+        "line": 147,
+        "column": 19,
+        "pointer": "/root/children/1/children/1/children/0/children/1"
       }
     },
     {
@@ -15662,9 +15821,57 @@
       "path": "pages/tenant-settings.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenant-settings.json",
-        "line": 134,
+        "line": 168,
         "column": 7,
         "pointer": "/root/children/2"
+      }
+    },
+    {
+      "key": "node:tenant-settings/settings-team-section-intro",
+      "kind": "node",
+      "id": "tenant-settings/settings-team-section-intro",
+      "path": "pages/tenant-settings.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/tenant-settings.json",
+        "line": 176,
+        "column": 11,
+        "pointer": "/root/children/2/children/0"
+      }
+    },
+    {
+      "key": "node:tenant-settings/settings-team-section-title",
+      "kind": "node",
+      "id": "tenant-settings/settings-team-section-title",
+      "path": "pages/tenant-settings.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/tenant-settings.json",
+        "line": 183,
+        "column": 15,
+        "pointer": "/root/children/2/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:tenant-settings/settings-team-section-description",
+      "kind": "node",
+      "id": "tenant-settings/settings-team-section-description",
+      "path": "pages/tenant-settings.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/tenant-settings.json",
+        "line": 193,
+        "column": 15,
+        "pointer": "/root/children/2/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:tenant-settings/settings-team-section-body",
+      "kind": "node",
+      "id": "tenant-settings/settings-team-section-body",
+      "path": "pages/tenant-settings.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/tenant-settings.json",
+        "line": 205,
+        "column": 11,
+        "pointer": "/root/children/2/children/1"
       }
     },
     {
@@ -15674,9 +15881,9 @@
       "path": "pages/tenant-settings.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenant-settings.json",
-        "line": 146,
-        "column": 11,
-        "pointer": "/root/children/2/children/0"
+        "line": 212,
+        "column": 15,
+        "pointer": "/root/children/2/children/1/children/0"
       }
     },
     {
@@ -15686,9 +15893,9 @@
       "path": "pages/tenant-settings.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenant-settings.json",
-        "line": 160,
-        "column": 15,
-        "pointer": "/root/children/2/children/0/children/0"
+        "line": 226,
+        "column": 19,
+        "pointer": "/root/children/2/children/1/children/0/children/0"
       }
     },
     {
@@ -15698,9 +15905,9 @@
       "path": "pages/tenant-settings.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenant-settings.json",
-        "line": 194,
-        "column": 15,
-        "pointer": "/root/children/2/children/0/children/1"
+        "line": 260,
+        "column": 19,
+        "pointer": "/root/children/2/children/1/children/0/children/1"
       }
     },
     {
@@ -15710,7 +15917,7 @@
       "path": "pages/tenant-settings.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenant-settings.json",
-        "line": 210,
+        "line": 278,
         "column": 7,
         "pointer": "/root/children/3"
       }
@@ -15722,7 +15929,7 @@
       "path": "pages/tenant-settings.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenant-settings.json",
-        "line": 226,
+        "line": 294,
         "column": 11,
         "pointer": "/root/children/3/children/0"
       }
@@ -15734,7 +15941,7 @@
       "path": "pages/tenant-settings.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenant-settings.json",
-        "line": 250,
+        "line": 318,
         "column": 7,
         "pointer": "/root/children/4"
       }
@@ -15746,7 +15953,7 @@
       "path": "pages/tenant-settings.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenant-settings.json",
-        "line": 284,
+        "line": 352,
         "column": 11,
         "pointer": "/root/children/4/children/0"
       }
@@ -15871,15 +16078,51 @@
       }
     },
     {
+      "key": "node:platform-admin/platform-integrations-sec-intro",
+      "kind": "node",
+      "id": "platform-admin/platform-integrations-sec-intro",
+      "path": "pages/platform-admin.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/platform-admin.json",
+        "line": 106,
+        "column": 15,
+        "pointer": "/root/slots/content/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:platform-admin/platform-integrations-sec-title",
+      "kind": "node",
+      "id": "platform-admin/platform-integrations-sec-title",
+      "path": "pages/platform-admin.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/platform-admin.json",
+        "line": 113,
+        "column": 19,
+        "pointer": "/root/slots/content/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:platform-admin/platform-integrations-sec-body",
+      "kind": "node",
+      "id": "platform-admin/platform-integrations-sec-body",
+      "path": "pages/platform-admin.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/platform-admin.json",
+        "line": 125,
+        "column": 15,
+        "pointer": "/root/slots/content/children/1/children/1"
+      }
+    },
+    {
       "key": "node:platform-admin/platform-integrations-table",
       "kind": "node",
       "id": "platform-admin/platform-integrations-table",
       "path": "pages/platform-admin.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/platform-admin.json",
-        "line": 107,
-        "column": 15,
-        "pointer": "/root/slots/content/children/1/children/0"
+        "line": 132,
+        "column": 19,
+        "pointer": "/root/slots/content/children/1/children/1/children/0"
       }
     },
     {
@@ -15889,9 +16132,9 @@
       "path": "pages/platform-admin.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/platform-admin.json",
-        "line": 121,
-        "column": 19,
-        "pointer": "/root/slots/content/children/1/children/0/children/0"
+        "line": 146,
+        "column": 23,
+        "pointer": "/root/slots/content/children/1/children/1/children/0/children/0"
       }
     },
     {
@@ -15901,9 +16144,9 @@
       "path": "pages/platform-admin.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/platform-admin.json",
-        "line": 130,
-        "column": 23,
-        "pointer": "/root/slots/content/children/1/children/0/children/0/children/0"
+        "line": 155,
+        "column": 27,
+        "pointer": "/root/slots/content/children/1/children/1/children/0/children/0/children/0"
       }
     },
     {
@@ -15913,9 +16156,9 @@
       "path": "pages/platform-admin.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/platform-admin.json",
-        "line": 140,
-        "column": 23,
-        "pointer": "/root/slots/content/children/1/children/0/children/0/children/1"
+        "line": 165,
+        "column": 27,
+        "pointer": "/root/slots/content/children/1/children/1/children/0/children/0/children/1"
       }
     },
     {
@@ -15925,9 +16168,45 @@
       "path": "pages/platform-admin.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/platform-admin.json",
-        "line": 156,
+        "line": 183,
         "column": 11,
         "pointer": "/root/slots/content/children/2"
+      }
+    },
+    {
+      "key": "node:platform-admin/platform-presets-sec-intro",
+      "kind": "node",
+      "id": "platform-admin/platform-presets-sec-intro",
+      "path": "pages/platform-admin.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/platform-admin.json",
+        "line": 191,
+        "column": 15,
+        "pointer": "/root/slots/content/children/2/children/0"
+      }
+    },
+    {
+      "key": "node:platform-admin/platform-presets-sec-title",
+      "kind": "node",
+      "id": "platform-admin/platform-presets-sec-title",
+      "path": "pages/platform-admin.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/platform-admin.json",
+        "line": 198,
+        "column": 19,
+        "pointer": "/root/slots/content/children/2/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:platform-admin/platform-presets-sec-body",
+      "kind": "node",
+      "id": "platform-admin/platform-presets-sec-body",
+      "path": "pages/platform-admin.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/platform-admin.json",
+        "line": 210,
+        "column": 15,
+        "pointer": "/root/slots/content/children/2/children/1"
       }
     },
     {
@@ -15937,9 +16216,9 @@
       "path": "pages/platform-admin.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/platform-admin.json",
-        "line": 165,
-        "column": 15,
-        "pointer": "/root/slots/content/children/2/children/0"
+        "line": 217,
+        "column": 19,
+        "pointer": "/root/slots/content/children/2/children/1/children/0"
       }
     },
     {
@@ -15949,9 +16228,9 @@
       "path": "pages/platform-admin.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/platform-admin.json",
-        "line": 179,
-        "column": 19,
-        "pointer": "/root/slots/content/children/2/children/0/children/0"
+        "line": 231,
+        "column": 23,
+        "pointer": "/root/slots/content/children/2/children/1/children/0/children/0"
       }
     },
     {
@@ -15961,9 +16240,9 @@
       "path": "pages/platform-admin.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/platform-admin.json",
-        "line": 188,
-        "column": 23,
-        "pointer": "/root/slots/content/children/2/children/0/children/0/children/0"
+        "line": 240,
+        "column": 27,
+        "pointer": "/root/slots/content/children/2/children/1/children/0/children/0/children/0"
       }
     },
     {
@@ -15973,9 +16252,9 @@
       "path": "pages/platform-admin.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/platform-admin.json",
-        "line": 198,
-        "column": 23,
-        "pointer": "/root/slots/content/children/2/children/0/children/0/children/1"
+        "line": 250,
+        "column": 27,
+        "pointer": "/root/slots/content/children/2/children/1/children/0/children/0/children/1"
       }
     },
     {
@@ -15985,9 +16264,45 @@
       "path": "pages/platform-admin.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/platform-admin.json",
-        "line": 214,
+        "line": 268,
         "column": 11,
         "pointer": "/root/slots/content/children/3"
+      }
+    },
+    {
+      "key": "node:platform-admin/platform-libraries-sec-intro",
+      "kind": "node",
+      "id": "platform-admin/platform-libraries-sec-intro",
+      "path": "pages/platform-admin.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/platform-admin.json",
+        "line": 276,
+        "column": 15,
+        "pointer": "/root/slots/content/children/3/children/0"
+      }
+    },
+    {
+      "key": "node:platform-admin/platform-libraries-sec-title",
+      "kind": "node",
+      "id": "platform-admin/platform-libraries-sec-title",
+      "path": "pages/platform-admin.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/platform-admin.json",
+        "line": 283,
+        "column": 19,
+        "pointer": "/root/slots/content/children/3/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:platform-admin/platform-libraries-sec-body",
+      "kind": "node",
+      "id": "platform-admin/platform-libraries-sec-body",
+      "path": "pages/platform-admin.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/platform-admin.json",
+        "line": 295,
+        "column": 15,
+        "pointer": "/root/slots/content/children/3/children/1"
       }
     },
     {
@@ -15997,9 +16312,9 @@
       "path": "pages/platform-admin.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/platform-admin.json",
-        "line": 223,
-        "column": 15,
-        "pointer": "/root/slots/content/children/3/children/0"
+        "line": 302,
+        "column": 19,
+        "pointer": "/root/slots/content/children/3/children/1/children/0"
       }
     },
     {
@@ -16009,9 +16324,9 @@
       "path": "pages/platform-admin.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/platform-admin.json",
-        "line": 237,
-        "column": 19,
-        "pointer": "/root/slots/content/children/3/children/0/children/0"
+        "line": 316,
+        "column": 23,
+        "pointer": "/root/slots/content/children/3/children/1/children/0/children/0"
       }
     },
     {
@@ -16021,9 +16336,9 @@
       "path": "pages/platform-admin.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/platform-admin.json",
-        "line": 246,
-        "column": 23,
-        "pointer": "/root/slots/content/children/3/children/0/children/0/children/0"
+        "line": 325,
+        "column": 27,
+        "pointer": "/root/slots/content/children/3/children/1/children/0/children/0/children/0"
       }
     },
     {
@@ -16033,9 +16348,9 @@
       "path": "pages/platform-admin.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/platform-admin.json",
-        "line": 256,
-        "column": 23,
-        "pointer": "/root/slots/content/children/3/children/0/children/0/children/1"
+        "line": 335,
+        "column": 27,
+        "pointer": "/root/slots/content/children/3/children/1/children/0/children/0/children/1"
       }
     },
     {
@@ -16045,9 +16360,45 @@
       "path": "pages/platform-admin.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/platform-admin.json",
-        "line": 272,
+        "line": 353,
         "column": 11,
         "pointer": "/root/slots/content/children/4"
+      }
+    },
+    {
+      "key": "node:platform-admin/platform-users-sec-intro",
+      "kind": "node",
+      "id": "platform-admin/platform-users-sec-intro",
+      "path": "pages/platform-admin.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/platform-admin.json",
+        "line": 361,
+        "column": 15,
+        "pointer": "/root/slots/content/children/4/children/0"
+      }
+    },
+    {
+      "key": "node:platform-admin/platform-users-sec-title",
+      "kind": "node",
+      "id": "platform-admin/platform-users-sec-title",
+      "path": "pages/platform-admin.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/platform-admin.json",
+        "line": 368,
+        "column": 19,
+        "pointer": "/root/slots/content/children/4/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:platform-admin/platform-users-sec-body",
+      "kind": "node",
+      "id": "platform-admin/platform-users-sec-body",
+      "path": "pages/platform-admin.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/platform-admin.json",
+        "line": 380,
+        "column": 15,
+        "pointer": "/root/slots/content/children/4/children/1"
       }
     },
     {
@@ -16057,9 +16408,9 @@
       "path": "pages/platform-admin.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/platform-admin.json",
-        "line": 281,
-        "column": 15,
-        "pointer": "/root/slots/content/children/4/children/0"
+        "line": 387,
+        "column": 19,
+        "pointer": "/root/slots/content/children/4/children/1/children/0"
       }
     },
     {
@@ -16069,9 +16420,9 @@
       "path": "pages/platform-admin.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/platform-admin.json",
-        "line": 295,
-        "column": 19,
-        "pointer": "/root/slots/content/children/4/children/0/children/0"
+        "line": 401,
+        "column": 23,
+        "pointer": "/root/slots/content/children/4/children/1/children/0/children/0"
       }
     },
     {
@@ -16081,9 +16432,9 @@
       "path": "pages/platform-admin.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/platform-admin.json",
-        "line": 304,
-        "column": 23,
-        "pointer": "/root/slots/content/children/4/children/0/children/0/children/0"
+        "line": 410,
+        "column": 27,
+        "pointer": "/root/slots/content/children/4/children/1/children/0/children/0/children/0"
       }
     },
     {
@@ -16093,9 +16444,9 @@
       "path": "pages/platform-admin.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/platform-admin.json",
-        "line": 314,
-        "column": 23,
-        "pointer": "/root/slots/content/children/4/children/0/children/0/children/1"
+        "line": 420,
+        "column": 27,
+        "pointer": "/root/slots/content/children/4/children/1/children/0/children/0/children/1"
       }
     },
     {
@@ -16961,15 +17312,51 @@
       }
     },
     {
+      "key": "node:materials-delivery/materials-tokens-sec-intro",
+      "kind": "node",
+      "id": "materials-delivery/materials-tokens-sec-intro",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 189,
+        "column": 11,
+        "pointer": "/root/children/3/children/0"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-tokens-sec-title",
+      "kind": "node",
+      "id": "materials-delivery/materials-tokens-sec-title",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 196,
+        "column": 15,
+        "pointer": "/root/children/3/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-tokens-sec-body",
+      "kind": "node",
+      "id": "materials-delivery/materials-tokens-sec-body",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 208,
+        "column": 11,
+        "pointer": "/root/children/3/children/1"
+      }
+    },
+    {
       "key": "node:materials-delivery/materials-token-swatches",
       "kind": "node",
       "id": "materials-delivery/materials-token-swatches",
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 190,
-        "column": 11,
-        "pointer": "/root/children/3/children/0"
+        "line": 215,
+        "column": 15,
+        "pointer": "/root/children/3/children/1/children/0"
       }
     },
     {
@@ -16979,9 +17366,45 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 213,
+        "line": 240,
         "column": 7,
         "pointer": "/root/children/4"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-messages-sec-intro",
+      "kind": "node",
+      "id": "materials-delivery/materials-messages-sec-intro",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 252,
+        "column": 11,
+        "pointer": "/root/children/4/children/0"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-messages-sec-title",
+      "kind": "node",
+      "id": "materials-delivery/materials-messages-sec-title",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 259,
+        "column": 15,
+        "pointer": "/root/children/4/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-messages-sec-body",
+      "kind": "node",
+      "id": "materials-delivery/materials-messages-sec-body",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 271,
+        "column": 11,
+        "pointer": "/root/children/4/children/1"
       }
     },
     {
@@ -16991,9 +17414,9 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 226,
-        "column": 11,
-        "pointer": "/root/children/4/children/0"
+        "line": 278,
+        "column": 15,
+        "pointer": "/root/children/4/children/1/children/0"
       }
     },
     {
@@ -17003,9 +17426,45 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 254,
+        "line": 308,
         "column": 7,
         "pointer": "/root/children/5"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-integrations-sec-intro",
+      "kind": "node",
+      "id": "materials-delivery/materials-integrations-sec-intro",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 320,
+        "column": 11,
+        "pointer": "/root/children/5/children/0"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-integrations-sec-title",
+      "kind": "node",
+      "id": "materials-delivery/materials-integrations-sec-title",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 327,
+        "column": 15,
+        "pointer": "/root/children/5/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-integrations-sec-body",
+      "kind": "node",
+      "id": "materials-delivery/materials-integrations-sec-body",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 339,
+        "column": 11,
+        "pointer": "/root/children/5/children/1"
       }
     },
     {
@@ -17015,9 +17474,9 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 267,
-        "column": 11,
-        "pointer": "/root/children/5/children/0"
+        "line": 346,
+        "column": 15,
+        "pointer": "/root/children/5/children/1/children/0"
       }
     },
     {
@@ -17027,9 +17486,9 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 279,
-        "column": 15,
-        "pointer": "/root/children/5/children/0/children/0"
+        "line": 358,
+        "column": 19,
+        "pointer": "/root/children/5/children/1/children/0/children/0"
       }
     },
     {
@@ -17039,7 +17498,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 307,
+        "line": 388,
         "column": 7,
         "pointer": "/root/children/6"
       }
@@ -17051,7 +17510,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 312,
+        "line": 393,
         "column": 11,
         "pointer": "/root/children/6/children/0"
       }
@@ -17063,7 +17522,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 323,
+        "line": 404,
         "column": 11,
         "pointer": "/root/children/6/children/1"
       }
@@ -17075,7 +17534,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 333,
+        "line": 414,
         "column": 11,
         "pointer": "/root/children/6/children/2"
       }
@@ -17087,7 +17546,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 344,
+        "line": 425,
         "column": 11,
         "pointer": "/root/children/6/children/3"
       }
@@ -23902,20 +24361,40 @@
     },
     {
       "from": "node:profile-outbox/profile-pat-section",
-      "to": "part:shadcn:tianshu-settings-section",
+      "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
-      "from": "node:profile-outbox/profile-pat-section",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "title"
+      "from": "node:profile-outbox/profile-pat-section-intro",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
     },
     {
-      "from": "node:profile-outbox/profile-pat-section",
+      "from": "node:profile-outbox/profile-pat-section-title",
+      "to": "part:shadcn:heading",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-pat-section-title",
       "to": "messages:console",
       "type": "uses-i18n",
-      "label": "description"
+      "label": "text"
+    },
+    {
+      "from": "node:profile-outbox/profile-pat-section-description",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-pat-section-description",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:profile-outbox/profile-pat-section-body",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
     },
     {
       "from": "node:profile-outbox/profile-pat-form",
@@ -23970,14 +24449,29 @@
     },
     {
       "from": "node:profile-outbox/profile-outbox-section",
-      "to": "part:shadcn:tianshu-settings-section",
+      "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
-      "from": "node:profile-outbox/profile-outbox-section",
+      "from": "node:profile-outbox/profile-outbox-section-intro",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-outbox-section-title",
+      "to": "part:shadcn:heading",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-outbox-section-title",
       "to": "messages:console",
       "type": "uses-i18n",
-      "label": "title"
+      "label": "text"
+    },
+    {
+      "from": "node:profile-outbox/profile-outbox-section-body",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
     },
     {
       "from": "node:profile-outbox/profile-outbox-table",
@@ -24025,20 +24519,40 @@
     },
     {
       "from": "node:profile-outbox/profile-session-section",
-      "to": "part:shadcn:tianshu-settings-section",
+      "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
-      "from": "node:profile-outbox/profile-session-section",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "title"
+      "from": "node:profile-outbox/profile-session-section-intro",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
     },
     {
-      "from": "node:profile-outbox/profile-session-section",
+      "from": "node:profile-outbox/profile-session-section-title",
+      "to": "part:shadcn:heading",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-session-section-title",
       "to": "messages:console",
       "type": "uses-i18n",
-      "label": "description"
+      "label": "text"
+    },
+    {
+      "from": "node:profile-outbox/profile-session-section-description",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-session-section-description",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:profile-outbox/profile-session-section-body",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
     },
     {
       "from": "node:profile-outbox/profile-logout-btn",
@@ -27573,20 +28087,40 @@
     },
     {
       "from": "node:tenant-settings/settings-basic-section",
-      "to": "part:shadcn:tianshu-settings-section",
+      "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
-      "from": "node:tenant-settings/settings-basic-section",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "title"
+      "from": "node:tenant-settings/settings-basic-section-intro",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
     },
     {
-      "from": "node:tenant-settings/settings-basic-section",
+      "from": "node:tenant-settings/settings-basic-section-title",
+      "to": "part:shadcn:heading",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:tenant-settings/settings-basic-section-title",
       "to": "messages:console",
       "type": "uses-i18n",
-      "label": "description"
+      "label": "text"
+    },
+    {
+      "from": "node:tenant-settings/settings-basic-section-description",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:tenant-settings/settings-basic-section-description",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:tenant-settings/settings-basic-section-body",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
     },
     {
       "from": "node:tenant-settings/settings-rename-form",
@@ -27647,20 +28181,40 @@
     },
     {
       "from": "node:tenant-settings/settings-team-section",
-      "to": "part:shadcn:tianshu-settings-section",
+      "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
-      "from": "node:tenant-settings/settings-team-section",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "title"
+      "from": "node:tenant-settings/settings-team-section-intro",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
     },
     {
-      "from": "node:tenant-settings/settings-team-section",
+      "from": "node:tenant-settings/settings-team-section-title",
+      "to": "part:shadcn:heading",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:tenant-settings/settings-team-section-title",
       "to": "messages:console",
       "type": "uses-i18n",
-      "label": "description"
+      "label": "text"
+    },
+    {
+      "from": "node:tenant-settings/settings-team-section-description",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:tenant-settings/settings-team-section-description",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:tenant-settings/settings-team-section-body",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
     },
     {
       "from": "node:tenant-settings/settings-team-form",
@@ -27888,14 +28442,29 @@
     },
     {
       "from": "node:platform-admin/platform-integrations-sec",
-      "to": "part:shadcn:tianshu-settings-section",
+      "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
-      "from": "node:platform-admin/platform-integrations-sec",
+      "from": "node:platform-admin/platform-integrations-sec-intro",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:platform-admin/platform-integrations-sec-title",
+      "to": "part:shadcn:heading",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:platform-admin/platform-integrations-sec-title",
       "to": "messages:console",
       "type": "uses-i18n",
-      "label": "title"
+      "label": "text"
+    },
+    {
+      "from": "node:platform-admin/platform-integrations-sec-body",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
     },
     {
       "from": "node:platform-admin/platform-integrations-table",
@@ -27943,14 +28512,29 @@
     },
     {
       "from": "node:platform-admin/platform-presets-sec",
-      "to": "part:shadcn:tianshu-settings-section",
+      "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
-      "from": "node:platform-admin/platform-presets-sec",
+      "from": "node:platform-admin/platform-presets-sec-intro",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:platform-admin/platform-presets-sec-title",
+      "to": "part:shadcn:heading",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:platform-admin/platform-presets-sec-title",
       "to": "messages:console",
       "type": "uses-i18n",
-      "label": "title"
+      "label": "text"
+    },
+    {
+      "from": "node:platform-admin/platform-presets-sec-body",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
     },
     {
       "from": "node:platform-admin/platform-presets-table",
@@ -27998,14 +28582,29 @@
     },
     {
       "from": "node:platform-admin/platform-libraries-sec",
-      "to": "part:shadcn:tianshu-settings-section",
+      "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
-      "from": "node:platform-admin/platform-libraries-sec",
+      "from": "node:platform-admin/platform-libraries-sec-intro",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:platform-admin/platform-libraries-sec-title",
+      "to": "part:shadcn:heading",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:platform-admin/platform-libraries-sec-title",
       "to": "messages:console",
       "type": "uses-i18n",
-      "label": "title"
+      "label": "text"
+    },
+    {
+      "from": "node:platform-admin/platform-libraries-sec-body",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
     },
     {
       "from": "node:platform-admin/platform-libraries-table",
@@ -28053,14 +28652,29 @@
     },
     {
       "from": "node:platform-admin/platform-users-sec",
-      "to": "part:shadcn:tianshu-settings-section",
+      "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
-      "from": "node:platform-admin/platform-users-sec",
+      "from": "node:platform-admin/platform-users-sec-intro",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:platform-admin/platform-users-sec-title",
+      "to": "part:shadcn:heading",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:platform-admin/platform-users-sec-title",
       "to": "messages:console",
       "type": "uses-i18n",
-      "label": "title"
+      "label": "text"
+    },
+    {
+      "from": "node:platform-admin/platform-users-sec-body",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
     },
     {
       "from": "node:platform-admin/platform-users-table",
@@ -29135,7 +29749,7 @@
     },
     {
       "from": "node:materials-delivery/materials-tokens-sec",
-      "to": "part:shadcn:tianshu-settings-section",
+      "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
@@ -29145,10 +29759,25 @@
       "label": "when"
     },
     {
-      "from": "node:materials-delivery/materials-tokens-sec",
+      "from": "node:materials-delivery/materials-tokens-sec-intro",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-tokens-sec-title",
+      "to": "part:shadcn:heading",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-tokens-sec-title",
       "to": "messages:console",
       "type": "uses-i18n",
-      "label": "title"
+      "label": "text"
+    },
+    {
+      "from": "node:materials-delivery/materials-tokens-sec-body",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
     },
     {
       "from": "node:materials-delivery/materials-token-swatches",
@@ -29181,7 +29810,7 @@
     },
     {
       "from": "node:materials-delivery/materials-messages-sec",
-      "to": "part:shadcn:tianshu-settings-section",
+      "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
@@ -29191,10 +29820,25 @@
       "label": "when"
     },
     {
-      "from": "node:materials-delivery/materials-messages-sec",
+      "from": "node:materials-delivery/materials-messages-sec-intro",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-messages-sec-title",
+      "to": "part:shadcn:heading",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-messages-sec-title",
       "to": "messages:console",
       "type": "uses-i18n",
-      "label": "title"
+      "label": "text"
+    },
+    {
+      "from": "node:materials-delivery/materials-messages-sec-body",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
     },
     {
       "from": "node:materials-delivery/materials-message-matrix",
@@ -29233,7 +29877,7 @@
     },
     {
       "from": "node:materials-delivery/materials-integrations-sec",
-      "to": "part:shadcn:tianshu-settings-section",
+      "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
@@ -29243,10 +29887,25 @@
       "label": "when"
     },
     {
-      "from": "node:materials-delivery/materials-integrations-sec",
+      "from": "node:materials-delivery/materials-integrations-sec-intro",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-integrations-sec-title",
+      "to": "part:shadcn:heading",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-integrations-sec-title",
       "to": "messages:console",
       "type": "uses-i18n",
-      "label": "title"
+      "label": "text"
+    },
+    {
+      "from": "node:materials-delivery/materials-integrations-sec-body",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
     },
     {
       "from": "node:materials-delivery/materials-integrations-grid",

@@ -22,7 +22,6 @@ import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/p
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
-import { TianshuSettingsSectionPart as Part_shadcn_tianshu_settings_section } from '@migaia/part-plugin-shadcn/parts/tianshu-settings-section'
 import { TianshuDangerZonePart as Part_shadcn_tianshu_danger_zone } from '@migaia/part-plugin-shadcn/parts/tianshu-danger-zone'
 import { TianshuDialogPart as Part_shadcn_tianshu_dialog } from '@migaia/part-plugin-shadcn/parts/tianshu-dialog'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
@@ -57,6 +56,30 @@ const Node_settings_head = memo(function Node_settings_head() {
   return (
     <Part_shadcn_stack direction={'row'} align={'end'} gap={'6'} className={'ts-page-head'}>
       <Node_settings_head_text />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "settings-basic-section-title" · part shadcn:heading · pages/tenant-settings.json */
+const Node_settings_basic_section_title = memo(function Node_settings_basic_section_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_heading level={'3'} text={t('console:settings.basicTitle')} />
+})
+
+/** Node "settings-basic-section-description" · part shadcn:text · pages/tenant-settings.json */
+const Node_settings_basic_section_description = memo(
+  function Node_settings_basic_section_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:settings.basicDesc')} className={'ts-set-desc'} />
+  }
+)
+
+/** Node "settings-basic-section-intro" · part shadcn:stack · pages/tenant-settings.json */
+const Node_settings_basic_section_intro = memo(function Node_settings_basic_section_intro() {
+  return (
+    <Part_shadcn_stack gap={'0'}>
+      <Node_settings_basic_section_title />
+      <Node_settings_basic_section_description />
     </Part_shadcn_stack>
   )
 })
@@ -133,16 +156,46 @@ const Node_settings_rename_form = memo(function Node_settings_rename_form() {
   )
 })
 
-/** Node "settings-basic-section" · part shadcn:tianshu-settings-section · pages/tenant-settings.json */
-const Node_settings_basic_section = memo(function Node_settings_basic_section() {
-  const t = useT(i18n)
+/** Node "settings-basic-section-body" · part shadcn:stack · pages/tenant-settings.json */
+const Node_settings_basic_section_body = memo(function Node_settings_basic_section_body() {
   return (
-    <Part_shadcn_tianshu_settings_section
-      title={t('console:settings.basicTitle')}
-      description={t('console:settings.basicDesc')}
-    >
+    <Part_shadcn_stack gap={'0'}>
       <Node_settings_rename_form />
-    </Part_shadcn_tianshu_settings_section>
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "settings-basic-section" · part shadcn:stack · pages/tenant-settings.json */
+const Node_settings_basic_section = memo(function Node_settings_basic_section() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-set-sec'}>
+      <Node_settings_basic_section_intro />
+      <Node_settings_basic_section_body />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "settings-team-section-title" · part shadcn:heading · pages/tenant-settings.json */
+const Node_settings_team_section_title = memo(function Node_settings_team_section_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_heading level={'3'} text={t('console:settings.teamTitle')} />
+})
+
+/** Node "settings-team-section-description" · part shadcn:text · pages/tenant-settings.json */
+const Node_settings_team_section_description = memo(
+  function Node_settings_team_section_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:settings.teamDesc')} className={'ts-set-desc'} />
+  }
+)
+
+/** Node "settings-team-section-intro" · part shadcn:stack · pages/tenant-settings.json */
+const Node_settings_team_section_intro = memo(function Node_settings_team_section_intro() {
+  return (
+    <Part_shadcn_stack gap={'0'}>
+      <Node_settings_team_section_title />
+      <Node_settings_team_section_description />
+    </Part_shadcn_stack>
   )
 })
 
@@ -217,16 +270,22 @@ const Node_settings_team_form = memo(function Node_settings_team_form() {
   )
 })
 
-/** Node "settings-team-section" · part shadcn:tianshu-settings-section · pages/tenant-settings.json */
-const Node_settings_team_section = memo(function Node_settings_team_section() {
-  const t = useT(i18n)
+/** Node "settings-team-section-body" · part shadcn:stack · pages/tenant-settings.json */
+const Node_settings_team_section_body = memo(function Node_settings_team_section_body() {
   return (
-    <Part_shadcn_tianshu_settings_section
-      title={t('console:settings.teamTitle')}
-      description={t('console:settings.teamDesc')}
-    >
+    <Part_shadcn_stack gap={'0'}>
       <Node_settings_team_form />
-    </Part_shadcn_tianshu_settings_section>
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "settings-team-section" · part shadcn:stack · pages/tenant-settings.json */
+const Node_settings_team_section = memo(function Node_settings_team_section() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-set-sec'}>
+      <Node_settings_team_section_intro />
+      <Node_settings_team_section_body />
+    </Part_shadcn_stack>
   )
 })
 
