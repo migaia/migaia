@@ -1511,20 +1511,20 @@
         "id": "products-pagination-bar",
         "part": "shadcn:pagination",
         "props": {
-          "testId": "products-pagination"
+          "testId": "products-pagination",
+          "ariaLabel": "pagination",
+          "className": "justify-end"
         },
         "bind": {
           "page": {
-            "store": "products-filter",
-            "select": "pageIndex"
-          },
-          "pageSize": {
-            "store": "products-filter",
-            "select": "pageSize"
-          },
-          "total": {
-            "resource": "products-api.list",
-            "select": "data.page.total"
+            "derive": "products-page-window",
+            "select": "page",
+            "params": {
+              "total": {
+                "resource": "products-api.list",
+                "select": "data.page.total"
+              }
+            }
           }
         },
         "on": {
@@ -1541,7 +1541,120 @@
               }
             ]
           }
-        }
+        },
+        "children": [
+          {
+            "id": "products-pagination-previous",
+            "part": "shadcn:pagination-previous",
+            "props": {
+              "text": "Prev",
+              "ariaLabel": "Previous page"
+            },
+            "bind": {
+              "page": {
+                "derive": "products-page-window",
+                "select": "previous",
+                "params": {
+                  "total": {
+                    "resource": "products-api.list",
+                    "select": "data.page.total"
+                  }
+                }
+              },
+              "disabled": {
+                "derive": "products-page-window",
+                "select": "atFirst",
+                "params": {
+                  "total": {
+                    "resource": "products-api.list",
+                    "select": "data.page.total"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "products-pagination-items",
+            "part": "shadcn:pagination-content",
+            "template": {
+              "rows": {
+                "derive": "products-page-window",
+                "select": "items",
+                "params": {
+                  "total": {
+                    "resource": "products-api.list",
+                    "select": "data.page.total"
+                  }
+                }
+              },
+              "itemKey": "key"
+            },
+            "children": [
+              {
+                "id": "products-pagination-link",
+                "part": "shadcn:pagination-link",
+                "when": {
+                  "$eq": [
+                    {
+                      "$item": "kind"
+                    },
+                    "page"
+                  ]
+                },
+                "bind": {
+                  "page": {
+                    "$item": "page"
+                  }
+                }
+              },
+              {
+                "id": "products-pagination-gap",
+                "part": "shadcn:pagination-ellipsis",
+                "when": {
+                  "$eq": [
+                    {
+                      "$item": "kind"
+                    },
+                    "gap"
+                  ]
+                },
+                "props": {
+                  "label": "More pages"
+                }
+              }
+            ]
+          },
+          {
+            "id": "products-pagination-next",
+            "part": "shadcn:pagination-next",
+            "props": {
+              "text": "Next",
+              "ariaLabel": "Next page"
+            },
+            "bind": {
+              "page": {
+                "derive": "products-page-window",
+                "select": "next",
+                "params": {
+                  "total": {
+                    "resource": "products-api.list",
+                    "select": "data.page.total"
+                  }
+                }
+              },
+              "disabled": {
+                "derive": "products-page-window",
+                "select": "atLast",
+                "params": {
+                  "total": {
+                    "resource": "products-api.list",
+                    "select": "data.page.total"
+                  }
+                }
+              }
+            }
+          }
+        ]
       },
       {
         "id": "products-new-dialog",

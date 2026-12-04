@@ -1663,13 +1663,13 @@
         "en": "Pagination"
       },
       "description": {
-        "zh": "列表与表格的分页切换控件",
-        "en": "Accessible page navigation bar emitting 1-based page indices on change."
+        "zh": "列表与表格的翻页导航，选中某页时上报页码",
+        "en": "Page navigation landmark; picking a page reports its 1-based number on change."
       },
       "path": "packages/part-plugin-shadcn/src/parts/pagination/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/pagination/index.tsx",
-        "line": 77,
+        "line": 66,
         "column": 8
       },
       "origin": "plugin",
@@ -1677,12 +1677,9 @@
       "material": "ShadcnPagination",
       "propSpec": {
         "page": "number",
-        "totalPages": "number",
-        "total": "number",
-        "pageSize": "number",
-        "prevLabel": "string",
-        "nextLabel": "string",
+        "ariaLabel": "string",
         "disabled": "boolean",
+        "className": "string",
         "testId": "string"
       }
     },
@@ -1893,6 +1890,36 @@
       }
     },
     {
+      "key": "part:shadcn:pagination-previous",
+      "kind": "part",
+      "id": "shadcn:pagination-previous",
+      "title": {
+        "zh": "上一页",
+        "en": "Previous page"
+      },
+      "description": {
+        "zh": "跳到前一页的按钮，到第一页时应禁用",
+        "en": "Steps to the page before; disable it on the first page."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/pagination-previous/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/pagination-previous/index.tsx",
+        "line": 57,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnPaginationPrevious",
+      "propSpec": {
+        "page": "number",
+        "text": "string",
+        "ariaLabel": "string",
+        "disabled": "boolean",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:dropdown-menu-separator",
       "kind": "part",
       "id": "shadcn:dropdown-menu-separator",
@@ -1974,6 +2001,32 @@
         "badge": "string",
         "collapsible": "boolean",
         "defaultOpen": "boolean",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:pagination-content",
+      "kind": "part",
+      "id": "shadcn:pagination-content",
+      "title": {
+        "zh": "页码列表",
+        "en": "Page list"
+      },
+      "description": {
+        "zh": "分页中放页码和省略页的列表",
+        "en": "List holding the page links and gaps of a pagination."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/pagination-content/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/pagination-content/index.tsx",
+        "line": 37,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnPaginationContent",
+      "propSpec": {
+        "className": "string",
         "testId": "string"
       }
     },
@@ -2482,6 +2535,36 @@
         },
         "disabled": "boolean",
         "readOnly": "boolean",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:pagination-next",
+      "kind": "part",
+      "id": "shadcn:pagination-next",
+      "title": {
+        "zh": "下一页",
+        "en": "Next page"
+      },
+      "description": {
+        "zh": "跳到后一页的按钮，到最后一页时应禁用",
+        "en": "Steps to the page after; disable it on the last page."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/pagination-next/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/pagination-next/index.tsx",
+        "line": 57,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnPaginationNext",
+      "propSpec": {
+        "page": "number",
+        "text": "string",
+        "ariaLabel": "string",
+        "disabled": "boolean",
+        "className": "string",
         "testId": "string"
       }
     },
@@ -4914,6 +4997,33 @@
       }
     },
     {
+      "key": "part:shadcn:pagination-link",
+      "kind": "part",
+      "id": "shadcn:pagination-link",
+      "title": {
+        "zh": "页码",
+        "en": "Page link"
+      },
+      "description": {
+        "zh": "分页中的一个页码按钮，点击后切换到这一页",
+        "en": "One numbered page; pressing it picks that page."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/pagination-link/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/pagination-link/index.tsx",
+        "line": 38,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnPaginationLink",
+      "propSpec": {
+        "page": "number",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:breadcrumb",
       "kind": "part",
       "id": "shadcn:breadcrumb",
@@ -5223,6 +5333,33 @@
       "source": "shadcn",
       "material": "ShadcnCardContent",
       "propSpec": {
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:pagination-ellipsis",
+      "kind": "part",
+      "id": "shadcn:pagination-ellipsis",
+      "title": {
+        "zh": "省略页",
+        "en": "Page gap"
+      },
+      "description": {
+        "zh": "分页中被省略的页码，读屏软件读出它的说明",
+        "en": "Stands for skipped pages; screen readers announce its label."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/pagination-ellipsis/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/pagination-ellipsis/index.tsx",
+        "line": 42,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnPaginationEllipsis",
+      "propSpec": {
+        "label": "string",
         "className": "string",
         "testId": "string"
       }

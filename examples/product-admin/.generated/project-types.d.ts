@@ -15,6 +15,7 @@ export type IProjectDeriveId =
   | 'sku-linked-fields'
   | 'promo-metrics'
   | 'category-tree'
+  | 'products-page-window'
   | 'sku-cartesian'
 export type IProjectResourceId = 'categories-api' | 'orders-api' | 'products-api' | 'dashboard-api'
 export type IProjectEffectId =
@@ -52,9 +53,11 @@ export type IProjectPartId =
   | 'shadcn:card-header'
   | 'shadcn:input-otp'
   | 'shadcn:tianshu-project-card'
+  | 'shadcn:pagination-previous'
   | 'shadcn:dropdown-menu-separator'
   | 'shadcn:hover-card-content'
   | 'shadcn:section'
+  | 'shadcn:pagination-content'
   | 'shadcn:calendar'
   | 'shadcn:accordion-content'
   | 'shadcn:card'
@@ -74,6 +77,7 @@ export type IProjectPartId =
   | 'shadcn:tianshu-project-tabs'
   | 'shadcn:tianshu-search-trigger'
   | 'shadcn:input'
+  | 'shadcn:pagination-next'
   | 'shadcn:alert'
   | 'shadcn:dropdown-menu-item'
   | 'shadcn:accordion'
@@ -157,6 +161,7 @@ export type IProjectPartId =
   | 'shadcn:select'
   | 'shadcn:stack'
   | 'shadcn:breadcrumb-page'
+  | 'shadcn:pagination-link'
   | 'shadcn:breadcrumb'
   | 'shadcn:tianshu-preset-cards'
   | 'shadcn:dialog-trigger'
@@ -170,6 +175,7 @@ export type IProjectPartId =
   | 'shadcn:tianshu-delivery-pipeline'
   | 'shadcn:table-row'
   | 'shadcn:card-content'
+  | 'shadcn:pagination-ellipsis'
   | 'shadcn:tianshu-alert'
   | 'shadcn:tianshu-graph-inspector'
   | 'shadcn:card-description'
@@ -485,6 +491,7 @@ export type IProjectUnitExports = {
   readonly 'derive:sku-linked-fields': 'computeSkuLinkedFields'
   readonly 'derive:promo-metrics': 'computePromoMetrics'
   readonly 'derive:category-tree': 'buildCategoryTree'
+  readonly 'derive:products-page-window': 'computeProductsPageWindow'
   readonly 'derive:sku-cartesian': 'computeSkuCartesian'
   readonly 'resource:categories-api': 'fetchCategories' | 'fetchCarriers' | 'saveCategoryOp'
   readonly 'resource:orders-api': 'fetchOrdersList' | 'syncOrdersQuery' | 'advanceOrderOp'
@@ -550,9 +557,11 @@ export type IProjectUnitExports = {
   readonly 'part:shadcn:card-header': 'ShadcnCardHeader'
   readonly 'part:shadcn:input-otp': 'ShadcnInputOtp'
   readonly 'part:shadcn:tianshu-project-card': 'TianshuProjectCardPart'
+  readonly 'part:shadcn:pagination-previous': 'ShadcnPaginationPrevious'
   readonly 'part:shadcn:dropdown-menu-separator': 'ShadcnDropdownMenuSeparator'
   readonly 'part:shadcn:hover-card-content': 'ShadcnHoverCardContent'
   readonly 'part:shadcn:section': 'ShadcnSection'
+  readonly 'part:shadcn:pagination-content': 'ShadcnPaginationContent'
   readonly 'part:shadcn:calendar': 'ShadcnCalendar'
   readonly 'part:shadcn:accordion-content': 'ShadcnAccordionContent'
   readonly 'part:shadcn:card': 'ShadcnCard'
@@ -572,6 +581,7 @@ export type IProjectUnitExports = {
   readonly 'part:shadcn:tianshu-project-tabs': 'TianshuProjectTabsPart'
   readonly 'part:shadcn:tianshu-search-trigger': 'TianshuSearchTriggerPart'
   readonly 'part:shadcn:input': 'ShadcnInput'
+  readonly 'part:shadcn:pagination-next': 'ShadcnPaginationNext'
   readonly 'part:shadcn:alert': 'ShadcnAlert'
   readonly 'part:shadcn:dropdown-menu-item': 'ShadcnDropdownMenuItem'
   readonly 'part:shadcn:accordion': 'ShadcnAccordion'
@@ -655,6 +665,7 @@ export type IProjectUnitExports = {
   readonly 'part:shadcn:select': 'ShadcnSelect'
   readonly 'part:shadcn:stack': 'ShadcnStack'
   readonly 'part:shadcn:breadcrumb-page': 'ShadcnBreadcrumbPage'
+  readonly 'part:shadcn:pagination-link': 'ShadcnPaginationLink'
   readonly 'part:shadcn:breadcrumb': 'ShadcnBreadcrumb'
   readonly 'part:shadcn:tianshu-preset-cards': 'TianshuPresetCardsPart'
   readonly 'part:shadcn:dialog-trigger': 'ShadcnDialogTrigger'
@@ -668,6 +679,7 @@ export type IProjectUnitExports = {
   readonly 'part:shadcn:tianshu-delivery-pipeline': 'TianshuDeliveryPipelinePart'
   readonly 'part:shadcn:table-row': 'ShadcnTableRow'
   readonly 'part:shadcn:card-content': 'ShadcnCardContent'
+  readonly 'part:shadcn:pagination-ellipsis': 'ShadcnPaginationEllipsis'
   readonly 'part:shadcn:tianshu-alert': 'TianshuAlertPart'
   readonly 'part:shadcn:tianshu-graph-inspector': 'TianshuGraphInspectorPart'
   readonly 'part:shadcn:card-description': 'ShadcnCardDescription'
@@ -808,6 +820,9 @@ export type IProjectDeriveDepsMap = {
   readonly 'sku-linked-fields': { readonly 'sku-editor': IProjectStoreState_sku_editor }
   readonly 'promo-metrics': { readonly 'promo-campaign': IProjectStoreState_promo_campaign }
   readonly 'category-tree': { readonly 'categories-view': IProjectStoreState_categories_view }
+  readonly 'products-page-window': {
+    readonly 'products-filter': IProjectStoreState_products_filter
+  }
   readonly 'sku-cartesian': { readonly 'sku-editor': IProjectStoreState_sku_editor }
 }
 
