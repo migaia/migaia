@@ -2059,6 +2059,9 @@
                             "id": "dataset-entries",
                             "part": "shadcn:stack",
                             "className": "min-w-0",
+                            "aria": {
+                              "role": "list"
+                            },
                             "props": {
                               "gap": "1"
                             },
@@ -2074,6 +2077,9 @@
                                 "id": "dataset-entry",
                                 "part": "shadcn:stack",
                                 "className": "text-[11px]",
+                                "aria": {
+                                  "role": "listitem"
+                                },
                                 "props": {
                                   "direction": "row",
                                   "align": "center",
@@ -4587,6 +4593,9 @@
                         "id": "agent-map-steps",
                         "part": "shadcn:stack",
                         "className": "grid text-[11px]",
+                        "aria": {
+                          "role": "list"
+                        },
                         "when": {
                           "derive": "agent-map-view",
                           "select": "hasActivity"
@@ -4606,6 +4615,9 @@
                             "id": "agent-map-step",
                             "part": "shadcn:stack",
                             "className": "rounded border border-border bg-card px-2 py-1 font-mono",
+                            "aria": {
+                              "role": "listitem"
+                            },
                             "props": {
                               "direction": "row",
                               "align": "center",

@@ -2459,6 +2459,7 @@ const Node_dataset_entry_remove = memo(function Node_dataset_entry_remove(nodePr
   )
 })
 
+const ATTRS_dataset_entry = { role: 'listitem' } as const
 /** Node "dataset-entry" · part shadcn:stack · pages/editor.json */
 const Node_dataset_entry = memo(function Node_dataset_entry(nodeProps: {
   readonly item: any
@@ -2473,6 +2474,7 @@ const Node_dataset_entry = memo(function Node_dataset_entry(nodeProps: {
       align={'center'}
       justify={'between'}
       gap={'2'}
+      attrs={ATTRS_dataset_entry}
       className={'text-[11px]'}
     >
       <Node_dataset_entry_text item={item} itemIndex={itemIndex} />
@@ -2481,11 +2483,12 @@ const Node_dataset_entry = memo(function Node_dataset_entry(nodeProps: {
   )
 })
 
+const ATTRS_dataset_entries = { role: 'list' } as const
 /** Node "dataset-entries" · part shadcn:stack · pages/editor.json */
 const Node_dataset_entries = memo(function Node_dataset_entries() {
   const tplRows = (useDerive_selection() as any)?.['dataRows']
   return (
-    <Part_shadcn_stack gap={'1'} className={'min-w-0'}>
+    <Part_shadcn_stack gap={'1'} attrs={ATTRS_dataset_entries} className={'min-w-0'}>
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
         <Node_dataset_entry
           key={String((item as any)?.['name'] ?? itemIndex)}
@@ -5295,6 +5298,7 @@ const Node_agent_map_step_addresses = memo(function Node_agent_map_step_addresse
   )
 })
 
+const ATTRS_agent_map_step = { role: 'listitem' } as const
 /** Node "agent-map-step" · part shadcn:stack · pages/editor.json */
 const Node_agent_map_step = memo(function Node_agent_map_step(nodeProps: {
   readonly item: any
@@ -5309,6 +5313,7 @@ const Node_agent_map_step = memo(function Node_agent_map_step(nodeProps: {
       align={'center'}
       justify={'between'}
       gap={'2'}
+      attrs={ATTRS_agent_map_step}
       className={'rounded border border-border bg-card px-2 py-1 font-mono'}
     >
       <Node_agent_map_step_tool item={item} itemIndex={itemIndex} />
@@ -5317,13 +5322,14 @@ const Node_agent_map_step = memo(function Node_agent_map_step(nodeProps: {
   )
 })
 
+const ATTRS_agent_map_steps = { role: 'list' } as const
 /** Node "agent-map-steps" · part shadcn:stack · pages/editor.json */
 const Node_agent_map_steps = memo(function Node_agent_map_steps() {
   const cond_0 = (useDerive_agent_map_view() as any)?.['hasActivity']
   const tplRows = (useDerive_agent_map_view() as any)?.['activityRows']
   if (!cond_0) return null
   return (
-    <Part_shadcn_stack gap={'1'} className={'grid text-[11px]'}>
+    <Part_shadcn_stack gap={'1'} attrs={ATTRS_agent_map_steps} className={'grid text-[11px]'}>
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
         <Node_agent_map_step
           key={String((item as any)?.['key'] ?? itemIndex)}
