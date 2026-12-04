@@ -120,4 +120,29 @@ describe('console page heads, empty states and alerts', () => {
       ])
     }
   })
+
+  it('compose settings sections from an intro column and a body column', () => {
+    /** Settings sections found in metadata. */
+    const sections = pageHeads('ts-set-sec')
+    expect(sections.length).toBeGreaterThanOrEqual(12)
+    for (const section of sections) {
+      /** Intro column. */
+      const intro = section.children?.[0]
+      expect([
+        section.id,
+        section.part,
+        section.children?.map((child) => child.part),
+        intro?.children?.[0]?.part,
+        intro?.children?.[0]?.props?.level,
+        intro?.children?.slice(1).map((child) => [child.part, child.className])
+      ]).toEqual([
+        section.id,
+        'shadcn:stack',
+        ['shadcn:stack', 'shadcn:stack'],
+        'shadcn:heading',
+        '3',
+        (intro?.children ?? []).slice(1).map(() => ['shadcn:text', 'ts-set-desc'])
+      ])
+    }
+  })
 })
