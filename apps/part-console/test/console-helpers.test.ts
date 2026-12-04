@@ -9,6 +9,7 @@
 import { describe, expect, it } from 'vitest'
 import { computeHomeView } from '../metadata/derives/home-view.ts'
 import { computeWorkspaceView } from '../metadata/derives/workspace-view.ts'
+import { buildShellCrumbs } from '../metadata/helpers/shell-crumbs.ts'
 import { computeHistoryView } from '../metadata/derives/history-view.ts'
 import { computeMaterialsTokensView } from '../metadata/derives/materials-tokens-view.ts'
 import { computeProjectDialogsView } from '../metadata/derives/project-dialogs-view.ts'
@@ -189,5 +190,28 @@ describe('console metadata helper and derive regressions', () => {
         (catalog) => computeWorkspaceView({ session: {}, ui: {}, catalog }).hasRecentActivity
       )
     ).toEqual([false, true])
+  })
+
+  it('builds breadcrumb rows as plain data with an href on every followable crumb', () => {
+    /** Crumbs for a project page. */
+    const crumbs = buildShellCrumbs(
+      'acme',
+      'Acme',
+      '/t/acme',
+      'ws',
+      'orders',
+      '/t/acme/w/ws/p/orders',
+      'WS',
+      'Orders',
+      'en'
+    )
+    expect(
+      crumbs.flatMap((crumb) => Object.values(crumb).filter((v) => typeof v === 'function'))
+    ).toEqual([])
+    expect(crumbs.map((crumb) => [crumb.id, crumb.href, crumb.current === true])).toEqual([
+      ['tenant', '/t/acme', false],
+      ['workspace', '/t/acme/w/ws', false],
+      ['project', '/t/acme/w/ws/p/orders', true]
+    ])
   })
 })

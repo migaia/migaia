@@ -389,4 +389,32 @@ describe('console page heads, empty states and alerts', () => {
     ])
     expect(trigger?.children?.[2]?.props?.keys).toEqual({ $t: 'console:nav.commandShortcut' })
   })
+
+  it('compose the breadcrumb trail from templated separators, crumb links and a page crumb', () => {
+    /** Breadcrumb trails found in metadata. */
+    const trails = nodesOfPart('shadcn:breadcrumb')
+    expect(trails.length).toBeGreaterThanOrEqual(1)
+    for (const trail of trails) {
+      expect([
+        trail.className,
+        trail.template?.itemKey,
+        trail.children?.map((child) => [child.part, child.className, child.when])
+      ]).toEqual([
+        'ts-crumbs',
+        'id',
+        [
+          ['shadcn:breadcrumb-separator', 'ts-link', undefined],
+          ['shadcn:breadcrumb-item', undefined, { $item: 'href' }],
+          ['shadcn:breadcrumb-page', undefined, { $not: { $item: 'href' } }]
+        ]
+      ])
+      /** Followable crumb. */
+      const link = trail.children?.[1]
+      expect([link?.props?.href, link?.props?.current, link?.on?.navigate !== undefined]).toEqual([
+        { $item: 'href' },
+        { $item: 'current' },
+        true
+      ])
+    }
+  })
 })
