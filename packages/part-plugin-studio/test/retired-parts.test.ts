@@ -17,7 +17,8 @@ const RETIRED_STUDIO_PARTS = [
   'surface-tokens',
   'advanced-tools',
   'agent-map-panel',
-  'boundary-section'
+  'boundary-section',
+  'preset-block-form'
 ] as const
 
 describe('retired studio parts', () => {
