@@ -209,7 +209,8 @@ describe('palette view rows', () => {
         key: 'scope:project',
         kind: 'scope',
         testId: 'palette-group-project',
-        label: '▾ Project',
+        mark: '▾',
+        label: 'Project',
         count: '2',
         open: true,
         closedAfterToggle: ['project']
@@ -233,7 +234,12 @@ describe('palette view rows', () => {
     const view = paletteView({ paletteClosed: ['project', 'platform'] })
     expect([rowKeys(view.rows).slice(0, 2), view.rows[0]]).toEqual([
       ['scope scope:project', 'scope scope:workspace-library'],
-      expect.objectContaining({ label: '▸ Project', open: false, closedAfterToggle: ['platform'] })
+      expect.objectContaining({
+        mark: '▸',
+        label: 'Project',
+        open: false,
+        closedAfterToggle: ['platform']
+      })
     ])
   })
 
@@ -286,7 +292,7 @@ describe('palette view rows', () => {
     /** Chinese view. */
     const view = paletteView({ locale: 'zh' })
     expect([view.rows[0]?.label, view.rows[2], view.recentLabel, view.materialMark]).toEqual([
-      '▾ 项目',
+      '项目',
       expect.objectContaining({
         label: '订单卡片',
         badgeText: '容器',
@@ -430,6 +436,12 @@ describe('palette page', () => {
               'shadcn:stack',
               'mt-1 rounded-md bg-card/40 px-1',
               [
+                [
+                  'palette-scope-mark',
+                  'shadcn:text',
+                  'w-3 shrink-0 text-[9px] text-muted-foreground',
+                  []
+                ],
                 [
                   'palette-scope-toggle',
                   'shadcn:button',
@@ -634,8 +646,9 @@ describe('palette page', () => {
 
   it('wire a scope header to open and close its scope and to its test id', () => {
     /** Scope header nodes. */
-    const [row, toggle, count] = [
+    const [row, mark, toggle, count] = [
       'palette-scope-row',
+      'palette-scope-mark',
       'palette-scope-toggle',
       'palette-scope-count'
     ].map((id) => findNode(EDITOR_PAGE, id))
@@ -649,12 +662,14 @@ describe('palette page', () => {
     const empty = findNode(EDITOR_PAGE, 'palette-empty-row')
     expect([
       [row?.data, row?.props],
+      [mark?.aria, mark?.props],
       [toggle?.aria, toggle?.props, toggle?.on],
       count?.props,
       [group?.props, title?.props, groupCount?.props],
       empty?.props
     ]).toEqual([
       [{ testid: item('testId') }, { direction: 'row', justify: 'between', align: 'center' }],
+      [{ hidden: true }, { variant: 'inherit', text: item('mark') }],
       [
         { expanded: item('open') },
         { variant: 'ghost', size: 'sm', label: item('label') },
