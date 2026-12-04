@@ -16,7 +16,7 @@ import { ShadcnResizableHandle } from '../src/parts/resizable-handle/index.tsx'
 import { ShadcnResizablePanel } from '../src/parts/resizable-panel/index.tsx'
 import { ShadcnResizable } from '../src/parts/resizable/index.tsx'
 import { ShadcnStack } from '../src/parts/stack/index.tsx'
-import { ShadcnHeading } from '../src/parts/heading/index.tsx'
+import headingPart, { ShadcnHeading } from '../src/parts/heading/index.tsx'
 import buttonPart, { ShadcnButton } from '../src/parts/button/index.tsx'
 import { ShadcnLinkButton } from '../src/parts/link-button/index.tsx'
 import { ShadcnInputOtpSeparator } from '../src/parts/input-otp-separator/index.tsx'
@@ -363,7 +363,7 @@ describe('oversized leaves', () => {
         'div',
         null,
         h(ShadcnHeading, { text: 'Orders' }),
-        h(ShadcnHeading, { text: 'Rows', level: 3 })
+        h(ShadcnHeading, { text: 'Rows', level: '3' })
       )
     )
     expect(
@@ -372,5 +372,9 @@ describe('oversized leaves', () => {
       ['H1', 'Orders'],
       ['H3', 'Rows']
     ])
+  })
+
+  it('offers only heading levels 1 to 4', () => {
+    expect(headingPart.props.level).toEqual({ type: 'string', options: ['1', '2', '3', '4'] })
   })
 })
