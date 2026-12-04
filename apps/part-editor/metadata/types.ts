@@ -437,6 +437,9 @@ export type IColumnRowItem = {
   readonly cellParts: readonly IUnit[]
 }
 
+/** Text style of a palette part label: inherit for a declared title, mono for a raw part id. */
+export type IPaletteLabelVariant = 'inherit' | 'mono'
+
 /** One palette item. */
 export type IPaletteItem = {
   readonly id: string
@@ -449,6 +452,8 @@ export type IPaletteItem = {
   readonly description?: string
   readonly propNames?: readonly string[]
   readonly isContainer?: boolean
+  /** Text style of the label: plain for a titled part, monospace for a raw part id. */
+  readonly labelVariant?: IPaletteLabelVariant
 }
 
 /** Store card view model. */

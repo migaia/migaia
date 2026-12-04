@@ -6,6 +6,7 @@ import { initial as initial_draft } from '../../metadata/stores/draft.ts'
 import { initial as initial_project } from '../../metadata/stores/project.ts'
 import { initial as initial_designer } from '../../metadata/stores/designer.ts'
 import { initial as initial_fragment } from '../../metadata/stores/fragment.ts'
+import { initial as initial_palette } from '../../metadata/stores/palette.ts'
 import { initial as initial_behaviour } from '../../metadata/stores/behaviour.ts'
 import { I18nRuntime } from '@migaia/part-runtime/shell'
 import { studioMessages as messages_studio } from '../../metadata/messages/studio.ts'
@@ -31,6 +32,7 @@ import { useMemo } from 'react'
 import { computeToolbarView as compute_toolbar_view } from '../../metadata/derives/toolbar-view.ts'
 import { computeDesignerView as compute_designer_view } from '../../metadata/derives/designer-view.ts'
 import { computeFragmentsView as compute_fragments_view } from '../../metadata/derives/fragments-view.ts'
+import { computePaletteView as compute_palette_view } from '../../metadata/derives/palette-view.ts'
 import { computePalette as compute_palette } from '../../metadata/derives/palette.ts'
 import { computeSelection as compute_selection } from '../../metadata/derives/selection.ts'
 import { computeFragmentParamView as compute_fragment_param_view } from '../../metadata/derives/fragment-param-view.ts'
@@ -70,6 +72,8 @@ import { structureOp as effect_structure_op } from '../../metadata/effects/struc
 import { removeNode as effect_remove_node } from '../../metadata/effects/remove-node.ts'
 import { openLayoutDesigner as effect_open_layout_designer } from '../../metadata/effects/open-layout-designer.ts'
 import { openFragmentEditor as effect_open_fragment_editor } from '../../metadata/effects/open-fragment-editor.ts'
+import { recordPaletteDrag as effect_record_palette_drag } from '../../metadata/effects/record-palette-drag.ts'
+import { togglePaletteFavourite as effect_toggle_palette_favourite } from '../../metadata/effects/toggle-palette-favourite.ts'
 import { moveFreeNode as effect_move_free_node } from '../../metadata/effects/move-free-node.ts'
 import { recordPaint as effect_record_paint } from '../../metadata/effects/record-paint.ts'
 import { designerWrite as effect_designer_write } from '../../metadata/effects/designer-write.ts'
@@ -118,6 +122,12 @@ export type IState_designer = typeof initial_designer
 export const store_designer = new Store(initial_designer)
 export type IState_fragment = typeof initial_fragment
 export const store_fragment = new Store(initial_fragment)
+export type IState_palette = typeof initial_palette
+export const store_palette = new Store(initial_palette, {
+  storage: 'local',
+  key: 'platform/studio/palette',
+  version: 1
+})
 export type IState_behaviour = typeof initial_behaviour
 export const store_behaviour = new Store(initial_behaviour)
 
@@ -164,6 +174,11 @@ const sel_draft_selected = (s: IState_draft) => s.selected
 const sel_project_codeData = (s: IState_project) => s.codeData
 const sel_ui_deviceWidth = (s: IState_ui) => s.deviceWidth
 const sel_fragment_id = (s: IState_fragment) => s.id
+const sel_ui_paletteQuery = (s: IState_ui) => s.paletteQuery
+const sel_ui_paletteFilter = (s: IState_ui) => s.paletteFilter
+const sel_ui_paletteClosed = (s: IState_ui) => s.paletteClosed
+const sel_palette_favourites = (s: IState_palette) => s.favourites
+const sel_palette_recent = (s: IState_palette) => s.recent
 const sel_ui_addedEvents = (s: IState_ui) => s.addedEvents
 const sel_ui_fragmentParamDrafts = (s: IState_ui) => s.fragmentParamDrafts
 const sel_ui_datasetDraftKey = (s: IState_ui) => s.datasetDraftKey
@@ -320,6 +335,52 @@ export function useDerive_fragments_view(params?: Readonly<Record<string, unknow
             params
           ),
     [read_project_state, read_ui_locale, read_fragment_id, params]
+  )
+}
+export function useDerive_palette_view(params?: Readonly<Record<string, unknown>>) {
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_paletteQuery = useSelect(store_ui, sel_ui_paletteQuery)
+  const read_ui_paletteFilter = useSelect(store_ui, sel_ui_paletteFilter)
+  const read_ui_paletteClosed = useSelect(store_ui, sel_ui_paletteClosed)
+  const read_palette_favourites = useSelect(store_palette, sel_palette_favourites)
+  const read_palette_recent = useSelect(store_palette, sel_palette_recent)
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_palette_view as any)({
+            project: { state: read_project_state },
+            ui: {
+              locale: read_ui_locale,
+              paletteQuery: read_ui_paletteQuery,
+              paletteFilter: read_ui_paletteFilter,
+              paletteClosed: read_ui_paletteClosed
+            },
+            palette: { favourites: read_palette_favourites, recent: read_palette_recent }
+          })
+        : (compute_palette_view as any)(
+            {
+              project: { state: read_project_state },
+              ui: {
+                locale: read_ui_locale,
+                paletteQuery: read_ui_paletteQuery,
+                paletteFilter: read_ui_paletteFilter,
+                paletteClosed: read_ui_paletteClosed
+              },
+              palette: { favourites: read_palette_favourites, recent: read_palette_recent }
+            },
+            params
+          ),
+    [
+      read_project_state,
+      read_ui_locale,
+      read_ui_paletteQuery,
+      read_ui_paletteFilter,
+      read_ui_paletteClosed,
+      read_palette_favourites,
+      read_palette_recent,
+      params
+    ]
   )
 }
 export function useDerive_palette(params?: Readonly<Record<string, unknown>>) {
@@ -1093,6 +1154,24 @@ export const run_open_fragment_editor = (detail?: unknown, signal?: AbortSignal)
   return effect_open_fragment_editor({
     detail: detail as never,
     stores: { fragment: store_fragment, ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_record_palette_drag = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_record_palette_drag({
+    detail: detail as never,
+    stores: { palette: store_palette },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_toggle_palette_favourite = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_toggle_palette_favourite({
+    detail: detail as never,
+    stores: { palette: store_palette },
     resources: {} as never,
     raise: raiseAppError,
     signal

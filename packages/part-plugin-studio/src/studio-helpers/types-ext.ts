@@ -37,19 +37,6 @@ export type IPaletteGroup = {
 }
 
 /**
- * One collapsible scope tier rendered inside `studio:palette-group` (`Project`, `Workspace`, `Org`,
- * `Platform`).
- */
-export type IPaletteScopeTier = {
-  readonly key: string
-  readonly testId?: string
-  readonly scopeTitle: string
-  readonly emptyLabel?: string
-  readonly defaultOpen?: boolean
-  readonly groups: readonly IPaletteGroup[]
-}
-
-/**
  * Derived inspector view model for the selected node's
  * `motion`/`hooks`/`form`/`when`/`template`/chain-`when` layers.
  */

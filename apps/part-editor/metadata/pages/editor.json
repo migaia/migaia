@@ -360,50 +360,681 @@
                     }
                   },
                   {
-                    "id": "palette-scopes-panel",
-                    "part": "studio:palette-group",
+                    "id": "palette-controls",
+                    "part": "shadcn:stack",
                     "props": {
-                      "searchable": true,
-                      "searchPlaceholder": {
-                        "$t": "studio:paletteSearchPlaceholder"
-                      }
+                      "gap": "1.5"
                     },
-                    "bind": {
-                      "scopes": {
-                        "derive": "palette",
-                        "select": "scopes"
+                    "children": [
+                      {
+                        "id": "palette-search-input",
+                        "part": "shadcn:input",
+                        "className": "h-7 text-xs",
+                        "aria": {
+                          "label": {
+                            "$t": "studio:paletteSearchPlaceholder"
+                          }
+                        },
+                        "props": {
+                          "testId": "palette-search-input",
+                          "placeholder": {
+                            "$t": "studio:paletteSearchPlaceholder"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "ui",
+                            "select": "paletteQuery"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "paletteQuery"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
+                          }
+                        }
                       },
-                      "locale": {
-                        "store": "ui",
-                        "select": "locale"
-                      }
-                    },
-                    "on": {
-                      "dragStart": {
-                        "steps": [
+                      {
+                        "id": "palette-filters",
+                        "part": "shadcn:stack",
+                        "props": {
+                          "direction": "row",
+                          "gap": "1",
+                          "align": "center"
+                        },
+                        "children": [
                           {
-                            "set": {
-                              "store": "draft",
-                              "select": "dragPart"
+                            "id": "palette-filter-all-tip",
+                            "part": "shadcn:tooltip",
+                            "children": [
+                              {
+                                "id": "palette-filter-all-trigger",
+                                "part": "shadcn:tooltip-trigger",
+                                "children": [
+                                  {
+                                    "id": "palette-filter-all",
+                                    "part": "shadcn:button",
+                                    "className": "h-6 px-2 text-[10px]",
+                                    "props": {
+                                      "size": "sm",
+                                      "label": {
+                                        "$t": "studio:paletteAll"
+                                      }
+                                    },
+                                    "bind": {
+                                      "variant": {
+                                        "derive": "palette-view",
+                                        "select": "allVariant"
+                                      }
+                                    },
+                                    "on": {
+                                      "press": {
+                                        "steps": [
+                                          {
+                                            "set": {
+                                              "store": "ui",
+                                              "select": "paletteFilter"
+                                            },
+                                            "value": "all"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "palette-filter-all-desc",
+                                "part": "shadcn:tooltip-content",
+                                "props": {
+                                  "side": "top",
+                                  "text": {
+                                    "$t": "studio:paletteAllDesc"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "palette-filter-recent-tip",
+                            "part": "shadcn:tooltip",
+                            "children": [
+                              {
+                                "id": "palette-filter-recent-trigger",
+                                "part": "shadcn:tooltip-trigger",
+                                "children": [
+                                  {
+                                    "id": "palette-filter-recent",
+                                    "part": "shadcn:button",
+                                    "className": "h-6 px-2 text-[10px]",
+                                    "props": {
+                                      "size": "sm"
+                                    },
+                                    "bind": {
+                                      "variant": {
+                                        "derive": "palette-view",
+                                        "select": "recentVariant"
+                                      },
+                                      "label": {
+                                        "derive": "palette-view",
+                                        "select": "recentLabel"
+                                      }
+                                    },
+                                    "on": {
+                                      "press": {
+                                        "steps": [
+                                          {
+                                            "set": {
+                                              "store": "ui",
+                                              "select": "paletteFilter"
+                                            },
+                                            "value": "recent"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "palette-filter-recent-desc",
+                                "part": "shadcn:tooltip-content",
+                                "props": {
+                                  "side": "top",
+                                  "text": {
+                                    "$t": "studio:paletteRecentDesc"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "palette-filter-favs-tip",
+                            "part": "shadcn:tooltip",
+                            "children": [
+                              {
+                                "id": "palette-filter-favs-trigger",
+                                "part": "shadcn:tooltip-trigger",
+                                "children": [
+                                  {
+                                    "id": "palette-filter-favs",
+                                    "part": "shadcn:button",
+                                    "className": "h-6 px-2 text-[10px]",
+                                    "props": {
+                                      "size": "sm"
+                                    },
+                                    "bind": {
+                                      "variant": {
+                                        "derive": "palette-view",
+                                        "select": "favsVariant"
+                                      },
+                                      "label": {
+                                        "derive": "palette-view",
+                                        "select": "favsLabel"
+                                      }
+                                    },
+                                    "on": {
+                                      "press": {
+                                        "steps": [
+                                          {
+                                            "set": {
+                                              "store": "ui",
+                                              "select": "paletteFilter"
+                                            },
+                                            "value": "favs"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "palette-filter-favs-desc",
+                                "part": "shadcn:tooltip-content",
+                                "props": {
+                                  "side": "top",
+                                  "text": {
+                                    "$t": "studio:paletteFavsDesc"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "palette-rows",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "gap": "1"
+                    },
+                    "template": {
+                      "rows": {
+                        "derive": "palette-view",
+                        "select": "rows"
+                      },
+                      "itemKey": "key"
+                    },
+                    "children": [
+                      {
+                        "id": "palette-scope-row",
+                        "part": "shadcn:stack",
+                        "className": "mt-1 rounded-md bg-card/40 px-1",
+                        "when": {
+                          "$eq": [
+                            {
+                              "$item": "kind"
                             },
-                            "value": {
-                              "$event": true
+                            "scope"
+                          ]
+                        },
+                        "data": {
+                          "testid": {
+                            "$item": "testId"
+                          }
+                        },
+                        "props": {
+                          "direction": "row",
+                          "justify": "between",
+                          "align": "center"
+                        },
+                        "children": [
+                          {
+                            "id": "palette-scope-mark",
+                            "part": "shadcn:text",
+                            "className": "w-3 shrink-0 text-[9px] text-muted-foreground",
+                            "aria": {
+                              "hidden": true
+                            },
+                            "props": {
+                              "variant": "inherit",
+                              "text": {
+                                "$item": "mark"
+                              }
+                            }
+                          },
+                          {
+                            "id": "palette-scope-toggle",
+                            "part": "shadcn:button",
+                            "className": "h-6 flex-1 justify-start px-1 text-[11px] font-semibold",
+                            "aria": {
+                              "expanded": {
+                                "$item": "open"
+                              }
+                            },
+                            "props": {
+                              "variant": "ghost",
+                              "size": "sm",
+                              "label": {
+                                "$item": "label"
+                              }
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "set": {
+                                      "store": "ui",
+                                      "select": "paletteClosed"
+                                    },
+                                    "value": {
+                                      "$item": "closedAfterToggle"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "id": "palette-scope-count",
+                            "part": "shadcn:text",
+                            "className": "text-[10px] text-muted-foreground",
+                            "props": {
+                              "variant": "mono",
+                              "text": {
+                                "$item": "count"
+                              }
                             }
                           }
                         ]
                       },
-                      "dragEnd": {
-                        "steps": [
-                          {
-                            "set": {
-                              "store": "draft",
-                              "select": "dragPart"
+                      {
+                        "id": "palette-group-row",
+                        "part": "shadcn:stack",
+                        "className": "px-1 text-[10px] font-semibold text-muted-foreground",
+                        "when": {
+                          "$eq": [
+                            {
+                              "$item": "kind"
                             },
-                            "value": null
+                            "group"
+                          ]
+                        },
+                        "props": {
+                          "direction": "row",
+                          "justify": "between",
+                          "align": "center"
+                        },
+                        "children": [
+                          {
+                            "id": "palette-group-title",
+                            "part": "shadcn:text",
+                            "className": "truncate",
+                            "props": {
+                              "variant": "inherit",
+                              "text": {
+                                "$item": "label"
+                              }
+                            }
+                          },
+                          {
+                            "id": "palette-group-count",
+                            "part": "shadcn:text",
+                            "className": "text-[9px]",
+                            "props": {
+                              "variant": "mono",
+                              "text": {
+                                "$item": "count"
+                              }
+                            }
                           }
                         ]
+                      },
+                      {
+                        "id": "palette-item-row",
+                        "part": "shadcn:hover-card",
+                        "when": {
+                          "$eq": [
+                            {
+                              "$item": "kind"
+                            },
+                            "item"
+                          ]
+                        },
+                        "props": {
+                          "openDelay": 200,
+                          "closeDelay": 100
+                        },
+                        "children": [
+                          {
+                            "id": "palette-item-trigger",
+                            "part": "shadcn:hover-card-trigger",
+                            "className": "w-full",
+                            "children": [
+                              {
+                                "id": "palette-item-drag",
+                                "part": "studio:drag-source",
+                                "className": "flex w-full cursor-grab items-center justify-between gap-1 rounded-md border border-border bg-card px-2 py-1 text-xs transition-colors hover:border-primary/60 hover:bg-accent active:cursor-grabbing",
+                                "data": {
+                                  "palette-part": {
+                                    "$item": "id"
+                                  }
+                                },
+                                "props": {
+                                  "payload": {
+                                    "$item": "id"
+                                  }
+                                },
+                                "on": {
+                                  "dragStart": {
+                                    "steps": [
+                                      {
+                                        "set": {
+                                          "store": "draft",
+                                          "select": "dragPart"
+                                        },
+                                        "value": {
+                                          "$event": true
+                                        }
+                                      },
+                                      {
+                                        "effect": "record-palette-drag",
+                                        "args": {
+                                          "id": {
+                                            "$event": true
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "dragEnd": {
+                                    "steps": [
+                                      {
+                                        "set": {
+                                          "store": "draft",
+                                          "select": "dragPart"
+                                        },
+                                        "value": null
+                                      }
+                                    ]
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "id": "palette-item-label",
+                                    "part": "shadcn:text",
+                                    "className": "truncate font-medium",
+                                    "props": {
+                                      "variant": {
+                                        "$item": "labelVariant"
+                                      },
+                                      "text": {
+                                        "$item": "label"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "palette-item-actions",
+                                    "part": "shadcn:stack",
+                                    "className": "shrink-0",
+                                    "props": {
+                                      "direction": "row",
+                                      "gap": "1",
+                                      "align": "center"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "palette-item-badge",
+                                        "part": "shadcn:badge",
+                                        "className": "h-4 px-1 text-[10px]",
+                                        "when": {
+                                          "$item": "hasBadge"
+                                        },
+                                        "props": {
+                                          "variant": "secondary",
+                                          "text": {
+                                            "$item": "badgeText"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "id": "palette-item-favourite",
+                                        "part": "shadcn:button",
+                                        "className": "size-4 text-[11px] text-muted-foreground/50 hover:text-amber-400 data-[favourite=true]:text-amber-400",
+                                        "aria": {
+                                          "label": {
+                                            "$item": "favouriteLabel"
+                                          }
+                                        },
+                                        "data": {
+                                          "favourite": {
+                                            "$item": "favourite"
+                                          }
+                                        },
+                                        "props": {
+                                          "variant": "ghost",
+                                          "size": "icon-xs",
+                                          "label": {
+                                            "$item": "favouriteMark"
+                                          }
+                                        },
+                                        "on": {
+                                          "press": {
+                                            "steps": [
+                                              {
+                                                "effect": "toggle-palette-favourite",
+                                                "args": {
+                                                  "id": {
+                                                    "$item": "id"
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "id": "palette-item-material",
+                                        "part": "shadcn:link-button",
+                                        "className": "h-4 px-0.5 text-[10px] text-muted-foreground hover:text-foreground",
+                                        "when": {
+                                          "$item": "hasMaterial"
+                                        },
+                                        "aria": {
+                                          "label": {
+                                            "$item": "materialLabel"
+                                          }
+                                        },
+                                        "data": {
+                                          "palette-material-link": {
+                                            "$item": "id"
+                                          }
+                                        },
+                                        "props": {
+                                          "variant": "ghost",
+                                          "size": "xs",
+                                          "href": {
+                                            "$item": "materialUrl"
+                                          }
+                                        },
+                                        "bind": {
+                                          "label": {
+                                            "derive": "palette-view",
+                                            "select": "materialMark"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "id": "palette-preview",
+                            "part": "shadcn:hover-card-content",
+                            "className": "pointer-events-none flex w-[304px] max-w-[304px] flex-col items-start gap-2 text-left",
+                            "props": {
+                              "side": "right",
+                              "testId": "palette-preview-card"
+                            },
+                            "children": [
+                              {
+                                "id": "palette-preview-head",
+                                "part": "shadcn:stack",
+                                "className": "w-full",
+                                "props": {
+                                  "direction": "row",
+                                  "justify": "between",
+                                  "align": "baseline",
+                                  "gap": "2"
+                                },
+                                "children": [
+                                  {
+                                    "id": "palette-preview-label",
+                                    "part": "shadcn:text",
+                                    "className": "truncate text-xs font-semibold",
+                                    "props": {
+                                      "variant": {
+                                        "$item": "labelVariant"
+                                      },
+                                      "text": {
+                                        "$item": "label"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "palette-preview-id",
+                                    "part": "shadcn:text",
+                                    "className": "truncate text-[10px] text-muted-foreground",
+                                    "props": {
+                                      "variant": "mono",
+                                      "text": {
+                                        "$item": "id"
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "palette-preview-description",
+                                "part": "shadcn:text",
+                                "className": "text-[11px] leading-snug text-muted-foreground",
+                                "when": {
+                                  "$item": "hasDescription"
+                                },
+                                "props": {
+                                  "variant": "inherit",
+                                  "text": {
+                                    "$item": "description"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "palette-preview-frame",
+                                "part": "studio:part-preview",
+                                "props": {
+                                  "partId": {
+                                    "$item": "id"
+                                  },
+                                  "previewUrl": {
+                                    "$item": "previewUrl"
+                                  }
+                                },
+                                "bind": {
+                                  "locale": {
+                                    "store": "ui",
+                                    "select": "locale"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "palette-preview-badges",
+                                "part": "shadcn:stack",
+                                "className": "pt-0.5",
+                                "props": {
+                                  "direction": "row",
+                                  "gap": "1.5",
+                                  "align": "center",
+                                  "wrap": true
+                                },
+                                "children": [
+                                  {
+                                    "id": "palette-preview-category",
+                                    "part": "shadcn:badge",
+                                    "className": "h-5 px-1.5 text-[10px] font-normal",
+                                    "when": {
+                                      "$item": "hasCategory"
+                                    },
+                                    "props": {
+                                      "variant": "secondary",
+                                      "text": {
+                                        "$item": "category"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "palette-preview-container",
+                                    "part": "shadcn:badge",
+                                    "className": "h-5 px-1.5 text-[10px] font-normal",
+                                    "when": {
+                                      "$item": "isContainer"
+                                    },
+                                    "props": {
+                                      "variant": "outline",
+                                      "text": {
+                                        "$t": "studio:paletteAcceptsChildren"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "palette-empty-row",
+                        "part": "shadcn:text",
+                        "className": "px-1 py-0.5 text-[11px] text-muted-foreground",
+                        "when": {
+                          "$eq": [
+                            {
+                              "$item": "kind"
+                            },
+                            "empty"
+                          ]
+                        },
+                        "props": {
+                          "variant": "inherit",
+                          "text": {
+                            "$item": "label"
+                          }
+                        }
                       }
-                    }
+                    ]
                   }
                 ]
               },
@@ -440,30 +1071,67 @@
                     "children": [
                       {
                         "id": "cell-item",
-                        "part": "studio:palette-item",
-                        "props": {
-                          "id": {
-                            "$item": "id"
+                        "part": "shadcn:tooltip",
+                        "children": [
+                          {
+                            "id": "cell-item-trigger",
+                            "part": "shadcn:tooltip-trigger",
+                            "className": "w-full",
+                            "children": [
+                              {
+                                "id": "cell-item-chip",
+                                "part": "shadcn:stack",
+                                "className": "w-full cursor-not-allowed rounded-md border border-dashed border-border bg-muted/40 px-2 py-1 text-xs text-muted-foreground opacity-80",
+                                "data": {
+                                  "cell-part": {
+                                    "$item": "id"
+                                  }
+                                },
+                                "props": {
+                                  "direction": "row",
+                                  "justify": "between",
+                                  "align": "center"
+                                },
+                                "children": [
+                                  {
+                                    "id": "cell-item-label",
+                                    "part": "shadcn:text",
+                                    "className": "truncate font-medium",
+                                    "props": {
+                                      "variant": {
+                                        "$item": "labelVariant"
+                                      },
+                                      "text": {
+                                        "$item": "label"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "cell-item-badge",
+                                    "part": "shadcn:badge",
+                                    "className": "h-4 px-1 text-[10px]",
+                                    "props": {
+                                      "variant": "outline",
+                                      "text": {
+                                        "$t": "studio:paletteCell"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
                           },
-                          "isCell": {
-                            "$item": "isCell"
-                          },
-                          "badge": {
-                            "$item": "badge"
-                          },
-                          "label": {
-                            "$item": "label"
-                          },
-                          "hasTitle": {
-                            "$item": "hasTitle"
+                          {
+                            "id": "cell-item-tip",
+                            "part": "shadcn:tooltip-content",
+                            "props": {
+                              "side": "right",
+                              "text": {
+                                "$t": "studio:paletteCellTooltip"
+                              }
+                            }
                           }
-                        },
-                        "bind": {
-                          "locale": {
-                            "store": "ui",
-                            "select": "locale"
-                          }
-                        }
+                        ]
                       }
                     ]
                   }

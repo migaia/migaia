@@ -7,6 +7,7 @@ export type IProjectStoreId =
   | 'fragment'
   | 'designer'
   | 'behaviour'
+  | 'palette'
   | 'presets'
   | 'ui'
 export type IProjectDeriveId =
@@ -14,6 +15,7 @@ export type IProjectDeriveId =
   | 'page-settings-view'
   | 'boundary-view'
   | 'designer-view'
+  | 'palette-view'
   | 'selection'
   | 'selection-depth'
   | 'agent-map-view'
@@ -83,11 +85,13 @@ export type IProjectEffectId =
   | 'open-source'
   | 'designer-apply'
   | 'save-unit-config'
+  | 'record-palette-drag'
   | 'graph-select'
   | 'load-presets'
   | 'reload-frame'
   | 'open-behaviour-code'
   | 'create-page'
+  | 'toggle-palette-favourite'
   | 'move-free-node'
 export type IProjectPartId =
   | 'shadcn:command-empty'
@@ -250,7 +254,6 @@ export type IProjectPartId =
   | 'studio:layout-editor'
   | 'studio:code-block'
   | 'studio:theme-token-editor'
-  | 'studio:palette-group'
   | 'studio:editor-bar'
   | 'studio:shell'
   | 'studio:prop-field-row'
@@ -264,13 +267,13 @@ export type IProjectPartId =
   | 'studio:layer-kv-row'
   | 'studio:fragment-editor'
   | 'studio:canvas'
+  | 'studio:drag-source'
   | 'studio:event-chain-row'
   | 'studio:fragments-list'
   | 'studio:store-card'
   | 'studio:outline'
   | 'studio:part-preview'
   | 'studio:column-header'
-  | 'studio:palette-item'
   | 'studio:expressive-inspector'
   | 'studio:layout-designer'
   | 'studio:preset-preview'
@@ -356,6 +359,10 @@ export type IProjectStoreState_designer = {
   readonly returnPageId: string
 }
 export type IProjectStoreState_behaviour = { readonly open: boolean }
+export type IProjectStoreState_palette = {
+  readonly favourites: readonly unknown[]
+  readonly recent: readonly unknown[]
+}
 export type IProjectStoreState_presets = Record<string, unknown>
 export type IProjectStoreState_ui = Record<string, unknown>
 
@@ -365,6 +372,7 @@ export type IProjectStoreStateMap = {
   readonly fragment: IProjectStoreState_fragment
   readonly designer: IProjectStoreState_designer
   readonly behaviour: IProjectStoreState_behaviour
+  readonly palette: IProjectStoreState_palette
   readonly presets: IProjectStoreState_presets
   readonly ui: IProjectStoreState_ui
 }
@@ -416,12 +424,14 @@ export type IProjectUnitExports = {
   readonly 'store:fragment': 'initial'
   readonly 'store:designer': 'initial'
   readonly 'store:behaviour': 'initial'
+  readonly 'store:palette': 'initial'
   readonly 'store:presets': 'initial'
   readonly 'store:ui': 'initial'
   readonly 'derive:data-view': 'computeDataView'
   readonly 'derive:page-settings-view': 'computePageSettingsView'
   readonly 'derive:boundary-view': 'computeBoundaryView'
   readonly 'derive:designer-view': 'computeDesignerView'
+  readonly 'derive:palette-view': 'computePaletteView'
   readonly 'derive:selection': 'computeSelection'
   readonly 'derive:selection-depth': 'computeSelectionDepth'
   readonly 'derive:agent-map-view': 'computeAgentMapView'
@@ -504,11 +514,13 @@ export type IProjectUnitExports = {
   readonly 'effect:open-source': 'openSource'
   readonly 'effect:designer-apply': 'designerApply'
   readonly 'effect:save-unit-config': 'saveUnitConfig'
+  readonly 'effect:record-palette-drag': 'recordPaletteDrag'
   readonly 'effect:graph-select': 'graphSelect'
   readonly 'effect:load-presets': 'loadPresets'
   readonly 'effect:reload-frame': 'reloadFrame'
   readonly 'effect:open-behaviour-code': 'openBehaviourCode'
   readonly 'effect:create-page': 'createPage'
+  readonly 'effect:toggle-palette-favourite': 'togglePaletteFavourite'
   readonly 'effect:move-free-node': 'moveFreeNode'
   readonly 'model:studio-action': never
   readonly 'model:studio-project': never
@@ -613,6 +625,7 @@ export type IProjectUnitExports = {
   readonly 'helper:graph-index': 'buildGraphNodeIndex'
   readonly 'helper:session': 'probeLocalDevHealth' | 'loadTicketSession'
   readonly 'helper:surface-tokens': 'SURFACE_STEPS' | 'surfaceStep' | 'withSurfaceStep'
+  readonly 'helper:palette-filter': 'matchesPalette'
   readonly 'helper:page-title': 'resolvePageTitle' | 'resolveTextValues'
   readonly 'helper:boot': 'detectInitialLocale' | 'detectInitialThemeMode'
   readonly 'helper:palette-category': 'resolvePaletteCategory'
@@ -643,6 +656,11 @@ export type IProjectUnitExports = {
     | 'IPartLookup'
   readonly 'helper:event-options': 'handledEvents' | 'addableEvents'
   readonly 'helper:project-access': 'isProjectReadOnly'
+  readonly 'helper:palette-lists':
+    | 'PALETTE_FAVOURITES_LIMIT'
+    | 'PALETTE_RECENT_LIMIT'
+    | 'withFront'
+    | 'without'
   readonly 'messages:studio': 'studioMessages'
   readonly 'part:shadcn:command-empty': 'ShadcnCommandEmpty'
   readonly 'part:shadcn:calendar-heading': 'ShadcnCalendarHeading'
@@ -804,7 +822,6 @@ export type IProjectUnitExports = {
   readonly 'part:studio:layout-editor': 'StudioLayoutEditor'
   readonly 'part:studio:code-block': 'StudioCodeBlock'
   readonly 'part:studio:theme-token-editor': 'ThemeTokenEditor'
-  readonly 'part:studio:palette-group': 'StudioPaletteGroup'
   readonly 'part:studio:editor-bar': 'StudioEditorBar'
   readonly 'part:studio:shell': 'shellShortcutOf' | 'StudioShell'
   readonly 'part:studio:prop-field-row': 'StudioPropFieldRow'
@@ -818,13 +835,13 @@ export type IProjectUnitExports = {
   readonly 'part:studio:layer-kv-row': 'StudioLayerKvRow'
   readonly 'part:studio:fragment-editor': 'StudioFragmentEditor'
   readonly 'part:studio:canvas': 'StudioCanvas'
+  readonly 'part:studio:drag-source': 'StudioDragSource'
   readonly 'part:studio:event-chain-row': 'StudioEventChainRow'
   readonly 'part:studio:fragments-list': 'StudioFragmentsList'
   readonly 'part:studio:store-card': 'StudioStoreCard'
   readonly 'part:studio:outline': 'StudioOutline'
   readonly 'part:studio:part-preview': 'StudioPartPreview'
   readonly 'part:studio:column-header': 'StudioColumnHeader'
-  readonly 'part:studio:palette-item': 'StudioPaletteItem'
   readonly 'part:studio:expressive-inspector': 'StudioExpressiveInspector'
   readonly 'part:studio:layout-designer':
     | 'LayoutRegionKind'
@@ -1393,6 +1410,14 @@ export type IProjectEffectContextMap = {
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
   }
+  readonly 'record-palette-drag': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: { readonly palette: IStoreHandle<IProjectStoreState_palette> }
+    readonly resources: {}
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
   readonly 'graph-select': {
     readonly detail: IProjectModel_studio_action
     readonly stores: {
@@ -1444,6 +1469,14 @@ export type IProjectEffectContextMap = {
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
   }
+  readonly 'toggle-palette-favourite': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: { readonly palette: IStoreHandle<IProjectStoreState_palette> }
+    readonly resources: {}
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
   readonly 'move-free-node': {
     readonly detail: IProjectModel_studio_action
     readonly stores: {
@@ -1481,6 +1514,11 @@ export type IProjectDeriveDepsMap = {
     readonly draft: IProjectStoreState_draft
     readonly project: IProjectStoreState_project
     readonly ui: IProjectStoreState_ui
+  }
+  readonly 'palette-view': {
+    readonly project: IProjectStoreState_project
+    readonly ui: IProjectStoreState_ui
+    readonly palette: IProjectStoreState_palette
   }
   readonly selection: {
     readonly draft: IProjectStoreState_draft

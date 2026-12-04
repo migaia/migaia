@@ -74,11 +74,13 @@
         "open-source",
         "designer-apply",
         "save-unit-config",
+        "record-palette-drag",
         "graph-select",
         "load-presets",
         "reload-frame",
         "open-behaviour-code",
         "create-page",
+        "toggle-palette-favourite",
         "move-free-node"
       ]
     },
@@ -95,7 +97,16 @@
           "properties": {
             "store": {
               "type": "string",
-              "enum": ["project", "draft", "fragment", "designer", "behaviour", "presets", "ui"]
+              "enum": [
+                "project",
+                "draft",
+                "fragment",
+                "designer",
+                "behaviour",
+                "palette",
+                "presets",
+                "ui"
+              ]
             },
             "select": {
               "type": "string"
@@ -114,6 +125,7 @@
                 "page-settings-view",
                 "boundary-view",
                 "designer-view",
+                "palette-view",
                 "selection",
                 "selection-depth",
                 "agent-map-view",
@@ -552,8 +564,6 @@
             "code-block",
             "studio:theme-token-editor",
             "theme-token-editor",
-            "studio:palette-group",
-            "palette-group",
             "studio:editor-bar",
             "editor-bar",
             "studio:shell",
@@ -580,6 +590,8 @@
             "fragment-editor",
             "studio:canvas",
             "canvas",
+            "studio:drag-source",
+            "drag-source",
             "studio:event-chain-row",
             "event-chain-row",
             "studio:fragments-list",
@@ -592,8 +604,6 @@
             "part-preview",
             "studio:column-header",
             "column-header",
-            "studio:palette-item",
-            "palette-item",
             "studio:expressive-inspector",
             "expressive-inspector",
             "studio:layout-designer",

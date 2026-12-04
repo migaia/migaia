@@ -31,6 +31,9 @@ import {
   store_fragment,
   type IState_fragment,
   run_open_fragment_editor,
+  useDerive_palette_view,
+  run_toggle_palette_favourite,
+  run_record_palette_drag,
   useDerive_palette,
   run_move_free_node,
   run_record_paint,
@@ -96,9 +99,20 @@ import { StudioOutline as Part_studio_outline } from '@migaia/part-plugin-studio
 import { StudioLayoutsList as Part_studio_layouts_list } from '@migaia/part-plugin-studio/parts/layouts-list'
 import { StudioFragmentsList as Part_studio_fragments_list } from '@migaia/part-plugin-studio/parts/fragments-list'
 import { ShadcnSection as Part_shadcn_section } from '@migaia/part-plugin-shadcn/parts/section'
-import { StudioPaletteGroup as Part_studio_palette_group } from '@migaia/part-plugin-studio/parts/palette-group'
-import { StudioPaletteItem as Part_studio_palette_item } from '@migaia/part-plugin-studio/parts/palette-item'
+import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
+import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
+import { ShadcnTooltipTrigger as Part_shadcn_tooltip_trigger } from '@migaia/part-plugin-shadcn/parts/tooltip-trigger'
+import { ShadcnTooltipContent as Part_shadcn_tooltip_content } from '@migaia/part-plugin-shadcn/parts/tooltip-content'
+import { ShadcnTooltip as Part_shadcn_tooltip } from '@migaia/part-plugin-shadcn/parts/tooltip'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
+import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
+import { ShadcnBadge as Part_shadcn_badge } from '@migaia/part-plugin-shadcn/parts/badge'
+import { ShadcnLinkButton as Part_shadcn_link_button } from '@migaia/part-plugin-shadcn/parts/link-button'
+import { StudioDragSource as Part_studio_drag_source } from '@migaia/part-plugin-studio/parts/drag-source'
+import { ShadcnHoverCardTrigger as Part_shadcn_hover_card_trigger } from '@migaia/part-plugin-shadcn/parts/hover-card-trigger'
+import { StudioPartPreview as Part_studio_part_preview } from '@migaia/part-plugin-studio/parts/part-preview'
+import { ShadcnHoverCardContent as Part_shadcn_hover_card_content } from '@migaia/part-plugin-shadcn/parts/hover-card-content'
+import { ShadcnHoverCard as Part_shadcn_hover_card } from '@migaia/part-plugin-shadcn/parts/hover-card'
 import { StudioSidebar as Part_studio_sidebar } from '@migaia/part-plugin-studio/parts/sidebar'
 import { StudioCanvas as Part_studio_canvas } from '@migaia/part-plugin-studio/parts/canvas'
 import { useCanvasOverlay as hookFn_canvas_overlay } from '../../../metadata/hooks/canvas-overlay.ts'
@@ -106,11 +120,8 @@ import { ShadcnTabsTrigger as Part_shadcn_tabs_trigger } from '@migaia/part-plug
 import { ShadcnTabsList as Part_shadcn_tabs_list } from '@migaia/part-plugin-shadcn/parts/tabs-list'
 import { ShadcnTabs as Part_shadcn_tabs } from '@migaia/part-plugin-shadcn/parts/tabs'
 import { GraphicsTransition as Part_graphics_transition } from '@migaia/part-plugin-graphics/parts/transition'
-import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
-import { ShadcnBadge as Part_shadcn_badge } from '@migaia/part-plugin-shadcn/parts/badge'
 import { StudioTemplateBanner as Part_studio_template_banner } from '@migaia/part-plugin-studio/parts/template-banner'
 import { StudioPropFieldRow as Part_studio_prop_field_row } from '@migaia/part-plugin-studio/parts/prop-field-row'
-import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
 import { StudioInspectorSection as Part_studio_inspector_section } from '@migaia/part-plugin-studio/parts/inspector-section'
 import { StudioLayoutEditor as Part_studio_layout_editor } from '@migaia/part-plugin-studio/parts/layout-editor'
 import { StudioFreeBoxRow as Part_studio_free_box_row } from '@migaia/part-plugin-studio/parts/free-box-row'
@@ -126,13 +137,11 @@ import { StudioStateEditor as Part_studio_state_editor } from '@migaia/part-plug
 import { StudioLayerKvRow as Part_studio_layer_kv_row } from '@migaia/part-plugin-studio/parts/layer-kv-row'
 import { ThemeTokenEditor as Part_studio_theme_token_editor } from '@migaia/part-plugin-studio/parts/theme-token-editor'
 import { StudioA11yEditor as Part_studio_a11y_editor } from '@migaia/part-plugin-studio/parts/a11y-editor'
-import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
 import { ShadcnSwitch as Part_shadcn_switch } from '@migaia/part-plugin-shadcn/parts/switch'
 import { StudioLayerExtrasSection as Part_studio_layer_extras_section } from '@migaia/part-plugin-studio/parts/layer-extras-section'
 import { StudioLayoutDesigner as Part_studio_layout_designer } from '@migaia/part-plugin-studio/parts/layout-designer'
 import { StudioCodeBlock as Part_studio_code_block } from '@migaia/part-plugin-studio/parts/code-block'
 import { StudioPageSettingsPanel as Part_studio_page_settings_panel } from '@migaia/part-plugin-studio/parts/page-settings-panel'
-import { ShadcnLinkButton as Part_shadcn_link_button } from '@migaia/part-plugin-shadcn/parts/link-button'
 import { StudioCodeEditor as Part_studio_code_editor } from '@migaia/part-plugin-studio/parts/code-editor'
 import { StudioFragmentEditor as Part_studio_fragment_editor } from '@migaia/part-plugin-studio/parts/fragment-editor'
 import { ShadcnTextarea as Part_shadcn_textarea } from '@migaia/part-plugin-shadcn/parts/textarea'
@@ -165,6 +174,7 @@ const sel_draft_dragPart = (s: IState_draft) => s.dragPart
 const sel_draft_multiSelectMode = (s: IState_draft) => s.multiSelectMode
 const sel_designer_layoutId = (s: IState_designer) => s.layoutId
 const sel_fragment_id = (s: IState_fragment) => s.id
+const sel_ui_paletteQuery = (s: IState_ui) => s.paletteQuery
 const sel_ui_frameKey = (s: IState_ui) => s.frameKey
 const sel_ui_previewState = (s: IState_ui) => s.previewState
 const sel_ui_tab = (s: IState_ui) => s.tab
@@ -612,34 +622,775 @@ const Node_palette_section_title = memo(function Node_palette_section_title() {
   return <Part_shadcn_section_title text={t('studio:paletteTitle')} />
 })
 
-/** Node "palette-scopes-panel" · part studio:palette-group · pages/editor.json */
-const Node_palette_scopes_panel = memo(function Node_palette_scopes_panel() {
+/** Node "palette-search-input" · part shadcn:input · pages/editor.json */
+const Node_palette_search_input = memo(function Node_palette_search_input() {
   const t = useT(i18n)
-  const scopes = (useDerive_palette() as any)?.['scopes']
-  const locale = useSelect(store_ui, sel_ui_locale)
-  const onDragStart = useCallback(async (detail?: unknown) => {
+  const value = useSelect(store_ui, sel_ui_paletteQuery)
+  const attr_aria_label = t('studio:paletteSearchPlaceholder')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const onChange = useCallback(async (detail?: unknown) => {
     try {
-      store_draft.setField('dragPart', detail)
-    } catch (__unhandled) {
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  const onDragEnd = useCallback(async (_detail?: unknown) => {
-    try {
-      store_draft.setField('dragPart', null)
+      store_ui.setField('paletteQuery', detail)
     } catch (__unhandled) {
       reportAppError(__unhandled, i18n)
     }
   }, [])
   return (
-    <Part_studio_palette_group
-      searchable={true}
-      searchPlaceholder={t('studio:paletteSearchPlaceholder')}
-      scopes={scopes}
-      locale={locale}
+    <Part_shadcn_input
+      testId={'palette-search-input'}
+      placeholder={t('studio:paletteSearchPlaceholder')}
+      value={value}
+      attrs={attrs}
+      className={'h-7 text-xs'}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "palette-filter-all" · part shadcn:button · pages/editor.json */
+const Node_palette_filter_all = memo(function Node_palette_filter_all() {
+  const t = useT(i18n)
+  const variant = (useDerive_palette_view() as any)?.['allVariant']
+  const onPress = useCallback(async (_detail?: unknown) => {
+    try {
+      store_ui.setField('paletteFilter', 'all')
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_button
+      size={'sm'}
+      label={t('studio:paletteAll')}
+      variant={variant}
+      className={'h-6 px-2 text-[10px]'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "palette-filter-all-trigger" · part shadcn:tooltip-trigger · pages/editor.json */
+const Node_palette_filter_all_trigger = memo(function Node_palette_filter_all_trigger() {
+  return (
+    <Part_shadcn_tooltip_trigger>
+      <Node_palette_filter_all />
+    </Part_shadcn_tooltip_trigger>
+  )
+})
+
+/** Node "palette-filter-all-desc" · part shadcn:tooltip-content · pages/editor.json */
+const Node_palette_filter_all_desc = memo(function Node_palette_filter_all_desc() {
+  const t = useT(i18n)
+  return <Part_shadcn_tooltip_content side={'top'} text={t('studio:paletteAllDesc')} />
+})
+
+/** Node "palette-filter-all-tip" · part shadcn:tooltip · pages/editor.json */
+const Node_palette_filter_all_tip = memo(function Node_palette_filter_all_tip() {
+  return (
+    <Part_shadcn_tooltip>
+      <Node_palette_filter_all_trigger />
+      <Node_palette_filter_all_desc />
+    </Part_shadcn_tooltip>
+  )
+})
+
+/** Node "palette-filter-recent" · part shadcn:button · pages/editor.json */
+const Node_palette_filter_recent = memo(function Node_palette_filter_recent() {
+  const variant = (useDerive_palette_view() as any)?.['recentVariant']
+  const label = (useDerive_palette_view() as any)?.['recentLabel']
+  const onPress = useCallback(async (_detail?: unknown) => {
+    try {
+      store_ui.setField('paletteFilter', 'recent')
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_button
+      size={'sm'}
+      variant={variant}
+      label={label}
+      className={'h-6 px-2 text-[10px]'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "palette-filter-recent-trigger" · part shadcn:tooltip-trigger · pages/editor.json */
+const Node_palette_filter_recent_trigger = memo(function Node_palette_filter_recent_trigger() {
+  return (
+    <Part_shadcn_tooltip_trigger>
+      <Node_palette_filter_recent />
+    </Part_shadcn_tooltip_trigger>
+  )
+})
+
+/** Node "palette-filter-recent-desc" · part shadcn:tooltip-content · pages/editor.json */
+const Node_palette_filter_recent_desc = memo(function Node_palette_filter_recent_desc() {
+  const t = useT(i18n)
+  return <Part_shadcn_tooltip_content side={'top'} text={t('studio:paletteRecentDesc')} />
+})
+
+/** Node "palette-filter-recent-tip" · part shadcn:tooltip · pages/editor.json */
+const Node_palette_filter_recent_tip = memo(function Node_palette_filter_recent_tip() {
+  return (
+    <Part_shadcn_tooltip>
+      <Node_palette_filter_recent_trigger />
+      <Node_palette_filter_recent_desc />
+    </Part_shadcn_tooltip>
+  )
+})
+
+/** Node "palette-filter-favs" · part shadcn:button · pages/editor.json */
+const Node_palette_filter_favs = memo(function Node_palette_filter_favs() {
+  const variant = (useDerive_palette_view() as any)?.['favsVariant']
+  const label = (useDerive_palette_view() as any)?.['favsLabel']
+  const onPress = useCallback(async (_detail?: unknown) => {
+    try {
+      store_ui.setField('paletteFilter', 'favs')
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_button
+      size={'sm'}
+      variant={variant}
+      label={label}
+      className={'h-6 px-2 text-[10px]'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "palette-filter-favs-trigger" · part shadcn:tooltip-trigger · pages/editor.json */
+const Node_palette_filter_favs_trigger = memo(function Node_palette_filter_favs_trigger() {
+  return (
+    <Part_shadcn_tooltip_trigger>
+      <Node_palette_filter_favs />
+    </Part_shadcn_tooltip_trigger>
+  )
+})
+
+/** Node "palette-filter-favs-desc" · part shadcn:tooltip-content · pages/editor.json */
+const Node_palette_filter_favs_desc = memo(function Node_palette_filter_favs_desc() {
+  const t = useT(i18n)
+  return <Part_shadcn_tooltip_content side={'top'} text={t('studio:paletteFavsDesc')} />
+})
+
+/** Node "palette-filter-favs-tip" · part shadcn:tooltip · pages/editor.json */
+const Node_palette_filter_favs_tip = memo(function Node_palette_filter_favs_tip() {
+  return (
+    <Part_shadcn_tooltip>
+      <Node_palette_filter_favs_trigger />
+      <Node_palette_filter_favs_desc />
+    </Part_shadcn_tooltip>
+  )
+})
+
+/** Node "palette-filters" · part shadcn:stack · pages/editor.json */
+const Node_palette_filters = memo(function Node_palette_filters() {
+  return (
+    <Part_shadcn_stack direction={'row'} gap={'1'} align={'center'}>
+      <Node_palette_filter_all_tip />
+      <Node_palette_filter_recent_tip />
+      <Node_palette_filter_favs_tip />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "palette-controls" · part shadcn:stack · pages/editor.json */
+const Node_palette_controls = memo(function Node_palette_controls() {
+  return (
+    <Part_shadcn_stack gap={'1.5'}>
+      <Node_palette_search_input />
+      <Node_palette_filters />
+    </Part_shadcn_stack>
+  )
+})
+
+const ATTRS_palette_scope_mark = { 'aria-hidden': true } as const
+/** Node "palette-scope-mark" · part shadcn:text · pages/editor.json */
+const Node_palette_scope_mark = memo(function Node_palette_scope_mark(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['mark'] as any}
+      attrs={ATTRS_palette_scope_mark}
+      className={'w-3 shrink-0 text-[9px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "palette-scope-toggle" · part shadcn:button · pages/editor.json */
+const Node_palette_scope_toggle = memo(function Node_palette_scope_toggle(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const attr_aria_expanded = (item as any)?.['open']
+  const attrs = useMemo(() => ({ 'aria-expanded': attr_aria_expanded }), [attr_aria_expanded])
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      try {
+        store_ui.setField('paletteClosed', (item as any)?.['closedAfterToggle'])
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_button
+      variant={'ghost'}
+      size={'sm'}
+      label={(item as any)?.['label'] as any}
+      attrs={attrs}
+      className={'h-6 flex-1 justify-start px-1 text-[11px] font-semibold'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "palette-scope-count" · part shadcn:text · pages/editor.json */
+const Node_palette_scope_count = memo(function Node_palette_scope_count(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'mono'}
+      text={(item as any)?.['count'] as any}
+      className={'text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "palette-scope-row" · part shadcn:stack · pages/editor.json */
+const Node_palette_scope_row = memo(function Node_palette_scope_row(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const attr_data_testid = (item as any)?.['testId']
+  const attrs = useMemo(() => ({ 'data-testid': attr_data_testid }), [attr_data_testid])
+  if (!((item as any)?.['kind'] === 'scope')) return null
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      justify={'between'}
+      align={'center'}
+      attrs={attrs}
+      className={'mt-1 rounded-md bg-card/40 px-1'}
+    >
+      <Node_palette_scope_mark item={item} itemIndex={itemIndex} />
+      <Node_palette_scope_toggle item={item} itemIndex={itemIndex} />
+      <Node_palette_scope_count item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "palette-group-title" · part shadcn:text · pages/editor.json */
+const Node_palette_group_title = memo(function Node_palette_group_title(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['label'] as any}
+      className={'truncate'}
+    />
+  )
+})
+
+/** Node "palette-group-count" · part shadcn:text · pages/editor.json */
+const Node_palette_group_count = memo(function Node_palette_group_count(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'mono'}
+      text={(item as any)?.['count'] as any}
+      className={'text-[9px]'}
+    />
+  )
+})
+
+/** Node "palette-group-row" · part shadcn:stack · pages/editor.json */
+const Node_palette_group_row = memo(function Node_palette_group_row(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!((item as any)?.['kind'] === 'group')) return null
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      justify={'between'}
+      align={'center'}
+      className={'px-1 text-[10px] font-semibold text-muted-foreground'}
+    >
+      <Node_palette_group_title item={item} itemIndex={itemIndex} />
+      <Node_palette_group_count item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "palette-item-label" · part shadcn:text · pages/editor.json */
+const Node_palette_item_label = memo(function Node_palette_item_label(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={(item as any)?.['labelVariant'] as any}
+      text={(item as any)?.['label'] as any}
+      className={'truncate font-medium'}
+    />
+  )
+})
+
+/** Node "palette-item-badge" · part shadcn:badge · pages/editor.json */
+const Node_palette_item_badge = memo(function Node_palette_item_badge(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!(item as any)?.['hasBadge']) return null
+  return (
+    <Part_shadcn_badge
+      variant={'secondary'}
+      text={(item as any)?.['badgeText'] as any}
+      className={'h-4 px-1 text-[10px]'}
+    />
+  )
+})
+
+/** Node "palette-item-favourite" · part shadcn:button · pages/editor.json */
+const Node_palette_item_favourite = memo(function Node_palette_item_favourite(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const attr_aria_label = (item as any)?.['favouriteLabel']
+  const attr_data_favourite = (item as any)?.['favourite']
+  const attrs = useMemo(
+    () => ({ 'aria-label': attr_aria_label, 'data-favourite': attr_data_favourite }),
+    [attr_aria_label, attr_data_favourite]
+  )
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_toggle_palette_favourite({ id: (item as any)?.['id'] })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_button
+      variant={'ghost'}
+      size={'icon-xs'}
+      label={(item as any)?.['favouriteMark'] as any}
+      attrs={attrs}
+      className={
+        'size-4 text-[11px] text-muted-foreground/50 hover:text-amber-400 data-[favourite=true]:text-amber-400'
+      }
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "palette-item-material" · part shadcn:link-button · pages/editor.json */
+const Node_palette_item_material = memo(function Node_palette_item_material(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const label = (useDerive_palette_view() as any)?.['materialMark']
+  const attr_aria_label = (item as any)?.['materialLabel']
+  const attr_data_palette_material_link = (item as any)?.['id']
+  const attrs = useMemo(
+    () => ({
+      'aria-label': attr_aria_label,
+      'data-palette-material-link': attr_data_palette_material_link
+    }),
+    [attr_aria_label, attr_data_palette_material_link]
+  )
+  if (!(item as any)?.['hasMaterial']) return null
+  return (
+    <Part_shadcn_link_button
+      variant={'ghost'}
+      size={'xs'}
+      href={(item as any)?.['materialUrl'] as any}
+      label={label}
+      attrs={attrs}
+      className={'h-4 px-0.5 text-[10px] text-muted-foreground hover:text-foreground'}
+    />
+  )
+})
+
+/** Node "palette-item-actions" · part shadcn:stack · pages/editor.json */
+const Node_palette_item_actions = memo(function Node_palette_item_actions(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack direction={'row'} gap={'1'} align={'center'} className={'shrink-0'}>
+      <Node_palette_item_badge item={item} itemIndex={itemIndex} />
+      <Node_palette_item_favourite item={item} itemIndex={itemIndex} />
+      <Node_palette_item_material item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "palette-item-drag" · part studio:drag-source · pages/editor.json */
+const Node_palette_item_drag = memo(function Node_palette_item_drag(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const attr_data_palette_part = (item as any)?.['id']
+  const attrs = useMemo(
+    () => ({ 'data-palette-part': attr_data_palette_part }),
+    [attr_data_palette_part]
+  )
+  const genRef_dragStart = useRef(0)
+  const onDragStart = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_dragStart.current
+      try {
+        store_draft.setField('dragPart', detail)
+        await run_record_palette_drag({ id: detail })
+        if (!mountedRef.current || genRef_dragStart.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_dragStart.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const onDragEnd = useCallback(
+    async (_detail?: unknown) => {
+      try {
+        store_draft.setField('dragPart', null)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_studio_drag_source
+      payload={(item as any)?.['id'] as any}
+      attrs={attrs}
+      className={
+        'flex w-full cursor-grab items-center justify-between gap-1 rounded-md border border-border bg-card px-2 py-1 text-xs transition-colors hover:border-primary/60 hover:bg-accent active:cursor-grabbing'
+      }
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
+    >
+      <Node_palette_item_label item={item} itemIndex={itemIndex} />
+      <Node_palette_item_actions item={item} itemIndex={itemIndex} />
+    </Part_studio_drag_source>
+  )
+})
+
+/** Node "palette-item-trigger" · part shadcn:hover-card-trigger · pages/editor.json */
+const Node_palette_item_trigger = memo(function Node_palette_item_trigger(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_hover_card_trigger className={'w-full'}>
+      <Node_palette_item_drag item={item} itemIndex={itemIndex} />
+    </Part_shadcn_hover_card_trigger>
+  )
+})
+
+/** Node "palette-preview-label" · part shadcn:text · pages/editor.json */
+const Node_palette_preview_label = memo(function Node_palette_preview_label(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={(item as any)?.['labelVariant'] as any}
+      text={(item as any)?.['label'] as any}
+      className={'truncate text-xs font-semibold'}
     />
+  )
+})
+
+/** Node "palette-preview-id" · part shadcn:text · pages/editor.json */
+const Node_palette_preview_id = memo(function Node_palette_preview_id(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'mono'}
+      text={(item as any)?.['id'] as any}
+      className={'truncate text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "palette-preview-head" · part shadcn:stack · pages/editor.json */
+const Node_palette_preview_head = memo(function Node_palette_preview_head(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      justify={'between'}
+      align={'baseline'}
+      gap={'2'}
+      className={'w-full'}
+    >
+      <Node_palette_preview_label item={item} itemIndex={itemIndex} />
+      <Node_palette_preview_id item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "palette-preview-description" · part shadcn:text · pages/editor.json */
+const Node_palette_preview_description = memo(function Node_palette_preview_description(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!(item as any)?.['hasDescription']) return null
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['description'] as any}
+      className={'text-[11px] leading-snug text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "palette-preview-frame" · part studio:part-preview · pages/editor.json */
+const Node_palette_preview_frame = memo(function Node_palette_preview_frame(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const locale = useSelect(store_ui, sel_ui_locale)
+  return (
+    <Part_studio_part_preview
+      partId={(item as any)?.['id'] as any}
+      previewUrl={(item as any)?.['previewUrl'] as any}
+      locale={locale}
+    />
+  )
+})
+
+/** Node "palette-preview-category" · part shadcn:badge · pages/editor.json */
+const Node_palette_preview_category = memo(function Node_palette_preview_category(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!(item as any)?.['hasCategory']) return null
+  return (
+    <Part_shadcn_badge
+      variant={'secondary'}
+      text={(item as any)?.['category'] as any}
+      className={'h-5 px-1.5 text-[10px] font-normal'}
+    />
+  )
+})
+
+/** Node "palette-preview-container" · part shadcn:badge · pages/editor.json */
+const Node_palette_preview_container = memo(function Node_palette_preview_container(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!(item as any)?.['isContainer']) return null
+  return (
+    <Part_shadcn_badge
+      variant={'outline'}
+      text={t('studio:paletteAcceptsChildren')}
+      className={'h-5 px-1.5 text-[10px] font-normal'}
+    />
+  )
+})
+
+/** Node "palette-preview-badges" · part shadcn:stack · pages/editor.json */
+const Node_palette_preview_badges = memo(function Node_palette_preview_badges(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      gap={'1.5'}
+      align={'center'}
+      wrap={true}
+      className={'pt-0.5'}
+    >
+      <Node_palette_preview_category item={item} itemIndex={itemIndex} />
+      <Node_palette_preview_container item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "palette-preview" · part shadcn:hover-card-content · pages/editor.json */
+const Node_palette_preview = memo(function Node_palette_preview(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_hover_card_content
+      side={'right'}
+      testId={'palette-preview-card'}
+      className={
+        'pointer-events-none flex w-[304px] max-w-[304px] flex-col items-start gap-2 text-left'
+      }
+    >
+      <Node_palette_preview_head item={item} itemIndex={itemIndex} />
+      <Node_palette_preview_description item={item} itemIndex={itemIndex} />
+      <Node_palette_preview_frame item={item} itemIndex={itemIndex} />
+      <Node_palette_preview_badges item={item} itemIndex={itemIndex} />
+    </Part_shadcn_hover_card_content>
+  )
+})
+
+/** Node "palette-item-row" · part shadcn:hover-card · pages/editor.json */
+const Node_palette_item_row = memo(function Node_palette_item_row(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!((item as any)?.['kind'] === 'item')) return null
+  return (
+    <Part_shadcn_hover_card openDelay={200} closeDelay={100}>
+      <Node_palette_item_trigger item={item} itemIndex={itemIndex} />
+      <Node_palette_preview item={item} itemIndex={itemIndex} />
+    </Part_shadcn_hover_card>
+  )
+})
+
+/** Node "palette-empty-row" · part shadcn:text · pages/editor.json */
+const Node_palette_empty_row = memo(function Node_palette_empty_row(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!((item as any)?.['kind'] === 'empty')) return null
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['label'] as any}
+      className={'px-1 py-0.5 text-[11px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "palette-rows" · part shadcn:stack · pages/editor.json */
+const Node_palette_rows = memo(function Node_palette_rows() {
+  const tplRows = (useDerive_palette_view() as any)?.['rows']
+  return (
+    <Part_shadcn_stack gap={'1'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Fragment key={String((item as any)?.['key'] ?? itemIndex)}>
+          <Node_palette_scope_row item={item} itemIndex={itemIndex} />
+          <Node_palette_group_row item={item} itemIndex={itemIndex} />
+          <Node_palette_item_row item={item} itemIndex={itemIndex} />
+          <Node_palette_empty_row item={item} itemIndex={itemIndex} />
+        </Fragment>
+      ))}
+    </Part_shadcn_stack>
   )
 })
 
@@ -648,7 +1399,8 @@ const Node_palette_section = memo(function Node_palette_section() {
   return (
     <Part_shadcn_section>
       <Node_palette_section_title />
-      <Node_palette_scopes_panel />
+      <Node_palette_controls />
+      <Node_palette_rows />
     </Part_shadcn_section>
   )
 })
@@ -659,7 +1411,95 @@ const Node_cells_section_title = memo(function Node_cells_section_title() {
   return <Part_shadcn_section_title text={t('studio:cellPartsTitle')} />
 })
 
-/** Node "cell-item" · part studio:palette-item · pages/editor.json */
+/** Node "cell-item-label" · part shadcn:text · pages/editor.json */
+const Node_cell_item_label = memo(function Node_cell_item_label(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={(item as any)?.['labelVariant'] as any}
+      text={(item as any)?.['label'] as any}
+      className={'truncate font-medium'}
+    />
+  )
+})
+
+/** Node "cell-item-badge" · part shadcn:badge · pages/editor.json */
+const Node_cell_item_badge = memo(function Node_cell_item_badge(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_badge
+      variant={'outline'}
+      text={t('studio:paletteCell')}
+      className={'h-4 px-1 text-[10px]'}
+    />
+  )
+})
+
+/** Node "cell-item-chip" · part shadcn:stack · pages/editor.json */
+const Node_cell_item_chip = memo(function Node_cell_item_chip(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const attr_data_cell_part = (item as any)?.['id']
+  const attrs = useMemo(() => ({ 'data-cell-part': attr_data_cell_part }), [attr_data_cell_part])
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      justify={'between'}
+      align={'center'}
+      attrs={attrs}
+      className={
+        'w-full cursor-not-allowed rounded-md border border-dashed border-border bg-muted/40 px-2 py-1 text-xs text-muted-foreground opacity-80'
+      }
+    >
+      <Node_cell_item_label item={item} itemIndex={itemIndex} />
+      <Node_cell_item_badge item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "cell-item-trigger" · part shadcn:tooltip-trigger · pages/editor.json */
+const Node_cell_item_trigger = memo(function Node_cell_item_trigger(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_tooltip_trigger className={'w-full'}>
+      <Node_cell_item_chip item={item} itemIndex={itemIndex} />
+    </Part_shadcn_tooltip_trigger>
+  )
+})
+
+/** Node "cell-item-tip" · part shadcn:tooltip-content · pages/editor.json */
+const Node_cell_item_tip = memo(function Node_cell_item_tip(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return <Part_shadcn_tooltip_content side={'right'} text={t('studio:paletteCellTooltip')} />
+})
+
+/** Node "cell-item" · part shadcn:tooltip · pages/editor.json */
 const Node_cell_item = memo(function Node_cell_item(nodeProps: {
   readonly item: any
   readonly itemIndex: number
@@ -667,16 +1507,11 @@ const Node_cell_item = memo(function Node_cell_item(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const locale = useSelect(store_ui, sel_ui_locale)
   return (
-    <Part_studio_palette_item
-      id={(item as any)?.['id'] as any}
-      isCell={(item as any)?.['isCell'] as any}
-      badge={(item as any)?.['badge'] as any}
-      label={(item as any)?.['label'] as any}
-      hasTitle={(item as any)?.['hasTitle'] as any}
-      locale={locale}
-    />
+    <Part_shadcn_tooltip>
+      <Node_cell_item_trigger item={item} itemIndex={itemIndex} />
+      <Node_cell_item_tip item={item} itemIndex={itemIndex} />
+    </Part_shadcn_tooltip>
   )
 })
 

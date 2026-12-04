@@ -38,7 +38,10 @@ function toGroups(
   return out
 }
 
-/** Projects categorized, preview-enriched droppable parts across all 4 scopes plus cell parts. */
+/**
+ * Projects categorized, preview-enriched droppable parts grouped across all 4 scopes plus cell
+ * parts.
+ */
 export function computePalette(stores: {
   readonly project: { readonly state: IState | undefined }
   readonly ui?: { readonly locale?: 'en' | 'zh' }
@@ -46,7 +49,6 @@ export function computePalette(stores: {
   const state = stores.project.state
   const locale = normalizeUiLocale(stores.ui?.locale)
   const catalog = studioMessages[locale]
-  const droppable: IPaletteItem[] = []
   const cells: IPaletteItem[] = []
   const projectBuckets = new Map<string, IPaletteItem[]>()
   const workspaceLibBuckets = new Map<string, IPaletteItem[]>()
@@ -66,7 +68,8 @@ export function computePalette(stores: {
         isCell: true,
         badge: 'cell',
         label: display.label,
-        hasTitle: display.hasTitle
+        hasTitle: display.hasTitle,
+        labelVariant: display.hasTitle ? 'inherit' : 'mono'
       })
       continue
     }
@@ -86,7 +89,6 @@ export function computePalette(stores: {
       propNames: Object.keys(u.config?.props ?? {}),
       isContainer: Boolean(u.config?.container)
     }
-    droppable.push(item)
     if (origin === 'project') pushBucket(projectBuckets, catTitle, item)
     else if (origin === 'workspace-library') pushBucket(workspaceLibBuckets, catTitle, item)
     else if (origin === 'tenant-library') pushBucket(tenantLibBuckets, catTitle, item)
@@ -132,18 +134,7 @@ export function computePalette(stores: {
     }
   ]
 
-  return {
-    droppable,
-    cells,
-    hasCells: cells.length > 0,
-    scopes,
-    projectGroups,
-    workspaceLibraryGroups,
-    tenantLibraryGroups,
-    platformGroups,
-    libraryGroups: [...workspaceLibraryGroups, ...tenantLibraryGroups],
-    pluginGroups: platformGroups
-  }
+  return { cells, hasCells: cells.length > 0, scopes }
 }
 
 export default defineDerive({

@@ -31,6 +31,9 @@ export type IAgentActivityItem = {
   readonly ts: number
 }
 
+/** Parts palette filter: every part, recently dragged parts, or starred favourites. */
+export type IPaletteFilter = 'all' | 'recent' | 'favs'
+
 /** Shape of the studio UI store. */
 export type IUiState = {
   readonly tab: IStudioTab
@@ -79,6 +82,15 @@ export type IUiState = {
   readonly boundaryDraft: IBoundaryDraft
   /** Model the advanced section generators act on; empty picks the project's first model. */
   readonly generatorModel: string
+  /**
+   * Text typed in the parts palette search; matched against part id, title, category and
+   * description.
+   */
+  readonly paletteQuery: string
+  /** Parts palette filter: every part, recently dragged parts, or starred parts. */
+  readonly paletteFilter: IPaletteFilter
+  /** Keys of the palette scopes the user closed; every other scope is open. */
+  readonly paletteClosed: readonly string[]
 }
 
 /** Initial state of the UI store. */
@@ -116,7 +128,10 @@ export const initial: IUiState = {
   datasetDraftValue: '',
   fragmentParamDrafts: {},
   boundaryDraft: { nodeId: '', field: '', text: '' },
-  generatorModel: ''
+  generatorModel: '',
+  paletteQuery: '',
+  paletteFilter: 'all',
+  paletteClosed: []
 }
 
 export default defineStore({

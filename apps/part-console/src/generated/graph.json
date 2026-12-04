@@ -7898,31 +7898,6 @@
       }
     },
     {
-      "key": "part:studio:palette-group",
-      "kind": "part",
-      "id": "studio:palette-group",
-      "path": "packages/part-plugin-studio/src/parts/palette-group/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-studio/src/parts/palette-group/index.tsx",
-        "line": 238,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "studio",
-      "material": "StudioPaletteGroup",
-      "propSpec": {
-        "scopes": "array",
-        "groups": "array",
-        "scopeTitle": "string",
-        "defaultOpen": "boolean",
-        "emptyLabel": "string",
-        "testId": "string",
-        "searchable": "boolean",
-        "searchPlaceholder": "string",
-        "locale": "string"
-      }
-    },
-    {
       "key": "part:studio:editor-bar",
       "kind": "part",
       "id": "studio:editor-bar",
@@ -8218,6 +8193,25 @@
       }
     },
     {
+      "key": "part:studio:drag-source",
+      "kind": "part",
+      "id": "studio:drag-source",
+      "path": "packages/part-plugin-studio/src/parts/drag-source/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-studio/src/parts/drag-source/index.tsx",
+        "line": 56,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "studio",
+      "material": "StudioDragSource",
+      "propSpec": {
+        "payload": "string",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:studio:event-chain-row",
       "kind": "part",
       "id": "studio:event-chain-row",
@@ -8340,33 +8334,6 @@
       "source": "studio",
       "material": "StudioColumnHeader",
       "propSpec": {}
-    },
-    {
-      "key": "part:studio:palette-item",
-      "kind": "part",
-      "id": "studio:palette-item",
-      "path": "packages/part-plugin-studio/src/parts/palette-item/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-studio/src/parts/palette-item/index.tsx",
-        "line": 69,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "studio",
-      "material": "StudioPaletteItem",
-      "propSpec": {
-        "id": "string",
-        "isCell": "boolean",
-        "badge": "string",
-        "materialUrl": "string",
-        "label": "string",
-        "hasTitle": "boolean",
-        "category": "string",
-        "description": "string",
-        "propNames": "array",
-        "isContainer": "boolean",
-        "locale": "string"
-      }
     },
     {
       "key": "part:studio:expressive-inspector",

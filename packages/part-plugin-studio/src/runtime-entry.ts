@@ -417,10 +417,8 @@ export type {
   IStepPath,
   IStepTextDetail
 } from './parts/event-step-row/step-context.ts'
-export {
-  StudioCodeEditor,
-  type IStudioCodeEditorProps
-} from './parts/code-editor/index.tsx'
+export { StudioCodeEditor, type IStudioCodeEditorProps } from './parts/code-editor/index.tsx'
+export { StudioDragSource, type IStudioDragSourceProps } from './parts/drag-source/index.tsx'
 export {
   behaviourErrorText,
   insertIndent,
