@@ -747,7 +747,7 @@ describe('palette page', () => {
     ])
   })
 
-  it('wire the hover card to show the part preview, description and badges', () => {
+  it('wire the hover card to show the part preview, description and badges, hidden while dragging', () => {
     /** Preview card nodes. */
     const [card, head, label, id, description, frame, badges, category, container] = [
       'palette-preview',
@@ -761,7 +761,7 @@ describe('palette page', () => {
       'palette-preview-container'
     ].map((nodeId) => findNode(EDITOR_PAGE, nodeId))
     expect([
-      card?.props,
+      [card?.when, card?.props],
       head?.props,
       label?.props,
       id?.props,
@@ -771,7 +771,10 @@ describe('palette page', () => {
       [category?.when, category?.props],
       [container?.when, container?.props]
     ]).toEqual([
-      { side: 'right', testId: 'palette-preview-card' },
+      [
+        { $not: { store: 'draft', select: 'dragPart' } },
+        { side: 'right', testId: 'palette-preview-card' }
+      ],
       { direction: 'row', justify: 'between', align: 'baseline', gap: '2' },
       { variant: item('labelVariant'), text: item('label') },
       { variant: 'mono', text: item('id') },
