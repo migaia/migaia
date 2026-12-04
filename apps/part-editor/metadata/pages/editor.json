@@ -1737,6 +1737,9 @@
                                               }
                                             },
                                             "props": {
+                                              "id": {
+                                                "$item": "inputId"
+                                              },
                                               "testId": "text-i18n-zh",
                                               "value": {
                                                 "$item": "zhValue"
@@ -2039,7 +2042,10 @@
                                       }
                                     },
                                     "props": {
-                                      "size": "default"
+                                      "size": "default",
+                                      "id": {
+                                        "$item": "inputId"
+                                      }
                                     }
                                   },
                                   {
@@ -2083,6 +2089,9 @@
                                 "props": {
                                   "checked": {
                                     "$item": "checked"
+                                  },
+                                  "id": {
+                                    "$item": "inputId"
                                   }
                                 },
                                 "bind": {
@@ -2127,6 +2136,9 @@
                                   "type": "number",
                                   "value": {
                                     "$item": "inputValue"
+                                  },
+                                  "id": {
+                                    "$item": "inputId"
                                   }
                                 },
                                 "bind": {
@@ -2173,6 +2185,9 @@
                                 "props": {
                                   "value": {
                                     "$item": "inputValue"
+                                  },
+                                  "id": {
+                                    "$item": "inputId"
                                   }
                                 },
                                 "bind": {

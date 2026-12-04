@@ -17,14 +17,22 @@ export type IPropFieldPatch =
       readonly key: string
     }
   | {
-      /** Sets number prop `name` from the typed `text`; empty text sets 0, as the input did. */
+      /**
+       * Sets number prop `name` from the typed `text`; empty text sets 0, as the input did, and
+       * text that is not a number yet (a lone `-`) writes nothing.
+       */
       readonly op: 'prop-number'
       readonly name: string
       readonly text: string
     }
 
-/** Returns the node patch for `patch`; any other patch comes back unchanged. */
-export function normalizePropFieldPatch(patch: INodePatch | IPropFieldPatch): INodePatch {
+/**
+ * Returns the node patch for `patch`, undefined when it writes nothing; any other patch comes back
+ * unchanged.
+ */
+export function normalizePropFieldPatch(
+  patch: INodePatch | IPropFieldPatch
+): INodePatch | undefined {
   if (patch.op === 'bind-key') {
     return {
       op: 'bind',
@@ -33,7 +41,11 @@ export function normalizePropFieldPatch(patch: INodePatch | IPropFieldPatch): IN
       immediate: true
     }
   }
-  if (patch.op === 'prop-number') return { op: 'prop', name: patch.name, value: Number(patch.text) }
+  if (patch.op === 'prop-number') {
+    /** Typed number. */
+    const value = Number(patch.text)
+    return Number.isFinite(value) ? { op: 'prop', name: patch.name, value } : undefined
+  }
   return patch
 }
 

@@ -2135,6 +2135,7 @@ const Node_prop_field_zh_input = memo(function Node_prop_field_zh_input(nodeProp
   )
   return (
     <Part_shadcn_input
+      id={(item as any)?.['inputId'] as any}
       testId={'text-i18n-zh'}
       value={(item as any)?.['zhValue'] as any}
       placeholder={t('studio:i18nZhPlaceholder')}
@@ -2362,7 +2363,14 @@ const Node_prop_field_select_trigger = memo(function Node_prop_field_select_trig
   void itemIndex
   const attr_aria_label = (item as any)?.['label']
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-  return <Part_shadcn_select_trigger size={'default'} attrs={attrs} className={'h-8 text-xs'} />
+  return (
+    <Part_shadcn_select_trigger
+      size={'default'}
+      id={(item as any)?.['inputId'] as any}
+      attrs={attrs}
+      className={'h-8 text-xs'}
+    />
+  )
 })
 
 /** Node "prop-field-select-option" · part shadcn:select-item · pages/editor.json */
@@ -2493,6 +2501,7 @@ const Node_prop_field_switch = memo(function Node_prop_field_switch(nodeProps: {
   return (
     <Part_shadcn_switch
       checked={(item as any)?.['checked'] as any}
+      id={(item as any)?.['inputId'] as any}
       disabled={disabled}
       attrs={attrs}
       onChange={onChange}
@@ -2538,6 +2547,7 @@ const Node_prop_field_number = memo(function Node_prop_field_number(nodeProps: {
     <Part_shadcn_input
       type={'number'}
       value={(item as any)?.['inputValue'] as any}
+      id={(item as any)?.['inputId'] as any}
       disabled={disabled}
       readOnly={readOnly}
       attrs={attrs}
@@ -2584,6 +2594,7 @@ const Node_prop_field_string = memo(function Node_prop_field_string(nodeProps: {
   return (
     <Part_shadcn_input
       value={(item as any)?.['inputValue'] as any}
+      id={(item as any)?.['inputId'] as any}
       disabled={disabled}
       readOnly={readOnly}
       attrs={attrs}

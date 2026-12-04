@@ -69,6 +69,7 @@ export async function patchNode(ctx: IProjectEffectContext<'patch-node'>): Promi
   if (!detail) return
   /** Node patch, with prop row patches turned into node patches. */
   const patch = normalizePropFieldPatch(detail)
+  if (!patch) return
   if (patch.op === 'i18n-text') {
     /** Node the text belongs to, read before the write moves the selection on. */
     const nodeId = (ctx.stores.draft.get() as IDraftState).selected ?? ''

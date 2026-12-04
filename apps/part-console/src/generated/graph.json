@@ -2202,7 +2202,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/select-trigger/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/select-trigger/index.tsx",
-        "line": 56,
+        "line": 60,
         "column": 8
       },
       "origin": "plugin",
@@ -2225,7 +2225,8 @@
           }
         },
         "className": "string",
-        "testId": "string"
+        "testId": "string",
+        "id": "string"
       }
     },
     {
@@ -3219,7 +3220,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/input/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/input/index.tsx",
-        "line": 54,
+        "line": 64,
         "column": 8
       },
       "origin": "plugin",
@@ -3234,7 +3235,8 @@
         },
         "disabled": "boolean",
         "readOnly": "boolean",
-        "testId": "string"
+        "testId": "string",
+        "id": "string"
       }
     },
     {
@@ -5250,7 +5252,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/switch/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/switch/index.tsx",
-        "line": 53,
+        "line": 56,
         "column": 8
       },
       "origin": "plugin",
@@ -5274,7 +5276,8 @@
             }
           }
         },
-        "testId": "string"
+        "testId": "string",
+        "id": "string"
       }
     },
     {
