@@ -59,6 +59,12 @@ export default definePart({
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
 
+/** Reports `index` through `props.onChange` unless it is already the active slide. */
+function pickSlide(props: IShadcnCarouselProps, index: number): void {
+  if (index === (props.activeIndex ?? 0)) return
+  props.onChange?.(index)
+}
+
 /** Slide region sharing the active slide and step rules with its composed children. */
 export function ShadcnCarousel(props: IShadcnCarouselProps) {
   /** Scope for children; rebuilt when the slide, count, wrap flag or listener changes. */
@@ -67,7 +73,7 @@ export function ShadcnCarousel(props: IShadcnCarouselProps) {
       index: props.activeIndex ?? 0,
       count: props.count ?? 0,
       loop: props.loop === true,
-      go: (index) => props.onChange?.(index)
+      go: (index) => pickSlide(props, index)
     }),
     [props.activeIndex, props.count, props.loop, props.onChange]
   )
