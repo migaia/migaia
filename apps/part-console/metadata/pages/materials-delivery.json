@@ -491,7 +491,7 @@
                                   }
                                 },
                                 "props": {
-                                  "gap": "0"
+                                  "gap": "2px"
                                 },
                                 "children": [
                                   {

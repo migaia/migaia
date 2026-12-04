@@ -564,7 +564,7 @@ const Node_materials_token_swatches_c_token_stack = memo(
     const attr_data_labelled = (item as any)?.['labelled']
     const attrs = useMemo(() => ({ 'data-labelled': attr_data_labelled }), [attr_data_labelled])
     return (
-      <Part_shadcn_stack gap={'0'} attrs={attrs} className={'ts-token'}>
+      <Part_shadcn_stack gap={'2px'} attrs={attrs} className={'ts-token'}>
         <Node_materials_token_swatches_c_token_label item={item} itemIndex={itemIndex} />
         <Node_materials_token_swatches_c_token_name item={item} itemIndex={itemIndex} />
       </Part_shadcn_stack>
