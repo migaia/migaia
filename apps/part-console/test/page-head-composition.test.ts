@@ -20,6 +20,8 @@ type IPageNode = {
   readonly part?: string
   readonly className?: string
   readonly aria?: Readonly<Record<string, unknown>>
+  readonly bind?: Readonly<Record<string, unknown>>
+  readonly template?: Readonly<Record<string, unknown>>
   readonly props?: Readonly<Record<string, unknown>>
   readonly children?: readonly IPageNode[]
 }
@@ -33,6 +35,31 @@ function collectPageHeads(node: unknown, out: IPageNode[], cls = 'ts-page-head')
   if (node === null || typeof node !== 'object') return
   if ((node as IPageNode).className?.split(' ')[0] === cls) out.push(node as IPageNode)
   for (const value of Object.values(node)) collectPageHeads(value, out, cls)
+}
+
+/** Collects every node of part `part` below `node` into `out`. */
+function collectByPart(node: unknown, out: IPageNode[], part: string): void {
+  if (Array.isArray(node)) {
+    for (const item of node) collectByPart(item, out, part)
+    return
+  }
+  if (node === null || typeof node !== 'object') return
+  if ((node as IPageNode).part === part) out.push(node as IPageNode)
+  for (const value of Object.values(node)) collectByPart(value, out, part)
+}
+
+/** Every node of part `part` across the console pages and fragments. */
+function nodesOfPart(part: string): IPageNode[] {
+  /** Collected nodes. */
+  const nodes: IPageNode[] = []
+  for (const dir of NODE_DIRS) {
+    for (const file of readdirSync(dir)) {
+      if (file.endsWith('.json')) {
+        collectByPart(JSON.parse(readFileSync(resolve(dir, file), 'utf8')), nodes, part)
+      }
+    }
+  }
+  return nodes
 }
 
 /** Every node across the console pages and fragments whose first class is `cls`. */
@@ -142,6 +169,25 @@ describe('console page heads, empty states and alerts', () => {
         'shadcn:heading',
         '3',
         (intro?.children ?? []).slice(1).map(() => ['shadcn:text', 'ts-set-desc'])
+      ])
+    }
+  })
+
+  it('compose segmented controls from a template of segments', () => {
+    /** Segmented controls found in metadata. */
+    const controls = nodesOfPart('shadcn:segmented')
+    expect(controls.length).toBeGreaterThanOrEqual(18)
+    for (const control of controls) {
+      expect([
+        control.id,
+        control.template?.itemKey,
+        control.template?.rows !== undefined,
+        control.children?.map((child) => [child.part, child.bind?.value, child.bind?.text])
+      ]).toEqual([
+        control.id,
+        'id',
+        true,
+        [['shadcn:segment', { $item: 'id' }, { $item: 'label' }]]
       ])
     }
   })
