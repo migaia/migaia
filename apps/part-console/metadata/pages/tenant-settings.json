@@ -317,18 +317,10 @@
       },
       {
         "id": "settings-danger-dialog",
-        "part": "shadcn:tianshu-dialog",
+        "part": "shadcn:dialog",
         "when": {
           "store": "ui",
           "select": "dangerConfirmOpen"
-        },
-        "props": {
-          "title": {
-            "$t": "console:settings.dangerConfirmTitle"
-          },
-          "description": {
-            "$t": "console:settings.dangerConfirmDesc"
-          }
         },
         "bind": {
           "open": {
@@ -337,7 +329,7 @@
           }
         },
         "on": {
-          "close": {
+          "openChange": {
             "steps": [
               {
                 "effect": "close-dialog",
@@ -350,26 +342,68 @@
         },
         "children": [
           {
-            "id": "settings-danger-cancel",
-            "part": "console-action-btn",
-            "props": {
-              "label": {
-                "$t": "console:delivery.cancel"
-              },
-              "variant": "ghost"
-            },
-            "on": {
-              "press": {
-                "steps": [
+            "id": "settings-danger-dialog-content",
+            "part": "shadcn:dialog-content",
+            "className": "ts-dialog",
+            "children": [
+              {
+                "id": "settings-danger-dialog-header",
+                "part": "shadcn:dialog-header",
+                "className": "ts-dialog-h",
+                "children": [
                   {
-                    "effect": "close-dialog",
-                    "args": {
-                      "dialog": "dangerConfirmOpen"
+                    "id": "settings-danger-dialog-title",
+                    "part": "shadcn:dialog-title",
+                    "props": {
+                      "text": {
+                        "$t": "console:settings.dangerConfirmTitle"
+                      }
+                    }
+                  },
+                  {
+                    "id": "settings-danger-dialog-description",
+                    "part": "shadcn:dialog-description",
+                    "props": {
+                      "text": {
+                        "$t": "console:settings.dangerConfirmDesc"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "settings-danger-dialog-body",
+                "part": "shadcn:stack",
+                "className": "ts-dialog-b",
+                "props": {
+                  "gap": "0"
+                },
+                "children": [
+                  {
+                    "id": "settings-danger-cancel",
+                    "part": "console-action-btn",
+                    "props": {
+                      "label": {
+                        "$t": "console:delivery.cancel"
+                      },
+                      "variant": "ghost"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "close-dialog",
+                            "args": {
+                              "dialog": "dangerConfirmOpen"
+                            }
+                          }
+                        ]
+                      }
                     }
                   }
                 ]
               }
-            }
+            ]
           }
         ]
       }

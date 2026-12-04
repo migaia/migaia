@@ -24,6 +24,9 @@ import { reportAppError } from '@migaia/part-runtime/shell'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { ShadcnSegment as Part_shadcn_segment } from '@migaia/part-plugin-shadcn/parts/segment'
 import { ShadcnSegmented as Part_shadcn_segmented } from '@migaia/part-plugin-shadcn/parts/segmented'
+import { ShadcnDialogTitle as Part_shadcn_dialog_title } from '@migaia/part-plugin-shadcn/parts/dialog-title'
+import { ShadcnDialogDescription as Part_shadcn_dialog_description } from '@migaia/part-plugin-shadcn/parts/dialog-description'
+import { ShadcnDialogHeader as Part_shadcn_dialog_header } from '@migaia/part-plugin-shadcn/parts/dialog-header'
 import { ShadcnTableHead as Part_shadcn_table_head } from '@migaia/part-plugin-shadcn/parts/table-head'
 import { ShadcnTableRow as Part_shadcn_table_row } from '@migaia/part-plugin-shadcn/parts/table-row'
 import { ShadcnTableHeader as Part_shadcn_table_header } from '@migaia/part-plugin-shadcn/parts/table-header'
@@ -32,7 +35,8 @@ import { ShadcnTableBody as Part_shadcn_table_body } from '@migaia/part-plugin-s
 import { ShadcnTable as Part_shadcn_table } from '@migaia/part-plugin-shadcn/parts/table'
 import { ConsoleCodeEditor as Part_console_code_editor } from '../../../metadata/parts/console-code-editor.tsx'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
-import { TianshuDialogPart as Part_shadcn_tianshu_dialog } from '@migaia/part-plugin-shadcn/parts/tianshu-dialog'
+import { ShadcnDialogContent as Part_shadcn_dialog_content } from '@migaia/part-plugin-shadcn/parts/dialog-content'
+import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/parts/dialog'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_ui_assetSearch = (s: IState_ui) => s.assetSearch
@@ -607,6 +611,33 @@ const Node_governance_asset_empty = memo(function Node_governance_asset_empty() 
   )
 })
 
+/** Node "governance-editor-dialog-title" · part shadcn:dialog-title · pages/governance.json */
+const Node_governance_editor_dialog_title = memo(function Node_governance_editor_dialog_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_dialog_title text={t('console:gov.editorTitle')} />
+})
+
+/**
+ * Node "governance-editor-dialog-description" · part shadcn:dialog-description ·
+ * pages/governance.json
+ */
+const Node_governance_editor_dialog_description = memo(
+  function Node_governance_editor_dialog_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_dialog_description text={t('console:gov.editorDesc')} />
+  }
+)
+
+/** Node "governance-editor-dialog-header" · part shadcn:dialog-header · pages/governance.json */
+const Node_governance_editor_dialog_header = memo(function Node_governance_editor_dialog_header() {
+  return (
+    <Part_shadcn_dialog_header className={'ts-dialog-h'}>
+      <Node_governance_editor_dialog_title />
+      <Node_governance_editor_dialog_description />
+    </Part_shadcn_dialog_header>
+  )
+})
+
 /** Node "gov-detail-tab-picker-segment" · part shadcn:segment · pages/governance.json */
 const Node_gov_detail_tab_picker_segment = memo(
   function Node_gov_detail_tab_picker_segment(nodeProps: {
@@ -996,9 +1027,31 @@ const Node_governance_editor_form = memo(function Node_governance_editor_form() 
   )
 })
 
-/** Node "governance-editor-dialog" · part shadcn:tianshu-dialog · pages/governance.json */
+/** Node "governance-editor-dialog-body" · part shadcn:stack · pages/governance.json */
+const Node_governance_editor_dialog_body = memo(function Node_governance_editor_dialog_body() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
+      <Node_gov_detail_tab_picker />
+      <Node_gov_structured_theme_wrap />
+      <Node_governance_editor_form />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "governance-editor-dialog-content" · part shadcn:dialog-content · pages/governance.json */
+const Node_governance_editor_dialog_content = memo(
+  function Node_governance_editor_dialog_content() {
+    return (
+      <Part_shadcn_dialog_content className={'ts-dialog'}>
+        <Node_governance_editor_dialog_header />
+        <Node_governance_editor_dialog_body />
+      </Part_shadcn_dialog_content>
+    )
+  }
+)
+
+/** Node "governance-editor-dialog" · part shadcn:dialog · pages/governance.json */
 const Node_governance_editor_dialog = memo(function Node_governance_editor_dialog() {
-  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -1008,31 +1061,53 @@ const Node_governance_editor_dialog = memo(function Node_governance_editor_dialo
   }, [])
   const cond_0 = useSelect(store_ui, sel_ui_govEditorOpen)
   const open = useSelect(store_ui, sel_ui_govEditorOpen)
-  const genRef_close = useRef(0)
-  const onClose = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_close.current
+  const genRef_openChange = useRef(0)
+  const onOpenChange = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_openChange.current
     try {
       await run_close_dialog({ dialog: 'govEditorOpen' })
-      if (!mountedRef.current || genRef_close.current !== __gen) return
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
     } catch (__unhandled) {
-      if (!mountedRef.current || genRef_close.current !== __gen) return
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
   if (!cond_0) return null
   return (
-    <Part_shadcn_tianshu_dialog
-      title={t('console:gov.editorTitle')}
-      description={t('console:gov.editorDesc')}
-      open={open}
-      onClose={onClose}
-    >
-      <Node_gov_detail_tab_picker />
-      <Node_gov_structured_theme_wrap />
-      <Node_governance_editor_form />
-    </Part_shadcn_tianshu_dialog>
+    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+      <Node_governance_editor_dialog_content />
+    </Part_shadcn_dialog>
   )
 })
+
+/** Node "governance-preview-dialog-title" · part shadcn:dialog-title · pages/governance.json */
+const Node_governance_preview_dialog_title = memo(function Node_governance_preview_dialog_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_dialog_title text={t('console:gov.previewTitle')} />
+})
+
+/**
+ * Node "governance-preview-dialog-description" · part shadcn:dialog-description ·
+ * pages/governance.json
+ */
+const Node_governance_preview_dialog_description = memo(
+  function Node_governance_preview_dialog_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_dialog_description text={t('console:gov.previewDesc')} />
+  }
+)
+
+/** Node "governance-preview-dialog-header" · part shadcn:dialog-header · pages/governance.json */
+const Node_governance_preview_dialog_header = memo(
+  function Node_governance_preview_dialog_header() {
+    return (
+      <Part_shadcn_dialog_header className={'ts-dialog-h'}>
+        <Node_governance_preview_dialog_title />
+        <Node_governance_preview_dialog_description />
+      </Part_shadcn_dialog_header>
+    )
+  }
+)
 
 /** Node "gov-preview-name" · part shadcn:text · pages/governance.json */
 const Node_gov_preview_name = memo(function Node_gov_preview_name() {
@@ -1059,9 +1134,31 @@ const Node_gov_preview_spec = memo(function Node_gov_preview_spec() {
   )
 })
 
-/** Node "governance-preview-dialog" · part shadcn:tianshu-dialog · pages/governance.json */
+/** Node "governance-preview-dialog-body" · part shadcn:stack · pages/governance.json */
+const Node_governance_preview_dialog_body = memo(function Node_governance_preview_dialog_body() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
+      <Node_gov_preview_name />
+      <Node_gov_preview_meta />
+      <Node_gov_preview_spec />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "governance-preview-dialog-content" · part shadcn:dialog-content · pages/governance.json */
+const Node_governance_preview_dialog_content = memo(
+  function Node_governance_preview_dialog_content() {
+    return (
+      <Part_shadcn_dialog_content className={'ts-dialog'}>
+        <Node_governance_preview_dialog_header />
+        <Node_governance_preview_dialog_body />
+      </Part_shadcn_dialog_content>
+    )
+  }
+)
+
+/** Node "governance-preview-dialog" · part shadcn:dialog · pages/governance.json */
 const Node_governance_preview_dialog = memo(function Node_governance_preview_dialog() {
-  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -1071,29 +1168,49 @@ const Node_governance_preview_dialog = memo(function Node_governance_preview_dia
   }, [])
   const cond_0 = useSelect(store_ui, sel_ui_govPreviewOpen)
   const open = useSelect(store_ui, sel_ui_govPreviewOpen)
-  const genRef_close = useRef(0)
-  const onClose = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_close.current
+  const genRef_openChange = useRef(0)
+  const onOpenChange = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_openChange.current
     try {
       await run_close_dialog({ dialog: 'govPreviewOpen' })
-      if (!mountedRef.current || genRef_close.current !== __gen) return
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
     } catch (__unhandled) {
-      if (!mountedRef.current || genRef_close.current !== __gen) return
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
   if (!cond_0) return null
   return (
-    <Part_shadcn_tianshu_dialog
-      title={t('console:gov.previewTitle')}
-      description={t('console:gov.previewDesc')}
-      open={open}
-      onClose={onClose}
-    >
-      <Node_gov_preview_name />
-      <Node_gov_preview_meta />
-      <Node_gov_preview_spec />
-    </Part_shadcn_tianshu_dialog>
+    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+      <Node_governance_preview_dialog_content />
+    </Part_shadcn_dialog>
+  )
+})
+
+/** Node "governance-ship-dialog-title" · part shadcn:dialog-title · pages/governance.json */
+const Node_governance_ship_dialog_title = memo(function Node_governance_ship_dialog_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_dialog_title text={t('console:gov.shipTitle')} />
+})
+
+/**
+ * Node "governance-ship-dialog-description" · part shadcn:dialog-description ·
+ * pages/governance.json
+ */
+const Node_governance_ship_dialog_description = memo(
+  function Node_governance_ship_dialog_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_dialog_description text={t('console:gov.shipDesc')} />
+  }
+)
+
+/** Node "governance-ship-dialog-header" · part shadcn:dialog-header · pages/governance.json */
+const Node_governance_ship_dialog_header = memo(function Node_governance_ship_dialog_header() {
+  return (
+    <Part_shadcn_dialog_header className={'ts-dialog-h'}>
+      <Node_governance_ship_dialog_title />
+      <Node_governance_ship_dialog_description />
+    </Part_shadcn_dialog_header>
   )
 })
 
@@ -1299,9 +1416,32 @@ const Node_gov_ship_upgrade_summary = memo(function Node_gov_ship_upgrade_summar
   )
 })
 
-/** Node "governance-ship-dialog" · part shadcn:tianshu-dialog · pages/governance.json */
+/** Node "governance-ship-dialog-body" · part shadcn:stack · pages/governance.json */
+const Node_governance_ship_dialog_body = memo(function Node_governance_ship_dialog_body() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
+      <Node_gov_ship_form />
+      <Node_gov_ship_changelog_field />
+      <Node_gov_ship_diff_title />
+      <Node_gov_ship_diff_preview />
+      <Node_gov_ship_upgrade_title />
+      <Node_gov_ship_upgrade_summary />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "governance-ship-dialog-content" · part shadcn:dialog-content · pages/governance.json */
+const Node_governance_ship_dialog_content = memo(function Node_governance_ship_dialog_content() {
+  return (
+    <Part_shadcn_dialog_content className={'ts-dialog'}>
+      <Node_governance_ship_dialog_header />
+      <Node_governance_ship_dialog_body />
+    </Part_shadcn_dialog_content>
+  )
+})
+
+/** Node "governance-ship-dialog" · part shadcn:dialog · pages/governance.json */
 const Node_governance_ship_dialog = memo(function Node_governance_ship_dialog() {
-  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -1311,32 +1451,22 @@ const Node_governance_ship_dialog = memo(function Node_governance_ship_dialog() 
   }, [])
   const cond_0 = useSelect(store_ui, sel_ui_govShipOpen)
   const open = useSelect(store_ui, sel_ui_govShipOpen)
-  const genRef_close = useRef(0)
-  const onClose = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_close.current
+  const genRef_openChange = useRef(0)
+  const onOpenChange = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_openChange.current
     try {
       await run_close_dialog({ dialog: 'govShipOpen' })
-      if (!mountedRef.current || genRef_close.current !== __gen) return
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
     } catch (__unhandled) {
-      if (!mountedRef.current || genRef_close.current !== __gen) return
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
   if (!cond_0) return null
   return (
-    <Part_shadcn_tianshu_dialog
-      title={t('console:gov.shipTitle')}
-      description={t('console:gov.shipDesc')}
-      open={open}
-      onClose={onClose}
-    >
-      <Node_gov_ship_form />
-      <Node_gov_ship_changelog_field />
-      <Node_gov_ship_diff_title />
-      <Node_gov_ship_diff_preview />
-      <Node_gov_ship_upgrade_title />
-      <Node_gov_ship_upgrade_summary />
-    </Part_shadcn_tianshu_dialog>
+    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+      <Node_governance_ship_dialog_content />
+    </Part_shadcn_dialog>
   )
 })
 

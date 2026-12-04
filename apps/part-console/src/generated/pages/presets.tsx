@@ -26,9 +26,13 @@ import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts
 import { ShadcnTableCell as Part_shadcn_table_cell } from '@migaia/part-plugin-shadcn/parts/table-cell'
 import { ShadcnTableBody as Part_shadcn_table_body } from '@migaia/part-plugin-shadcn/parts/table-body'
 import { ShadcnTable as Part_shadcn_table } from '@migaia/part-plugin-shadcn/parts/table'
+import { ShadcnDialogTitle as Part_shadcn_dialog_title } from '@migaia/part-plugin-shadcn/parts/dialog-title'
+import { ShadcnDialogDescription as Part_shadcn_dialog_description } from '@migaia/part-plugin-shadcn/parts/dialog-description'
+import { ShadcnDialogHeader as Part_shadcn_dialog_header } from '@migaia/part-plugin-shadcn/parts/dialog-header'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
-import { TianshuDialogPart as Part_shadcn_tianshu_dialog } from '@migaia/part-plugin-shadcn/parts/tianshu-dialog'
+import { ShadcnDialogContent as Part_shadcn_dialog_content } from '@migaia/part-plugin-shadcn/parts/dialog-content'
+import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/parts/dialog'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_forms_presetName = (s: IState_forms) => s.presetName
@@ -281,6 +285,30 @@ const Node_presets_empty = memo(function Node_presets_empty() {
   )
 })
 
+/** Node "presets-create-dialog-title" · part shadcn:dialog-title · pages/presets.json */
+const Node_presets_create_dialog_title = memo(function Node_presets_create_dialog_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_dialog_title text={t('console:preset.createBtn')} />
+})
+
+/** Node "presets-create-dialog-description" · part shadcn:dialog-description · pages/presets.json */
+const Node_presets_create_dialog_description = memo(
+  function Node_presets_create_dialog_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_dialog_description text={t('console:presets.createDialogDesc')} />
+  }
+)
+
+/** Node "presets-create-dialog-header" · part shadcn:dialog-header · pages/presets.json */
+const Node_presets_create_dialog_header = memo(function Node_presets_create_dialog_header() {
+  return (
+    <Part_shadcn_dialog_header className={'ts-dialog-h'}>
+      <Node_presets_create_dialog_title />
+      <Node_presets_create_dialog_description />
+    </Part_shadcn_dialog_header>
+  )
+})
+
 /** Node "preset-name-field" · part console-auth-field · pages/presets.json */
 const Node_preset_name_field = memo(function Node_preset_name_field() {
   const t = useT(i18n)
@@ -380,9 +408,27 @@ const Node_presets_create_form = memo(function Node_presets_create_form() {
   )
 })
 
-/** Node "presets-create-dialog" · part shadcn:tianshu-dialog · pages/presets.json */
+/** Node "presets-create-dialog-body" · part shadcn:stack · pages/presets.json */
+const Node_presets_create_dialog_body = memo(function Node_presets_create_dialog_body() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
+      <Node_presets_create_form />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "presets-create-dialog-content" · part shadcn:dialog-content · pages/presets.json */
+const Node_presets_create_dialog_content = memo(function Node_presets_create_dialog_content() {
+  return (
+    <Part_shadcn_dialog_content className={'ts-dialog'}>
+      <Node_presets_create_dialog_header />
+      <Node_presets_create_dialog_body />
+    </Part_shadcn_dialog_content>
+  )
+})
+
+/** Node "presets-create-dialog" · part shadcn:dialog · pages/presets.json */
 const Node_presets_create_dialog = memo(function Node_presets_create_dialog() {
-  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -392,27 +438,22 @@ const Node_presets_create_dialog = memo(function Node_presets_create_dialog() {
   }, [])
   const cond_0 = useSelect(store_ui, sel_ui_createPresetOpen)
   const open = useSelect(store_ui, sel_ui_createPresetOpen)
-  const genRef_close = useRef(0)
-  const onClose = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_close.current
+  const genRef_openChange = useRef(0)
+  const onOpenChange = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_openChange.current
     try {
       await run_close_dialog({ dialog: 'createPresetOpen' })
-      if (!mountedRef.current || genRef_close.current !== __gen) return
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
     } catch (__unhandled) {
-      if (!mountedRef.current || genRef_close.current !== __gen) return
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
   if (!cond_0) return null
   return (
-    <Part_shadcn_tianshu_dialog
-      title={t('console:preset.createBtn')}
-      description={t('console:presets.createDialogDesc')}
-      open={open}
-      onClose={onClose}
-    >
-      <Node_presets_create_form />
-    </Part_shadcn_tianshu_dialog>
+    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+      <Node_presets_create_dialog_content />
+    </Part_shadcn_dialog>
   )
 })
 

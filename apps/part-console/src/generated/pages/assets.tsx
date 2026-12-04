@@ -17,8 +17,12 @@ import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/par
 import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
+import { ShadcnDialogTitle as Part_shadcn_dialog_title } from '@migaia/part-plugin-shadcn/parts/dialog-title'
+import { ShadcnDialogDescription as Part_shadcn_dialog_description } from '@migaia/part-plugin-shadcn/parts/dialog-description'
+import { ShadcnDialogHeader as Part_shadcn_dialog_header } from '@migaia/part-plugin-shadcn/parts/dialog-header'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
-import { TianshuDialogPart as Part_shadcn_tianshu_dialog } from '@migaia/part-plugin-shadcn/parts/tianshu-dialog'
+import { ShadcnDialogContent as Part_shadcn_dialog_content } from '@migaia/part-plugin-shadcn/parts/dialog-content'
+import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/parts/dialog'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_ui_assetNameDraft = (s: IState_ui) => s.assetNameDraft
@@ -118,6 +122,30 @@ const Node_assets_empty = memo(function Node_assets_empty() {
   )
 })
 
+/** Node "assets-upload-dialog-title" · part shadcn:dialog-title · pages/assets.json */
+const Node_assets_upload_dialog_title = memo(function Node_assets_upload_dialog_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_dialog_title text={t('console:assets.uploadDialogTitle')} />
+})
+
+/** Node "assets-upload-dialog-description" · part shadcn:dialog-description · pages/assets.json */
+const Node_assets_upload_dialog_description = memo(
+  function Node_assets_upload_dialog_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_dialog_description text={t('console:assets.uploadDialogDesc')} />
+  }
+)
+
+/** Node "assets-upload-dialog-header" · part shadcn:dialog-header · pages/assets.json */
+const Node_assets_upload_dialog_header = memo(function Node_assets_upload_dialog_header() {
+  return (
+    <Part_shadcn_dialog_header className={'ts-dialog-h'}>
+      <Node_assets_upload_dialog_title />
+      <Node_assets_upload_dialog_description />
+    </Part_shadcn_dialog_header>
+  )
+})
+
 /** Node "assets-file-field" · part console-auth-field · pages/assets.json */
 const Node_assets_file_field = memo(function Node_assets_file_field() {
   const t = useT(i18n)
@@ -140,9 +168,27 @@ const Node_assets_file_field = memo(function Node_assets_file_field() {
   )
 })
 
-/** Node "assets-upload-dialog" · part shadcn:tianshu-dialog · pages/assets.json */
+/** Node "assets-upload-dialog-body" · part shadcn:stack · pages/assets.json */
+const Node_assets_upload_dialog_body = memo(function Node_assets_upload_dialog_body() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
+      <Node_assets_file_field />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "assets-upload-dialog-content" · part shadcn:dialog-content · pages/assets.json */
+const Node_assets_upload_dialog_content = memo(function Node_assets_upload_dialog_content() {
+  return (
+    <Part_shadcn_dialog_content className={'ts-dialog'}>
+      <Node_assets_upload_dialog_header />
+      <Node_assets_upload_dialog_body />
+    </Part_shadcn_dialog_content>
+  )
+})
+
+/** Node "assets-upload-dialog" · part shadcn:dialog · pages/assets.json */
 const Node_assets_upload_dialog = memo(function Node_assets_upload_dialog() {
-  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -152,27 +198,22 @@ const Node_assets_upload_dialog = memo(function Node_assets_upload_dialog() {
   }, [])
   const cond_0 = useSelect(store_ui, sel_ui_uploadAssetOpen)
   const open = useSelect(store_ui, sel_ui_uploadAssetOpen)
-  const genRef_close = useRef(0)
-  const onClose = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_close.current
+  const genRef_openChange = useRef(0)
+  const onOpenChange = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_openChange.current
     try {
       await run_close_dialog({ dialog: 'uploadAssetOpen' })
-      if (!mountedRef.current || genRef_close.current !== __gen) return
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
     } catch (__unhandled) {
-      if (!mountedRef.current || genRef_close.current !== __gen) return
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
   if (!cond_0) return null
   return (
-    <Part_shadcn_tianshu_dialog
-      title={t('console:assets.uploadDialogTitle')}
-      description={t('console:assets.uploadDialogDesc')}
-      open={open}
-      onClose={onClose}
-    >
-      <Node_assets_file_field />
-    </Part_shadcn_tianshu_dialog>
+    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+      <Node_assets_upload_dialog_content />
+    </Part_shadcn_dialog>
   )
 })
 

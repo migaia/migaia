@@ -112,18 +112,10 @@
       },
       {
         "id": "assets-upload-dialog",
-        "part": "shadcn:tianshu-dialog",
+        "part": "shadcn:dialog",
         "when": {
           "store": "ui",
           "select": "uploadAssetOpen"
-        },
-        "props": {
-          "title": {
-            "$t": "console:assets.uploadDialogTitle"
-          },
-          "description": {
-            "$t": "console:assets.uploadDialogDesc"
-          }
         },
         "bind": {
           "open": {
@@ -132,7 +124,7 @@
           }
         },
         "on": {
-          "close": {
+          "openChange": {
             "steps": [
               {
                 "effect": "close-dialog",
@@ -145,38 +137,80 @@
         },
         "children": [
           {
-            "id": "assets-file-field",
-            "part": "console-auth-field",
-            "props": {
-              "fieldId": "assets-file-name",
-              "label": {
-                "$t": "console:assets.fileNameLabel"
-              },
-              "placeholder": {
-                "$t": "console:assets.fileNameExample"
-              }
-            },
-            "bind": {
-              "value": {
-                "store": "ui",
-                "select": "assetNameDraft"
-              }
-            },
-            "on": {
-              "change": {
-                "steps": [
+            "id": "assets-upload-dialog-content",
+            "part": "shadcn:dialog-content",
+            "className": "ts-dialog",
+            "children": [
+              {
+                "id": "assets-upload-dialog-header",
+                "part": "shadcn:dialog-header",
+                "className": "ts-dialog-h",
+                "children": [
                   {
-                    "set": {
-                      "store": "ui",
-                      "select": "assetNameDraft"
+                    "id": "assets-upload-dialog-title",
+                    "part": "shadcn:dialog-title",
+                    "props": {
+                      "text": {
+                        "$t": "console:assets.uploadDialogTitle"
+                      }
+                    }
+                  },
+                  {
+                    "id": "assets-upload-dialog-description",
+                    "part": "shadcn:dialog-description",
+                    "props": {
+                      "text": {
+                        "$t": "console:assets.uploadDialogDesc"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "assets-upload-dialog-body",
+                "part": "shadcn:stack",
+                "className": "ts-dialog-b",
+                "props": {
+                  "gap": "0"
+                },
+                "children": [
+                  {
+                    "id": "assets-file-field",
+                    "part": "console-auth-field",
+                    "props": {
+                      "fieldId": "assets-file-name",
+                      "label": {
+                        "$t": "console:assets.fileNameLabel"
+                      },
+                      "placeholder": {
+                        "$t": "console:assets.fileNameExample"
+                      }
                     },
-                    "value": {
-                      "$event": true
+                    "bind": {
+                      "value": {
+                        "store": "ui",
+                        "select": "assetNameDraft"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "assetNameDraft"
+                            },
+                            "value": {
+                              "$event": true
+                            }
+                          }
+                        ]
+                      }
                     }
                   }
                 ]
               }
-            }
+            ]
           }
         ]
       }

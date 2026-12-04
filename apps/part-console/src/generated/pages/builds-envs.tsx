@@ -30,12 +30,16 @@ import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts
 import { ShadcnTableCell as Part_shadcn_table_cell } from '@migaia/part-plugin-shadcn/parts/table-cell'
 import { ShadcnTableBody as Part_shadcn_table_body } from '@migaia/part-plugin-shadcn/parts/table-body'
 import { ShadcnTable as Part_shadcn_table } from '@migaia/part-plugin-shadcn/parts/table'
-import { TianshuDialogPart as Part_shadcn_tianshu_dialog } from '@migaia/part-plugin-shadcn/parts/tianshu-dialog'
+import { ShadcnDialogTitle as Part_shadcn_dialog_title } from '@migaia/part-plugin-shadcn/parts/dialog-title'
+import { ShadcnDialogHeader as Part_shadcn_dialog_header } from '@migaia/part-plugin-shadcn/parts/dialog-header'
+import { ShadcnDialogContent as Part_shadcn_dialog_content } from '@migaia/part-plugin-shadcn/parts/dialog-content'
+import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/parts/dialog'
+import { ShadcnDialogDescription as Part_shadcn_dialog_description } from '@migaia/part-plugin-shadcn/parts/dialog-description'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
+const sel_ui_buildLogTitle = (s: IState_ui) => s.buildLogTitle
 const sel_ui_buildLogText = (s: IState_ui) => s.buildLogText
 const sel_ui_buildLogOpen = (s: IState_ui) => s.buildLogOpen
-const sel_ui_buildLogTitle = (s: IState_ui) => s.buildLogTitle
 const sel_ui_rollbackConfirmOpen = (s: IState_ui) => s.rollbackConfirmOpen
 
 /** Node "builds-head-title" · part shadcn:heading · pages/builds-envs.json */
@@ -479,6 +483,21 @@ const Node_builds_empty = memo(function Node_builds_empty() {
   )
 })
 
+/** Node "builds-log-dialog-title" · part shadcn:dialog-title · pages/builds-envs.json */
+const Node_builds_log_dialog_title = memo(function Node_builds_log_dialog_title() {
+  const text = useSelect(store_ui, sel_ui_buildLogTitle)
+  return <Part_shadcn_dialog_title text={text} />
+})
+
+/** Node "builds-log-dialog-header" · part shadcn:dialog-header · pages/builds-envs.json */
+const Node_builds_log_dialog_header = memo(function Node_builds_log_dialog_header() {
+  return (
+    <Part_shadcn_dialog_header className={'ts-dialog-h'}>
+      <Node_builds_log_dialog_title />
+    </Part_shadcn_dialog_header>
+  )
+})
+
 const ATTRS_builds_log_body = { 'data-testid': 'build-log-text' } as const
 /** Node "builds-log-body" · part shadcn:text · pages/builds-envs.json */
 const Node_builds_log_body = memo(function Node_builds_log_body() {
@@ -494,7 +513,26 @@ const Node_builds_log_body = memo(function Node_builds_log_body() {
   )
 })
 
-/** Node "builds-log-dialog" · part shadcn:tianshu-dialog · pages/builds-envs.json */
+/** Node "builds-log-dialog-body" · part shadcn:stack · pages/builds-envs.json */
+const Node_builds_log_dialog_body = memo(function Node_builds_log_dialog_body() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
+      <Node_builds_log_body />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "builds-log-dialog-content" · part shadcn:dialog-content · pages/builds-envs.json */
+const Node_builds_log_dialog_content = memo(function Node_builds_log_dialog_content() {
+  return (
+    <Part_shadcn_dialog_content className={'ts-dialog'}>
+      <Node_builds_log_dialog_header />
+      <Node_builds_log_dialog_body />
+    </Part_shadcn_dialog_content>
+  )
+})
+
+/** Node "builds-log-dialog" · part shadcn:dialog · pages/builds-envs.json */
 const Node_builds_log_dialog = memo(function Node_builds_log_dialog() {
   const mountedRef = useRef(true)
   useEffect(() => {
@@ -504,22 +542,21 @@ const Node_builds_log_dialog = memo(function Node_builds_log_dialog() {
     }
   }, [])
   const open = useSelect(store_ui, sel_ui_buildLogOpen)
-  const title = useSelect(store_ui, sel_ui_buildLogTitle)
-  const genRef_close = useRef(0)
-  const onClose = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_close.current
+  const genRef_openChange = useRef(0)
+  const onOpenChange = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_openChange.current
     try {
       await run_close_dialog({ dialog: 'buildLogOpen' })
-      if (!mountedRef.current || genRef_close.current !== __gen) return
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
     } catch (__unhandled) {
-      if (!mountedRef.current || genRef_close.current !== __gen) return
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
   return (
-    <Part_shadcn_tianshu_dialog open={open} title={title} onClose={onClose}>
-      <Node_builds_log_body />
-    </Part_shadcn_tianshu_dialog>
+    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+      <Node_builds_log_dialog_content />
+    </Part_shadcn_dialog>
   )
 })
 
@@ -532,6 +569,33 @@ const Node_builds_log_dialog_wrap = memo(function Node_builds_log_dialog_wrap() 
     <Part_shadcn_stack attrs={ATTRS_builds_log_dialog_wrap} className={'min-h-px relative z-50'}>
       <Node_builds_log_dialog />
     </Part_shadcn_stack>
+  )
+})
+
+/** Node "builds-rollback-dialog-title" · part shadcn:dialog-title · pages/builds-envs.json */
+const Node_builds_rollback_dialog_title = memo(function Node_builds_rollback_dialog_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_dialog_title text={t('console:delivery.rollbackConfirmTitle')} />
+})
+
+/**
+ * Node "builds-rollback-dialog-description" · part shadcn:dialog-description ·
+ * pages/builds-envs.json
+ */
+const Node_builds_rollback_dialog_description = memo(
+  function Node_builds_rollback_dialog_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_dialog_description text={t('console:delivery.rollbackConfirmDesc')} />
+  }
+)
+
+/** Node "builds-rollback-dialog-header" · part shadcn:dialog-header · pages/builds-envs.json */
+const Node_builds_rollback_dialog_header = memo(function Node_builds_rollback_dialog_header() {
+  return (
+    <Part_shadcn_dialog_header className={'ts-dialog-h'}>
+      <Node_builds_rollback_dialog_title />
+      <Node_builds_rollback_dialog_description />
+    </Part_shadcn_dialog_header>
   )
 })
 
@@ -572,9 +636,27 @@ const Node_builds_rollback_confirm_btn = memo(function Node_builds_rollback_conf
   )
 })
 
-/** Node "builds-rollback-dialog" · part shadcn:tianshu-dialog · pages/builds-envs.json */
+/** Node "builds-rollback-dialog-body" · part shadcn:stack · pages/builds-envs.json */
+const Node_builds_rollback_dialog_body = memo(function Node_builds_rollback_dialog_body() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
+      <Node_builds_rollback_confirm_btn />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "builds-rollback-dialog-content" · part shadcn:dialog-content · pages/builds-envs.json */
+const Node_builds_rollback_dialog_content = memo(function Node_builds_rollback_dialog_content() {
+  return (
+    <Part_shadcn_dialog_content className={'ts-dialog'}>
+      <Node_builds_rollback_dialog_header />
+      <Node_builds_rollback_dialog_body />
+    </Part_shadcn_dialog_content>
+  )
+})
+
+/** Node "builds-rollback-dialog" · part shadcn:dialog · pages/builds-envs.json */
 const Node_builds_rollback_dialog = memo(function Node_builds_rollback_dialog() {
-  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -583,26 +665,21 @@ const Node_builds_rollback_dialog = memo(function Node_builds_rollback_dialog() 
     }
   }, [])
   const open = useSelect(store_ui, sel_ui_rollbackConfirmOpen)
-  const genRef_close = useRef(0)
-  const onClose = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_close.current
+  const genRef_openChange = useRef(0)
+  const onOpenChange = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_openChange.current
     try {
       await run_close_dialog({ dialog: 'rollbackConfirmOpen' })
-      if (!mountedRef.current || genRef_close.current !== __gen) return
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
     } catch (__unhandled) {
-      if (!mountedRef.current || genRef_close.current !== __gen) return
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
   return (
-    <Part_shadcn_tianshu_dialog
-      title={t('console:delivery.rollbackConfirmTitle')}
-      description={t('console:delivery.rollbackConfirmDesc')}
-      open={open}
-      onClose={onClose}
-    >
-      <Node_builds_rollback_confirm_btn />
-    </Part_shadcn_tianshu_dialog>
+    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+      <Node_builds_rollback_dialog_content />
+    </Part_shadcn_dialog>
   )
 })
 

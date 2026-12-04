@@ -357,8 +357,6 @@
             "alert-dialog-cancel",
             "shadcn:breadcrumb-item",
             "breadcrumb-item",
-            "shadcn:tianshu-dialog",
-            "tianshu-dialog",
             "shadcn:table-body",
             "table-body",
             "shadcn:toggle-group",

@@ -5,6 +5,7 @@ export type IProjectStoreId = 'forms' | 'session' | 'ui' | 'catalog'
 export type IProjectDeriveId =
   | 'workspace-wizard-view'
   | 'shell-nav-view'
+  | 'history-view'
   | 'command-palette-view'
   | 'data-view'
   | 'project-map-view'
@@ -186,7 +187,6 @@ export type IProjectPartId =
   | 'shadcn:alert-dialog-trigger'
   | 'shadcn:alert-dialog-cancel'
   | 'shadcn:breadcrumb-item'
-  | 'shadcn:tianshu-dialog'
   | 'shadcn:table-body'
   | 'shadcn:toggle-group'
   | 'shadcn:context-menu'
@@ -593,6 +593,7 @@ export type IProjectUnitExports = {
   readonly 'store:catalog': 'initialCatalog'
   readonly 'derive:workspace-wizard-view': 'computeWorkspaceWizardView'
   readonly 'derive:shell-nav-view': 'computeShellNavView'
+  readonly 'derive:history-view': 'computeHistoryView'
   readonly 'derive:command-palette-view': 'computeCommandPaletteView'
   readonly 'derive:data-view': 'computeDataView'
   readonly 'derive:project-map-view': 'computeProjectMapView'
@@ -880,7 +881,6 @@ export type IProjectUnitExports = {
   readonly 'part:shadcn:alert-dialog-trigger': 'ShadcnAlertDialogTrigger'
   readonly 'part:shadcn:alert-dialog-cancel': 'ShadcnAlertDialogCancel'
   readonly 'part:shadcn:breadcrumb-item': 'ShadcnBreadcrumbItem'
-  readonly 'part:shadcn:tianshu-dialog': 'TianshuDialogPart'
   readonly 'part:shadcn:table-body': 'ShadcnTableBody'
   readonly 'part:shadcn:toggle-group': 'ShadcnToggleGroup'
   readonly 'part:shadcn:context-menu': 'ShadcnContextMenu'
@@ -1760,6 +1760,7 @@ export type IProjectDeriveDepsMap = {
     readonly ui: IProjectStoreState_ui
     readonly catalog: IProjectStoreState_catalog
   }
+  readonly 'history-view': { readonly ui: IProjectStoreState_ui }
   readonly 'command-palette-view': {
     readonly session: IProjectStoreState_session
     readonly ui: IProjectStoreState_ui

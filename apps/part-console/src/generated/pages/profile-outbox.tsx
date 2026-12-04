@@ -63,7 +63,11 @@ import { ShadcnTableCell as Part_shadcn_table_cell } from '@migaia/part-plugin-s
 import { ShadcnTableBody as Part_shadcn_table_body } from '@migaia/part-plugin-shadcn/parts/table-body'
 import { ShadcnTable as Part_shadcn_table } from '@migaia/part-plugin-shadcn/parts/table'
 import { TianshuToastStackPart as Part_shadcn_tianshu_toast_stack } from '@migaia/part-plugin-shadcn/parts/tianshu-toast-stack'
-import { TianshuDialogPart as Part_shadcn_tianshu_dialog } from '@migaia/part-plugin-shadcn/parts/tianshu-dialog'
+import { ShadcnDialogTitle as Part_shadcn_dialog_title } from '@migaia/part-plugin-shadcn/parts/dialog-title'
+import { ShadcnDialogHeader as Part_shadcn_dialog_header } from '@migaia/part-plugin-shadcn/parts/dialog-header'
+import { ShadcnDialogContent as Part_shadcn_dialog_content } from '@migaia/part-plugin-shadcn/parts/dialog-content'
+import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/parts/dialog'
+import { ShadcnDialogDescription as Part_shadcn_dialog_description } from '@migaia/part-plugin-shadcn/parts/dialog-description'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_ui_tenantMenuOpen = (s: IState_ui) => s.tenantMenuOpen
@@ -2170,6 +2174,31 @@ const Node_profile_shell__shell_toast_wrap = memo(function Node_profile_shell__s
   )
 })
 
+/**
+ * Node "profile-shell__shell-palette-dialog-title" · part shadcn:dialog-title ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_shell__shell_palette_dialog_title = memo(
+  function Node_profile_shell__shell_palette_dialog_title() {
+    const t = useT(i18n)
+    return <Part_shadcn_dialog_title text={t('console:nav.commandPlaceholder')} />
+  }
+)
+
+/**
+ * Node "profile-shell__shell-palette-dialog-header" · part shadcn:dialog-header ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_shell__shell_palette_dialog_header = memo(
+  function Node_profile_shell__shell_palette_dialog_header() {
+    return (
+      <Part_shadcn_dialog_header className={'ts-dialog-h'}>
+        <Node_profile_shell__shell_palette_dialog_title />
+      </Part_shadcn_dialog_header>
+    )
+  }
+)
+
 /** Node "profile-shell__shell-palette-input" · part console-auth-field · pages/profile-outbox.json */
 const Node_profile_shell__shell_palette_input = memo(
   function Node_profile_shell__shell_palette_input() {
@@ -2247,13 +2276,36 @@ const Node_profile_shell__shell_palette_list = memo(
   }
 )
 
+/** Node "profile-shell__shell-palette-dialog-body" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_shell__shell_palette_dialog_body = memo(
+  function Node_profile_shell__shell_palette_dialog_body() {
+    return (
+      <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
+        <Node_profile_shell__shell_palette_input />
+        <Node_profile_shell__shell_palette_list />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
 /**
- * Node "profile-shell__shell-palette-dialog" · part shadcn:tianshu-dialog ·
+ * Node "profile-shell__shell-palette-dialog-content" · part shadcn:dialog-content ·
  * pages/profile-outbox.json
  */
+const Node_profile_shell__shell_palette_dialog_content = memo(
+  function Node_profile_shell__shell_palette_dialog_content() {
+    return (
+      <Part_shadcn_dialog_content className={'ts-dialog'}>
+        <Node_profile_shell__shell_palette_dialog_header />
+        <Node_profile_shell__shell_palette_dialog_body />
+      </Part_shadcn_dialog_content>
+    )
+  }
+)
+
+/** Node "profile-shell__shell-palette-dialog" · part shadcn:dialog · pages/profile-outbox.json */
 const Node_profile_shell__shell_palette_dialog = memo(
   function Node_profile_shell__shell_palette_dialog() {
-    const t = useT(i18n)
     const mountedRef = useRef(true)
     useEffect(() => {
       mountedRef.current = true
@@ -2262,26 +2314,21 @@ const Node_profile_shell__shell_palette_dialog = memo(
       }
     }, [])
     const open = useSelect(store_ui, sel_ui_paletteOpen)
-    const genRef_close = useRef(0)
-    const onClose = useCallback(async (detail?: unknown) => {
-      const __gen = ++genRef_close.current
+    const genRef_openChange = useRef(0)
+    const onOpenChange = useCallback(async (detail?: unknown) => {
+      const __gen = ++genRef_openChange.current
       try {
         await run_close_palette(detail)
-        if (!mountedRef.current || genRef_close.current !== __gen) return
+        if (!mountedRef.current || genRef_openChange.current !== __gen) return
       } catch (__unhandled) {
-        if (!mountedRef.current || genRef_close.current !== __gen) return
+        if (!mountedRef.current || genRef_openChange.current !== __gen) return
         reportAppError(__unhandled, i18n)
       }
     }, [])
     return (
-      <Part_shadcn_tianshu_dialog
-        title={t('console:nav.commandPlaceholder')}
-        open={open}
-        onClose={onClose}
-      >
-        <Node_profile_shell__shell_palette_input />
-        <Node_profile_shell__shell_palette_list />
-      </Part_shadcn_tianshu_dialog>
+      <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+        <Node_profile_shell__shell_palette_dialog_content />
+      </Part_shadcn_dialog>
     )
   }
 )
@@ -2299,6 +2346,43 @@ const Node_profile_shell__shell_palette_wrap = memo(
       >
         <Node_profile_shell__shell_palette_dialog />
       </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "profile-shell__shell-create-ws-dialog-title" · part shadcn:dialog-title ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_shell__shell_create_ws_dialog_title = memo(
+  function Node_profile_shell__shell_create_ws_dialog_title() {
+    const t = useT(i18n)
+    return <Part_shadcn_dialog_title text={t('console:workspace.createBtn')} />
+  }
+)
+
+/**
+ * Node "profile-shell__shell-create-ws-dialog-description" · part shadcn:dialog-description ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_shell__shell_create_ws_dialog_description = memo(
+  function Node_profile_shell__shell_create_ws_dialog_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_dialog_description text={t('console:dialog.createWorkspaceDesc')} />
+  }
+)
+
+/**
+ * Node "profile-shell__shell-create-ws-dialog-header" · part shadcn:dialog-header ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_shell__shell_create_ws_dialog_header = memo(
+  function Node_profile_shell__shell_create_ws_dialog_header() {
+    return (
+      <Part_shadcn_dialog_header className={'ts-dialog-h'}>
+        <Node_profile_shell__shell_create_ws_dialog_title />
+        <Node_profile_shell__shell_create_ws_dialog_description />
+      </Part_shadcn_dialog_header>
     )
   }
 )
@@ -2471,13 +2555,35 @@ const Node_profile_shell__shell_create_ws_form = memo(
   }
 )
 
+/** Node "profile-shell__shell-create-ws-dialog-body" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_shell__shell_create_ws_dialog_body = memo(
+  function Node_profile_shell__shell_create_ws_dialog_body() {
+    return (
+      <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
+        <Node_profile_shell__shell_create_ws_form />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
 /**
- * Node "profile-shell__shell-create-ws-dialog" · part shadcn:tianshu-dialog ·
+ * Node "profile-shell__shell-create-ws-dialog-content" · part shadcn:dialog-content ·
  * pages/profile-outbox.json
  */
+const Node_profile_shell__shell_create_ws_dialog_content = memo(
+  function Node_profile_shell__shell_create_ws_dialog_content() {
+    return (
+      <Part_shadcn_dialog_content className={'ts-dialog'}>
+        <Node_profile_shell__shell_create_ws_dialog_header />
+        <Node_profile_shell__shell_create_ws_dialog_body />
+      </Part_shadcn_dialog_content>
+    )
+  }
+)
+
+/** Node "profile-shell__shell-create-ws-dialog" · part shadcn:dialog · pages/profile-outbox.json */
 const Node_profile_shell__shell_create_ws_dialog = memo(
   function Node_profile_shell__shell_create_ws_dialog() {
-    const t = useT(i18n)
     const mountedRef = useRef(true)
     useEffect(() => {
       mountedRef.current = true
@@ -2486,26 +2592,21 @@ const Node_profile_shell__shell_create_ws_dialog = memo(
       }
     }, [])
     const open = useSelect(store_ui, sel_ui_createWsOpen)
-    const genRef_close = useRef(0)
-    const onClose = useCallback(async (_detail?: unknown) => {
-      const __gen = ++genRef_close.current
+    const genRef_openChange = useRef(0)
+    const onOpenChange = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_openChange.current
       try {
         await run_close_dialog({ dialog: 'createWsOpen' })
-        if (!mountedRef.current || genRef_close.current !== __gen) return
+        if (!mountedRef.current || genRef_openChange.current !== __gen) return
       } catch (__unhandled) {
-        if (!mountedRef.current || genRef_close.current !== __gen) return
+        if (!mountedRef.current || genRef_openChange.current !== __gen) return
         reportAppError(__unhandled, i18n)
       }
     }, [])
     return (
-      <Part_shadcn_tianshu_dialog
-        title={t('console:workspace.createBtn')}
-        description={t('console:dialog.createWorkspaceDesc')}
-        open={open}
-        onClose={onClose}
-      >
-        <Node_profile_shell__shell_create_ws_form />
-      </Part_shadcn_tianshu_dialog>
+      <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+        <Node_profile_shell__shell_create_ws_dialog_content />
+      </Part_shadcn_dialog>
     )
   }
 )
@@ -2525,6 +2626,43 @@ const Node_profile_shell__shell_create_ws_dialog_wrap = memo(
       >
         <Node_profile_shell__shell_create_ws_dialog />
       </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "profile-shell__shell-create-tenant-dialog__create-tenant-modal-title" · part
+ * shadcn:dialog-title · pages/profile-outbox.json
+ */
+const Node_profile_shell__shell_create_tenant_dialog__create_tenant_modal_title = memo(
+  function Node_profile_shell__shell_create_tenant_dialog__create_tenant_modal_title() {
+    const t = useT(i18n)
+    return <Part_shadcn_dialog_title text={t('console:tenant.createAction')} />
+  }
+)
+
+/**
+ * Node "profile-shell__shell-create-tenant-dialog__create-tenant-modal-description" · part
+ * shadcn:dialog-description · pages/profile-outbox.json
+ */
+const Node_profile_shell__shell_create_tenant_dialog__create_tenant_modal_description = memo(
+  function Node_profile_shell__shell_create_tenant_dialog__create_tenant_modal_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_dialog_description text={t('console:tenant.createDialogDesc')} />
+  }
+)
+
+/**
+ * Node "profile-shell__shell-create-tenant-dialog__create-tenant-modal-header" · part
+ * shadcn:dialog-header · pages/profile-outbox.json
+ */
+const Node_profile_shell__shell_create_tenant_dialog__create_tenant_modal_header = memo(
+  function Node_profile_shell__shell_create_tenant_dialog__create_tenant_modal_header() {
+    return (
+      <Part_shadcn_dialog_header className={'ts-dialog-h'}>
+        <Node_profile_shell__shell_create_tenant_dialog__create_tenant_modal_title />
+        <Node_profile_shell__shell_create_tenant_dialog__create_tenant_modal_description />
+      </Part_shadcn_dialog_header>
     )
   }
 )
@@ -2623,12 +2761,40 @@ const Node_profile_shell__shell_create_tenant_dialog__create_tenant_form = memo(
 )
 
 /**
- * Node "profile-shell__shell-create-tenant-dialog__create-tenant-modal" · part
- * shadcn:tianshu-dialog · pages/profile-outbox.json
+ * Node "profile-shell__shell-create-tenant-dialog__create-tenant-modal-body" · part shadcn:stack ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_shell__shell_create_tenant_dialog__create_tenant_modal_body = memo(
+  function Node_profile_shell__shell_create_tenant_dialog__create_tenant_modal_body() {
+    return (
+      <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
+        <Node_profile_shell__shell_create_tenant_dialog__create_tenant_form />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "profile-shell__shell-create-tenant-dialog__create-tenant-modal-content" · part
+ * shadcn:dialog-content · pages/profile-outbox.json
+ */
+const Node_profile_shell__shell_create_tenant_dialog__create_tenant_modal_content = memo(
+  function Node_profile_shell__shell_create_tenant_dialog__create_tenant_modal_content() {
+    return (
+      <Part_shadcn_dialog_content className={'ts-dialog'}>
+        <Node_profile_shell__shell_create_tenant_dialog__create_tenant_modal_header />
+        <Node_profile_shell__shell_create_tenant_dialog__create_tenant_modal_body />
+      </Part_shadcn_dialog_content>
+    )
+  }
+)
+
+/**
+ * Node "profile-shell__shell-create-tenant-dialog__create-tenant-modal" · part shadcn:dialog ·
+ * pages/profile-outbox.json
  */
 const Node_profile_shell__shell_create_tenant_dialog__create_tenant_modal = memo(
   function Node_profile_shell__shell_create_tenant_dialog__create_tenant_modal() {
-    const t = useT(i18n)
     const mountedRef = useRef(true)
     useEffect(() => {
       mountedRef.current = true
@@ -2637,26 +2803,21 @@ const Node_profile_shell__shell_create_tenant_dialog__create_tenant_modal = memo
       }
     }, [])
     const open = useSelect(store_ui, sel_ui_createTenantOpen)
-    const genRef_close = useRef(0)
-    const onClose = useCallback(async (_detail?: unknown) => {
-      const __gen = ++genRef_close.current
+    const genRef_openChange = useRef(0)
+    const onOpenChange = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_openChange.current
       try {
         await run_close_dialog({ dialog: 'createTenantOpen' })
-        if (!mountedRef.current || genRef_close.current !== __gen) return
+        if (!mountedRef.current || genRef_openChange.current !== __gen) return
       } catch (__unhandled) {
-        if (!mountedRef.current || genRef_close.current !== __gen) return
+        if (!mountedRef.current || genRef_openChange.current !== __gen) return
         reportAppError(__unhandled, i18n)
       }
     }, [])
     return (
-      <Part_shadcn_tianshu_dialog
-        title={t('console:tenant.createAction')}
-        description={t('console:tenant.createDialogDesc')}
-        open={open}
-        onClose={onClose}
-      >
-        <Node_profile_shell__shell_create_tenant_dialog__create_tenant_form />
-      </Part_shadcn_tianshu_dialog>
+      <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+        <Node_profile_shell__shell_create_tenant_dialog__create_tenant_modal_content />
+      </Part_shadcn_dialog>
     )
   }
 )

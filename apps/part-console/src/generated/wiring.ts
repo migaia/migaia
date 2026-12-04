@@ -43,6 +43,7 @@ import { computeProjectView as compute_project_view } from '../../metadata/deriv
 import { computeProjectMapView as compute_project_map_view } from '../../metadata/derives/project-map-view.ts'
 import { computeProjectDialogsView as compute_project_dialogs_view } from '../../metadata/derives/project-dialogs-view.ts'
 import { computePresetsAuditView as compute_presets_audit_view } from '../../metadata/derives/presets-audit-view.ts'
+import { computeHistoryView as compute_history_view } from '../../metadata/derives/history-view.ts'
 import { computeBuildsAuditView as compute_builds_audit_view } from '../../metadata/derives/builds-audit-view.ts'
 import { computeDataView as compute_data_view } from '../../metadata/derives/data-view.ts'
 import { computePlatformAdminView as compute_platform_admin_view } from '../../metadata/derives/platform-admin-view.ts'
@@ -429,6 +430,16 @@ export function useDerive_presets_audit_view(params?: Readonly<Record<string, un
             params
           ),
     [read_session, read_ui, read_catalog, params]
+  )
+}
+export function useDerive_history_view(params?: Readonly<Record<string, unknown>>) {
+  const read_ui = useSelect(store_ui, selectIdentity)
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_history_view as any)({ ui: read_ui })
+        : (compute_history_view as any)({ ui: read_ui }, params),
+    [read_ui, params]
   )
 }
 export function useDerive_builds_audit_view(params?: Readonly<Record<string, unknown>>) {

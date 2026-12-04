@@ -1384,12 +1384,7 @@
         "children": [
           {
             "id": "shell-palette-dialog",
-            "part": "shadcn:tianshu-dialog",
-            "props": {
-              "title": {
-                "$t": "console:nav.commandPlaceholder"
-              }
-            },
+            "part": "shadcn:dialog",
             "bind": {
               "open": {
                 "store": "ui",
@@ -1397,7 +1392,7 @@
               }
             },
             "on": {
-              "close": {
+              "openChange": {
                 "steps": [
                   {
                     "effect": "close-palette"
@@ -1407,76 +1402,109 @@
             },
             "children": [
               {
-                "id": "shell-palette-input",
-                "part": "console-auth-field",
-                "props": {
-                  "fieldId": "palette-search",
-                  "label": {
-                    "$t": "console:nav.commandShort"
-                  },
-                  "placeholder": {
-                    "$t": "console:nav.commandPlaceholder"
-                  }
-                },
-                "bind": {
-                  "value": {
-                    "store": "ui",
-                    "select": "paletteQuery"
-                  }
-                },
-                "on": {
-                  "change": {
-                    "steps": [
+                "id": "shell-palette-dialog-content",
+                "part": "shadcn:dialog-content",
+                "className": "ts-dialog",
+                "children": [
+                  {
+                    "id": "shell-palette-dialog-header",
+                    "part": "shadcn:dialog-header",
+                    "className": "ts-dialog-h",
+                    "children": [
                       {
-                        "set": {
-                          "store": "ui",
-                          "select": "paletteQuery"
-                        },
-                        "value": {
-                          "$event": true
+                        "id": "shell-palette-dialog-title",
+                        "part": "shadcn:dialog-title",
+                        "props": {
+                          "text": {
+                            "$t": "console:nav.commandPlaceholder"
+                          }
                         }
                       }
                     ]
-                  }
-                }
-              },
-              {
-                "id": "shell-palette-list",
-                "part": "shadcn:stack",
-                "className": "ts-list",
-                "template": {
-                  "rows": {
-                    "derive": "command-palette-view",
-                    "select": "paletteRows"
                   },
-                  "itemKey": "id"
-                },
-                "children": [
                   {
-                    "id": "shell-palette-row",
-                    "part": "console-action-btn",
+                    "id": "shell-palette-dialog-body",
+                    "part": "shadcn:stack",
+                    "className": "ts-dialog-b",
                     "props": {
-                      "variant": "ghost"
+                      "gap": "0"
                     },
-                    "bind": {
-                      "label": {
-                        "$item": "label"
-                      }
-                    },
-                    "on": {
-                      "press": {
-                        "steps": [
+                    "children": [
+                      {
+                        "id": "shell-palette-input",
+                        "part": "console-auth-field",
+                        "props": {
+                          "fieldId": "palette-search",
+                          "label": {
+                            "$t": "console:nav.commandShort"
+                          },
+                          "placeholder": {
+                            "$t": "console:nav.commandPlaceholder"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "ui",
+                            "select": "paletteQuery"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "paletteQuery"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "shell-palette-list",
+                        "part": "shadcn:stack",
+                        "className": "ts-list",
+                        "template": {
+                          "rows": {
+                            "derive": "command-palette-view",
+                            "select": "paletteRows"
+                          },
+                          "itemKey": "id"
+                        },
+                        "children": [
                           {
-                            "effect": "navigate",
-                            "args": {
-                              "path": {
-                                "$item": "path"
+                            "id": "shell-palette-row",
+                            "part": "console-action-btn",
+                            "props": {
+                              "variant": "ghost"
+                            },
+                            "bind": {
+                              "label": {
+                                "$item": "label"
+                              }
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "effect": "navigate",
+                                    "args": {
+                                      "path": {
+                                        "$item": "path"
+                                      }
+                                    }
+                                  }
+                                ]
                               }
                             }
                           }
                         ]
                       }
-                    }
+                    ]
                   }
                 ]
               }
@@ -1498,15 +1526,7 @@
         "children": [
           {
             "id": "shell-create-ws-dialog",
-            "part": "shadcn:tianshu-dialog",
-            "props": {
-              "title": {
-                "$t": "console:workspace.createBtn"
-              },
-              "description": {
-                "$t": "console:dialog.createWorkspaceDesc"
-              }
-            },
+            "part": "shadcn:dialog",
             "bind": {
               "open": {
                 "store": "ui",
@@ -1514,7 +1534,7 @@
               }
             },
             "on": {
-              "close": {
+              "openChange": {
                 "steps": [
                   {
                     "effect": "close-dialog",
@@ -1527,145 +1547,187 @@
             },
             "children": [
               {
-                "id": "shell-create-ws-form",
-                "part": "console-form-box",
-                "className": "ts-form",
-                "on": {
-                  "submit": {
-                    "steps": [
+                "id": "shell-create-ws-dialog-content",
+                "part": "shadcn:dialog-content",
+                "className": "ts-dialog",
+                "children": [
+                  {
+                    "id": "shell-create-ws-dialog-header",
+                    "part": "shadcn:dialog-header",
+                    "className": "ts-dialog-h",
+                    "children": [
                       {
-                        "effect": "validate-ws"
+                        "id": "shell-create-ws-dialog-title",
+                        "part": "shadcn:dialog-title",
+                        "props": {
+                          "text": {
+                            "$t": "console:workspace.createBtn"
+                          }
+                        }
                       },
                       {
-                        "effect": "create-workspace"
-                      },
-                      {
-                        "effect": "close-dialog-if-ok",
-                        "args": {
-                          "dialog": "createWsOpen"
+                        "id": "shell-create-ws-dialog-description",
+                        "part": "shadcn:dialog-description",
+                        "props": {
+                          "text": {
+                            "$t": "console:dialog.createWorkspaceDesc"
+                          }
                         }
                       }
                     ]
-                  }
-                },
-                "children": [
+                  },
                   {
-                    "id": "shell-create-ws-name",
-                    "part": "console-auth-field",
+                    "id": "shell-create-ws-dialog-body",
+                    "part": "shadcn:stack",
+                    "className": "ts-dialog-b",
                     "props": {
-                      "fieldId": "create-ws-name",
-                      "autoFocus": true,
-                      "label": {
-                        "$t": "console:dialog.workspaceNameLabel"
-                      },
-                      "placeholder": {
-                        "$t": "console:dialog.workspaceNameExample"
-                      }
+                      "gap": "0"
                     },
-                    "bind": {
-                      "value": {
-                        "store": "forms",
-                        "select": "newWorkspaceTitle"
-                      },
-                      "error": {
-                        "store": "ui",
-                        "select": "dialogNameError"
-                      }
-                    },
-                    "on": {
-                      "change": {
-                        "steps": [
+                    "children": [
+                      {
+                        "id": "shell-create-ws-form",
+                        "part": "console-form-box",
+                        "className": "ts-form",
+                        "on": {
+                          "submit": {
+                            "steps": [
+                              {
+                                "effect": "validate-ws"
+                              },
+                              {
+                                "effect": "create-workspace"
+                              },
+                              {
+                                "effect": "close-dialog-if-ok",
+                                "args": {
+                                  "dialog": "createWsOpen"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "children": [
                           {
-                            "effect": "ws-title-change",
-                            "args": {
+                            "id": "shell-create-ws-name",
+                            "part": "console-auth-field",
+                            "props": {
+                              "fieldId": "create-ws-name",
+                              "autoFocus": true,
+                              "label": {
+                                "$t": "console:dialog.workspaceNameLabel"
+                              },
+                              "placeholder": {
+                                "$t": "console:dialog.workspaceNameExample"
+                              }
+                            },
+                            "bind": {
                               "value": {
-                                "$event": true
+                                "store": "forms",
+                                "select": "newWorkspaceTitle"
+                              },
+                              "error": {
+                                "store": "ui",
+                                "select": "dialogNameError"
+                              }
+                            },
+                            "on": {
+                              "change": {
+                                "steps": [
+                                  {
+                                    "effect": "ws-title-change",
+                                    "args": {
+                                      "value": {
+                                        "$event": true
+                                      }
+                                    }
+                                  }
+                                ]
                               }
                             }
-                          }
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "id": "shell-create-ws-adv-btn",
-                    "part": "console-action-btn",
-                    "props": {
-                      "label": {
-                        "$t": "console:common.id"
-                      },
-                      "variant": "disclosure"
-                    },
-                    "on": {
-                      "press": {
-                        "steps": [
-                          {
-                            "effect": "toggle-advanced"
-                          }
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "id": "shell-create-ws-slug",
-                    "part": "console-auth-field",
-                    "when": {
-                      "store": "ui",
-                      "select": "advancedSlugOpen"
-                    },
-                    "props": {
-                      "fieldId": "create-ws-slug",
-                      "label": {
-                        "$t": "console:dialog.workspaceSlugLabel"
-                      },
-                      "placeholder": {
-                        "$t": "console:dialog.workspaceSlugExample"
-                      }
-                    },
-                    "bind": {
-                      "value": {
-                        "store": "forms",
-                        "select": "newWorkspaceId"
-                      },
-                      "error": {
-                        "store": "ui",
-                        "select": "dialogSlugError"
-                      }
-                    },
-                    "on": {
-                      "change": {
-                        "steps": [
-                          {
-                            "set": {
-                              "store": "ui",
-                              "select": "slugTouched"
-                            },
-                            "value": true
                           },
                           {
-                            "set": {
-                              "store": "forms",
-                              "select": "newWorkspaceId"
+                            "id": "shell-create-ws-adv-btn",
+                            "part": "console-action-btn",
+                            "props": {
+                              "label": {
+                                "$t": "console:common.id"
+                              },
+                              "variant": "disclosure"
                             },
-                            "value": {
-                              "$event": true
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "effect": "toggle-advanced"
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "id": "shell-create-ws-slug",
+                            "part": "console-auth-field",
+                            "when": {
+                              "store": "ui",
+                              "select": "advancedSlugOpen"
+                            },
+                            "props": {
+                              "fieldId": "create-ws-slug",
+                              "label": {
+                                "$t": "console:dialog.workspaceSlugLabel"
+                              },
+                              "placeholder": {
+                                "$t": "console:dialog.workspaceSlugExample"
+                              }
+                            },
+                            "bind": {
+                              "value": {
+                                "store": "forms",
+                                "select": "newWorkspaceId"
+                              },
+                              "error": {
+                                "store": "ui",
+                                "select": "dialogSlugError"
+                              }
+                            },
+                            "on": {
+                              "change": {
+                                "steps": [
+                                  {
+                                    "set": {
+                                      "store": "ui",
+                                      "select": "slugTouched"
+                                    },
+                                    "value": true
+                                  },
+                                  {
+                                    "set": {
+                                      "store": "forms",
+                                      "select": "newWorkspaceId"
+                                    },
+                                    "value": {
+                                      "$event": true
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "id": "shell-create-ws-submit",
+                            "part": "console-action-btn",
+                            "props": {
+                              "label": {
+                                "$t": "console:workspace.createBtn"
+                              },
+                              "variant": "primary",
+                              "type": "submit",
+                              "testId": "create-workspace-submit-btn"
                             }
                           }
                         ]
                       }
-                    }
-                  },
-                  {
-                    "id": "shell-create-ws-submit",
-                    "part": "console-action-btn",
-                    "props": {
-                      "label": {
-                        "$t": "console:workspace.createBtn"
-                      },
-                      "variant": "primary",
-                      "type": "submit",
-                      "testId": "create-workspace-submit-btn"
-                    }
+                    ]
                   }
                 ]
               }

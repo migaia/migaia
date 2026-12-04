@@ -239,18 +239,10 @@
       },
       {
         "id": "presets-create-dialog",
-        "part": "shadcn:tianshu-dialog",
+        "part": "shadcn:dialog",
         "when": {
           "store": "ui",
           "select": "createPresetOpen"
-        },
-        "props": {
-          "title": {
-            "$t": "console:preset.createBtn"
-          },
-          "description": {
-            "$t": "console:presets.createDialogDesc"
-          }
         },
         "bind": {
           "open": {
@@ -259,7 +251,7 @@
           }
         },
         "on": {
-          "close": {
+          "openChange": {
             "steps": [
               {
                 "effect": "close-dialog",
@@ -272,103 +264,145 @@
         },
         "children": [
           {
-            "id": "presets-create-form",
-            "part": "console-form-box",
-            "className": "ts-form",
-            "on": {
-              "submit": {
-                "steps": [
+            "id": "presets-create-dialog-content",
+            "part": "shadcn:dialog-content",
+            "className": "ts-dialog",
+            "children": [
+              {
+                "id": "presets-create-dialog-header",
+                "part": "shadcn:dialog-header",
+                "className": "ts-dialog-h",
+                "children": [
                   {
-                    "effect": "create-preset"
+                    "id": "presets-create-dialog-title",
+                    "part": "shadcn:dialog-title",
+                    "props": {
+                      "text": {
+                        "$t": "console:preset.createBtn"
+                      }
+                    }
                   },
                   {
-                    "effect": "close-dialog",
-                    "args": {
-                      "dialog": "createPresetOpen"
+                    "id": "presets-create-dialog-description",
+                    "part": "shadcn:dialog-description",
+                    "props": {
+                      "text": {
+                        "$t": "console:presets.createDialogDesc"
+                      }
                     }
                   }
                 ]
-              }
-            },
-            "children": [
+              },
               {
-                "id": "preset-name-field",
-                "part": "console-auth-field",
+                "id": "presets-create-dialog-body",
+                "part": "shadcn:stack",
+                "className": "ts-dialog-b",
                 "props": {
-                  "fieldId": "preset-name",
-                  "label": {
-                    "$t": "console:presets.nameLabel"
-                  },
-                  "placeholder": {
-                    "$t": "console:presets.nameExample"
-                  }
+                  "gap": "0"
                 },
-                "bind": {
-                  "value": {
-                    "store": "forms",
-                    "select": "presetName"
-                  }
-                },
-                "on": {
-                  "change": {
-                    "steps": [
+                "children": [
+                  {
+                    "id": "presets-create-form",
+                    "part": "console-form-box",
+                    "className": "ts-form",
+                    "on": {
+                      "submit": {
+                        "steps": [
+                          {
+                            "effect": "create-preset"
+                          },
+                          {
+                            "effect": "close-dialog",
+                            "args": {
+                              "dialog": "createPresetOpen"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "children": [
                       {
-                        "set": {
-                          "store": "forms",
-                          "select": "presetName"
+                        "id": "preset-name-field",
+                        "part": "console-auth-field",
+                        "props": {
+                          "fieldId": "preset-name",
+                          "label": {
+                            "$t": "console:presets.nameLabel"
+                          },
+                          "placeholder": {
+                            "$t": "console:presets.nameExample"
+                          }
                         },
-                        "value": {
-                          "$event": true
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "presetName"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "presetName"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "preset-id-field",
+                        "part": "console-auth-field",
+                        "props": {
+                          "fieldId": "preset-id",
+                          "label": {
+                            "$t": "console:presets.idLabel"
+                          },
+                          "placeholder": {
+                            "$t": "console:presets.idExample"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "presetId"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "presetId"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "preset-submit-btn",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:preset.createBtn"
+                          },
+                          "variant": "primary",
+                          "type": "submit"
                         }
                       }
                     ]
                   }
-                }
-              },
-              {
-                "id": "preset-id-field",
-                "part": "console-auth-field",
-                "props": {
-                  "fieldId": "preset-id",
-                  "label": {
-                    "$t": "console:presets.idLabel"
-                  },
-                  "placeholder": {
-                    "$t": "console:presets.idExample"
-                  }
-                },
-                "bind": {
-                  "value": {
-                    "store": "forms",
-                    "select": "presetId"
-                  }
-                },
-                "on": {
-                  "change": {
-                    "steps": [
-                      {
-                        "set": {
-                          "store": "forms",
-                          "select": "presetId"
-                        },
-                        "value": {
-                          "$event": true
-                        }
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "id": "preset-submit-btn",
-                "part": "console-action-btn",
-                "props": {
-                  "label": {
-                    "$t": "console:preset.createBtn"
-                  },
-                  "variant": "primary",
-                  "type": "submit"
-                }
+                ]
               }
             ]
           }

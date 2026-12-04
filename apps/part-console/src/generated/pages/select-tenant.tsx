@@ -24,8 +24,12 @@ import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
+import { ShadcnDialogTitle as Part_shadcn_dialog_title } from '@migaia/part-plugin-shadcn/parts/dialog-title'
+import { ShadcnDialogDescription as Part_shadcn_dialog_description } from '@migaia/part-plugin-shadcn/parts/dialog-description'
+import { ShadcnDialogHeader as Part_shadcn_dialog_header } from '@migaia/part-plugin-shadcn/parts/dialog-header'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
-import { TianshuDialogPart as Part_shadcn_tianshu_dialog } from '@migaia/part-plugin-shadcn/parts/tianshu-dialog'
+import { ShadcnDialogContent as Part_shadcn_dialog_content } from '@migaia/part-plugin-shadcn/parts/dialog-content'
+import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/parts/dialog'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_ui_pointerX = (s: IState_ui) => s.pointerX
@@ -304,6 +308,43 @@ const Node_select_tenant_footer = memo(function Node_select_tenant_footer() {
 })
 
 /**
+ * Node "select-tenant-create-dialog__create-tenant-modal-title" · part shadcn:dialog-title ·
+ * pages/select-tenant.json
+ */
+const Node_select_tenant_create_dialog__create_tenant_modal_title = memo(
+  function Node_select_tenant_create_dialog__create_tenant_modal_title() {
+    const t = useT(i18n)
+    return <Part_shadcn_dialog_title text={t('console:tenant.createAction')} />
+  }
+)
+
+/**
+ * Node "select-tenant-create-dialog__create-tenant-modal-description" · part
+ * shadcn:dialog-description · pages/select-tenant.json
+ */
+const Node_select_tenant_create_dialog__create_tenant_modal_description = memo(
+  function Node_select_tenant_create_dialog__create_tenant_modal_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_dialog_description text={t('console:tenant.createDialogDesc')} />
+  }
+)
+
+/**
+ * Node "select-tenant-create-dialog__create-tenant-modal-header" · part shadcn:dialog-header ·
+ * pages/select-tenant.json
+ */
+const Node_select_tenant_create_dialog__create_tenant_modal_header = memo(
+  function Node_select_tenant_create_dialog__create_tenant_modal_header() {
+    return (
+      <Part_shadcn_dialog_header className={'ts-dialog-h'}>
+        <Node_select_tenant_create_dialog__create_tenant_modal_title />
+        <Node_select_tenant_create_dialog__create_tenant_modal_description />
+      </Part_shadcn_dialog_header>
+    )
+  }
+)
+
+/**
  * Node "select-tenant-create-dialog__create-tenant-name" · part console-auth-field ·
  * pages/select-tenant.json
  */
@@ -397,12 +438,40 @@ const Node_select_tenant_create_dialog__create_tenant_form = memo(
 )
 
 /**
- * Node "select-tenant-create-dialog__create-tenant-modal" · part shadcn:tianshu-dialog ·
+ * Node "select-tenant-create-dialog__create-tenant-modal-body" · part shadcn:stack ·
+ * pages/select-tenant.json
+ */
+const Node_select_tenant_create_dialog__create_tenant_modal_body = memo(
+  function Node_select_tenant_create_dialog__create_tenant_modal_body() {
+    return (
+      <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
+        <Node_select_tenant_create_dialog__create_tenant_form />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "select-tenant-create-dialog__create-tenant-modal-content" · part shadcn:dialog-content ·
+ * pages/select-tenant.json
+ */
+const Node_select_tenant_create_dialog__create_tenant_modal_content = memo(
+  function Node_select_tenant_create_dialog__create_tenant_modal_content() {
+    return (
+      <Part_shadcn_dialog_content className={'ts-dialog'}>
+        <Node_select_tenant_create_dialog__create_tenant_modal_header />
+        <Node_select_tenant_create_dialog__create_tenant_modal_body />
+      </Part_shadcn_dialog_content>
+    )
+  }
+)
+
+/**
+ * Node "select-tenant-create-dialog__create-tenant-modal" · part shadcn:dialog ·
  * pages/select-tenant.json
  */
 const Node_select_tenant_create_dialog__create_tenant_modal = memo(
   function Node_select_tenant_create_dialog__create_tenant_modal() {
-    const t = useT(i18n)
     const mountedRef = useRef(true)
     useEffect(() => {
       mountedRef.current = true
@@ -411,26 +480,21 @@ const Node_select_tenant_create_dialog__create_tenant_modal = memo(
       }
     }, [])
     const open = useSelect(store_ui, sel_ui_createTenantOpen)
-    const genRef_close = useRef(0)
-    const onClose = useCallback(async (_detail?: unknown) => {
-      const __gen = ++genRef_close.current
+    const genRef_openChange = useRef(0)
+    const onOpenChange = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_openChange.current
       try {
         await run_close_dialog({ dialog: 'createTenantOpen' })
-        if (!mountedRef.current || genRef_close.current !== __gen) return
+        if (!mountedRef.current || genRef_openChange.current !== __gen) return
       } catch (__unhandled) {
-        if (!mountedRef.current || genRef_close.current !== __gen) return
+        if (!mountedRef.current || genRef_openChange.current !== __gen) return
         reportAppError(__unhandled, i18n)
       }
     }, [])
     return (
-      <Part_shadcn_tianshu_dialog
-        title={t('console:tenant.createAction')}
-        description={t('console:tenant.createDialogDesc')}
-        open={open}
-        onClose={onClose}
-      >
-        <Node_select_tenant_create_dialog__create_tenant_form />
-      </Part_shadcn_tianshu_dialog>
+      <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+        <Node_select_tenant_create_dialog__create_tenant_modal_content />
+      </Part_shadcn_dialog>
     )
   }
 )

@@ -1536,6 +1536,11 @@
   box-shadow: var(--shadow-pop);
   display: grid;
 }
+/* A composed shadcn dialog panel drops its own padding and gap; header and body own spacing. */
+.ts-dialog[data-slot='dialog-content'] {
+  padding: 0;
+  gap: 0;
+}
 .ts-dialog-h {
   padding: var(--s6) var(--s6) var(--s2);
 }

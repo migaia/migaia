@@ -43,9 +43,13 @@ import { ShadcnSegmented as Part_shadcn_segmented } from '@migaia/part-plugin-sh
 import { GraphicsGraphControl as Part_graphics_graph_control } from '@migaia/part-plugin-graphics/parts/graph-control'
 import { GraphicsGraphMap3d as Part_graphics_graph_map_3d } from '@migaia/part-plugin-graphics/parts/graph-map-3d'
 import { TianshuGraphInspectorPart as Part_shadcn_tianshu_graph_inspector } from '@migaia/part-plugin-shadcn/parts/tianshu-graph-inspector'
+import { ShadcnDialogTitle as Part_shadcn_dialog_title } from '@migaia/part-plugin-shadcn/parts/dialog-title'
+import { ShadcnDialogDescription as Part_shadcn_dialog_description } from '@migaia/part-plugin-shadcn/parts/dialog-description'
+import { ShadcnDialogHeader as Part_shadcn_dialog_header } from '@migaia/part-plugin-shadcn/parts/dialog-header'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
-import { TianshuDialogPart as Part_shadcn_tianshu_dialog } from '@migaia/part-plugin-shadcn/parts/tianshu-dialog'
+import { ShadcnDialogContent as Part_shadcn_dialog_content } from '@migaia/part-plugin-shadcn/parts/dialog-content'
+import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/parts/dialog'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_ui_mapSearch = (s: IState_ui) => s.mapSearch
@@ -888,6 +892,31 @@ const Node_project_map_split = memo(function Node_project_map_split() {
   )
 })
 
+/** Node "project-copy-dialog-title" · part shadcn:dialog-title · pages/workspaces-projects.json */
+const Node_project_copy_dialog_title = memo(function Node_project_copy_dialog_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_dialog_title text={t('console:project.copyTitle')} />
+})
+
+/**
+ * Node "project-copy-dialog-description" · part shadcn:dialog-description ·
+ * pages/workspaces-projects.json
+ */
+const Node_project_copy_dialog_description = memo(function Node_project_copy_dialog_description() {
+  const t = useT(i18n)
+  return <Part_shadcn_dialog_description text={t('console:dialog.copyProjectDesc')} />
+})
+
+/** Node "project-copy-dialog-header" · part shadcn:dialog-header · pages/workspaces-projects.json */
+const Node_project_copy_dialog_header = memo(function Node_project_copy_dialog_header() {
+  return (
+    <Part_shadcn_dialog_header className={'ts-dialog-h'}>
+      <Node_project_copy_dialog_title />
+      <Node_project_copy_dialog_description />
+    </Part_shadcn_dialog_header>
+  )
+})
+
 /** Node "copy-proj-org-label" · part shadcn:text · pages/workspaces-projects.json */
 const Node_copy_proj_org_label = memo(function Node_copy_proj_org_label() {
   const t = useT(i18n)
@@ -1142,9 +1171,27 @@ const Node_copy_proj_form = memo(function Node_copy_proj_form() {
   )
 })
 
-/** Node "project-copy-dialog" · part shadcn:tianshu-dialog · pages/workspaces-projects.json */
+/** Node "project-copy-dialog-body" · part shadcn:stack · pages/workspaces-projects.json */
+const Node_project_copy_dialog_body = memo(function Node_project_copy_dialog_body() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
+      <Node_copy_proj_form />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "project-copy-dialog-content" · part shadcn:dialog-content · pages/workspaces-projects.json */
+const Node_project_copy_dialog_content = memo(function Node_project_copy_dialog_content() {
+  return (
+    <Part_shadcn_dialog_content className={'ts-dialog'}>
+      <Node_project_copy_dialog_header />
+      <Node_project_copy_dialog_body />
+    </Part_shadcn_dialog_content>
+  )
+})
+
+/** Node "project-copy-dialog" · part shadcn:dialog · pages/workspaces-projects.json */
 const Node_project_copy_dialog = memo(function Node_project_copy_dialog() {
-  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -1153,26 +1200,21 @@ const Node_project_copy_dialog = memo(function Node_project_copy_dialog() {
     }
   }, [])
   const open = useSelect(store_ui, sel_ui_copyProjOpen)
-  const genRef_close = useRef(0)
-  const onClose = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_close.current
+  const genRef_openChange = useRef(0)
+  const onOpenChange = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_openChange.current
     try {
       await run_close_dialog({ dialog: 'copyProjOpen' })
-      if (!mountedRef.current || genRef_close.current !== __gen) return
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
     } catch (__unhandled) {
-      if (!mountedRef.current || genRef_close.current !== __gen) return
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
   return (
-    <Part_shadcn_tianshu_dialog
-      title={t('console:project.copyTitle')}
-      description={t('console:dialog.copyProjectDesc')}
-      open={open}
-      onClose={onClose}
-    >
-      <Node_copy_proj_form />
-    </Part_shadcn_tianshu_dialog>
+    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+      <Node_project_copy_dialog_content />
+    </Part_shadcn_dialog>
   )
 })
 
@@ -1187,6 +1229,41 @@ const Node_project_copy_dialog_wrap = memo(function Node_project_copy_dialog_wra
     </Part_shadcn_stack>
   )
 })
+
+/**
+ * Node "project-link-local-dialog-title" · part shadcn:dialog-title ·
+ * pages/workspaces-projects.json
+ */
+const Node_project_link_local_dialog_title = memo(function Node_project_link_local_dialog_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_dialog_title text={t('console:project.linkLocalTitle')} />
+})
+
+/**
+ * Node "project-link-local-dialog-description" · part shadcn:dialog-description ·
+ * pages/workspaces-projects.json
+ */
+const Node_project_link_local_dialog_description = memo(
+  function Node_project_link_local_dialog_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_dialog_description text={t('console:project.linkLocalDesc')} />
+  }
+)
+
+/**
+ * Node "project-link-local-dialog-header" · part shadcn:dialog-header ·
+ * pages/workspaces-projects.json
+ */
+const Node_project_link_local_dialog_header = memo(
+  function Node_project_link_local_dialog_header() {
+    return (
+      <Part_shadcn_dialog_header className={'ts-dialog-h'}>
+        <Node_project_link_local_dialog_title />
+        <Node_project_link_local_dialog_description />
+      </Part_shadcn_dialog_header>
+    )
+  }
+)
 
 /** Node "project-link-dir-field" · part console-auth-field · pages/workspaces-projects.json */
 const Node_project_link_dir_field = memo(function Node_project_link_dir_field() {
@@ -1407,35 +1484,10 @@ const Node_project_link_actions = memo(function Node_project_link_actions() {
   )
 })
 
-/** Node "project-link-local-dialog" · part shadcn:tianshu-dialog · pages/workspaces-projects.json */
-const Node_project_link_local_dialog = memo(function Node_project_link_local_dialog() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const open = useSelect(store_ui, sel_ui_linkLocalOpen)
-  const genRef_close = useRef(0)
-  const onClose = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_close.current
-    try {
-      await run_close_dialog({ dialog: 'linkLocalOpen' })
-      if (!mountedRef.current || genRef_close.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_close.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
+/** Node "project-link-local-dialog-body" · part shadcn:stack · pages/workspaces-projects.json */
+const Node_project_link_local_dialog_body = memo(function Node_project_link_local_dialog_body() {
   return (
-    <Part_shadcn_tianshu_dialog
-      title={t('console:project.linkLocalTitle')}
-      description={t('console:project.linkLocalDesc')}
-      open={open}
-      onClose={onClose}
-    >
+    <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
       <Node_project_link_dir_field />
       <Node_project_link_meta_field />
       <Node_project_link_format_picker />
@@ -1444,7 +1496,50 @@ const Node_project_link_local_dialog = memo(function Node_project_link_local_dia
       <Node_project_link_config_label />
       <Node_project_link_config_preview />
       <Node_project_link_actions />
-    </Part_shadcn_tianshu_dialog>
+    </Part_shadcn_stack>
+  )
+})
+
+/**
+ * Node "project-link-local-dialog-content" · part shadcn:dialog-content ·
+ * pages/workspaces-projects.json
+ */
+const Node_project_link_local_dialog_content = memo(
+  function Node_project_link_local_dialog_content() {
+    return (
+      <Part_shadcn_dialog_content className={'ts-dialog'}>
+        <Node_project_link_local_dialog_header />
+        <Node_project_link_local_dialog_body />
+      </Part_shadcn_dialog_content>
+    )
+  }
+)
+
+/** Node "project-link-local-dialog" · part shadcn:dialog · pages/workspaces-projects.json */
+const Node_project_link_local_dialog = memo(function Node_project_link_local_dialog() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const open = useSelect(store_ui, sel_ui_linkLocalOpen)
+  const genRef_openChange = useRef(0)
+  const onOpenChange = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_openChange.current
+    try {
+      await run_close_dialog({ dialog: 'linkLocalOpen' })
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+      <Node_project_link_local_dialog_content />
+    </Part_shadcn_dialog>
   )
 })
 
@@ -1459,6 +1554,43 @@ const Node_project_link_local_dialog_wrap = memo(function Node_project_link_loca
     </Part_shadcn_stack>
   )
 })
+
+/**
+ * Node "project-sync-conflict-dialog-title" · part shadcn:dialog-title ·
+ * pages/workspaces-projects.json
+ */
+const Node_project_sync_conflict_dialog_title = memo(
+  function Node_project_sync_conflict_dialog_title() {
+    const t = useT(i18n)
+    return <Part_shadcn_dialog_title text={t('console:sync.conflictTitle')} />
+  }
+)
+
+/**
+ * Node "project-sync-conflict-dialog-description" · part shadcn:dialog-description ·
+ * pages/workspaces-projects.json
+ */
+const Node_project_sync_conflict_dialog_description = memo(
+  function Node_project_sync_conflict_dialog_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_dialog_description text={t('console:sync.conflictDesc')} />
+  }
+)
+
+/**
+ * Node "project-sync-conflict-dialog-header" · part shadcn:dialog-header ·
+ * pages/workspaces-projects.json
+ */
+const Node_project_sync_conflict_dialog_header = memo(
+  function Node_project_sync_conflict_dialog_header() {
+    return (
+      <Part_shadcn_dialog_header className={'ts-dialog-h'}>
+        <Node_project_sync_conflict_dialog_title />
+        <Node_project_sync_conflict_dialog_description />
+      </Part_shadcn_dialog_header>
+    )
+  }
+)
 
 /** Node "sync-conflict-locked-note" · part shadcn:text · pages/workspaces-projects.json */
 const Node_sync_conflict_locked_note = memo(function Node_sync_conflict_locked_note() {
@@ -1681,9 +1813,36 @@ const Node_sync_conflict_actions = memo(function Node_sync_conflict_actions() {
   )
 })
 
-/** Node "project-sync-conflict-dialog" · part shadcn:tianshu-dialog · pages/workspaces-projects.json */
+/** Node "project-sync-conflict-dialog-body" · part shadcn:stack · pages/workspaces-projects.json */
+const Node_project_sync_conflict_dialog_body = memo(
+  function Node_project_sync_conflict_dialog_body() {
+    return (
+      <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
+        <Node_sync_conflict_locked_note />
+        <Node_sync_conflict_list />
+        <Node_sync_conflict_actions />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "project-sync-conflict-dialog-content" · part shadcn:dialog-content ·
+ * pages/workspaces-projects.json
+ */
+const Node_project_sync_conflict_dialog_content = memo(
+  function Node_project_sync_conflict_dialog_content() {
+    return (
+      <Part_shadcn_dialog_content className={'ts-dialog'}>
+        <Node_project_sync_conflict_dialog_header />
+        <Node_project_sync_conflict_dialog_body />
+      </Part_shadcn_dialog_content>
+    )
+  }
+)
+
+/** Node "project-sync-conflict-dialog" · part shadcn:dialog · pages/workspaces-projects.json */
 const Node_project_sync_conflict_dialog = memo(function Node_project_sync_conflict_dialog() {
-  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -1692,28 +1851,21 @@ const Node_project_sync_conflict_dialog = memo(function Node_project_sync_confli
     }
   }, [])
   const open = useSelect(store_ui, sel_ui_syncConflictOpen)
-  const genRef_close = useRef(0)
-  const onClose = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_close.current
+  const genRef_openChange = useRef(0)
+  const onOpenChange = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_openChange.current
     try {
       await run_close_dialog({ dialog: 'syncConflictOpen' })
-      if (!mountedRef.current || genRef_close.current !== __gen) return
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
     } catch (__unhandled) {
-      if (!mountedRef.current || genRef_close.current !== __gen) return
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
   return (
-    <Part_shadcn_tianshu_dialog
-      title={t('console:sync.conflictTitle')}
-      description={t('console:sync.conflictDesc')}
-      open={open}
-      onClose={onClose}
-    >
-      <Node_sync_conflict_locked_note />
-      <Node_sync_conflict_list />
-      <Node_sync_conflict_actions />
-    </Part_shadcn_tianshu_dialog>
+    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+      <Node_project_sync_conflict_dialog_content />
+    </Part_shadcn_dialog>
   )
 })
 

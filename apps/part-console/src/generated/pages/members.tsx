@@ -30,8 +30,12 @@ import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/p
 import { ShadcnSegment as Part_shadcn_segment } from '@migaia/part-plugin-shadcn/parts/segment'
 import { ShadcnSegmented as Part_shadcn_segmented } from '@migaia/part-plugin-shadcn/parts/segmented'
 import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
+import { ShadcnDialogTitle as Part_shadcn_dialog_title } from '@migaia/part-plugin-shadcn/parts/dialog-title'
+import { ShadcnDialogDescription as Part_shadcn_dialog_description } from '@migaia/part-plugin-shadcn/parts/dialog-description'
+import { ShadcnDialogHeader as Part_shadcn_dialog_header } from '@migaia/part-plugin-shadcn/parts/dialog-header'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
-import { TianshuDialogPart as Part_shadcn_tianshu_dialog } from '@migaia/part-plugin-shadcn/parts/tianshu-dialog'
+import { ShadcnDialogContent as Part_shadcn_dialog_content } from '@migaia/part-plugin-shadcn/parts/dialog-content'
+import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/parts/dialog'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_ui_searchQuery = (s: IState_ui) => s.searchQuery
@@ -442,6 +446,28 @@ const Node_members_empty = memo(function Node_members_empty() {
   )
 })
 
+/** Node "members-role-dialog-title" · part shadcn:dialog-title · pages/members.json */
+const Node_members_role_dialog_title = memo(function Node_members_role_dialog_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_dialog_title text={t('console:member.editRoleTitle')} />
+})
+
+/** Node "members-role-dialog-description" · part shadcn:dialog-description · pages/members.json */
+const Node_members_role_dialog_description = memo(function Node_members_role_dialog_description() {
+  const t = useT(i18n)
+  return <Part_shadcn_dialog_description text={t('console:member.editRoleDesc')} />
+})
+
+/** Node "members-role-dialog-header" · part shadcn:dialog-header · pages/members.json */
+const Node_members_role_dialog_header = memo(function Node_members_role_dialog_header() {
+  return (
+    <Part_shadcn_dialog_header className={'ts-dialog-h'}>
+      <Node_members_role_dialog_title />
+      <Node_members_role_dialog_description />
+    </Part_shadcn_dialog_header>
+  )
+})
+
 /** Node "members-role-target" · part shadcn:text · pages/members.json */
 const Node_members_role_target = memo(function Node_members_role_target() {
   const text = useSelect(store_ui, sel_ui_selectedMemberName)
@@ -535,9 +561,27 @@ const Node_members_role_form = memo(function Node_members_role_form() {
   )
 })
 
-/** Node "members-role-dialog" · part shadcn:tianshu-dialog · pages/members.json */
+/** Node "members-role-dialog-body" · part shadcn:stack · pages/members.json */
+const Node_members_role_dialog_body = memo(function Node_members_role_dialog_body() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
+      <Node_members_role_form />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "members-role-dialog-content" · part shadcn:dialog-content · pages/members.json */
+const Node_members_role_dialog_content = memo(function Node_members_role_dialog_content() {
+  return (
+    <Part_shadcn_dialog_content className={'ts-dialog'}>
+      <Node_members_role_dialog_header />
+      <Node_members_role_dialog_body />
+    </Part_shadcn_dialog_content>
+  )
+})
+
+/** Node "members-role-dialog" · part shadcn:dialog · pages/members.json */
 const Node_members_role_dialog = memo(function Node_members_role_dialog() {
-  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -547,27 +591,46 @@ const Node_members_role_dialog = memo(function Node_members_role_dialog() {
   }, [])
   const cond_0 = useSelect(store_ui, sel_ui_editRoleOpen)
   const open = useSelect(store_ui, sel_ui_editRoleOpen)
-  const genRef_close = useRef(0)
-  const onClose = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_close.current
+  const genRef_openChange = useRef(0)
+  const onOpenChange = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_openChange.current
     try {
       await run_close_dialog({ dialog: 'editRoleOpen' })
-      if (!mountedRef.current || genRef_close.current !== __gen) return
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
     } catch (__unhandled) {
-      if (!mountedRef.current || genRef_close.current !== __gen) return
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
   if (!cond_0) return null
   return (
-    <Part_shadcn_tianshu_dialog
-      title={t('console:member.editRoleTitle')}
-      description={t('console:member.editRoleDesc')}
-      open={open}
-      onClose={onClose}
-    >
-      <Node_members_role_form />
-    </Part_shadcn_tianshu_dialog>
+    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+      <Node_members_role_dialog_content />
+    </Part_shadcn_dialog>
+  )
+})
+
+/** Node "members-grant-dialog-title" · part shadcn:dialog-title · pages/members.json */
+const Node_members_grant_dialog_title = memo(function Node_members_grant_dialog_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_dialog_title text={t('console:member.editGrantTitle')} />
+})
+
+/** Node "members-grant-dialog-description" · part shadcn:dialog-description · pages/members.json */
+const Node_members_grant_dialog_description = memo(
+  function Node_members_grant_dialog_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_dialog_description text={t('console:member.editGrantDesc')} />
+  }
+)
+
+/** Node "members-grant-dialog-header" · part shadcn:dialog-header · pages/members.json */
+const Node_members_grant_dialog_header = memo(function Node_members_grant_dialog_header() {
+  return (
+    <Part_shadcn_dialog_header className={'ts-dialog-h'}>
+      <Node_members_grant_dialog_title />
+      <Node_members_grant_dialog_description />
+    </Part_shadcn_dialog_header>
   )
 })
 
@@ -732,9 +795,27 @@ const Node_members_grant_form = memo(function Node_members_grant_form() {
   )
 })
 
-/** Node "members-grant-dialog" · part shadcn:tianshu-dialog · pages/members.json */
+/** Node "members-grant-dialog-body" · part shadcn:stack · pages/members.json */
+const Node_members_grant_dialog_body = memo(function Node_members_grant_dialog_body() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
+      <Node_members_grant_form />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "members-grant-dialog-content" · part shadcn:dialog-content · pages/members.json */
+const Node_members_grant_dialog_content = memo(function Node_members_grant_dialog_content() {
+  return (
+    <Part_shadcn_dialog_content className={'ts-dialog'}>
+      <Node_members_grant_dialog_header />
+      <Node_members_grant_dialog_body />
+    </Part_shadcn_dialog_content>
+  )
+})
+
+/** Node "members-grant-dialog" · part shadcn:dialog · pages/members.json */
 const Node_members_grant_dialog = memo(function Node_members_grant_dialog() {
-  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -744,27 +825,46 @@ const Node_members_grant_dialog = memo(function Node_members_grant_dialog() {
   }, [])
   const cond_0 = useSelect(store_ui, sel_ui_editGrantOpen)
   const open = useSelect(store_ui, sel_ui_editGrantOpen)
-  const genRef_close = useRef(0)
-  const onClose = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_close.current
+  const genRef_openChange = useRef(0)
+  const onOpenChange = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_openChange.current
     try {
       await run_close_dialog({ dialog: 'editGrantOpen' })
-      if (!mountedRef.current || genRef_close.current !== __gen) return
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
     } catch (__unhandled) {
-      if (!mountedRef.current || genRef_close.current !== __gen) return
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
   if (!cond_0) return null
   return (
-    <Part_shadcn_tianshu_dialog
-      title={t('console:member.editGrantTitle')}
-      description={t('console:member.editGrantDesc')}
-      open={open}
-      onClose={onClose}
-    >
-      <Node_members_grant_form />
-    </Part_shadcn_tianshu_dialog>
+    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+      <Node_members_grant_dialog_content />
+    </Part_shadcn_dialog>
+  )
+})
+
+/** Node "members-invite-dialog-title" · part shadcn:dialog-title · pages/members.json */
+const Node_members_invite_dialog_title = memo(function Node_members_invite_dialog_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_dialog_title text={t('console:members.inviteDialogTitle')} />
+})
+
+/** Node "members-invite-dialog-description" · part shadcn:dialog-description · pages/members.json */
+const Node_members_invite_dialog_description = memo(
+  function Node_members_invite_dialog_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_dialog_description text={t('console:members.inviteDialogDesc')} />
+  }
+)
+
+/** Node "members-invite-dialog-header" · part shadcn:dialog-header · pages/members.json */
+const Node_members_invite_dialog_header = memo(function Node_members_invite_dialog_header() {
+  return (
+    <Part_shadcn_dialog_header className={'ts-dialog-h'}>
+      <Node_members_invite_dialog_title />
+      <Node_members_invite_dialog_description />
+    </Part_shadcn_dialog_header>
   )
 })
 
@@ -841,9 +941,27 @@ const Node_members_invite_form = memo(function Node_members_invite_form() {
   )
 })
 
-/** Node "members-invite-dialog" · part shadcn:tianshu-dialog · pages/members.json */
+/** Node "members-invite-dialog-body" · part shadcn:stack · pages/members.json */
+const Node_members_invite_dialog_body = memo(function Node_members_invite_dialog_body() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
+      <Node_members_invite_form />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "members-invite-dialog-content" · part shadcn:dialog-content · pages/members.json */
+const Node_members_invite_dialog_content = memo(function Node_members_invite_dialog_content() {
+  return (
+    <Part_shadcn_dialog_content className={'ts-dialog'}>
+      <Node_members_invite_dialog_header />
+      <Node_members_invite_dialog_body />
+    </Part_shadcn_dialog_content>
+  )
+})
+
+/** Node "members-invite-dialog" · part shadcn:dialog · pages/members.json */
 const Node_members_invite_dialog = memo(function Node_members_invite_dialog() {
-  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -853,27 +971,22 @@ const Node_members_invite_dialog = memo(function Node_members_invite_dialog() {
   }, [])
   const cond_0 = useSelect(store_ui, sel_ui_inviteMemberOpen)
   const open = useSelect(store_ui, sel_ui_inviteMemberOpen)
-  const genRef_close = useRef(0)
-  const onClose = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_close.current
+  const genRef_openChange = useRef(0)
+  const onOpenChange = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_openChange.current
     try {
       await run_close_dialog({ dialog: 'inviteMemberOpen' })
-      if (!mountedRef.current || genRef_close.current !== __gen) return
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
     } catch (__unhandled) {
-      if (!mountedRef.current || genRef_close.current !== __gen) return
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
   if (!cond_0) return null
   return (
-    <Part_shadcn_tianshu_dialog
-      title={t('console:members.inviteDialogTitle')}
-      description={t('console:members.inviteDialogDesc')}
-      open={open}
-      onClose={onClose}
-    >
-      <Node_members_invite_form />
-    </Part_shadcn_tianshu_dialog>
+    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+      <Node_members_invite_dialog_content />
+    </Part_shadcn_dialog>
   )
 })
 

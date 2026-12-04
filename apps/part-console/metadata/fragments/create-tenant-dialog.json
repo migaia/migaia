@@ -14,15 +14,7 @@
     "children": [
       {
         "id": "create-tenant-modal",
-        "part": "shadcn:tianshu-dialog",
-        "props": {
-          "title": {
-            "$t": "console:tenant.createAction"
-          },
-          "description": {
-            "$t": "console:tenant.createDialogDesc"
-          }
-        },
+        "part": "shadcn:dialog",
         "bind": {
           "open": {
             "store": "ui",
@@ -30,7 +22,7 @@
           }
         },
         "on": {
-          "close": {
+          "openChange": {
             "steps": [
               {
                 "effect": "close-dialog",
@@ -43,83 +35,125 @@
         },
         "children": [
           {
-            "id": "create-tenant-form",
-            "part": "console-form-box",
-            "className": "ts-form",
-            "on": {
-              "submit": {
-                "steps": [
+            "id": "create-tenant-modal-content",
+            "part": "shadcn:dialog-content",
+            "className": "ts-dialog",
+            "children": [
+              {
+                "id": "create-tenant-modal-header",
+                "part": "shadcn:dialog-header",
+                "className": "ts-dialog-h",
+                "children": [
                   {
-                    "effect": "create-tenant"
+                    "id": "create-tenant-modal-title",
+                    "part": "shadcn:dialog-title",
+                    "props": {
+                      "text": {
+                        "$t": "console:tenant.createAction"
+                      }
+                    }
                   },
                   {
-                    "effect": "close-dialog-if-ok",
-                    "args": {
-                      "dialog": "createTenantOpen"
+                    "id": "create-tenant-modal-description",
+                    "part": "shadcn:dialog-description",
+                    "props": {
+                      "text": {
+                        "$t": "console:tenant.createDialogDesc"
+                      }
                     }
                   }
                 ]
-              }
-            },
-            "children": [
+              },
               {
-                "id": "create-tenant-name",
-                "part": "console-auth-field",
+                "id": "create-tenant-modal-body",
+                "part": "shadcn:stack",
+                "className": "ts-dialog-b",
                 "props": {
-                  "fieldId": "create-tenant-name-input",
-                  "autoFocus": true,
-                  "required": true,
-                  "label": {
-                    "$t": "console:tenant.nameLabel"
-                  },
-                  "placeholder": {
-                    "$t": "console:tenant.namePlaceholder"
-                  }
+                  "gap": "0"
                 },
-                "bind": {
-                  "value": {
-                    "store": "forms",
-                    "select": "newTenantName"
-                  },
-                  "error": {
-                    "store": "ui",
-                    "select": "dialogNameError"
-                  }
-                },
-                "on": {
-                  "change": {
-                    "steps": [
+                "children": [
+                  {
+                    "id": "create-tenant-form",
+                    "part": "console-form-box",
+                    "className": "ts-form",
+                    "on": {
+                      "submit": {
+                        "steps": [
+                          {
+                            "effect": "create-tenant"
+                          },
+                          {
+                            "effect": "close-dialog-if-ok",
+                            "args": {
+                              "dialog": "createTenantOpen"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "children": [
                       {
-                        "set": {
-                          "store": "forms",
-                          "select": "newTenantName"
+                        "id": "create-tenant-name",
+                        "part": "console-auth-field",
+                        "props": {
+                          "fieldId": "create-tenant-name-input",
+                          "autoFocus": true,
+                          "required": true,
+                          "label": {
+                            "$t": "console:tenant.nameLabel"
+                          },
+                          "placeholder": {
+                            "$t": "console:tenant.namePlaceholder"
+                          }
                         },
-                        "value": {
-                          "$event": true
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "newTenantName"
+                          },
+                          "error": {
+                            "store": "ui",
+                            "select": "dialogNameError"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "newTenantName"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              },
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "dialogNameError"
+                                },
+                                "value": ""
+                              }
+                            ]
+                          }
                         }
                       },
                       {
-                        "set": {
-                          "store": "ui",
-                          "select": "dialogNameError"
-                        },
-                        "value": ""
+                        "id": "create-tenant-submit",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:tenant.createAction"
+                          },
+                          "variant": "primary",
+                          "type": "submit",
+                          "testId": "create-tenant-submit-btn"
+                        }
                       }
                     ]
                   }
-                }
-              },
-              {
-                "id": "create-tenant-submit",
-                "part": "console-action-btn",
-                "props": {
-                  "label": {
-                    "$t": "console:tenant.createAction"
-                  },
-                  "variant": "primary",
-                  "type": "submit",
-                  "testId": "create-tenant-submit-btn"
-                }
+                ]
               }
             ]
           }

@@ -3726,28 +3726,6 @@
       }
     },
     {
-      "key": "part:shadcn:tianshu-dialog",
-      "kind": "part",
-      "id": "shadcn:tianshu-dialog",
-      "title": "TianshuDialog",
-      "description": "560px modal dialog with 20px body field gap, Escape dismiss, and hairline footer.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-dialog/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-dialog/index.tsx",
-        "line": 30,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuDialogPart",
-      "propSpec": {
-        "open": "boolean",
-        "title": "string",
-        "description": "string",
-        "closeOnScrim": "boolean"
-      }
-    },
-    {
       "key": "part:shadcn:table-body",
       "kind": "part",
       "id": "shadcn:table-body",

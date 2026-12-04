@@ -10,6 +10,7 @@ import {
   type IState_ui,
   run_close_dialog,
   run_restore_version,
+  useDerive_history_view,
   createStore_forms,
   StoreContext_forms
 } from '../wiring.ts'
@@ -18,8 +19,12 @@ import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/par
 import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
+import { ShadcnDialogTitle as Part_shadcn_dialog_title } from '@migaia/part-plugin-shadcn/parts/dialog-title'
+import { ShadcnDialogDescription as Part_shadcn_dialog_description } from '@migaia/part-plugin-shadcn/parts/dialog-description'
+import { ShadcnDialogHeader as Part_shadcn_dialog_header } from '@migaia/part-plugin-shadcn/parts/dialog-header'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
-import { TianshuDialogPart as Part_shadcn_tianshu_dialog } from '@migaia/part-plugin-shadcn/parts/tianshu-dialog'
+import { ShadcnDialogContent as Part_shadcn_dialog_content } from '@migaia/part-plugin-shadcn/parts/dialog-content'
+import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/parts/dialog'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_ui_versionNameDraft = (s: IState_ui) => s.versionNameDraft
@@ -141,6 +146,28 @@ const Node_history_empty = memo(function Node_history_empty() {
   )
 })
 
+/** Node "history-save-dialog-title" · part shadcn:dialog-title · pages/history.json */
+const Node_history_save_dialog_title = memo(function Node_history_save_dialog_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_dialog_title text={t('console:history.saveDialogTitle')} />
+})
+
+/** Node "history-save-dialog-description" · part shadcn:dialog-description · pages/history.json */
+const Node_history_save_dialog_description = memo(function Node_history_save_dialog_description() {
+  const t = useT(i18n)
+  return <Part_shadcn_dialog_description text={t('console:history.saveDialogDesc')} />
+})
+
+/** Node "history-save-dialog-header" · part shadcn:dialog-header · pages/history.json */
+const Node_history_save_dialog_header = memo(function Node_history_save_dialog_header() {
+  return (
+    <Part_shadcn_dialog_header className={'ts-dialog-h'}>
+      <Node_history_save_dialog_title />
+      <Node_history_save_dialog_description />
+    </Part_shadcn_dialog_header>
+  )
+})
+
 /** Node "history-version-field" · part console-auth-field · pages/history.json */
 const Node_history_version_field = memo(function Node_history_version_field() {
   const t = useT(i18n)
@@ -163,9 +190,27 @@ const Node_history_version_field = memo(function Node_history_version_field() {
   )
 })
 
-/** Node "history-save-dialog" · part shadcn:tianshu-dialog · pages/history.json */
+/** Node "history-save-dialog-body" · part shadcn:stack · pages/history.json */
+const Node_history_save_dialog_body = memo(function Node_history_save_dialog_body() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
+      <Node_history_version_field />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "history-save-dialog-content" · part shadcn:dialog-content · pages/history.json */
+const Node_history_save_dialog_content = memo(function Node_history_save_dialog_content() {
+  return (
+    <Part_shadcn_dialog_content className={'ts-dialog'}>
+      <Node_history_save_dialog_header />
+      <Node_history_save_dialog_body />
+    </Part_shadcn_dialog_content>
+  )
+})
+
+/** Node "history-save-dialog" · part shadcn:dialog · pages/history.json */
 const Node_history_save_dialog = memo(function Node_history_save_dialog() {
-  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -174,26 +219,21 @@ const Node_history_save_dialog = memo(function Node_history_save_dialog() {
     }
   }, [])
   const open = useSelect(store_ui, sel_ui_saveVersionOpen)
-  const genRef_close = useRef(0)
-  const onClose = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_close.current
+  const genRef_openChange = useRef(0)
+  const onOpenChange = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_openChange.current
     try {
       await run_close_dialog({ dialog: 'saveVersionOpen' })
-      if (!mountedRef.current || genRef_close.current !== __gen) return
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
     } catch (__unhandled) {
-      if (!mountedRef.current || genRef_close.current !== __gen) return
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
   return (
-    <Part_shadcn_tianshu_dialog
-      title={t('console:history.saveDialogTitle')}
-      description={t('console:history.saveDialogDesc')}
-      open={open}
-      onClose={onClose}
-    >
-      <Node_history_version_field />
-    </Part_shadcn_tianshu_dialog>
+    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+      <Node_history_save_dialog_content />
+    </Part_shadcn_dialog>
   )
 })
 
@@ -206,6 +246,30 @@ const Node_history_save_dialog_wrap = memo(function Node_history_save_dialog_wra
     <Part_shadcn_stack attrs={ATTRS_history_save_dialog_wrap} className={'min-h-px relative z-50'}>
       <Node_history_save_dialog />
     </Part_shadcn_stack>
+  )
+})
+
+/** Node "history-restore-dialog-title" · part shadcn:dialog-title · pages/history.json */
+const Node_history_restore_dialog_title = memo(function Node_history_restore_dialog_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_dialog_title text={t('console:history.restoreConfirmTitle')} />
+})
+
+/** Node "history-restore-dialog-description" · part shadcn:dialog-description · pages/history.json */
+const Node_history_restore_dialog_description = memo(
+  function Node_history_restore_dialog_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_dialog_description text={t('console:history.restoreConfirmDesc')} />
+  }
+)
+
+/** Node "history-restore-dialog-header" · part shadcn:dialog-header · pages/history.json */
+const Node_history_restore_dialog_header = memo(function Node_history_restore_dialog_header() {
+  return (
+    <Part_shadcn_dialog_header className={'ts-dialog-h'}>
+      <Node_history_restore_dialog_title />
+      <Node_history_restore_dialog_description />
+    </Part_shadcn_dialog_header>
   )
 })
 
@@ -240,11 +304,29 @@ const Node_history_restore_confirm_btn = memo(function Node_history_restore_conf
   )
 })
 
-/** Node "history-restore-dialog" · part shadcn:tianshu-dialog · pages/history.json */
+/** Node "history-restore-dialog-body" · part shadcn:stack · pages/history.json */
+const Node_history_restore_dialog_body = memo(function Node_history_restore_dialog_body() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
+      <Node_history_restore_confirm_btn />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "history-restore-dialog-content" · part shadcn:dialog-content · pages/history.json */
+const Node_history_restore_dialog_content = memo(function Node_history_restore_dialog_content() {
+  return (
+    <Part_shadcn_dialog_content className={'ts-dialog'}>
+      <Node_history_restore_dialog_header />
+      <Node_history_restore_dialog_body />
+    </Part_shadcn_dialog_content>
+  )
+})
+
+/** Node "history-restore-dialog" · part shadcn:dialog · pages/history.json */
 const Node_history_restore_dialog = memo(function Node_history_restore_dialog() {
-  const t = useT(i18n)
-  const open = useSelect(store_ui, sel_ui_restoreVersionId)
-  const onClose = useCallback(async (_detail?: unknown) => {
+  const open = (useDerive_history_view() as any)?.['restoreOpen']
+  const onOpenChange = useCallback(async (_detail?: unknown) => {
     try {
       store_ui.setField('restoreVersionId', '')
     } catch (__unhandled) {
@@ -252,14 +334,9 @@ const Node_history_restore_dialog = memo(function Node_history_restore_dialog() 
     }
   }, [])
   return (
-    <Part_shadcn_tianshu_dialog
-      title={t('console:history.restoreConfirmTitle')}
-      description={t('console:history.restoreConfirmDesc')}
-      open={open}
-      onClose={onClose}
-    >
-      <Node_history_restore_confirm_btn />
-    </Part_shadcn_tianshu_dialog>
+    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+      <Node_history_restore_dialog_content />
+    </Part_shadcn_dialog>
   )
 })
 

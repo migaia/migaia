@@ -29,12 +29,16 @@ import { reportAppError } from '@migaia/part-runtime/shell'
 import { ConsoleMiniMap as Part_console_mini_map } from '../../../metadata/parts/console-mini-map.tsx'
 import { StatusPill as Part_status_pill } from '../../../metadata/parts/status-pill.tsx'
 import { TianshuActivityTimelinePart as Part_shadcn_tianshu_activity_timeline } from '@migaia/part-plugin-shadcn/parts/tianshu-activity-timeline'
+import { ShadcnDialogTitle as Part_shadcn_dialog_title } from '@migaia/part-plugin-shadcn/parts/dialog-title'
+import { ShadcnDialogDescription as Part_shadcn_dialog_description } from '@migaia/part-plugin-shadcn/parts/dialog-description'
+import { ShadcnDialogHeader as Part_shadcn_dialog_header } from '@migaia/part-plugin-shadcn/parts/dialog-header'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { TianshuPresetCardsPart as Part_shadcn_tianshu_preset_cards } from '@migaia/part-plugin-shadcn/parts/tianshu-preset-cards'
 import { ShadcnSegment as Part_shadcn_segment } from '@migaia/part-plugin-shadcn/parts/segment'
 import { ShadcnSegmented as Part_shadcn_segmented } from '@migaia/part-plugin-shadcn/parts/segmented'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
-import { TianshuDialogPart as Part_shadcn_tianshu_dialog } from '@migaia/part-plugin-shadcn/parts/tianshu-dialog'
+import { ShadcnDialogContent as Part_shadcn_dialog_content } from '@migaia/part-plugin-shadcn/parts/dialog-content'
+import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/parts/dialog'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_forms_newProjectTitle = (s: IState_forms) => s.newProjectTitle
@@ -390,6 +394,37 @@ const Node_workspace_activity_panel = memo(function Node_workspace_activity_pane
     </Part_shadcn_stack>
   )
 })
+
+/** Node "workspace-create-proj-dialog-title" · part shadcn:dialog-title · pages/workspace.json */
+const Node_workspace_create_proj_dialog_title = memo(
+  function Node_workspace_create_proj_dialog_title() {
+    const t = useT(i18n)
+    return <Part_shadcn_dialog_title text={t('console:project.title')} />
+  }
+)
+
+/**
+ * Node "workspace-create-proj-dialog-description" · part shadcn:dialog-description ·
+ * pages/workspace.json
+ */
+const Node_workspace_create_proj_dialog_description = memo(
+  function Node_workspace_create_proj_dialog_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_dialog_description text={t('console:dialog.createProjectDesc')} />
+  }
+)
+
+/** Node "workspace-create-proj-dialog-header" · part shadcn:dialog-header · pages/workspace.json */
+const Node_workspace_create_proj_dialog_header = memo(
+  function Node_workspace_create_proj_dialog_header() {
+    return (
+      <Part_shadcn_dialog_header className={'ts-dialog-h'}>
+        <Node_workspace_create_proj_dialog_title />
+        <Node_workspace_create_proj_dialog_description />
+      </Part_shadcn_dialog_header>
+    )
+  }
+)
 
 /** Node "wizard-step-1-btn" · part console-action-btn · pages/workspace.json */
 const Node_wizard_step_1_btn = memo(function Node_wizard_step_1_btn() {
@@ -1036,9 +1071,31 @@ const Node_create_proj_form = memo(function Node_create_proj_form() {
   )
 })
 
-/** Node "workspace-create-proj-dialog" · part shadcn:tianshu-dialog · pages/workspace.json */
+/** Node "workspace-create-proj-dialog-body" · part shadcn:stack · pages/workspace.json */
+const Node_workspace_create_proj_dialog_body = memo(
+  function Node_workspace_create_proj_dialog_body() {
+    return (
+      <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
+        <Node_create_proj_form />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/** Node "workspace-create-proj-dialog-content" · part shadcn:dialog-content · pages/workspace.json */
+const Node_workspace_create_proj_dialog_content = memo(
+  function Node_workspace_create_proj_dialog_content() {
+    return (
+      <Part_shadcn_dialog_content className={'ts-dialog'}>
+        <Node_workspace_create_proj_dialog_header />
+        <Node_workspace_create_proj_dialog_body />
+      </Part_shadcn_dialog_content>
+    )
+  }
+)
+
+/** Node "workspace-create-proj-dialog" · part shadcn:dialog · pages/workspace.json */
 const Node_workspace_create_proj_dialog = memo(function Node_workspace_create_proj_dialog() {
-  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -1047,26 +1104,21 @@ const Node_workspace_create_proj_dialog = memo(function Node_workspace_create_pr
     }
   }, [])
   const open = useSelect(store_ui, sel_ui_createProjOpen)
-  const genRef_close = useRef(0)
-  const onClose = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_close.current
+  const genRef_openChange = useRef(0)
+  const onOpenChange = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_openChange.current
     try {
       await run_close_dialog({ dialog: 'createProjOpen' })
-      if (!mountedRef.current || genRef_close.current !== __gen) return
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
     } catch (__unhandled) {
-      if (!mountedRef.current || genRef_close.current !== __gen) return
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
   return (
-    <Part_shadcn_tianshu_dialog
-      title={t('console:project.title')}
-      description={t('console:dialog.createProjectDesc')}
-      open={open}
-      onClose={onClose}
-    >
-      <Node_create_proj_form />
-    </Part_shadcn_tianshu_dialog>
+    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+      <Node_workspace_create_proj_dialog_content />
+    </Part_shadcn_dialog>
   )
 })
 

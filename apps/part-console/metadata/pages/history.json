@@ -154,15 +154,7 @@
         "children": [
           {
             "id": "history-save-dialog",
-            "part": "shadcn:tianshu-dialog",
-            "props": {
-              "title": {
-                "$t": "console:history.saveDialogTitle"
-              },
-              "description": {
-                "$t": "console:history.saveDialogDesc"
-              }
-            },
+            "part": "shadcn:dialog",
             "bind": {
               "open": {
                 "store": "ui",
@@ -170,7 +162,7 @@
               }
             },
             "on": {
-              "close": {
+              "openChange": {
                 "steps": [
                   {
                     "effect": "close-dialog",
@@ -183,38 +175,80 @@
             },
             "children": [
               {
-                "id": "history-version-field",
-                "part": "console-auth-field",
-                "props": {
-                  "fieldId": "history-version-name",
-                  "label": {
-                    "$t": "console:history.versionNameLabel"
-                  },
-                  "placeholder": {
-                    "$t": "console:history.versionNameExample"
-                  }
-                },
-                "bind": {
-                  "value": {
-                    "store": "ui",
-                    "select": "versionNameDraft"
-                  }
-                },
-                "on": {
-                  "change": {
-                    "steps": [
+                "id": "history-save-dialog-content",
+                "part": "shadcn:dialog-content",
+                "className": "ts-dialog",
+                "children": [
+                  {
+                    "id": "history-save-dialog-header",
+                    "part": "shadcn:dialog-header",
+                    "className": "ts-dialog-h",
+                    "children": [
                       {
-                        "set": {
-                          "store": "ui",
-                          "select": "versionNameDraft"
+                        "id": "history-save-dialog-title",
+                        "part": "shadcn:dialog-title",
+                        "props": {
+                          "text": {
+                            "$t": "console:history.saveDialogTitle"
+                          }
+                        }
+                      },
+                      {
+                        "id": "history-save-dialog-description",
+                        "part": "shadcn:dialog-description",
+                        "props": {
+                          "text": {
+                            "$t": "console:history.saveDialogDesc"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "history-save-dialog-body",
+                    "part": "shadcn:stack",
+                    "className": "ts-dialog-b",
+                    "props": {
+                      "gap": "0"
+                    },
+                    "children": [
+                      {
+                        "id": "history-version-field",
+                        "part": "console-auth-field",
+                        "props": {
+                          "fieldId": "history-version-name",
+                          "label": {
+                            "$t": "console:history.versionNameLabel"
+                          },
+                          "placeholder": {
+                            "$t": "console:history.versionNameExample"
+                          }
                         },
-                        "value": {
-                          "$event": true
+                        "bind": {
+                          "value": {
+                            "store": "ui",
+                            "select": "versionNameDraft"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "versionNameDraft"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
+                          }
                         }
                       }
                     ]
                   }
-                }
+                ]
               }
             ]
           }
@@ -236,23 +270,15 @@
         "children": [
           {
             "id": "history-restore-dialog",
-            "part": "shadcn:tianshu-dialog",
-            "props": {
-              "title": {
-                "$t": "console:history.restoreConfirmTitle"
-              },
-              "description": {
-                "$t": "console:history.restoreConfirmDesc"
-              }
-            },
+            "part": "shadcn:dialog",
             "bind": {
               "open": {
-                "store": "ui",
-                "select": "restoreVersionId"
+                "derive": "history-view",
+                "select": "restoreOpen"
               }
             },
             "on": {
-              "close": {
+              "openChange": {
                 "steps": [
                   {
                     "set": {
@@ -266,30 +292,72 @@
             },
             "children": [
               {
-                "id": "history-restore-confirm-btn",
-                "part": "console-action-btn",
-                "props": {
-                  "label": {
-                    "$t": "console:delivery.confirm"
-                  },
-                  "variant": "danger"
-                },
-                "on": {
-                  "press": {
-                    "steps": [
+                "id": "history-restore-dialog-content",
+                "part": "shadcn:dialog-content",
+                "className": "ts-dialog",
+                "children": [
+                  {
+                    "id": "history-restore-dialog-header",
+                    "part": "shadcn:dialog-header",
+                    "className": "ts-dialog-h",
+                    "children": [
                       {
-                        "effect": "restore-version"
+                        "id": "history-restore-dialog-title",
+                        "part": "shadcn:dialog-title",
+                        "props": {
+                          "text": {
+                            "$t": "console:history.restoreConfirmTitle"
+                          }
+                        }
                       },
                       {
-                        "set": {
-                          "store": "ui",
-                          "select": "restoreVersionId"
+                        "id": "history-restore-dialog-description",
+                        "part": "shadcn:dialog-description",
+                        "props": {
+                          "text": {
+                            "$t": "console:history.restoreConfirmDesc"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "history-restore-dialog-body",
+                    "part": "shadcn:stack",
+                    "className": "ts-dialog-b",
+                    "props": {
+                      "gap": "0"
+                    },
+                    "children": [
+                      {
+                        "id": "history-restore-confirm-btn",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:delivery.confirm"
+                          },
+                          "variant": "danger"
                         },
-                        "value": ""
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "restore-version"
+                              },
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "restoreVersionId"
+                                },
+                                "value": ""
+                              }
+                            ]
+                          }
+                        }
                       }
                     ]
                   }
-                }
+                ]
               }
             ]
           }

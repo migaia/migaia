@@ -23,7 +23,11 @@ import { reportAppError } from '@migaia/part-runtime/shell'
 import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
 import { TianshuDangerZonePart as Part_shadcn_tianshu_danger_zone } from '@migaia/part-plugin-shadcn/parts/tianshu-danger-zone'
-import { TianshuDialogPart as Part_shadcn_tianshu_dialog } from '@migaia/part-plugin-shadcn/parts/tianshu-dialog'
+import { ShadcnDialogTitle as Part_shadcn_dialog_title } from '@migaia/part-plugin-shadcn/parts/dialog-title'
+import { ShadcnDialogDescription as Part_shadcn_dialog_description } from '@migaia/part-plugin-shadcn/parts/dialog-description'
+import { ShadcnDialogHeader as Part_shadcn_dialog_header } from '@migaia/part-plugin-shadcn/parts/dialog-header'
+import { ShadcnDialogContent as Part_shadcn_dialog_content } from '@migaia/part-plugin-shadcn/parts/dialog-content'
+import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/parts/dialog'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_forms_newTenantName = (s: IState_forms) => s.newTenantName
@@ -338,6 +342,33 @@ const Node_settings_danger_zone = memo(function Node_settings_danger_zone() {
   )
 })
 
+/** Node "settings-danger-dialog-title" · part shadcn:dialog-title · pages/tenant-settings.json */
+const Node_settings_danger_dialog_title = memo(function Node_settings_danger_dialog_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_dialog_title text={t('console:settings.dangerConfirmTitle')} />
+})
+
+/**
+ * Node "settings-danger-dialog-description" · part shadcn:dialog-description ·
+ * pages/tenant-settings.json
+ */
+const Node_settings_danger_dialog_description = memo(
+  function Node_settings_danger_dialog_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_dialog_description text={t('console:settings.dangerConfirmDesc')} />
+  }
+)
+
+/** Node "settings-danger-dialog-header" · part shadcn:dialog-header · pages/tenant-settings.json */
+const Node_settings_danger_dialog_header = memo(function Node_settings_danger_dialog_header() {
+  return (
+    <Part_shadcn_dialog_header className={'ts-dialog-h'}>
+      <Node_settings_danger_dialog_title />
+      <Node_settings_danger_dialog_description />
+    </Part_shadcn_dialog_header>
+  )
+})
+
 /** Node "settings-danger-cancel" · part console-action-btn · pages/tenant-settings.json */
 const Node_settings_danger_cancel = memo(function Node_settings_danger_cancel() {
   const t = useT(i18n)
@@ -368,9 +399,27 @@ const Node_settings_danger_cancel = memo(function Node_settings_danger_cancel() 
   )
 })
 
-/** Node "settings-danger-dialog" · part shadcn:tianshu-dialog · pages/tenant-settings.json */
+/** Node "settings-danger-dialog-body" · part shadcn:stack · pages/tenant-settings.json */
+const Node_settings_danger_dialog_body = memo(function Node_settings_danger_dialog_body() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
+      <Node_settings_danger_cancel />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "settings-danger-dialog-content" · part shadcn:dialog-content · pages/tenant-settings.json */
+const Node_settings_danger_dialog_content = memo(function Node_settings_danger_dialog_content() {
+  return (
+    <Part_shadcn_dialog_content className={'ts-dialog'}>
+      <Node_settings_danger_dialog_header />
+      <Node_settings_danger_dialog_body />
+    </Part_shadcn_dialog_content>
+  )
+})
+
+/** Node "settings-danger-dialog" · part shadcn:dialog · pages/tenant-settings.json */
 const Node_settings_danger_dialog = memo(function Node_settings_danger_dialog() {
-  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -380,27 +429,22 @@ const Node_settings_danger_dialog = memo(function Node_settings_danger_dialog() 
   }, [])
   const cond_0 = useSelect(store_ui, sel_ui_dangerConfirmOpen)
   const open = useSelect(store_ui, sel_ui_dangerConfirmOpen)
-  const genRef_close = useRef(0)
-  const onClose = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_close.current
+  const genRef_openChange = useRef(0)
+  const onOpenChange = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_openChange.current
     try {
       await run_close_dialog({ dialog: 'dangerConfirmOpen' })
-      if (!mountedRef.current || genRef_close.current !== __gen) return
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
     } catch (__unhandled) {
-      if (!mountedRef.current || genRef_close.current !== __gen) return
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
   if (!cond_0) return null
   return (
-    <Part_shadcn_tianshu_dialog
-      title={t('console:settings.dangerConfirmTitle')}
-      description={t('console:settings.dangerConfirmDesc')}
-      open={open}
-      onClose={onClose}
-    >
-      <Node_settings_danger_cancel />
-    </Part_shadcn_tianshu_dialog>
+    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+      <Node_settings_danger_dialog_content />
+    </Part_shadcn_dialog>
   )
 })
 
