@@ -1,5 +1,5 @@
 /**
- * Unit regression tests for outline node identity, ordered inspector sections, canvas toolbar
+ * Unit regression tests for ordered inspector sections, canvas toolbar
  * actions, top-bar tooltip coverage, token-based layout and responsive overrides, capability-driven
  * interaction states, and bilingual message resolution.
  */
@@ -20,7 +20,6 @@ import {
   StudioCanvas,
   StudioInspectorSection,
   StudioLayoutEditor,
-  StudioOutline,
   type INode,
   type IPage,
   type IUnit
@@ -88,31 +87,6 @@ const STACK_UNIT: IUnit = {
 }
 
 describe('Studio E4 Phase 1 workbench depth controls', () => {
-  it('renders every outline row with unique node id in code style plus localized part type', () => {
-    const page: IPage = {
-      id: 'orders',
-      root: {
-        id: 'layout',
-        part: 'shadcn:stack',
-        children: [
-          { id: 'reload', part: 'shadcn:button' },
-          { id: 'show-paid', part: 'shadcn:button' }
-        ]
-      }
-    }
-    const html = renderToStaticMarkup(
-      createElement(StudioOutline, {
-        page,
-        units: [STACK_UNIT, BUTTON_UNIT],
-        locale: 'zh'
-      })
-    )
-    expect(html).toContain('<code class="truncate font-mono text-[11px]">reload</code>')
-    expect(html).toContain('<code class="truncate font-mono text-[11px]">show-paid</code>')
-    expect(html).toContain('按钮')
-    expect(html).toContain('堆叠布局')
-  })
-
   it('inserts dropped parts at explicit sibling index for leaf drops and appends for containers', () => {
     const page: IPage = {
       id: 'orders',

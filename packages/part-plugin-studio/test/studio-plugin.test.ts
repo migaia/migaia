@@ -11,7 +11,6 @@ import {
   printJson5,
   StudioCanvas,
   StudioCodeBlock,
-  StudioOutline,
   StudioStatusBadge
 } from '../src/index.ts'
 
@@ -39,21 +38,13 @@ describe('@migaia/part-plugin-studio', () => {
     /** Scanned project including studio plugin parts. */
     const project = await scanProject(root)
     expect(project.units.has('part:studio:canvas')).toBe(true)
-    expect(project.units.has('part:studio:outline')).toBe(true)
+    expect(project.units.has('part:studio:drop-target')).toBe(true)
     expect(project.units.has('part:studio:code-block')).toBe(true)
     expect(project.units.has('part:studio:status-badge')).toBe(true)
 
     expect(renderToStaticMarkup(createElement(StudioCanvas, { src: '/preview' }))).toContain(
       '/preview'
     )
-    expect(
-      renderToStaticMarkup(
-        createElement(StudioOutline, {
-          root: { id: 'root', part: 'card', children: [{ id: 'child', part: 'button' }] },
-          selectedNodeId: 'child'
-        })
-      )
-    ).toContain('child')
     expect(
       renderToStaticMarkup(createElement(StudioCodeBlock, { title: 'app.tsx', code: 'export {}' }))
     ).toContain('app.tsx')
