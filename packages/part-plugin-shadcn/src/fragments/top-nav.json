@@ -1,11 +1,8 @@
 {
   "id": "top-nav",
   "props": {
-    "items": "array",
-    "activeValue": "string",
     "mobileTitle": "string",
     "userMenuLabel": "string",
-    "userMenuItems": "array",
     "testId": "string"
   },
   "slots": {
@@ -81,18 +78,26 @@
                     "id": "top-nav-mobile-links",
                     "part": "shadcn:navigation-menu",
                     "props": {
-                      "orientation": "vertical",
-                      "items": [
-                        {
+                      "orientation": "vertical"
+                    },
+                    "children": [
+                      {
+                        "id": "top-nav-mobile-links-home",
+                        "part": "shadcn:navigation-menu-item",
+                        "props": {
                           "value": "home",
-                          "label": "Home"
-                        },
-                        {
-                          "value": "orders",
-                          "label": "Orders"
+                          "text": "Home"
                         }
-                      ]
-                    }
+                      },
+                      {
+                        "id": "top-nav-mobile-links-orders",
+                        "part": "shadcn:navigation-menu-item",
+                        "props": {
+                          "value": "orders",
+                          "text": "Orders"
+                        }
+                      }
+                    ]
                   }
                 ]
               }
@@ -116,18 +121,26 @@
         "className": "hidden md:flex",
         "props": {
           "orientation": "horizontal",
-          "items": [
-            {
-              "value": "home",
-              "label": "Home"
-            },
-            {
-              "value": "orders",
-              "label": "Orders"
-            }
-          ],
           "testId": "top-nav-menu"
-        }
+        },
+        "children": [
+          {
+            "id": "top-nav-desktop-menu-home",
+            "part": "shadcn:navigation-menu-item",
+            "props": {
+              "value": "home",
+              "text": "Home"
+            }
+          },
+          {
+            "id": "top-nav-desktop-menu-orders",
+            "part": "shadcn:navigation-menu-item",
+            "props": {
+              "value": "orders",
+              "text": "Orders"
+            }
+          }
+        ]
       },
       {
         "id": "top-nav-right",

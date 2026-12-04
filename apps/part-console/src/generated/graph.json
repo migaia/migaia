@@ -2718,25 +2718,24 @@
         "en": "Navigation Menu"
       },
       "description": {
-        "zh": "支持多级展开的顶部导航菜单",
-        "en": "Accessible top or vertical navigation menu backed by Radix NavigationMenu."
+        "zh": "导航菜单根节点；每个链接由 shadcn:navigation-menu-item 组合",
+        "en": "Navigation menu root; compose one shadcn:navigation-menu-item per link."
       },
       "path": "packages/part-plugin-shadcn/src/parts/navigation-menu/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/navigation-menu/index.tsx",
-        "line": 68,
+        "line": 42,
         "column": 8
       },
       "origin": "plugin",
       "source": "shadcn",
       "material": "ShadcnNavigationMenu",
       "propSpec": {
-        "items": "array",
-        "activeValue": "string",
         "orientation": {
           "type": "string",
           "options": ["horizontal", "vertical"]
         },
+        "className": "string",
         "testId": "string"
       }
     },
@@ -5210,6 +5209,37 @@
         "darkHeader": "string",
         "lightHeader": "string",
         "rows": "array"
+      }
+    },
+    {
+      "key": "part:shadcn:navigation-menu-item",
+      "kind": "part",
+      "id": "shadcn:navigation-menu-item",
+      "title": {
+        "zh": "导航链接",
+        "en": "Navigation link"
+      },
+      "description": {
+        "zh": "导航菜单中的一个链接，点击上报其取值",
+        "en": "One link; following it reports its value on navigate."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/navigation-menu-item/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/navigation-menu-item/index.tsx",
+        "line": 69,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnNavigationMenuItem",
+      "propSpec": {
+        "value": "string",
+        "text": "string",
+        "href": "string",
+        "active": "boolean",
+        "disabled": "boolean",
+        "className": "string",
+        "testId": "string"
       }
     },
     {
@@ -9429,7 +9459,7 @@
       "path": "plugins/shadcn/./src/fragments/top-nav.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/top-nav.json",
-        "line": 21,
+        "line": 18,
         "column": 3,
         "pointer": "/root"
       }
@@ -9441,7 +9471,7 @@
       "path": "plugins/shadcn/./src/fragments/top-nav.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/top-nav.json",
-        "line": 33,
+        "line": 30,
         "column": 7,
         "pointer": "/root/children/0"
       }
@@ -9453,7 +9483,7 @@
       "path": "plugins/shadcn/./src/fragments/top-nav.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/top-nav.json",
-        "line": 42,
+        "line": 39,
         "column": 11,
         "pointer": "/root/children/0/children/0"
       }
@@ -9465,7 +9495,7 @@
       "path": "plugins/shadcn/./src/fragments/top-nav.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/top-nav.json",
-        "line": 46,
+        "line": 43,
         "column": 15,
         "pointer": "/root/children/0/children/0/children/0"
       }
@@ -9477,7 +9507,7 @@
       "path": "plugins/shadcn/./src/fragments/top-nav.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/top-nav.json",
-        "line": 51,
+        "line": 48,
         "column": 19,
         "pointer": "/root/children/0/children/0/children/0/children/0"
       }
@@ -9489,7 +9519,7 @@
       "path": "plugins/shadcn/./src/fragments/top-nav.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/top-nav.json",
-        "line": 62,
+        "line": 59,
         "column": 15,
         "pointer": "/root/children/0/children/0/children/1"
       }
@@ -9501,7 +9531,7 @@
       "path": "plugins/shadcn/./src/fragments/top-nav.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/top-nav.json",
-        "line": 70,
+        "line": 67,
         "column": 19,
         "pointer": "/root/children/0/children/0/children/1/children/0"
       }
@@ -9513,9 +9543,33 @@
       "path": "plugins/shadcn/./src/fragments/top-nav.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/top-nav.json",
-        "line": 80,
+        "line": 77,
         "column": 19,
         "pointer": "/root/children/0/children/0/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:top-nav/top-nav-mobile-links-home",
+      "kind": "node",
+      "id": "fragment:shadcn:top-nav/top-nav-mobile-links-home",
+      "path": "plugins/shadcn/./src/fragments/top-nav.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/top-nav.json",
+        "line": 84,
+        "column": 23,
+        "pointer": "/root/children/0/children/0/children/1/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:top-nav/top-nav-mobile-links-orders",
+      "kind": "node",
+      "id": "fragment:shadcn:top-nav/top-nav-mobile-links-orders",
+      "path": "plugins/shadcn/./src/fragments/top-nav.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/top-nav.json",
+        "line": 92,
+        "column": 23,
+        "pointer": "/root/children/0/children/0/children/1/children/1/children/1"
       }
     },
     {
@@ -9525,9 +9579,33 @@
       "path": "plugins/shadcn/./src/fragments/top-nav.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/top-nav.json",
-        "line": 113,
+        "line": 118,
         "column": 7,
         "pointer": "/root/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:top-nav/top-nav-desktop-menu-home",
+      "kind": "node",
+      "id": "fragment:shadcn:top-nav/top-nav-desktop-menu-home",
+      "path": "plugins/shadcn/./src/fragments/top-nav.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/top-nav.json",
+        "line": 127,
+        "column": 11,
+        "pointer": "/root/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:top-nav/top-nav-desktop-menu-orders",
+      "kind": "node",
+      "id": "fragment:shadcn:top-nav/top-nav-desktop-menu-orders",
+      "path": "plugins/shadcn/./src/fragments/top-nav.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/top-nav.json",
+        "line": 135,
+        "column": 11,
+        "pointer": "/root/children/1/children/1"
       }
     },
     {
@@ -9537,7 +9615,7 @@
       "path": "plugins/shadcn/./src/fragments/top-nav.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/top-nav.json",
-        "line": 132,
+        "line": 145,
         "column": 7,
         "pointer": "/root/children/2"
       }
@@ -9549,7 +9627,7 @@
       "path": "plugins/shadcn/./src/fragments/top-nav.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/top-nav.json",
-        "line": 151,
+        "line": 164,
         "column": 11,
         "pointer": "/root/children/2/children/1"
       }
@@ -9561,7 +9639,7 @@
       "path": "plugins/shadcn/./src/fragments/top-nav.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/top-nav.json",
-        "line": 160,
+        "line": 173,
         "column": 11,
         "pointer": "/root/children/2/children/2"
       }
@@ -9573,7 +9651,7 @@
       "path": "plugins/shadcn/./src/fragments/top-nav.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/top-nav.json",
-        "line": 164,
+        "line": 177,
         "column": 15,
         "pointer": "/root/children/2/children/2/children/0"
       }
@@ -9585,7 +9663,7 @@
       "path": "plugins/shadcn/./src/fragments/top-nav.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/top-nav.json",
-        "line": 168,
+        "line": 181,
         "column": 19,
         "pointer": "/root/children/2/children/2/children/0/children/0"
       }
@@ -9597,7 +9675,7 @@
       "path": "plugins/shadcn/./src/fragments/top-nav.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/top-nav.json",
-        "line": 182,
+        "line": 195,
         "column": 15,
         "pointer": "/root/children/2/children/2/children/1"
       }
@@ -9609,7 +9687,7 @@
       "path": "plugins/shadcn/./src/fragments/top-nav.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/top-nav.json",
-        "line": 190,
+        "line": 203,
         "column": 19,
         "pointer": "/root/children/2/children/2/children/1/children/0"
       }
@@ -9621,7 +9699,7 @@
       "path": "plugins/shadcn/./src/fragments/top-nav.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/top-nav.json",
-        "line": 198,
+        "line": 211,
         "column": 19,
         "pointer": "/root/children/2/children/2/children/1/children/1"
       }
@@ -9633,7 +9711,7 @@
       "path": "plugins/shadcn/./src/fragments/top-nav.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/top-nav.json",
-        "line": 206,
+        "line": 219,
         "column": 19,
         "pointer": "/root/children/2/children/2/children/1/children/2"
       }
@@ -9645,7 +9723,7 @@
       "path": "plugins/shadcn/./src/fragments/top-nav.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/top-nav.json",
-        "line": 210,
+        "line": 223,
         "column": 19,
         "pointer": "/root/children/2/children/2/children/1/children/3"
       }
@@ -19575,8 +19653,28 @@
       "type": "instance-of"
     },
     {
+      "from": "node:fragment:shadcn:top-nav/top-nav-mobile-links-home",
+      "to": "part:shadcn:navigation-menu-item",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:top-nav/top-nav-mobile-links-orders",
+      "to": "part:shadcn:navigation-menu-item",
+      "type": "instance-of"
+    },
+    {
       "from": "node:fragment:shadcn:top-nav/top-nav-desktop-menu",
       "to": "part:shadcn:navigation-menu",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:top-nav/top-nav-desktop-menu-home",
+      "to": "part:shadcn:navigation-menu-item",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:top-nav/top-nav-desktop-menu-orders",
+      "to": "part:shadcn:navigation-menu-item",
       "type": "instance-of"
     },
     {
