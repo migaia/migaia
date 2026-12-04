@@ -1,93 +1,65 @@
 /**
- * Inline behaviour code panel: shows one unit's source in a textarea with a line-number gutter, its
- * project-relative path, its generated context type and a VS Code link; Tab indents by two spaces;
- * a refused save is shown in the UI language with its line.
+ * Behaviour code editor leaf (`studio:code-editor`): a monospace textarea with one gutter number
+ * per source line; Tab indents by two spaces and keeps the caret after the indent, which needs the
+ * DOM selection, so the leaf declares an escape. Its error text helpers localize a refused save.
  */
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { behaviourErrorText, insertIndent, StudioBehaviourCodePanel } from '../src/runtime-entry.ts'
+import codeEditorPart, { StudioCodeEditor } from '../src/parts/code-editor/index.tsx'
+import { behaviourErrorText, insertIndent } from '../src/runtime-entry.ts'
 
 /** Han script, the mark of a Chinese text. */
 const HAN = /\p{Script=Han}/u
 
-/** Source shown in the panel. */
+/** Source shown in the editor. */
 const SOURCE = "import x from 'y'\n\nexport async function load() {\n  return 1\n}\n"
 
-describe('StudioBehaviourCodePanel', () => {
-  it('renders the source, path, context type, VS Code link and a gutter line per line', () => {
+describe('StudioCodeEditor', () => {
+  it('declares a DOM escape, its props, examples and a string change event', () => {
+    /** Part metadata as declared. */
+    const meta = codeEditorPart as unknown as {
+      readonly escape?: { readonly kind: string }
+      readonly props: Readonly<Record<string, unknown>>
+      readonly examples: readonly Readonly<Record<string, unknown>>[]
+      readonly events: readonly string[]
+      readonly eventPayloads: Readonly<Record<string, unknown>>
+    }
+    /** Props some example sets. */
+    const shown = new Set(meta.examples.flatMap((example) => Object.keys(example)))
+    expect([
+      meta.escape?.kind,
+      Object.keys(meta.props),
+      Object.keys(meta.props).filter((prop) => !shown.has(prop)),
+      meta.events,
+      meta.eventPayloads
+    ]).toEqual([
+      'dom-measure',
+      ['value', 'label', 'readOnly', 'testId'],
+      [],
+      ['change'],
+      { change: { type: 'string' } }
+    ])
+  })
+
+  it('renders a gutter line per source line, the label, read-only state and test id', () => {
     const html = renderToStaticMarkup(
-      <StudioBehaviourCodePanel
-        locale="zh"
-        unitKind="effect"
-        unitId="load-orders"
-        unitLabel="加载订单列表"
-        path="effects/load-orders.ts"
-        source={SOURCE}
-        types={'{ readonly stores: { readonly "orders": IStoreHandle<IOrders> } }'}
-        sourceUrl="vscode://file/p/effects/load-orders.ts:16"
+      <StudioCodeEditor
+        value={SOURCE}
+        label="加载订单列表"
+        readOnly
+        testId="behaviour-code-editor"
       />
     )
-    for (const id of [
-      'behaviour-code',
-      'behaviour-code-path',
-      'behaviour-code-types',
-      'behaviour-open-vscode',
-      'behaviour-code-editor',
-      'behaviour-code-save',
-      'behaviour-code-revert'
-    ])
-      expect(html, id).toContain(`data-testid="${id}"`)
-    expect(html).toContain('effects/load-orders.ts')
-    expect(html).toContain('href="vscode://file/p/effects/load-orders.ts:16"')
-    expect(html).toContain('aria-label="加载订单列表"')
-    expect(html).toContain('&quot;orders&quot;')
     /** Line numbers in the gutter. */
     const lines = [...html.matchAll(/data-line="(\d+)"/g)].map((m) => Number(m[1]))
-    expect(lines).toEqual([1, 2, 3, 4, 5, 6])
-    expect(html).not.toContain('data-testid="behaviour-code-error"')
-  })
-
-  it('shows a refused save in the UI language with its line', () => {
-    const html = renderToStaticMarkup(
-      <StudioBehaviourCodePanel
-        locale="zh"
-        unitKind="effect"
-        unitId="load-orders"
-        path="effects/load-orders.ts"
-        source={SOURCE}
-        error={{ code: 'PARSE_FAILED', message: 'x.ts: Unexpected token (line 3, column 31)' }}
-      />
-    )
-    expect(html).toContain('data-testid="behaviour-code-error"')
-    expect(html).toMatch(/第 3 行/)
-  })
-
-  it('shows no error once revert clears it to null', () => {
-    const html = renderToStaticMarkup(
-      <StudioBehaviourCodePanel
-        locale="zh"
-        unitKind="effect"
-        unitId="load-orders"
-        source={SOURCE}
-        error={null}
-      />
-    )
-    expect(html).not.toContain('data-testid="behaviour-code-error"')
-  })
-
-  it('cannot save while no source is loaded', () => {
-    const html = renderToStaticMarkup(
-      <StudioBehaviourCodePanel
-        locale="en"
-        unitKind="effect"
-        unitId="load-orders"
-        error={{ code: 'EDIT_TARGET_NOT_FOUND', message: 'effect "load-orders" not found' }}
-      />
-    )
-    /** Save button markup. */
-    const save = /<button[^>]*data-testid="behaviour-code-save"[^>]*>/.exec(html)?.[0] ?? ''
-    expect(save).toMatch(/\sdisabled=""/)
-    expect(html).toContain('data-testid="behaviour-code-error"')
+    /** Textarea markup. */
+    const area = /<textarea[^>]*>/.exec(html)?.[0] ?? ''
+    expect([
+      lines,
+      area.includes('aria-label="加载订单列表"'),
+      area.includes('readOnly=""')
+    ]).toEqual([[1, 2, 3, 4, 5, 6], true, true])
+    expect(area).toContain('data-testid="behaviour-code-editor"')
   })
 })
 

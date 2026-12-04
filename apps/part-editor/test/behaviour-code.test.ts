@@ -67,7 +67,7 @@ function fakeContext(detail: unknown, editResult: Record<string, unknown>, calls
 }
 
 describe('behaviour code effects', () => {
-  it('opens the unit source in the behaviour panel', async () => {
+  it('opens the unit source in the behaviour panel as the text being edited', async () => {
     const calls: ICall[] = []
     const ctx = fakeContext({ kind: 'effect', id: 'load-orders' }, { ok: true }, calls)
     await openBehaviourCode(ctx as never)
@@ -78,7 +78,8 @@ describe('behaviour code effects', () => {
       open: true,
       kind: 'effect',
       id: 'load-orders',
-      ...READ
+      ...READ,
+      draft: READ.source
     })
     expect(ctx.stores.ui.get().tab).toBe('behaviour')
   })
