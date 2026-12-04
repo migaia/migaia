@@ -676,9 +676,9 @@ describe('console page heads, empty states and alerts', () => {
       [chevrons?.part, chevrons?.props]
     ]).toEqual([
       [
-        'ts-rail',
+        'ts-rail ts-rail-compact',
         { role: 'complementary', label: { $t: 'console:nav.railAria' } },
-        { height: 'auto', minHeight: 0, flex: 'none', borderRight: 0 }
+        undefined
       ],
       [
         'ts-brand',
