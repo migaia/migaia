@@ -7,7 +7,7 @@ import './dom-setup.ts'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { act, createElement as h, type ReactElement } from 'react'
+import { act, createElement as h, useState, type ReactElement, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { checkEscapeLeaves, scanProject, type IFinding, type IProject } from '@migaia/part-host'
@@ -158,6 +158,31 @@ function press(element: HTMLElement | undefined): void {
     )
     element?.dispatchEvent(new testDomWindow.MouseEvent('mousedown', { bubbles: true, button: 0 }))
   })
+}
+
+/**
+ * Command whose query lives in test state, the way metadata binds `query` to a store and writes
+ * `searchChange` back to it. Every reported query also reaches `onSearchChange`.
+ */
+function StoreBoundCommand(props: {
+  readonly selectedValues: readonly string[]
+  readonly onSearchChange: (query: string) => void
+  readonly children: ReactNode
+}): ReactElement {
+  /** Query held by the stand-in store. */
+  const [query, setQuery] = useState('')
+  return h(
+    ShadcnCommand,
+    {
+      query,
+      selectedValues: props.selectedValues,
+      onSearchChange: (next: string) => {
+        setQuery(next)
+        props.onSearchChange(next)
+      }
+    },
+    props.children
+  )
 }
 
 /** Types `text` into `input` the way React's change tracking sees a user edit. */
@@ -533,7 +558,7 @@ describe('list parts', () => {
     const onSearchChange = vi.fn()
     mount(
       h(
-        ShadcnCommand,
+        StoreBoundCommand,
         { selectedValues: ['save'], onSearchChange },
         h(ShadcnCommandInput, { placeholder: 'Find' }),
         h(
