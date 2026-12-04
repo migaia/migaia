@@ -2082,6 +2082,47 @@
       }
     },
     {
+      "key": "part:shadcn:select-trigger",
+      "kind": "part",
+      "id": "shadcn:select-trigger",
+      "title": {
+        "zh": "选择触发器",
+        "en": "Select trigger"
+      },
+      "description": {
+        "zh": "显示当前选项并打开选项列表的按钮，值为空时显示占位文字",
+        "en": "Button showing the chosen item, or the placeholder while empty."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/select-trigger/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/select-trigger/index.tsx",
+        "line": 56,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnSelectTrigger",
+      "propSpec": {
+        "placeholder": "string",
+        "size": {
+          "type": "string",
+          "options": ["default", "sm"],
+          "optionLabels": {
+            "default": {
+              "zh": "默认",
+              "en": "Default"
+            },
+            "sm": {
+              "zh": "小",
+              "en": "Small"
+            }
+          }
+        },
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:tianshu-event-chain",
       "kind": "part",
       "id": "shadcn:tianshu-event-chain",
@@ -3252,6 +3293,32 @@
           "options": ["default", "full", "none"]
         },
         "lines": "number",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:select-content",
+      "kind": "part",
+      "id": "shadcn:select-content",
+      "title": {
+        "zh": "选项列表",
+        "en": "Select content"
+      },
+      "description": {
+        "zh": "打开选择时显示的选项列表",
+        "en": "Popup list holding the select items."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/select-content/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/select-content/index.tsx",
+        "line": 38,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnSelectContent",
+      "propSpec": {
+        "className": "string",
         "testId": "string"
       }
     },
@@ -5432,13 +5499,13 @@
         "en": "Select"
       },
       "description": {
-        "zh": "从下拉列表中选择一项的选择器",
-        "en": "Dropdown single-select control backed by Radix Select."
+        "zh": "下拉选择根节点；触发器、选项列表与选项由 shadcn:select-* 组合",
+        "en": "Select root; compose its trigger, content and items from shadcn:select-* parts."
       },
       "path": "packages/part-plugin-shadcn/src/parts/select/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/select/index.tsx",
-        "line": 141,
+        "line": 43,
         "column": 8
       },
       "origin": "plugin",
@@ -5446,26 +5513,7 @@
       "material": "ShadcnSelect",
       "propSpec": {
         "value": "string",
-        "options": "array",
-        "valueKey": "string",
-        "labelKey": "string",
-        "placeholder": "string",
-        "disabled": "boolean",
-        "size": {
-          "type": "string",
-          "options": ["default", "sm"],
-          "optionLabels": {
-            "default": {
-              "zh": "默认",
-              "en": "Default"
-            },
-            "sm": {
-              "zh": "小",
-              "en": "Small"
-            }
-          }
-        },
-        "testId": "string"
+        "disabled": "boolean"
       }
     },
     {
@@ -5662,6 +5710,35 @@
           "type": "string",
           "options": ["top", "right", "bottom", "left"]
         },
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:select-item",
+      "kind": "part",
+      "id": "shadcn:select-item",
+      "title": {
+        "zh": "选项",
+        "en": "Select item"
+      },
+      "description": {
+        "zh": "选项列表中的一项，取值不能为空",
+        "en": "One option; its value must not be empty."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/select-item/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/select-item/index.tsx",
+        "line": 57,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnSelectItem",
+      "propSpec": {
+        "value": "string",
+        "text": "string",
+        "disabled": "boolean",
         "className": "string",
         "testId": "string"
       }

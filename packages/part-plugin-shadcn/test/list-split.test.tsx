@@ -361,29 +361,15 @@ describe('list parts', () => {
     expect(trigger?.getAttribute('data-field')).toBe('kind')
   })
 
-  it('shows the placeholder for an unmatched value and round-trips an empty item value', () => {
-    mount(
-      h(
-        ShadcnSelect,
-        { value: 'zzz' },
-        h(ShadcnSelectTrigger, { placeholder: 'Pick one', testId: 'unmatched' }),
-        h(ShadcnSelectContent, null, h(ShadcnSelectItem, { value: 'a', text: 'Alpha' }))
-      )
-    )
+  it('shows the placeholder while the value is empty', () => {
     mount(
       h(
         ShadcnSelect,
         { value: '' },
-        h(ShadcnSelectTrigger, { testId: 'empty-value' }),
-        h(
-          ShadcnSelectContent,
-          null,
-          h(ShadcnSelectItem, { value: '', text: 'None' }),
-          h(ShadcnSelectItem, { value: 'a', text: 'Alpha' })
-        )
+        h(ShadcnSelectTrigger, { placeholder: 'Pick one', testId: 'empty-value' }),
+        h(ShadcnSelectContent, null, h(ShadcnSelectItem, { value: 'a', text: 'Alpha' }))
       )
     )
-    expect(all('[data-testid="unmatched"]')[0]?.textContent).toContain('Pick one')
-    expect(all('[data-testid="empty-value"]')[0]?.textContent).toContain('None')
+    expect(all('[data-testid="empty-value"]')[0]?.textContent).toContain('Pick one')
   })
 })

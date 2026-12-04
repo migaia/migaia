@@ -16,7 +16,10 @@
           {
             "id": "presets-toolbar-left",
             "part": "shadcn:stack",
-            "props": { "direction": "row", "gap": "3" },
+            "props": {
+              "direction": "row",
+              "gap": "3"
+            },
             "className": "items-center",
             "children": [
               {
@@ -25,7 +28,9 @@
                 "className": "inline-flex h-8 items-center rounded-md border border-border px-3 text-xs font-medium hover:bg-accent",
                 "props": {
                   "to": "/",
-                  "label": { "$t": "studio:backToEditor" },
+                  "label": {
+                    "$t": "studio:backToEditor"
+                  },
                   "testId": "nav-studio-editor"
                 }
               },
@@ -33,7 +38,9 @@
                 "id": "presets-heading",
                 "part": "shadcn:text",
                 "props": {
-                  "text": { "$t": "studio:presetsTitle" },
+                  "text": {
+                    "$t": "studio:presetsTitle"
+                  },
                   "variant": "brand"
                 }
               }
@@ -42,22 +49,62 @@
           {
             "id": "presets-toolbar-right",
             "part": "shadcn:stack",
-            "props": { "direction": "row", "gap": "2" },
+            "props": {
+              "direction": "row",
+              "gap": "2"
+            },
             "className": "items-center",
             "children": [
               {
                 "id": "preset-selector",
                 "part": "shadcn:select",
-                "className": "h-8 w-56 text-xs",
-                "data": { "testid": "preset-selector" },
-                "props": { "size": "default" },
+                "data": {
+                  "testid": "preset-selector"
+                },
                 "bind": {
-                  "value": { "derive": "presets-view", "select": "activeId" },
-                  "options": { "derive": "presets-view", "select": "presetOptions" }
+                  "value": {
+                    "derive": "presets-view",
+                    "select": "activeId"
+                  }
                 },
                 "on": {
                   "change": "load-presets"
-                }
+                },
+                "children": [
+                  {
+                    "id": "preset-selector-trigger",
+                    "part": "shadcn:select-trigger",
+                    "className": "h-8 w-56 text-xs",
+                    "props": {
+                      "size": "default"
+                    }
+                  },
+                  {
+                    "id": "preset-selector-content",
+                    "part": "shadcn:select-content",
+                    "template": {
+                      "rows": {
+                        "derive": "presets-view",
+                        "select": "presetOptions"
+                      },
+                      "itemKey": "value"
+                    },
+                    "children": [
+                      {
+                        "id": "preset-selector-item",
+                        "part": "shadcn:select-item",
+                        "props": {
+                          "value": {
+                            "$item": "value"
+                          },
+                          "text": {
+                            "$item": "label"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -72,8 +119,14 @@
             "id": "presets-form",
             "part": "studio:preset-block-form",
             "bind": {
-              "preset": { "derive": "presets-view", "select": "draft" },
-              "locale": { "store": "ui", "select": "locale" }
+              "preset": {
+                "derive": "presets-view",
+                "select": "draft"
+              },
+              "locale": {
+                "store": "ui",
+                "select": "locale"
+              }
             },
             "on": {
               "change": "save-preset"
@@ -83,17 +136,34 @@
             "id": "presets-preview",
             "part": "studio:preset-preview",
             "bind": {
-              "files": { "derive": "presets-view", "select": "files" },
-              "activeFile": { "derive": "presets-view", "select": "activeFile" },
-              "status": { "derive": "presets-view", "select": "status" },
-              "locale": { "store": "ui", "select": "locale" }
+              "files": {
+                "derive": "presets-view",
+                "select": "files"
+              },
+              "activeFile": {
+                "derive": "presets-view",
+                "select": "activeFile"
+              },
+              "status": {
+                "derive": "presets-view",
+                "select": "status"
+              },
+              "locale": {
+                "store": "ui",
+                "select": "locale"
+              }
             },
             "on": {
               "selectFile": {
                 "steps": [
                   {
-                    "set": { "store": "presets", "select": "activeFile" },
-                    "value": { "$event": true }
+                    "set": {
+                      "store": "presets",
+                      "select": "activeFile"
+                    },
+                    "value": {
+                      "$event": true
+                    }
                   }
                 ]
               },

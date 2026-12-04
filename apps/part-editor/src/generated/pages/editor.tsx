@@ -105,6 +105,9 @@ import { StudioLayoutEditor as Part_studio_layout_editor } from '@migaia/part-pl
 import { StudioFreeBoxRow as Part_studio_free_box_row } from '@migaia/part-plugin-studio/parts/free-box-row'
 import { StudioColumnHeader as Part_studio_column_header } from '@migaia/part-plugin-studio/parts/column-header'
 import { StudioColumnRow as Part_studio_column_row } from '@migaia/part-plugin-studio/parts/column-row'
+import { ShadcnSelectTrigger as Part_shadcn_select_trigger } from '@migaia/part-plugin-shadcn/parts/select-trigger'
+import { ShadcnSelectItem as Part_shadcn_select_item } from '@migaia/part-plugin-shadcn/parts/select-item'
+import { ShadcnSelectContent as Part_shadcn_select_content } from '@migaia/part-plugin-shadcn/parts/select-content'
 import { ShadcnSelect as Part_shadcn_select } from '@migaia/part-plugin-shadcn/parts/select'
 import { StudioEventChainRow as Part_studio_event_chain_row } from '@migaia/part-plugin-studio/parts/event-chain-row'
 import { StudioEventAdd as Part_studio_event_add } from '@migaia/part-plugin-studio/parts/event-add'
@@ -1300,6 +1303,43 @@ const Node_columns_block = memo(function Node_columns_block() {
   )
 })
 
+/** Node "context-select-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_context_select_trigger = memo(function Node_context_select_trigger() {
+  return <Part_shadcn_select_trigger size={'sm'} className={'h-7 w-full font-mono text-xs'} />
+})
+
+/** Node "context-select-item" · part shadcn:select-item · pages/editor.json */
+const Node_context_select_item = memo(function Node_context_select_item(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+    />
+  )
+})
+
+/** Node "context-select-content" · part shadcn:select-content · pages/editor.json */
+const Node_context_select_content = memo(function Node_context_select_content() {
+  const tplRows = (useDerive_selection() as any)?.['contextOptions']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_context_select_item
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
 /** Node "context-select" · part shadcn:select · pages/editor.json */
 const Node_context_select = memo(function Node_context_select() {
   const mountedRef = useRef(true)
@@ -1310,7 +1350,6 @@ const Node_context_select = memo(function Node_context_select() {
     }
   }, [])
   const value = (useDerive_selection() as any)?.['contextValue']
-  const options = (useDerive_selection() as any)?.['contextOptions']
   const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
@@ -1324,14 +1363,10 @@ const Node_context_select = memo(function Node_context_select() {
     }
   }, [])
   return (
-    <Part_shadcn_select
-      size={'sm'}
-      value={value}
-      options={options}
-      disabled={disabled}
-      className={'h-7 w-full font-mono text-xs'}
-      onChange={onChange}
-    />
+    <Part_shadcn_select value={value} disabled={disabled} onChange={onChange}>
+      <Node_context_select_trigger />
+      <Node_context_select_content />
+    </Part_shadcn_select>
   )
 })
 
@@ -1577,9 +1612,52 @@ const Node_state_editor = memo(function Node_state_editor() {
   )
 })
 
+/** Node "style-add-select-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_style_add_select_trigger = memo(function Node_style_add_select_trigger() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_select_trigger
+      placeholder={t('studio:addStylePlaceholder')}
+      size={'sm'}
+      className={'h-6 w-32 text-[10px]'}
+    />
+  )
+})
+
+/** Node "style-add-select-item" · part shadcn:select-item · pages/editor.json */
+const Node_style_add_select_item = memo(function Node_style_add_select_item(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+    />
+  )
+})
+
+/** Node "style-add-select-content" · part shadcn:select-content · pages/editor.json */
+const Node_style_add_select_content = memo(function Node_style_add_select_content() {
+  const tplRows = (useDerive_selection() as any)?.['styleAddOptions']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_style_add_select_item
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
 /** Node "style-add-select" · part shadcn:select · pages/editor.json */
 const Node_style_add_select = memo(function Node_style_add_select() {
-  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -1587,7 +1665,6 @@ const Node_style_add_select = memo(function Node_style_add_select() {
       mountedRef.current = false
     }
   }, [])
-  const options = (useDerive_selection() as any)?.['styleAddOptions']
   const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
@@ -1601,14 +1678,10 @@ const Node_style_add_select = memo(function Node_style_add_select() {
     }
   }, [])
   return (
-    <Part_shadcn_select
-      size={'sm'}
-      placeholder={t('studio:addStylePlaceholder')}
-      options={options}
-      disabled={disabled}
-      className={'h-6 w-32 text-[10px]'}
-      onChange={onChange}
-    />
+    <Part_shadcn_select disabled={disabled} onChange={onChange}>
+      <Node_style_add_select_trigger />
+      <Node_style_add_select_content />
+    </Part_shadcn_select>
   )
 })
 
@@ -1725,9 +1798,52 @@ const Node_a11y_editor = memo(function Node_a11y_editor() {
   )
 })
 
+/** Node "aria-add-select-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_aria_add_select_trigger = memo(function Node_aria_add_select_trigger() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_select_trigger
+      placeholder={t('studio:addAriaPlaceholder')}
+      size={'sm'}
+      className={'h-6 w-32 text-[10px]'}
+    />
+  )
+})
+
+/** Node "aria-add-select-item" · part shadcn:select-item · pages/editor.json */
+const Node_aria_add_select_item = memo(function Node_aria_add_select_item(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+    />
+  )
+})
+
+/** Node "aria-add-select-content" · part shadcn:select-content · pages/editor.json */
+const Node_aria_add_select_content = memo(function Node_aria_add_select_content() {
+  const tplRows = (useDerive_selection() as any)?.['availableAriaOptions']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_aria_add_select_item
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
 /** Node "aria-add-select" · part shadcn:select · pages/editor.json */
 const Node_aria_add_select = memo(function Node_aria_add_select() {
-  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -1736,7 +1852,6 @@ const Node_aria_add_select = memo(function Node_aria_add_select() {
     }
   }, [])
   const cond_0 = (useDerive_selection() as any)?.['hasAvailableAria']
-  const options = (useDerive_selection() as any)?.['availableAriaOptions']
   const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
@@ -1751,14 +1866,10 @@ const Node_aria_add_select = memo(function Node_aria_add_select() {
   }, [])
   if (!cond_0) return null
   return (
-    <Part_shadcn_select
-      size={'sm'}
-      placeholder={t('studio:addAriaPlaceholder')}
-      options={options}
-      disabled={disabled}
-      className={'h-6 w-32 text-[10px]'}
-      onChange={onChange}
-    />
+    <Part_shadcn_select disabled={disabled} onChange={onChange}>
+      <Node_aria_add_select_trigger />
+      <Node_aria_add_select_content />
+    </Part_shadcn_select>
   )
 })
 
@@ -3189,6 +3300,43 @@ const Node_agent_map_panel = memo(function Node_agent_map_panel() {
   )
 })
 
+/** Node "graph-target-select-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_graph_target_select_trigger = memo(function Node_graph_target_select_trigger() {
+  return <Part_shadcn_select_trigger size={'sm'} className={'h-7 w-full font-mono text-xs'} />
+})
+
+/** Node "graph-target-select-item" · part shadcn:select-item · pages/editor.json */
+const Node_graph_target_select_item = memo(function Node_graph_target_select_item(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+    />
+  )
+})
+
+/** Node "graph-target-select-content" · part shadcn:select-content · pages/editor.json */
+const Node_graph_target_select_content = memo(function Node_graph_target_select_content() {
+  const tplRows = (useDerive_graph_view() as any)?.['targets']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_graph_target_select_item
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
 /** Node "graph-target-select" · part shadcn:select · pages/editor.json */
 const Node_graph_target_select = memo(function Node_graph_target_select() {
   const mountedRef = useRef(true)
@@ -3199,7 +3347,6 @@ const Node_graph_target_select = memo(function Node_graph_target_select() {
     }
   }, [])
   const value = (useDerive_graph_view() as any)?.['selectedValue']
-  const options = (useDerive_graph_view() as any)?.['targets']
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_change.current
@@ -3212,13 +3359,10 @@ const Node_graph_target_select = memo(function Node_graph_target_select() {
     }
   }, [])
   return (
-    <Part_shadcn_select
-      size={'sm'}
-      value={value}
-      options={options}
-      className={'h-7 w-full font-mono text-xs'}
-      onChange={onChange}
-    />
+    <Part_shadcn_select value={value} onChange={onChange}>
+      <Node_graph_target_select_trigger />
+      <Node_graph_target_select_content />
+    </Part_shadcn_select>
   )
 })
 

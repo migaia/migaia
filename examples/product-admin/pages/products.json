@@ -367,37 +367,6 @@
               {
                 "id": "filter-category",
                 "part": "shadcn:select",
-                "props": {
-                  "placeholder": "Category",
-                  "size": "sm",
-                  "testId": "filter-category",
-                  "options": [
-                    {
-                      "value": "all",
-                      "label": "All Categories"
-                    },
-                    {
-                      "value": "audio",
-                      "label": "Audio"
-                    },
-                    {
-                      "value": "wearables",
-                      "label": "Wearables"
-                    },
-                    {
-                      "value": "computing",
-                      "label": "Computing"
-                    },
-                    {
-                      "value": "home",
-                      "label": "Smart Home"
-                    },
-                    {
-                      "value": "accessories",
-                      "label": "Accessories"
-                    }
-                  ]
-                },
                 "bind": {
                   "value": {
                     "store": "products-filter",
@@ -419,30 +388,76 @@
                       }
                     ]
                   }
-                }
+                },
+                "children": [
+                  {
+                    "id": "filter-category-trigger",
+                    "part": "shadcn:select-trigger",
+                    "props": {
+                      "placeholder": "Category",
+                      "size": "sm",
+                      "testId": "filter-category"
+                    }
+                  },
+                  {
+                    "id": "filter-category-content",
+                    "part": "shadcn:select-content",
+                    "children": [
+                      {
+                        "id": "filter-category-all",
+                        "part": "shadcn:select-item",
+                        "props": {
+                          "value": "all",
+                          "text": "All Categories"
+                        }
+                      },
+                      {
+                        "id": "filter-category-audio",
+                        "part": "shadcn:select-item",
+                        "props": {
+                          "value": "audio",
+                          "text": "Audio"
+                        }
+                      },
+                      {
+                        "id": "filter-category-wearables",
+                        "part": "shadcn:select-item",
+                        "props": {
+                          "value": "wearables",
+                          "text": "Wearables"
+                        }
+                      },
+                      {
+                        "id": "filter-category-computing",
+                        "part": "shadcn:select-item",
+                        "props": {
+                          "value": "computing",
+                          "text": "Computing"
+                        }
+                      },
+                      {
+                        "id": "filter-category-home",
+                        "part": "shadcn:select-item",
+                        "props": {
+                          "value": "home",
+                          "text": "Smart Home"
+                        }
+                      },
+                      {
+                        "id": "filter-category-accessories",
+                        "part": "shadcn:select-item",
+                        "props": {
+                          "value": "accessories",
+                          "text": "Accessories"
+                        }
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "id": "filter-promotion",
                 "part": "shadcn:select",
-                "props": {
-                  "placeholder": "Promotion",
-                  "size": "sm",
-                  "testId": "filter-promotion",
-                  "options": [
-                    {
-                      "value": "all",
-                      "label": "Promotion: All"
-                    },
-                    {
-                      "value": "true",
-                      "label": "On Promotion"
-                    },
-                    {
-                      "value": "false",
-                      "label": "Regular Price"
-                    }
-                  ]
-                },
                 "bind": {
                   "value": {
                     "store": "products-filter",
@@ -464,30 +479,52 @@
                       }
                     ]
                   }
-                }
+                },
+                "children": [
+                  {
+                    "id": "filter-promotion-trigger",
+                    "part": "shadcn:select-trigger",
+                    "props": {
+                      "placeholder": "Promotion",
+                      "size": "sm",
+                      "testId": "filter-promotion"
+                    }
+                  },
+                  {
+                    "id": "filter-promotion-content",
+                    "part": "shadcn:select-content",
+                    "children": [
+                      {
+                        "id": "filter-promotion-all",
+                        "part": "shadcn:select-item",
+                        "props": {
+                          "value": "all",
+                          "text": "Promotion: All"
+                        }
+                      },
+                      {
+                        "id": "filter-promotion-true",
+                        "part": "shadcn:select-item",
+                        "props": {
+                          "value": "true",
+                          "text": "On Promotion"
+                        }
+                      },
+                      {
+                        "id": "filter-promotion-false",
+                        "part": "shadcn:select-item",
+                        "props": {
+                          "value": "false",
+                          "text": "Regular Price"
+                        }
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "id": "filter-gift",
                 "part": "shadcn:select",
-                "props": {
-                  "placeholder": "Gift",
-                  "size": "sm",
-                  "testId": "filter-gift",
-                  "options": [
-                    {
-                      "value": "all",
-                      "label": "Gift: All"
-                    },
-                    {
-                      "value": "true",
-                      "label": "Gift Eligible"
-                    },
-                    {
-                      "value": "false",
-                      "label": "Non-Gift"
-                    }
-                  ]
-                },
                 "bind": {
                   "value": {
                     "store": "products-filter",
@@ -509,34 +546,52 @@
                       }
                     ]
                   }
-                }
+                },
+                "children": [
+                  {
+                    "id": "filter-gift-trigger",
+                    "part": "shadcn:select-trigger",
+                    "props": {
+                      "placeholder": "Gift",
+                      "size": "sm",
+                      "testId": "filter-gift"
+                    }
+                  },
+                  {
+                    "id": "filter-gift-content",
+                    "part": "shadcn:select-content",
+                    "children": [
+                      {
+                        "id": "filter-gift-all",
+                        "part": "shadcn:select-item",
+                        "props": {
+                          "value": "all",
+                          "text": "Gift: All"
+                        }
+                      },
+                      {
+                        "id": "filter-gift-true",
+                        "part": "shadcn:select-item",
+                        "props": {
+                          "value": "true",
+                          "text": "Gift Eligible"
+                        }
+                      },
+                      {
+                        "id": "filter-gift-false",
+                        "part": "shadcn:select-item",
+                        "props": {
+                          "value": "false",
+                          "text": "Non-Gift"
+                        }
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "id": "filter-stock",
                 "part": "shadcn:select",
-                "props": {
-                  "placeholder": "Stock Status",
-                  "size": "sm",
-                  "testId": "filter-stock",
-                  "options": [
-                    {
-                      "value": "all",
-                      "label": "Stock: All"
-                    },
-                    {
-                      "value": "in-stock",
-                      "label": "In Stock"
-                    },
-                    {
-                      "value": "low",
-                      "label": "Low Stock"
-                    },
-                    {
-                      "value": "out",
-                      "label": "Out of Stock"
-                    }
-                  ]
-                },
                 "bind": {
                   "value": {
                     "store": "products-filter",
@@ -558,7 +613,56 @@
                       }
                     ]
                   }
-                }
+                },
+                "children": [
+                  {
+                    "id": "filter-stock-trigger",
+                    "part": "shadcn:select-trigger",
+                    "props": {
+                      "placeholder": "Stock Status",
+                      "size": "sm",
+                      "testId": "filter-stock"
+                    }
+                  },
+                  {
+                    "id": "filter-stock-content",
+                    "part": "shadcn:select-content",
+                    "children": [
+                      {
+                        "id": "filter-stock-all",
+                        "part": "shadcn:select-item",
+                        "props": {
+                          "value": "all",
+                          "text": "Stock: All"
+                        }
+                      },
+                      {
+                        "id": "filter-stock-in-stock",
+                        "part": "shadcn:select-item",
+                        "props": {
+                          "value": "in-stock",
+                          "text": "In Stock"
+                        }
+                      },
+                      {
+                        "id": "filter-stock-low",
+                        "part": "shadcn:select-item",
+                        "props": {
+                          "value": "low",
+                          "text": "Low Stock"
+                        }
+                      },
+                      {
+                        "id": "filter-stock-out",
+                        "part": "shadcn:select-item",
+                        "props": {
+                          "value": "out",
+                          "text": "Out of Stock"
+                        }
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "id": "filter-min-price",
@@ -625,25 +729,6 @@
               {
                 "id": "filter-listing-time",
                 "part": "shadcn:select",
-                "props": {
-                  "placeholder": "Listing Time",
-                  "size": "sm",
-                  "testId": "filter-listing-time",
-                  "options": [
-                    {
-                      "value": "all",
-                      "label": "Listing: Any Time"
-                    },
-                    {
-                      "value": "2026-06-01",
-                      "label": "Since Jun 2026"
-                    },
-                    {
-                      "value": "2026-09-01",
-                      "label": "Since Sep 2026"
-                    }
-                  ]
-                },
                 "bind": {
                   "value": {
                     "store": "products-filter",
@@ -665,30 +750,52 @@
                       }
                     ]
                   }
-                }
+                },
+                "children": [
+                  {
+                    "id": "filter-listing-time-trigger",
+                    "part": "shadcn:select-trigger",
+                    "props": {
+                      "placeholder": "Listing Time",
+                      "size": "sm",
+                      "testId": "filter-listing-time"
+                    }
+                  },
+                  {
+                    "id": "filter-listing-time-content",
+                    "part": "shadcn:select-content",
+                    "children": [
+                      {
+                        "id": "filter-listing-time-all",
+                        "part": "shadcn:select-item",
+                        "props": {
+                          "value": "all",
+                          "text": "Listing: Any Time"
+                        }
+                      },
+                      {
+                        "id": "filter-listing-time-2026-06-01",
+                        "part": "shadcn:select-item",
+                        "props": {
+                          "value": "2026-06-01",
+                          "text": "Since Jun 2026"
+                        }
+                      },
+                      {
+                        "id": "filter-listing-time-2026-09-01",
+                        "part": "shadcn:select-item",
+                        "props": {
+                          "value": "2026-09-01",
+                          "text": "Since Sep 2026"
+                        }
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "id": "filter-promo-time",
                 "part": "shadcn:select",
-                "props": {
-                  "placeholder": "Promo Time",
-                  "size": "sm",
-                  "testId": "filter-promo-time",
-                  "options": [
-                    {
-                      "value": "all",
-                      "label": "Promo Window: Any"
-                    },
-                    {
-                      "value": "2026-10-01",
-                      "label": "Oct 2026+"
-                    },
-                    {
-                      "value": "2026-11-01",
-                      "label": "Nov 2026+"
-                    }
-                  ]
-                },
                 "bind": {
                   "value": {
                     "store": "products-filter",
@@ -710,7 +817,48 @@
                       }
                     ]
                   }
-                }
+                },
+                "children": [
+                  {
+                    "id": "filter-promo-time-trigger",
+                    "part": "shadcn:select-trigger",
+                    "props": {
+                      "placeholder": "Promo Time",
+                      "size": "sm",
+                      "testId": "filter-promo-time"
+                    }
+                  },
+                  {
+                    "id": "filter-promo-time-content",
+                    "part": "shadcn:select-content",
+                    "children": [
+                      {
+                        "id": "filter-promo-time-all",
+                        "part": "shadcn:select-item",
+                        "props": {
+                          "value": "all",
+                          "text": "Promo Window: Any"
+                        }
+                      },
+                      {
+                        "id": "filter-promo-time-2026-10-01",
+                        "part": "shadcn:select-item",
+                        "props": {
+                          "value": "2026-10-01",
+                          "text": "Oct 2026+"
+                        }
+                      },
+                      {
+                        "id": "filter-promo-time-2026-11-01",
+                        "part": "shadcn:select-item",
+                        "props": {
+                          "value": "2026-11-01",
+                          "text": "Nov 2026+"
+                        }
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "id": "filter-banned-and-reset",
@@ -724,25 +872,6 @@
                   {
                     "id": "filter-banned",
                     "part": "shadcn:select",
-                    "props": {
-                      "placeholder": "Banned",
-                      "size": "sm",
-                      "testId": "filter-banned",
-                      "options": [
-                        {
-                          "value": "all",
-                          "label": "Banned: All"
-                        },
-                        {
-                          "value": "true",
-                          "label": "Banned Only"
-                        },
-                        {
-                          "value": "false",
-                          "label": "Active Only"
-                        }
-                      ]
-                    },
                     "bind": {
                       "value": {
                         "store": "products-filter",
@@ -764,7 +893,48 @@
                           }
                         ]
                       }
-                    }
+                    },
+                    "children": [
+                      {
+                        "id": "filter-banned-trigger",
+                        "part": "shadcn:select-trigger",
+                        "props": {
+                          "placeholder": "Banned",
+                          "size": "sm",
+                          "testId": "filter-banned"
+                        }
+                      },
+                      {
+                        "id": "filter-banned-content",
+                        "part": "shadcn:select-content",
+                        "children": [
+                          {
+                            "id": "filter-banned-all",
+                            "part": "shadcn:select-item",
+                            "props": {
+                              "value": "all",
+                              "text": "Banned: All"
+                            }
+                          },
+                          {
+                            "id": "filter-banned-true",
+                            "part": "shadcn:select-item",
+                            "props": {
+                              "value": "true",
+                              "text": "Banned Only"
+                            }
+                          },
+                          {
+                            "id": "filter-banned-false",
+                            "part": "shadcn:select-item",
+                            "props": {
+                              "value": "false",
+                              "text": "Active Only"
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   },
                   {
                     "id": "btn-reset-filters",

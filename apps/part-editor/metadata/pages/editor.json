@@ -1098,18 +1098,10 @@
                           {
                             "id": "context-select",
                             "part": "shadcn:select",
-                            "className": "h-7 w-full font-mono text-xs",
-                            "props": {
-                              "size": "sm"
-                            },
                             "bind": {
                               "value": {
                                 "derive": "selection",
                                 "select": "contextValue"
-                              },
-                              "options": {
-                                "derive": "selection",
-                                "select": "contextOptions"
                               },
                               "disabled": {
                                 "derive": "toolbar-view",
@@ -1131,7 +1123,42 @@
                                   }
                                 ]
                               }
-                            }
+                            },
+                            "children": [
+                              {
+                                "id": "context-select-trigger",
+                                "part": "shadcn:select-trigger",
+                                "className": "h-7 w-full font-mono text-xs",
+                                "props": {
+                                  "size": "sm"
+                                }
+                              },
+                              {
+                                "id": "context-select-content",
+                                "part": "shadcn:select-content",
+                                "template": {
+                                  "rows": {
+                                    "derive": "selection",
+                                    "select": "contextOptions"
+                                  },
+                                  "itemKey": "value"
+                                },
+                                "children": [
+                                  {
+                                    "id": "context-select-item",
+                                    "part": "shadcn:select-item",
+                                    "props": {
+                                      "value": {
+                                        "$item": "value"
+                                      },
+                                      "text": {
+                                        "$item": "label"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
                           }
                         ]
                       }
@@ -1307,18 +1334,7 @@
                       {
                         "id": "style-add-select",
                         "part": "shadcn:select",
-                        "className": "h-6 w-32 text-[10px]",
-                        "props": {
-                          "size": "sm",
-                          "placeholder": {
-                            "$t": "studio:addStylePlaceholder"
-                          }
-                        },
                         "bind": {
-                          "options": {
-                            "derive": "selection",
-                            "select": "styleAddOptions"
-                          },
                           "disabled": {
                             "derive": "toolbar-view",
                             "select": "readOnly"
@@ -1340,7 +1356,45 @@
                               }
                             ]
                           }
-                        }
+                        },
+                        "children": [
+                          {
+                            "id": "style-add-select-trigger",
+                            "part": "shadcn:select-trigger",
+                            "className": "h-6 w-32 text-[10px]",
+                            "props": {
+                              "placeholder": {
+                                "$t": "studio:addStylePlaceholder"
+                              },
+                              "size": "sm"
+                            }
+                          },
+                          {
+                            "id": "style-add-select-content",
+                            "part": "shadcn:select-content",
+                            "template": {
+                              "rows": {
+                                "derive": "selection",
+                                "select": "styleAddOptions"
+                              },
+                              "itemKey": "value"
+                            },
+                            "children": [
+                              {
+                                "id": "style-add-select-item",
+                                "part": "shadcn:select-item",
+                                "props": {
+                                  "value": {
+                                    "$item": "value"
+                                  },
+                                  "text": {
+                                    "$item": "label"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
                       },
                       {
                         "id": "style-list",
@@ -1446,22 +1500,11 @@
                       {
                         "id": "aria-add-select",
                         "part": "shadcn:select",
-                        "className": "h-6 w-32 text-[10px]",
                         "when": {
                           "derive": "selection",
                           "select": "hasAvailableAria"
                         },
-                        "props": {
-                          "size": "sm",
-                          "placeholder": {
-                            "$t": "studio:addAriaPlaceholder"
-                          }
-                        },
                         "bind": {
-                          "options": {
-                            "derive": "selection",
-                            "select": "availableAriaOptions"
-                          },
                           "disabled": {
                             "derive": "toolbar-view",
                             "select": "readOnly"
@@ -1483,7 +1526,45 @@
                               }
                             ]
                           }
-                        }
+                        },
+                        "children": [
+                          {
+                            "id": "aria-add-select-trigger",
+                            "part": "shadcn:select-trigger",
+                            "className": "h-6 w-32 text-[10px]",
+                            "props": {
+                              "placeholder": {
+                                "$t": "studio:addAriaPlaceholder"
+                              },
+                              "size": "sm"
+                            }
+                          },
+                          {
+                            "id": "aria-add-select-content",
+                            "part": "shadcn:select-content",
+                            "template": {
+                              "rows": {
+                                "derive": "selection",
+                                "select": "availableAriaOptions"
+                              },
+                              "itemKey": "value"
+                            },
+                            "children": [
+                              {
+                                "id": "aria-add-select-item",
+                                "part": "shadcn:select-item",
+                                "props": {
+                                  "value": {
+                                    "$item": "value"
+                                  },
+                                  "text": {
+                                    "$item": "label"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
                       },
                       {
                         "id": "aria-list",
@@ -2715,23 +2796,50 @@
               {
                 "id": "graph-target-select",
                 "part": "shadcn:select",
-                "className": "h-7 w-full font-mono text-xs",
-                "props": {
-                  "size": "sm"
-                },
                 "bind": {
                   "value": {
                     "derive": "graph-view",
                     "select": "selectedValue"
-                  },
-                  "options": {
-                    "derive": "graph-view",
-                    "select": "targets"
                   }
                 },
                 "on": {
                   "change": "set-graph-query"
-                }
+                },
+                "children": [
+                  {
+                    "id": "graph-target-select-trigger",
+                    "part": "shadcn:select-trigger",
+                    "className": "h-7 w-full font-mono text-xs",
+                    "props": {
+                      "size": "sm"
+                    }
+                  },
+                  {
+                    "id": "graph-target-select-content",
+                    "part": "shadcn:select-content",
+                    "template": {
+                      "rows": {
+                        "derive": "graph-view",
+                        "select": "targets"
+                      },
+                      "itemKey": "value"
+                    },
+                    "children": [
+                      {
+                        "id": "graph-target-select-item",
+                        "part": "shadcn:select-item",
+                        "props": {
+                          "value": {
+                            "$item": "value"
+                          },
+                          "text": {
+                            "$item": "label"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "id": "graph-output",

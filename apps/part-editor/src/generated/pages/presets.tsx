@@ -13,6 +13,9 @@ import {
 import { memo, useRef, useCallback, useEffect } from 'react'
 import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
+import { ShadcnSelectTrigger as Part_shadcn_select_trigger } from '@migaia/part-plugin-shadcn/parts/select-trigger'
+import { ShadcnSelectItem as Part_shadcn_select_item } from '@migaia/part-plugin-shadcn/parts/select-item'
+import { ShadcnSelectContent as Part_shadcn_select_content } from '@migaia/part-plugin-shadcn/parts/select-content'
 import { ShadcnSelect as Part_shadcn_select } from '@migaia/part-plugin-shadcn/parts/select'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { StudioToolbar as Part_studio_toolbar } from '@migaia/part-plugin-studio/parts/toolbar'
@@ -53,6 +56,43 @@ const Node_presets_toolbar_left = memo(function Node_presets_toolbar_left() {
   )
 })
 
+/** Node "preset-selector-trigger" · part shadcn:select-trigger · pages/presets.json */
+const Node_preset_selector_trigger = memo(function Node_preset_selector_trigger() {
+  return <Part_shadcn_select_trigger size={'default'} className={'h-8 w-56 text-xs'} />
+})
+
+/** Node "preset-selector-item" · part shadcn:select-item · pages/presets.json */
+const Node_preset_selector_item = memo(function Node_preset_selector_item(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+    />
+  )
+})
+
+/** Node "preset-selector-content" · part shadcn:select-content · pages/presets.json */
+const Node_preset_selector_content = memo(function Node_preset_selector_content() {
+  const tplRows = (useDerive_presets_view() as any)?.['presetOptions']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_preset_selector_item
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
 const ATTRS_preset_selector = { 'data-testid': 'preset-selector' } as const
 /** Node "preset-selector" · part shadcn:select · pages/presets.json */
 const Node_preset_selector = memo(function Node_preset_selector() {
@@ -64,7 +104,6 @@ const Node_preset_selector = memo(function Node_preset_selector() {
     }
   }, [])
   const value = (useDerive_presets_view() as any)?.['activeId']
-  const options = (useDerive_presets_view() as any)?.['presetOptions']
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_change.current
@@ -77,14 +116,10 @@ const Node_preset_selector = memo(function Node_preset_selector() {
     }
   }, [])
   return (
-    <Part_shadcn_select
-      size={'default'}
-      value={value}
-      options={options}
-      attrs={ATTRS_preset_selector}
-      className={'h-8 w-56 text-xs'}
-      onChange={onChange}
-    />
+    <Part_shadcn_select value={value} attrs={ATTRS_preset_selector} onChange={onChange}>
+      <Node_preset_selector_trigger />
+      <Node_preset_selector_content />
+    </Part_shadcn_select>
   )
 })
 

@@ -298,20 +298,43 @@
                 "id": "ctl-categoryId",
                 "field": "categoryId",
                 "part": "shadcn:select",
-                "props": {
-                  "valueKey": "id",
-                  "labelKey": "name",
-                  "placeholder": "Choose a category"
-                },
-                "bind": {
-                  "options": {
-                    "resource": "categories-api.list",
-                    "select": "data.items"
-                  }
-                },
                 "data": {
                   "testid": "np-categoryId"
-                }
+                },
+                "children": [
+                  {
+                    "id": "ctl-categoryId-trigger",
+                    "part": "shadcn:select-trigger",
+                    "props": {
+                      "placeholder": "Choose a category"
+                    }
+                  },
+                  {
+                    "id": "ctl-categoryId-content",
+                    "part": "shadcn:select-content",
+                    "template": {
+                      "rows": {
+                        "resource": "categories-api.list",
+                        "select": "data.items"
+                      },
+                      "itemKey": "id"
+                    },
+                    "children": [
+                      {
+                        "id": "ctl-categoryId-item",
+                        "part": "shadcn:select-item",
+                        "props": {
+                          "value": {
+                            "$item": "id"
+                          },
+                          "text": {
+                            "$item": "name"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "id": "err-categoryId",
@@ -614,20 +637,43 @@
                     "id": "ctl-carrierId",
                     "field": "carrierId",
                     "part": "shadcn:select",
-                    "props": {
-                      "valueKey": "id",
-                      "labelKey": "name",
-                      "placeholder": "Choose a carrier"
-                    },
-                    "bind": {
-                      "options": {
-                        "resource": "categories-api.carriers",
-                        "select": "data.items"
-                      }
-                    },
                     "data": {
                       "testid": "np-carrierId"
-                    }
+                    },
+                    "children": [
+                      {
+                        "id": "ctl-carrierId-trigger",
+                        "part": "shadcn:select-trigger",
+                        "props": {
+                          "placeholder": "Choose a carrier"
+                        }
+                      },
+                      {
+                        "id": "ctl-carrierId-content",
+                        "part": "shadcn:select-content",
+                        "template": {
+                          "rows": {
+                            "resource": "categories-api.carriers",
+                            "select": "data.items"
+                          },
+                          "itemKey": "id"
+                        },
+                        "children": [
+                          {
+                            "id": "ctl-carrierId-item",
+                            "part": "shadcn:select-item",
+                            "props": {
+                              "value": {
+                                "$item": "id"
+                              },
+                              "text": {
+                                "$item": "name"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   },
                   {
                     "id": "err-carrierId",
@@ -1108,25 +1154,45 @@
                     "id": "ctl-supportTier",
                     "field": "supportTier",
                     "part": "shadcn:select",
-                    "props": {
-                      "options": [
-                        {
-                          "value": "standard",
-                          "label": "Standard (48h)"
-                        },
-                        {
-                          "value": "priority",
-                          "label": "Priority (8h)"
-                        },
-                        {
-                          "value": "enterprise",
-                          "label": "Enterprise (1h)"
-                        }
-                      ]
-                    },
                     "data": {
                       "testid": "np-supportTier"
-                    }
+                    },
+                    "children": [
+                      {
+                        "id": "ctl-supportTier-trigger",
+                        "part": "shadcn:select-trigger"
+                      },
+                      {
+                        "id": "ctl-supportTier-content",
+                        "part": "shadcn:select-content",
+                        "children": [
+                          {
+                            "id": "ctl-supportTier-standard",
+                            "part": "shadcn:select-item",
+                            "props": {
+                              "value": "standard",
+                              "text": "Standard (48h)"
+                            }
+                          },
+                          {
+                            "id": "ctl-supportTier-priority",
+                            "part": "shadcn:select-item",
+                            "props": {
+                              "value": "priority",
+                              "text": "Priority (8h)"
+                            }
+                          },
+                          {
+                            "id": "ctl-supportTier-enterprise",
+                            "part": "shadcn:select-item",
+                            "props": {
+                              "value": "enterprise",
+                              "text": "Enterprise (1h)"
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   },
                   {
                     "id": "err-supportTier",

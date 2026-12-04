@@ -207,10 +207,7 @@
                           },
                           {
                             "transaction": {
-                              "stores": [
-                                "sku-editor",
-                                "admin-ui"
-                              ],
+                              "stores": ["sku-editor", "admin-ui"],
                               "steps": [
                                 {
                                   "set": {
@@ -527,18 +524,41 @@
                                 "id": "spu-ctl-categoryId",
                                 "field": "categoryId",
                                 "part": "shadcn:select",
-                                "props": {
-                                  "valueKey": "id",
-                                  "labelKey": "name",
-                                  "placeholder": "Choose a category",
-                                  "testId": "spu-category-select"
-                                },
-                                "bind": {
-                                  "options": {
-                                    "resource": "categories-api.list",
-                                    "select": "data.items"
+                                "children": [
+                                  {
+                                    "id": "spu-ctl-categoryId-trigger",
+                                    "part": "shadcn:select-trigger",
+                                    "props": {
+                                      "placeholder": "Choose a category",
+                                      "testId": "spu-category-select"
+                                    }
+                                  },
+                                  {
+                                    "id": "spu-ctl-categoryId-content",
+                                    "part": "shadcn:select-content",
+                                    "template": {
+                                      "rows": {
+                                        "resource": "categories-api.list",
+                                        "select": "data.items"
+                                      },
+                                      "itemKey": "id"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "spu-ctl-categoryId-item",
+                                        "part": "shadcn:select-item",
+                                        "props": {
+                                          "value": {
+                                            "$item": "id"
+                                          },
+                                          "text": {
+                                            "$item": "name"
+                                          }
+                                        }
+                                      }
+                                    ]
                                   }
-                                }
+                                ]
                               },
                               {
                                 "id": "spu-err-categoryId",
@@ -726,23 +746,45 @@
                                 "id": "spu-ctl-status",
                                 "field": "status",
                                 "part": "shadcn:select",
-                                "props": {
-                                  "testId": "spu-status-select",
-                                  "options": [
-                                    {
-                                      "value": "active",
-                                      "label": "Active"
-                                    },
-                                    {
-                                      "value": "draft",
-                                      "label": "Draft"
-                                    },
-                                    {
-                                      "value": "archived",
-                                      "label": "Archived"
+                                "children": [
+                                  {
+                                    "id": "spu-ctl-status-trigger",
+                                    "part": "shadcn:select-trigger",
+                                    "props": {
+                                      "testId": "spu-status-select"
                                     }
-                                  ]
-                                }
+                                  },
+                                  {
+                                    "id": "spu-ctl-status-content",
+                                    "part": "shadcn:select-content",
+                                    "children": [
+                                      {
+                                        "id": "spu-ctl-status-active",
+                                        "part": "shadcn:select-item",
+                                        "props": {
+                                          "value": "active",
+                                          "text": "Active"
+                                        }
+                                      },
+                                      {
+                                        "id": "spu-ctl-status-draft",
+                                        "part": "shadcn:select-item",
+                                        "props": {
+                                          "value": "draft",
+                                          "text": "Draft"
+                                        }
+                                      },
+                                      {
+                                        "id": "spu-ctl-status-archived",
+                                        "part": "shadcn:select-item",
+                                        "props": {
+                                          "value": "archived",
+                                          "text": "Archived"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
                               },
                               {
                                 "id": "spu-err-status",
