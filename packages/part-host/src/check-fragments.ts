@@ -2,13 +2,14 @@
  * Plugin conflict, model Standard Schema, form engine, and fragment slot contract checker
  * (`framework/check-fragments.ts`).
  */
-import { childNodesOf } from './page-tree.ts'
+import { childNodesOf, isSlotNode } from './page-tree.ts'
 import type { IFinding } from './check.ts'
 import { HostErrorCode } from './error-code.ts'
-import { resolveFragmentUnit } from './fragments.ts'
+import { isFragmentPropRef, resolveFragmentUnit } from './fragments.ts'
 import {
   resolvePartId,
   unitKey,
+  type IFragmentUnit,
   type IPage,
   type IPageNode,
   type IProject,
@@ -251,6 +252,34 @@ function walkUnguardedFragmentRefs(
   for (const child of childNodesOf(node)) {
     walkUnguardedFragmentRefs(project, child, visiting, visited, path, out)
   }
+}
+
+/** Reports `{ $prop }` references under `node` that name a prop `declared` lacks. */
+function reportUnknownPropRefs(
+  frag: IFragmentUnit,
+  node: IPageNode,
+  declared: Readonly<Record<string, unknown>>,
+  findings: IFinding[]
+): void {
+  for (const value of Object.values(node.props ?? {})) {
+    if (!isFragmentPropRef(value) || value.$prop in declared) continue
+    findings.push({
+      level: 'error',
+      path: frag.path,
+      code: HostErrorCode.FRAGMENT_PROP_UNKNOWN,
+      address: `fragment:${frag.id}`,
+      message: `[${HostErrorCode.FRAGMENT_PROP_UNKNOWN}] ${hostErrorText.fragmentPropUnknown(frag.id, node.id, value.$prop)}`
+    })
+  }
+  for (const child of node.children ?? []) reportUnknownPropRefs(frag, child, declared, findings)
+  for (const slot of Object.values(node.slots ?? {}))
+    if (isSlotNode(slot)) reportUnknownPropRefs(frag, slot, declared, findings)
+}
+
+/** Checks that every `{ $prop }` reference in a fragment names a prop the fragment declares. */
+export function checkFragmentPropRefs(project: IProject, findings: IFinding[]): void {
+  for (const frag of project.fragments.values())
+    reportUnknownPropRefs(frag, frag.definition.root, frag.definition.props ?? {}, findings)
 }
 
 /**

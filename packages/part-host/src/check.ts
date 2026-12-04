@@ -9,6 +9,7 @@ import { checkPageAriaIdRefs } from './check-aria.ts'
 import { checkGridCells, checkLayoutSlots, checkNodeLayoutLayer } from './check-layout.ts'
 import { buildErrorCodeIndex, checkPageChainErrors } from './check-errors.ts'
 import {
+  checkFragmentPropRefs,
   checkFragmentRecursion,
   checkPageFormsAndSlots,
   checkPluginConflicts
@@ -376,6 +377,7 @@ export function checkProject(project: IProject, options?: ICheckProjectOptions):
   }
   checkPluginConflicts(project, findings)
   checkFragmentRecursion(project, findings)
+  checkFragmentPropRefs(project, findings)
   /** Indexed application error codes across `errors/*.ts` units (checks duplicates). */
   const errorIndex = buildErrorCodeIndex(project, findings)
   for (const unit of project.units.values()) {

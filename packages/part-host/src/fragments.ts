@@ -5,6 +5,9 @@
  * - Expands non-recursive fragments in place with unique prefixed node ids;
  * - Replaces `{ slot: '<name>' }` placeholders with caller-provided `node.slots[name]` subtrees or `{
  *   part: '<id>', props? }` overrides (emitted in place);
+ * - Replaces `{ $prop: '<name>', default? }` prop values inside a fragment with the host's prop of
+ *   that name, its default, or nothing; a host prop a reference consumes is not merged onto the
+ *   root;
  * - Detects recursive fragments (e.g. `shadcn:tree`) and emits depth-guarded recursive React
  *   components `Fragment_<fid>` so metadata recursion never causes infinite codegen expansion.
  */
@@ -20,6 +23,60 @@ export type IHostSlots = Readonly<Record<string, IPageNode | IPartSlotOverride>>
  * it.
  */
 export type IRecursiveRefs = Map<string, IHostSlots>
+
+/**
+ * Fragment prop reference: a prop value inside a fragment that takes the host node's prop `$prop`,
+ * or `default` when the host does not set it.
+ */
+export type IFragmentPropRef = { readonly $prop: string; readonly default?: unknown }
+
+/** Host props of the fragment usage being expanded; `undefined` outside a fragment. */
+type IHostProps = Readonly<Record<string, unknown>> | undefined
+
+/** True when `value` is a `{ $prop }` fragment prop reference. */
+export function isFragmentPropRef(value: unknown): value is IFragmentPropRef {
+  return (
+    value !== null &&
+    typeof value === 'object' &&
+    !Array.isArray(value) &&
+    typeof (value as { $prop?: unknown }).$prop === 'string'
+  )
+}
+
+/**
+ * Returns `props` with every fragment prop reference replaced by the host value or its default; a
+ * reference with neither is dropped. Outside a fragment (`hostProps` undefined) props are kept.
+ */
+function resolvePropRefs(
+  props: Readonly<Record<string, unknown>> | undefined,
+  hostProps: IHostProps
+): Readonly<Record<string, unknown>> | undefined {
+  if (props === undefined || hostProps === undefined) return props
+  /** Props with references resolved. */
+  const out: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(props)) {
+    if (!isFragmentPropRef(value)) {
+      out[key] = value
+      continue
+    }
+    /** Host value, else the reference default. */
+    const resolved = hostProps[value.$prop] ?? value.default
+    if (resolved !== undefined) out[key] = resolved
+  }
+  return out
+}
+
+/**
+ * Adds to `out` the prop names that references under `node` consume, stopping at nested fragment
+ * usages (their own props are resolved against this fragment's host first, so they count too).
+ */
+export function collectPropRefNames(node: IPageNode, out: Set<string>): void {
+  for (const value of Object.values(node.props ?? {}))
+    if (isFragmentPropRef(value)) out.add(value.$prop)
+  for (const child of node.children ?? []) collectPropRefNames(child, out)
+  for (const slot of Object.values(node.slots ?? {}))
+    if (isSlotNode(slot)) collectPropRefNames(slot, out)
+}
 
 /** Default maximum recursion depth guarding recursive fragments at runtime. */
 export const DEFAULT_FRAGMENT_MAX_DEPTH = 16
@@ -76,7 +133,8 @@ export function instantiateFragmentNode(
   prefix: string,
   slots: Readonly<Record<string, IPageNode | IPartSlotOverride>> | undefined,
   activeStack: ReadonlySet<string>,
-  recursiveRefs: IRecursiveRefs
+  recursiveRefs: IRecursiveRefs,
+  hostProps?: IHostProps
 ): IPageNode | undefined {
   if (node.slot !== undefined) {
     /** Caller-provided subtree or part override for this named slot. */
@@ -92,6 +150,8 @@ export function instantiateFragmentNode(
 
   /** Node id scoped under `prefix` to guarantee unique emitted `Node_*` identifiers. */
   const scopedId = `${prefix}__${node.id}`
+  /** Node props with fragment prop references resolved against the host. */
+  const props = resolvePropRefs(node.props, hostProps)
 
   if (node.fragment !== undefined) {
     const target = resolveFragmentUnit(project, node.fragment)
@@ -99,7 +159,12 @@ export function instantiateFragmentNode(
       if (!recursiveRefs.has(target.id)) recursiveRefs.set(target.id, slots)
       return { ...node, id: scopedId, part: '' }
     }
-    return expandFragmentUsage(project, { ...node, id: scopedId }, activeStack, recursiveRefs)
+    return expandFragmentUsage(
+      project,
+      { ...node, id: scopedId, ...(props === undefined ? {} : { props }) },
+      activeStack,
+      recursiveRefs
+    )
   }
 
   /** Expanded children with omitted optional slots filtered out. */
@@ -113,7 +178,8 @@ export function instantiateFragmentNode(
         prefix,
         slots,
         activeStack,
-        recursiveRefs
+        recursiveRefs,
+        hostProps
       )
       if (expanded !== undefined) nextChildren.push(expanded)
     }
@@ -122,10 +188,19 @@ export function instantiateFragmentNode(
   const nextSlots =
     node.slots === undefined
       ? undefined
-      : instantiatePartSlots(project, node.slots, prefix, slots, activeStack, recursiveRefs)
+      : instantiatePartSlots(
+          project,
+          node.slots,
+          prefix,
+          slots,
+          activeStack,
+          recursiveRefs,
+          hostProps
+        )
   return {
     ...node,
     id: scopedId,
+    ...(props === undefined ? {} : { props }),
     ...(nextChildren === undefined ? {} : { children: nextChildren }),
     ...(nextSlots === undefined ? {} : { slots: nextSlots })
   }
@@ -141,7 +216,8 @@ function instantiatePartSlots(
   prefix: string,
   hostSlots: Readonly<Record<string, IPageNode | IPartSlotOverride>> | undefined,
   activeStack: ReadonlySet<string>,
-  recursiveRefs: IRecursiveRefs
+  recursiveRefs: IRecursiveRefs,
+  hostProps: IHostProps
 ): Record<string, IPageNode | IPartSlotOverride> {
   /** Expanded slot map. */
   const out: Record<string, IPageNode | IPartSlotOverride> = {}
@@ -157,7 +233,8 @@ function instantiatePartSlots(
       prefix,
       hostSlots,
       activeStack,
-      recursiveRefs
+      recursiveRefs,
+      hostProps
     )
     if (expanded !== undefined) out[name] = expanded
   }
@@ -178,6 +255,22 @@ function expandPartSlots(
       ? expandPageTree(project, value, activeStack, recursiveRefs)
       : value
   }
+  return out
+}
+
+/** Returns the host props that no `$prop` reference under `root` consumes. */
+function unconsumedHostProps(
+  root: IPageNode,
+  hostProps: Readonly<Record<string, unknown>> | undefined
+): Readonly<Record<string, unknown>> | undefined {
+  if (hostProps === undefined) return undefined
+  /** Prop names references consume. */
+  const consumed = new Set<string>()
+  collectPropRefNames(root, consumed)
+  if (consumed.size === 0) return hostProps
+  /** Remaining host props. */
+  const out: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(hostProps)) if (!consumed.has(key)) out[key] = value
   return out
 }
 
@@ -209,15 +302,18 @@ function expandFragmentUsage(
     host.id,
     mergedSlots,
     nextStack,
-    recursiveRefs
+    recursiveRefs,
+    host.props ?? {}
   )
   if (rootExpanded === undefined) return host
+  /** Host props that no reference inside the fragment consumes; they still merge onto the root. */
+  const rootHostProps = unconsumedHostProps(frag.definition.root, host.props)
   return {
     ...rootExpanded,
     id: host.id,
-    ...(host.props === undefined && rootExpanded.props === undefined
+    ...(rootHostProps === undefined && rootExpanded.props === undefined
       ? {}
-      : { props: { ...rootExpanded.props, ...host.props } }),
+      : { props: { ...rootExpanded.props, ...rootHostProps } }),
     ...(host.bind === undefined ? {} : { bind: { ...rootExpanded.bind, ...host.bind } }),
     ...(host.on === undefined ? {} : { on: { ...rootExpanded.on, ...host.on } }),
     ...(host.when === undefined ? {} : { when: host.when }),

@@ -28,6 +28,11 @@ export const HostErrorCode = {
   MATERIAL_MISSING: 'MATERIAL_MISSING',
   /** A recursive fragment references itself without passing through a `template` or `when` guard. */
   INFINITE_FRAGMENT_RECURSION: 'INFINITE_FRAGMENT_RECURSION',
+  /**
+   * A `{ $prop }` reference inside a fragment names a prop the fragment does not declare in its
+   * `props`. The reference could never receive a host value; declare the prop or fix the name.
+   */
+  FRAGMENT_PROP_UNKNOWN: 'FRAGMENT_PROP_UNKNOWN',
   /** Referenced unit id does not exist in the project or registered plugins. */
   UNIT_NOT_FOUND: 'UNIT_NOT_FOUND',
   /** Unqualified part id matches multiple libraries or plugins and requires `<source>:<id>`. */

@@ -32,6 +32,10 @@ export const hostErrorText = {
   materialMissing(path: string, role: string, name: string): string {
     return `${path}: config names ${role} "${name}" but the module does not export it`
   },
+  /** Reported when a `{ $prop }` reference names a prop its fragment does not declare. */
+  fragmentPropUnknown(fragmentId: string, nodeId: string, prop: string): string {
+    return `fragment "${fragmentId}" node "${nodeId}" references prop "${prop}", which the fragment does not declare`
+  },
   /** Reported when a fragment references itself without a `template` or `when` data guard. */
   infiniteFragmentRecursion(fragmentId: string, cycle: readonly string[]): string {
     return `fragment "${fragmentId}" recurses without a template or when guard (${cycle.join(' -> ')})`
