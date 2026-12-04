@@ -12,6 +12,14 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { checkEscapeLeaves, scanProject, type IFinding, type IProject } from '@migaia/part-host'
 import { testDomWindow } from './dom-setup.ts'
+import { ShadcnAccordionContent } from '../src/parts/accordion-content/index.tsx'
+import { ShadcnAccordionItem } from '../src/parts/accordion-item/index.tsx'
+import { ShadcnAccordionTrigger } from '../src/parts/accordion-trigger/index.tsx'
+import accordionPart, { ShadcnAccordion } from '../src/parts/accordion/index.tsx'
+import { ShadcnBreadcrumbItem } from '../src/parts/breadcrumb-item/index.tsx'
+import { ShadcnBreadcrumbPage } from '../src/parts/breadcrumb-page/index.tsx'
+import { ShadcnBreadcrumbSeparator } from '../src/parts/breadcrumb-separator/index.tsx'
+import breadcrumbPart, { ShadcnBreadcrumb } from '../src/parts/breadcrumb/index.tsx'
 import { ShadcnRadioGroupItem } from '../src/parts/radio-group-item/index.tsx'
 import radioGroupPart, { ShadcnRadioGroup } from '../src/parts/radio-group/index.tsx'
 import { ShadcnToggleGroupItem } from '../src/parts/toggle-group-item/index.tsx'
@@ -30,7 +38,15 @@ const LIST_PARTS = [
   'shadcn:radio-group',
   'shadcn:radio-group-item',
   'shadcn:toggle-group',
-  'shadcn:toggle-group-item'
+  'shadcn:toggle-group-item',
+  'shadcn:accordion',
+  'shadcn:accordion-item',
+  'shadcn:accordion-trigger',
+  'shadcn:accordion-content',
+  'shadcn:breadcrumb',
+  'shadcn:breadcrumb-item',
+  'shadcn:breadcrumb-page',
+  'shadcn:breadcrumb-separator'
 ]
 
 /** List roots whose entries are now item parts; none may declare an item array prop. */
@@ -224,5 +240,62 @@ describe('list parts', () => {
       toggles[3]?.click()
     })
     expect(onChange).toHaveBeenLastCalledWith('y')
+  })
+
+  it('opens the composed accordion item of the selected value', () => {
+    /** Change listener. */
+    const onChange = vi.fn()
+    mount(
+      h(
+        ShadcnAccordion,
+        { defaultValue: 'a', collapsible: true, onChange },
+        h(
+          ShadcnAccordionItem,
+          { value: 'a' },
+          h(ShadcnAccordionTrigger, { text: 'First' }),
+          h(ShadcnAccordionContent, null, h('i', { id: 'body-a' }, 'A'))
+        ),
+        h(
+          ShadcnAccordionItem,
+          { value: 'b' },
+          h(ShadcnAccordionTrigger, { text: 'Second' }),
+          h(ShadcnAccordionContent, null, h('i', { id: 'body-b' }, 'B'))
+        )
+      )
+    )
+    /** Section triggers. */
+    const triggers = all('[data-slot="accordion-trigger"]')
+    expect(triggers.map((trigger) => trigger.textContent)).toEqual(['First', 'Second'])
+    expect(all('#body-a')).toHaveLength(1)
+    expect(all('#body-b')).toHaveLength(0)
+    act(() => {
+      triggers[1]?.click()
+    })
+    expect(onChange).toHaveBeenLastCalledWith('b')
+    expect(all('#body-b')).toHaveLength(1)
+  })
+
+  it('renders a composed breadcrumb trail and reports a followed crumb', () => {
+    /** Navigation listener. */
+    const onNavigate = vi.fn()
+    mount(
+      h(
+        ShadcnBreadcrumb,
+        { ariaLabel: 'Trail' },
+        h(ShadcnBreadcrumbSeparator, null),
+        h(ShadcnBreadcrumbItem, { value: 'home', text: 'Home', onNavigate }),
+        h(ShadcnBreadcrumbSeparator, { text: '/' }),
+        h(ShadcnBreadcrumbPage, { text: 'Orders' })
+      )
+    )
+    /** Trail landmark. */
+    const nav = all('nav')[0]
+    expect(nav?.getAttribute('aria-label')).toBe('Trail')
+    expect(nav?.textContent).toBe('Home/Orders')
+    expect(all('[aria-current="page"]').map((page) => page.textContent)).toEqual(['Orders'])
+    act(() => {
+      all('[data-slot="breadcrumb-item"] button')[0]?.click()
+    })
+    expect(onNavigate).toHaveBeenCalledWith('home')
   })
 })
