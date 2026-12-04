@@ -1,7 +1,8 @@
 /**
  * Data panel integration cards are composed in `pages/editor.json` from shadcn stack, heading,
  * text and button parts. The integrations view gives each card its meta line, its package tags
- * and the flags that hide the empty package row and the empty "used by" note.
+ * and the flags that hide the empty package row and the empty "used by" note. The catalog sends
+ * each integration's packages as a name-to-version record.
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
@@ -59,10 +60,7 @@ describe('integration cards', () => {
             category: 'library',
             version: '2.0.0',
             status: 'approved',
-            packages: [
-              { name: 'echarts', version: '5.0.0' },
-              { name: 'zrender', version: '5.0.0' }
-            ],
+            packages: { echarts: '5.0.0', zrender: '5.0.0' },
             enabled: true,
             referrers: ['orders']
           },
@@ -72,7 +70,7 @@ describe('integration cards', () => {
             category: 'platform',
             version: '1.0.0',
             status: 'blocked',
-            packages: [],
+            packages: {},
             enabled: false,
             referrers: []
           }
