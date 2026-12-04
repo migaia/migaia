@@ -34,6 +34,7 @@ import { computeFragmentsView as compute_fragments_view } from '../../metadata/d
 import { computePalette as compute_palette } from '../../metadata/derives/palette.ts'
 import { computeSelection as compute_selection } from '../../metadata/derives/selection.ts'
 import { computeSelectionDepth as compute_selection_depth } from '../../metadata/derives/selection-depth.ts'
+import { computeDatasetView as compute_dataset_view } from '../../metadata/derives/dataset-view.ts'
 import { computeSelectionExtras as compute_selection_extras } from '../../metadata/derives/selection-extras.ts'
 import { computeCodeView as compute_code_view } from '../../metadata/derives/code-view.ts'
 import { computePageSettingsView as compute_page_settings_view } from '../../metadata/derives/page-settings-view.ts'
@@ -155,6 +156,7 @@ const sel_project_codeData = (s: IState_project) => s.codeData
 const sel_ui_deviceWidth = (s: IState_ui) => s.deviceWidth
 const sel_fragment_id = (s: IState_fragment) => s.id
 const sel_ui_addedEvents = (s: IState_ui) => s.addedEvents
+const sel_ui_datasetDraftKey = (s: IState_ui) => s.datasetDraftKey
 const sel_draft_multiSelectMode = (s: IState_draft) => s.multiSelectMode
 const sel_draft_selectedIds = (s: IState_draft) => s.selectedIds
 const sel_ui_unitDraftId = (s: IState_ui) => s.unitDraftId
@@ -376,6 +378,42 @@ export function useDerive_selection_depth(params?: Readonly<Record<string, unkno
             params
           ),
     [read_draft_page, read_draft_selected, read_project_state, read_ui_deviceWidth, params]
+  )
+}
+export function useDerive_dataset_view(params?: Readonly<Record<string, unknown>>) {
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_datasetDraftKey = useSelect(store_ui, sel_ui_datasetDraftKey)
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_dataset_view as any)({
+            project: {
+              projectId: read_project_projectId,
+              projects: read_project_projects,
+              state: read_project_state
+            },
+            ui: { datasetDraftKey: read_ui_datasetDraftKey }
+          })
+        : (compute_dataset_view as any)(
+            {
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: { datasetDraftKey: read_ui_datasetDraftKey }
+            },
+            params
+          ),
+    [
+      read_project_projectId,
+      read_project_projects,
+      read_project_state,
+      read_ui_datasetDraftKey,
+      params
+    ]
   )
 }
 export function useDerive_selection_extras(params?: Readonly<Record<string, unknown>>) {

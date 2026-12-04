@@ -43,6 +43,7 @@ import {
   run_open_behaviour_code,
   run_add_event,
   run_apply_state,
+  useDerive_dataset_view,
   useDerive_selection_extras,
   run_apply_expressive,
   run_designer_write,
@@ -119,7 +120,8 @@ import { StudioStateEditor as Part_studio_state_editor } from '@migaia/part-plug
 import { StudioLayerKvRow as Part_studio_layer_kv_row } from '@migaia/part-plugin-studio/parts/layer-kv-row'
 import { ThemeTokenEditor as Part_studio_theme_token_editor } from '@migaia/part-plugin-studio/parts/theme-token-editor'
 import { StudioA11yEditor as Part_studio_a11y_editor } from '@migaia/part-plugin-studio/parts/a11y-editor'
-import { StudioDatasetEditor as Part_studio_dataset_editor } from '@migaia/part-plugin-studio/parts/dataset-editor'
+import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
+import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
 import { StudioBoundarySection as Part_studio_boundary_section } from '@migaia/part-plugin-studio/parts/boundary-section'
 import { StudioLayerExtrasSection as Part_studio_layer_extras_section } from '@migaia/part-plugin-studio/parts/layer-extras-section'
 import { StudioAdvancedTools as Part_studio_advanced_tools } from '@migaia/part-plugin-studio/parts/advanced-tools'
@@ -128,9 +130,7 @@ import { StudioCodeBlock as Part_studio_code_block } from '@migaia/part-plugin-s
 import { StudioPageSettingsPanel as Part_studio_page_settings_panel } from '@migaia/part-plugin-studio/parts/page-settings-panel'
 import { StudioBehaviourCodePanel as Part_studio_behaviour_code_panel } from '@migaia/part-plugin-studio/parts/behaviour-code-panel'
 import { StudioFragmentEditor as Part_studio_fragment_editor } from '@migaia/part-plugin-studio/parts/fragment-editor'
-import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
 import { ShadcnTextarea as Part_shadcn_textarea } from '@migaia/part-plugin-shadcn/parts/textarea'
-import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
 import { AssetPicker as Part_studio_asset_picker } from '@migaia/part-plugin-studio/parts/asset-picker'
 import { StudioUnitConfigPanel as Part_studio_unit_config_panel } from '@migaia/part-plugin-studio/parts/unit-config-panel'
 import { StudioStoreCard as Part_studio_store_card } from '@migaia/part-plugin-studio/parts/store-card'
@@ -164,6 +164,8 @@ const sel_ui_frameKey = (s: IState_ui) => s.frameKey
 const sel_ui_previewState = (s: IState_ui) => s.previewState
 const sel_ui_tab = (s: IState_ui) => s.tab
 const sel_ui_resolvedTheme = (s: IState_ui) => s.resolvedTheme
+const sel_ui_datasetDraftKey = (s: IState_ui) => s.datasetDraftKey
+const sel_ui_datasetDraftValue = (s: IState_ui) => s.datasetDraftValue
 const sel_behaviour_kind = (s: IState_behaviour) => s.kind
 const sel_behaviour_id = (s: IState_behaviour) => s.id
 const sel_behaviour_label = (s: IState_behaviour) => s.label
@@ -1963,8 +1965,41 @@ const Node_section_accessibility = memo(function Node_section_accessibility() {
   )
 })
 
-/** Node "dataset-editor" · part studio:dataset-editor · pages/editor.json */
-const Node_dataset_editor = memo(function Node_dataset_editor() {
+/** Node "dataset-title" · part shadcn:text · pages/editor.json */
+const Node_dataset_title = memo(function Node_dataset_title() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:datasetTitle')}
+      className={'text-[11px] font-medium text-foreground'}
+    />
+  )
+})
+
+/** Node "dataset-entry-text" · part shadcn:text · pages/editor.json */
+const Node_dataset_entry_text = memo(function Node_dataset_entry_text(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['text'] as any}
+      className={'truncate font-mono'}
+    />
+  )
+})
+
+/** Node "dataset-entry-remove" · part shadcn:button · pages/editor.json */
+const Node_dataset_entry_remove = memo(function Node_dataset_entry_remove(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -1972,29 +2007,192 @@ const Node_dataset_editor = memo(function Node_dataset_editor() {
       mountedRef.current = false
     }
   }, [])
-  const nodeId = useSelect(store_draft, sel_draft_selected)
-  const entries = (useDerive_selection() as any)?.['dataEntries']
-  const locale = useSelect(store_ui, sel_ui_locale)
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
-  const genRef_change = useRef(0)
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_patch_node({ op: 'data', name: (item as any)?.['name'] })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_button
+      variant={'ghost'}
+      size={'sm'}
+      label={t('studio:datasetRemove')}
+      disabled={disabled}
+      className={'h-6 px-1.5 text-[10px]'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "dataset-entry" · part shadcn:stack · pages/editor.json */
+const Node_dataset_entry = memo(function Node_dataset_entry(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      align={'center'}
+      justify={'between'}
+      gap={'2'}
+      className={'text-[11px]'}
+    >
+      <Node_dataset_entry_text item={item} itemIndex={itemIndex} />
+      <Node_dataset_entry_remove item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "dataset-entries" · part shadcn:stack · pages/editor.json */
+const Node_dataset_entries = memo(function Node_dataset_entries() {
+  const tplRows = (useDerive_selection() as any)?.['dataRows']
+  return (
+    <Part_shadcn_stack gap={'1'} className={'min-w-0'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_dataset_entry
+          key={String((item as any)?.['name'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "dataset-key" · part shadcn:input · pages/editor.json */
+const Node_dataset_key = memo(function Node_dataset_key() {
+  const t = useT(i18n)
+  const value = useSelect(store_ui, sel_ui_datasetDraftKey)
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:datasetKey')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const onChange = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_change.current
     try {
-      await run_patch_node(detail)
-      if (!mountedRef.current || genRef_change.current !== __gen) return
+      store_ui.setField('datasetDraftKey', detail)
     } catch (__unhandled) {
-      if (!mountedRef.current || genRef_change.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
   return (
-    <Part_studio_dataset_editor
-      nodeId={nodeId}
-      entries={entries}
-      locale={locale}
-      readOnly={readOnly}
+    <Part_shadcn_input
+      placeholder={t('studio:datasetKey')}
+      testId={'dataset-key'}
+      value={value}
+      disabled={disabled}
+      attrs={attrs}
+      className={'h-7 px-2 text-xs'}
       onChange={onChange}
     />
+  )
+})
+
+/** Node "dataset-value" · part shadcn:input · pages/editor.json */
+const Node_dataset_value = memo(function Node_dataset_value() {
+  const t = useT(i18n)
+  const value = useSelect(store_ui, sel_ui_datasetDraftValue)
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:datasetValue')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('datasetDraftValue', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_input
+      placeholder={t('studio:datasetValue')}
+      testId={'dataset-value'}
+      value={value}
+      disabled={disabled}
+      attrs={attrs}
+      className={'h-7 px-2 text-xs'}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "dataset-add" · part shadcn:button · pages/editor.json */
+const Node_dataset_add = memo(function Node_dataset_add() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const disabled = (useDerive_dataset_view() as any)?.['datasetAddDisabled']
+  const genRef_press = useRef(0)
+  const stepVal_0 = (useDerive_dataset_view() as any)?.['datasetDraftName']
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_patch_node({
+          op: 'data',
+          name: stepVal_0,
+          value: (store_ui.get() as any).datasetDraftValue
+        })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        store_ui.setField('datasetDraftKey', '')
+        store_ui.setField('datasetDraftValue', '')
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0]
+  )
+  return (
+    <Part_shadcn_button
+      variant={'outline'}
+      size={'sm'}
+      label={t('studio:datasetAdd')}
+      testId={'dataset-add'}
+      disabled={disabled}
+      className={'h-7 text-[11px]'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "dataset-add-row" · part shadcn:stack · pages/editor.json */
+const Node_dataset_add_row = memo(function Node_dataset_add_row() {
+  return (
+    <Part_shadcn_stack gap={'1.5'} className={'grid grid-cols-[1fr_1fr_auto]'}>
+      <Node_dataset_key />
+      <Node_dataset_value />
+      <Node_dataset_add />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "dataset-editor" · part shadcn:stack · pages/editor.json */
+const Node_dataset_editor = memo(function Node_dataset_editor() {
+  return (
+    <Part_shadcn_stack gap={'1.5'} className={'min-w-0'}>
+      <Node_dataset_title />
+      <Node_dataset_entries />
+      <Node_dataset_add_row />
+    </Part_shadcn_stack>
   )
 })
 

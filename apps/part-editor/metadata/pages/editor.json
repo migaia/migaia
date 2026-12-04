@@ -1630,28 +1630,243 @@
                     "children": [
                       {
                         "id": "dataset-editor",
-                        "part": "studio:dataset-editor",
-                        "bind": {
-                          "nodeId": {
-                            "store": "draft",
-                            "select": "selected"
-                          },
-                          "entries": {
-                            "derive": "selection",
-                            "select": "dataEntries"
-                          },
-                          "locale": {
-                            "store": "ui",
-                            "select": "locale"
-                          },
-                          "readOnly": {
-                            "derive": "toolbar-view",
-                            "select": "readOnly"
-                          }
+                        "part": "shadcn:stack",
+                        "className": "min-w-0",
+                        "props": {
+                          "gap": "1.5"
                         },
-                        "on": {
-                          "change": "patch-node"
-                        }
+                        "children": [
+                          {
+                            "id": "dataset-title",
+                            "part": "shadcn:text",
+                            "className": "text-[11px] font-medium text-foreground",
+                            "props": {
+                              "variant": "inherit",
+                              "text": {
+                                "$t": "studio:datasetTitle"
+                              }
+                            }
+                          },
+                          {
+                            "id": "dataset-entries",
+                            "part": "shadcn:stack",
+                            "className": "min-w-0",
+                            "props": {
+                              "gap": "1"
+                            },
+                            "template": {
+                              "rows": {
+                                "derive": "selection",
+                                "select": "dataRows"
+                              },
+                              "itemKey": "name"
+                            },
+                            "children": [
+                              {
+                                "id": "dataset-entry",
+                                "part": "shadcn:stack",
+                                "className": "text-[11px]",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "center",
+                                  "justify": "between",
+                                  "gap": "2"
+                                },
+                                "children": [
+                                  {
+                                    "id": "dataset-entry-text",
+                                    "part": "shadcn:text",
+                                    "className": "truncate font-mono",
+                                    "props": {
+                                      "variant": "inherit",
+                                      "text": {
+                                        "$item": "text"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "dataset-entry-remove",
+                                    "part": "shadcn:button",
+                                    "className": "h-6 px-1.5 text-[10px]",
+                                    "props": {
+                                      "variant": "ghost",
+                                      "size": "sm",
+                                      "label": {
+                                        "$t": "studio:datasetRemove"
+                                      }
+                                    },
+                                    "bind": {
+                                      "disabled": {
+                                        "derive": "toolbar-view",
+                                        "select": "readOnly"
+                                      }
+                                    },
+                                    "on": {
+                                      "press": {
+                                        "steps": [
+                                          {
+                                            "effect": "patch-node",
+                                            "args": {
+                                              "op": "data",
+                                              "name": {
+                                                "$item": "name"
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "id": "dataset-add-row",
+                            "part": "shadcn:stack",
+                            "className": "grid grid-cols-[1fr_1fr_auto]",
+                            "props": {
+                              "gap": "1.5"
+                            },
+                            "children": [
+                              {
+                                "id": "dataset-key",
+                                "part": "shadcn:input",
+                                "className": "h-7 px-2 text-xs",
+                                "aria": {
+                                  "label": {
+                                    "$t": "studio:datasetKey"
+                                  }
+                                },
+                                "props": {
+                                  "placeholder": {
+                                    "$t": "studio:datasetKey"
+                                  },
+                                  "testId": "dataset-key"
+                                },
+                                "bind": {
+                                  "value": {
+                                    "store": "ui",
+                                    "select": "datasetDraftKey"
+                                  },
+                                  "disabled": {
+                                    "derive": "toolbar-view",
+                                    "select": "readOnly"
+                                  }
+                                },
+                                "on": {
+                                  "change": {
+                                    "steps": [
+                                      {
+                                        "set": {
+                                          "store": "ui",
+                                          "select": "datasetDraftKey"
+                                        },
+                                        "value": {
+                                          "$event": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "id": "dataset-value",
+                                "part": "shadcn:input",
+                                "className": "h-7 px-2 text-xs",
+                                "aria": {
+                                  "label": {
+                                    "$t": "studio:datasetValue"
+                                  }
+                                },
+                                "props": {
+                                  "placeholder": {
+                                    "$t": "studio:datasetValue"
+                                  },
+                                  "testId": "dataset-value"
+                                },
+                                "bind": {
+                                  "value": {
+                                    "store": "ui",
+                                    "select": "datasetDraftValue"
+                                  },
+                                  "disabled": {
+                                    "derive": "toolbar-view",
+                                    "select": "readOnly"
+                                  }
+                                },
+                                "on": {
+                                  "change": {
+                                    "steps": [
+                                      {
+                                        "set": {
+                                          "store": "ui",
+                                          "select": "datasetDraftValue"
+                                        },
+                                        "value": {
+                                          "$event": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "id": "dataset-add",
+                                "part": "shadcn:button",
+                                "className": "h-7 text-[11px]",
+                                "props": {
+                                  "variant": "outline",
+                                  "size": "sm",
+                                  "label": {
+                                    "$t": "studio:datasetAdd"
+                                  },
+                                  "testId": "dataset-add"
+                                },
+                                "bind": {
+                                  "disabled": {
+                                    "derive": "dataset-view",
+                                    "select": "datasetAddDisabled"
+                                  }
+                                },
+                                "on": {
+                                  "press": {
+                                    "steps": [
+                                      {
+                                        "effect": "patch-node",
+                                        "args": {
+                                          "op": "data",
+                                          "name": {
+                                            "derive": "dataset-view",
+                                            "select": "datasetDraftName"
+                                          },
+                                          "value": {
+                                            "store": "ui",
+                                            "select": "datasetDraftValue"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "set": {
+                                          "store": "ui",
+                                          "select": "datasetDraftKey"
+                                        },
+                                        "value": ""
+                                      },
+                                      {
+                                        "set": {
+                                          "store": "ui",
+                                          "select": "datasetDraftValue"
+                                        },
+                                        "value": ""
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
                       },
                       {
                         "id": "boundary-editor",

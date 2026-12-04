@@ -120,7 +120,8 @@
                 "fragments-view",
                 "unit-draft-view",
                 "graph-view",
-                "toolbar-view"
+                "toolbar-view",
+                "dataset-view"
               ]
             },
             "select": {
@@ -550,8 +551,6 @@
             "fragment-params",
             "studio:palette-group",
             "palette-group",
-            "studio:dataset-editor",
-            "dataset-editor",
             "studio:editor-bar",
             "editor-bar",
             "studio:shell",

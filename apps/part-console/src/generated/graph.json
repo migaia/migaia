@@ -7989,34 +7989,6 @@
       }
     },
     {
-      "key": "part:studio:dataset-editor",
-      "kind": "part",
-      "id": "studio:dataset-editor",
-      "title": {
-        "zh": "数据属性",
-        "en": "Data attributes"
-      },
-      "description": {
-        "zh": "编辑节点的数据属性",
-        "en": "Edits the node data-* attributes"
-      },
-      "path": "packages/part-plugin-studio/src/parts/dataset-editor/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-studio/src/parts/dataset-editor/index.tsx",
-        "line": 94,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "studio",
-      "material": "StudioDatasetEditor",
-      "propSpec": {
-        "nodeId": "string",
-        "entries": "object",
-        "locale": "string",
-        "readOnly": "boolean"
-      }
-    },
-    {
       "key": "part:studio:editor-bar",
       "kind": "part",
       "id": "studio:editor-bar",

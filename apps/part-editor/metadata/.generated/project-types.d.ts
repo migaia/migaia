@@ -24,6 +24,7 @@ export type IProjectDeriveId =
   | 'unit-draft-view'
   | 'graph-view'
   | 'toolbar-view'
+  | 'dataset-view'
 export type IProjectResourceId = 'dev-server'
 export type IProjectEffectId =
   | 'apply-i18n-text'
@@ -244,7 +245,6 @@ export type IProjectPartId =
   | 'studio:theme-token-editor'
   | 'studio:fragment-params'
   | 'studio:palette-group'
-  | 'studio:dataset-editor'
   | 'studio:editor-bar'
   | 'studio:shell'
   | 'studio:prop-field-row'
@@ -429,6 +429,7 @@ export type IProjectUnitExports = {
   readonly 'derive:unit-draft-view': 'computeUnitDraftView'
   readonly 'derive:graph-view': 'computeGraphView'
   readonly 'derive:toolbar-view': 'computeToolbarView'
+  readonly 'derive:dataset-view': 'computeDatasetView'
   readonly 'resource:dev-server':
     | 'listProjects'
     | 'getState'
@@ -505,6 +506,7 @@ export type IProjectUnitExports = {
   readonly 'hook:live-tick': 'useLiveTick'
   readonly 'helper:message-catalogs': 'buildMessageCatalogs'
   readonly 'helper:designer-status': 'writingStatus' | 'writtenStatus'
+  readonly 'helper:dataset-keys': 'isDatasetKeyAllowed' | 'datasetRows'
   readonly 'helper:layout-page':
     | 'isLayoutPage'
     | 'isUnsavedLayoutPage'
@@ -790,7 +792,6 @@ export type IProjectUnitExports = {
   readonly 'part:studio:theme-token-editor': 'ThemeTokenEditor'
   readonly 'part:studio:fragment-params': 'StudioFragmentParams'
   readonly 'part:studio:palette-group': 'StudioPaletteGroup'
-  readonly 'part:studio:dataset-editor': 'isDatasetKeyAllowed' | 'StudioDatasetEditor'
   readonly 'part:studio:editor-bar': 'StudioEditorBar'
   readonly 'part:studio:shell': 'shellShortcutOf' | 'StudioShell'
   readonly 'part:studio:prop-field-row': 'StudioPropFieldRow'
@@ -1476,6 +1477,10 @@ export type IProjectDeriveDepsMap = {
   }
   readonly 'toolbar-view': {
     readonly draft: IProjectStoreState_draft
+    readonly project: IProjectStoreState_project
+    readonly ui: IProjectStoreState_ui
+  }
+  readonly 'dataset-view': {
     readonly project: IProjectStoreState_project
     readonly ui: IProjectStoreState_ui
   }

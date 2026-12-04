@@ -5,6 +5,7 @@
  */
 import { defineDerive, normalizeUiLocale, resolvePartDisplayInfo } from '@migaia/part-host'
 import { instanceParamRows } from '@migaia/part-plugin-studio'
+import { datasetRows } from '../helpers/dataset-keys.ts'
 import { formatResetOn } from '../helpers/draft-ops.ts'
 import { addableEvents, handledEvents } from '../helpers/event-options.ts'
 import { holdsOnlySlots } from '../helpers/layout-page.ts'
@@ -131,7 +132,7 @@ export function computeSelection(stores: {
     emptyData: !hasData,
     emptyInteractions: eventRows.length === 0 && addEventOptions.length === 0,
     addEventOptions,
-    dataEntries: node.data ?? {},
+    dataRows: datasetRows(node.data ?? {}),
     propRows,
     hasFragmentParams: fragmentParams.length > 0,
     fragmentParams,

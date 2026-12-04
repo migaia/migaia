@@ -1,6 +1,7 @@
 /**
  * UI store: active inspector tab, canvas select/grid toggles, graph query, iframe reload counter,
- * active locale, live write/paint status, pending write timestamp, and the unit creator draft.
+ * active locale, live write/paint status, pending write timestamp, and the unit creator and dataset
+ * editor drafts.
  */
 import { buildDefineTemplate, defineStore } from '@migaia/part-host'
 import type { IWriteStatus } from '../types.ts'
@@ -58,6 +59,10 @@ export type IUiState = {
   readonly unitDraftId: string
   /** Editable `defineXXX` source of the new unit, refilled when the kind or the id changes. */
   readonly unitDraftSource: string
+  /** Key typed in the advanced section dataset editor; empty until the user types one. */
+  readonly datasetDraftKey: string
+  /** Value typed in the dataset editor for the typed key. */
+  readonly datasetDraftValue: string
 }
 
 /** Initial state of the UI store. */
@@ -90,7 +95,9 @@ export const initial: IUiState = {
   addedEvents: [],
   unitDraftKind: 'model',
   unitDraftId: '',
-  unitDraftSource: buildDefineTemplate('model', 'new-model')
+  unitDraftSource: buildDefineTemplate('model', 'new-model'),
+  datasetDraftKey: '',
+  datasetDraftValue: ''
 }
 
 export default defineStore({
