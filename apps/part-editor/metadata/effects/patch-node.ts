@@ -9,7 +9,10 @@ import { draftWriteOrder } from '../helpers/draft-write-order.ts'
 import { appendHistoryStep } from '../helpers/e4-ops.ts'
 import { isUnsavedLayoutPage } from '../helpers/layout-page.ts'
 import { normalizePropFieldPatch, type IPropFieldPatch } from '../helpers/prop-field-patch.ts'
-import { markTextCommitted } from '../helpers/text-draft.ts'
+import { normalizeStepEdit } from '../helpers/step-edit.ts'
+import { isStepEdit, type IStepEdit } from '../helpers/step-edit-ops.ts'
+import { firstUnitIds, markDraftCommitted, stepEditUi } from '../helpers/step-edit-ui.ts'
+import { chainOf, locate } from '../helpers/tree.ts'
 import type { IDraftState } from '../stores/draft.ts'
 import type { IProjectState } from '../stores/project.ts'
 import type { IUiState } from '../stores/ui.ts'
@@ -62,8 +65,12 @@ export default defineEffect({
  * it.
  */
 export async function patchNode(ctx: IProjectEffectContext<'patch-node'>): Promise<void> {
-  const detail = ctx.detail as INodePatch | IPropFieldPatch | undefined
+  const detail = ctx.detail as INodePatch | IPropFieldPatch | IStepEdit | undefined
   if (!detail) return
+  if (isStepEdit(detail)) {
+    await draftWriteOrder.run(() => writeStepEdit(ctx, detail))
+    return
+  }
   /** Node patch, with prop row patches turned into node patches. */
   const patch = normalizePropFieldPatch(detail)
   if (!patch) return
@@ -71,12 +78,8 @@ export async function patchNode(ctx: IProjectEffectContext<'patch-node'>): Promi
     /** Node the text belongs to, read before the write moves the selection on. */
     const nodeId = (ctx.stores.draft.get() as IDraftState).selected ?? ''
     await executeI18nTextCommit(ctx, patch)
-    if (patch.draft === true) {
-      ctx.stores.ui.update((u) => ({
-        ...u,
-        propTextDraft: markTextCommitted((u as unknown as IUiState).propTextDraft, nodeId, patch)
-      }))
-    }
+    if (patch.draft === true)
+      ctx.stores.ui.update((u) => markDraftCommitted(u as unknown as IUiState, nodeId, patch))
     return
   }
   if (patch.op === 'event-step-move') {
@@ -84,6 +87,33 @@ export async function patchNode(ctx: IProjectEffectContext<'patch-node'>): Promi
     return
   }
   await writeNodePatch(ctx, patch)
+}
+
+/**
+ * Writes step edit `edit` on the selected node: the chain is read from the page as it is once the
+ * writes queued before it ran, so a step text committed just before is kept.
+ */
+async function writeStepEdit(
+  ctx: IProjectEffectContext<'patch-node'>,
+  edit: IStepEdit
+): Promise<void> {
+  const draft = ctx.stores.draft.get() as IDraftState
+  const project = ctx.stores.project.get() as IProjectState
+  if (!draft.page || !draft.selected) return
+  /** Chain stored for the edited event. */
+  const stored = locate(draft.page.root, draft.selected)?.node.on?.[edit.event]
+  /** Node patch of the edit. */
+  const patch = normalizeStepEdit(
+    edit,
+    stored ? chainOf(stored) : undefined,
+    firstUnitIds(project.state)
+  )
+  /** Write started; it updates the draft page before it waits for the server. */
+  const writing = patch === undefined ? undefined : writeNodePatch(ctx, patch)
+  ctx.stores.ui.update(
+    (u) => stepEditUi(u as unknown as IUiState, edit, draft.selected!, patch) as never
+  )
+  await writing
 }
 
 /** Applies `patch` to the selected node of the current draft and writes the page. */

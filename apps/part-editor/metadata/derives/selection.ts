@@ -1,7 +1,7 @@
 /**
  * Selection projection: locates the selected node (including DataTable column templates) and builds
- * fine-grained row arrays (`ariaRows`, `styleRows`, `eventRows`) consumed directly by
- * `pages/editor.json` inspector templates.
+ * fine-grained row arrays (`ariaRows`, `styleRows`) consumed directly by `pages/editor.json`
+ * inspector templates.
  */
 import { defineDerive, normalizeUiLocale, resolvePartDisplayInfo } from '@migaia/part-host'
 import { instanceParamRows } from '@migaia/part-plugin-studio'
@@ -17,8 +17,8 @@ import {
   STYLE_ADD_OPTIONS,
   UNSET
 } from '../helpers/selection-rows.ts'
-import { ARIA_KEYS, chainOf, locate, lookupPart } from '../helpers/tree.ts'
-import type { IEventChainRow, IFreeBox, IPage, ISelectOption, IState } from '../types.ts'
+import { ARIA_KEYS, locate, lookupPart } from '../helpers/tree.ts'
+import type { IFreeBox, IPage, ISelectOption, IState } from '../types.ts'
 
 /** Computes the fine-grained inspector view model for the currently selected node. */
 export function computeSelection(stores: {
@@ -73,15 +73,6 @@ export function computeSelection(stores: {
   const events = handledEvents(partEvents, node.on, node.id, stores.ui?.addedEvents ?? [])
   /** Events the event adder offers: the part's and the standard DOM events without a row. */
   const addEventOptions = addableEvents(partEvents, events)
-  const eventRows: IEventChainRow[] = events.map((event) => ({
-    event,
-    chain: node.on?.[event] ? chainOf(node.on[event]) : undefined,
-    effects: materials.effects,
-    stores: materials.storeUnits,
-    resources: materials.resources,
-    messageUnits: materials.messageUnits,
-    storeShapes: state.storeShapes
-  }))
   const freeBox: IFreeBox = {
     x: node.style?.x ?? '',
     y: node.style?.y ?? '',
@@ -110,7 +101,7 @@ export function computeSelection(stores: {
     hasProps: propRows.length > 0,
     emptyContent: propRows.length === 0 && fragmentParams.length === 0,
     emptyData: !hasData,
-    emptyInteractions: eventRows.length === 0 && addEventOptions.length === 0,
+    emptyInteractions: events.length === 0 && addEventOptions.length === 0,
     addEventOptions,
     dataRows: datasetRows(node.data ?? {}),
     hasFragmentParams: fragmentParams.length > 0,
@@ -123,9 +114,7 @@ export function computeSelection(stores: {
     ariaRows,
     styleAddOptions: STYLE_ADD_OPTIONS,
     styleRows,
-    className: (node as { readonly className?: string }).className ?? '',
-    hasEvents: eventRows.length > 0,
-    eventRows
+    className: (node as { readonly className?: string }).className ?? ''
   }
 }
 

@@ -7956,33 +7956,6 @@
       "propSpec": {}
     },
     {
-      "key": "part:studio:event-step-row",
-      "kind": "part",
-      "id": "studio:event-step-row",
-      "path": "packages/part-plugin-studio/src/parts/event-step-row/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-studio/src/parts/event-step-row/index.tsx",
-        "line": 492,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "studio",
-      "material": "StudioEventStepRow",
-      "propSpec": {
-        "event": "string",
-        "chain": "object",
-        "step": "object",
-        "index": "number",
-        "effects": "array",
-        "stores": "array",
-        "resources": "array",
-        "messageUnits": "array",
-        "storeShapes": "object",
-        "locale": "string",
-        "readOnly": "boolean"
-      }
-    },
-    {
       "key": "part:studio:agent-map-bridge",
       "kind": "part",
       "id": "studio:agent-map-bridge",
@@ -8173,25 +8146,6 @@
         "testId": "string",
         "dragType": "string",
         "disabled": "boolean"
-      }
-    },
-    {
-      "key": "part:studio:event-chain-row",
-      "kind": "part",
-      "id": "studio:event-chain-row",
-      "path": "packages/part-plugin-studio/src/parts/event-chain-row/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-studio/src/parts/event-chain-row/index.tsx",
-        "line": 94,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "studio",
-      "material": "StudioEventChainRow",
-      "propSpec": {
-        "item": "object",
-        "locale": "string",
-        "readOnly": "boolean"
       }
     },
     {

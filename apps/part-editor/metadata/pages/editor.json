@@ -4220,35 +4220,1467 @@
                         },
                         "template": {
                           "rows": {
-                            "derive": "selection",
-                            "select": "eventRows"
+                            "derive": "event-chains-view",
+                            "select": "chains"
                           },
-                          "itemKey": "event"
+                          "itemKey": "key"
                         },
                         "children": [
                           {
-                            "id": "event-chain-row",
-                            "part": "studio:event-chain-row",
+                            "id": "event-chain",
+                            "part": "shadcn:stack",
+                            "className": "min-w-0 max-w-full overflow-x-hidden rounded-lg border border-border bg-card p-2.5 text-xs",
                             "props": {
-                              "item": {
-                                "$item": true
+                              "gap": "2",
+                              "testId": {
+                                "$item": "testId"
                               }
                             },
-                            "bind": {
-                              "locale": {
-                                "store": "ui",
-                                "select": "locale"
+                            "children": [
+                              {
+                                "id": "event-chain-title",
+                                "part": "shadcn:text",
+                                "className": "truncate font-medium text-foreground",
+                                "props": {
+                                  "variant": "inherit",
+                                  "text": {
+                                    "$item": "title"
+                                  }
+                                }
                               },
-                              "readOnly": {
-                                "derive": "toolbar-view",
-                                "select": "readOnly"
+                              {
+                                "id": "event-modifiers",
+                                "part": "shadcn:stack",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "center",
+                                  "wrap": true,
+                                  "gap": "2"
+                                },
+                                "template": {
+                                  "rows": {
+                                    "$item": "modifiers"
+                                  },
+                                  "itemKey": "key"
+                                },
+                                "children": [
+                                  {
+                                    "id": "event-modifier",
+                                    "part": "shadcn:stack",
+                                    "className": "rounded bg-muted px-1.5 py-0.5 text-[10px]",
+                                    "props": {
+                                      "direction": "row",
+                                      "align": "center",
+                                      "gap": "1"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "event-modifier-label",
+                                        "part": "shadcn:text",
+                                        "props": {
+                                          "variant": "inherit",
+                                          "text": {
+                                            "$item": "label"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "id": "event-modifier-ms",
+                                        "part": "shadcn:input",
+                                        "when": {
+                                          "$item": "hasMs"
+                                        },
+                                        "className": "h-5 w-14 px-1 font-mono text-[10px]",
+                                        "aria": {
+                                          "label": {
+                                            "$t": "studio:modifierDelayAria"
+                                          }
+                                        },
+                                        "props": {
+                                          "type": "number",
+                                          "value": {
+                                            "$item": "ms"
+                                          }
+                                        },
+                                        "bind": {
+                                          "disabled": {
+                                            "derive": "event-chains-view",
+                                            "select": "readOnly"
+                                          },
+                                          "readOnly": {
+                                            "derive": "event-chains-view",
+                                            "select": "readOnly"
+                                          }
+                                        },
+                                        "on": {
+                                          "change": {
+                                            "steps": [
+                                              {
+                                                "effect": "patch-node",
+                                                "args": {
+                                                  "op": "modifier-ms",
+                                                  "event": {
+                                                    "$item": "event"
+                                                  },
+                                                  "index": {
+                                                    "$item": "index"
+                                                  },
+                                                  "text": {
+                                                    "$event": true
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "id": "event-modifier-remove",
+                                        "part": "shadcn:button",
+                                        "className": "h-5 px-1 text-muted-foreground hover:text-foreground",
+                                        "props": {
+                                          "variant": "ghost",
+                                          "size": "xs"
+                                        },
+                                        "bind": {
+                                          "disabled": {
+                                            "derive": "event-chains-view",
+                                            "select": "readOnly"
+                                          },
+                                          "label": {
+                                            "derive": "event-chains-view",
+                                            "select": "removeMark"
+                                          }
+                                        },
+                                        "on": {
+                                          "press": {
+                                            "steps": [
+                                              {
+                                                "effect": "patch-node",
+                                                "args": {
+                                                  "op": "modifier-remove",
+                                                  "event": {
+                                                    "$item": "event"
+                                                  },
+                                                  "index": {
+                                                    "$item": "index"
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "event-modifier-add",
+                                "part": "shadcn:select",
+                                "when": {
+                                  "$item": "canAddModifier"
+                                },
+                                "props": {
+                                  "value": ""
+                                },
+                                "bind": {
+                                  "disabled": {
+                                    "derive": "event-chains-view",
+                                    "select": "readOnly"
+                                  }
+                                },
+                                "on": {
+                                  "change": {
+                                    "steps": [
+                                      {
+                                        "effect": "patch-node",
+                                        "args": {
+                                          "op": "modifier-add",
+                                          "event": {
+                                            "$item": "event"
+                                          },
+                                          "use": {
+                                            "$event": true
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "id": "event-modifier-add-trigger",
+                                    "part": "shadcn:select-trigger",
+                                    "className": "h-8 w-36 text-xs",
+                                    "props": {
+                                      "size": "default",
+                                      "placeholder": {
+                                        "$t": "studio:addModifier"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "event-modifier-add-options",
+                                    "part": "shadcn:select-content",
+                                    "template": {
+                                      "rows": {
+                                        "$item": "modifierChoices"
+                                      },
+                                      "itemKey": "value"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "event-modifier-add-option",
+                                        "part": "shadcn:select-item",
+                                        "className": "text-xs",
+                                        "props": {
+                                          "value": {
+                                            "$item": "value"
+                                          },
+                                          "text": {
+                                            "$item": "label"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "event-steps",
+                                "part": "shadcn:stack",
+                                "props": {
+                                  "gap": "1"
+                                },
+                                "template": {
+                                  "rows": {
+                                    "$item": "rows"
+                                  },
+                                  "itemKey": "key"
+                                },
+                                "children": [
+                                  {
+                                    "id": "event-step",
+                                    "part": "studio:drop-target",
+                                    "className": "flex min-w-0 flex-row gap-1 rounded bg-muted/50 p-1.5 data-[drop-over=true]:ring-1 data-[drop-over=true]:ring-primary",
+                                    "data": {
+                                      "step-type": {
+                                        "$item": "type"
+                                      }
+                                    },
+                                    "props": {
+                                      "accept": "application/x-part-step",
+                                      "testId": "event-step"
+                                    },
+                                    "on": {
+                                      "drop": {
+                                        "steps": [
+                                          {
+                                            "effect": "patch-node",
+                                            "args": {
+                                              "op": "step-drop",
+                                              "event": {
+                                                "$item": "event"
+                                              },
+                                              "path": {
+                                                "$item": "listPath"
+                                              },
+                                              "data": {
+                                                "$event": true
+                                              },
+                                              "to": {
+                                                "$item": "index"
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "event-step-indent",
+                                        "part": "shadcn:stack",
+                                        "className": "shrink-0",
+                                        "props": {
+                                          "direction": "row"
+                                        },
+                                        "template": {
+                                          "rows": {
+                                            "$item": "indent"
+                                          },
+                                          "itemKey": "key"
+                                        },
+                                        "children": [
+                                          {
+                                            "id": "event-step-indent-step",
+                                            "part": "shadcn:stack",
+                                            "className": "w-3 shrink-0 border-l border-border"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "id": "event-step-body",
+                                        "part": "shadcn:stack",
+                                        "className": "min-w-0 flex-1",
+                                        "props": {
+                                          "gap": "1"
+                                        },
+                                        "children": [
+                                          {
+                                            "id": "event-step-head",
+                                            "part": "shadcn:stack",
+                                            "className": "min-w-0",
+                                            "props": {
+                                              "direction": "row",
+                                              "align": "center",
+                                              "gap": "1"
+                                            },
+                                            "children": [
+                                              {
+                                                "id": "event-step-handle",
+                                                "part": "studio:drag-source",
+                                                "className": "cursor-grab select-none px-0.5 text-muted-foreground",
+                                                "aria": {
+                                                  "label": {
+                                                    "$t": "studio:stepDrag"
+                                                  }
+                                                },
+                                                "props": {
+                                                  "dragType": "application/x-part-step",
+                                                  "testId": "step-drag-handle",
+                                                  "payload": {
+                                                    "$item": "dragPayload"
+                                                  }
+                                                },
+                                                "bind": {
+                                                  "disabled": {
+                                                    "derive": "event-chains-view",
+                                                    "select": "readOnly"
+                                                  }
+                                                },
+                                                "children": [
+                                                  {
+                                                    "id": "event-step-handle-mark",
+                                                    "part": "shadcn:text",
+                                                    "props": {
+                                                      "variant": "inherit"
+                                                    },
+                                                    "bind": {
+                                                      "text": {
+                                                        "derive": "event-chains-view",
+                                                        "select": "dragMark"
+                                                      }
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "id": "event-step-list-label",
+                                                "part": "shadcn:badge",
+                                                "when": {
+                                                  "$item": "hasListLabel"
+                                                },
+                                                "className": "shrink-0 text-[10px]",
+                                                "props": {
+                                                  "variant": "secondary",
+                                                  "text": {
+                                                    "$item": "listLabel"
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "id": "event-step-title",
+                                                "part": "shadcn:text",
+                                                "className": "min-w-0 flex-1 truncate text-[11px] font-medium",
+                                                "props": {
+                                                  "variant": "inherit",
+                                                  "text": {
+                                                    "$item": "title"
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "id": "event-step-source",
+                                                "part": "shadcn:link-button",
+                                                "when": {
+                                                  "$item": "hasSource"
+                                                },
+                                                "className": "h-5 px-1 text-[10px]",
+                                                "props": {
+                                                  "variant": "link",
+                                                  "size": "xs",
+                                                  "testId": "step-open-source",
+                                                  "href": {
+                                                    "$item": "sourceUrl"
+                                                  },
+                                                  "label": {
+                                                    "$t": "studio:stepOpenSource"
+                                                  },
+                                                  "title": {
+                                                    "$t": "studio:stepOpenSource"
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "id": "event-step-code",
+                                                "part": "shadcn:button",
+                                                "when": {
+                                                  "$item": "hasEffect"
+                                                },
+                                                "props": {
+                                                  "variant": "ghost",
+                                                  "size": "xs",
+                                                  "testId": "step-edit-code",
+                                                  "label": {
+                                                    "$t": "studio:stepEditCode"
+                                                  }
+                                                },
+                                                "bind": {
+                                                  "disabled": {
+                                                    "derive": "event-chains-view",
+                                                    "select": "readOnly"
+                                                  }
+                                                },
+                                                "on": {
+                                                  "press": {
+                                                    "steps": [
+                                                      {
+                                                        "effect": "open-behaviour-code",
+                                                        "args": {
+                                                          "kind": "effect",
+                                                          "id": {
+                                                            "$item": "effectId"
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "id": "event-step-more",
+                                                "part": "shadcn:button",
+                                                "aria": {
+                                                  "expanded": {
+                                                    "$item": "moreOpen"
+                                                  }
+                                                },
+                                                "props": {
+                                                  "variant": "ghost",
+                                                  "size": "xs",
+                                                  "testId": "step-more",
+                                                  "label": {
+                                                    "$t": "studio:stepMore"
+                                                  }
+                                                },
+                                                "on": {
+                                                  "press": {
+                                                    "steps": [
+                                                      {
+                                                        "effect": "toggle-step-more",
+                                                        "args": {
+                                                          "key": {
+                                                            "$item": "key"
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "id": "event-step-remove",
+                                                "part": "shadcn:button",
+                                                "aria": {
+                                                  "label": {
+                                                    "$t": "studio:stepRemove"
+                                                  }
+                                                },
+                                                "props": {
+                                                  "variant": "ghost",
+                                                  "size": "xs"
+                                                },
+                                                "bind": {
+                                                  "disabled": {
+                                                    "derive": "event-chains-view",
+                                                    "select": "readOnly"
+                                                  },
+                                                  "label": {
+                                                    "derive": "event-chains-view",
+                                                    "select": "removeMark"
+                                                  }
+                                                },
+                                                "on": {
+                                                  "press": {
+                                                    "steps": [
+                                                      {
+                                                        "effect": "patch-node",
+                                                        "args": {
+                                                          "op": "step-remove",
+                                                          "event": {
+                                                            "$item": "event"
+                                                          },
+                                                          "path": {
+                                                            "$item": "path"
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "id": "event-step-fields",
+                                            "part": "shadcn:stack",
+                                            "props": {
+                                              "gap": "1"
+                                            },
+                                            "template": {
+                                              "rows": {
+                                                "$item": "fields"
+                                              },
+                                              "itemKey": "key"
+                                            },
+                                            "children": [
+                                              {
+                                                "id": "step-field",
+                                                "part": "shadcn:stack",
+                                                "className": "min-w-0 data-[flow=true]:border-l data-[flow=true]:border-border data-[flow=true]:pl-2",
+                                                "data": {
+                                                  "flow": {
+                                                    "$item": "flow"
+                                                  }
+                                                },
+                                                "props": {
+                                                  "direction": "row",
+                                                  "align": "start",
+                                                  "gap": "1"
+                                                },
+                                                "children": [
+                                                  {
+                                                    "id": "step-field-label",
+                                                    "part": "shadcn:text",
+                                                    "className": "w-20 shrink-0 truncate pt-1 text-[10px] text-muted-foreground",
+                                                    "props": {
+                                                      "variant": "inherit",
+                                                      "text": {
+                                                        "$item": "label"
+                                                      }
+                                                    }
+                                                  },
+                                                  {
+                                                    "id": "step-field-select",
+                                                    "part": "shadcn:select",
+                                                    "when": {
+                                                      "$item": "isSelect"
+                                                    },
+                                                    "props": {
+                                                      "value": {
+                                                        "$item": "value"
+                                                      }
+                                                    },
+                                                    "bind": {
+                                                      "disabled": {
+                                                        "derive": "event-chains-view",
+                                                        "select": "readOnly"
+                                                      }
+                                                    },
+                                                    "on": {
+                                                      "change": {
+                                                        "steps": [
+                                                          {
+                                                            "effect": "patch-node",
+                                                            "args": {
+                                                              "op": "step-arg",
+                                                              "event": {
+                                                                "$item": "event"
+                                                              },
+                                                              "path": {
+                                                                "$item": "path"
+                                                              },
+                                                              "name": {
+                                                                "$item": "name"
+                                                              },
+                                                              "kind": {
+                                                                "$item": "kind"
+                                                              },
+                                                              "raw": {
+                                                                "$event": true
+                                                              }
+                                                            }
+                                                          }
+                                                        ]
+                                                      }
+                                                    },
+                                                    "children": [
+                                                      {
+                                                        "id": "step-field-select-trigger",
+                                                        "part": "shadcn:select-trigger",
+                                                        "className": "h-6 min-w-0 flex-1 text-[11px]",
+                                                        "props": {
+                                                          "size": "sm",
+                                                          "testId": {
+                                                            "$item": "testId"
+                                                          }
+                                                        }
+                                                      },
+                                                      {
+                                                        "id": "step-field-select-options",
+                                                        "part": "shadcn:select-content",
+                                                        "template": {
+                                                          "rows": {
+                                                            "$item": "choices"
+                                                          },
+                                                          "itemKey": "value"
+                                                        },
+                                                        "children": [
+                                                          {
+                                                            "id": "step-field-select-option",
+                                                            "part": "shadcn:select-item",
+                                                            "className": "text-xs",
+                                                            "props": {
+                                                              "value": {
+                                                                "$item": "value"
+                                                              },
+                                                              "text": {
+                                                                "$item": "label"
+                                                              }
+                                                            }
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "id": "step-field-units",
+                                                    "part": "shadcn:stack",
+                                                    "when": {
+                                                      "$item": "isUnitList"
+                                                    },
+                                                    "className": "min-w-0 flex-1",
+                                                    "props": {
+                                                      "direction": "row",
+                                                      "align": "center",
+                                                      "wrap": true,
+                                                      "gap": "1",
+                                                      "testId": {
+                                                        "$item": "testId"
+                                                      }
+                                                    },
+                                                    "children": [
+                                                      {
+                                                        "id": "step-field-chips",
+                                                        "part": "shadcn:stack",
+                                                        "props": {
+                                                          "direction": "row",
+                                                          "wrap": true,
+                                                          "gap": "1"
+                                                        },
+                                                        "template": {
+                                                          "rows": {
+                                                            "$item": "chips"
+                                                          },
+                                                          "itemKey": "key"
+                                                        },
+                                                        "children": [
+                                                          {
+                                                            "id": "step-field-chip",
+                                                            "part": "shadcn:button",
+                                                            "className": "h-5 px-1 text-[10px]",
+                                                            "props": {
+                                                              "variant": "outline",
+                                                              "size": "xs",
+                                                              "label": {
+                                                                "$item": "text"
+                                                              }
+                                                            },
+                                                            "bind": {
+                                                              "disabled": {
+                                                                "derive": "event-chains-view",
+                                                                "select": "readOnly"
+                                                              }
+                                                            },
+                                                            "on": {
+                                                              "press": {
+                                                                "steps": [
+                                                                  {
+                                                                    "effect": "patch-node",
+                                                                    "args": {
+                                                                      "op": "step-arg-drop",
+                                                                      "event": {
+                                                                        "$item": "event"
+                                                                      },
+                                                                      "path": {
+                                                                        "$item": "path"
+                                                                      },
+                                                                      "name": {
+                                                                        "$item": "name"
+                                                                      },
+                                                                      "id": {
+                                                                        "$item": "id"
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                ]
+                                                              }
+                                                            }
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "id": "step-field-unit-add",
+                                                        "part": "shadcn:select",
+                                                        "props": {
+                                                          "value": ""
+                                                        },
+                                                        "bind": {
+                                                          "disabled": {
+                                                            "derive": "event-chains-view",
+                                                            "select": "readOnly"
+                                                          }
+                                                        },
+                                                        "on": {
+                                                          "change": {
+                                                            "steps": [
+                                                              {
+                                                                "effect": "patch-node",
+                                                                "args": {
+                                                                  "op": "step-arg-add",
+                                                                  "event": {
+                                                                    "$item": "event"
+                                                                  },
+                                                                  "path": {
+                                                                    "$item": "path"
+                                                                  },
+                                                                  "name": {
+                                                                    "$item": "name"
+                                                                  },
+                                                                  "id": {
+                                                                    "$event": true
+                                                                  }
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        },
+                                                        "children": [
+                                                          {
+                                                            "id": "step-field-unit-add-trigger",
+                                                            "part": "shadcn:select-trigger",
+                                                            "className": "h-6 w-24 text-[11px]",
+                                                            "props": {
+                                                              "size": "sm",
+                                                              "placeholder": {
+                                                                "$t": "studio:stepAddItem"
+                                                              }
+                                                            }
+                                                          },
+                                                          {
+                                                            "id": "step-field-unit-add-options",
+                                                            "part": "shadcn:select-content",
+                                                            "template": {
+                                                              "rows": {
+                                                                "$item": "addChoices"
+                                                              },
+                                                              "itemKey": "value"
+                                                            },
+                                                            "children": [
+                                                              {
+                                                                "id": "step-field-unit-add-option",
+                                                                "part": "shadcn:select-item",
+                                                                "className": "text-xs",
+                                                                "props": {
+                                                                  "value": {
+                                                                    "$item": "value"
+                                                                  },
+                                                                  "text": {
+                                                                    "$item": "label"
+                                                                  }
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "id": "step-field-text",
+                                                    "part": "shadcn:stack",
+                                                    "when": {
+                                                      "$item": "isText"
+                                                    },
+                                                    "className": "min-w-0 flex-1",
+                                                    "props": {
+                                                      "direction": "row",
+                                                      "gap": "1"
+                                                    },
+                                                    "children": [
+                                                      {
+                                                        "id": "step-arg-text-zh",
+                                                        "part": "shadcn:input",
+                                                        "className": "h-6 min-w-0 flex-1 px-1.5 text-[11px]",
+                                                        "aria": {
+                                                          "label": {
+                                                            "$t": "studio:i18nZhLabel"
+                                                          }
+                                                        },
+                                                        "props": {
+                                                          "testId": {
+                                                            "$item": "testIdZh"
+                                                          },
+                                                          "value": {
+                                                            "$item": "zh"
+                                                          }
+                                                        },
+                                                        "bind": {
+                                                          "disabled": {
+                                                            "derive": "event-chains-view",
+                                                            "select": "readOnly"
+                                                          },
+                                                          "readOnly": {
+                                                            "derive": "event-chains-view",
+                                                            "select": "readOnly"
+                                                          }
+                                                        },
+                                                        "on": {
+                                                          "change": {
+                                                            "steps": [
+                                                              {
+                                                                "set": {
+                                                                  "store": "ui",
+                                                                  "select": "stepTextDraft"
+                                                                },
+                                                                "value": {
+                                                                  "nodeId": {
+                                                                    "$item": "owner"
+                                                                  },
+                                                                  "name": {
+                                                                    "$item": "name"
+                                                                  },
+                                                                  "zh": {
+                                                                    "$event": true
+                                                                  },
+                                                                  "en": {
+                                                                    "$item": "en"
+                                                                  },
+                                                                  "committed": false
+                                                                }
+                                                              }
+                                                            ]
+                                                          },
+                                                          "blur": {
+                                                            "steps": [
+                                                              {
+                                                                "when": {
+                                                                  "$item": "changed"
+                                                                },
+                                                                "effect": "patch-node",
+                                                                "args": {
+                                                                  "op": "i18n-text",
+                                                                  "kind": "step",
+                                                                  "event": {
+                                                                    "$item": "event"
+                                                                  },
+                                                                  "path": {
+                                                                    "$item": "path"
+                                                                  },
+                                                                  "name": {
+                                                                    "$item": "name"
+                                                                  },
+                                                                  "zh": {
+                                                                    "$item": "zh"
+                                                                  },
+                                                                  "en": {
+                                                                    "$item": "en"
+                                                                  },
+                                                                  "immediate": true,
+                                                                  "draft": true
+                                                                }
+                                                              }
+                                                            ]
+                                                          },
+                                                          "submit": {
+                                                            "steps": [
+                                                              {
+                                                                "when": {
+                                                                  "$item": "changed"
+                                                                },
+                                                                "effect": "patch-node",
+                                                                "args": {
+                                                                  "op": "i18n-text",
+                                                                  "kind": "step",
+                                                                  "event": {
+                                                                    "$item": "event"
+                                                                  },
+                                                                  "path": {
+                                                                    "$item": "path"
+                                                                  },
+                                                                  "name": {
+                                                                    "$item": "name"
+                                                                  },
+                                                                  "zh": {
+                                                                    "$item": "zh"
+                                                                  },
+                                                                  "en": {
+                                                                    "$item": "en"
+                                                                  },
+                                                                  "immediate": true,
+                                                                  "draft": true
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      },
+                                                      {
+                                                        "id": "step-arg-text-en",
+                                                        "part": "shadcn:input",
+                                                        "className": "h-6 min-w-0 flex-1 px-1.5 text-[11px]",
+                                                        "aria": {
+                                                          "label": {
+                                                            "$t": "studio:i18nEnLabel"
+                                                          }
+                                                        },
+                                                        "props": {
+                                                          "testId": {
+                                                            "$item": "testIdEn"
+                                                          },
+                                                          "value": {
+                                                            "$item": "en"
+                                                          }
+                                                        },
+                                                        "bind": {
+                                                          "disabled": {
+                                                            "derive": "event-chains-view",
+                                                            "select": "readOnly"
+                                                          },
+                                                          "readOnly": {
+                                                            "derive": "event-chains-view",
+                                                            "select": "readOnly"
+                                                          }
+                                                        },
+                                                        "on": {
+                                                          "change": {
+                                                            "steps": [
+                                                              {
+                                                                "set": {
+                                                                  "store": "ui",
+                                                                  "select": "stepTextDraft"
+                                                                },
+                                                                "value": {
+                                                                  "nodeId": {
+                                                                    "$item": "owner"
+                                                                  },
+                                                                  "name": {
+                                                                    "$item": "name"
+                                                                  },
+                                                                  "zh": {
+                                                                    "$item": "zh"
+                                                                  },
+                                                                  "en": {
+                                                                    "$event": true
+                                                                  },
+                                                                  "committed": false
+                                                                }
+                                                              }
+                                                            ]
+                                                          },
+                                                          "blur": {
+                                                            "steps": [
+                                                              {
+                                                                "when": {
+                                                                  "$item": "changed"
+                                                                },
+                                                                "effect": "patch-node",
+                                                                "args": {
+                                                                  "op": "i18n-text",
+                                                                  "kind": "step",
+                                                                  "event": {
+                                                                    "$item": "event"
+                                                                  },
+                                                                  "path": {
+                                                                    "$item": "path"
+                                                                  },
+                                                                  "name": {
+                                                                    "$item": "name"
+                                                                  },
+                                                                  "zh": {
+                                                                    "$item": "zh"
+                                                                  },
+                                                                  "en": {
+                                                                    "$item": "en"
+                                                                  },
+                                                                  "immediate": true,
+                                                                  "draft": true
+                                                                }
+                                                              }
+                                                            ]
+                                                          },
+                                                          "submit": {
+                                                            "steps": [
+                                                              {
+                                                                "when": {
+                                                                  "$item": "changed"
+                                                                },
+                                                                "effect": "patch-node",
+                                                                "args": {
+                                                                  "op": "i18n-text",
+                                                                  "kind": "step",
+                                                                  "event": {
+                                                                    "$item": "event"
+                                                                  },
+                                                                  "path": {
+                                                                    "$item": "path"
+                                                                  },
+                                                                  "name": {
+                                                                    "$item": "name"
+                                                                  },
+                                                                  "zh": {
+                                                                    "$item": "zh"
+                                                                  },
+                                                                  "en": {
+                                                                    "$item": "en"
+                                                                  },
+                                                                  "immediate": true,
+                                                                  "draft": true
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "id": "step-field-check",
+                                                    "part": "shadcn:checkbox",
+                                                    "when": {
+                                                      "$item": "isCheckbox"
+                                                    },
+                                                    "props": {
+                                                      "testId": {
+                                                        "$item": "testId"
+                                                      },
+                                                      "checked": {
+                                                        "$item": "checked"
+                                                      }
+                                                    },
+                                                    "bind": {
+                                                      "disabled": {
+                                                        "derive": "event-chains-view",
+                                                        "select": "readOnly"
+                                                      }
+                                                    },
+                                                    "on": {
+                                                      "change": {
+                                                        "steps": [
+                                                          {
+                                                            "effect": "patch-node",
+                                                            "args": {
+                                                              "op": "step-arg",
+                                                              "event": {
+                                                                "$item": "event"
+                                                              },
+                                                              "path": {
+                                                                "$item": "path"
+                                                              },
+                                                              "name": {
+                                                                "$item": "name"
+                                                              },
+                                                              "kind": {
+                                                                "$item": "kind"
+                                                              },
+                                                              "raw": {
+                                                                "$event": true
+                                                              }
+                                                            }
+                                                          }
+                                                        ]
+                                                      }
+                                                    }
+                                                  },
+                                                  {
+                                                    "id": "step-arg-input",
+                                                    "part": "shadcn:input",
+                                                    "when": {
+                                                      "$item": "isInput"
+                                                    },
+                                                    "className": "h-6 min-w-0 flex-1 px-1.5 text-[11px] data-[mono=true]:font-mono",
+                                                    "aria": {
+                                                      "label": {
+                                                        "$item": "label"
+                                                      }
+                                                    },
+                                                    "data": {
+                                                      "mono": {
+                                                        "$item": "mono"
+                                                      }
+                                                    },
+                                                    "props": {
+                                                      "testId": {
+                                                        "$item": "testId"
+                                                      },
+                                                      "type": {
+                                                        "$item": "inputType"
+                                                      },
+                                                      "value": {
+                                                        "$item": "inputText"
+                                                      }
+                                                    },
+                                                    "bind": {
+                                                      "disabled": {
+                                                        "derive": "event-chains-view",
+                                                        "select": "readOnly"
+                                                      },
+                                                      "readOnly": {
+                                                        "derive": "event-chains-view",
+                                                        "select": "readOnly"
+                                                      }
+                                                    },
+                                                    "on": {
+                                                      "change": {
+                                                        "steps": [
+                                                          {
+                                                            "set": {
+                                                              "store": "ui",
+                                                              "select": "stepInputDraft"
+                                                            },
+                                                            "value": {
+                                                              "owner": {
+                                                                "$item": "owner"
+                                                              },
+                                                              "name": {
+                                                                "$item": "name"
+                                                              },
+                                                              "text": {
+                                                                "$event": true
+                                                              }
+                                                            }
+                                                          }
+                                                        ]
+                                                      },
+                                                      "blur": {
+                                                        "steps": [
+                                                          {
+                                                            "effect": "patch-node",
+                                                            "args": {
+                                                              "op": "step-arg",
+                                                              "event": {
+                                                                "$item": "event"
+                                                              },
+                                                              "path": {
+                                                                "$item": "path"
+                                                              },
+                                                              "name": {
+                                                                "$item": "name"
+                                                              },
+                                                              "kind": {
+                                                                "$item": "kind"
+                                                              },
+                                                              "raw": {
+                                                                "$event": true
+                                                              },
+                                                              "draft": true
+                                                            }
+                                                          }
+                                                        ]
+                                                      },
+                                                      "submit": {
+                                                        "steps": [
+                                                          {
+                                                            "effect": "patch-node",
+                                                            "args": {
+                                                              "op": "step-arg",
+                                                              "event": {
+                                                                "$item": "event"
+                                                              },
+                                                              "path": {
+                                                                "$item": "path"
+                                                              },
+                                                              "name": {
+                                                                "$item": "name"
+                                                              },
+                                                              "kind": {
+                                                                "$item": "kind"
+                                                              },
+                                                              "raw": {
+                                                                "$item": "inputText"
+                                                              },
+                                                              "draft": true
+                                                            }
+                                                          }
+                                                        ]
+                                                      }
+                                                    }
+                                                  },
+                                                  {
+                                                    "id": "step-field-list",
+                                                    "part": "shadcn:stack",
+                                                    "when": {
+                                                      "$item": "isList"
+                                                    },
+                                                    "className": "min-w-0 flex-1",
+                                                    "props": {
+                                                      "gap": "1",
+                                                      "testId": {
+                                                        "$item": "testId"
+                                                      }
+                                                    },
+                                                    "children": [
+                                                      {
+                                                        "id": "step-field-list-add",
+                                                        "part": "shadcn:button",
+                                                        "className": "self-start text-[11px]",
+                                                        "aria": {
+                                                          "expanded": {
+                                                            "$item": "open"
+                                                          }
+                                                        },
+                                                        "props": {
+                                                          "variant": "outline",
+                                                          "size": "xs",
+                                                          "testId": "step-add",
+                                                          "label": {
+                                                            "$t": "studio:stepAdd"
+                                                          }
+                                                        },
+                                                        "bind": {
+                                                          "disabled": {
+                                                            "derive": "event-chains-view",
+                                                            "select": "readOnly"
+                                                          }
+                                                        },
+                                                        "on": {
+                                                          "press": {
+                                                            "steps": [
+                                                              {
+                                                                "set": {
+                                                                  "store": "ui",
+                                                                  "select": "stepPalette"
+                                                                },
+                                                                "value": {
+                                                                  "$item": "paletteNext"
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      },
+                                                      {
+                                                        "id": "step-field-list-palette",
+                                                        "part": "shadcn:stack",
+                                                        "when": {
+                                                          "$item": "open"
+                                                        },
+                                                        "className": "grid grid-cols-2 gap-1 rounded-md border border-border bg-popover p-1.5",
+                                                        "aria": {
+                                                          "label": {
+                                                            "$t": "studio:stepPaletteTitle"
+                                                          }
+                                                        },
+                                                        "props": {
+                                                          "testId": "step-palette"
+                                                        },
+                                                        "template": {
+                                                          "rows": {
+                                                            "$item": "palette"
+                                                          },
+                                                          "itemKey": "key"
+                                                        },
+                                                        "children": [
+                                                          {
+                                                            "id": "step-field-list-palette-entry",
+                                                            "part": "shadcn:button",
+                                                            "className": "h-7 justify-start px-2 text-[11px]",
+                                                            "data": {
+                                                              "step-type": {
+                                                                "$item": "type"
+                                                              }
+                                                            },
+                                                            "props": {
+                                                              "variant": "ghost",
+                                                              "size": "sm",
+                                                              "label": {
+                                                                "$item": "title"
+                                                              },
+                                                              "title": {
+                                                                "$item": "description"
+                                                              }
+                                                            },
+                                                            "on": {
+                                                              "press": {
+                                                                "steps": [
+                                                                  {
+                                                                    "set": {
+                                                                      "store": "ui",
+                                                                      "select": "stepPalette"
+                                                                    },
+                                                                    "value": null
+                                                                  },
+                                                                  {
+                                                                    "effect": "patch-node",
+                                                                    "args": {
+                                                                      "op": "step-add",
+                                                                      "event": {
+                                                                        "$item": "event"
+                                                                      },
+                                                                      "path": {
+                                                                        "$item": "path"
+                                                                      },
+                                                                      "type": {
+                                                                        "$item": "type"
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                ]
+                                                              }
+                                                            }
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "chain-lists",
+                                "part": "shadcn:stack",
+                                "props": {
+                                  "gap": "1"
+                                },
+                                "template": {
+                                  "rows": {
+                                    "$item": "lists"
+                                  },
+                                  "itemKey": "listKey"
+                                },
+                                "children": [
+                                  {
+                                    "id": "chain-add",
+                                    "part": "shadcn:button",
+                                    "className": "self-start text-[11px]",
+                                    "aria": {
+                                      "expanded": {
+                                        "$item": "open"
+                                      }
+                                    },
+                                    "props": {
+                                      "variant": "outline",
+                                      "size": "xs",
+                                      "testId": "step-add",
+                                      "label": {
+                                        "$t": "studio:stepAdd"
+                                      }
+                                    },
+                                    "bind": {
+                                      "disabled": {
+                                        "derive": "event-chains-view",
+                                        "select": "readOnly"
+                                      }
+                                    },
+                                    "on": {
+                                      "press": {
+                                        "steps": [
+                                          {
+                                            "set": {
+                                              "store": "ui",
+                                              "select": "stepPalette"
+                                            },
+                                            "value": {
+                                              "$item": "paletteNext"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "chain-palette",
+                                    "part": "shadcn:stack",
+                                    "when": {
+                                      "$item": "open"
+                                    },
+                                    "className": "grid grid-cols-2 gap-1 rounded-md border border-border bg-popover p-1.5",
+                                    "aria": {
+                                      "label": {
+                                        "$t": "studio:stepPaletteTitle"
+                                      }
+                                    },
+                                    "props": {
+                                      "testId": "step-palette"
+                                    },
+                                    "template": {
+                                      "rows": {
+                                        "$item": "palette"
+                                      },
+                                      "itemKey": "key"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "chain-palette-entry",
+                                        "part": "shadcn:button",
+                                        "className": "h-7 justify-start px-2 text-[11px]",
+                                        "data": {
+                                          "step-type": {
+                                            "$item": "type"
+                                          }
+                                        },
+                                        "props": {
+                                          "variant": "ghost",
+                                          "size": "sm",
+                                          "label": {
+                                            "$item": "title"
+                                          },
+                                          "title": {
+                                            "$item": "description"
+                                          }
+                                        },
+                                        "on": {
+                                          "press": {
+                                            "steps": [
+                                              {
+                                                "set": {
+                                                  "store": "ui",
+                                                  "select": "stepPalette"
+                                                },
+                                                "value": null
+                                              },
+                                              {
+                                                "effect": "patch-node",
+                                                "args": {
+                                                  "op": "step-add",
+                                                  "event": {
+                                                    "$item": "event"
+                                                  },
+                                                  "path": {
+                                                    "$item": "path"
+                                                  },
+                                                  "type": {
+                                                    "$item": "type"
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
                               }
-                            },
-                            "on": {
-                              "patch": "patch-node",
-                              "text": "apply-i18n-text",
-                              "editCode": "open-behaviour-code"
-                            }
+                            ]
                           }
                         ]
                       },

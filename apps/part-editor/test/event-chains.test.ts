@@ -12,7 +12,9 @@ import { STEP_CATALOG } from '@migaia/part-host'
 import { describe, expect, it } from 'vitest'
 import { computeEventChainsView } from '../metadata/derives/event-chains-view.ts'
 import { patchNode } from '../metadata/effects/patch-node.ts'
-import { normalizeStepEdit, remapStepMore, stepOwner } from '../metadata/helpers/step-edit.ts'
+import { toggleStepMore } from '../metadata/effects/toggle-step-more.ts'
+import { normalizeStepEdit } from '../metadata/helpers/step-edit.ts'
+import { remapStepMore, stepOwner } from '../metadata/helpers/step-path.ts'
 import {
   initial as uiInitial,
   type IStepInputDraft,
@@ -131,9 +133,9 @@ type IViewUi = {
 }
 
 /** Event chains view of `page` with `go` selected. */
-function chainsView(ui: IViewUi = {}, page: IPage | undefined = pageWith(), readOnly = false) {
+function chainsView(ui: IViewUi = {}, page: IPage | null = pageWith(), readOnly = false) {
   return computeEventChainsView({
-    draft: { page, selected: page === undefined ? undefined : 'go' },
+    draft: { page: page ?? undefined, selected: page === null ? undefined : 'go' },
     project: {
       projectId: 'p',
       projects: readOnly ? [{ id: 'p', readOnly: true }] : [],
@@ -155,19 +157,40 @@ function pressRows(ui: IViewUi = {}) {
   return chainsView(ui).chains[0]!.rows
 }
 
-/** Argument `name` of `row`, or of its "more" fields. */
-function argOf(
-  row: { readonly args: readonly unknown[]; readonly more: readonly unknown[] },
-  name: string
-) {
-  return [...row.args, ...row.more].find(
-    (arg) => (arg as { readonly name: string }).name === name
-  ) as Record<string, unknown>
+/** Field `name` of `row`: an argument, or a control-flow field. */
+function argOf(row: { readonly fields: readonly unknown[] }, name: string) {
+  return row.fields.find((arg) => (arg as { readonly name: string }).name === name) as Record<
+    string,
+    unknown
+  >
+}
+
+/** In-memory store with the `get`/`update` shape effects use. */
+class FakeStore<T> {
+  /** Current value. */
+  #value: T
+  /** Creates the store with `value`. */
+  constructor(value: T) {
+    this.#value = value
+  }
+  /** Current value. */
+  get(): T {
+    return this.#value
+  }
+  /** Replaces the value with `fn(value)`. */
+  update(fn: (value: T) => T): void {
+    this.#value = fn(this.#value)
+  }
 }
 
 describe('event chains view', () => {
   it('has no chains without a selection', () => {
-    expect(chainsView({}, undefined)).toEqual({ readOnly: false, chains: [] })
+    expect(chainsView({}, null)).toEqual({
+      readOnly: false,
+      removeMark: '×',
+      dragMark: '⋮⋮',
+      chains: []
+    })
   })
 
   it('titles one chain per event row by its trigger and offers modifiers once it has steps', () => {
@@ -239,11 +262,22 @@ describe('event chains view', () => {
     expect(pressRows()[0]!.isEffect).toBe(false)
   })
 
-  it('toggles a step "more" area by its key', () => {
-    expect(pressRows()[3]!.moreNext).toEqual(['press:steps.2'])
-    /** Dialog row with its "more" area open. */
-    const open = pressRows({ stepMore: ['press:steps.0', 'press:steps.2'] })[3]!
-    expect([open.moreOpen, open.moreNext]).toEqual([true, ['press:steps.0']])
+  it('opens a step "more" area by its row key', () => {
+    expect(pressRows()[3]!.moreOpen).toBe(false)
+    expect(pressRows({ stepMore: ['press:steps.0', 'press:steps.2'] })[3]!.moreOpen).toBe(true)
+  })
+
+  it('toggles one step "more" area and keeps the others', () => {
+    /** UI store with two open areas. */
+    const ui = new FakeStore({ ...uiInitial, stepMore: ['press:steps.0', 'press:steps.2'] })
+    toggleStepMore({ detail: { key: 'press:steps.2' }, stores: { ui } } as never)
+    /** Open areas after closing one. */
+    const closed = ui.get().stepMore
+    toggleStepMore({ detail: { key: 'press:steps.1' }, stores: { ui } } as never)
+    expect([closed, ui.get().stepMore]).toEqual([
+      ['press:steps.0'],
+      ['press:steps.0', 'press:steps.1']
+    ])
   })
 
   it('selects units, offering none first and labelling units by title', () => {
@@ -377,12 +411,11 @@ describe('event chains view', () => {
   })
 
   it('shows control-flow fields and lists only while "more" is open', () => {
-    expect(pressRows()[3]!.more).toEqual([])
+    expect(pressRows()[3]!.fields.filter((field) => field.flow)).toEqual([])
     /** Control-flow fields of the open dialog step. */
-    const more = pressRows({ stepMore: ['press:steps.2'] })[3]!.more as readonly Record<
-      string,
-      unknown
-    >[]
+    const more = pressRows({ stepMore: ['press:steps.2'] })[3]!.fields.filter(
+      (field) => field.flow
+    ) as readonly Record<string, unknown>[]
     expect(more.map((field) => [field.testId, field.label, field.isList === true])).toEqual([
       ['step-when', 'Only when', false],
       ['step-then', 'Then', true],
@@ -395,8 +428,8 @@ describe('event chains view', () => {
 
   it('offers the whole catalog in a list palette only while it is open', () => {
     /** Top list of the chain, palette closed and open. */
-    const closed = chainsView().chains[0]!.list
-    const open = chainsView({ locale: 'zh', stepPalette: 'press:steps' }).chains[0]!.list
+    const closed = chainsView().chains[0]!.lists[0]!
+    const open = chainsView({ locale: 'zh', stepPalette: 'press:steps' }).chains[0]!.lists[0]!
     expect([closed.listKey, closed.open, closed.paletteNext, closed.palette]).toEqual([
       'press:steps',
       false,
@@ -491,7 +524,7 @@ describe('step edits', () => {
           { op, event: 'press', path: ['steps', 0], name: 'invalidate', id },
           chain as never,
           IDS
-        ) as { readonly chain: typeof chain }
+        ) as unknown as { readonly chain: typeof chain }
       ).chain.steps[0]
     expect([step('step-arg-add', 'cache'), step('step-arg-drop', 'api')]).toEqual([
       { invalidate: ['api', 'cache'] },
@@ -584,24 +617,6 @@ describe('step edits', () => {
   })
 })
 
-/** In-memory store with the `get`/`update` shape effects use. */
-class FakeStore<T> {
-  /** Current value. */
-  #value: T
-  /** Creates the store with `value`. */
-  constructor(value: T) {
-    this.#value = value
-  }
-  /** Current value. */
-  get(): T {
-    return this.#value
-  }
-  /** Replaces the value with `fn(value)`. */
-  update(fn: (value: T) => T): void {
-    this.#value = fn(this.#value)
-  }
-}
-
 /** Effect context editing `go` on `page`, recording written pages, with UI state `ui`. */
 function effectContext(detail: unknown, ui: Readonly<Record<string, unknown>>, written: IPage[]) {
   return {
@@ -624,7 +639,7 @@ function effectContext(detail: unknown, ui: Readonly<Record<string, unknown>>, w
           written.push(args.page)
           return { ok: true }
         },
-        getState: async () => STATE,
+        getState: async () => ({ ...STATE, pages: [pageWith()] }),
         getNodeCode: async () => ({ code: '' }),
         runEditCommand: async () => ({
           ok: true,
@@ -657,9 +672,11 @@ describe('step edit writes', () => {
       written
     )
     await patchNode(ctx as never)
-    expect(written.map((page) => page.root.children?.[0]?.on?.press?.steps?.[0])).toEqual([
-      { set: { store: 'filters', select: 'status' }, value: 'open' }
-    ])
+    expect(
+      written.map(
+        (page) => (page.root.children?.[0]?.on?.press as { readonly steps: unknown[] }).steps[0]
+      )
+    ).toEqual([{ set: { store: 'filters', select: 'status' }, value: 'open' }])
     expect(ctx.stores.ui.get().stepInputDraft).toEqual(uiInitial.stepInputDraft)
     /** Context of removing the first step while the dialog's "more" area is open. */
     const removing = effectContext(

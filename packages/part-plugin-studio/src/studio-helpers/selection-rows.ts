@@ -13,7 +13,6 @@ import {
 import type {
   IBinding,
   IBindOption,
-  IEventChainRow,
   IFreeBox,
   ILayerKvRow,
   INode,
@@ -64,9 +63,7 @@ export function emptySelection() {
     ariaRows: [] as ILayerKvRow[],
     styleAddOptions: STUDIO_STYLE_ADD_OPTIONS,
     styleRows: [] as ILayerKvRow[],
-    className: '',
-    hasEvents: false,
-    eventRows: [] as IEventChainRow[]
+    className: ''
   }
 }
 

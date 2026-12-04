@@ -367,15 +367,18 @@ export type INodePatch =
     }
   | {
       readonly op: 'i18n-text'
-      readonly kind: 'prop' | 'aria'
+      /** A node prop or aria text, or a step text argument (with its event and step path). */
+      readonly kind: 'prop' | 'aria' | 'step'
       readonly name: string
+      readonly event?: string
+      readonly path?: readonly (string | number)[]
       readonly key?: string
       readonly zh: string
       readonly en: string
       readonly immediate?: boolean
       /**
-       * True when the text comes from the prop row draft, which is marked committed after the
-       * write.
+       * True when the text comes from the prop row or step text draft, which is marked committed
+       * after the write.
        */
       readonly draft?: boolean
     }
@@ -418,17 +421,6 @@ export type IFreeBox = {
   readonly y: string | number
   readonly w: string | number
   readonly h: string | number
-}
-
-/** Derived row model for one event chain card in the inspector. */
-export type IEventChainRow = {
-  readonly event: string
-  readonly chain: IChain | undefined
-  readonly effects: readonly IUnit[]
-  readonly stores: readonly IUnit[]
-  readonly resources: readonly IUnit[]
-  readonly messageUnits: readonly IUnit[]
-  readonly storeShapes: Readonly<Record<string, readonly string[]>>
 }
 
 /** Text style of a palette part label: inherit for a declared title, mono for a raw part id. */

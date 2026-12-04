@@ -28,6 +28,7 @@ export type IProjectDeriveId =
   | 'outline-view'
   | 'surface-view'
   | 'palette'
+  | 'event-chains-view'
   | 'code-view'
   | 'model-generator-view'
   | 'integrations-view'
@@ -85,6 +86,7 @@ export type IProjectEffectId =
   | 'save-store'
   | 'apply-preset-block'
   | 'apply-state'
+  | 'toggle-step-more'
   | 'designer-save'
   | 'switch-page'
   | 'set-fragment-params'
@@ -262,7 +264,6 @@ export type IProjectPartId =
   | 'studio:theme-token-editor'
   | 'studio:editor-bar'
   | 'studio:shell'
-  | 'studio:event-step-row'
   | 'studio:agent-map-bridge'
   | 'studio:layer-extras-section'
   | 'studio:toolbar'
@@ -272,7 +273,6 @@ export type IProjectPartId =
   | 'studio:fragment-editor'
   | 'studio:canvas'
   | 'studio:drag-source'
-  | 'studio:event-chain-row'
   | 'studio:fragments-list'
   | 'studio:store-card'
   | 'studio:part-preview'
@@ -444,6 +444,7 @@ export type IProjectUnitExports = {
   readonly 'derive:outline-view': 'computeOutlineView'
   readonly 'derive:surface-view': 'computeSurfaceView'
   readonly 'derive:palette': 'computePalette'
+  readonly 'derive:event-chains-view': 'computeEventChainsView'
   readonly 'derive:code-view': 'computeCodeView'
   readonly 'derive:model-generator-view': 'computeModelGeneratorView'
   readonly 'derive:integrations-view': 'computeIntegrationsView'
@@ -514,6 +515,7 @@ export type IProjectUnitExports = {
   readonly 'effect:save-store': 'saveStore'
   readonly 'effect:apply-preset-block': 'applyPresetBlock'
   readonly 'effect:apply-state': 'applyState'
+  readonly 'effect:toggle-step-more': 'toggleStepMore'
   readonly 'effect:designer-save': 'designerSave'
   readonly 'effect:switch-page': 'switchPage'
   readonly 'effect:set-fragment-params': 'setFragmentParams'
@@ -535,8 +537,11 @@ export type IProjectUnitExports = {
   readonly 'hook:canvas-overlay': 'useCanvasOverlay'
   readonly 'hook:live-tick': 'useLiveTick'
   readonly 'helper:message-catalogs': 'buildMessageCatalogs'
+  readonly 'helper:step-edit-ui': 'markDraftCommitted' | 'firstUnitIds' | 'stepEditUi'
   readonly 'helper:designer-status': 'writingStatus' | 'writtenStatus'
   readonly 'helper:dataset-keys': 'isDatasetKeyAllowed' | 'datasetRows'
+  readonly 'helper:step-fields': 'FLOW_FIELDS' | 'argLabel' | 'stepArgs' | 'stepFields'
+  readonly 'helper:step-arg-choices': 'unitsFor' | 'unitLabel' | 'argChoices'
   readonly 'helper:layout-page':
     | 'isLayoutPage'
     | 'isUnsavedLayoutPage'
@@ -546,6 +551,8 @@ export type IProjectUnitExports = {
     | 'refreshedPage'
     | 'layoutSlotsEdit'
     | 'holdsOnlySlots'
+  readonly 'helper:step-edit-ops': 'isStepEdit'
+  readonly 'helper:step-values': 'ARG_NONE' | 'argValue' | 'looseJsonText' | 'keepStepType'
   readonly 'helper:draft-ops':
     | 'addChainModifier'
     | 'appendChainStep'
@@ -587,6 +594,7 @@ export type IProjectUnitExports = {
     | 'PRESET_BLOCK_META'
     | 'renderPresetFilesClient'
   readonly 'helper:graph-relations': 'mapInspectorRelations' | 'formatGraphSummary'
+  readonly 'helper:step-edit': 'normalizeStepEdit'
   readonly 'helper:unit-kinds': 'UNIT_KINDS' | 'draftTemplateId'
   readonly 'helper:canvas-geometry':
     | 'findNodeElement'
@@ -607,6 +615,9 @@ export type IProjectUnitExports = {
     | 'applyWrapFragment'
     | 'getSiblingBounds'
     | 'safeParseJson'
+  readonly 'helper:step-chain-ops': 'chosenIds' | 'stepWithArg' | 'withoutStep'
+  readonly 'helper:step-lists': 'stepListView'
+  readonly 'helper:step-row': 'stepRow'
   readonly 'helper:prop-field-patch': 'normalizePropFieldPatch'
   readonly 'helper:graph-projection':
     | 'buildContractRows'
@@ -619,6 +630,7 @@ export type IProjectUnitExports = {
     | 'IKindChip'
     | 'IMapEdge'
     | 'IMapNode'
+  readonly 'helper:step-arg-items': 'argItem'
   readonly 'helper:step-text': 'pageWithStepText'
   readonly 'helper:api-origin': 'setPartApiOrigin' | 'partApiUrl'
   readonly 'helper:selection-rows':
@@ -638,10 +650,18 @@ export type IProjectUnitExports = {
   readonly 'helper:column-cell-props': 'readCellProps' | 'cellPropsText'
   readonly 'helper:page-title': 'resolvePageTitle' | 'resolveTextValues'
   readonly 'helper:boot': 'detectInitialLocale' | 'detectInitialThemeMode'
+  readonly 'helper:step-path':
+    | 'valueAt'
+    | 'withValueAt'
+    | 'stepKey'
+    | 'stepOwner'
+    | 'toggledStepMore'
+    | 'remapStepMore'
   readonly 'helper:page-settings-patch':
     | 'pageStoreIds'
     | 'normalizePageSettingsChange'
     | 'routeDraftAfterWrite'
+  readonly 'helper:step-unit-list': 'isUnitKind' | 'addChoices' | 'unitChips'
   readonly 'helper:palette-category': 'resolvePaletteCategory'
   readonly 'helper:tree':
     | 'ARIA_KEYS'
@@ -669,6 +689,7 @@ export type IProjectUnitExports = {
     | 'STYLE_PROPS'
     | 'IPartLookup'
   readonly 'helper:event-options': 'handledEvents' | 'addableEvents'
+  readonly 'helper:step-rows': 'stepRows'
   readonly 'helper:project-access': 'isProjectReadOnly'
   readonly 'helper:palette-lists':
     | 'PALETTE_FAVOURITES_LIMIT'
@@ -838,7 +859,6 @@ export type IProjectUnitExports = {
   readonly 'part:studio:theme-token-editor': 'ThemeTokenEditor'
   readonly 'part:studio:editor-bar': 'StudioEditorBar'
   readonly 'part:studio:shell': 'shellShortcutOf' | 'StudioShell'
-  readonly 'part:studio:event-step-row': 'StepList' | 'stepEditContext' | 'StudioEventStepRow'
   readonly 'part:studio:agent-map-bridge': 'AgentMapBridge'
   readonly 'part:studio:layer-extras-section': 'StudioLayerExtrasSection'
   readonly 'part:studio:toolbar': 'StudioToolbar'
@@ -848,7 +868,6 @@ export type IProjectUnitExports = {
   readonly 'part:studio:fragment-editor': 'StudioFragmentEditor'
   readonly 'part:studio:canvas': 'StudioCanvas'
   readonly 'part:studio:drag-source': 'StudioDragSource'
-  readonly 'part:studio:event-chain-row': 'StudioEventChainRow'
   readonly 'part:studio:fragments-list': 'StudioFragmentsList'
   readonly 'part:studio:store-card': 'StudioStoreCard'
   readonly 'part:studio:part-preview': 'StudioPartPreview'
@@ -1350,6 +1369,14 @@ export type IProjectEffectContextMap = {
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
   }
+  readonly 'toggle-step-more': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: { readonly ui: IStoreHandle<IProjectStoreState_ui> }
+    readonly resources: {}
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
   readonly 'designer-save': {
     readonly detail: IProjectModel_studio_action
     readonly stores: {
@@ -1573,6 +1600,11 @@ export type IProjectDeriveDepsMap = {
     readonly ui: IProjectStoreState_ui
   }
   readonly palette: {
+    readonly project: IProjectStoreState_project
+    readonly ui: IProjectStoreState_ui
+  }
+  readonly 'event-chains-view': {
+    readonly draft: IProjectStoreState_draft
     readonly project: IProjectStoreState_project
     readonly ui: IProjectStoreState_ui
   }

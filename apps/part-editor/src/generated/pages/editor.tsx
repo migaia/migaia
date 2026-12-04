@@ -48,12 +48,14 @@ import {
   useDerive_selection_depth,
   run_apply_layout,
   useDerive_column_view,
-  run_apply_i18n_text,
+  useDerive_event_chains_view,
   run_open_behaviour_code,
+  run_toggle_step_more,
   run_add_event,
   useDerive_surface_view,
   useDerive_state_view,
   run_apply_state,
+  run_apply_i18n_text,
   useDerive_dataset_view,
   useDerive_boundary_view,
   useDerive_selection_extras,
@@ -142,7 +144,7 @@ import { StudioInspectorSection as Part_studio_inspector_section } from '@migaia
 import { StudioLayoutEditor as Part_studio_layout_editor } from '@migaia/part-plugin-studio/parts/layout-editor'
 import { StudioFreeBoxRow as Part_studio_free_box_row } from '@migaia/part-plugin-studio/parts/free-box-row'
 import { StudioColumnHeader as Part_studio_column_header } from '@migaia/part-plugin-studio/parts/column-header'
-import { StudioEventChainRow as Part_studio_event_chain_row } from '@migaia/part-plugin-studio/parts/event-chain-row'
+import { ShadcnCheckbox as Part_shadcn_checkbox } from '@migaia/part-plugin-shadcn/parts/checkbox'
 import { StudioEventAdd as Part_studio_event_add } from '@migaia/part-plugin-studio/parts/event-add'
 import { StudioLayerKvRow as Part_studio_layer_kv_row } from '@migaia/part-plugin-studio/parts/layer-kv-row'
 import { ThemeTokenEditor as Part_studio_theme_token_editor } from '@migaia/part-plugin-studio/parts/theme-token-editor'
@@ -4754,8 +4756,89 @@ const Node_section_data = memo(function Node_section_data() {
   )
 })
 
-/** Node "event-chain-row" · part studio:event-chain-row · pages/editor.json */
-const Node_event_chain_row = memo(function Node_event_chain_row(nodeProps: {
+/** Node "event-chain-title" · part shadcn:text · pages/editor.json */
+const Node_event_chain_title = memo(function Node_event_chain_title(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['title'] as any}
+      className={'truncate font-medium text-foreground'}
+    />
+  )
+})
+
+/** Node "event-modifier-label" · part shadcn:text · pages/editor.json */
+const Node_event_modifier_label = memo(function Node_event_modifier_label(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['label'] as any} />
+})
+
+/** Node "event-modifier-ms" · part shadcn:input · pages/editor.json */
+const Node_event_modifier_ms = memo(function Node_event_modifier_ms(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_event_chains_view() as any)?.['readOnly']
+  const readOnly = (useDerive_event_chains_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:modifierDelayAria')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_patch_node({
+          op: 'modifier-ms',
+          event: (item as any)?.['event'],
+          index: (item as any)?.['index'],
+          text: detail
+        })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  if (!(item as any)?.['hasMs']) return null
+  return (
+    <Part_shadcn_input
+      type={'number'}
+      value={(item as any)?.['ms'] as any}
+      disabled={disabled}
+      readOnly={readOnly}
+      attrs={attrs}
+      className={'h-5 w-14 px-1 font-mono text-[10px]'}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "event-modifier-remove" · part shadcn:button · pages/editor.json */
+const Node_event_modifier_remove = memo(function Node_event_modifier_remove(nodeProps: {
   readonly item: any
   readonly itemIndex: number
 }) {
@@ -4769,70 +4852,1606 @@ const Node_event_chain_row = memo(function Node_event_chain_row(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const locale = useSelect(store_ui, sel_ui_locale)
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
-  const genRef_patch = useRef(0)
-  const onPatch = useCallback(
-    async (detail?: unknown) => {
-      const __gen = ++genRef_patch.current
+  const disabled = (useDerive_event_chains_view() as any)?.['readOnly']
+  const label = (useDerive_event_chains_view() as any)?.['removeMark']
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
       try {
-        await run_patch_node(detail)
-        if (!mountedRef.current || genRef_patch.current !== __gen) return
+        await run_patch_node({
+          op: 'modifier-remove',
+          event: (item as any)?.['event'],
+          index: (item as any)?.['index']
+        })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
       } catch (__unhandled) {
-        if (!mountedRef.current || genRef_patch.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [item, itemIndex]
-  )
-  const genRef_text = useRef(0)
-  const onText = useCallback(
-    async (detail?: unknown) => {
-      const __gen = ++genRef_text.current
-      try {
-        await run_apply_i18n_text(detail)
-        if (!mountedRef.current || genRef_text.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_text.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [item, itemIndex]
-  )
-  const genRef_editCode = useRef(0)
-  const onEditCode = useCallback(
-    async (detail?: unknown) => {
-      const __gen = ++genRef_editCode.current
-      try {
-        await run_open_behaviour_code(detail)
-        if (!mountedRef.current || genRef_editCode.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_editCode.current !== __gen) return
+        if (!mountedRef.current || genRef_press.current !== __gen) return
         reportAppError(__unhandled, i18n)
       }
     },
     [item, itemIndex]
   )
   return (
-    <Part_studio_event_chain_row
-      item={item as any}
-      locale={locale}
-      readOnly={readOnly}
-      onPatch={onPatch}
-      onText={onText}
-      onEditCode={onEditCode}
+    <Part_shadcn_button
+      variant={'ghost'}
+      size={'xs'}
+      disabled={disabled}
+      label={label}
+      className={'h-5 px-1 text-muted-foreground hover:text-foreground'}
+      onPress={onPress}
     />
+  )
+})
+
+/** Node "event-modifier" · part shadcn:stack · pages/editor.json */
+const Node_event_modifier = memo(function Node_event_modifier(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      align={'center'}
+      gap={'1'}
+      className={'rounded bg-muted px-1.5 py-0.5 text-[10px]'}
+    >
+      <Node_event_modifier_label item={item} itemIndex={itemIndex} />
+      <Node_event_modifier_ms item={item} itemIndex={itemIndex} />
+      <Node_event_modifier_remove item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "event-modifiers" · part shadcn:stack · pages/editor.json */
+const Node_event_modifiers = memo(function Node_event_modifiers(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const tplRows = (item as any)?.['modifiers']
+  return (
+    <Part_shadcn_stack direction={'row'} align={'center'} wrap={true} gap={'2'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_event_modifier
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "event-modifier-add-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_event_modifier_add_trigger = memo(function Node_event_modifier_add_trigger(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_trigger
+      size={'default'}
+      placeholder={t('studio:addModifier')}
+      className={'h-8 w-36 text-xs'}
+    />
+  )
+})
+
+/** Node "event-modifier-add-option" · part shadcn:select-item · pages/editor.json */
+const Node_event_modifier_add_option = memo(function Node_event_modifier_add_option(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+      className={'text-xs'}
+    />
+  )
+})
+
+/** Node "event-modifier-add-options" · part shadcn:select-content · pages/editor.json */
+const Node_event_modifier_add_options = memo(function Node_event_modifier_add_options(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const tplRows = (item as any)?.['modifierChoices']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_event_modifier_add_option
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "event-modifier-add" · part shadcn:select · pages/editor.json */
+const Node_event_modifier_add = memo(function Node_event_modifier_add(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_event_chains_view() as any)?.['readOnly']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_patch_node({ op: 'modifier-add', event: (item as any)?.['event'], use: detail })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  if (!(item as any)?.['canAddModifier']) return null
+  return (
+    <Part_shadcn_select value={''} disabled={disabled} onChange={onChange}>
+      <Node_event_modifier_add_trigger item={item} itemIndex={itemIndex} />
+      <Node_event_modifier_add_options item={item} itemIndex={itemIndex} />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "event-step-indent-step" · part shadcn:stack · pages/editor.json */
+const Node_event_step_indent_step = memo(function Node_event_step_indent_step(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return <Part_shadcn_stack className={'w-3 shrink-0 border-l border-border'} />
+})
+
+/** Node "event-step-indent" · part shadcn:stack · pages/editor.json */
+const Node_event_step_indent = memo(function Node_event_step_indent(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const tplRows = (item as any)?.['indent']
+  return (
+    <Part_shadcn_stack direction={'row'} className={'shrink-0'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_event_step_indent_step
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "event-step-handle-mark" · part shadcn:text · pages/editor.json */
+const Node_event_step_handle_mark = memo(function Node_event_step_handle_mark(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const text = (useDerive_event_chains_view() as any)?.['dragMark']
+  return <Part_shadcn_text variant={'inherit'} text={text} />
+})
+
+/** Node "event-step-handle" · part studio:drag-source · pages/editor.json */
+const Node_event_step_handle = memo(function Node_event_step_handle(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_event_chains_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:stepDrag')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  return (
+    <Part_studio_drag_source
+      dragType={'application/x-part-step'}
+      testId={'step-drag-handle'}
+      payload={(item as any)?.['dragPayload'] as any}
+      disabled={disabled}
+      attrs={attrs}
+      className={'cursor-grab select-none px-0.5 text-muted-foreground'}
+    >
+      <Node_event_step_handle_mark item={item} itemIndex={itemIndex} />
+    </Part_studio_drag_source>
+  )
+})
+
+/** Node "event-step-list-label" · part shadcn:badge · pages/editor.json */
+const Node_event_step_list_label = memo(function Node_event_step_list_label(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!(item as any)?.['hasListLabel']) return null
+  return (
+    <Part_shadcn_badge
+      variant={'secondary'}
+      text={(item as any)?.['listLabel'] as any}
+      className={'shrink-0 text-[10px]'}
+    />
+  )
+})
+
+/** Node "event-step-title" · part shadcn:text · pages/editor.json */
+const Node_event_step_title = memo(function Node_event_step_title(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['title'] as any}
+      className={'min-w-0 flex-1 truncate text-[11px] font-medium'}
+    />
+  )
+})
+
+/** Node "event-step-source" · part shadcn:link-button · pages/editor.json */
+const Node_event_step_source = memo(function Node_event_step_source(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!(item as any)?.['hasSource']) return null
+  return (
+    <Part_shadcn_link_button
+      variant={'link'}
+      size={'xs'}
+      testId={'step-open-source'}
+      href={(item as any)?.['sourceUrl'] as any}
+      label={t('studio:stepOpenSource')}
+      title={t('studio:stepOpenSource')}
+      className={'h-5 px-1 text-[10px]'}
+    />
+  )
+})
+
+/** Node "event-step-code" · part shadcn:button · pages/editor.json */
+const Node_event_step_code = memo(function Node_event_step_code(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_event_chains_view() as any)?.['readOnly']
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_open_behaviour_code({ kind: 'effect', id: (item as any)?.['effectId'] })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  if (!(item as any)?.['hasEffect']) return null
+  return (
+    <Part_shadcn_button
+      variant={'ghost'}
+      size={'xs'}
+      testId={'step-edit-code'}
+      label={t('studio:stepEditCode')}
+      disabled={disabled}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "event-step-more" · part shadcn:button · pages/editor.json */
+const Node_event_step_more = memo(function Node_event_step_more(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const attr_aria_expanded = (item as any)?.['moreOpen']
+  const attrs = useMemo(() => ({ 'aria-expanded': attr_aria_expanded }), [attr_aria_expanded])
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_toggle_step_more({ key: (item as any)?.['key'] })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_button
+      variant={'ghost'}
+      size={'xs'}
+      testId={'step-more'}
+      label={t('studio:stepMore')}
+      attrs={attrs}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "event-step-remove" · part shadcn:button · pages/editor.json */
+const Node_event_step_remove = memo(function Node_event_step_remove(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_event_chains_view() as any)?.['readOnly']
+  const label = (useDerive_event_chains_view() as any)?.['removeMark']
+  const attr_aria_label = t('studio:stepRemove')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_patch_node({
+          op: 'step-remove',
+          event: (item as any)?.['event'],
+          path: (item as any)?.['path']
+        })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_button
+      variant={'ghost'}
+      size={'xs'}
+      disabled={disabled}
+      label={label}
+      attrs={attrs}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "event-step-head" · part shadcn:stack · pages/editor.json */
+const Node_event_step_head = memo(function Node_event_step_head(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack direction={'row'} align={'center'} gap={'1'} className={'min-w-0'}>
+      <Node_event_step_handle item={item} itemIndex={itemIndex} />
+      <Node_event_step_list_label item={item} itemIndex={itemIndex} />
+      <Node_event_step_title item={item} itemIndex={itemIndex} />
+      <Node_event_step_source item={item} itemIndex={itemIndex} />
+      <Node_event_step_code item={item} itemIndex={itemIndex} />
+      <Node_event_step_more item={item} itemIndex={itemIndex} />
+      <Node_event_step_remove item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "step-field-label" · part shadcn:text · pages/editor.json */
+const Node_step_field_label = memo(function Node_step_field_label(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['label'] as any}
+      className={'w-20 shrink-0 truncate pt-1 text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "step-field-select-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_step_field_select_trigger = memo(function Node_step_field_select_trigger(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_trigger
+      size={'sm'}
+      testId={(item as any)?.['testId'] as any}
+      className={'h-6 min-w-0 flex-1 text-[11px]'}
+    />
+  )
+})
+
+/** Node "step-field-select-option" · part shadcn:select-item · pages/editor.json */
+const Node_step_field_select_option = memo(function Node_step_field_select_option(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+      className={'text-xs'}
+    />
+  )
+})
+
+/** Node "step-field-select-options" · part shadcn:select-content · pages/editor.json */
+const Node_step_field_select_options = memo(function Node_step_field_select_options(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const tplRows = (item as any)?.['choices']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_step_field_select_option
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "step-field-select" · part shadcn:select · pages/editor.json */
+const Node_step_field_select = memo(function Node_step_field_select(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_event_chains_view() as any)?.['readOnly']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_patch_node({
+          op: 'step-arg',
+          event: (item as any)?.['event'],
+          path: (item as any)?.['path'],
+          name: (item as any)?.['name'],
+          kind: (item as any)?.['kind'],
+          raw: detail
+        })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  if (!(item as any)?.['isSelect']) return null
+  return (
+    <Part_shadcn_select
+      value={(item as any)?.['value'] as any}
+      disabled={disabled}
+      onChange={onChange}
+    >
+      <Node_step_field_select_trigger item={item} itemIndex={itemIndex} />
+      <Node_step_field_select_options item={item} itemIndex={itemIndex} />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "step-field-chip" · part shadcn:button · pages/editor.json */
+const Node_step_field_chip = memo(function Node_step_field_chip(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_event_chains_view() as any)?.['readOnly']
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_patch_node({
+          op: 'step-arg-drop',
+          event: (item as any)?.['event'],
+          path: (item as any)?.['path'],
+          name: (item as any)?.['name'],
+          id: (item as any)?.['id']
+        })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_button
+      variant={'outline'}
+      size={'xs'}
+      label={(item as any)?.['text'] as any}
+      disabled={disabled}
+      className={'h-5 px-1 text-[10px]'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "step-field-chips" · part shadcn:stack · pages/editor.json */
+const Node_step_field_chips = memo(function Node_step_field_chips(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const tplRows = (item as any)?.['chips']
+  return (
+    <Part_shadcn_stack direction={'row'} wrap={true} gap={'1'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_step_field_chip
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "step-field-unit-add-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_step_field_unit_add_trigger = memo(function Node_step_field_unit_add_trigger(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_trigger
+      size={'sm'}
+      placeholder={t('studio:stepAddItem')}
+      className={'h-6 w-24 text-[11px]'}
+    />
+  )
+})
+
+/** Node "step-field-unit-add-option" · part shadcn:select-item · pages/editor.json */
+const Node_step_field_unit_add_option = memo(function Node_step_field_unit_add_option(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+      className={'text-xs'}
+    />
+  )
+})
+
+/** Node "step-field-unit-add-options" · part shadcn:select-content · pages/editor.json */
+const Node_step_field_unit_add_options = memo(function Node_step_field_unit_add_options(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const tplRows = (item as any)?.['addChoices']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_step_field_unit_add_option
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "step-field-unit-add" · part shadcn:select · pages/editor.json */
+const Node_step_field_unit_add = memo(function Node_step_field_unit_add(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_event_chains_view() as any)?.['readOnly']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_patch_node({
+          op: 'step-arg-add',
+          event: (item as any)?.['event'],
+          path: (item as any)?.['path'],
+          name: (item as any)?.['name'],
+          id: detail
+        })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_select value={''} disabled={disabled} onChange={onChange}>
+      <Node_step_field_unit_add_trigger item={item} itemIndex={itemIndex} />
+      <Node_step_field_unit_add_options item={item} itemIndex={itemIndex} />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "step-field-units" · part shadcn:stack · pages/editor.json */
+const Node_step_field_units = memo(function Node_step_field_units(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!(item as any)?.['isUnitList']) return null
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      align={'center'}
+      wrap={true}
+      gap={'1'}
+      testId={(item as any)?.['testId'] as any}
+      className={'min-w-0 flex-1'}
+    >
+      <Node_step_field_chips item={item} itemIndex={itemIndex} />
+      <Node_step_field_unit_add item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "step-arg-text-zh" · part shadcn:input · pages/editor.json */
+const Node_step_arg_text_zh = memo(function Node_step_arg_text_zh(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_event_chains_view() as any)?.['readOnly']
+  const readOnly = (useDerive_event_chains_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:i18nZhLabel')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_ui.setField('stepTextDraft', {
+          nodeId: (item as any)?.['owner'],
+          name: (item as any)?.['name'],
+          zh: detail,
+          en: (item as any)?.['en'],
+          committed: false
+        })
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_blur = useRef(0)
+  const onBlur = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        if (Boolean((item as any)?.['changed'])) {
+          await run_patch_node({
+            op: 'i18n-text',
+            kind: 'step',
+            event: (item as any)?.['event'],
+            path: (item as any)?.['path'],
+            name: (item as any)?.['name'],
+            zh: (item as any)?.['zh'],
+            en: (item as any)?.['en'],
+            immediate: true,
+            draft: true
+          })
+          if (!mountedRef.current || genRef_blur.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_submit = useRef(0)
+  const onSubmit = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_submit.current
+      try {
+        if (Boolean((item as any)?.['changed'])) {
+          await run_patch_node({
+            op: 'i18n-text',
+            kind: 'step',
+            event: (item as any)?.['event'],
+            path: (item as any)?.['path'],
+            name: (item as any)?.['name'],
+            zh: (item as any)?.['zh'],
+            en: (item as any)?.['en'],
+            immediate: true,
+            draft: true
+          })
+          if (!mountedRef.current || genRef_submit.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_input
+      testId={(item as any)?.['testIdZh'] as any}
+      value={(item as any)?.['zh'] as any}
+      disabled={disabled}
+      readOnly={readOnly}
+      attrs={attrs}
+      className={'h-6 min-w-0 flex-1 px-1.5 text-[11px]'}
+      onChange={onChange}
+      onBlur={onBlur}
+      onSubmit={onSubmit}
+    />
+  )
+})
+
+/** Node "step-arg-text-en" · part shadcn:input · pages/editor.json */
+const Node_step_arg_text_en = memo(function Node_step_arg_text_en(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_event_chains_view() as any)?.['readOnly']
+  const readOnly = (useDerive_event_chains_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:i18nEnLabel')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_ui.setField('stepTextDraft', {
+          nodeId: (item as any)?.['owner'],
+          name: (item as any)?.['name'],
+          zh: (item as any)?.['zh'],
+          en: detail,
+          committed: false
+        })
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_blur = useRef(0)
+  const onBlur = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        if (Boolean((item as any)?.['changed'])) {
+          await run_patch_node({
+            op: 'i18n-text',
+            kind: 'step',
+            event: (item as any)?.['event'],
+            path: (item as any)?.['path'],
+            name: (item as any)?.['name'],
+            zh: (item as any)?.['zh'],
+            en: (item as any)?.['en'],
+            immediate: true,
+            draft: true
+          })
+          if (!mountedRef.current || genRef_blur.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_submit = useRef(0)
+  const onSubmit = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_submit.current
+      try {
+        if (Boolean((item as any)?.['changed'])) {
+          await run_patch_node({
+            op: 'i18n-text',
+            kind: 'step',
+            event: (item as any)?.['event'],
+            path: (item as any)?.['path'],
+            name: (item as any)?.['name'],
+            zh: (item as any)?.['zh'],
+            en: (item as any)?.['en'],
+            immediate: true,
+            draft: true
+          })
+          if (!mountedRef.current || genRef_submit.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_input
+      testId={(item as any)?.['testIdEn'] as any}
+      value={(item as any)?.['en'] as any}
+      disabled={disabled}
+      readOnly={readOnly}
+      attrs={attrs}
+      className={'h-6 min-w-0 flex-1 px-1.5 text-[11px]'}
+      onChange={onChange}
+      onBlur={onBlur}
+      onSubmit={onSubmit}
+    />
+  )
+})
+
+/** Node "step-field-text" · part shadcn:stack · pages/editor.json */
+const Node_step_field_text = memo(function Node_step_field_text(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!(item as any)?.['isText']) return null
+  return (
+    <Part_shadcn_stack direction={'row'} gap={'1'} className={'min-w-0 flex-1'}>
+      <Node_step_arg_text_zh item={item} itemIndex={itemIndex} />
+      <Node_step_arg_text_en item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "step-field-check" · part shadcn:checkbox · pages/editor.json */
+const Node_step_field_check = memo(function Node_step_field_check(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_event_chains_view() as any)?.['readOnly']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_patch_node({
+          op: 'step-arg',
+          event: (item as any)?.['event'],
+          path: (item as any)?.['path'],
+          name: (item as any)?.['name'],
+          kind: (item as any)?.['kind'],
+          raw: detail
+        })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  if (!(item as any)?.['isCheckbox']) return null
+  return (
+    <Part_shadcn_checkbox
+      testId={(item as any)?.['testId'] as any}
+      checked={(item as any)?.['checked'] as any}
+      disabled={disabled}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "step-arg-input" · part shadcn:input · pages/editor.json */
+const Node_step_arg_input = memo(function Node_step_arg_input(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_event_chains_view() as any)?.['readOnly']
+  const readOnly = (useDerive_event_chains_view() as any)?.['readOnly']
+  const attr_aria_label = (item as any)?.['label']
+  const attr_data_mono = (item as any)?.['mono']
+  const attrs = useMemo(
+    () => ({ 'aria-label': attr_aria_label, 'data-mono': attr_data_mono }),
+    [attr_aria_label, attr_data_mono]
+  )
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_ui.setField('stepInputDraft', {
+          owner: (item as any)?.['owner'],
+          name: (item as any)?.['name'],
+          text: detail
+        })
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_blur = useRef(0)
+  const onBlur = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        await run_patch_node({
+          op: 'step-arg',
+          event: (item as any)?.['event'],
+          path: (item as any)?.['path'],
+          name: (item as any)?.['name'],
+          kind: (item as any)?.['kind'],
+          raw: detail,
+          draft: true
+        })
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_submit = useRef(0)
+  const onSubmit = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_submit.current
+      try {
+        await run_patch_node({
+          op: 'step-arg',
+          event: (item as any)?.['event'],
+          path: (item as any)?.['path'],
+          name: (item as any)?.['name'],
+          kind: (item as any)?.['kind'],
+          raw: (item as any)?.['inputText'],
+          draft: true
+        })
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  if (!(item as any)?.['isInput']) return null
+  return (
+    <Part_shadcn_input
+      testId={(item as any)?.['testId'] as any}
+      type={(item as any)?.['inputType'] as any}
+      value={(item as any)?.['inputText'] as any}
+      disabled={disabled}
+      readOnly={readOnly}
+      attrs={attrs}
+      className={'h-6 min-w-0 flex-1 px-1.5 text-[11px] data-[mono=true]:font-mono'}
+      onChange={onChange}
+      onBlur={onBlur}
+      onSubmit={onSubmit}
+    />
+  )
+})
+
+/** Node "step-field-list-add" · part shadcn:button · pages/editor.json */
+const Node_step_field_list_add = memo(function Node_step_field_list_add(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_event_chains_view() as any)?.['readOnly']
+  const attr_aria_expanded = (item as any)?.['open']
+  const attrs = useMemo(() => ({ 'aria-expanded': attr_aria_expanded }), [attr_aria_expanded])
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      try {
+        store_ui.setField('stepPalette', (item as any)?.['paletteNext'])
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_button
+      variant={'outline'}
+      size={'xs'}
+      testId={'step-add'}
+      label={t('studio:stepAdd')}
+      disabled={disabled}
+      attrs={attrs}
+      className={'self-start text-[11px]'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "step-field-list-palette-entry" · part shadcn:button · pages/editor.json */
+const Node_step_field_list_palette_entry = memo(
+  function Node_step_field_list_palette_entry(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const attr_data_step_type = (item as any)?.['type']
+    const attrs = useMemo(() => ({ 'data-step-type': attr_data_step_type }), [attr_data_step_type])
+    const genRef_press = useRef(0)
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          store_ui.setField('stepPalette', null)
+          await run_patch_node({
+            op: 'step-add',
+            event: (item as any)?.['event'],
+            path: (item as any)?.['path'],
+            type: (item as any)?.['type']
+          })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    return (
+      <Part_shadcn_button
+        variant={'ghost'}
+        size={'sm'}
+        label={(item as any)?.['title'] as any}
+        title={(item as any)?.['description'] as any}
+        attrs={attrs}
+        className={'h-7 justify-start px-2 text-[11px]'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/** Node "step-field-list-palette" · part shadcn:stack · pages/editor.json */
+const Node_step_field_list_palette = memo(function Node_step_field_list_palette(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const attr_aria_label = t('studio:stepPaletteTitle')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const tplRows = (item as any)?.['palette']
+  if (!(item as any)?.['open']) return null
+  return (
+    <Part_shadcn_stack
+      testId={'step-palette'}
+      attrs={attrs}
+      className={'grid grid-cols-2 gap-1 rounded-md border border-border bg-popover p-1.5'}
+    >
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_step_field_list_palette_entry
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "step-field-list" · part shadcn:stack · pages/editor.json */
+const Node_step_field_list = memo(function Node_step_field_list(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!(item as any)?.['isList']) return null
+  return (
+    <Part_shadcn_stack
+      gap={'1'}
+      testId={(item as any)?.['testId'] as any}
+      className={'min-w-0 flex-1'}
+    >
+      <Node_step_field_list_add item={item} itemIndex={itemIndex} />
+      <Node_step_field_list_palette item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "step-field" · part shadcn:stack · pages/editor.json */
+const Node_step_field = memo(function Node_step_field(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const attr_data_flow = (item as any)?.['flow']
+  const attrs = useMemo(() => ({ 'data-flow': attr_data_flow }), [attr_data_flow])
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      align={'start'}
+      gap={'1'}
+      attrs={attrs}
+      className={
+        'min-w-0 data-[flow=true]:border-l data-[flow=true]:border-border data-[flow=true]:pl-2'
+      }
+    >
+      <Node_step_field_label item={item} itemIndex={itemIndex} />
+      <Node_step_field_select item={item} itemIndex={itemIndex} />
+      <Node_step_field_units item={item} itemIndex={itemIndex} />
+      <Node_step_field_text item={item} itemIndex={itemIndex} />
+      <Node_step_field_check item={item} itemIndex={itemIndex} />
+      <Node_step_arg_input item={item} itemIndex={itemIndex} />
+      <Node_step_field_list item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "event-step-fields" · part shadcn:stack · pages/editor.json */
+const Node_event_step_fields = memo(function Node_event_step_fields(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const tplRows = (item as any)?.['fields']
+  return (
+    <Part_shadcn_stack gap={'1'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_step_field
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "event-step-body" · part shadcn:stack · pages/editor.json */
+const Node_event_step_body = memo(function Node_event_step_body(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack gap={'1'} className={'min-w-0 flex-1'}>
+      <Node_event_step_head item={item} itemIndex={itemIndex} />
+      <Node_event_step_fields item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "event-step" · part studio:drop-target · pages/editor.json */
+const Node_event_step = memo(function Node_event_step(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const attr_data_step_type = (item as any)?.['type']
+  const attrs = useMemo(() => ({ 'data-step-type': attr_data_step_type }), [attr_data_step_type])
+  const genRef_drop = useRef(0)
+  const onDrop = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_drop.current
+      try {
+        await run_patch_node({
+          op: 'step-drop',
+          event: (item as any)?.['event'],
+          path: (item as any)?.['listPath'],
+          data: detail,
+          to: (item as any)?.['index']
+        })
+        if (!mountedRef.current || genRef_drop.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_drop.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_studio_drop_target
+      accept={'application/x-part-step'}
+      testId={'event-step'}
+      attrs={attrs}
+      className={
+        'flex min-w-0 flex-row gap-1 rounded bg-muted/50 p-1.5 data-[drop-over=true]:ring-1 data-[drop-over=true]:ring-primary'
+      }
+      onDrop={onDrop}
+    >
+      <Node_event_step_indent item={item} itemIndex={itemIndex} />
+      <Node_event_step_body item={item} itemIndex={itemIndex} />
+    </Part_studio_drop_target>
+  )
+})
+
+/** Node "event-steps" · part shadcn:stack · pages/editor.json */
+const Node_event_steps = memo(function Node_event_steps(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const tplRows = (item as any)?.['rows']
+  return (
+    <Part_shadcn_stack gap={'1'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_event_step
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "chain-add" · part shadcn:button · pages/editor.json */
+const Node_chain_add = memo(function Node_chain_add(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_event_chains_view() as any)?.['readOnly']
+  const attr_aria_expanded = (item as any)?.['open']
+  const attrs = useMemo(() => ({ 'aria-expanded': attr_aria_expanded }), [attr_aria_expanded])
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      try {
+        store_ui.setField('stepPalette', (item as any)?.['paletteNext'])
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_button
+      variant={'outline'}
+      size={'xs'}
+      testId={'step-add'}
+      label={t('studio:stepAdd')}
+      disabled={disabled}
+      attrs={attrs}
+      className={'self-start text-[11px]'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "chain-palette-entry" · part shadcn:button · pages/editor.json */
+const Node_chain_palette_entry = memo(function Node_chain_palette_entry(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const attr_data_step_type = (item as any)?.['type']
+  const attrs = useMemo(() => ({ 'data-step-type': attr_data_step_type }), [attr_data_step_type])
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        store_ui.setField('stepPalette', null)
+        await run_patch_node({
+          op: 'step-add',
+          event: (item as any)?.['event'],
+          path: (item as any)?.['path'],
+          type: (item as any)?.['type']
+        })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_button
+      variant={'ghost'}
+      size={'sm'}
+      label={(item as any)?.['title'] as any}
+      title={(item as any)?.['description'] as any}
+      attrs={attrs}
+      className={'h-7 justify-start px-2 text-[11px]'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "chain-palette" · part shadcn:stack · pages/editor.json */
+const Node_chain_palette = memo(function Node_chain_palette(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const attr_aria_label = t('studio:stepPaletteTitle')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const tplRows = (item as any)?.['palette']
+  if (!(item as any)?.['open']) return null
+  return (
+    <Part_shadcn_stack
+      testId={'step-palette'}
+      attrs={attrs}
+      className={'grid grid-cols-2 gap-1 rounded-md border border-border bg-popover p-1.5'}
+    >
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_chain_palette_entry
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "chain-lists" · part shadcn:stack · pages/editor.json */
+const Node_chain_lists = memo(function Node_chain_lists(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const tplRows = (item as any)?.['lists']
+  return (
+    <Part_shadcn_stack gap={'1'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Fragment key={String((item as any)?.['listKey'] ?? itemIndex)}>
+          <Node_chain_add item={item} itemIndex={itemIndex} />
+          <Node_chain_palette item={item} itemIndex={itemIndex} />
+        </Fragment>
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "event-chain" · part shadcn:stack · pages/editor.json */
+const Node_event_chain = memo(function Node_event_chain(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack
+      gap={'2'}
+      testId={(item as any)?.['testId'] as any}
+      className={
+        'min-w-0 max-w-full overflow-x-hidden rounded-lg border border-border bg-card p-2.5 text-xs'
+      }
+    >
+      <Node_event_chain_title item={item} itemIndex={itemIndex} />
+      <Node_event_modifiers item={item} itemIndex={itemIndex} />
+      <Node_event_modifier_add item={item} itemIndex={itemIndex} />
+      <Node_event_steps item={item} itemIndex={itemIndex} />
+      <Node_chain_lists item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
   )
 })
 
 /** Node "events-list" · part shadcn:stack · pages/editor.json */
 const Node_events_list = memo(function Node_events_list() {
-  const tplRows = (useDerive_selection() as any)?.['eventRows']
+  const tplRows = (useDerive_event_chains_view() as any)?.['chains']
   return (
     <Part_shadcn_stack gap={'1.5'}>
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_event_chain_row
-          key={String((item as any)?.['event'] ?? itemIndex)}
+        <Node_event_chain
+          key={String((item as any)?.['key'] ?? itemIndex)}
           item={item}
           itemIndex={itemIndex}
         />

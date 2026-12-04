@@ -4,12 +4,17 @@
  * its coded refusal and no source, so nothing can be saved.
  */
 import { defineEffect, resolvePartDisplayInfo } from '@migaia/part-host'
-import type { IEditCodeDetail } from '@migaia/part-plugin-studio'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import type { IUnitSourceResult } from '../resources/dev-server.ts'
 import type { IBehaviourState } from '../stores/behaviour.ts'
 import type { IProjectState } from '../stores/project.ts'
 import type { IUiState } from '../stores/ui.ts'
+
+/** Request to edit a unit's source inline, sent by an effect step's code button. */
+type IEditCodeDetail = {
+  readonly kind: 'effect'
+  readonly id: string
+}
 
 export default defineEffect({
   run: 'openBehaviourCode',

@@ -60,6 +60,16 @@ export type ITextDraft = {
 }
 
 /**
+ * Text typed into the plain input of argument `name` of the step owned by `owner` (see
+ * `stepOwner`); shown until the input commits it.
+ */
+export type IStepInputDraft = {
+  readonly owner: string
+  readonly name: string
+  readonly text: string
+}
+
+/**
  * Route typed into the page settings route input of page `pageId` over the route `base`; shown only
  * while that page is open with that route, so a write or a page switch drops it.
  */
@@ -166,6 +176,14 @@ export type IUiState = {
   readonly fragmentSaveOpen: boolean
   /** Names and id typed into the save-as-fragment dialog. */
   readonly fragmentDraft: IFragmentDraft
+  /** Row keys (`<event>:<step path>`) of the steps whose control-flow area is open. */
+  readonly stepMore: readonly string[]
+  /** List key (`<event>:<list path>`) of the step list whose step palette is open, if any. */
+  readonly stepPalette: string | null
+  /** Bilingual text typed into one step text argument. */
+  readonly stepTextDraft: ITextDraft
+  /** Text typed into one plain step argument input. */
+  readonly stepInputDraft: IStepInputDraft
 }
 
 /** Initial state of the UI store. */
@@ -216,7 +234,11 @@ export const initial: IUiState = {
   pageRouteDraft: { pageId: '', base: '', text: '' },
   pageTextDraft: { nodeId: '', name: '', zh: '', en: '', committed: false },
   fragmentSaveOpen: false,
-  fragmentDraft: { zh: '', en: '', id: '', idEdited: false }
+  fragmentDraft: { zh: '', en: '', id: '', idEdited: false },
+  stepMore: [],
+  stepPalette: null,
+  stepTextDraft: { nodeId: '', name: '', zh: '', en: '', committed: false },
+  stepInputDraft: { owner: '', name: '', text: '' }
 }
 
 export default defineStore({

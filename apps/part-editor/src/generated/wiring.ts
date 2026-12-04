@@ -41,6 +41,7 @@ import { computePropFieldView as compute_prop_field_view } from '../../metadata/
 import { computeFragmentParamView as compute_fragment_param_view } from '../../metadata/derives/fragment-param-view.ts'
 import { computeSelectionDepth as compute_selection_depth } from '../../metadata/derives/selection-depth.ts'
 import { computeColumnView as compute_column_view } from '../../metadata/derives/column-view.ts'
+import { computeEventChainsView as compute_event_chains_view } from '../../metadata/derives/event-chains-view.ts'
 import { computeSurfaceView as compute_surface_view } from '../../metadata/derives/surface-view.ts'
 import { computeStateView as compute_state_view } from '../../metadata/derives/state-view.ts'
 import { computeDatasetView as compute_dataset_view } from '../../metadata/derives/dataset-view.ts'
@@ -91,10 +92,11 @@ import { patchNode as effect_patch_node } from '../../metadata/effects/patch-nod
 import { fragmentParamDraft as effect_fragment_param_draft } from '../../metadata/effects/fragment-param-draft.ts'
 import { setFragmentParam as effect_set_fragment_param } from '../../metadata/effects/set-fragment-param.ts'
 import { applyLayout as effect_apply_layout } from '../../metadata/effects/apply-layout.ts'
-import { applyI18nText as effect_apply_i18n_text } from '../../metadata/effects/apply-i18n-text.ts'
 import { openBehaviourCode as effect_open_behaviour_code } from '../../metadata/effects/open-behaviour-code.ts'
+import { toggleStepMore as effect_toggle_step_more } from '../../metadata/effects/toggle-step-more.ts'
 import { addEvent as effect_add_event } from '../../metadata/effects/add-event.ts'
 import { applyState as effect_apply_state } from '../../metadata/effects/apply-state.ts'
+import { applyI18nText as effect_apply_i18n_text } from '../../metadata/effects/apply-i18n-text.ts'
 import { applyExpressive as effect_apply_expressive } from '../../metadata/effects/apply-expressive.ts'
 import { applyPageSettings as effect_apply_page_settings } from '../../metadata/effects/apply-page-settings.ts'
 import { saveBehaviourCode as effect_save_behaviour_code } from '../../metadata/effects/save-behaviour-code.ts'
@@ -192,6 +194,10 @@ const sel_ui_addedEvents = (s: IState_ui) => s.addedEvents
 const sel_ui_propTextDraft = (s: IState_ui) => s.propTextDraft
 const sel_ui_fragmentParamDrafts = (s: IState_ui) => s.fragmentParamDrafts
 const sel_ui_columnCellDraft = (s: IState_ui) => s.columnCellDraft
+const sel_ui_stepMore = (s: IState_ui) => s.stepMore
+const sel_ui_stepPalette = (s: IState_ui) => s.stepPalette
+const sel_ui_stepTextDraft = (s: IState_ui) => s.stepTextDraft
+const sel_ui_stepInputDraft = (s: IState_ui) => s.stepInputDraft
 const sel_ui_previewState = (s: IState_ui) => s.previewState
 const sel_ui_stateTab = (s: IState_ui) => s.stateTab
 const sel_ui_datasetDraftKey = (s: IState_ui) => s.datasetDraftKey
@@ -660,6 +666,72 @@ export function useDerive_column_view(params?: Readonly<Record<string, unknown>>
       read_project_state,
       read_ui_locale,
       read_ui_columnCellDraft,
+      params
+    ]
+  )
+}
+export function useDerive_event_chains_view(params?: Readonly<Record<string, unknown>>) {
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_addedEvents = useSelect(store_ui, sel_ui_addedEvents)
+  const read_ui_stepMore = useSelect(store_ui, sel_ui_stepMore)
+  const read_ui_stepPalette = useSelect(store_ui, sel_ui_stepPalette)
+  const read_ui_stepTextDraft = useSelect(store_ui, sel_ui_stepTextDraft)
+  const read_ui_stepInputDraft = useSelect(store_ui, sel_ui_stepInputDraft)
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_event_chains_view as any)({
+            draft: { page: read_draft_page, selected: read_draft_selected },
+            project: {
+              projectId: read_project_projectId,
+              projects: read_project_projects,
+              state: read_project_state
+            },
+            ui: {
+              locale: read_ui_locale,
+              addedEvents: read_ui_addedEvents,
+              stepMore: read_ui_stepMore,
+              stepPalette: read_ui_stepPalette,
+              stepTextDraft: read_ui_stepTextDraft,
+              stepInputDraft: read_ui_stepInputDraft
+            }
+          })
+        : (compute_event_chains_view as any)(
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: {
+                locale: read_ui_locale,
+                addedEvents: read_ui_addedEvents,
+                stepMore: read_ui_stepMore,
+                stepPalette: read_ui_stepPalette,
+                stepTextDraft: read_ui_stepTextDraft,
+                stepInputDraft: read_ui_stepInputDraft
+              }
+            },
+            params
+          ),
+    [
+      read_draft_page,
+      read_draft_selected,
+      read_project_projectId,
+      read_project_projects,
+      read_project_state,
+      read_ui_locale,
+      read_ui_addedEvents,
+      read_ui_stepMore,
+      read_ui_stepPalette,
+      read_ui_stepTextDraft,
+      read_ui_stepInputDraft,
       params
     ]
   )
@@ -1591,20 +1663,20 @@ export const run_apply_layout = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
-export const run_apply_i18n_text = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_apply_i18n_text({
-    detail: detail as never,
-    stores: { draft: store_draft, project: store_project, ui: store_ui },
-    resources: { 'dev-server': resource_dev_server } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
 export const run_open_behaviour_code = (detail?: unknown, signal?: AbortSignal) => {
   return effect_open_behaviour_code({
     detail: detail as never,
     stores: { project: store_project, behaviour: store_behaviour, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_toggle_step_more = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_toggle_step_more({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
     raise: raiseAppError,
     signal
   })
@@ -1620,6 +1692,15 @@ export const run_add_event = (detail?: unknown, signal?: AbortSignal) => {
 }
 export const run_apply_state = (detail?: unknown, signal?: AbortSignal) => {
   return effect_apply_state({
+    detail: detail as never,
+    stores: { draft: store_draft, project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_apply_i18n_text = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_apply_i18n_text({
     detail: detail as never,
     stores: { draft: store_draft, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
