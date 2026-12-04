@@ -19,31 +19,6 @@ export type IPaletteGroup = {
   readonly items: readonly IPaletteItem[]
 }
 
-/**
- * Derived inspector view model for the selected node's
- * `motion`/`hooks`/`form`/`when`/`template`/chain-`when` layers.
- */
-export type INodeExtrasView = {
-  readonly nodeId: string
-  readonly motionJson: string
-  readonly hooksJson: string
-  readonly formModel: string
-  readonly formEngine: string
-  readonly formDiscriminator: string
-  readonly formLeavePrompt: string
-  readonly whenJson: string
-  readonly templateRowsJson: string
-  readonly templateItemKey: string
-  readonly templateRowSubscribe: boolean
-  readonly templateVirtualItemHeight: string
-  readonly templateVirtualOverscan: string
-  readonly templateVirtualHeight: string
-  readonly chainWhenEvent: string
-  readonly chainWhenJson: string
-  readonly eventNames: readonly string[]
-  readonly modelIds: readonly string[]
-}
-
 /** Structure operation dispatched by `StudioStructureToolbar`. */
 export type IStructureAction =
   | { readonly op: 'move'; readonly delta: -1 | 1 }

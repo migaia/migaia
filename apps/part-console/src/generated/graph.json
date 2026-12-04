@@ -7971,25 +7971,6 @@
       "propSpec": {}
     },
     {
-      "key": "part:studio:layer-extras-section",
-      "kind": "part",
-      "id": "studio:layer-extras-section",
-      "path": "packages/part-plugin-studio/src/parts/layer-extras-section/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-studio/src/parts/layer-extras-section/index.tsx",
-        "line": 69,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "studio",
-      "material": "StudioLayerExtrasSection",
-      "propSpec": {
-        "extras": "object",
-        "locale": "string",
-        "readOnly": "boolean"
-      }
-    },
-    {
       "key": "part:studio:toolbar",
       "kind": "part",
       "id": "studio:toolbar",

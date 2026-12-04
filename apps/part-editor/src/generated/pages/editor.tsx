@@ -58,7 +58,8 @@ import {
   run_apply_i18n_text,
   useDerive_dataset_view,
   useDerive_boundary_view,
-  useDerive_selection_extras,
+  useDerive_layer_extras_view,
+  run_edit_extras,
   useDerive_model_generator_view,
   run_apply_expressive,
   run_designer_write,
@@ -149,7 +150,6 @@ import { StudioEventAdd as Part_studio_event_add } from '@migaia/part-plugin-stu
 import { StudioLayerKvRow as Part_studio_layer_kv_row } from '@migaia/part-plugin-studio/parts/layer-kv-row'
 import { ThemeTokenEditor as Part_studio_theme_token_editor } from '@migaia/part-plugin-studio/parts/theme-token-editor'
 import { StudioA11yEditor as Part_studio_a11y_editor } from '@migaia/part-plugin-studio/parts/a11y-editor'
-import { StudioLayerExtrasSection as Part_studio_layer_extras_section } from '@migaia/part-plugin-studio/parts/layer-extras-section'
 import { StudioLayoutDesigner as Part_studio_layout_designer } from '@migaia/part-plugin-studio/parts/layout-designer'
 import { StudioCodeBlock as Part_studio_code_block } from '@migaia/part-plugin-studio/parts/code-block'
 import { StudioCodeEditor as Part_studio_code_editor } from '@migaia/part-plugin-studio/parts/code-editor'
@@ -8071,8 +8071,46 @@ const Node_boundary_editor = memo(function Node_boundary_editor() {
   )
 })
 
-/** Node "layer-extras-editor" · part studio:layer-extras-section · pages/editor.json */
-const Node_layer_extras_editor = memo(function Node_layer_extras_editor() {
+/** Node "layer-extras-title" · part shadcn:text · pages/editor.json */
+const Node_layer_extras_title = memo(function Node_layer_extras_title(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['title'] as any}
+      className={'text-xs font-medium text-foreground'}
+    />
+  )
+})
+
+/** Node "extras-field-label" · part shadcn:text · pages/editor.json */
+const Node_extras_field_label = memo(function Node_extras_field_label(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!(item as any)?.['showLabel']) return null
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['label'] as any}
+      className={'text-xs text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "extras-field-input" · part shadcn:input · pages/editor.json */
+const Node_extras_field_input = memo(function Node_extras_field_input(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -8080,27 +8118,358 @@ const Node_layer_extras_editor = memo(function Node_layer_extras_editor() {
       mountedRef.current = false
     }
   }, [])
-  const extras = (useDerive_selection_extras() as any)?.['extras']
-  const locale = useSelect(store_ui, sel_ui_locale)
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
-  const genRef_patch = useRef(0)
-  const onPatch = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_patch.current
-    try {
-      await run_patch_node(detail)
-      if (!mountedRef.current || genRef_patch.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_patch.current !== __gen) return
-      reportAppError(__unhandled, i18n)
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_layer_extras_view() as any)?.['readOnly']
+  const readOnly = (useDerive_layer_extras_view() as any)?.['readOnly']
+  const attr_aria_label = (item as any)?.['label']
+  const attr_data_mono = (item as any)?.['mono']
+  const attrs = useMemo(
+    () => ({ 'aria-label': attr_aria_label, 'data-mono': attr_data_mono }),
+    [attr_aria_label, attr_data_mono]
+  )
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_edit_extras({ field: (item as any)?.['field'], value: detail })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_blur = useRef(0)
+  const onBlur = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        if (Boolean((item as any)?.['commits'])) {
+          await run_patch_node({ op: 'extras-apply', section: (item as any)?.['section'] })
+          if (!mountedRef.current || genRef_blur.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_submit = useRef(0)
+  const onSubmit = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_submit.current
+      try {
+        if (Boolean((item as any)?.['commits'])) {
+          await run_patch_node({ op: 'extras-apply', section: (item as any)?.['section'] })
+          if (!mountedRef.current || genRef_submit.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  if (!(item as any)?.['isInput']) return null
+  return (
+    <Part_shadcn_input
+      testId={(item as any)?.['testId'] as any}
+      type={(item as any)?.['inputType'] as any}
+      value={(item as any)?.['value'] as any}
+      placeholder={(item as any)?.['placeholder'] as any}
+      disabled={disabled}
+      readOnly={readOnly}
+      attrs={attrs}
+      className={'h-8 text-xs text-foreground data-[mono=true]:font-mono'}
+      onChange={onChange}
+      onBlur={onBlur}
+      onSubmit={onSubmit}
+    />
+  )
+})
+
+/** Node "extras-field-select-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_extras_field_select_trigger = memo(function Node_extras_field_select_trigger(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_trigger
+      size={'default'}
+      testId={(item as any)?.['testId'] as any}
+      className={'h-8 text-xs'}
+    />
+  )
+})
+
+/** Node "extras-field-select-option" · part shadcn:select-item · pages/editor.json */
+const Node_extras_field_select_option = memo(function Node_extras_field_select_option(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+      className={'text-xs'}
+    />
+  )
+})
+
+/** Node "extras-field-select-options" · part shadcn:select-content · pages/editor.json */
+const Node_extras_field_select_options = memo(function Node_extras_field_select_options(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const tplRows = (item as any)?.['choices']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_extras_field_select_option
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "extras-field-select" · part shadcn:select · pages/editor.json */
+const Node_extras_field_select = memo(function Node_extras_field_select(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
     }
   }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_layer_extras_view() as any)?.['readOnly']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_edit_extras({ field: (item as any)?.['field'], value: detail })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        if (Boolean((item as any)?.['commits'])) {
+          await run_patch_node({ op: 'extras-apply', section: (item as any)?.['section'] })
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  if (!(item as any)?.['isSelect']) return null
   return (
-    <Part_studio_layer_extras_section
-      extras={extras}
-      locale={locale}
-      readOnly={readOnly}
-      onPatch={onPatch}
+    <Part_shadcn_select
+      value={(item as any)?.['value'] as any}
+      disabled={disabled}
+      onChange={onChange}
+    >
+      <Node_extras_field_select_trigger item={item} itemIndex={itemIndex} />
+      <Node_extras_field_select_options item={item} itemIndex={itemIndex} />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "extras-field-switch" · part shadcn:switch · pages/editor.json */
+const Node_extras_field_switch = memo(function Node_extras_field_switch(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_layer_extras_view() as any)?.['readOnly']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_edit_extras({ field: (item as any)?.['field'], value: detail })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  if (!(item as any)?.['isSwitch']) return null
+  return (
+    <Part_shadcn_switch
+      testId={(item as any)?.['testId'] as any}
+      checked={(item as any)?.['checked'] as any}
+      label={(item as any)?.['label'] as any}
+      disabled={disabled}
+      onChange={onChange}
     />
+  )
+})
+
+/** Node "extras-field" · part shadcn:stack · pages/editor.json */
+const Node_extras_field = memo(function Node_extras_field(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack gap={'1.5'}>
+      <Node_extras_field_label item={item} itemIndex={itemIndex} />
+      <Node_extras_field_input item={item} itemIndex={itemIndex} />
+      <Node_extras_field_select item={item} itemIndex={itemIndex} />
+      <Node_extras_field_switch item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "layer-extras-fields" · part shadcn:stack · pages/editor.json */
+const Node_layer_extras_fields = memo(function Node_layer_extras_fields(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const tplRows = (item as any)?.['fields']
+  return (
+    <Part_shadcn_stack gap={'3'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_extras_field
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "layer-extras-apply" · part shadcn:button · pages/editor.json */
+const Node_layer_extras_apply = memo(function Node_layer_extras_apply(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_layer_extras_view() as any)?.['readOnly']
+  const title = (useDerive_layer_extras_view() as any)?.['applyTitle']
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_patch_node({ op: 'extras-apply', section: (item as any)?.['key'] })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  if (!(item as any)?.['hasApply']) return null
+  return (
+    <Part_shadcn_button
+      variant={'outline'}
+      size={'default'}
+      testId={(item as any)?.['applyTestId'] as any}
+      label={t('studio:apply')}
+      disabled={disabled}
+      title={title}
+      className={'self-start'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "layer-extras-section" · part shadcn:stack · pages/editor.json */
+const Node_layer_extras_section = memo(function Node_layer_extras_section(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack
+      gap={'3'}
+      testId={(item as any)?.['testId'] as any}
+      className={'border-t border-border pt-4 first:border-t-0 first:pt-0'}
+    >
+      <Node_layer_extras_title item={item} itemIndex={itemIndex} />
+      <Node_layer_extras_fields item={item} itemIndex={itemIndex} />
+      <Node_layer_extras_apply item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "layer-extras-sections" · part shadcn:stack · pages/editor.json */
+const Node_layer_extras_sections = memo(function Node_layer_extras_sections() {
+  const tplRows = (useDerive_layer_extras_view() as any)?.['sections']
+  return (
+    <Part_shadcn_stack gap={'4'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_layer_extras_section
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "layer-extras-editor" · part shadcn:stack · pages/editor.json */
+const Node_layer_extras_editor = memo(function Node_layer_extras_editor() {
+  const cond_0 = (useDerive_layer_extras_view() as any)?.['visible']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack className={'rounded-lg border border-border bg-card p-3 text-xs'}>
+      <Node_layer_extras_sections />
+    </Part_shadcn_stack>
   )
 })
 

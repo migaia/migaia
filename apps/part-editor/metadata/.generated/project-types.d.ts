@@ -12,6 +12,7 @@ export type IProjectStoreId =
   | 'ui'
 export type IProjectDeriveId =
   | 'data-view'
+  | 'layer-extras-view'
   | 'page-settings-view'
   | 'boundary-view'
   | 'column-view'
@@ -21,7 +22,6 @@ export type IProjectDeriveId =
   | 'selection-depth'
   | 'prop-field-view'
   | 'agent-map-view'
-  | 'selection-extras'
   | 'unit-config-view'
   | 'fragment-param-view'
   | 'fragment-save-view'
@@ -97,6 +97,7 @@ export type IProjectEffectId =
   | 'graph-select'
   | 'load-presets'
   | 'reload-frame'
+  | 'edit-extras'
   | 'open-behaviour-code'
   | 'create-page'
   | 'toggle-palette-favourite'
@@ -265,7 +266,6 @@ export type IProjectPartId =
   | 'studio:editor-bar'
   | 'studio:shell'
   | 'studio:agent-map-bridge'
-  | 'studio:layer-extras-section'
   | 'studio:toolbar'
   | 'studio:status-badge'
   | 'studio:member-list'
@@ -428,6 +428,7 @@ export type IProjectUnitExports = {
   readonly 'store:presets': 'initial'
   readonly 'store:ui': 'initial'
   readonly 'derive:data-view': 'computeDataView'
+  readonly 'derive:layer-extras-view': 'computeLayerExtrasView'
   readonly 'derive:page-settings-view': 'computePageSettingsView'
   readonly 'derive:boundary-view': 'computeBoundaryView'
   readonly 'derive:column-view': 'computeColumnView'
@@ -437,7 +438,6 @@ export type IProjectUnitExports = {
   readonly 'derive:selection-depth': 'computeSelectionDepth'
   readonly 'derive:prop-field-view': 'computePropFieldView'
   readonly 'derive:agent-map-view': 'computeAgentMapView'
-  readonly 'derive:selection-extras': 'computeSelectionExtras'
   readonly 'derive:unit-config-view': 'computeUnitConfigView'
   readonly 'derive:fragment-param-view': 'computeFragmentParamView'
   readonly 'derive:fragment-save-view': 'computeFragmentSaveView'
@@ -526,6 +526,7 @@ export type IProjectUnitExports = {
   readonly 'effect:graph-select': 'graphSelect'
   readonly 'effect:load-presets': 'loadPresets'
   readonly 'effect:reload-frame': 'reloadFrame'
+  readonly 'effect:edit-extras': 'editExtras'
   readonly 'effect:open-behaviour-code': 'openBehaviourCode'
   readonly 'effect:create-page': 'createPage'
   readonly 'effect:toggle-palette-favourite': 'togglePaletteFavourite'
@@ -540,6 +541,7 @@ export type IProjectUnitExports = {
   readonly 'helper:step-edit-ui': 'markDraftCommitted' | 'firstUnitIds' | 'stepEditUi'
   readonly 'helper:designer-status': 'writingStatus' | 'writtenStatus'
   readonly 'helper:dataset-keys': 'isDatasetKeyAllowed' | 'datasetRows'
+  readonly 'helper:extras-sections': 'extrasSections'
   readonly 'helper:step-fields': 'FLOW_FIELDS' | 'argLabel' | 'stepArgs' | 'stepFields'
   readonly 'helper:step-arg-choices': 'unitsFor' | 'unitLabel' | 'argChoices'
   readonly 'helper:layout-page':
@@ -574,6 +576,7 @@ export type IProjectUnitExports = {
   readonly 'helper:text-draft': 'draftTextValues' | 'markTextCommitted'
   readonly 'helper:draft-write-order': 'draftWriteOrder'
   readonly 'helper:preset-drafts': 'withoutKey'
+  readonly 'helper:extras-apply': 'ExtrasSection' | 'isExtrasApply' | 'selectedExtrasPatch'
   readonly 'helper:e4-ops':
     | 'applyBaseLayoutClassName'
     | 'applyResponsiveLayoutPatch'
@@ -630,6 +633,7 @@ export type IProjectUnitExports = {
     | 'IKindChip'
     | 'IMapEdge'
     | 'IMapNode'
+  readonly 'helper:extras-section-specs': 'SECTIONS'
   readonly 'helper:step-arg-items': 'argItem'
   readonly 'helper:step-text': 'pageWithStepText'
   readonly 'helper:api-origin': 'setPartApiOrigin' | 'partApiUrl'
@@ -646,10 +650,12 @@ export type IProjectUnitExports = {
   readonly 'helper:graph-index': 'buildGraphNodeIndex'
   readonly 'helper:session': 'probeLocalDevHealth' | 'loadTicketSession'
   readonly 'helper:surface-tokens': 'SURFACE_STEPS' | 'surfaceStep' | 'withSurfaceStep'
+  readonly 'helper:class-name-patch': 'applyPatchOrClassName'
   readonly 'helper:palette-filter': 'matchesPalette'
   readonly 'helper:column-cell-props': 'readCellProps' | 'cellPropsText'
   readonly 'helper:page-title': 'resolvePageTitle' | 'resolveTextValues'
   readonly 'helper:boot': 'detectInitialLocale' | 'detectInitialThemeMode'
+  readonly 'helper:extras-patch': 'extrasPatch'
   readonly 'helper:step-path':
     | 'valueAt'
     | 'withValueAt'
@@ -688,6 +694,12 @@ export type IProjectUnitExports = {
     | 'snap'
     | 'STYLE_PROPS'
     | 'IPartLookup'
+  readonly 'helper:extras-fields':
+    | 'EXTRAS_DEFAULTS'
+    | 'DERIVE_PREFIX'
+    | 'MOTION_PRESETS'
+    | 'nodeExtrasFields'
+    | 'shownExtrasFields'
   readonly 'helper:event-options': 'handledEvents' | 'addableEvents'
   readonly 'helper:step-rows': 'stepRows'
   readonly 'helper:project-access': 'isProjectReadOnly'
@@ -860,7 +872,6 @@ export type IProjectUnitExports = {
   readonly 'part:studio:editor-bar': 'StudioEditorBar'
   readonly 'part:studio:shell': 'shellShortcutOf' | 'StudioShell'
   readonly 'part:studio:agent-map-bridge': 'AgentMapBridge'
-  readonly 'part:studio:layer-extras-section': 'StudioLayerExtrasSection'
   readonly 'part:studio:toolbar': 'StudioToolbar'
   readonly 'part:studio:status-badge': 'StudioStatusBadge'
   readonly 'part:studio:member-list': 'WorkbenchMemberList'
@@ -1480,6 +1491,17 @@ export type IProjectEffectContextMap = {
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
   }
+  readonly 'edit-extras': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: {
+      readonly draft: IStoreHandle<IProjectStoreState_draft>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+    }
+    readonly resources: {}
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
   readonly 'open-behaviour-code': {
     readonly detail: IProjectModel_studio_action
     readonly stores: {
@@ -1534,6 +1556,11 @@ export type IProjectDeriveDepsMap = {
     readonly project: IProjectStoreState_project
     readonly ui: IProjectStoreState_ui
   }
+  readonly 'layer-extras-view': {
+    readonly draft: IProjectStoreState_draft
+    readonly project: IProjectStoreState_project
+    readonly ui: IProjectStoreState_ui
+  }
   readonly 'page-settings-view': {
     readonly draft: IProjectStoreState_draft
     readonly project: IProjectStoreState_project
@@ -1576,10 +1603,6 @@ export type IProjectDeriveDepsMap = {
     readonly ui: IProjectStoreState_ui
   }
   readonly 'agent-map-view': { readonly ui: IProjectStoreState_ui }
-  readonly 'selection-extras': {
-    readonly draft: IProjectStoreState_draft
-    readonly project: IProjectStoreState_project
-  }
   readonly 'unit-config-view': {
     readonly project: IProjectStoreState_project
     readonly ui: IProjectStoreState_ui

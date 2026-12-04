@@ -251,7 +251,6 @@ export type {
   IWriteStatus
 } from './helpers/types.ts'
 export type {
-  INodeExtrasView,
   IPaletteGroup,
   IPaletteOrigin,
   IPresetBlock,

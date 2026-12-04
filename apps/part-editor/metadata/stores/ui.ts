@@ -4,6 +4,7 @@
  * editor, fragment parameter and error boundary drafts, and the model generator pick.
  */
 import { buildDefineTemplate, defineStore } from '@migaia/part-host'
+import type { IExtrasFields } from '../helpers/extras-fields.ts'
 import type { IWriteStatus } from '../types.ts'
 
 /** Active right-rail tab identifier. */
@@ -67,6 +68,12 @@ export type IStepInputDraft = {
   readonly owner: string
   readonly name: string
   readonly text: string
+}
+
+/** Layer extras fields typed for node `nodeId`; shown over its stored values while it is selected. */
+export type IExtrasDraft = {
+  readonly nodeId: string
+  readonly fields: IExtrasFields
 }
 
 /**
@@ -184,6 +191,8 @@ export type IUiState = {
   readonly stepTextDraft: ITextDraft
   /** Text typed into one plain step argument input. */
   readonly stepInputDraft: IStepInputDraft
+  /** Layer extras fields typed for the selected node. */
+  readonly extrasDraft: IExtrasDraft
 }
 
 /** Initial state of the UI store. */
@@ -238,7 +247,8 @@ export const initial: IUiState = {
   stepMore: [],
   stepPalette: null,
   stepTextDraft: { nodeId: '', name: '', zh: '', en: '', committed: false },
-  stepInputDraft: { owner: '', name: '', text: '' }
+  stepInputDraft: { owner: '', name: '', text: '' },
+  extrasDraft: { nodeId: '', fields: {} }
 }
 
 export default defineStore({

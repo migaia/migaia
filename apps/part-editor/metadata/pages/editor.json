@@ -7396,24 +7396,352 @@
                       },
                       {
                         "id": "layer-extras-editor",
-                        "part": "studio:layer-extras-section",
-                        "bind": {
-                          "extras": {
-                            "derive": "selection-extras",
-                            "select": "extras"
-                          },
-                          "locale": {
-                            "store": "ui",
-                            "select": "locale"
-                          },
-                          "readOnly": {
-                            "derive": "toolbar-view",
-                            "select": "readOnly"
-                          }
+                        "part": "shadcn:stack",
+                        "when": {
+                          "derive": "layer-extras-view",
+                          "select": "visible"
                         },
-                        "on": {
-                          "patch": "patch-node"
-                        }
+                        "className": "rounded-lg border border-border bg-card p-3 text-xs",
+                        "children": [
+                          {
+                            "id": "layer-extras-sections",
+                            "part": "shadcn:stack",
+                            "props": {
+                              "gap": "4"
+                            },
+                            "template": {
+                              "rows": {
+                                "derive": "layer-extras-view",
+                                "select": "sections"
+                              },
+                              "itemKey": "key"
+                            },
+                            "children": [
+                              {
+                                "id": "layer-extras-section",
+                                "part": "shadcn:stack",
+                                "className": "border-t border-border pt-4 first:border-t-0 first:pt-0",
+                                "props": {
+                                  "gap": "3",
+                                  "testId": {
+                                    "$item": "testId"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "id": "layer-extras-title",
+                                    "part": "shadcn:text",
+                                    "className": "text-xs font-medium text-foreground",
+                                    "props": {
+                                      "variant": "inherit",
+                                      "text": {
+                                        "$item": "title"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "layer-extras-fields",
+                                    "part": "shadcn:stack",
+                                    "props": {
+                                      "gap": "3"
+                                    },
+                                    "template": {
+                                      "rows": {
+                                        "$item": "fields"
+                                      },
+                                      "itemKey": "key"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "extras-field",
+                                        "part": "shadcn:stack",
+                                        "props": {
+                                          "gap": "1.5"
+                                        },
+                                        "children": [
+                                          {
+                                            "id": "extras-field-label",
+                                            "part": "shadcn:text",
+                                            "when": {
+                                              "$item": "showLabel"
+                                            },
+                                            "className": "text-xs text-muted-foreground",
+                                            "props": {
+                                              "variant": "inherit",
+                                              "text": {
+                                                "$item": "label"
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "id": "extras-field-input",
+                                            "part": "shadcn:input",
+                                            "when": {
+                                              "$item": "isInput"
+                                            },
+                                            "className": "h-8 text-xs text-foreground data-[mono=true]:font-mono",
+                                            "aria": {
+                                              "label": {
+                                                "$item": "label"
+                                              }
+                                            },
+                                            "data": {
+                                              "mono": {
+                                                "$item": "mono"
+                                              }
+                                            },
+                                            "props": {
+                                              "testId": {
+                                                "$item": "testId"
+                                              },
+                                              "type": {
+                                                "$item": "inputType"
+                                              },
+                                              "value": {
+                                                "$item": "value"
+                                              },
+                                              "placeholder": {
+                                                "$item": "placeholder"
+                                              }
+                                            },
+                                            "bind": {
+                                              "disabled": {
+                                                "derive": "layer-extras-view",
+                                                "select": "readOnly"
+                                              },
+                                              "readOnly": {
+                                                "derive": "layer-extras-view",
+                                                "select": "readOnly"
+                                              }
+                                            },
+                                            "on": {
+                                              "change": {
+                                                "steps": [
+                                                  {
+                                                    "effect": "edit-extras",
+                                                    "args": {
+                                                      "field": {
+                                                        "$item": "field"
+                                                      },
+                                                      "value": {
+                                                        "$event": true
+                                                      }
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "blur": {
+                                                "steps": [
+                                                  {
+                                                    "when": {
+                                                      "$item": "commits"
+                                                    },
+                                                    "effect": "patch-node",
+                                                    "args": {
+                                                      "op": "extras-apply",
+                                                      "section": {
+                                                        "$item": "section"
+                                                      }
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "submit": {
+                                                "steps": [
+                                                  {
+                                                    "when": {
+                                                      "$item": "commits"
+                                                    },
+                                                    "effect": "patch-node",
+                                                    "args": {
+                                                      "op": "extras-apply",
+                                                      "section": {
+                                                        "$item": "section"
+                                                      }
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "id": "extras-field-select",
+                                            "part": "shadcn:select",
+                                            "when": {
+                                              "$item": "isSelect"
+                                            },
+                                            "props": {
+                                              "value": {
+                                                "$item": "value"
+                                              }
+                                            },
+                                            "bind": {
+                                              "disabled": {
+                                                "derive": "layer-extras-view",
+                                                "select": "readOnly"
+                                              }
+                                            },
+                                            "on": {
+                                              "change": {
+                                                "steps": [
+                                                  {
+                                                    "effect": "edit-extras",
+                                                    "args": {
+                                                      "field": {
+                                                        "$item": "field"
+                                                      },
+                                                      "value": {
+                                                        "$event": true
+                                                      }
+                                                    }
+                                                  },
+                                                  {
+                                                    "when": {
+                                                      "$item": "commits"
+                                                    },
+                                                    "effect": "patch-node",
+                                                    "args": {
+                                                      "op": "extras-apply",
+                                                      "section": {
+                                                        "$item": "section"
+                                                      }
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "children": [
+                                              {
+                                                "id": "extras-field-select-trigger",
+                                                "part": "shadcn:select-trigger",
+                                                "className": "h-8 text-xs",
+                                                "props": {
+                                                  "size": "default",
+                                                  "testId": {
+                                                    "$item": "testId"
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "id": "extras-field-select-options",
+                                                "part": "shadcn:select-content",
+                                                "template": {
+                                                  "rows": {
+                                                    "$item": "choices"
+                                                  },
+                                                  "itemKey": "value"
+                                                },
+                                                "children": [
+                                                  {
+                                                    "id": "extras-field-select-option",
+                                                    "part": "shadcn:select-item",
+                                                    "className": "text-xs",
+                                                    "props": {
+                                                      "value": {
+                                                        "$item": "value"
+                                                      },
+                                                      "text": {
+                                                        "$item": "label"
+                                                      }
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "id": "extras-field-switch",
+                                            "part": "shadcn:switch",
+                                            "when": {
+                                              "$item": "isSwitch"
+                                            },
+                                            "props": {
+                                              "testId": {
+                                                "$item": "testId"
+                                              },
+                                              "checked": {
+                                                "$item": "checked"
+                                              },
+                                              "label": {
+                                                "$item": "label"
+                                              }
+                                            },
+                                            "bind": {
+                                              "disabled": {
+                                                "derive": "layer-extras-view",
+                                                "select": "readOnly"
+                                              }
+                                            },
+                                            "on": {
+                                              "change": {
+                                                "steps": [
+                                                  {
+                                                    "effect": "edit-extras",
+                                                    "args": {
+                                                      "field": {
+                                                        "$item": "field"
+                                                      },
+                                                      "value": {
+                                                        "$event": true
+                                                      }
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "id": "layer-extras-apply",
+                                    "part": "shadcn:button",
+                                    "when": {
+                                      "$item": "hasApply"
+                                    },
+                                    "className": "self-start",
+                                    "props": {
+                                      "variant": "outline",
+                                      "size": "default",
+                                      "testId": {
+                                        "$item": "applyTestId"
+                                      },
+                                      "label": {
+                                        "$t": "studio:apply"
+                                      }
+                                    },
+                                    "bind": {
+                                      "disabled": {
+                                        "derive": "layer-extras-view",
+                                        "select": "readOnly"
+                                      },
+                                      "title": {
+                                        "derive": "layer-extras-view",
+                                        "select": "applyTitle"
+                                      }
+                                    },
+                                    "on": {
+                                      "press": {
+                                        "steps": [
+                                          {
+                                            "effect": "patch-node",
+                                            "args": {
+                                              "op": "extras-apply",
+                                              "section": {
+                                                "$item": "key"
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
                       },
                       {
                         "id": "advanced-tools-panel",

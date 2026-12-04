@@ -4,9 +4,10 @@
  */
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
-import { applyNodePatch } from '../helpers/draft-ops.ts'
 import { draftWriteOrder } from '../helpers/draft-write-order.ts'
 import { appendHistoryStep } from '../helpers/e4-ops.ts'
+import { applyPatchOrClassName } from '../helpers/class-name-patch.ts'
+import { isExtrasApply, selectedExtrasPatch, type IExtrasApply } from '../helpers/extras-apply.ts'
 import { isUnsavedLayoutPage } from '../helpers/layout-page.ts'
 import { normalizePropFieldPatch, type IPropFieldPatch } from '../helpers/prop-field-patch.ts'
 import { normalizeStepEdit } from '../helpers/step-edit.ts'
@@ -18,38 +19,6 @@ import type { IProjectState } from '../stores/project.ts'
 import type { IUiState } from '../stores/ui.ts'
 import type { INode, INodePatch, IPage, IState, IWritePageResult } from '../types.ts'
 import { executeI18nTextCommit } from './apply-i18n-text.ts'
-
-/** Returns a new node tree with `className` updated on `targetId`. */
-function patchNodeClassName(node: INode, targetId: string, value: string): INode {
-  if (node.id === targetId) {
-    const trimmed = value.trim()
-    const next = { ...(node as Record<string, unknown>) }
-    if (trimmed === '') delete next.className
-    else next.className = trimmed
-    return next as INode
-  }
-  if (!node.children || node.children.length === 0) return node
-  let changed = false
-  const nextChildren = node.children.map((child) => {
-    const updated = patchNodeClassName(child, targetId, value)
-    if (updated !== child) changed = true
-    return updated
-  })
-  return changed ? { ...node, children: nextChildren } : node
-}
-
-/** Applies either a standard `INodePatch` or a `className` patch to `page`. */
-function applyPatchOrClassName(
-  page: IPage,
-  selectedId: string,
-  patch: INodePatch | { readonly op: 'className'; readonly value?: string }
-): IPage | undefined {
-  if (patch.op === 'className') {
-    const nextRoot = patchNodeClassName(page.root, selectedId, String(patch.value ?? ''))
-    return nextRoot === page.root ? page : { ...page, root: nextRoot }
-  }
-  return applyNodePatch(page, selectedId, patch)
-}
 
 export default defineEffect({
   run: 'patchNode',
@@ -65,8 +34,18 @@ export default defineEffect({
  * it.
  */
 export async function patchNode(ctx: IProjectEffectContext<'patch-node'>): Promise<void> {
-  const detail = ctx.detail as INodePatch | IPropFieldPatch | IStepEdit | undefined
+  const detail = ctx.detail as INodePatch | IPropFieldPatch | IStepEdit | IExtrasApply | undefined
   if (!detail) return
+  if (isExtrasApply(detail)) {
+    const draft = ctx.stores.draft.get() as IDraftState
+    /** Layer patch of the section. */
+    const patch =
+      draft.page && draft.selected
+        ? selectedExtrasPatch(draft.page, draft.selected, ctx.stores.ui.get() as never, detail)
+        : undefined
+    if (patch) await writeNodePatch(ctx, patch)
+    return
+  }
   if (isStepEdit(detail)) {
     await draftWriteOrder.run(() => writeStepEdit(ctx, detail))
     return

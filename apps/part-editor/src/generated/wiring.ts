@@ -46,7 +46,7 @@ import { computeSurfaceView as compute_surface_view } from '../../metadata/deriv
 import { computeStateView as compute_state_view } from '../../metadata/derives/state-view.ts'
 import { computeDatasetView as compute_dataset_view } from '../../metadata/derives/dataset-view.ts'
 import { computeBoundaryView as compute_boundary_view } from '../../metadata/derives/boundary-view.ts'
-import { computeSelectionExtras as compute_selection_extras } from '../../metadata/derives/selection-extras.ts'
+import { computeLayerExtrasView as compute_layer_extras_view } from '../../metadata/derives/layer-extras-view.ts'
 import { computeModelGeneratorView as compute_model_generator_view } from '../../metadata/derives/model-generator-view.ts'
 import { computeCodeView as compute_code_view } from '../../metadata/derives/code-view.ts'
 import { computePageSettingsView as compute_page_settings_view } from '../../metadata/derives/page-settings-view.ts'
@@ -97,6 +97,7 @@ import { toggleStepMore as effect_toggle_step_more } from '../../metadata/effect
 import { addEvent as effect_add_event } from '../../metadata/effects/add-event.ts'
 import { applyState as effect_apply_state } from '../../metadata/effects/apply-state.ts'
 import { applyI18nText as effect_apply_i18n_text } from '../../metadata/effects/apply-i18n-text.ts'
+import { editExtras as effect_edit_extras } from '../../metadata/effects/edit-extras.ts'
 import { applyExpressive as effect_apply_expressive } from '../../metadata/effects/apply-expressive.ts'
 import { applyPageSettings as effect_apply_page_settings } from '../../metadata/effects/apply-page-settings.ts'
 import { saveBehaviourCode as effect_save_behaviour_code } from '../../metadata/effects/save-behaviour-code.ts'
@@ -203,6 +204,7 @@ const sel_ui_stateTab = (s: IState_ui) => s.stateTab
 const sel_ui_datasetDraftKey = (s: IState_ui) => s.datasetDraftKey
 const sel_ui_datasetDraftValue = (s: IState_ui) => s.datasetDraftValue
 const sel_ui_boundaryDraft = (s: IState_ui) => s.boundaryDraft
+const sel_ui_extrasDraft = (s: IState_ui) => s.extrasDraft
 const sel_ui_generatorModel = (s: IState_ui) => s.generatorModel
 const sel_ui_pageRouteDraft = (s: IState_ui) => s.pageRouteDraft
 const sel_ui_pageTextDraft = (s: IState_ui) => s.pageTextDraft
@@ -879,25 +881,48 @@ export function useDerive_boundary_view(params?: Readonly<Record<string, unknown
     [read_draft_page, read_draft_selected, read_project_state, read_ui_boundaryDraft, params]
   )
 }
-export function useDerive_selection_extras(params?: Readonly<Record<string, unknown>>) {
+export function useDerive_layer_extras_view(params?: Readonly<Record<string, unknown>>) {
   const read_draft_page = useSelect(store_draft, sel_draft_page)
   const read_draft_selected = useSelect(store_draft, sel_draft_selected)
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
   const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_extrasDraft = useSelect(store_ui, sel_ui_extrasDraft)
   return useMemo(
     () =>
       params === undefined
-        ? (compute_selection_extras as any)({
+        ? (compute_layer_extras_view as any)({
             draft: { page: read_draft_page, selected: read_draft_selected },
-            project: { state: read_project_state }
+            project: {
+              projectId: read_project_projectId,
+              projects: read_project_projects,
+              state: read_project_state
+            },
+            ui: { locale: read_ui_locale, extrasDraft: read_ui_extrasDraft }
           })
-        : (compute_selection_extras as any)(
+        : (compute_layer_extras_view as any)(
             {
               draft: { page: read_draft_page, selected: read_draft_selected },
-              project: { state: read_project_state }
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: { locale: read_ui_locale, extrasDraft: read_ui_extrasDraft }
             },
             params
           ),
-    [read_draft_page, read_draft_selected, read_project_state, params]
+    [
+      read_draft_page,
+      read_draft_selected,
+      read_project_projectId,
+      read_project_projects,
+      read_project_state,
+      read_ui_locale,
+      read_ui_extrasDraft,
+      params
+    ]
   )
 }
 export function useDerive_model_generator_view(params?: Readonly<Record<string, unknown>>) {
@@ -1704,6 +1729,15 @@ export const run_apply_i18n_text = (detail?: unknown, signal?: AbortSignal) => {
     detail: detail as never,
     stores: { draft: store_draft, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_edit_extras = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_edit_extras({
+    detail: detail as never,
+    stores: { draft: store_draft, ui: store_ui },
+    resources: {} as never,
     raise: raiseAppError,
     signal
   })

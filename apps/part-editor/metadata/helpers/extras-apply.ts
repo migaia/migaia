@@ -1,0 +1,48 @@
+/**
+ * Layer extras sections and the request that applies one: `patch-node` turns it into the layer
+ * patch of the selected node, built from the values the inspector shows for it.
+ */
+import { defineHelper } from '@migaia/part-host'
+import type { IUiState } from '../stores/ui.ts'
+import type { INodePatch, IPage } from '../types.ts'
+import { shownExtrasFields } from './extras-fields.ts'
+import { extrasPatch } from './extras-patch.ts'
+import { locate } from './tree.ts'
+
+/** Layer extras sections; each applies one node layer. */
+export const ExtrasSection = {
+  motion: 'motion',
+  hooks: 'hooks',
+  form: 'form',
+  when: 'when',
+  template: 'template'
+} as const
+
+export type ExtrasSection = keyof typeof ExtrasSection
+
+/** Request to apply section `section` of the selected node from its shown field values. */
+export type IExtrasApply = { readonly op: 'extras-apply'; readonly section: ExtrasSection }
+
+/** True when `detail` asks to apply a layer extras section. */
+export function isExtrasApply(detail: unknown): detail is IExtrasApply {
+  return (
+    detail !== null &&
+    typeof detail === 'object' &&
+    (detail as { readonly op?: unknown }).op === 'extras-apply' &&
+    Object.hasOwn(ExtrasSection, (detail as { readonly section?: unknown }).section as string)
+  )
+}
+
+/** Patch of `apply` on node `selected` of `page`; undefined when the node is gone. */
+export function selectedExtrasPatch(
+  page: IPage,
+  selected: string,
+  ui: IUiState,
+  apply: IExtrasApply
+): INodePatch | undefined {
+  /** Selected node. */
+  const node = locate(page.root, selected)?.node
+  return node && extrasPatch(apply.section, shownExtrasFields(node, ui.extrasDraft), node)
+}
+
+export default defineHelper({})
