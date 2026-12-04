@@ -226,7 +226,7 @@ describe('console page heads, empty states and alerts', () => {
     }
   })
 
-  it('compose dialogs from shadcn dialog parts with a ts-dialog header and body', () => {
+  it('compose dialogs from shadcn dialog parts with a ts-dialog header, a description and a body', () => {
     /** Dialogs found in metadata. */
     const dialogs = nodesOfPart('shadcn:dialog')
     expect(dialogs.length).toBeGreaterThanOrEqual(20)
@@ -253,7 +253,7 @@ describe('console page heads, empty states and alerts', () => {
           ['shadcn:stack', 'ts-dialog-b']
         ],
         'shadcn:dialog-title',
-        (header?.children ?? []).slice(1).map(() => 'shadcn:dialog-description')
+        ['shadcn:dialog-description']
       ])
     }
   })

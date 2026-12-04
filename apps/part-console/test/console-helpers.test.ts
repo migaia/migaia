@@ -3,9 +3,11 @@
  *
  * - Link Local Folder dialog (supported formats only, signed-in email populated, readable preview);
  * - Project Map inspector contract row & edge kind localization (`path` -> localized label in zh/en);
- * - Materials tokens derive (no locale ternary for `messageMatrixLocale`).
+ * - Materials tokens derive (no locale ternary for `messageMatrixLocale`);
+ * - History view derive (restore confirmation open only while a version id is pending).
  */
 import { describe, expect, it } from 'vitest'
+import { computeHistoryView } from '../metadata/derives/history-view.ts'
 import { computeMaterialsTokensView } from '../metadata/derives/materials-tokens-view.ts'
 import { computeProjectDialogsView } from '../metadata/derives/project-dialogs-view.ts'
 import { bcp47Locale } from '../metadata/helpers/format.ts'
@@ -161,4 +163,10 @@ describe('console metadata helper and derive regressions', () => {
       await server.stop()
     }
   }, 30_000)
+
+  it('opens the restore confirmation only while a version id is pending', () => {
+    expect(
+      ['', 'latest'].map((id) => computeHistoryView({ ui: { restoreVersionId: id } }).restoreOpen)
+    ).toEqual([false, true])
+  })
 })
