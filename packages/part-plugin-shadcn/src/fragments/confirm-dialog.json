@@ -21,51 +21,112 @@
     "id": "confirm-dialog-root",
     "part": "shadcn:dialog",
     "props": {
-      "title": "Confirm Action",
-      "description": "Please confirm that you want to continue.",
-      "triggerLabel": "Confirm",
-      "dismiss": {
-        "escape": true,
-        "outside": false
-      },
-      "testId": "confirm-dialog"
+      "open": {
+        "$prop": "open"
+      }
     },
     "children": [
       {
-        "id": "confirm-dialog-body",
-        "part": "shadcn:stack",
-        "slot": "body",
-        "props": {
-          "direction": "column",
-          "gap": "2"
-        }
+        "id": "confirm-dialog-trigger",
+        "part": "shadcn:dialog-trigger",
+        "children": [
+          {
+            "id": "confirm-dialog-trigger-button",
+            "part": "shadcn:button",
+            "props": {
+              "label": {
+                "$prop": "triggerLabel",
+                "default": "Confirm"
+              },
+              "variant": "outline"
+            }
+          }
+        ]
       },
       {
-        "id": "confirm-dialog-footer",
-        "part": "shadcn:stack",
+        "id": "confirm-dialog-content",
+        "part": "shadcn:dialog-content",
         "props": {
-          "direction": "row",
-          "justify": "end",
-          "gap": "2"
+          "dismiss": {
+            "$prop": "dismiss",
+            "default": {
+              "escape": true,
+              "outside": false
+            }
+          },
+          "testId": {
+            "$prop": "testId",
+            "default": "confirm-dialog"
+          }
         },
         "children": [
           {
-            "id": "confirm-dialog-cancel",
-            "part": "shadcn:button",
+            "id": "confirm-dialog-header",
+            "part": "shadcn:dialog-header",
+            "children": [
+              {
+                "id": "confirm-dialog-title",
+                "part": "shadcn:dialog-title",
+                "props": {
+                  "text": {
+                    "$prop": "title",
+                    "default": "Confirm Action"
+                  }
+                }
+              },
+              {
+                "id": "confirm-dialog-description",
+                "part": "shadcn:dialog-description",
+                "props": {
+                  "text": {
+                    "$prop": "description",
+                    "default": "Please confirm that you want to continue."
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "confirm-dialog-body",
+            "part": "shadcn:stack",
+            "slot": "body",
             "props": {
-              "label": "Cancel",
-              "variant": "outline",
-              "testId": "confirm-dialog-cancel"
+              "direction": "column",
+              "gap": "2"
             }
           },
           {
-            "id": "confirm-dialog-confirm",
-            "part": "shadcn:button",
-            "props": {
-              "label": "Confirm",
-              "variant": "default",
-              "testId": "confirm-dialog-confirm"
-            }
+            "id": "confirm-dialog-footer",
+            "part": "shadcn:dialog-footer",
+            "children": [
+              {
+                "id": "confirm-dialog-cancel",
+                "part": "shadcn:button",
+                "props": {
+                  "label": {
+                    "$prop": "cancelLabel",
+                    "default": "Cancel"
+                  },
+                  "variant": "outline",
+                  "testId": "confirm-dialog-cancel"
+                }
+              },
+              {
+                "id": "confirm-dialog-confirm",
+                "part": "shadcn:button",
+                "props": {
+                  "label": {
+                    "$prop": "confirmLabel",
+                    "default": "Confirm"
+                  },
+                  "variant": {
+                    "$prop": "confirmVariant",
+                    "default": "default"
+                  },
+                  "testId": "confirm-dialog-confirm"
+                }
+              }
+            ]
           }
         ]
       }

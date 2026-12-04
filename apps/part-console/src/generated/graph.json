@@ -2251,39 +2251,31 @@
       }
     },
     {
-      "key": "part:shadcn:drawer",
+      "key": "part:shadcn:alert-dialog-description",
       "kind": "part",
-      "id": "shadcn:drawer",
+      "id": "shadcn:alert-dialog-description",
       "title": {
-        "zh": "抽屉",
-        "en": "Drawer"
+        "zh": "确认说明",
+        "en": "Alert dialog description"
       },
       "description": {
-        "zh": "从屏幕边缘滑出的交互抽屉面板",
-        "en": "Edge-docked mobile-friendly drawer panel with optional handle bar."
+        "zh": "确认说明文字",
+        "en": "Alert dialog description text."
       },
-      "path": "packages/part-plugin-shadcn/src/parts/drawer/index.tsx",
+      "path": "packages/part-plugin-shadcn/src/parts/alert-dialog-description/index.tsx",
       "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/drawer/index.tsx",
-        "line": 81,
+        "file": "packages/part-plugin-shadcn/src/parts/alert-dialog-description/index.tsx",
+        "line": 44,
         "column": 8
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnDrawer",
+      "material": "ShadcnAlertDialogDescription",
       "propSpec": {
-        "open": "boolean",
-        "defaultOpen": "boolean",
-        "title": "string",
-        "description": "string",
-        "triggerLabel": "string",
-        "direction": {
-          "type": "string",
-          "options": ["bottom", "top", "left", "right"]
-        },
+        "text": "string",
+        "className": "string",
         "testId": "string"
-      },
-      "slots": ["trigger"]
+      }
     },
     {
       "key": "part:shadcn:pagination",
@@ -2393,33 +2385,26 @@
       "kind": "part",
       "id": "shadcn:tooltip",
       "title": {
-        "zh": "文字提示",
+        "zh": "工具提示",
         "en": "Tooltip"
       },
       "description": {
-        "zh": "鼠标悬停时显示的简短文字提示",
-        "en": "Accessible hover/focus tooltip wrapping child content or trigger text."
+        "zh": "悬停提示根节点；触发器与内容由 shadcn:tooltip-* 组合",
+        "en": "Tooltip root; compose its trigger and content from shadcn:tooltip-* parts."
       },
       "path": "packages/part-plugin-shadcn/src/parts/tooltip/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tooltip/index.tsx",
-        "line": 57,
+        "line": 38,
         "column": 8
       },
       "origin": "plugin",
       "source": "shadcn",
       "material": "ShadcnTooltip",
       "propSpec": {
-        "content": "string",
-        "triggerLabel": "string",
-        "side": {
-          "type": "string",
-          "options": ["top", "right", "bottom", "left"]
-        },
         "delayDuration": "number",
-        "testId": "string"
-      },
-      "slots": ["trigger"]
+        "defaultOpen": "boolean"
+      }
     },
     {
       "key": "part:shadcn:tianshu-upgrade-diff",
@@ -2527,6 +2512,62 @@
         "rows": "array",
         "footerLeft": "string",
         "footerRight": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:dropdown-menu-separator",
+      "kind": "part",
+      "id": "shadcn:dropdown-menu-separator",
+      "title": {
+        "zh": "下拉菜单分隔线",
+        "en": "Dropdown menu separator"
+      },
+      "description": {
+        "zh": "菜单项分组之间的分隔线",
+        "en": "Rule between groups of menu items."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/dropdown-menu-separator/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/dropdown-menu-separator/index.tsx",
+        "line": 32,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnDropdownMenuSeparator",
+      "propSpec": {
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:hover-card-content",
+      "kind": "part",
+      "id": "shadcn:hover-card-content",
+      "title": {
+        "zh": "悬停卡片内容",
+        "en": "Hover card content"
+      },
+      "description": {
+        "zh": "悬停时显示的卡片面板",
+        "en": "Card panel shown on hover."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/hover-card-content/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/hover-card-content/index.tsx",
+        "line": 38,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnHoverCardContent",
+      "propSpec": {
+        "side": {
+          "type": "string",
+          "options": ["top", "right", "bottom", "left"]
+        },
+        "className": "string",
+        "testId": "string"
       }
     },
     {
@@ -2790,6 +2831,63 @@
       }
     },
     {
+      "key": "part:shadcn:alert-dialog-content",
+      "kind": "part",
+      "id": "shadcn:alert-dialog-content",
+      "title": {
+        "zh": "确认对话框内容",
+        "en": "Alert dialog content"
+      },
+      "description": {
+        "zh": "确认对话框的居中面板与遮罩",
+        "en": "Centered panel and overlay of an alert dialog."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/alert-dialog-content/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/alert-dialog-content/index.tsx",
+        "line": 50,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnAlertDialogContent",
+      "propSpec": {
+        "dismiss": "object",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:sheet-content",
+      "kind": "part",
+      "id": "shadcn:sheet-content",
+      "title": {
+        "zh": "侧边抽屉内容",
+        "en": "Sheet content"
+      },
+      "description": {
+        "zh": "从屏幕一侧滑入的对话框面板，放在 shadcn:dialog 内",
+        "en": "Dialog panel sliding in from one side; place it inside shadcn:dialog."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/sheet-content/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/sheet-content/index.tsx",
+        "line": 55,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnSheetContent",
+      "propSpec": {
+        "side": {
+          "type": "string",
+          "options": ["top", "right", "bottom", "left"]
+        },
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:tianshu-settings-section",
       "kind": "part",
       "id": "shadcn:tianshu-settings-section",
@@ -2815,17 +2913,17 @@
       "kind": "part",
       "id": "shadcn:alert-dialog",
       "title": {
-        "zh": "确认弹窗",
-        "en": "Alert Dialog"
+        "zh": "确认对话框",
+        "en": "Alert dialog"
       },
       "description": {
-        "zh": "需要用户明确确认的阻断式确认弹窗",
-        "en": "Blocking confirmation modal requiring explicit confirm or cancel response."
+        "zh": "需要用户确认的对话框根节点；内容由 shadcn:alert-dialog-* 组合",
+        "en": "Confirmation dialog root; compose its parts from shadcn:alert-dialog-* parts."
       },
       "path": "packages/part-plugin-shadcn/src/parts/alert-dialog/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/alert-dialog/index.tsx",
-        "line": 103,
+        "line": 50,
         "column": 8
       },
       "origin": "plugin",
@@ -2833,18 +2931,34 @@
       "material": "ShadcnAlertDialog",
       "propSpec": {
         "open": "boolean",
-        "defaultOpen": "boolean",
-        "title": "string",
-        "description": "string",
-        "triggerLabel": "string",
-        "confirmLabel": "string",
-        "cancelLabel": "string",
-        "destructive": "boolean",
-        "showClose": "boolean",
-        "dismiss": "object",
-        "testId": "string"
+        "defaultOpen": "boolean"
+      }
+    },
+    {
+      "key": "part:shadcn:dropdown-menu-trigger",
+      "kind": "part",
+      "id": "shadcn:dropdown-menu-trigger",
+      "title": {
+        "zh": "下拉菜单触发器",
+        "en": "Dropdown menu trigger"
       },
-      "slots": ["trigger"]
+      "description": {
+        "zh": "点击或悬停时打开下拉菜单的节点",
+        "en": "Node that opens the dropdown menu."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/dropdown-menu-trigger/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/dropdown-menu-trigger/index.tsx",
+        "line": 37,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnDropdownMenuTrigger",
+      "propSpec": {
+        "className": "string",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-integration-card",
@@ -3009,6 +3123,39 @@
       }
     },
     {
+      "key": "part:shadcn:dropdown-menu-item",
+      "kind": "part",
+      "id": "shadcn:dropdown-menu-item",
+      "title": {
+        "zh": "下拉菜单项",
+        "en": "Dropdown menu item"
+      },
+      "description": {
+        "zh": "一个菜单项，选中时上报 value",
+        "en": "One menu entry that reports its value when selected."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/dropdown-menu-item/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/dropdown-menu-item/index.tsx",
+        "line": 67,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnDropdownMenuItem",
+      "propSpec": {
+        "text": "string",
+        "value": "string",
+        "disabled": "boolean",
+        "variant": {
+          "type": "string",
+          "options": ["default", "destructive"]
+        },
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:accordion",
       "kind": "part",
       "id": "shadcn:accordion",
@@ -3159,6 +3306,32 @@
       }
     },
     {
+      "key": "part:shadcn:dialog-header",
+      "kind": "part",
+      "id": "shadcn:dialog-header",
+      "title": {
+        "zh": "对话框头部",
+        "en": "Dialog header"
+      },
+      "description": {
+        "zh": "对话框头部布局",
+        "en": "Dialog header layout."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/dialog-header/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/dialog-header/index.tsx",
+        "line": 35,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnDialogHeader",
+      "propSpec": {
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:tianshu-editor-layout",
       "kind": "part",
       "id": "shadcn:tianshu-editor-layout",
@@ -3206,35 +3379,27 @@
       "kind": "part",
       "id": "shadcn:hover-card",
       "title": {
-        "zh": "悬浮卡片",
-        "en": "Hover Card"
+        "zh": "悬停卡片",
+        "en": "Hover card"
       },
       "description": {
-        "zh": "鼠标悬停时展示补充信息的悬浮卡片",
-        "en": "Rich preview card revealed on hover or focus."
+        "zh": "悬停时显示的卡片根节点；触发器与内容由 shadcn:hover-card-* 组合",
+        "en": "Hover card root; compose its trigger and content from shadcn:hover-card-* parts."
       },
       "path": "packages/part-plugin-shadcn/src/parts/hover-card/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/hover-card/index.tsx",
-        "line": 61,
+        "line": 41,
         "column": 8
       },
       "origin": "plugin",
       "source": "shadcn",
       "material": "ShadcnHoverCard",
       "propSpec": {
-        "triggerLabel": "string",
-        "title": "string",
-        "description": "string",
         "openDelay": "number",
         "closeDelay": "number",
-        "side": {
-          "type": "string",
-          "options": ["top", "right", "bottom", "left"]
-        },
-        "testId": "string"
-      },
-      "slots": ["trigger"]
+        "defaultOpen": "boolean"
+      }
     },
     {
       "key": "part:shadcn:tianshu-toast-stack",
@@ -3389,6 +3554,33 @@
       }
     },
     {
+      "key": "part:shadcn:alert-dialog-title",
+      "kind": "part",
+      "id": "shadcn:alert-dialog-title",
+      "title": {
+        "zh": "确认标题",
+        "en": "Alert dialog title"
+      },
+      "description": {
+        "zh": "确认标题文字",
+        "en": "Alert dialog title text."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/alert-dialog-title/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/alert-dialog-title/index.tsx",
+        "line": 41,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnAlertDialogTitle",
+      "propSpec": {
+        "text": "string",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:tianshu-empty-state",
       "kind": "part",
       "id": "shadcn:tianshu-empty-state",
@@ -3417,36 +3609,22 @@
         "en": "Dropdown Menu"
       },
       "description": {
-        "zh": "点击按钮展开的下拉操作菜单",
-        "en": "Action menu triggered by a button and backed by Radix DropdownMenu."
+        "zh": "下拉菜单根节点；触发器、内容与菜单项由 shadcn:dropdown-menu-* 组合",
+        "en": "Dropdown menu root; compose trigger, content and items from shadcn:dropdown-menu-* parts."
       },
       "path": "packages/part-plugin-shadcn/src/parts/dropdown-menu/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/dropdown-menu/index.tsx",
-        "line": 84,
+        "line": 41,
         "column": 8
       },
       "origin": "plugin",
       "source": "shadcn",
       "material": "ShadcnDropdownMenu",
       "propSpec": {
-        "triggerLabel": "string",
-        "triggerVariant": {
-          "type": "string",
-          "options": ["default", "outline", "secondary", "ghost", "destructive"]
-        },
-        "triggerSize": {
-          "type": "string",
-          "options": ["default", "sm", "lg", "icon"]
-        },
-        "items": "array",
-        "align": {
-          "type": "string",
-          "options": ["start", "center", "end"]
-        },
-        "testId": "string"
-      },
-      "slots": ["trigger"]
+        "open": "boolean",
+        "defaultOpen": "boolean"
+      }
     },
     {
       "key": "part:shadcn:slider",
@@ -3512,6 +3690,32 @@
       }
     },
     {
+      "key": "part:shadcn:hover-card-trigger",
+      "kind": "part",
+      "id": "shadcn:hover-card-trigger",
+      "title": {
+        "zh": "悬停卡片触发器",
+        "en": "Hover card trigger"
+      },
+      "description": {
+        "zh": "点击或悬停时打开悬停卡片的节点",
+        "en": "Node that opens the hover card."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/hover-card-trigger/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/hover-card-trigger/index.tsx",
+        "line": 37,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnHoverCardTrigger",
+      "propSpec": {
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:alert-title",
       "kind": "part",
       "id": "shadcn:alert-title",
@@ -3534,6 +3738,33 @@
       "material": "ShadcnAlertTitle",
       "propSpec": {
         "text": "string",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:alert-dialog-close",
+      "kind": "part",
+      "id": "shadcn:alert-dialog-close",
+      "title": {
+        "zh": "确认对话框关闭按钮",
+        "en": "Alert dialog close"
+      },
+      "description": {
+        "zh": "取消并关闭确认对话框的角落图标按钮",
+        "en": "Corner icon button that cancels and closes the alert dialog."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/alert-dialog-close/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/alert-dialog-close/index.tsx",
+        "line": 57,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnAlertDialogClose",
+      "propSpec": {
+        "label": "string",
         "className": "string",
         "testId": "string"
       }
@@ -3565,6 +3796,36 @@
           "options": ["sm", "default", "lg"]
         },
         "label": "string",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:dropdown-menu-content",
+      "kind": "part",
+      "id": "shadcn:dropdown-menu-content",
+      "title": {
+        "zh": "下拉菜单内容",
+        "en": "Dropdown menu content"
+      },
+      "description": {
+        "zh": "承载菜单项的浮动面板",
+        "en": "Floating panel that holds the menu items."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/dropdown-menu-content/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/dropdown-menu-content/index.tsx",
+        "line": 38,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnDropdownMenuContent",
+      "propSpec": {
+        "align": {
+          "type": "string",
+          "options": ["start", "center", "end"]
+        },
         "className": "string",
         "testId": "string"
       }
@@ -3621,6 +3882,58 @@
         "title": "string",
         "rows": "array",
         "emptyLabel": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:alert-dialog-trigger",
+      "kind": "part",
+      "id": "shadcn:alert-dialog-trigger",
+      "title": {
+        "zh": "确认对话框触发器",
+        "en": "Alert dialog trigger"
+      },
+      "description": {
+        "zh": "点击或悬停时打开确认对话框的节点",
+        "en": "Node that opens the alert dialog."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/alert-dialog-trigger/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/alert-dialog-trigger/index.tsx",
+        "line": 40,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnAlertDialogTrigger",
+      "propSpec": {
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:alert-dialog-cancel",
+      "kind": "part",
+      "id": "shadcn:alert-dialog-cancel",
+      "title": {
+        "zh": "确认对话框取消",
+        "en": "Alert dialog cancel"
+      },
+      "description": {
+        "zh": "取消并关闭确认对话框的节点",
+        "en": "Node that closes the alert dialog and reports `cancel`."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/alert-dialog-cancel/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/alert-dialog-cancel/index.tsx",
+        "line": 46,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnAlertDialogCancel",
+      "propSpec": {
+        "className": "string",
+        "testId": "string"
       }
     },
     {
@@ -3762,6 +4075,67 @@
       "slots": ["trigger"]
     },
     {
+      "key": "part:shadcn:dialog-title",
+      "kind": "part",
+      "id": "shadcn:dialog-title",
+      "title": {
+        "zh": "对话框标题",
+        "en": "Dialog title"
+      },
+      "description": {
+        "zh": "对话框标题文字",
+        "en": "Dialog title text."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/dialog-title/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/dialog-title/index.tsx",
+        "line": 36,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnDialogTitle",
+      "propSpec": {
+        "text": "string",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:popover-content",
+      "kind": "part",
+      "id": "shadcn:popover-content",
+      "title": {
+        "zh": "弹出层内容",
+        "en": "Popover content"
+      },
+      "description": {
+        "zh": "锚定在触发器旁的浮动面板",
+        "en": "Floating panel anchored to the trigger."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/popover-content/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/popover-content/index.tsx",
+        "line": 45,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnPopoverContent",
+      "propSpec": {
+        "side": {
+          "type": "string",
+          "options": ["top", "right", "bottom", "left"]
+        },
+        "align": {
+          "type": "string",
+          "options": ["start", "center", "end"]
+        },
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:toggle",
       "kind": "part",
       "id": "shadcn:toggle",
@@ -3806,13 +4180,13 @@
         "en": "Dialog"
       },
       "description": {
-        "zh": "模态对话框容器，用于表单与详情展示",
-        "en": "Modal dialog overlay backed by Radix Dialog with focus trap and Esc dismiss."
+        "zh": "对话框根节点；触发器与内容由 shadcn:dialog-* 组合",
+        "en": "Dialog root; compose its trigger and content from shadcn:dialog-* parts."
       },
       "path": "packages/part-plugin-shadcn/src/parts/dialog/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/dialog/index.tsx",
-        "line": 84,
+        "line": 41,
         "column": 8
       },
       "origin": "plugin",
@@ -3820,15 +4194,8 @@
       "material": "ShadcnDialog",
       "propSpec": {
         "open": "boolean",
-        "defaultOpen": "boolean",
-        "title": "string",
-        "description": "string",
-        "triggerLabel": "string",
-        "showClose": "boolean",
-        "dismiss": "object",
-        "testId": "string"
-      },
-      "slots": ["trigger"]
+        "defaultOpen": "boolean"
+      }
     },
     {
       "key": "part:shadcn:tianshu-map-panel",
@@ -3855,17 +4222,17 @@
       "kind": "part",
       "id": "shadcn:popover",
       "title": {
-        "zh": "气泡弹窗",
+        "zh": "弹出层",
         "en": "Popover"
       },
       "description": {
-        "zh": "锚定于触发元素的轻量气泡浮层",
-        "en": "Anchored floating popover panel backed by Radix Popover."
+        "zh": "弹出层根节点；触发器与内容由 shadcn:popover-* 组合",
+        "en": "Popover root; compose its trigger and content from shadcn:popover-* parts."
       },
       "path": "packages/part-plugin-shadcn/src/parts/popover/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/popover/index.tsx",
-        "line": 64,
+        "line": 40,
         "column": 8
       },
       "origin": "plugin",
@@ -3873,23 +4240,8 @@
       "material": "ShadcnPopover",
       "propSpec": {
         "open": "boolean",
-        "defaultOpen": "boolean",
-        "triggerLabel": "string",
-        "triggerVariant": {
-          "type": "string",
-          "options": ["default", "outline", "secondary", "ghost"]
-        },
-        "side": {
-          "type": "string",
-          "options": ["top", "right", "bottom", "left"]
-        },
-        "align": {
-          "type": "string",
-          "options": ["start", "center", "end"]
-        },
-        "testId": "string"
-      },
-      "slots": ["trigger"]
+        "defaultOpen": "boolean"
+      }
     },
     {
       "key": "part:shadcn:textarea",
@@ -3918,6 +4270,33 @@
         "rows": "number",
         "disabled": "boolean",
         "readOnly": "boolean",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:dialog-close",
+      "kind": "part",
+      "id": "shadcn:dialog-close",
+      "title": {
+        "zh": "对话框关闭按钮",
+        "en": "Dialog close"
+      },
+      "description": {
+        "zh": "关闭对话框的角落图标按钮",
+        "en": "Corner icon button that closes the dialog."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/dialog-close/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/dialog-close/index.tsx",
+        "line": 40,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnDialogClose",
+      "propSpec": {
+        "label": "string",
+        "className": "string",
         "testId": "string"
       }
     },
@@ -4037,6 +4416,33 @@
         "title": "string",
         "href": "string",
         "tooltip": "string",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:dialog-content",
+      "kind": "part",
+      "id": "shadcn:dialog-content",
+      "title": {
+        "zh": "对话框内容",
+        "en": "Dialog content"
+      },
+      "description": {
+        "zh": "居中显示的对话框面板与遮罩",
+        "en": "Centered dialog panel with its overlay."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/dialog-content/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/dialog-content/index.tsx",
+        "line": 47,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnDialogContent",
+      "propSpec": {
+        "dismiss": "object",
+        "className": "string",
         "testId": "string"
       }
     },
@@ -4182,6 +4588,32 @@
           "type": "string",
           "options": ["left", "center", "right"]
         },
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:dialog-footer",
+      "kind": "part",
+      "id": "shadcn:dialog-footer",
+      "title": {
+        "zh": "对话框底部",
+        "en": "Dialog footer"
+      },
+      "description": {
+        "zh": "对话框底部布局",
+        "en": "Dialog footer layout."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/dialog-footer/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/dialog-footer/index.tsx",
+        "line": 35,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnDialogFooter",
+      "propSpec": {
+        "className": "string",
         "testId": "string"
       }
     },
@@ -4397,6 +4829,33 @@
       }
     },
     {
+      "key": "part:shadcn:dropdown-menu-shortcut",
+      "kind": "part",
+      "id": "shadcn:dropdown-menu-shortcut",
+      "title": {
+        "zh": "菜单快捷键",
+        "en": "Menu shortcut"
+      },
+      "description": {
+        "zh": "菜单快捷键文字",
+        "en": "Menu shortcut text."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/dropdown-menu-shortcut/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/dropdown-menu-shortcut/index.tsx",
+        "line": 29,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnDropdownMenuShortcut",
+      "propSpec": {
+        "text": "string",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:tianshu-editor-bar",
       "kind": "part",
       "id": "shadcn:tianshu-editor-bar",
@@ -4421,6 +4880,59 @@
         "redoLabel": "string",
         "canRedo": "boolean",
         "syncStatus": "object"
+      }
+    },
+    {
+      "key": "part:shadcn:tooltip-trigger",
+      "kind": "part",
+      "id": "shadcn:tooltip-trigger",
+      "title": {
+        "zh": "工具提示触发器",
+        "en": "Tooltip trigger"
+      },
+      "description": {
+        "zh": "点击或悬停时打开工具提示的节点",
+        "en": "Node that opens the tooltip."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/tooltip-trigger/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tooltip-trigger/index.tsx",
+        "line": 37,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnTooltipTrigger",
+      "propSpec": {
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:dialog-description",
+      "kind": "part",
+      "id": "shadcn:dialog-description",
+      "title": {
+        "zh": "对话框说明",
+        "en": "Dialog description"
+      },
+      "description": {
+        "zh": "对话框说明文字",
+        "en": "Dialog description text."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/dialog-description/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/dialog-description/index.tsx",
+        "line": 36,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnDialogDescription",
+      "propSpec": {
+        "text": "string",
+        "className": "string",
+        "testId": "string"
       }
     },
     {
@@ -4595,6 +5107,32 @@
           "options": ["vertical", "horizontal"]
         },
         "disabled": "boolean",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:popover-trigger",
+      "kind": "part",
+      "id": "shadcn:popover-trigger",
+      "title": {
+        "zh": "弹出层触发器",
+        "en": "Popover trigger"
+      },
+      "description": {
+        "zh": "点击或悬停时打开弹出层的节点",
+        "en": "Node that opens the popover."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/popover-trigger/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/popover-trigger/index.tsx",
+        "line": 37,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnPopoverTrigger",
+      "propSpec": {
+        "className": "string",
         "testId": "string"
       }
     },
@@ -4774,6 +5312,32 @@
       }
     },
     {
+      "key": "part:shadcn:dialog-trigger",
+      "kind": "part",
+      "id": "shadcn:dialog-trigger",
+      "title": {
+        "zh": "对话框触发器",
+        "en": "Dialog trigger"
+      },
+      "description": {
+        "zh": "点击或悬停时打开对话框的节点",
+        "en": "Node that opens the dialog."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/dialog-trigger/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/dialog-trigger/index.tsx",
+        "line": 37,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnDialogTrigger",
+      "propSpec": {
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:tianshu-page-head",
       "kind": "part",
       "id": "shadcn:tianshu-page-head",
@@ -4794,43 +5358,34 @@
       }
     },
     {
-      "key": "part:shadcn:sheet",
+      "key": "part:shadcn:drawer-content",
       "kind": "part",
-      "id": "shadcn:sheet",
+      "id": "shadcn:drawer-content",
       "title": {
-        "zh": "侧边抽屉",
-        "en": "Sheet"
+        "zh": "抽屉内容",
+        "en": "Drawer content"
       },
       "description": {
-        "zh": "从侧边滑出的扩展面板容器",
-        "en": "Slide-over side panel for mobile navigation, inspectors, and detail drawers."
+        "zh": "停靠在屏幕边缘的对话框面板，放在 shadcn:dialog 内",
+        "en": "Dialog panel docked to a screen edge; place it inside shadcn:dialog."
       },
-      "path": "packages/part-plugin-shadcn/src/parts/sheet/index.tsx",
+      "path": "packages/part-plugin-shadcn/src/parts/drawer-content/index.tsx",
       "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/sheet/index.tsx",
-        "line": 85,
+        "file": "packages/part-plugin-shadcn/src/parts/drawer-content/index.tsx",
+        "line": 63,
         "column": 8
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnSheet",
+      "material": "ShadcnDrawerContent",
       "propSpec": {
-        "open": "boolean",
-        "defaultOpen": "boolean",
-        "side": {
+        "direction": {
           "type": "string",
-          "options": ["right", "left", "top", "bottom"]
+          "options": ["top", "right", "bottom", "left"]
         },
-        "title": "string",
-        "description": "string",
-        "triggerLabel": "string",
-        "triggerVariant": {
-          "type": "string",
-          "options": ["default", "outline", "secondary", "ghost"]
-        },
+        "className": "string",
         "testId": "string"
-      },
-      "slots": ["trigger"]
+      }
     },
     {
       "key": "part:shadcn:tianshu-crumbs",
@@ -4873,6 +5428,32 @@
         "searchAriaLabel": "string",
         "kinds": "array",
         "countLabel": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:alert-dialog-action",
+      "kind": "part",
+      "id": "shadcn:alert-dialog-action",
+      "title": {
+        "zh": "确认对话框确认",
+        "en": "Alert dialog action"
+      },
+      "description": {
+        "zh": "确认并关闭确认对话框的节点",
+        "en": "Node that closes the alert dialog and reports `confirm`."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/alert-dialog-action/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/alert-dialog-action/index.tsx",
+        "line": 46,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnAlertDialogAction",
+      "propSpec": {
+        "className": "string",
+        "testId": "string"
       }
     },
     {
@@ -5051,6 +5632,37 @@
       "material": "ShadcnCardDescription",
       "propSpec": {
         "text": "string",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:tooltip-content",
+      "kind": "part",
+      "id": "shadcn:tooltip-content",
+      "title": {
+        "zh": "提示内容",
+        "en": "Tooltip content"
+      },
+      "description": {
+        "zh": "提示内容文字",
+        "en": "Tooltip content text."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/tooltip-content/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tooltip-content/index.tsx",
+        "line": 43,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnTooltipContent",
+      "propSpec": {
+        "text": "string",
+        "side": {
+          "type": "string",
+          "options": ["top", "right", "bottom", "left"]
+        },
         "className": "string",
         "testId": "string"
       }
@@ -8542,15 +9154,63 @@
       }
     },
     {
+      "key": "node:fragment:shadcn:top-nav/top-nav-mobile-sheet-trigger",
+      "kind": "node",
+      "id": "fragment:shadcn:top-nav/top-nav-mobile-sheet-trigger",
+      "path": "plugins/shadcn/./src/fragments/top-nav.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/top-nav.json",
+        "line": 46,
+        "column": 15,
+        "pointer": "/root/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:top-nav/top-nav-mobile-sheet-button",
+      "kind": "node",
+      "id": "fragment:shadcn:top-nav/top-nav-mobile-sheet-button",
+      "path": "plugins/shadcn/./src/fragments/top-nav.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/top-nav.json",
+        "line": 51,
+        "column": 19,
+        "pointer": "/root/children/0/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:top-nav/top-nav-mobile-sheet-content",
+      "kind": "node",
+      "id": "fragment:shadcn:top-nav/top-nav-mobile-sheet-content",
+      "path": "plugins/shadcn/./src/fragments/top-nav.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/top-nav.json",
+        "line": 62,
+        "column": 15,
+        "pointer": "/root/children/0/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:top-nav/top-nav-mobile-sheet-title",
+      "kind": "node",
+      "id": "fragment:shadcn:top-nav/top-nav-mobile-sheet-title",
+      "path": "plugins/shadcn/./src/fragments/top-nav.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/top-nav.json",
+        "line": 70,
+        "column": 19,
+        "pointer": "/root/children/0/children/0/children/1/children/0"
+      }
+    },
+    {
       "key": "node:fragment:shadcn:top-nav/top-nav-mobile-links",
       "kind": "node",
       "id": "fragment:shadcn:top-nav/top-nav-mobile-links",
       "path": "plugins/shadcn/./src/fragments/top-nav.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/top-nav.json",
-        "line": 54,
-        "column": 15,
-        "pointer": "/root/children/0/children/0/children/0"
+        "line": 80,
+        "column": 19,
+        "pointer": "/root/children/0/children/0/children/1/children/1"
       }
     },
     {
@@ -8560,7 +9220,7 @@
       "path": "plugins/shadcn/./src/fragments/top-nav.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/top-nav.json",
-        "line": 79,
+        "line": 113,
         "column": 7,
         "pointer": "/root/children/1"
       }
@@ -8572,7 +9232,7 @@
       "path": "plugins/shadcn/./src/fragments/top-nav.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/top-nav.json",
-        "line": 92,
+        "line": 132,
         "column": 7,
         "pointer": "/root/children/2"
       }
@@ -8584,7 +9244,7 @@
       "path": "plugins/shadcn/./src/fragments/top-nav.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/top-nav.json",
-        "line": 111,
+        "line": 151,
         "column": 11,
         "pointer": "/root/children/2/children/1"
       }
@@ -8596,9 +9256,93 @@
       "path": "plugins/shadcn/./src/fragments/top-nav.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/top-nav.json",
-        "line": 120,
+        "line": 160,
         "column": 11,
         "pointer": "/root/children/2/children/2"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:top-nav/top-nav-user-menu-trigger",
+      "kind": "node",
+      "id": "fragment:shadcn:top-nav/top-nav-user-menu-trigger",
+      "path": "plugins/shadcn/./src/fragments/top-nav.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/top-nav.json",
+        "line": 164,
+        "column": 15,
+        "pointer": "/root/children/2/children/2/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:top-nav/top-nav-user-menu-button",
+      "kind": "node",
+      "id": "fragment:shadcn:top-nav/top-nav-user-menu-button",
+      "path": "plugins/shadcn/./src/fragments/top-nav.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/top-nav.json",
+        "line": 168,
+        "column": 19,
+        "pointer": "/root/children/2/children/2/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:top-nav/top-nav-user-menu-content",
+      "kind": "node",
+      "id": "fragment:shadcn:top-nav/top-nav-user-menu-content",
+      "path": "plugins/shadcn/./src/fragments/top-nav.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/top-nav.json",
+        "line": 182,
+        "column": 15,
+        "pointer": "/root/children/2/children/2/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:top-nav/top-nav-user-menu-profile",
+      "kind": "node",
+      "id": "fragment:shadcn:top-nav/top-nav-user-menu-profile",
+      "path": "plugins/shadcn/./src/fragments/top-nav.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/top-nav.json",
+        "line": 190,
+        "column": 19,
+        "pointer": "/root/children/2/children/2/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:top-nav/top-nav-user-menu-settings",
+      "kind": "node",
+      "id": "fragment:shadcn:top-nav/top-nav-user-menu-settings",
+      "path": "plugins/shadcn/./src/fragments/top-nav.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/top-nav.json",
+        "line": 198,
+        "column": 19,
+        "pointer": "/root/children/2/children/2/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:top-nav/top-nav-user-menu-separator",
+      "kind": "node",
+      "id": "fragment:shadcn:top-nav/top-nav-user-menu-separator",
+      "path": "plugins/shadcn/./src/fragments/top-nav.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/top-nav.json",
+        "line": 206,
+        "column": 19,
+        "pointer": "/root/children/2/children/2/children/1/children/2"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:top-nav/top-nav-user-menu-sign-out",
+      "kind": "node",
+      "id": "fragment:shadcn:top-nav/top-nav-user-menu-sign-out",
+      "path": "plugins/shadcn/./src/fragments/top-nav.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/top-nav.json",
+        "line": 210,
+        "column": 19,
+        "pointer": "/root/children/2/children/2/children/1/children/3"
       }
     },
     {
@@ -8634,15 +9378,87 @@
       }
     },
     {
+      "key": "node:fragment:shadcn:confirm-dialog/confirm-dialog-trigger",
+      "kind": "node",
+      "id": "fragment:shadcn:confirm-dialog/confirm-dialog-trigger",
+      "path": "plugins/shadcn/./src/fragments/confirm-dialog.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/confirm-dialog.json",
+        "line": 29,
+        "column": 7,
+        "pointer": "/root/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:confirm-dialog/confirm-dialog-trigger-button",
+      "kind": "node",
+      "id": "fragment:shadcn:confirm-dialog/confirm-dialog-trigger-button",
+      "path": "plugins/shadcn/./src/fragments/confirm-dialog.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/confirm-dialog.json",
+        "line": 33,
+        "column": 11,
+        "pointer": "/root/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:confirm-dialog/confirm-dialog-content",
+      "kind": "node",
+      "id": "fragment:shadcn:confirm-dialog/confirm-dialog-content",
+      "path": "plugins/shadcn/./src/fragments/confirm-dialog.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/confirm-dialog.json",
+        "line": 46,
+        "column": 7,
+        "pointer": "/root/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:confirm-dialog/confirm-dialog-header",
+      "kind": "node",
+      "id": "fragment:shadcn:confirm-dialog/confirm-dialog-header",
+      "path": "plugins/shadcn/./src/fragments/confirm-dialog.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/confirm-dialog.json",
+        "line": 63,
+        "column": 11,
+        "pointer": "/root/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:confirm-dialog/confirm-dialog-title",
+      "kind": "node",
+      "id": "fragment:shadcn:confirm-dialog/confirm-dialog-title",
+      "path": "plugins/shadcn/./src/fragments/confirm-dialog.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/confirm-dialog.json",
+        "line": 67,
+        "column": 15,
+        "pointer": "/root/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:confirm-dialog/confirm-dialog-description",
+      "kind": "node",
+      "id": "fragment:shadcn:confirm-dialog/confirm-dialog-description",
+      "path": "plugins/shadcn/./src/fragments/confirm-dialog.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/confirm-dialog.json",
+        "line": 77,
+        "column": 15,
+        "pointer": "/root/children/1/children/0/children/1"
+      }
+    },
+    {
       "key": "node:fragment:shadcn:confirm-dialog/confirm-dialog-footer",
       "kind": "node",
       "id": "fragment:shadcn:confirm-dialog/confirm-dialog-footer",
       "path": "plugins/shadcn/./src/fragments/confirm-dialog.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/confirm-dialog.json",
-        "line": 43,
-        "column": 7,
-        "pointer": "/root/children/1"
+        "line": 98,
+        "column": 11,
+        "pointer": "/root/children/1/children/2"
       }
     },
     {
@@ -8652,9 +9468,9 @@
       "path": "plugins/shadcn/./src/fragments/confirm-dialog.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/confirm-dialog.json",
-        "line": 52,
-        "column": 11,
-        "pointer": "/root/children/1/children/0"
+        "line": 102,
+        "column": 15,
+        "pointer": "/root/children/1/children/2/children/0"
       }
     },
     {
@@ -8664,9 +9480,9 @@
       "path": "plugins/shadcn/./src/fragments/confirm-dialog.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/confirm-dialog.json",
-        "line": 61,
-        "column": 11,
-        "pointer": "/root/children/1/children/1"
+        "line": 114,
+        "column": 15,
+        "pointer": "/root/children/1/children/2/children/1"
       }
     },
     {
@@ -8933,15 +9749,51 @@
       }
     },
     {
+      "key": "node:fragment:shadcn:multi-select/multi-select-popover-trigger",
+      "kind": "node",
+      "id": "fragment:shadcn:multi-select/multi-select-popover-trigger",
+      "path": "plugins/shadcn/./src/fragments/multi-select.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/multi-select.json",
+        "line": 31,
+        "column": 11,
+        "pointer": "/root/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:multi-select/multi-select-popover-button",
+      "kind": "node",
+      "id": "fragment:shadcn:multi-select/multi-select-popover-button",
+      "path": "plugins/shadcn/./src/fragments/multi-select.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/multi-select.json",
+        "line": 35,
+        "column": 15,
+        "pointer": "/root/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:multi-select/multi-select-popover-content",
+      "kind": "node",
+      "id": "fragment:shadcn:multi-select/multi-select-popover-content",
+      "path": "plugins/shadcn/./src/fragments/multi-select.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/multi-select.json",
+        "line": 48,
+        "column": 11,
+        "pointer": "/root/children/0/children/1"
+      }
+    },
+    {
       "key": "node:fragment:shadcn:multi-select/multi-select-command",
       "kind": "node",
       "id": "fragment:shadcn:multi-select/multi-select-command",
       "path": "plugins/shadcn/./src/fragments/multi-select.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/multi-select.json",
-        "line": 37,
-        "column": 11,
-        "pointer": "/root/children/0/children/0"
+        "line": 56,
+        "column": 15,
+        "pointer": "/root/children/0/children/1/children/0"
       }
     },
     {
@@ -8951,7 +9803,7 @@
       "path": "plugins/shadcn/./src/fragments/multi-select.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/multi-select.json",
-        "line": 53,
+        "line": 83,
         "column": 7,
         "pointer": "/root/children/1"
       }
@@ -8963,7 +9815,7 @@
       "path": "plugins/shadcn/./src/fragments/multi-select.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/multi-select.json",
-        "line": 62,
+        "line": 92,
         "column": 11,
         "pointer": "/root/children/1/children/0"
       }
@@ -9037,13 +9889,85 @@
       }
     },
     {
+      "key": "node:fragment:shadcn:download-button/download-button-formats-trigger",
+      "kind": "node",
+      "id": "fragment:shadcn:download-button/download-button-formats-trigger",
+      "path": "plugins/shadcn/./src/fragments/download-button.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/download-button.json",
+        "line": 48,
+        "column": 15,
+        "pointer": "/root/children/0/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:download-button/download-button-formats-button",
+      "kind": "node",
+      "id": "fragment:shadcn:download-button/download-button-formats-button",
+      "path": "plugins/shadcn/./src/fragments/download-button.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/download-button.json",
+        "line": 52,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:download-button/download-button-formats-content",
+      "kind": "node",
+      "id": "fragment:shadcn:download-button/download-button-formats-content",
+      "path": "plugins/shadcn/./src/fragments/download-button.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/download-button.json",
+        "line": 62,
+        "column": 15,
+        "pointer": "/root/children/0/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:download-button/download-button-format-csv",
+      "kind": "node",
+      "id": "fragment:shadcn:download-button/download-button-format-csv",
+      "path": "plugins/shadcn/./src/fragments/download-button.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/download-button.json",
+        "line": 69,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:download-button/download-button-format-json",
+      "kind": "node",
+      "id": "fragment:shadcn:download-button/download-button-format-json",
+      "path": "plugins/shadcn/./src/fragments/download-button.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/download-button.json",
+        "line": 77,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:download-button/download-button-format-pdf",
+      "kind": "node",
+      "id": "fragment:shadcn:download-button/download-button-format-pdf",
+      "path": "plugins/shadcn/./src/fragments/download-button.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/download-button.json",
+        "line": 85,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/1/children/2"
+      }
+    },
+    {
       "key": "node:fragment:shadcn:download-button/download-button-spinner-caption",
       "kind": "node",
       "id": "fragment:shadcn:download-button/download-button-spinner-caption",
       "path": "plugins/shadcn/./src/fragments/download-button.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/download-button.json",
-        "line": 67,
+        "line": 97,
         "column": 11,
         "pointer": "/root/children/0/children/2"
       }
@@ -9055,7 +9979,7 @@
       "path": "plugins/shadcn/./src/fragments/download-button.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/download-button.json",
-        "line": 76,
+        "line": 106,
         "column": 11,
         "pointer": "/root/children/0/children/3"
       }
@@ -9067,7 +9991,7 @@
       "path": "plugins/shadcn/./src/fragments/download-button.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/download-button.json",
-        "line": 97,
+        "line": 127,
         "column": 7,
         "pointer": "/root/children/1"
       }
@@ -9079,7 +10003,7 @@
       "path": "plugins/shadcn/./src/fragments/download-button.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/download-button.json",
-        "line": 106,
+        "line": 136,
         "column": 7,
         "pointer": "/root/children/2"
       }
@@ -18293,7 +19217,27 @@
     },
     {
       "from": "node:fragment:shadcn:top-nav/top-nav-mobile-sheet",
-      "to": "part:shadcn:sheet",
+      "to": "part:shadcn:dialog",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:top-nav/top-nav-mobile-sheet-trigger",
+      "to": "part:shadcn:dialog-trigger",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:top-nav/top-nav-mobile-sheet-button",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:top-nav/top-nav-mobile-sheet-content",
+      "to": "part:shadcn:sheet-content",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:top-nav/top-nav-mobile-sheet-title",
+      "to": "part:shadcn:dialog-title",
       "type": "instance-of"
     },
     {
@@ -18322,6 +19266,41 @@
       "type": "instance-of"
     },
     {
+      "from": "node:fragment:shadcn:top-nav/top-nav-user-menu-trigger",
+      "to": "part:shadcn:dropdown-menu-trigger",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:top-nav/top-nav-user-menu-button",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:top-nav/top-nav-user-menu-content",
+      "to": "part:shadcn:dropdown-menu-content",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:top-nav/top-nav-user-menu-profile",
+      "to": "part:shadcn:dropdown-menu-item",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:top-nav/top-nav-user-menu-settings",
+      "to": "part:shadcn:dropdown-menu-item",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:top-nav/top-nav-user-menu-separator",
+      "to": "part:shadcn:dropdown-menu-separator",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:top-nav/top-nav-user-menu-sign-out",
+      "to": "part:shadcn:dropdown-menu-item",
+      "type": "instance-of"
+    },
+    {
       "from": "fragment:shadcn:confirm-dialog",
       "to": "slot:shadcn:confirm-dialog#body",
       "type": "contains",
@@ -18338,8 +19317,38 @@
       "type": "instance-of"
     },
     {
+      "from": "node:fragment:shadcn:confirm-dialog/confirm-dialog-trigger",
+      "to": "part:shadcn:dialog-trigger",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:confirm-dialog/confirm-dialog-trigger-button",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:confirm-dialog/confirm-dialog-content",
+      "to": "part:shadcn:dialog-content",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:confirm-dialog/confirm-dialog-header",
+      "to": "part:shadcn:dialog-header",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:confirm-dialog/confirm-dialog-title",
+      "to": "part:shadcn:dialog-title",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:confirm-dialog/confirm-dialog-description",
+      "to": "part:shadcn:dialog-description",
+      "type": "instance-of"
+    },
+    {
       "from": "node:fragment:shadcn:confirm-dialog/confirm-dialog-footer",
-      "to": "part:shadcn:stack",
+      "to": "part:shadcn:dialog-footer",
       "type": "instance-of"
     },
     {
@@ -18471,6 +19480,21 @@
       "type": "instance-of"
     },
     {
+      "from": "node:fragment:shadcn:multi-select/multi-select-popover-trigger",
+      "to": "part:shadcn:popover-trigger",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:multi-select/multi-select-popover-button",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:multi-select/multi-select-popover-content",
+      "to": "part:shadcn:popover-content",
+      "type": "instance-of"
+    },
+    {
       "from": "node:fragment:shadcn:multi-select/multi-select-command",
       "to": "part:shadcn:command",
       "type": "instance-of"
@@ -18514,6 +19538,36 @@
     {
       "from": "node:fragment:shadcn:download-button/download-button-formats",
       "to": "part:shadcn:dropdown-menu",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:download-button/download-button-formats-trigger",
+      "to": "part:shadcn:dropdown-menu-trigger",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:download-button/download-button-formats-button",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:download-button/download-button-formats-content",
+      "to": "part:shadcn:dropdown-menu-content",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:download-button/download-button-format-csv",
+      "to": "part:shadcn:dropdown-menu-item",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:download-button/download-button-format-json",
+      "to": "part:shadcn:dropdown-menu-item",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:download-button/download-button-format-pdf",
+      "to": "part:shadcn:dropdown-menu-item",
       "type": "instance-of"
     },
     {

@@ -8,7 +8,6 @@
  * commands once the layout is saved.
  */
 import { useEffect, useState, type ReactElement, type ReactNode } from 'react'
-import { ShadcnAlertDialog } from '@migaia/part-plugin-shadcn/parts/alert-dialog'
 import { Button } from '@migaia/part-plugin-shadcn/ui/button'
 import {
   Select,
@@ -32,6 +31,7 @@ import {
   type ILayoutGapStep
 } from './model.ts'
 import { RegionInspector } from './region-inspector.tsx'
+import { RemovalDialog } from './removal-dialog.tsx'
 
 export {
   LayoutRegionKind,
@@ -268,13 +268,12 @@ function DesignerBody(props: IStudioLayoutDesignerProps): ReactElement {
         />
         {props.children}
       </aside>
-      <ShadcnAlertDialog
+      <RemovalDialog
         open={pending !== undefined}
         title={pending?.kind === 'count' ? t.regionCountTitle : t.regionDeleteTitle}
         description={t.regionDeleteDesc}
         confirmLabel={t.regionDeleteMove}
         cancelLabel={t.dialogCancel}
-        destructive
         onCancel={() => setPending(undefined)}
         onConfirm={() => {
           if (pending !== undefined) confirmRemoval(ctx, columns, regions, pending)

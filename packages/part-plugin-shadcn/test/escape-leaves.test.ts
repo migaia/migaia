@@ -38,10 +38,10 @@ afterAll(() => {
 
 /** Text of every test file of this package except this one. */
 function testTexts(): string {
-  return readdirSync(TEST_DIR, { recursive: true })
-    .map(String)
-    .filter((name) => /\.tsx?$/.test(name) && !name.includes('escape-leaves.'))
-    .map((name) => readFileSync(resolve(TEST_DIR, name), 'utf8'))
+  return readdirSync(TEST_DIR, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .filter((entry) => /\.tsx?$/.test(entry.name) && !entry.name.includes('escape-leaves.'))
+    .map((entry) => readFileSync(resolve(entry.parentPath, entry.name), 'utf8'))
     .join('\n')
 }
 

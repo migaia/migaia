@@ -1376,11 +1376,6 @@
       {
         "id": "products-new-dialog",
         "part": "shadcn:dialog",
-        "props": {
-          "title": "Create new product",
-          "testId": "new-product-dialog"
-        },
-        "className": "max-w-2xl",
         "bind": {
           "open": {
             "store": "dialog-state",
@@ -1409,129 +1404,159 @@
         },
         "children": [
           {
-            "id": "np-engine-switch",
-            "part": "shadcn:stack",
+            "id": "products-new-dialog-content",
+            "part": "shadcn:dialog-content",
+            "className": "max-w-2xl",
             "props": {
-              "direction": "row",
-              "gap": "2"
+              "testId": "new-product-dialog"
             },
             "children": [
               {
-                "id": "np-engine-rhf",
-                "part": "shadcn:button",
-                "props": {
-                  "label": "RHF + Zod",
-                  "size": "sm",
-                  "variant": "outline",
-                  "testId": "new-product-engine-rhf"
-                },
-                "on": {
-                  "press": {
-                    "steps": [
-                      {
-                        "effect": "product-actions",
-                        "args": {
-                          "op": "openDialog",
-                          "engine": "rhf"
-                        }
-                      }
-                    ]
+                "id": "products-new-dialog-header",
+                "part": "shadcn:dialog-header",
+                "children": [
+                  {
+                    "id": "products-new-dialog-title",
+                    "part": "shadcn:dialog-title",
+                    "props": {
+                      "text": "Create new product"
+                    }
                   }
-                }
+                ]
               },
               {
-                "id": "np-engine-builtin",
-                "part": "shadcn:button",
+                "id": "np-engine-switch",
+                "part": "shadcn:stack",
                 "props": {
-                  "label": "Built-in + Valibot",
-                  "size": "sm",
-                  "variant": "outline",
-                  "testId": "new-product-engine-builtin"
+                  "direction": "row",
+                  "gap": "2"
                 },
-                "on": {
-                  "press": {
-                    "steps": [
-                      {
-                        "effect": "product-actions",
-                        "args": {
-                          "op": "openDialog",
-                          "engine": "builtin"
-                        }
+                "children": [
+                  {
+                    "id": "np-engine-rhf",
+                    "part": "shadcn:button",
+                    "props": {
+                      "label": "RHF + Zod",
+                      "size": "sm",
+                      "variant": "outline",
+                      "testId": "new-product-engine-rhf"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "product-actions",
+                            "args": {
+                              "op": "openDialog",
+                              "engine": "rhf"
+                            }
+                          }
+                        ]
                       }
-                    ]
+                    }
+                  },
+                  {
+                    "id": "np-engine-builtin",
+                    "part": "shadcn:button",
+                    "props": {
+                      "label": "Built-in + Valibot",
+                      "size": "sm",
+                      "variant": "outline",
+                      "testId": "new-product-engine-builtin"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "product-actions",
+                            "args": {
+                              "op": "openDialog",
+                              "engine": "builtin"
+                            }
+                          }
+                        ]
+                      }
+                    }
                   }
-                }
-              }
-            ]
-          },
-          {
-            "id": "np-form-rhf",
-            "part": "shadcn:stack",
-            "props": {
-              "direction": "column",
-              "gap": "3"
-            },
-            "when": {
-              "$eq": [
-                {
-                  "store": "dialog-state",
-                  "select": "engine"
-                },
-                "rhf"
-              ]
-            },
-            "form": {
-              "model": "new-product-zod",
-              "engine": "rhf"
-            },
-            "children": [
-              {
-                "id": "np-form-rhf-hint",
-                "part": "shadcn:text",
-                "props": {
-                  "text": "Engine: react-hook-form + Zod (Standard Schema)",
-                  "variant": "muted"
-                }
+                ]
               },
               {
-                "id": "np-form-rhf-body",
-                "part": "",
-                "fragment": "new-product-fields"
-              }
-            ]
-          },
-          {
-            "id": "np-form-builtin",
-            "part": "shadcn:stack",
-            "props": {
-              "direction": "column",
-              "gap": "3"
-            },
-            "when": {
-              "$eq": [
-                {
-                  "store": "dialog-state",
-                  "select": "engine"
-                },
-                "builtin"
-              ]
-            },
-            "form": {
-              "model": "new-product-valibot"
-            },
-            "children": [
-              {
-                "id": "np-form-builtin-hint",
-                "part": "shadcn:text",
+                "id": "np-form-rhf",
+                "part": "shadcn:stack",
                 "props": {
-                  "text": "Engine: built-in FormRuntime + Valibot (Standard Schema)",
-                  "variant": "muted"
-                }
+                  "direction": "column",
+                  "gap": "3"
+                },
+                "when": {
+                  "$eq": [
+                    {
+                      "store": "dialog-state",
+                      "select": "engine"
+                    },
+                    "rhf"
+                  ]
+                },
+                "form": {
+                  "model": "new-product-zod",
+                  "engine": "rhf"
+                },
+                "children": [
+                  {
+                    "id": "np-form-rhf-hint",
+                    "part": "shadcn:text",
+                    "props": {
+                      "text": "Engine: react-hook-form + Zod (Standard Schema)",
+                      "variant": "muted"
+                    }
+                  },
+                  {
+                    "id": "np-form-rhf-body",
+                    "part": "",
+                    "fragment": "new-product-fields"
+                  }
+                ]
               },
               {
-                "id": "np-form-builtin-body",
-                "part": "",
-                "fragment": "new-product-fields"
+                "id": "np-form-builtin",
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "column",
+                  "gap": "3"
+                },
+                "when": {
+                  "$eq": [
+                    {
+                      "store": "dialog-state",
+                      "select": "engine"
+                    },
+                    "builtin"
+                  ]
+                },
+                "form": {
+                  "model": "new-product-valibot"
+                },
+                "children": [
+                  {
+                    "id": "np-form-builtin-hint",
+                    "part": "shadcn:text",
+                    "props": {
+                      "text": "Engine: built-in FormRuntime + Valibot (Standard Schema)",
+                      "variant": "muted"
+                    }
+                  },
+                  {
+                    "id": "np-form-builtin-body",
+                    "part": "",
+                    "fragment": "new-product-fields"
+                  }
+                ]
+              },
+              {
+                "id": "products-new-dialog-close",
+                "part": "shadcn:dialog-close",
+                "props": {
+                  "label": "Close"
+                }
               }
             ]
           }

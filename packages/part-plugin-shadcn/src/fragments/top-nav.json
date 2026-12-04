@@ -41,26 +41,60 @@
         "children": [
           {
             "id": "top-nav-mobile-sheet",
-            "part": "shadcn:sheet",
-            "className": "md:hidden",
-            "props": {
-              "side": "left",
-              "title": "Navigation",
-              "triggerLabel": "Menu",
-              "triggerVariant": "ghost",
-              "testId": "top-nav-mobile-sheet"
-            },
+            "part": "shadcn:dialog",
             "children": [
               {
-                "id": "top-nav-mobile-links",
-                "part": "shadcn:navigation-menu",
+                "id": "top-nav-mobile-sheet-trigger",
+                "part": "shadcn:dialog-trigger",
+                "className": "md:hidden",
+                "children": [
+                  {
+                    "id": "top-nav-mobile-sheet-button",
+                    "part": "shadcn:button",
+                    "props": {
+                      "label": "Menu",
+                      "variant": "ghost",
+                      "size": "sm"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "top-nav-mobile-sheet-content",
+                "part": "shadcn:sheet-content",
                 "props": {
-                  "orientation": "vertical",
-                  "items": [
-                    { "value": "home", "label": "Home" },
-                    { "value": "orders", "label": "Orders" }
-                  ]
-                }
+                  "side": "left",
+                  "testId": "top-nav-mobile-sheet"
+                },
+                "children": [
+                  {
+                    "id": "top-nav-mobile-sheet-title",
+                    "part": "shadcn:dialog-title",
+                    "props": {
+                      "text": {
+                        "$prop": "mobileTitle",
+                        "default": "Navigation"
+                      }
+                    }
+                  },
+                  {
+                    "id": "top-nav-mobile-links",
+                    "part": "shadcn:navigation-menu",
+                    "props": {
+                      "orientation": "vertical",
+                      "items": [
+                        {
+                          "value": "home",
+                          "label": "Home"
+                        },
+                        {
+                          "value": "orders",
+                          "label": "Orders"
+                        }
+                      ]
+                    }
+                  }
+                ]
               }
             ]
           },
@@ -83,8 +117,14 @@
         "props": {
           "orientation": "horizontal",
           "items": [
-            { "value": "home", "label": "Home" },
-            { "value": "orders", "label": "Orders" }
+            {
+              "value": "home",
+              "label": "Home"
+            },
+            {
+              "value": "orders",
+              "label": "Orders"
+            }
           ],
           "testId": "top-nav-menu"
         }
@@ -120,18 +160,65 @@
           {
             "id": "top-nav-user-menu",
             "part": "shadcn:dropdown-menu",
-            "props": {
-              "triggerLabel": "Account",
-              "triggerVariant": "outline",
-              "triggerSize": "sm",
-              "align": "end",
-              "items": [
-                { "value": "profile", "label": "Profile" },
-                { "value": "settings", "label": "Settings" },
-                { "value": "sign-out", "label": "Sign out", "destructive": true }
-              ],
-              "testId": "top-nav-user-menu"
-            }
+            "children": [
+              {
+                "id": "top-nav-user-menu-trigger",
+                "part": "shadcn:dropdown-menu-trigger",
+                "children": [
+                  {
+                    "id": "top-nav-user-menu-button",
+                    "part": "shadcn:button",
+                    "props": {
+                      "label": {
+                        "$prop": "userMenuLabel",
+                        "default": "Account"
+                      },
+                      "variant": "outline",
+                      "size": "sm"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "top-nav-user-menu-content",
+                "part": "shadcn:dropdown-menu-content",
+                "props": {
+                  "align": "end",
+                  "testId": "top-nav-user-menu"
+                },
+                "children": [
+                  {
+                    "id": "top-nav-user-menu-profile",
+                    "part": "shadcn:dropdown-menu-item",
+                    "props": {
+                      "text": "Profile",
+                      "value": "profile"
+                    }
+                  },
+                  {
+                    "id": "top-nav-user-menu-settings",
+                    "part": "shadcn:dropdown-menu-item",
+                    "props": {
+                      "text": "Settings",
+                      "value": "settings"
+                    }
+                  },
+                  {
+                    "id": "top-nav-user-menu-separator",
+                    "part": "shadcn:dropdown-menu-separator"
+                  },
+                  {
+                    "id": "top-nav-user-menu-sign-out",
+                    "part": "shadcn:dropdown-menu-item",
+                    "props": {
+                      "text": "Sign out",
+                      "value": "sign-out",
+                      "variant": "destructive"
+                    }
+                  }
+                ]
+              }
+            ]
           }
         ]
       }

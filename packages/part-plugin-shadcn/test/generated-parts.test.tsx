@@ -15,10 +15,12 @@ import {
   buildGraph,
   checkProject,
   generate,
+  resolvePartId,
   scanProject,
   type IGenerateTarget
 } from '@migaia/part-host'
 import { testDomWindow, type ITestDomWindow } from './dom-setup.ts'
+import { resolvePreviewParents, wrapInParents } from './preview-mount.ts'
 import { ShadcnDialogContent } from '../src/parts/dialog-content/index.tsx'
 import { ShadcnDialogTitle } from '../src/parts/dialog-title/index.tsx'
 import { ShadcnDialog } from '../src/parts/dialog/index.tsx'
@@ -156,8 +158,13 @@ describe('generated shadcn parts, confirm-dialog, and toast options', () => {
       /** Exported React component named by `definePart`. */
       const Comp = mod[mod.default.component] as ComponentType<Record<string, unknown>>
       expect(typeof Comp).toBe('function')
-      /** Smoke-render each part component with minimal safe props. */
-      const markup = renderToStaticMarkup(createElement(Comp, {}))
+      /** Scanned unit of the part. */
+      const unit = resolvePartId(project, `shadcn:${id}`)
+      if (unit.status !== 'found') throw new Error(`shadcn:${id} not scanned`)
+      /** Ancestors the editor preview mounts the part inside. */
+      const parents = await resolvePreviewParents(project, projectDir, unit.unit, (props) => props)
+      /** Smoke-render each part component with minimal safe props inside its preview parents. */
+      const markup = renderToStaticMarkup(wrapInParents(createElement(Comp, {}), parents))
       expect(typeof markup).toBe('string')
     }
   })

@@ -27,26 +27,56 @@
       {
         "id": "multi-select-popover",
         "part": "shadcn:popover",
-        "props": {
-          "triggerLabel": "Select options...",
-          "triggerVariant": "outline",
-          "align": "start",
-          "testId": "multi-select-popover"
-        },
         "children": [
           {
-            "id": "multi-select-command",
-            "part": "shadcn:command",
+            "id": "multi-select-popover-trigger",
+            "part": "shadcn:popover-trigger",
+            "children": [
+              {
+                "id": "multi-select-popover-button",
+                "part": "shadcn:button",
+                "props": {
+                  "label": {
+                    "$prop": "triggerLabel",
+                    "default": "Select options..."
+                  },
+                  "variant": "outline"
+                }
+              }
+            ]
+          },
+          {
+            "id": "multi-select-popover-content",
+            "part": "shadcn:popover-content",
             "props": {
-              "placeholder": "Filter options...",
-              "emptyText": "No matching options.",
-              "items": [
-                { "value": "alpha", "label": "Alpha" },
-                { "value": "beta", "label": "Beta" },
-                { "value": "gamma", "label": "Gamma" }
-              ],
-              "testId": "multi-select-command"
-            }
+              "align": "start",
+              "testId": "multi-select-popover"
+            },
+            "children": [
+              {
+                "id": "multi-select-command",
+                "part": "shadcn:command",
+                "props": {
+                  "placeholder": "Filter options...",
+                  "emptyText": "No matching options.",
+                  "items": [
+                    {
+                      "value": "alpha",
+                      "label": "Alpha"
+                    },
+                    {
+                      "value": "beta",
+                      "label": "Beta"
+                    },
+                    {
+                      "value": "gamma",
+                      "label": "Gamma"
+                    }
+                  ],
+                  "testId": "multi-select-command"
+                }
+              }
+            ]
           }
         ]
       },

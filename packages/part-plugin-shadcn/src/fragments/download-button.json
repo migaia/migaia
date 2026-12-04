@@ -44,25 +44,55 @@
           {
             "id": "download-button-formats",
             "part": "shadcn:dropdown-menu",
-            "props": {
-              "triggerLabel": "Format",
-              "triggerVariant": "outline",
-              "items": [
-                {
-                  "value": "csv",
-                  "label": "CSV (.csv)"
+            "children": [
+              {
+                "id": "download-button-formats-trigger",
+                "part": "shadcn:dropdown-menu-trigger",
+                "children": [
+                  {
+                    "id": "download-button-formats-button",
+                    "part": "shadcn:button",
+                    "props": {
+                      "label": "Format",
+                      "variant": "outline"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "download-button-formats-content",
+                "part": "shadcn:dropdown-menu-content",
+                "props": {
+                  "testId": "download-format-menu"
                 },
-                {
-                  "value": "json",
-                  "label": "JSON (.json)"
-                },
-                {
-                  "value": "pdf",
-                  "label": "PDF (.pdf)"
-                }
-              ],
-              "testId": "download-format-menu"
-            }
+                "children": [
+                  {
+                    "id": "download-button-format-csv",
+                    "part": "shadcn:dropdown-menu-item",
+                    "props": {
+                      "text": "CSV (.csv)",
+                      "value": "csv"
+                    }
+                  },
+                  {
+                    "id": "download-button-format-json",
+                    "part": "shadcn:dropdown-menu-item",
+                    "props": {
+                      "text": "JSON (.json)",
+                      "value": "json"
+                    }
+                  },
+                  {
+                    "id": "download-button-format-pdf",
+                    "part": "shadcn:dropdown-menu-item",
+                    "props": {
+                      "text": "PDF (.pdf)",
+                      "value": "pdf"
+                    }
+                  }
+                ]
+              }
+            ]
           },
           {
             "id": "download-button-spinner-caption",
