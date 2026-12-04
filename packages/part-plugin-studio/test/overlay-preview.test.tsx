@@ -1,9 +1,9 @@
 /**
  * Overlay preview on the canvas: the selection toolbar shows a pressed-state toggle
- * (`data-action="overlay-preview"`) only for an overlay part, which declares the `trigger` slot and
- * an `open` prop. Pressing it posts the open-state message to the preview frame; pressing again,
- * selecting another node, or the preview reporting the overlay closed (Escape) ends the preview.
- * Nothing is written to the page.
+ * (`data-action="overlay-preview"`) only for an overlay part, which declares an `open` prop and an
+ * `openChange` event. Pressing it posts the open-state message to the preview frame; pressing
+ * again, selecting another node, or the preview reporting the overlay closed (Escape) ends the
+ * preview. Nothing is written to the page.
  */
 import { act, createElement, createRef } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -12,22 +12,21 @@ import { TooltipProvider } from '@migaia/part-plugin-shadcn/ui/tooltip'
 import { mounted, mountWindow, unmountWindow, type IWindow } from './jsdom-window.ts'
 import { StudioCanvas, type IPage, type IUnit } from '../src/runtime-entry.ts'
 import {
-  isOverlayPart,
   OVERLAY_PREVIEW_CLOSED_MESSAGE_TYPE,
   overlayPreviewMessage
 } from '../src/studio-helpers/overlay-preview.ts'
 
 afterEach(unmountWindow)
 
-/** Dialog part: declares the trigger slot and an `open` prop. */
+/** Dialog root part: declares an `open` prop and an `openChange` event. */
 const DIALOG_UNIT: IUnit = {
   kind: 'part',
   id: 'shadcn:dialog',
   path: 'parts/dialog.tsx',
-  config: { props: { open: 'boolean', title: 'string' }, slots: ['trigger'], container: true }
+  config: { props: { open: 'boolean' }, events: ['openChange'], container: true }
 }
 
-/** Button part: no trigger slot. */
+/** Button part: no open prop. */
 const BUTTON_UNIT: IUnit = {
   kind: 'part',
   id: 'shadcn:button',
@@ -92,13 +91,6 @@ function toggleOf(win: IWindow): HTMLButtonElement | null {
 }
 
 describe('overlay part detection and message', () => {
-  it('treats a part with the trigger slot and an open prop as an overlay', () => {
-    expect(isOverlayPart(DIALOG_UNIT.config)).toBe(true)
-    expect(isOverlayPart(BUTTON_UNIT.config)).toBe(false)
-    expect(isOverlayPart({ slots: ['trigger'] })).toBe(false)
-    expect(isOverlayPart(undefined)).toBe(false)
-  })
-
   it('builds the open-state message for one node', () => {
     expect(overlayPreviewMessage('confirm', true)).toEqual({
       type: 'part-preview:set-open',

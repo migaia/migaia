@@ -96,14 +96,15 @@ async function selectedId(page: Page): Promise<string> {
   )
 }
 
-/** Drags the palette item whose first line is `label` onto `target`; returns the new node id. */
-async function dropPaletteItem(page: Page, label: string, target: Locator): Promise<string> {
+/** Outline row of node `id`, a drop target that adds a child to the node. */
+function outlineRow(page: Page, id: string): Locator {
+  return page.locator(`[data-outline-node="${id}"]`).first()
+}
+
+/** Drags the palette item of part `partId` onto `target`; returns the new node id. */
+async function dropPart(page: Page, partId: string, target: Locator): Promise<string> {
   const before = await page.locator('[data-outline-node]').count()
-  await page
-    .locator('[draggable="true"]')
-    .filter({ hasText: new RegExp(`^${label}`) })
-    .first()
-    .dragTo(target)
+  await page.locator(`[data-palette-part="${partId}"]`).first().dragTo(target)
   await expect
     .poll(() => page.locator('[data-outline-node]').count(), { timeout: 5_000 })
     .toBe(before + 1)
@@ -404,24 +405,20 @@ describe('A09 editor depth (phase 3b)', () => {
     await shot(page, 'a09-fragment')
   }, 180_000)
 
-  it('authors an overlay with its trigger slot and previews it open and closed', async () => {
+  it('authors an overlay from root, trigger and content parts and previews it open and closed', async () => {
     const page = await openCopy()
-    const dialogId = await dropPaletteItem(
-      page,
-      '对话框',
-      page.locator('[data-outline-node="layout"]').first()
-    )
+    const dialogId = await dropPart(page, 'shadcn:dialog', outlineRow(page, 'layout'))
     expect(dialogId).not.toBe('')
-    const slotRow = page.locator('[data-outline-slot="trigger"]').last()
-    await slotRow.waitFor({ state: 'visible', timeout: 3_000 })
-    expect(await slotRow.innerText()).toMatch(HAN)
-    const triggerId = await dropPaletteItem(page, '按钮', slotRow)
-    expect(triggerId).not.toBe(dialogId)
+    const triggerId = await dropPart(page, 'shadcn:dialog-trigger', outlineRow(page, dialogId))
+    const buttonId = await dropPart(page, 'shadcn:button', outlineRow(page, triggerId))
+    const contentId = await dropPart(page, 'shadcn:dialog-content', outlineRow(page, dialogId))
+    await dropPart(page, 'shadcn:dialog-title', outlineRow(page, contentId))
+    expect(new Set([dialogId, triggerId, buttonId, contentId]).size).toBe(4)
 
     await selectNode(page, dialogId)
     const frame = previewFrame(page)
     await expect
-      .poll(() => frame.locator(`[data-node="${triggerId}"]`).count(), {
+      .poll(() => frame.locator(`[data-node="${buttonId}"]`).count(), {
         timeout: 5_000
       })
       .toBeGreaterThan(0)
@@ -439,13 +436,14 @@ describe('A09 editor depth (phase 3b)', () => {
     await expect.poll(() => visibleOverlays(frame), { timeout: 3_000 }).toBe(0)
 
     // The authored trigger opens the overlay in the running preview.
-    await clickPreviewNode(frame, triggerId)
+    await clickPreviewNode(frame, buttonId)
     await expect.poll(() => visibleOverlays(frame), { timeout: 3_000 }).toBe(1)
 
-    // The trigger is stored as the overlay's slot; the preview toggle wrote no open state.
+    // The trigger and content are child parts of the root; the preview toggle wrote no open state.
     await page.getByText('代码', { exact: true }).first().click()
     const code = await page.locator('[data-testid="code-node-metadata"]').innerText()
-    expect(code).toMatch(/"slots"[\s\S]*"trigger"[\s\S]*"shadcn:button"/)
+    expect(code).toMatch(/"shadcn:dialog-trigger"[\s\S]*"shadcn:button"/)
+    expect(code).toMatch(/"shadcn:dialog-content"[\s\S]*"shadcn:dialog-title"/)
     expect(code).not.toMatch(/"open":\s*true/)
   }, 180_000)
 })

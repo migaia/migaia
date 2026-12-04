@@ -299,54 +299,62 @@ describe('A09 behaviour source', () => {
   })
 })
 
-describe('A09 slots and overlay triggers', () => {
-  it('declares a trigger slot on overlays and fills it through add-node', () => {
+describe('A09 overlays', () => {
+  it('composes an overlay from root, trigger and content parts through add-node', () => {
     const dialogPart = JSON.stringify(
       JSON.parse(partom('graph', 'part', 'shadcn:dialog').out) as unknown
     )
-    expect(dialogPart).toMatch(/"slots"[\s\S]*"trigger"/)
+    expect(dialogPart).toMatch(/"propSpec"[\s\S]*"open"/)
+    expect(dialogPart).not.toMatch(/"slots"[\s\S]*"trigger"/)
 
     editOk('add-node', {
       page: 'orders',
       parentId: 'layout',
+      node: { id: 'a09-dialog', part: 'shadcn:dialog' }
+    })
+    editOk('add-node', {
+      page: 'orders',
+      parentId: 'a09-dialog',
+      node: { id: 'a09-trigger', part: 'shadcn:dialog-trigger' }
+    })
+    editOk('add-node', {
+      page: 'orders',
+      parentId: 'a09-trigger',
       node: {
-        id: 'a09-dialog',
-        part: 'shadcn:dialog',
-        props: { title: { $t: 'orders.title' } }
+        id: 'a09-trigger-button',
+        part: 'shadcn:button',
+        props: { label: { $t: 'orders.reload' } }
       }
     })
     editOk('add-node', {
       page: 'orders',
       parentId: 'a09-dialog',
-      slot: 'trigger',
+      node: { id: 'a09-content', part: 'shadcn:dialog-content' }
+    })
+    editOk('add-node', {
+      page: 'orders',
+      parentId: 'a09-content',
       node: {
-        id: 'a09-trigger',
-        part: 'shadcn:button',
-        props: { label: { $t: 'orders.reload' } }
+        id: 'a09-title',
+        part: 'shadcn:dialog-title',
+        props: { text: { $t: 'orders.title' } }
       }
     })
     const dialog = findNode(page('orders').root, 'a09-dialog') as INode
-    expect(dialog.slots?.trigger?.id).toBe('a09-trigger')
-    expect((dialog.children ?? []).some((c) => c.id === 'a09-trigger')).toBe(false)
+    expect((dialog.children ?? []).map((c) => c.id)).toEqual(['a09-trigger', 'a09-content'])
+    expect(dialog.slots).toBeUndefined()
+    expect((findNode(dialog, 'a09-trigger') as INode).children?.[0]?.id).toBe('a09-trigger-button')
 
+    // The root declares no slot, so filling a slot on it is refused without writing.
     const before = read('pages/orders.json')
-    const full = edit('add-node', {
+    const slotted = edit('add-node', {
       page: 'orders',
       parentId: 'a09-dialog',
       slot: 'trigger',
       node: { id: 'a09-second', part: 'shadcn:button' }
     })
-    expect(full.status).not.toBe(0)
-    expect(full.out).toContain('EDIT_INVALID_COMMAND')
-    const undeclared = edit('add-node', {
-      page: 'orders',
-      parentId: 'a09-dialog',
-      slot: 'footer',
-      node: { id: 'a09-footer', part: 'shadcn:button' }
-    })
-    expect(undeclared.status).not.toBe(0)
-    expect(undeclared.out).toContain('EDIT_INVALID_COMMAND')
-    expect(undeclared.out).toContain('trigger')
+    expect(slotted.status).not.toBe(0)
+    expect(slotted.out).toContain('EDIT_INVALID_COMMAND')
     expect(read('pages/orders.json')).toBe(before)
 
     expect(checkMessages(true).messages).toEqual([])

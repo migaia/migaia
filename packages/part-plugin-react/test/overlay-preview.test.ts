@@ -49,7 +49,7 @@ async function generateOverlayPage(dev: boolean): Promise<string> {
   const root = mkdtempSync(join(tmpdir(), 'part-overlay-preview-'))
   tempDirs.push(root)
   putFile(root, 'part.project.json', JSON.stringify({ org: 'acme', project: 'ops' }))
-  putFile(root, 'parts/sheet/index.tsx', partSource('Sheet', "{ open: 'boolean' }", ['trigger']))
+  putFile(root, 'parts/sheet/index.tsx', partSource('Sheet', "{ open: 'boolean' }"))
   putFile(root, 'parts/btn/index.tsx', partSource('Btn', "{ label: 'string' }"))
   putFile(
     root,
@@ -61,8 +61,10 @@ async function generateOverlayPage(dev: boolean): Promise<string> {
         id: 'o1',
         part: 'sheet',
         props: { open: false },
-        slots: { trigger: { id: 't1', part: 'btn' } },
-        children: [{ id: 'b1', part: 'btn' }]
+        children: [
+          { id: 't1', part: 'btn' },
+          { id: 'b1', part: 'btn' }
+        ]
       }
     })
   )
