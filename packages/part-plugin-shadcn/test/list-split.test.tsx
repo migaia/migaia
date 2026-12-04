@@ -712,6 +712,9 @@ describe('list parts', () => {
     act(() => {
       all('[data-testid="loop"] [data-slot="carousel-next"]')[0]?.click()
     })
+    act(() => {
+      all('[data-testid="end"] [data-slot="carousel-dot"]')[1]?.click()
+    })
     expect(onChange.mock.calls).toEqual([[1], [0], [0]])
   })
 })
