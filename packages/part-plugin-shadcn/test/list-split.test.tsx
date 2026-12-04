@@ -65,7 +65,11 @@ const LIST_PARTS = [
 const LIST_ROOTS = {
   tabs: tabsPart,
   'radio-group': radioGroupPart,
-  'toggle-group': toggleGroupPart
+  'toggle-group': toggleGroupPart,
+  accordion: accordionPart,
+  breadcrumb: breadcrumbPart,
+  'navigation-menu': navigationMenuPart,
+  select: selectPart
 }
 
 /** Temporary project that enables the shadcn plugin. */
