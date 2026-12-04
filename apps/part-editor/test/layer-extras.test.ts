@@ -316,14 +316,36 @@ describe('layer extras patches', () => {
     })
   })
 
-  it('write one hook from its name and interval, none for a blank name', () => {
+  it('keep the other motion settings when the preset or duration changes', () => {
+    /** Node whose motion also waits a delay. */
+    const delayed = { ...LIST, motion: { preset: 'fade', duration: 200, delay: 50 } } as INode
+    expect(
+      extrasPatch(
+        'motion',
+        { ...fieldsWith(), motionPreset: 'fade', motionDuration: '300' },
+        delayed
+      ).value
+    ).toEqual({
+      preset: 'fade',
+      duration: 300,
+      delay: 50
+    })
+  })
+
+  it('add one hook from its name and interval over the stored ones, none for a blank name', () => {
     expect(
       extrasPatch('hooks', fieldsWith({ hookName: ' tick ', hookInterval: '' }), LIST)
     ).toEqual({
       op: 'hooks',
-      value: [{ use: 'tick', ms: 1000 }],
+      value: [
+        { use: 'poll', ms: 500 },
+        { use: 'tick', ms: 1000 }
+      ],
       immediate: true
     })
+    expect(
+      extrasPatch('hooks', fieldsWith({ hookName: 'poll', hookInterval: '250' }), LIST).value
+    ).toEqual([{ use: 'poll', ms: 250 }])
     expect(extrasPatch('hooks', fieldsWith(), LIST).value).toBeUndefined()
   })
 
@@ -376,6 +398,20 @@ describe('layer extras patches', () => {
     expect(written.map((page) => page.root.children?.[0]?.motion)).toEqual([
       { preset: 'slide', duration: 400 }
     ])
+  })
+
+  it('drop the draft of an applied section only, so the node shows what was written', async () => {
+    /** Context applying the form while a visibility field is also typed. */
+    const ctx = effectContext(
+      { op: 'extras-apply', section: 'form' },
+      { extrasDraft: { nodeId: 'list', fields: { formModel: 'invoice', whenField: 'open' } } },
+      []
+    )
+    await patchNode(ctx as never)
+    expect(ctx.stores.ui.get().extrasDraft).toEqual({
+      nodeId: 'list',
+      fields: { whenField: 'open' }
+    })
   })
 })
 
