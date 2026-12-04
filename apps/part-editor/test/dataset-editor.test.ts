@@ -227,3 +227,12 @@ describe('dataset editor', () => {
     ])
   })
 })
+
+describe('dataset entry list semantics', () => {
+  it('marks the entry list and each entry for assistive technology', () => {
+    expect([
+      findNode(EDITOR_PAGE, 'dataset-entries')?.aria,
+      findNode(EDITOR_PAGE, 'dataset-entry')?.aria
+    ]).toEqual([{ role: 'list' }, { role: 'listitem' }])
+  })
+})

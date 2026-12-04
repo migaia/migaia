@@ -14,6 +14,7 @@ type IPageNode = {
   readonly id?: string
   readonly part?: string
   readonly className?: string
+  readonly aria?: Readonly<Record<string, unknown>>
   readonly data?: Readonly<Record<string, unknown>>
   readonly template?: Readonly<Record<string, unknown>>
   readonly when?: unknown
@@ -241,5 +242,14 @@ describe('agent map controls', () => {
       ],
       { agentEvent: 'graph-agent-event' }
     ])
+  })
+})
+
+describe('agent step list semantics', () => {
+  it('marks the step list and each step for assistive technology', () => {
+    expect([
+      findNode(EDITOR_PAGE, 'agent-map-steps')?.aria,
+      findNode(EDITOR_PAGE, 'agent-map-step')?.aria
+    ]).toEqual([{ role: 'list' }, { role: 'listitem' }])
   })
 })
