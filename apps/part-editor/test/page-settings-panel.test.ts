@@ -8,7 +8,10 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { computePageSettingsView } from '../metadata/derives/page-settings-view.ts'
-import { normalizePageSettingsChange } from '../metadata/helpers/page-settings-patch.ts'
+import {
+  normalizePageSettingsChange,
+  routeDraftAfterWrite
+} from '../metadata/helpers/page-settings-patch.ts'
 import { studioMessages } from '../metadata/messages/studio.ts'
 import {
   initial as uiInitial,
@@ -279,6 +282,15 @@ describe('page settings change', () => {
       { op: 'stores', value: ['cart'] },
       { op: 'stores', value: null }
     ])
+  })
+
+  it('drops the typed route once a route is written, so undo shows the restored route', () => {
+    /** Route typed over the current route. */
+    const typed: IPageRouteDraft = { pageId: 'orders', base: '/orders/:id/:tab?', text: '/o/:x' }
+    expect([
+      routeDraftAfterWrite(typed, { op: 'field', field: 'route', value: '/o/:x' }),
+      routeDraftAfterWrite(typed, { op: 'field', field: 'guard', value: 'load' })
+    ]).toEqual([NO_ROUTE, typed])
   })
 
   it('passes a text change through', () => {
