@@ -20,6 +20,7 @@ export type IProjectDeriveId =
   | 'surface-view'
   | 'palette'
   | 'code-view'
+  | 'model-generator-view'
   | 'integrations-view'
   | 'presets-view'
   | 'fragments-view'
@@ -237,7 +238,6 @@ export type IProjectPartId =
   | 'studio:library-browser'
   | 'studio:sidebar'
   | 'studio:asset-picker'
-  | 'studio:advanced-tools'
   | 'studio:a11y-editor'
   | 'studio:event-add'
   | 'studio:preset-block-form'
@@ -426,6 +426,7 @@ export type IProjectUnitExports = {
   readonly 'derive:surface-view': 'computeSurfaceView'
   readonly 'derive:palette': 'computePalette'
   readonly 'derive:code-view': 'computeCodeView'
+  readonly 'derive:model-generator-view': 'computeModelGeneratorView'
   readonly 'derive:integrations-view': 'computeIntegrationsView'
   readonly 'derive:presets-view': 'computePresetsView'
   readonly 'derive:fragments-view': 'computeFragmentsView'
@@ -788,7 +789,6 @@ export type IProjectUnitExports = {
   readonly 'part:studio:library-browser': 'WorkbenchLibraryBrowser'
   readonly 'part:studio:sidebar': 'StudioSidebar'
   readonly 'part:studio:asset-picker': 'AssetPicker'
-  readonly 'part:studio:advanced-tools': 'StudioAdvancedTools'
   readonly 'part:studio:a11y-editor': 'StudioA11yEditor'
   readonly 'part:studio:event-add': 'eventLabel' | 'StudioEventAdd'
   readonly 'part:studio:preset-block-form': 'StudioPresetBlockForm'
@@ -1481,6 +1481,10 @@ export type IProjectDeriveDepsMap = {
     readonly ui: IProjectStoreState_ui
   }
   readonly 'code-view': { readonly project: IProjectStoreState_project }
+  readonly 'model-generator-view': {
+    readonly project: IProjectStoreState_project
+    readonly ui: IProjectStoreState_ui
+  }
   readonly 'integrations-view': {
     readonly project: IProjectStoreState_project
     readonly ui: IProjectStoreState_ui

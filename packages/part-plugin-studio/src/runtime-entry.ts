@@ -397,10 +397,6 @@ export {
   type IStudioA11yEditorProps
 } from './parts/a11y-editor/index.tsx'
 export {
-  StudioAdvancedTools,
-  type IStudioAdvancedToolsProps
-} from './parts/advanced-tools/index.tsx'
-export {
   followMove,
   newStep,
   optionLabel,

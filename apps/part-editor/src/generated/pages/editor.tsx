@@ -48,6 +48,7 @@ import {
   run_apply_state,
   useDerive_dataset_view,
   useDerive_selection_extras,
+  useDerive_model_generator_view,
   run_apply_expressive,
   run_designer_write,
   run_designer_select,
@@ -125,7 +126,6 @@ import { StudioA11yEditor as Part_studio_a11y_editor } from '@migaia/part-plugin
 import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
 import { StudioBoundarySection as Part_studio_boundary_section } from '@migaia/part-plugin-studio/parts/boundary-section'
 import { StudioLayerExtrasSection as Part_studio_layer_extras_section } from '@migaia/part-plugin-studio/parts/layer-extras-section'
-import { StudioAdvancedTools as Part_studio_advanced_tools } from '@migaia/part-plugin-studio/parts/advanced-tools'
 import { StudioLayoutDesigner as Part_studio_layout_designer } from '@migaia/part-plugin-studio/parts/layout-designer'
 import { StudioCodeBlock as Part_studio_code_block } from '@migaia/part-plugin-studio/parts/code-block'
 import { StudioPageSettingsPanel as Part_studio_page_settings_panel } from '@migaia/part-plugin-studio/parts/page-settings-panel'
@@ -2683,8 +2683,83 @@ const Node_layer_extras_editor = memo(function Node_layer_extras_editor() {
   )
 })
 
-/** Node "advanced-tools-panel" · part studio:advanced-tools · pages/editor.json */
-const Node_advanced_tools_panel = memo(function Node_advanced_tools_panel() {
+/** Node "generator-title" · part shadcn:text · pages/editor.json */
+const Node_generator_title = memo(function Node_generator_title() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:modelGenerators')}
+      className={'font-medium text-foreground'}
+    />
+  )
+})
+
+/** Node "generator-model-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_generator_model_trigger = memo(function Node_generator_model_trigger() {
+  const t = useT(i18n)
+  const attr_aria_label = t('studio:ariaTargetModel')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  return (
+    <Part_shadcn_select_trigger
+      size={'sm'}
+      attrs={attrs}
+      className={'h-7 min-w-0 flex-1 text-xs'}
+    />
+  )
+})
+
+/** Node "generator-model-item" · part shadcn:select-item · pages/editor.json */
+const Node_generator_model_item = memo(function Node_generator_model_item(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const value = (item as any)?.['id']
+  const text = (item as any)?.['label']
+  return <Part_shadcn_select_item value={value} text={text} />
+})
+
+/** Node "generator-model-list" · part shadcn:select-content · pages/editor.json */
+const Node_generator_model_list = memo(function Node_generator_model_list() {
+  const tplRows = (useDerive_model_generator_view() as any)?.['modelOptions']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_generator_model_item
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "generator-model" · part shadcn:select · pages/editor.json */
+const Node_generator_model = memo(function Node_generator_model() {
+  const value = (useDerive_model_generator_view() as any)?.['generatorModel']
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('generatorModel', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_select value={value} disabled={disabled} onChange={onChange}>
+      <Node_generator_model_trigger />
+      <Node_generator_model_list />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "generator-form" · part shadcn:button · pages/editor.json */
+const Node_generator_form = memo(function Node_generator_form() {
+  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -2692,41 +2767,92 @@ const Node_advanced_tools_panel = memo(function Node_advanced_tools_panel() {
       mountedRef.current = false
     }
   }, [])
-  const nodeId = useSelect(store_draft, sel_draft_selected)
-  const locale = useSelect(store_ui, sel_ui_locale)
-  const modelIds = (useDerive_toolbar_view() as any)?.['modelIds']
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
-  const genRef_generateForm = useRef(0)
-  const onGenerateForm = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_generateForm.current
-    try {
-      await run_apply_expressive({ op: 'generateForm', payload: detail })
-      if (!mountedRef.current || genRef_generateForm.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_generateForm.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  const genRef_mapColumns = useRef(0)
-  const onMapColumns = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_mapColumns.current
-    try {
-      await run_apply_expressive({ op: 'mapColumns', payload: detail })
-      if (!mountedRef.current || genRef_mapColumns.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_mapColumns.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const genRef_press = useRef(0)
+  const stepVal_0 = (useDerive_model_generator_view() as any)?.['generatorModel']
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_apply_expressive({ op: 'generateForm', payload: { modelId: stepVal_0 } })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0]
+  )
   return (
-    <Part_studio_advanced_tools
-      nodeId={nodeId}
-      locale={locale}
-      modelIds={modelIds}
-      readOnly={readOnly}
-      onGenerateForm={onGenerateForm}
-      onMapColumns={onMapColumns}
+    <Part_shadcn_button
+      size={'sm'}
+      variant={'outline'}
+      label={t('studio:generateForm')}
+      disabled={disabled}
+      className={'h-7 px-2 text-xs'}
+      onPress={onPress}
     />
+  )
+})
+
+/** Node "generator-columns" · part shadcn:button · pages/editor.json */
+const Node_generator_columns = memo(function Node_generator_columns() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const genRef_press = useRef(0)
+  const stepVal_0 = (useDerive_model_generator_view() as any)?.['generatorModel']
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_apply_expressive({ op: 'mapColumns', payload: { modelId: stepVal_0 } })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0]
+  )
+  return (
+    <Part_shadcn_button
+      size={'sm'}
+      variant={'outline'}
+      label={t('studio:mapColumns')}
+      disabled={disabled}
+      className={'h-7 px-2 text-xs'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "generator-row" · part shadcn:stack · pages/editor.json */
+const Node_generator_row = memo(function Node_generator_row() {
+  return (
+    <Part_shadcn_stack direction={'row'} gap={'1.5'}>
+      <Node_generator_model />
+      <Node_generator_form />
+      <Node_generator_columns />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "advanced-tools-panel" · part shadcn:stack · pages/editor.json */
+const Node_advanced_tools_panel = memo(function Node_advanced_tools_panel() {
+  const cond_0 = (useDerive_model_generator_view() as any)?.['hasModels']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack gap={'1.5'} className={'min-w-0 border-t border-border/70 pt-2'}>
+      <Node_generator_title />
+      <Node_generator_row />
+    </Part_shadcn_stack>
   )
 })
 

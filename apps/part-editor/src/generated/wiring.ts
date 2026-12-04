@@ -38,6 +38,7 @@ import { computeSelectionDepth as compute_selection_depth } from '../../metadata
 import { computeSurfaceView as compute_surface_view } from '../../metadata/derives/surface-view.ts'
 import { computeDatasetView as compute_dataset_view } from '../../metadata/derives/dataset-view.ts'
 import { computeSelectionExtras as compute_selection_extras } from '../../metadata/derives/selection-extras.ts'
+import { computeModelGeneratorView as compute_model_generator_view } from '../../metadata/derives/model-generator-view.ts'
 import { computeCodeView as compute_code_view } from '../../metadata/derives/code-view.ts'
 import { computePageSettingsView as compute_page_settings_view } from '../../metadata/derives/page-settings-view.ts'
 import { computeUnitDraftView as compute_unit_draft_view } from '../../metadata/derives/unit-draft-view.ts'
@@ -164,6 +165,7 @@ const sel_ui_datasetDraftKey = (s: IState_ui) => s.datasetDraftKey
 const sel_ui_datasetDraftValue = (s: IState_ui) => s.datasetDraftValue
 const sel_draft_multiSelectMode = (s: IState_draft) => s.multiSelectMode
 const sel_draft_selectedIds = (s: IState_draft) => s.selectedIds
+const sel_ui_generatorModel = (s: IState_ui) => s.generatorModel
 const sel_ui_unitDraftId = (s: IState_ui) => s.unitDraftId
 const sel_project_integrations = (s: IState_project) => s.integrations
 const sel_project_derivedPackageJson = (s: IState_project) => s.derivedPackageJson
@@ -520,6 +522,26 @@ export function useDerive_selection_extras(params?: Readonly<Record<string, unkn
       read_project_state,
       params
     ]
+  )
+}
+export function useDerive_model_generator_view(params?: Readonly<Record<string, unknown>>) {
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_generatorModel = useSelect(store_ui, sel_ui_generatorModel)
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_model_generator_view as any)({
+            project: { state: read_project_state },
+            ui: { generatorModel: read_ui_generatorModel }
+          })
+        : (compute_model_generator_view as any)(
+            {
+              project: { state: read_project_state },
+              ui: { generatorModel: read_ui_generatorModel }
+            },
+            params
+          ),
+    [read_project_state, read_ui_generatorModel, params]
   )
 }
 export function useDerive_code_view(params?: Readonly<Record<string, unknown>>) {

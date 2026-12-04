@@ -1,7 +1,7 @@
 /**
  * UI store: active inspector tab, canvas select/grid toggles, graph query, iframe reload counter,
  * active locale, live write/paint status, pending write timestamp, and the unit creator, dataset
- * editor and fragment parameter drafts.
+ * editor and fragment parameter drafts, and the model generator pick.
  */
 import { buildDefineTemplate, defineStore } from '@migaia/part-host'
 import type { IWriteStatus } from '../types.ts'
@@ -65,6 +65,8 @@ export type IUiState = {
   readonly datasetDraftValue: string
   /** Text typed in fragment parameter fields and not yet committed, by node, parameter and field. */
   readonly fragmentParamDrafts: Readonly<Record<string, string>>
+  /** Model the advanced section generators act on; empty picks the project's first model. */
+  readonly generatorModel: string
 }
 
 /** Initial state of the UI store. */
@@ -100,7 +102,8 @@ export const initial: IUiState = {
   unitDraftSource: buildDefineTemplate('model', 'new-model'),
   datasetDraftKey: '',
   datasetDraftValue: '',
-  fragmentParamDrafts: {}
+  fragmentParamDrafts: {},
+  generatorModel: ''
 }
 
 export default defineStore({

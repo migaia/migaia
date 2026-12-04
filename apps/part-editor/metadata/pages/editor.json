@@ -2330,53 +2330,179 @@
                       },
                       {
                         "id": "advanced-tools-panel",
-                        "part": "studio:advanced-tools",
-                        "bind": {
-                          "nodeId": {
-                            "store": "draft",
-                            "select": "selected"
-                          },
-                          "locale": {
-                            "store": "ui",
-                            "select": "locale"
-                          },
-                          "modelIds": {
-                            "derive": "toolbar-view",
-                            "select": "modelIds"
-                          },
-                          "readOnly": {
-                            "derive": "toolbar-view",
-                            "select": "readOnly"
-                          }
+                        "part": "shadcn:stack",
+                        "className": "min-w-0 border-t border-border/70 pt-2",
+                        "when": {
+                          "derive": "model-generator-view",
+                          "select": "hasModels"
                         },
-                        "on": {
-                          "generateForm": {
-                            "steps": [
+                        "props": {
+                          "gap": "1.5"
+                        },
+                        "children": [
+                          {
+                            "id": "generator-title",
+                            "part": "shadcn:text",
+                            "className": "font-medium text-foreground",
+                            "props": {
+                              "variant": "inherit",
+                              "text": {
+                                "$t": "studio:modelGenerators"
+                              }
+                            }
+                          },
+                          {
+                            "id": "generator-row",
+                            "part": "shadcn:stack",
+                            "props": {
+                              "direction": "row",
+                              "gap": "1.5"
+                            },
+                            "children": [
                               {
-                                "effect": "apply-expressive",
-                                "args": {
-                                  "op": "generateForm",
-                                  "payload": {
-                                    "$event": true
+                                "id": "generator-model",
+                                "part": "shadcn:select",
+                                "bind": {
+                                  "value": {
+                                    "derive": "model-generator-view",
+                                    "select": "generatorModel"
+                                  },
+                                  "disabled": {
+                                    "derive": "toolbar-view",
+                                    "select": "readOnly"
+                                  }
+                                },
+                                "on": {
+                                  "change": {
+                                    "steps": [
+                                      {
+                                        "set": {
+                                          "store": "ui",
+                                          "select": "generatorModel"
+                                        },
+                                        "value": {
+                                          "$event": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "id": "generator-model-trigger",
+                                    "part": "shadcn:select-trigger",
+                                    "className": "h-7 min-w-0 flex-1 text-xs",
+                                    "aria": {
+                                      "label": {
+                                        "$t": "studio:ariaTargetModel"
+                                      }
+                                    },
+                                    "props": {
+                                      "size": "sm"
+                                    }
+                                  },
+                                  {
+                                    "id": "generator-model-list",
+                                    "part": "shadcn:select-content",
+                                    "template": {
+                                      "rows": {
+                                        "derive": "model-generator-view",
+                                        "select": "modelOptions"
+                                      },
+                                      "itemKey": "id"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "generator-model-item",
+                                        "part": "shadcn:select-item",
+                                        "bind": {
+                                          "value": {
+                                            "$item": "id"
+                                          },
+                                          "text": {
+                                            "$item": "label"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "generator-form",
+                                "part": "shadcn:button",
+                                "className": "h-7 px-2 text-xs",
+                                "props": {
+                                  "size": "sm",
+                                  "variant": "outline",
+                                  "label": {
+                                    "$t": "studio:generateForm"
+                                  }
+                                },
+                                "bind": {
+                                  "disabled": {
+                                    "derive": "toolbar-view",
+                                    "select": "readOnly"
+                                  }
+                                },
+                                "on": {
+                                  "press": {
+                                    "steps": [
+                                      {
+                                        "effect": "apply-expressive",
+                                        "args": {
+                                          "op": "generateForm",
+                                          "payload": {
+                                            "modelId": {
+                                              "derive": "model-generator-view",
+                                              "select": "generatorModel"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ]
                                   }
                                 }
-                              }
-                            ]
-                          },
-                          "mapColumns": {
-                            "steps": [
+                              },
                               {
-                                "effect": "apply-expressive",
-                                "args": {
-                                  "op": "mapColumns",
-                                  "payload": {
-                                    "$event": true
+                                "id": "generator-columns",
+                                "part": "shadcn:button",
+                                "className": "h-7 px-2 text-xs",
+                                "props": {
+                                  "size": "sm",
+                                  "variant": "outline",
+                                  "label": {
+                                    "$t": "studio:mapColumns"
+                                  }
+                                },
+                                "bind": {
+                                  "disabled": {
+                                    "derive": "toolbar-view",
+                                    "select": "readOnly"
+                                  }
+                                },
+                                "on": {
+                                  "press": {
+                                    "steps": [
+                                      {
+                                        "effect": "apply-expressive",
+                                        "args": {
+                                          "op": "mapColumns",
+                                          "payload": {
+                                            "modelId": {
+                                              "derive": "model-generator-view",
+                                              "select": "generatorModel"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ]
                                   }
                                 }
                               }
                             ]
                           }
-                        }
+                        ]
                       }
                     ]
                   }
