@@ -57,4 +57,19 @@ describe('preview parents', () => {
   it('reports an ancestor that names no part', async () => {
     expect(titleErrors(await projectWithParent('frame'))).toEqual(['PREVIEW_PARENT_UNKNOWN'])
   })
+
+  it('reports an ancestor that names several parts as ambiguous, with the candidates', async () => {
+    /** Project whose `dup` reference resolves to two library parts. */
+    const project = await projectWithParent('dup')
+    /** Shell and title units standing in as the two candidates. */
+    const candidates = [...project.units.values()].filter((unit) => unit.kind === 'part')
+    ;(project.partIndex.libraries as Map<string, unknown>).set('dup', candidates)
+    /** Error findings addressed to the title part. */
+    const errors = checkProject(project).filter(
+      (finding) => finding.level === 'error' && finding.address === 'part:title'
+    )
+    expect(errors.map((finding) => finding.code)).toEqual(['AMBIGUOUS_UNIT_ID'])
+    expect(errors[0]?.message).toContain(candidates[0]?.id ?? '')
+    expect(errors[0]?.message).not.toContain('which is not a part')
+  })
 })

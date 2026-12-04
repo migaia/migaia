@@ -62,4 +62,34 @@ describe('single-part preview parents', () => {
     )
     expect(source).toContain('wrapPreviewParents(spec.parents')
   })
+
+  it('wraps the part in an ancestor the registry itself leaves out', async () => {
+    /** Project folder. */
+    const root = mkdtempSync(join(tmpdir(), 'editor-preview-parents-'))
+    temps.push(root)
+    put(root, 'part.project.json', JSON.stringify({ org: 'acme', project: 'pp' }))
+    put(
+      root,
+      'parts/frame/index.tsx',
+      `import { definePart } from '@migaia/part-host'\nexport default definePart({ component: 'Frame', role: 'cell', props: {}, events: [], container: true })\nexport function Frame(props: any) { return props.children ?? null }\n`
+    )
+    putPart(
+      root,
+      'title',
+      'Title',
+      `{ examples: [{ text: 'T' }], preview: { parents: [{ part: 'frame' }] } }`
+    )
+    /** Generated preview registry source. */
+    const out = join(root, 'out')
+    writePreviewRuntimeEntries(await scanProject(root), out)
+    /** Generated `_preview_parts.tsx`. */
+    const source = readFileSync(join(out, '_preview_parts.tsx'), 'utf8')
+    /** Generated import alias of the frame component. */
+    const frameAlias = /import \{ Frame as (\w+) \}/.exec(source)?.[1]
+    expect(frameAlias).toBeDefined()
+    /** Registry entry of the title part. */
+    const entry = source.split('\n').find((line) => line.includes('"title":')) ?? ''
+    expect(entry).toContain(`parents: [{ Component: ${frameAlias}, props: {} }]`)
+    expect(source).not.toContain('"frame":')
+  })
 })
