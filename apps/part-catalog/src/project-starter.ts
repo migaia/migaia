@@ -171,6 +171,14 @@ function titledCard(
   return { id, part: 'shadcn:card', children: children.length > 0 ? [header, content] : [header] }
 }
 
+/** Columns of the admin starter's orders table: the row field each shows and its heading. */
+const ORDER_COLUMNS = [
+  { field: 'id', header: 'Order' },
+  { field: 'customer', header: 'Customer' },
+  { field: 'status', header: 'Status' },
+  { field: 'amount', header: 'Amount' }
+] as const
+
 /**
  * Builds a valid, zero-strict-diagnostic starter Tianshu project tree for `ref` using `title`,
  * `preset` (`admin`, `landing`, `blank`, or `tianshu-web`), and inherited governance assets.
@@ -507,15 +515,42 @@ export function buildStarterTreeChanges(
               {
                 id: 'orders-table',
                 part: 'shadcn:table',
-                props: {
-                  columns: [
-                    { key: 'id', header: 'Order' },
-                    { key: 'customer', header: 'Customer' },
-                    { key: 'status', header: 'Status' },
-                    { key: 'amount', header: 'Amount' }
-                  ]
-                },
-                bind: { rows: { derive: 'visible-orders', select: 'rows' } }
+                children: [
+                  {
+                    id: 'orders-head',
+                    part: 'shadcn:table-header',
+                    children: [
+                      {
+                        id: 'orders-head-row',
+                        part: 'shadcn:table-row',
+                        children: ORDER_COLUMNS.map((column) => ({
+                          id: `orders-head-${column.field}`,
+                          part: 'shadcn:table-head',
+                          props: { text: column.header }
+                        }))
+                      }
+                    ]
+                  },
+                  {
+                    id: 'orders-body',
+                    part: 'shadcn:table-body',
+                    template: {
+                      rows: { derive: 'visible-orders', select: 'rows' },
+                      itemKey: 'id'
+                    },
+                    children: [
+                      {
+                        id: 'orders-row',
+                        part: 'shadcn:table-row',
+                        children: ORDER_COLUMNS.map((column) => ({
+                          id: `orders-cell-${column.field}`,
+                          part: 'shadcn:table-cell',
+                          bind: { text: { $item: column.field } }
+                        }))
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
