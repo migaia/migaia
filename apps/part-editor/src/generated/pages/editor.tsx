@@ -1326,6 +1326,8 @@ const Node_palette_preview = memo(function Node_palette_preview(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
+  const cond_0 = useSelect(store_draft, sel_draft_dragPart)
+  if (cond_0) return null
   return (
     <Part_shadcn_hover_card_content
       side={'right'}

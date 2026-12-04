@@ -896,6 +896,12 @@
                             "id": "palette-preview",
                             "part": "shadcn:hover-card-content",
                             "className": "pointer-events-none flex w-[304px] max-w-[304px] flex-col items-start gap-2 text-left",
+                            "when": {
+                              "$not": {
+                                "store": "draft",
+                                "select": "dragPart"
+                              }
+                            },
                             "props": {
                               "side": "right",
                               "testId": "palette-preview-card"
