@@ -81,6 +81,7 @@ import {
 import { memo, useRef, useCallback, useEffect, useMemo } from 'react'
 import { StudioEditorBar as Part_studio_editor_bar } from '@migaia/part-plugin-studio/parts/editor-bar'
 import { reportAppError } from '@migaia/part-runtime/shell'
+import { ShadcnSectionTitle as Part_shadcn_section_title } from '@migaia/part-plugin-shadcn/parts/section-title'
 import { StudioOutline as Part_studio_outline } from '@migaia/part-plugin-studio/parts/outline'
 import { StudioLayoutsList as Part_studio_layouts_list } from '@migaia/part-plugin-studio/parts/layouts-list'
 import { StudioFragmentsList as Part_studio_fragments_list } from '@migaia/part-plugin-studio/parts/fragments-list'
@@ -420,6 +421,12 @@ const Node_toolbar = memo(function Node_toolbar() {
   )
 })
 
+/** Node "outline-section-title" · part shadcn:section-title · pages/editor.json */
+const Node_outline_section_title = memo(function Node_outline_section_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_section_title text={t('studio:outlineTitle')} />
+})
+
 /** Node "outline-tree" · part studio:outline · pages/editor.json */
 const Node_outline_tree = memo(function Node_outline_tree() {
   const mountedRef = useRef(true)
@@ -581,14 +588,20 @@ const Node_fragments_list = memo(function Node_fragments_list() {
 
 /** Node "outline-section" · part shadcn:section · pages/editor.json */
 const Node_outline_section = memo(function Node_outline_section() {
-  const t = useT(i18n)
   return (
-    <Part_shadcn_section title={t('studio:outlineTitle')}>
+    <Part_shadcn_section>
+      <Node_outline_section_title />
       <Node_outline_tree />
       <Node_layouts_list />
       <Node_fragments_list />
     </Part_shadcn_section>
   )
+})
+
+/** Node "palette-section-title" · part shadcn:section-title · pages/editor.json */
+const Node_palette_section_title = memo(function Node_palette_section_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_section_title text={t('studio:paletteTitle')} />
 })
 
 /** Node "palette-scopes-panel" · part studio:palette-group · pages/editor.json */
@@ -624,12 +637,18 @@ const Node_palette_scopes_panel = memo(function Node_palette_scopes_panel() {
 
 /** Node "palette-section" · part shadcn:section · pages/editor.json */
 const Node_palette_section = memo(function Node_palette_section() {
-  const t = useT(i18n)
   return (
-    <Part_shadcn_section title={t('studio:paletteTitle')}>
+    <Part_shadcn_section>
+      <Node_palette_section_title />
       <Node_palette_scopes_panel />
     </Part_shadcn_section>
   )
+})
+
+/** Node "cells-section-title" · part shadcn:section-title · pages/editor.json */
+const Node_cells_section_title = memo(function Node_cells_section_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_section_title text={t('studio:cellPartsTitle')} />
 })
 
 /** Node "cell-item" · part studio:palette-item · pages/editor.json */
@@ -671,11 +690,11 @@ const Node_cells_list = memo(function Node_cells_list() {
 
 /** Node "cells-section" · part shadcn:section · pages/editor.json */
 const Node_cells_section = memo(function Node_cells_section() {
-  const t = useT(i18n)
   const cond_0 = (useDerive_palette() as any)?.['hasCells']
   if (!cond_0) return null
   return (
-    <Part_shadcn_section title={t('studio:cellPartsTitle')}>
+    <Part_shadcn_section>
+      <Node_cells_section_title />
       <Node_cells_list />
     </Part_shadcn_section>
   )
@@ -2427,6 +2446,12 @@ const Node_fragment_editor_panel = memo(function Node_fragment_editor_panel() {
   )
 })
 
+/** Node "create-unit-section-title" · part shadcn:section-title · pages/editor.json */
+const Node_create_unit_section_title = memo(function Node_create_unit_section_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_section_title text={t('studio:sectionCreateUnit')} />
+})
+
 /** Node "create-unit-form" · part studio:unit-creator · pages/editor.json */
 const Node_create_unit_form = memo(function Node_create_unit_form() {
   const t = useT(i18n)
@@ -2463,12 +2488,18 @@ const Node_create_unit_form = memo(function Node_create_unit_form() {
 
 /** Node "create-unit-section" · part shadcn:section · pages/editor.json */
 const Node_create_unit_section = memo(function Node_create_unit_section() {
-  const t = useT(i18n)
   return (
-    <Part_shadcn_section title={t('studio:sectionCreateUnit')}>
+    <Part_shadcn_section>
+      <Node_create_unit_section_title />
       <Node_create_unit_form />
     </Part_shadcn_section>
   )
+})
+
+/** Node "assets-section-title" · part shadcn:section-title · pages/editor.json */
+const Node_assets_section_title = memo(function Node_assets_section_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_section_title text={t('studio:sectionAssets')} />
 })
 
 /** Node "asset-picker" · part studio:asset-picker · pages/editor.json */
@@ -2507,12 +2538,18 @@ const Node_asset_picker = memo(function Node_asset_picker() {
 
 /** Node "assets-section" · part shadcn:section · pages/editor.json */
 const Node_assets_section = memo(function Node_assets_section() {
-  const t = useT(i18n)
   return (
-    <Part_shadcn_section title={t('studio:sectionAssets')}>
+    <Part_shadcn_section>
+      <Node_assets_section_title />
       <Node_asset_picker />
     </Part_shadcn_section>
   )
+})
+
+/** Node "unit-config-section-title" · part shadcn:section-title · pages/editor.json */
+const Node_unit_config_section_title = memo(function Node_unit_config_section_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_section_title text={t('studio:sectionUnitConfig')} />
 })
 
 /** Node "unit-config-editor" · part studio:unit-config-panel · pages/editor.json */
@@ -2564,12 +2601,18 @@ const Node_unit_config_editor = memo(function Node_unit_config_editor() {
 
 /** Node "unit-config-section" · part shadcn:section · pages/editor.json */
 const Node_unit_config_section = memo(function Node_unit_config_section() {
-  const t = useT(i18n)
   return (
-    <Part_shadcn_section title={t('studio:sectionUnitConfig')}>
+    <Part_shadcn_section>
+      <Node_unit_config_section_title />
       <Node_unit_config_editor />
     </Part_shadcn_section>
   )
+})
+
+/** Node "stores-section-title" · part shadcn:section-title · pages/editor.json */
+const Node_stores_section_title = memo(function Node_stores_section_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_section_title text={t('studio:sectionStores')} />
 })
 
 /** Node "store-card" · part studio:store-card · pages/editor.json */
@@ -2745,14 +2788,20 @@ const Node_store_msg = memo(function Node_store_msg() {
 
 /** Node "stores-section" · part shadcn:section · pages/editor.json */
 const Node_stores_section = memo(function Node_stores_section() {
-  const t = useT(i18n)
   return (
-    <Part_shadcn_section title={t('studio:sectionStores')}>
+    <Part_shadcn_section>
+      <Node_stores_section_title />
       <Node_store_list />
       <Node_new_store_group />
       <Node_store_msg />
     </Part_shadcn_section>
   )
+})
+
+/** Node "sources-section-title" · part shadcn:section-title · pages/editor.json */
+const Node_sources_section_title = memo(function Node_sources_section_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_section_title text={t('studio:sectionSources')} />
 })
 
 /** Node "source-row" · part studio:source-row · pages/editor.json */
@@ -2808,12 +2857,18 @@ const Node_source_list = memo(function Node_source_list() {
 
 /** Node "sources-section" · part shadcn:section · pages/editor.json */
 const Node_sources_section = memo(function Node_sources_section() {
-  const t = useT(i18n)
   return (
-    <Part_shadcn_section title={t('studio:sectionSources')}>
+    <Part_shadcn_section>
+      <Node_sources_section_title />
       <Node_source_list />
     </Part_shadcn_section>
   )
+})
+
+/** Node "derives-section-title" · part shadcn:section-title · pages/editor.json */
+const Node_derives_section_title = memo(function Node_derives_section_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_section_title text={t('studio:sectionDerives')} />
 })
 
 /** Node "derive-row" · part studio:derive-row · pages/editor.json */
@@ -2867,12 +2922,18 @@ const Node_derive_list = memo(function Node_derive_list() {
 
 /** Node "derives-section" · part shadcn:section · pages/editor.json */
 const Node_derives_section = memo(function Node_derives_section() {
-  const t = useT(i18n)
   return (
-    <Part_shadcn_section title={t('studio:sectionDerives')}>
+    <Part_shadcn_section>
+      <Node_derives_section_title />
       <Node_derive_list />
     </Part_shadcn_section>
   )
+})
+
+/** Node "integrations-section-title" · part shadcn:section-title · pages/editor.json */
+const Node_integrations_section_title = memo(function Node_integrations_section_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_section_title text={t('studio:sectionIntegrations')} />
 })
 
 const ATTRS_integrations_error_text = { 'data-testid': 'editor-integrations-error' } as const
@@ -2971,9 +3032,9 @@ const Node_derived_pkg_block = memo(function Node_derived_pkg_block() {
 const ATTRS_integrations_section = { 'data-testid': 'editor-integrations-section' } as const
 /** Node "integrations-section" · part shadcn:section · pages/editor.json */
 const Node_integrations_section = memo(function Node_integrations_section() {
-  const t = useT(i18n)
   return (
-    <Part_shadcn_section title={t('studio:sectionIntegrations')} attrs={ATTRS_integrations_section}>
+    <Part_shadcn_section attrs={ATTRS_integrations_section}>
+      <Node_integrations_section_title />
       <Node_integrations_error_text />
       <Node_integrations_list />
       <Node_derived_pkg_block />

@@ -1,6 +1,9 @@
-/** Shared shadcn Collapsible part (`shadcn:collapsible`) backed by Radix Collapsible. */
+/**
+ * Shadcn collapsible part (`shadcn:collapsible`) backed by Radix Collapsible. Metadata composes a
+ * `shadcn:collapsible-trigger` and a `shadcn:collapsible-content` inside it; the trigger toggles
+ * the content and the root reports the new state on `openChange`.
+ */
 import type { ReactNode } from 'react'
-import { ChevronDown } from 'lucide-react'
 import * as CollapsiblePrimitive from '@radix-ui/react-collapsible'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
@@ -9,7 +12,6 @@ import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
 type IShadcnCollapsibleProps = {
   readonly open?: boolean
   readonly defaultOpen?: boolean
-  readonly triggerLabel?: string
   readonly disabled?: boolean
   readonly testId?: string
   readonly children?: ReactNode
@@ -24,8 +26,8 @@ export default definePart({
   props: {
     open: 'boolean',
     defaultOpen: 'boolean',
-    triggerLabel: 'string',
     disabled: 'boolean',
+    className: 'string',
     testId: 'string'
   },
   events: ['openChange'],
@@ -35,21 +37,24 @@ export default definePart({
     title: { zh: '折叠面板', en: 'Collapsible' },
     label: 'Collapsible',
     description: {
-      zh: '可展开与收起内容的折叠容器',
-      en: 'Expandable disclosure panel backed by Radix Collapsible.'
+      zh: '由触发按钮展开与收起内容的折叠容器',
+      en: 'Disclosure whose trigger part opens and closes its content part.'
     },
     examples: [
-      { triggerLabel: { zh: '展开或收起详情', en: 'Toggle details' }, defaultOpen: false },
-      { open: true, disabled: true, testId: 'shadcn-collapsible' }
+      {
+        open: true,
+        defaultOpen: false,
+        disabled: false,
+        className: 'rounded-md border',
+        testId: 'shadcn-collapsible'
+      }
     ],
-    dropConstraints: { accepts: ['*'] }
+    dropConstraints: { accepts: ['shadcn:collapsible-trigger', 'shadcn:collapsible-content'] }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
 
-/** Shared shadcn Radix Collapsible disclosure panel with optional trigger header. */
+/** Radix Collapsible root holding the composed trigger and content. */
 export function ShadcnCollapsible(props: IShadcnCollapsibleProps) {
-  /** Optional explicit `data-testid` attribute. */
-  const testAttr = testIdAttr(props.testId)
   return (
     <CollapsiblePrimitive.Root
       data-slot="collapsible"
@@ -60,20 +65,9 @@ export function ShadcnCollapsible(props: IShadcnCollapsibleProps) {
       className={props.className}
       style={props.style}
       {...(props.attrs as object)}
-      {...testAttr}
+      {...testIdAttr(props.testId)}
     >
-      {props.triggerLabel ? (
-        <CollapsiblePrimitive.Trigger
-          data-slot="collapsible-trigger"
-          className="flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-sm font-medium hover:bg-accent [&[data-state=open]>svg]:rotate-180"
-        >
-          <span>{props.triggerLabel}</span>
-          <ChevronDown className="size-4 shrink-0 transition-transform duration-150" />
-        </CollapsiblePrimitive.Trigger>
-      ) : null}
-      <CollapsiblePrimitive.Content data-slot="collapsible-content" className="overflow-hidden">
-        {props.children}
-      </CollapsiblePrimitive.Content>
+      {props.children}
     </CollapsiblePrimitive.Root>
   )
 }

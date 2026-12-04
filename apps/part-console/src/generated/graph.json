@@ -2301,6 +2301,33 @@
       }
     },
     {
+      "key": "part:shadcn:section-badge",
+      "kind": "part",
+      "id": "shadcn:section-badge",
+      "title": {
+        "zh": "分区徽标",
+        "en": "Section badge"
+      },
+      "description": {
+        "zh": "标题旁的小计数标记",
+        "en": "Small count pill beside a section title."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/section-badge/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/section-badge/index.tsx",
+        "line": 38,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnSectionBadge",
+      "propSpec": {
+        "text": "string",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:live-region",
       "kind": "part",
       "id": "shadcn:live-region",
@@ -2536,6 +2563,32 @@
         "title": "string",
         "items": "array",
         "emptyText": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:collapsible-content",
+      "kind": "part",
+      "id": "shadcn:collapsible-content",
+      "title": {
+        "zh": "折叠内容",
+        "en": "Collapsible content"
+      },
+      "description": {
+        "zh": "展开时显示的内容",
+        "en": "Body shown while open."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/collapsible-content/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/collapsible-content/index.tsx",
+        "line": 35,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnCollapsibleContent",
+      "propSpec": {
+        "className": "string",
+        "testId": "string"
       }
     },
     {
@@ -2795,23 +2848,20 @@
         "en": "Section"
       },
       "description": {
-        "zh": "用于组织页面模块的语义化分区容器",
-        "en": "Titled panel section with optional badge and collapsible body."
+        "zh": "组织页面模块的分区，标题和内容由组合的部件提供",
+        "en": "Panel region whose heading and body come from composed parts."
       },
       "path": "packages/part-plugin-shadcn/src/parts/section/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/section/index.tsx",
-        "line": 51,
+        "line": 39,
         "column": 8
       },
       "origin": "plugin",
       "source": "shadcn",
       "material": "ShadcnSection",
       "propSpec": {
-        "title": "string",
-        "badge": "string",
-        "collapsible": "boolean",
-        "defaultOpen": "boolean",
+        "className": "string",
         "testId": "string"
       }
     },
@@ -3324,6 +3374,32 @@
       }
     },
     {
+      "key": "part:shadcn:section-header",
+      "kind": "part",
+      "id": "shadcn:section-header",
+      "title": {
+        "zh": "分区标题栏",
+        "en": "Section header"
+      },
+      "description": {
+        "zh": "分区顶部的一行，放标题和徽标",
+        "en": "Row above a section body holding its title and badge."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/section-header/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/section-header/index.tsx",
+        "line": 37,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnSectionHeader",
+      "propSpec": {
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:tianshu-search-trigger",
       "kind": "part",
       "id": "shadcn:tianshu-search-trigger",
@@ -3677,6 +3753,33 @@
         },
         "duration": "number",
         "swipeToDismiss": "boolean",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:collapsible-trigger",
+      "kind": "part",
+      "id": "shadcn:collapsible-trigger",
+      "title": {
+        "zh": "折叠触发",
+        "en": "Collapsible trigger"
+      },
+      "description": {
+        "zh": "展开或收起折叠内容的按钮",
+        "en": "Button opening and closing the content."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/collapsible-trigger/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/collapsible-trigger/index.tsx",
+        "line": 40,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnCollapsibleTrigger",
+      "propSpec": {
+        "text": "string",
         "className": "string",
         "testId": "string"
       }
@@ -5257,13 +5360,13 @@
         "en": "Collapsible"
       },
       "description": {
-        "zh": "可展开与收起内容的折叠容器",
-        "en": "Expandable disclosure panel backed by Radix Collapsible."
+        "zh": "由触发按钮展开与收起内容的折叠容器",
+        "en": "Disclosure whose trigger part opens and closes its content part."
       },
       "path": "packages/part-plugin-shadcn/src/parts/collapsible/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/collapsible/index.tsx",
-        "line": 50,
+        "line": 57,
         "column": 8
       },
       "origin": "plugin",
@@ -5272,8 +5375,8 @@
       "propSpec": {
         "open": "boolean",
         "defaultOpen": "boolean",
-        "triggerLabel": "string",
         "disabled": "boolean",
+        "className": "string",
         "testId": "string"
       }
     },
@@ -6015,6 +6118,33 @@
       "source": "shadcn",
       "material": "ShadcnPopoverTrigger",
       "propSpec": {
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:section-title",
+      "kind": "part",
+      "id": "shadcn:section-title",
+      "title": {
+        "zh": "分区标题",
+        "en": "Section title"
+      },
+      "description": {
+        "zh": "分区的小号大写标题",
+        "en": "Small uppercase heading of a section."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/section-title/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/section-title/index.tsx",
+        "line": 38,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnSectionTitle",
+      "propSpec": {
+        "text": "string",
         "className": "string",
         "testId": "string"
       }

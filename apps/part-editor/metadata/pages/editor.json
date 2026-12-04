@@ -236,12 +236,16 @@
           {
             "id": "outline-section",
             "part": "shadcn:section",
-            "props": {
-              "title": {
-                "$t": "studio:outlineTitle"
-              }
-            },
             "children": [
+              {
+                "id": "outline-section-title",
+                "part": "shadcn:section-title",
+                "props": {
+                  "text": {
+                    "$t": "studio:outlineTitle"
+                  }
+                }
+              },
               {
                 "id": "outline-tree",
                 "part": "studio:outline",
@@ -345,12 +349,16 @@
               {
                 "id": "palette-section",
                 "part": "shadcn:section",
-                "props": {
-                  "title": {
-                    "$t": "studio:paletteTitle"
-                  }
-                },
                 "children": [
+                  {
+                    "id": "palette-section-title",
+                    "part": "shadcn:section-title",
+                    "props": {
+                      "text": {
+                        "$t": "studio:paletteTitle"
+                      }
+                    }
+                  },
                   {
                     "id": "palette-scopes-panel",
                     "part": "studio:palette-group",
@@ -406,12 +414,16 @@
                   "derive": "palette",
                   "select": "hasCells"
                 },
-                "props": {
-                  "title": {
-                    "$t": "studio:cellPartsTitle"
-                  }
-                },
                 "children": [
+                  {
+                    "id": "cells-section-title",
+                    "part": "shadcn:section-title",
+                    "props": {
+                      "text": {
+                        "$t": "studio:cellPartsTitle"
+                      }
+                    }
+                  },
                   {
                     "id": "cells-list",
                     "part": "shadcn:stack",
@@ -1980,12 +1992,16 @@
               {
                 "id": "create-unit-section",
                 "part": "shadcn:section",
-                "props": {
-                  "title": {
-                    "$t": "studio:sectionCreateUnit"
-                  }
-                },
                 "children": [
+                  {
+                    "id": "create-unit-section-title",
+                    "part": "shadcn:section-title",
+                    "props": {
+                      "text": {
+                        "$t": "studio:sectionCreateUnit"
+                      }
+                    }
+                  },
                   {
                     "id": "create-unit-form",
                     "part": "studio:unit-creator",
@@ -2022,12 +2038,16 @@
               {
                 "id": "assets-section",
                 "part": "shadcn:section",
-                "props": {
-                  "title": {
-                    "$t": "studio:sectionAssets"
-                  }
-                },
                 "children": [
+                  {
+                    "id": "assets-section-title",
+                    "part": "shadcn:section-title",
+                    "props": {
+                      "text": {
+                        "$t": "studio:sectionAssets"
+                      }
+                    }
+                  },
                   {
                     "id": "asset-picker",
                     "part": "studio:asset-picker",
@@ -2060,12 +2080,16 @@
               {
                 "id": "unit-config-section",
                 "part": "shadcn:section",
-                "props": {
-                  "title": {
-                    "$t": "studio:sectionUnitConfig"
-                  }
-                },
                 "children": [
+                  {
+                    "id": "unit-config-section-title",
+                    "part": "shadcn:section-title",
+                    "props": {
+                      "text": {
+                        "$t": "studio:sectionUnitConfig"
+                      }
+                    }
+                  },
                   {
                     "id": "unit-config-editor",
                     "part": "studio:unit-config-panel",
@@ -2097,12 +2121,16 @@
               {
                 "id": "stores-section",
                 "part": "shadcn:section",
-                "props": {
-                  "title": {
-                    "$t": "studio:sectionStores"
-                  }
-                },
                 "children": [
+                  {
+                    "id": "stores-section-title",
+                    "part": "shadcn:section-title",
+                    "props": {
+                      "text": {
+                        "$t": "studio:sectionStores"
+                      }
+                    }
+                  },
                   {
                     "id": "store-list",
                     "part": "shadcn:stack",
@@ -2251,12 +2279,16 @@
               {
                 "id": "sources-section",
                 "part": "shadcn:section",
-                "props": {
-                  "title": {
-                    "$t": "studio:sectionSources"
-                  }
-                },
                 "children": [
+                  {
+                    "id": "sources-section-title",
+                    "part": "shadcn:section-title",
+                    "props": {
+                      "text": {
+                        "$t": "studio:sectionSources"
+                      }
+                    }
+                  },
                   {
                     "id": "source-list",
                     "part": "shadcn:stack",
@@ -2306,12 +2338,16 @@
               {
                 "id": "derives-section",
                 "part": "shadcn:section",
-                "props": {
-                  "title": {
-                    "$t": "studio:sectionDerives"
-                  }
-                },
                 "children": [
+                  {
+                    "id": "derives-section-title",
+                    "part": "shadcn:section-title",
+                    "props": {
+                      "text": {
+                        "$t": "studio:sectionDerives"
+                      }
+                    }
+                  },
                   {
                     "id": "derive-list",
                     "part": "shadcn:stack",
@@ -2351,12 +2387,16 @@
                 "data": {
                   "testid": "editor-integrations-section"
                 },
-                "props": {
-                  "title": {
-                    "$t": "studio:sectionIntegrations"
-                  }
-                },
                 "children": [
+                  {
+                    "id": "integrations-section-title",
+                    "part": "shadcn:section-title",
+                    "props": {
+                      "text": {
+                        "$t": "studio:sectionIntegrations"
+                      }
+                    }
+                  },
                   {
                     "id": "integrations-error-text",
                     "part": "shadcn:text",
