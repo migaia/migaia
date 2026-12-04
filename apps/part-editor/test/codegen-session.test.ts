@@ -69,7 +69,7 @@ function createSampleWorkspace(): { readonly appRoot: string; readonly studioRoo
         part: 'layout:shell-grid',
         children: [
           { id: 'save-btn', part: 'shadcn:button', props: { label: 'Save' } },
-          { id: 'canvas', part: 'studio:canvas', props: { targetUrl: '/preview' } }
+          { id: 'canvas', part: 'studio:canvas', props: { src: '/preview' } }
         ]
       }
     })

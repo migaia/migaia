@@ -43,7 +43,7 @@ describe('@migaia/part-plugin-studio', () => {
     expect(project.units.has('part:studio:code-block')).toBe(true)
     expect(project.units.has('part:studio:status-badge')).toBe(true)
 
-    expect(renderToStaticMarkup(createElement(StudioCanvas, { targetUrl: '/preview' }))).toContain(
+    expect(renderToStaticMarkup(createElement(StudioCanvas, { src: '/preview' }))).toContain(
       '/preview'
     )
     expect(

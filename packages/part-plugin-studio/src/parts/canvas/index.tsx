@@ -51,7 +51,6 @@ type ICanvasMenuState = {
 /** Props accepted by `StudioCanvas`. */
 export type IStudioCanvasProps = {
   readonly src?: string
-  readonly targetUrl?: string
   readonly frameKey?: number
   readonly selectMode?: boolean
   readonly showGrid?: boolean
@@ -282,7 +281,7 @@ export function StudioCanvas(props: IStudioCanvasProps) {
   const dropHint = overlay?.dropHint
   const guides = overlay?.guides ?? []
   const partLookup = buildPartLookup(props.units ?? [])
-  const resolvedSrc = props.src ?? props.targetUrl
+  const resolvedSrc = props.src
   const showOverlay = Boolean(props.selectMode || dragPart)
   const previewBlocked = isSelfDocumentUrl(resolvedSrc)
   const deviceKey = props.deviceWidth ?? 'desktop'
