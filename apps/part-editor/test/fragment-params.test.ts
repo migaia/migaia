@@ -8,11 +8,8 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { fragmentParamDraft } from '../metadata/effects/fragment-param-draft.ts'
-import {
-  fragmentDraftKey,
-  fragmentParamCommit,
-  fragmentParamFields
-} from '../metadata/helpers/fragment-param-fields.ts'
+import { fragmentParamCommit } from '../metadata/helpers/fragment-param-commit.ts'
+import { fragmentDraftKey, fragmentParamFields } from '../metadata/helpers/fragment-param-fields.ts'
 import { initial as uiInitial } from '../metadata/stores/ui.ts'
 
 /** In-memory store with the `get`/`update` surface effects use. */
@@ -189,7 +186,7 @@ describe('fragment parameter fields', () => {
       { testid: 'fragment-params-fields' },
       { derive: 'selection', select: 'hasFragmentParams' },
       { gap: '2' },
-      { rows: { derive: 'selection', select: 'fragmentParams' }, itemKey: 'name' },
+      { rows: { derive: 'fragment-param-view', select: 'fragmentParams' }, itemKey: 'name' },
       [
         'shadcn:stack',
         'min-w-0',
