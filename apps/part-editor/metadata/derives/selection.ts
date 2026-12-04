@@ -1,7 +1,7 @@
 /**
  * Selection projection: locates the selected node (including DataTable column templates) and builds
- * fine-grained row arrays (`propRows`, `columnRows`, `ariaRows`, `styleRows`, `eventRows`) consumed
- * directly by `pages/editor.json` inspector templates.
+ * fine-grained row arrays (`propRows`, `ariaRows`, `styleRows`, `eventRows`) consumed directly by
+ * `pages/editor.json` inspector templates.
  */
 import { defineDerive, normalizeUiLocale, resolvePartDisplayInfo } from '@migaia/part-host'
 import { instanceParamRows } from '@migaia/part-plugin-studio'
@@ -10,7 +10,6 @@ import { addableEvents, handledEvents } from '../helpers/event-options.ts'
 import { holdsOnlySlots } from '../helpers/layout-page.ts'
 import { studioMessages } from '../messages/studio.ts'
 import {
-  buildColumnRows,
   buildLayerRows,
   buildPropRows,
   collectProjectMaterials,
@@ -53,7 +52,6 @@ export function computeSelection(stores: {
     node.props,
     materials.messageUnits
   )
-  const columnRows = buildColumnRows(node, materials.cellParts)
   const { ariaRows, styleRows } = buildLayerRows(node)
   const usedAria = new Set([...Object.keys(node.aria ?? {}), 'label'])
   const availableAriaOptions: ISelectOption[] = ARIA_KEYS.filter((k) => !usedAria.has(k)).map(
@@ -118,7 +116,6 @@ export function computeSelection(stores: {
     propRows,
     hasFragmentParams: fragmentParams.length > 0,
     fragmentParams,
-    columnRows,
     showContext,
     contextValue: node.context ?? UNSET,
     contextOptions,

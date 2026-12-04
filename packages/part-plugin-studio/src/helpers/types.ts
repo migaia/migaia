@@ -437,17 +437,6 @@ export type IEventChainRow = {
   readonly storeShapes: Readonly<Record<string, readonly string[]>>
 }
 
-/** Derived row model for one DataTable column row in the inspector. */
-export type IColumnRowItem = {
-  readonly key: string
-  readonly index: number
-  readonly column: IColumn
-  readonly isFirst: boolean
-  readonly isLast: boolean
-  readonly templateNodeCount: number
-  readonly cellParts: readonly IUnit[]
-}
-
 /** One palette item. */
 export type IPaletteItem = {
   readonly id: string

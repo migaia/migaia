@@ -1970,30 +1970,803 @@
                             },
                             "template": {
                               "rows": {
-                                "derive": "selection",
-                                "select": "columnRows"
+                                "derive": "column-view",
+                                "select": "rows"
                               },
                               "itemKey": "key"
                             },
                             "children": [
                               {
                                 "id": "column-row",
-                                "part": "studio:column-row",
+                                "part": "shadcn:stack",
+                                "className": "rounded-md border border-border bg-card p-2 text-xs",
                                 "props": {
-                                  "item": {
-                                    "$item": true
-                                  }
+                                  "gap": "1.5"
                                 },
-                                "on": {
-                                  "patch": "patch-node",
-                                  "selectNode": "select-node"
-                                },
-                                "bind": {
-                                  "readOnly": {
-                                    "derive": "toolbar-view",
-                                    "select": "readOnly"
+                                "children": [
+                                  {
+                                    "id": "column-main",
+                                    "part": "shadcn:stack",
+                                    "props": {
+                                      "direction": "row",
+                                      "gap": "1",
+                                      "align": "center"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "column-field-input",
+                                        "part": "shadcn:input",
+                                        "className": "h-7 flex-1 font-mono text-[11px]",
+                                        "aria": {
+                                          "label": {
+                                            "$t": "studio:columnField"
+                                          }
+                                        },
+                                        "props": {
+                                          "value": {
+                                            "$item": "field"
+                                          },
+                                          "placeholder": {
+                                            "$t": "studio:columnField"
+                                          }
+                                        },
+                                        "bind": {
+                                          "disabled": {
+                                            "derive": "column-view",
+                                            "select": "readOnly"
+                                          }
+                                        },
+                                        "on": {
+                                          "change": {
+                                            "steps": [
+                                              {
+                                                "effect": "patch-node",
+                                                "args": {
+                                                  "op": "column-update",
+                                                  "index": {
+                                                    "$item": "index"
+                                                  },
+                                                  "patch": {
+                                                    "field": {
+                                                      "$event": true
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "id": "column-header-input",
+                                        "part": "shadcn:input",
+                                        "className": "h-7 flex-1 text-[11px]",
+                                        "aria": {
+                                          "label": {
+                                            "$t": "studio:columnHeader"
+                                          }
+                                        },
+                                        "props": {
+                                          "value": {
+                                            "$item": "header"
+                                          },
+                                          "placeholder": {
+                                            "$t": "studio:columnHeader"
+                                          }
+                                        },
+                                        "bind": {
+                                          "disabled": {
+                                            "derive": "column-view",
+                                            "select": "readOnly"
+                                          }
+                                        },
+                                        "on": {
+                                          "change": {
+                                            "steps": [
+                                              {
+                                                "effect": "patch-node",
+                                                "args": {
+                                                  "op": "column-update",
+                                                  "index": {
+                                                    "$item": "index"
+                                                  },
+                                                  "patch": {
+                                                    "header": {
+                                                      "$event": true
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "id": "column-move-up",
+                                        "part": "shadcn:button",
+                                        "aria": {
+                                          "label": {
+                                            "$t": "studio:columnMoveUp"
+                                          }
+                                        },
+                                        "props": {
+                                          "variant": "ghost",
+                                          "size": "xs",
+                                          "disabled": {
+                                            "$item": "upDisabled"
+                                          }
+                                        },
+                                        "bind": {
+                                          "label": {
+                                            "derive": "column-view",
+                                            "select": "upMark"
+                                          }
+                                        },
+                                        "on": {
+                                          "press": {
+                                            "steps": [
+                                              {
+                                                "effect": "patch-node",
+                                                "args": {
+                                                  "op": "column-move",
+                                                  "index": {
+                                                    "$item": "index"
+                                                  },
+                                                  "delta": -1,
+                                                  "immediate": true
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "id": "column-move-down",
+                                        "part": "shadcn:button",
+                                        "aria": {
+                                          "label": {
+                                            "$t": "studio:columnMoveDown"
+                                          }
+                                        },
+                                        "props": {
+                                          "variant": "ghost",
+                                          "size": "xs",
+                                          "disabled": {
+                                            "$item": "downDisabled"
+                                          }
+                                        },
+                                        "bind": {
+                                          "label": {
+                                            "derive": "column-view",
+                                            "select": "downMark"
+                                          }
+                                        },
+                                        "on": {
+                                          "press": {
+                                            "steps": [
+                                              {
+                                                "effect": "patch-node",
+                                                "args": {
+                                                  "op": "column-move",
+                                                  "index": {
+                                                    "$item": "index"
+                                                  },
+                                                  "delta": 1,
+                                                  "immediate": true
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "id": "column-remove",
+                                        "part": "shadcn:button",
+                                        "aria": {
+                                          "label": {
+                                            "$t": "studio:columnRemove"
+                                          }
+                                        },
+                                        "props": {
+                                          "variant": "ghost",
+                                          "size": "xs"
+                                        },
+                                        "bind": {
+                                          "label": {
+                                            "derive": "column-view",
+                                            "select": "removeMark"
+                                          },
+                                          "disabled": {
+                                            "derive": "column-view",
+                                            "select": "readOnly"
+                                          }
+                                        },
+                                        "on": {
+                                          "press": {
+                                            "steps": [
+                                              {
+                                                "effect": "patch-node",
+                                                "args": {
+                                                  "op": "column-remove",
+                                                  "index": {
+                                                    "$item": "index"
+                                                  },
+                                                  "immediate": true
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "id": "column-template",
+                                    "part": "shadcn:stack",
+                                    "className": "rounded bg-muted/60 px-2 py-1",
+                                    "when": {
+                                      "$item": "hasTemplate"
+                                    },
+                                    "props": {
+                                      "direction": "row",
+                                      "justify": "between",
+                                      "align": "center"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "column-template-badge",
+                                        "part": "shadcn:badge",
+                                        "className": "font-mono text-[10px]",
+                                        "props": {
+                                          "variant": "secondary",
+                                          "text": {
+                                            "$item": "templateText"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "id": "column-template-inspect",
+                                        "part": "shadcn:button",
+                                        "props": {
+                                          "variant": "outline",
+                                          "size": "xs",
+                                          "label": {
+                                            "$t": "studio:columnInspect"
+                                          }
+                                        },
+                                        "on": {
+                                          "press": {
+                                            "steps": [
+                                              {
+                                                "effect": "select-node",
+                                                "args": {
+                                                  "id": {
+                                                    "$item": "templateId"
+                                                  },
+                                                  "scroll": true
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "id": "column-settings",
+                                    "part": "shadcn:stack",
+                                    "when": {
+                                      "$not": {
+                                        "$item": "hasTemplate"
+                                      }
+                                    },
+                                    "props": {
+                                      "gap": "1.5"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "column-format-row",
+                                        "part": "shadcn:stack",
+                                        "props": {
+                                          "direction": "row",
+                                          "gap": "1.5",
+                                          "align": "center"
+                                        },
+                                        "children": [
+                                          {
+                                            "id": "column-format-select",
+                                            "part": "shadcn:select",
+                                            "props": {
+                                              "value": {
+                                                "$item": "format"
+                                              }
+                                            },
+                                            "bind": {
+                                              "disabled": {
+                                                "derive": "column-view",
+                                                "select": "readOnly"
+                                              }
+                                            },
+                                            "on": {
+                                              "change": {
+                                                "steps": [
+                                                  {
+                                                    "when": {
+                                                      "$eq": [
+                                                        {
+                                                          "$event": true
+                                                        },
+                                                        "custom"
+                                                      ]
+                                                    },
+                                                    "effect": "patch-node",
+                                                    "args": {
+                                                      "op": "column-update",
+                                                      "index": {
+                                                        "$item": "index"
+                                                      },
+                                                      "patch": {
+                                                        "format": "custom",
+                                                        "cell": {
+                                                          "$item": "defaultCell"
+                                                        }
+                                                      },
+                                                      "immediate": true
+                                                    }
+                                                  },
+                                                  {
+                                                    "when": {
+                                                      "$ne": [
+                                                        {
+                                                          "$event": true
+                                                        },
+                                                        "custom"
+                                                      ]
+                                                    },
+                                                    "effect": "patch-node",
+                                                    "args": {
+                                                      "op": "column-update",
+                                                      "index": {
+                                                        "$item": "index"
+                                                      },
+                                                      "patch": {
+                                                        "format": {
+                                                          "$event": true
+                                                        }
+                                                      },
+                                                      "clearCustom": true,
+                                                      "immediate": true
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "children": [
+                                              {
+                                                "id": "column-format-trigger",
+                                                "part": "shadcn:select-trigger",
+                                                "className": "h-7 flex-1 text-[11px]",
+                                                "props": {
+                                                  "size": "sm"
+                                                }
+                                              },
+                                              {
+                                                "id": "column-format-options",
+                                                "part": "shadcn:select-content",
+                                                "template": {
+                                                  "rows": {
+                                                    "derive": "column-view",
+                                                    "select": "formatOptions"
+                                                  },
+                                                  "itemKey": "value"
+                                                },
+                                                "children": [
+                                                  {
+                                                    "id": "column-format-option",
+                                                    "part": "shadcn:select-item",
+                                                    "className": "text-xs",
+                                                    "props": {
+                                                      "value": {
+                                                        "$item": "value"
+                                                      },
+                                                      "text": {
+                                                        "$item": "label"
+                                                      }
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "id": "column-align-select",
+                                            "part": "shadcn:select",
+                                            "props": {
+                                              "value": {
+                                                "$item": "align"
+                                              }
+                                            },
+                                            "bind": {
+                                              "disabled": {
+                                                "derive": "column-view",
+                                                "select": "readOnly"
+                                              }
+                                            },
+                                            "on": {
+                                              "change": {
+                                                "steps": [
+                                                  {
+                                                    "effect": "patch-node",
+                                                    "args": {
+                                                      "op": "column-update",
+                                                      "index": {
+                                                        "$item": "index"
+                                                      },
+                                                      "patch": {
+                                                        "align": {
+                                                          "$event": true
+                                                        }
+                                                      },
+                                                      "immediate": true
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "children": [
+                                              {
+                                                "id": "column-align-trigger",
+                                                "part": "shadcn:select-trigger",
+                                                "className": "h-7 w-20 text-[11px]",
+                                                "props": {
+                                                  "size": "sm"
+                                                }
+                                              },
+                                              {
+                                                "id": "column-align-options",
+                                                "part": "shadcn:select-content",
+                                                "template": {
+                                                  "rows": {
+                                                    "derive": "column-view",
+                                                    "select": "alignOptions"
+                                                  },
+                                                  "itemKey": "value"
+                                                },
+                                                "children": [
+                                                  {
+                                                    "id": "column-align-option",
+                                                    "part": "shadcn:select-item",
+                                                    "className": "text-xs",
+                                                    "props": {
+                                                      "value": {
+                                                        "$item": "value"
+                                                      },
+                                                      "text": {
+                                                        "$item": "label"
+                                                      }
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "id": "column-cell",
+                                        "part": "shadcn:stack",
+                                        "when": {
+                                          "$item": "isCustom"
+                                        },
+                                        "props": {
+                                          "gap": "1"
+                                        },
+                                        "children": [
+                                          {
+                                            "id": "column-cell-select",
+                                            "part": "shadcn:select",
+                                            "props": {
+                                              "value": {
+                                                "$item": "cellValue"
+                                              }
+                                            },
+                                            "bind": {
+                                              "disabled": {
+                                                "derive": "column-view",
+                                                "select": "readOnly"
+                                              }
+                                            },
+                                            "on": {
+                                              "change": {
+                                                "steps": [
+                                                  {
+                                                    "when": {
+                                                      "$eq": [
+                                                        {
+                                                          "$event": true
+                                                        },
+                                                        "__unset__"
+                                                      ]
+                                                    },
+                                                    "effect": "patch-node",
+                                                    "args": {
+                                                      "op": "column-update",
+                                                      "index": {
+                                                        "$item": "index"
+                                                      },
+                                                      "patch": {
+                                                        "derive": "column-view",
+                                                        "select": "cellUnsetPatch"
+                                                      },
+                                                      "immediate": true
+                                                    }
+                                                  },
+                                                  {
+                                                    "when": {
+                                                      "$ne": [
+                                                        {
+                                                          "$event": true
+                                                        },
+                                                        "__unset__"
+                                                      ]
+                                                    },
+                                                    "effect": "patch-node",
+                                                    "args": {
+                                                      "op": "column-update",
+                                                      "index": {
+                                                        "$item": "index"
+                                                      },
+                                                      "patch": {
+                                                        "cell": {
+                                                          "$event": true
+                                                        }
+                                                      },
+                                                      "immediate": true
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "children": [
+                                              {
+                                                "id": "column-cell-trigger",
+                                                "part": "shadcn:select-trigger",
+                                                "className": "h-7 font-mono text-[11px]",
+                                                "props": {
+                                                  "size": "sm",
+                                                  "placeholder": {
+                                                    "$t": "studio:columnCellPart"
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "id": "column-cell-options",
+                                                "part": "shadcn:select-content",
+                                                "template": {
+                                                  "rows": {
+                                                    "derive": "column-view",
+                                                    "select": "cellOptions"
+                                                  },
+                                                  "itemKey": "value"
+                                                },
+                                                "children": [
+                                                  {
+                                                    "id": "column-cell-option",
+                                                    "part": "shadcn:select-item",
+                                                    "className": "text-xs",
+                                                    "props": {
+                                                      "value": {
+                                                        "$item": "value"
+                                                      },
+                                                      "text": {
+                                                        "$item": "label"
+                                                      }
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "id": "column-cell-props-input",
+                                            "part": "shadcn:input",
+                                            "className": "h-7 font-mono text-[11px]",
+                                            "aria": {
+                                              "label": {
+                                                "$t": "studio:columnCellProps"
+                                              }
+                                            },
+                                            "props": {
+                                              "value": {
+                                                "$item": "cellPropsText"
+                                              },
+                                              "placeholder": {
+                                                "$t": "studio:columnCellPropsExample"
+                                              }
+                                            },
+                                            "bind": {
+                                              "disabled": {
+                                                "derive": "column-view",
+                                                "select": "readOnly"
+                                              }
+                                            },
+                                            "on": {
+                                              "change": {
+                                                "steps": [
+                                                  {
+                                                    "set": {
+                                                      "store": "ui",
+                                                      "select": "columnCellDraft"
+                                                    },
+                                                    "value": {
+                                                      "nodeId": {
+                                                        "$item": "nodeId"
+                                                      },
+                                                      "index": {
+                                                        "$item": "index"
+                                                      },
+                                                      "text": {
+                                                        "$event": true
+                                                      }
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "blur": {
+                                                "steps": [
+                                                  {
+                                                    "when": {
+                                                      "$item": "cellPropsChanged"
+                                                    },
+                                                    "effect": "patch-node",
+                                                    "args": {
+                                                      "op": "column-update",
+                                                      "index": {
+                                                        "$item": "index"
+                                                      },
+                                                      "patch": {
+                                                        "$item": "cellPropsPatch"
+                                                      }
+                                                    }
+                                                  },
+                                                  {
+                                                    "set": {
+                                                      "store": "ui",
+                                                      "select": "columnCellDraft"
+                                                    },
+                                                    "value": {
+                                                      "nodeId": "",
+                                                      "index": -1,
+                                                      "text": ""
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "id": "column-cell-props-error",
+                                            "part": "shadcn:text",
+                                            "className": "text-[10px] text-destructive",
+                                            "when": {
+                                              "$item": "hasCellPropsError"
+                                            },
+                                            "aria": {
+                                              "role": "alert"
+                                            },
+                                            "props": {
+                                              "variant": "inherit",
+                                              "text": {
+                                                "$item": "cellPropsError"
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "id": "column-button",
+                                        "part": "shadcn:stack",
+                                        "when": {
+                                          "$item": "isButton"
+                                        },
+                                        "props": {
+                                          "direction": "row",
+                                          "gap": "1"
+                                        },
+                                        "children": [
+                                          {
+                                            "id": "column-label-input",
+                                            "part": "shadcn:input",
+                                            "className": "h-7 flex-1 text-[11px]",
+                                            "aria": {
+                                              "label": {
+                                                "$t": "studio:columnLabel"
+                                              }
+                                            },
+                                            "props": {
+                                              "value": {
+                                                "$item": "label"
+                                              },
+                                              "placeholder": {
+                                                "$t": "studio:columnLabel"
+                                              }
+                                            },
+                                            "bind": {
+                                              "disabled": {
+                                                "derive": "column-view",
+                                                "select": "readOnly"
+                                              }
+                                            },
+                                            "on": {
+                                              "change": {
+                                                "steps": [
+                                                  {
+                                                    "effect": "patch-node",
+                                                    "args": {
+                                                      "op": "column-update",
+                                                      "index": {
+                                                        "$item": "index"
+                                                      },
+                                                      "patch": {
+                                                        "label": {
+                                                          "$event": true
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "id": "column-action-input",
+                                            "part": "shadcn:input",
+                                            "className": "h-7 flex-1 font-mono text-[11px]",
+                                            "aria": {
+                                              "label": {
+                                                "$t": "studio:columnAction"
+                                              }
+                                            },
+                                            "props": {
+                                              "value": {
+                                                "$item": "action"
+                                              },
+                                              "placeholder": {
+                                                "$t": "studio:columnAction"
+                                              }
+                                            },
+                                            "bind": {
+                                              "disabled": {
+                                                "derive": "column-view",
+                                                "select": "readOnly"
+                                              }
+                                            },
+                                            "on": {
+                                              "change": {
+                                                "steps": [
+                                                  {
+                                                    "effect": "patch-node",
+                                                    "args": {
+                                                      "op": "column-update",
+                                                      "index": {
+                                                        "$item": "index"
+                                                      },
+                                                      "patch": {
+                                                        "action": {
+                                                          "$event": true
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    ]
                                   }
-                                }
+                                ]
                               }
                             ]
                           }

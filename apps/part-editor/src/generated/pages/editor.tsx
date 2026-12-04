@@ -44,6 +44,7 @@ import {
   useDerive_fragment_param_view,
   useDerive_selection_depth,
   run_apply_layout,
+  useDerive_column_view,
   run_apply_i18n_text,
   run_open_behaviour_code,
   run_add_event,
@@ -126,7 +127,6 @@ import { StudioInspectorSection as Part_studio_inspector_section } from '@migaia
 import { StudioLayoutEditor as Part_studio_layout_editor } from '@migaia/part-plugin-studio/parts/layout-editor'
 import { StudioFreeBoxRow as Part_studio_free_box_row } from '@migaia/part-plugin-studio/parts/free-box-row'
 import { StudioColumnHeader as Part_studio_column_header } from '@migaia/part-plugin-studio/parts/column-header'
-import { StudioColumnRow as Part_studio_column_row } from '@migaia/part-plugin-studio/parts/column-row'
 import { ShadcnSelectTrigger as Part_shadcn_select_trigger } from '@migaia/part-plugin-shadcn/parts/select-trigger'
 import { ShadcnSelectItem as Part_shadcn_select_item } from '@migaia/part-plugin-shadcn/parts/select-item'
 import { ShadcnSelectContent as Part_shadcn_select_content } from '@migaia/part-plugin-shadcn/parts/select-content'
@@ -2333,8 +2333,404 @@ const Node_column_header = memo(function Node_column_header() {
   return <Part_studio_column_header onPatch={onPatch} />
 })
 
-/** Node "column-row" · part studio:column-row · pages/editor.json */
-const Node_column_row = memo(function Node_column_row(nodeProps: {
+/** Node "column-field-input" · part shadcn:input · pages/editor.json */
+const Node_column_field_input = memo(function Node_column_field_input(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_column_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:columnField')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_patch_node({
+          op: 'column-update',
+          index: (item as any)?.['index'],
+          patch: { field: detail }
+        })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_input
+      value={(item as any)?.['field'] as any}
+      placeholder={t('studio:columnField')}
+      disabled={disabled}
+      attrs={attrs}
+      className={'h-7 flex-1 font-mono text-[11px]'}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "column-header-input" · part shadcn:input · pages/editor.json */
+const Node_column_header_input = memo(function Node_column_header_input(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_column_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:columnHeader')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_patch_node({
+          op: 'column-update',
+          index: (item as any)?.['index'],
+          patch: { header: detail }
+        })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_input
+      value={(item as any)?.['header'] as any}
+      placeholder={t('studio:columnHeader')}
+      disabled={disabled}
+      attrs={attrs}
+      className={'h-7 flex-1 text-[11px]'}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "column-move-up" · part shadcn:button · pages/editor.json */
+const Node_column_move_up = memo(function Node_column_move_up(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const label = (useDerive_column_view() as any)?.['upMark']
+  const attr_aria_label = t('studio:columnMoveUp')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_patch_node({
+          op: 'column-move',
+          index: (item as any)?.['index'],
+          delta: -1,
+          immediate: true
+        })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_button
+      variant={'ghost'}
+      size={'xs'}
+      disabled={(item as any)?.['upDisabled'] as any}
+      label={label}
+      attrs={attrs}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "column-move-down" · part shadcn:button · pages/editor.json */
+const Node_column_move_down = memo(function Node_column_move_down(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const label = (useDerive_column_view() as any)?.['downMark']
+  const attr_aria_label = t('studio:columnMoveDown')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_patch_node({
+          op: 'column-move',
+          index: (item as any)?.['index'],
+          delta: 1,
+          immediate: true
+        })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_button
+      variant={'ghost'}
+      size={'xs'}
+      disabled={(item as any)?.['downDisabled'] as any}
+      label={label}
+      attrs={attrs}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "column-remove" · part shadcn:button · pages/editor.json */
+const Node_column_remove = memo(function Node_column_remove(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const label = (useDerive_column_view() as any)?.['removeMark']
+  const disabled = (useDerive_column_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:columnRemove')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_patch_node({
+          op: 'column-remove',
+          index: (item as any)?.['index'],
+          immediate: true
+        })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_button
+      variant={'ghost'}
+      size={'xs'}
+      label={label}
+      disabled={disabled}
+      attrs={attrs}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "column-main" · part shadcn:stack · pages/editor.json */
+const Node_column_main = memo(function Node_column_main(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack direction={'row'} gap={'1'} align={'center'}>
+      <Node_column_field_input item={item} itemIndex={itemIndex} />
+      <Node_column_header_input item={item} itemIndex={itemIndex} />
+      <Node_column_move_up item={item} itemIndex={itemIndex} />
+      <Node_column_move_down item={item} itemIndex={itemIndex} />
+      <Node_column_remove item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "column-template-badge" · part shadcn:badge · pages/editor.json */
+const Node_column_template_badge = memo(function Node_column_template_badge(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_badge
+      variant={'secondary'}
+      text={(item as any)?.['templateText'] as any}
+      className={'font-mono text-[10px]'}
+    />
+  )
+})
+
+/** Node "column-template-inspect" · part shadcn:button · pages/editor.json */
+const Node_column_template_inspect = memo(function Node_column_template_inspect(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_select_node({ id: (item as any)?.['templateId'], scroll: true })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_button
+      variant={'outline'}
+      size={'xs'}
+      label={t('studio:columnInspect')}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "column-template" · part shadcn:stack · pages/editor.json */
+const Node_column_template = memo(function Node_column_template(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!(item as any)?.['hasTemplate']) return null
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      justify={'between'}
+      align={'center'}
+      className={'rounded bg-muted/60 px-2 py-1'}
+    >
+      <Node_column_template_badge item={item} itemIndex={itemIndex} />
+      <Node_column_template_inspect item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "column-format-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_column_format_trigger = memo(function Node_column_format_trigger(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return <Part_shadcn_select_trigger size={'sm'} className={'h-7 flex-1 text-[11px]'} />
+})
+
+/** Node "column-format-option" · part shadcn:select-item · pages/editor.json */
+const Node_column_format_option = memo(function Node_column_format_option(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+      className={'text-xs'}
+    />
+  )
+})
+
+/** Node "column-format-options" · part shadcn:select-content · pages/editor.json */
+const Node_column_format_options = memo(function Node_column_format_options(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const tplRows = (useDerive_column_view() as any)?.['formatOptions']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_column_format_option
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "column-format-select" · part shadcn:select · pages/editor.json */
+const Node_column_format_select = memo(function Node_column_format_select(nodeProps: {
   readonly item: any
   readonly itemIndex: number
 }) {
@@ -2348,48 +2744,540 @@ const Node_column_row = memo(function Node_column_row(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
-  const genRef_patch = useRef(0)
-  const onPatch = useCallback(
+  const disabled = (useDerive_column_view() as any)?.['readOnly']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
     async (detail?: unknown) => {
-      const __gen = ++genRef_patch.current
+      const __gen = ++genRef_change.current
       try {
-        await run_patch_node(detail)
-        if (!mountedRef.current || genRef_patch.current !== __gen) return
+        if (detail === 'custom') {
+          await run_patch_node({
+            op: 'column-update',
+            index: (item as any)?.['index'],
+            patch: { format: 'custom', cell: (item as any)?.['defaultCell'] },
+            immediate: true
+          })
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+        }
+        if (detail !== 'custom') {
+          await run_patch_node({
+            op: 'column-update',
+            index: (item as any)?.['index'],
+            patch: { format: detail },
+            clearCustom: true,
+            immediate: true
+          })
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+        }
       } catch (__unhandled) {
-        if (!mountedRef.current || genRef_patch.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [item, itemIndex]
-  )
-  const genRef_selectNode = useRef(0)
-  const onSelectNode = useCallback(
-    async (detail?: unknown) => {
-      const __gen = ++genRef_selectNode.current
-      try {
-        await run_select_node(detail)
-        if (!mountedRef.current || genRef_selectNode.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_selectNode.current !== __gen) return
+        if (!mountedRef.current || genRef_change.current !== __gen) return
         reportAppError(__unhandled, i18n)
       }
     },
     [item, itemIndex]
   )
   return (
-    <Part_studio_column_row
-      item={item as any}
-      readOnly={readOnly}
-      onPatch={onPatch}
-      onSelectNode={onSelectNode}
+    <Part_shadcn_select
+      value={(item as any)?.['format'] as any}
+      disabled={disabled}
+      onChange={onChange}
+    >
+      <Node_column_format_trigger item={item} itemIndex={itemIndex} />
+      <Node_column_format_options item={item} itemIndex={itemIndex} />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "column-align-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_column_align_trigger = memo(function Node_column_align_trigger(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return <Part_shadcn_select_trigger size={'sm'} className={'h-7 w-20 text-[11px]'} />
+})
+
+/** Node "column-align-option" · part shadcn:select-item · pages/editor.json */
+const Node_column_align_option = memo(function Node_column_align_option(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+      className={'text-xs'}
     />
+  )
+})
+
+/** Node "column-align-options" · part shadcn:select-content · pages/editor.json */
+const Node_column_align_options = memo(function Node_column_align_options(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const tplRows = (useDerive_column_view() as any)?.['alignOptions']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_column_align_option
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "column-align-select" · part shadcn:select · pages/editor.json */
+const Node_column_align_select = memo(function Node_column_align_select(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_column_view() as any)?.['readOnly']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_patch_node({
+          op: 'column-update',
+          index: (item as any)?.['index'],
+          patch: { align: detail },
+          immediate: true
+        })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_select
+      value={(item as any)?.['align'] as any}
+      disabled={disabled}
+      onChange={onChange}
+    >
+      <Node_column_align_trigger item={item} itemIndex={itemIndex} />
+      <Node_column_align_options item={item} itemIndex={itemIndex} />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "column-format-row" · part shadcn:stack · pages/editor.json */
+const Node_column_format_row = memo(function Node_column_format_row(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack direction={'row'} gap={'1.5'} align={'center'}>
+      <Node_column_format_select item={item} itemIndex={itemIndex} />
+      <Node_column_align_select item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "column-cell-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_column_cell_trigger = memo(function Node_column_cell_trigger(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_trigger
+      size={'sm'}
+      placeholder={t('studio:columnCellPart')}
+      className={'h-7 font-mono text-[11px]'}
+    />
+  )
+})
+
+/** Node "column-cell-option" · part shadcn:select-item · pages/editor.json */
+const Node_column_cell_option = memo(function Node_column_cell_option(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+      className={'text-xs'}
+    />
+  )
+})
+
+/** Node "column-cell-options" · part shadcn:select-content · pages/editor.json */
+const Node_column_cell_options = memo(function Node_column_cell_options(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const tplRows = (useDerive_column_view() as any)?.['cellOptions']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_column_cell_option
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "column-cell-select" · part shadcn:select · pages/editor.json */
+const Node_column_cell_select = memo(function Node_column_cell_select(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_column_view() as any)?.['readOnly']
+  const genRef_change = useRef(0)
+  const stepVal_0 = (useDerive_column_view() as any)?.['cellUnsetPatch']
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        if (detail === '__unset__') {
+          await run_patch_node({
+            op: 'column-update',
+            index: (item as any)?.['index'],
+            patch: stepVal_0,
+            immediate: true
+          })
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+        }
+        if (detail !== '__unset__') {
+          await run_patch_node({
+            op: 'column-update',
+            index: (item as any)?.['index'],
+            patch: { cell: detail },
+            immediate: true
+          })
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex, stepVal_0]
+  )
+  return (
+    <Part_shadcn_select
+      value={(item as any)?.['cellValue'] as any}
+      disabled={disabled}
+      onChange={onChange}
+    >
+      <Node_column_cell_trigger item={item} itemIndex={itemIndex} />
+      <Node_column_cell_options item={item} itemIndex={itemIndex} />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "column-cell-props-input" · part shadcn:input · pages/editor.json */
+const Node_column_cell_props_input = memo(function Node_column_cell_props_input(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_column_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:columnCellProps')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_ui.setField('columnCellDraft', {
+          nodeId: (item as any)?.['nodeId'],
+          index: (item as any)?.['index'],
+          text: detail
+        })
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_blur = useRef(0)
+  const onBlur = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        if (Boolean((item as any)?.['cellPropsChanged'])) {
+          await run_patch_node({
+            op: 'column-update',
+            index: (item as any)?.['index'],
+            patch: (item as any)?.['cellPropsPatch']
+          })
+          if (!mountedRef.current || genRef_blur.current !== __gen) return
+        }
+        store_ui.setField('columnCellDraft', { nodeId: '', index: -1, text: '' })
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_input
+      value={(item as any)?.['cellPropsText'] as any}
+      placeholder={t('studio:columnCellPropsExample')}
+      disabled={disabled}
+      attrs={attrs}
+      className={'h-7 font-mono text-[11px]'}
+      onChange={onChange}
+      onBlur={onBlur}
+    />
+  )
+})
+
+const ATTRS_column_cell_props_error = { role: 'alert' } as const
+/** Node "column-cell-props-error" · part shadcn:text · pages/editor.json */
+const Node_column_cell_props_error = memo(function Node_column_cell_props_error(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!(item as any)?.['hasCellPropsError']) return null
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['cellPropsError'] as any}
+      attrs={ATTRS_column_cell_props_error}
+      className={'text-[10px] text-destructive'}
+    />
+  )
+})
+
+/** Node "column-cell" · part shadcn:stack · pages/editor.json */
+const Node_column_cell = memo(function Node_column_cell(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!(item as any)?.['isCustom']) return null
+  return (
+    <Part_shadcn_stack gap={'1'}>
+      <Node_column_cell_select item={item} itemIndex={itemIndex} />
+      <Node_column_cell_props_input item={item} itemIndex={itemIndex} />
+      <Node_column_cell_props_error item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "column-label-input" · part shadcn:input · pages/editor.json */
+const Node_column_label_input = memo(function Node_column_label_input(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_column_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:columnLabel')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_patch_node({
+          op: 'column-update',
+          index: (item as any)?.['index'],
+          patch: { label: detail }
+        })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_input
+      value={(item as any)?.['label'] as any}
+      placeholder={t('studio:columnLabel')}
+      disabled={disabled}
+      attrs={attrs}
+      className={'h-7 flex-1 text-[11px]'}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "column-action-input" · part shadcn:input · pages/editor.json */
+const Node_column_action_input = memo(function Node_column_action_input(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_column_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:columnAction')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_patch_node({
+          op: 'column-update',
+          index: (item as any)?.['index'],
+          patch: { action: detail }
+        })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_input
+      value={(item as any)?.['action'] as any}
+      placeholder={t('studio:columnAction')}
+      disabled={disabled}
+      attrs={attrs}
+      className={'h-7 flex-1 font-mono text-[11px]'}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "column-button" · part shadcn:stack · pages/editor.json */
+const Node_column_button = memo(function Node_column_button(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!(item as any)?.['isButton']) return null
+  return (
+    <Part_shadcn_stack direction={'row'} gap={'1'}>
+      <Node_column_label_input item={item} itemIndex={itemIndex} />
+      <Node_column_action_input item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "column-settings" · part shadcn:stack · pages/editor.json */
+const Node_column_settings = memo(function Node_column_settings(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if ((item as any)?.['hasTemplate']) return null
+  return (
+    <Part_shadcn_stack gap={'1.5'}>
+      <Node_column_format_row item={item} itemIndex={itemIndex} />
+      <Node_column_cell item={item} itemIndex={itemIndex} />
+      <Node_column_button item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "column-row" · part shadcn:stack · pages/editor.json */
+const Node_column_row = memo(function Node_column_row(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack
+      gap={'1.5'}
+      className={'rounded-md border border-border bg-card p-2 text-xs'}
+    >
+      <Node_column_main item={item} itemIndex={itemIndex} />
+      <Node_column_template item={item} itemIndex={itemIndex} />
+      <Node_column_settings item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
   )
 })
 
 /** Node "column-list" · part shadcn:stack · pages/editor.json */
 const Node_column_list = memo(function Node_column_list() {
-  const tplRows = (useDerive_selection() as any)?.['columnRows']
+  const tplRows = (useDerive_column_view() as any)?.['rows']
   return (
     <Part_shadcn_stack gap={'1.5'}>
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (

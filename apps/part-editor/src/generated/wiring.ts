@@ -37,6 +37,7 @@ import { computePalette as compute_palette } from '../../metadata/derives/palett
 import { computeSelection as compute_selection } from '../../metadata/derives/selection.ts'
 import { computeFragmentParamView as compute_fragment_param_view } from '../../metadata/derives/fragment-param-view.ts'
 import { computeSelectionDepth as compute_selection_depth } from '../../metadata/derives/selection-depth.ts'
+import { computeColumnView as compute_column_view } from '../../metadata/derives/column-view.ts'
 import { computeSurfaceView as compute_surface_view } from '../../metadata/derives/surface-view.ts'
 import { computeDatasetView as compute_dataset_view } from '../../metadata/derives/dataset-view.ts'
 import { computeBoundaryView as compute_boundary_view } from '../../metadata/derives/boundary-view.ts'
@@ -181,6 +182,7 @@ const sel_palette_favourites = (s: IState_palette) => s.favourites
 const sel_palette_recent = (s: IState_palette) => s.recent
 const sel_ui_addedEvents = (s: IState_ui) => s.addedEvents
 const sel_ui_fragmentParamDrafts = (s: IState_ui) => s.fragmentParamDrafts
+const sel_ui_columnCellDraft = (s: IState_ui) => s.columnCellDraft
 const sel_ui_datasetDraftKey = (s: IState_ui) => s.datasetDraftKey
 const sel_ui_datasetDraftValue = (s: IState_ui) => s.datasetDraftValue
 const sel_ui_boundaryDraft = (s: IState_ui) => s.boundaryDraft
@@ -486,6 +488,50 @@ export function useDerive_selection_depth(params?: Readonly<Record<string, unkno
             params
           ),
     [read_draft_page, read_draft_selected, read_project_state, read_ui_deviceWidth, params]
+  )
+}
+export function useDerive_column_view(params?: Readonly<Record<string, unknown>>) {
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_columnCellDraft = useSelect(store_ui, sel_ui_columnCellDraft)
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_column_view as any)({
+            draft: { page: read_draft_page, selected: read_draft_selected },
+            project: {
+              projectId: read_project_projectId,
+              projects: read_project_projects,
+              state: read_project_state
+            },
+            ui: { locale: read_ui_locale, columnCellDraft: read_ui_columnCellDraft }
+          })
+        : (compute_column_view as any)(
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: { locale: read_ui_locale, columnCellDraft: read_ui_columnCellDraft }
+            },
+            params
+          ),
+    [
+      read_draft_page,
+      read_draft_selected,
+      read_project_projectId,
+      read_project_projects,
+      read_project_state,
+      read_ui_locale,
+      read_ui_columnCellDraft,
+      params
+    ]
   )
 }
 export function useDerive_surface_view(params?: Readonly<Record<string, unknown>>) {

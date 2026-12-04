@@ -227,7 +227,6 @@ export type {
   ICanvasOverlayContext,
   IChain,
   IColumn,
-  IColumnRowItem,
   IDeriveItem,
   IDropHint,
   IEdge,
@@ -274,7 +273,6 @@ export type {
 export { useCanvasOverlay } from './studio-helpers/canvas-overlay.ts'
 export type { IAgentActivityItem } from './studio-helpers/types-ext.ts'
 export {
-  buildColumnRows,
   buildLayerRows,
   buildPropRows,
   collectProjectMaterials,

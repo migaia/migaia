@@ -8439,26 +8439,6 @@
       }
     },
     {
-      "key": "part:studio:column-cell-config",
-      "kind": "part",
-      "id": "studio:column-cell-config",
-      "path": "packages/part-plugin-studio/src/parts/column-cell-config/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-studio/src/parts/column-cell-config/index.tsx",
-        "line": 72,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "studio",
-      "material": "StudioColumnCellConfig",
-      "propSpec": {
-        "index": "number",
-        "cell": "string",
-        "cellProps": "object",
-        "cellParts": "array"
-      }
-    },
-    {
       "key": "part:studio:source-row",
       "kind": "part",
       "id": "studio:source-row",
@@ -8530,24 +8510,6 @@
       "material": "StudioFreeBoxRow",
       "propSpec": {
         "box": "object",
-        "readOnly": "boolean"
-      }
-    },
-    {
-      "key": "part:studio:column-row",
-      "kind": "part",
-      "id": "studio:column-row",
-      "path": "packages/part-plugin-studio/src/parts/column-row/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-studio/src/parts/column-row/index.tsx",
-        "line": 64,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "studio",
-      "material": "StudioColumnRow",
-      "propSpec": {
-        "item": "object",
         "readOnly": "boolean"
       }
     },

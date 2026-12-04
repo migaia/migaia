@@ -31,6 +31,14 @@ export type IAgentActivityItem = {
   readonly ts: number
 }
 
+/** JSON cell props typed for one column of one table, not yet written. */
+export type IColumnCellDraft = {
+  readonly nodeId: string
+  /** Column index; -1 when no column is being typed in. */
+  readonly index: number
+  readonly text: string
+}
+
 /** Parts palette filter: every part, recently dragged parts, or starred favourites. */
 export type IPaletteFilter = 'all' | 'recent' | 'favs'
 
@@ -91,6 +99,8 @@ export type IUiState = {
   readonly paletteFilter: IPaletteFilter
   /** Keys of the palette scopes the user closed; every other scope is open. */
   readonly paletteClosed: readonly string[]
+  /** Cell props typed in a custom column, written when the field is left. */
+  readonly columnCellDraft: IColumnCellDraft
 }
 
 /** Initial state of the UI store. */
@@ -131,7 +141,8 @@ export const initial: IUiState = {
   generatorModel: '',
   paletteQuery: '',
   paletteFilter: 'all',
-  paletteClosed: []
+  paletteClosed: [],
+  columnCellDraft: { nodeId: '', index: -1, text: '' }
 }
 
 export default defineStore({

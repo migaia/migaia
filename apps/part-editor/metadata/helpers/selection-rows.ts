@@ -1,7 +1,6 @@
 /** Thin re-export delegating selection row builders to `@migaia/part-plugin-studio`. */
 import { defineHelper } from '@migaia/part-host'
 export {
-  buildColumnRows,
   buildLayerRows,
   buildPropRows,
   collectProjectMaterials,

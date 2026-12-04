@@ -14,6 +14,7 @@ export type IProjectDeriveId =
   | 'data-view'
   | 'page-settings-view'
   | 'boundary-view'
+  | 'column-view'
   | 'designer-view'
   | 'palette-view'
   | 'selection'
@@ -278,12 +279,10 @@ export type IProjectPartId =
   | 'studio:layout-designer'
   | 'studio:preset-preview'
   | 'studio:template-banner'
-  | 'studio:column-cell-config'
   | 'studio:source-row'
   | 'studio:unit-config-panel'
   | 'studio:derive-row'
   | 'studio:free-box-row'
-  | 'studio:column-row'
   | 'studio:layouts-list'
   | 'studio:page-settings-panel'
   | 'studio:command-bar'
@@ -430,6 +429,7 @@ export type IProjectUnitExports = {
   readonly 'derive:data-view': 'computeDataView'
   readonly 'derive:page-settings-view': 'computePageSettingsView'
   readonly 'derive:boundary-view': 'computeBoundaryView'
+  readonly 'derive:column-view': 'computeColumnView'
   readonly 'derive:designer-view': 'computeDesignerView'
   readonly 'derive:palette-view': 'computePaletteView'
   readonly 'derive:selection': 'computeSelection'
@@ -613,7 +613,6 @@ export type IProjectUnitExports = {
   readonly 'helper:step-text': 'pageWithStepText'
   readonly 'helper:api-origin': 'setPartApiOrigin' | 'partApiUrl'
   readonly 'helper:selection-rows':
-    | 'buildColumnRows'
     | 'buildLayerRows'
     | 'buildPropRows'
     | 'collectProjectMaterials'
@@ -626,6 +625,7 @@ export type IProjectUnitExports = {
   readonly 'helper:session': 'probeLocalDevHealth' | 'loadTicketSession'
   readonly 'helper:surface-tokens': 'SURFACE_STEPS' | 'surfaceStep' | 'withSurfaceStep'
   readonly 'helper:palette-filter': 'matchesPalette'
+  readonly 'helper:column-cell-props': 'readCellProps' | 'cellPropsText'
   readonly 'helper:page-title': 'resolvePageTitle' | 'resolveTextValues'
   readonly 'helper:boot': 'detectInitialLocale' | 'detectInitialThemeMode'
   readonly 'helper:palette-category': 'resolvePaletteCategory'
@@ -851,12 +851,10 @@ export type IProjectUnitExports = {
     | 'StudioLayoutDesigner'
   readonly 'part:studio:preset-preview': 'StudioPresetPreview'
   readonly 'part:studio:template-banner': 'StudioTemplateBanner'
-  readonly 'part:studio:column-cell-config': 'StudioColumnCellConfig'
   readonly 'part:studio:source-row': 'StudioSourceRow'
   readonly 'part:studio:unit-config-panel': 'StudioUnitConfigPanel'
   readonly 'part:studio:derive-row': 'StudioDeriveRow'
   readonly 'part:studio:free-box-row': 'StudioFreeBoxRow'
-  readonly 'part:studio:column-row': 'StudioColumnRow'
   readonly 'part:studio:layouts-list': 'StudioLayoutsList'
   readonly 'part:studio:page-settings-panel': 'StudioPageSettingsPanel'
   readonly 'part:studio:command-bar': 'WorkbenchCommandBar'
@@ -1505,6 +1503,11 @@ export type IProjectDeriveDepsMap = {
     readonly ui: IProjectStoreState_ui
   }
   readonly 'boundary-view': {
+    readonly draft: IProjectStoreState_draft
+    readonly project: IProjectStoreState_project
+    readonly ui: IProjectStoreState_ui
+  }
+  readonly 'column-view': {
     readonly draft: IProjectStoreState_draft
     readonly project: IProjectStoreState_project
     readonly ui: IProjectStoreState_ui

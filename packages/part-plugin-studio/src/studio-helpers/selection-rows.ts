@@ -6,7 +6,6 @@ import {
   bindingText,
   buildPartLookup,
   collectContextsInScope,
-  countNodes,
   isBinding,
   isItemBinding,
   STYLE_PROPS
@@ -14,8 +13,6 @@ import {
 import type {
   IBinding,
   IBindOption,
-  IColumn,
-  IColumnRowItem,
   IEventChainRow,
   IFreeBox,
   ILayerKvRow,
@@ -60,7 +57,6 @@ export function emptySelection() {
     propRows: [] as IPropFieldRow[],
     hasFragmentParams: false,
     fragmentParams: [] as IFragmentParamRow[],
-    columnRows: [] as IColumnRowItem[],
     showContext: false,
     contextValue: STUDIO_UNSET,
     contextOptions: [] as ISelectOption[],
@@ -150,7 +146,7 @@ export function collectProjectMaterials(state: IState, page: IPage, selectedId: 
   }
 }
 
-/** Builds per-prop inspector rows excluding `columns` (handled by `columnRows`). */
+/** Builds per-prop inspector rows excluding `columns` (edited in the column rows). */
 export function buildPropRows(
   node: INode,
   partConfig: any,
@@ -187,25 +183,6 @@ export function buildPropRows(
         ? { i18nZh: i18n.zh, i18nEn: i18n.en, i18nKey: i18n.refKey, i18nUnitId: i18n.unitId }
         : {}),
       bindOptions
-    })
-  }
-  return rows
-}
-
-/** Builds per-column inspector rows for a DataTable node. */
-export function buildColumnRows(node: INode, cellParts: readonly IUnit[]): IColumnRowItem[] {
-  const columns = Array.isArray(node.props?.columns) ? (node.props.columns as IColumn[]) : []
-  const rows: IColumnRowItem[] = []
-  for (let i = 0; i < columns.length; i += 1) {
-    const col = columns[i]
-    rows.push({
-      key: `${node.id}-col-${i}`,
-      index: i,
-      column: col,
-      isFirst: i === 0,
-      isLast: i === columns.length - 1,
-      templateNodeCount: col.template ? countNodes(col.template) : 0,
-      cellParts
     })
   }
   return rows
