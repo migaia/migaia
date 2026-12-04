@@ -87,7 +87,12 @@ const PAGE = {
           disabled: { style: { outline: '1px solid var(--danger)' }, props: { disabled: true } }
         }
       },
-      { id: 'title', part: 'shadcn:text' }
+      { id: 'title', part: 'shadcn:text' },
+      {
+        id: 'custom',
+        part: 'shadcn:button',
+        states: { hover: { style: { opacity: '0.45', outline: '1px dashed red' } } }
+      }
     ]
   }
 } as unknown as IPage
@@ -206,6 +211,26 @@ describe('state view', () => {
     ])
   })
 
+  it('keeps a style value that is not a token as an extra choice', () => {
+    /** View of a node whose hover state uses hand-written values. */
+    const view = stateView('custom')
+    expect([
+      view.opacity,
+      view.opacityOptions.at(-1),
+      view.opacityOptions.length,
+      view.outline,
+      view.outlineOptions.at(-1),
+      view.backgroundOptions.length
+    ]).toEqual([
+      '0.45',
+      { value: '0.45', label: '0.45' },
+      7,
+      '1px dashed red',
+      { value: '1px dashed red', label: '1px dashed red' },
+      3
+    ])
+  })
+
   it('leaves the state fields to the state view', () => {
     expect(
       Object.keys(
@@ -299,7 +324,7 @@ describe('state editor page', () => {
     ])
   })
 
-  it('wire one tab per supported state to pick it for the node', () => {
+  it('wire one tab per supported state to pick it for the node and stop the preview', () => {
     /** Tab list and tab. */
     const [tabs, tab] = ['state-tabs', 'state-tab'].map((id) => findNode(EDITOR_PAGE, id))
     expect([
@@ -320,7 +345,8 @@ describe('state editor page', () => {
               {
                 set: { store: 'ui', select: 'stateTab' },
                 value: { nodeId: view('nodeId'), state: item('value') }
-              }
+              },
+              { set: { store: 'ui', select: 'previewState' }, value: '' }
             ]
           }
         }
