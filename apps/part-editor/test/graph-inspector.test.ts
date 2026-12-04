@@ -245,7 +245,7 @@ describe('graph inspector', () => {
       contract?.children?.[1]?.template,
       contract?.children?.[1]?.children?.map((child) => child.props),
       [depth?.props, depth?.bind, depth?.template, depth?.on],
-      depth?.children?.[0]?.props
+      depth?.children?.[0]?.bind
     ]).toEqual([
       view('inspectorHasContract'),
       { rows: view('inspectorContractRows'), itemKey: 'id' },

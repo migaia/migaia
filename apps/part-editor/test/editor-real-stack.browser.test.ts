@@ -451,7 +451,7 @@ describe('Addendum 15 F-R1: real catalog + editor stack in Chromium', () => {
     await demoPage
       .getByTestId('editor-panel-transition')
       .waitFor({ state: 'attached', timeout: 5000 })
-    const inspectorAside = demoPage.locator('aside.ts-panel').first()
+    const inspectorAside = demoPage.getByTestId('editor-graph-inspector')
     await inspectorAside.waitFor({ state: 'visible', timeout: 5000 })
     const inspectorText = (await inspectorAside.textContent()) ?? ''
     expect(inspectorText).toContain('Open in editor')

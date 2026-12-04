@@ -235,7 +235,7 @@ describe('project map inspector', () => {
       contract?.when,
       contract?.children?.[1]?.template,
       [depth?.props, depth?.bind, depth?.template, depth?.on],
-      depth?.children?.[0]?.props
+      depth?.children?.[0]?.bind
     ]).toEqual([
       view('inspectorHasContract'),
       { rows: view('inspectorContractRows'), itemKey: 'id' },
