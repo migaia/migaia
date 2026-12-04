@@ -196,7 +196,10 @@ describe('generated shadcn parts, confirm-dialog, and toast options', () => {
     })
     /** Generated TSX for the confirm page. */
     const pageCode = emitted.get(join(projectDir, '.generated', 'pages', 'confirm.tsx')) ?? ''
-    expect(pageCode).toContain('ShadcnDialog')
+    // An alert dialog: its cancel and action parts close it, so Cancel needs no host wiring.
+    expect(pageCode).toContain('ShadcnAlertDialog')
+    expect(pageCode).toMatch(/<ShadcnAlertDialogCancel[^>]*>\s*<ShadcnButton[^>]*confirm-dialog-cancel/)
+    expect(pageCode).toMatch(/<ShadcnAlertDialogAction[^>]*>\s*<ShadcnButton[^>]*confirm-dialog-confirm/)
     expect(pageCode).toContain('"outside":false')
     expect(pageCode).toContain('"escape":true')
     expect(pageCode).toContain('confirm-dialog-cancel')
