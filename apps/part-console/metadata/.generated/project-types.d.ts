@@ -292,6 +292,7 @@ export type IProjectPartId =
   | 'studio:library-browser'
   | 'studio:sidebar'
   | 'studio:asset-picker'
+  | 'studio:code-editor'
   | 'studio:a11y-editor'
   | 'studio:event-add'
   | 'studio:audit-table'
@@ -335,7 +336,6 @@ export type IProjectPartId =
   | 'studio:command-bar'
   | 'studio:release-pipeline'
   | 'studio:inspector-section'
-  | 'studio:behaviour-code-panel'
 export type IProjectContextId = never
 
 export type IProjectModel_console_action_input = {
@@ -971,6 +971,7 @@ export type IProjectUnitExports = {
   readonly 'part:studio:library-browser': 'WorkbenchLibraryBrowser'
   readonly 'part:studio:sidebar': 'StudioSidebar'
   readonly 'part:studio:asset-picker': 'AssetPicker'
+  readonly 'part:studio:code-editor': 'StudioCodeEditor'
   readonly 'part:studio:a11y-editor': 'StudioA11yEditor'
   readonly 'part:studio:event-add': 'eventLabel' | 'StudioEventAdd'
   readonly 'part:studio:audit-table': 'WorkbenchAuditTable'
@@ -1019,7 +1020,6 @@ export type IProjectUnitExports = {
   readonly 'part:studio:command-bar': 'WorkbenchCommandBar'
   readonly 'part:studio:release-pipeline': 'WorkbenchReleasePipeline'
   readonly 'part:studio:inspector-section': 'StudioInspectorSection'
-  readonly 'part:studio:behaviour-code-panel': 'StudioBehaviourCodePanel'
 }
 
 export type IMaterialExport<K extends keyof IProjectUnitExports> = IProjectUnitExports[K]

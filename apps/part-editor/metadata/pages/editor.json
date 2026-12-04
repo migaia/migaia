@@ -2960,7 +2960,8 @@
           },
           {
             "id": "behaviour-code-panel",
-            "part": "studio:behaviour-code-panel",
+            "part": "shadcn:stack",
+            "className": "min-w-0 max-w-full",
             "when": {
               "$eq": [
                 {
@@ -2970,63 +2971,248 @@
                 "behaviour"
               ]
             },
-            "bind": {
-              "unitKind": {
-                "store": "behaviour",
-                "select": "kind"
-              },
-              "unitId": {
-                "store": "behaviour",
-                "select": "id"
-              },
-              "unitLabel": {
-                "store": "behaviour",
-                "select": "label"
-              },
-              "path": {
-                "store": "behaviour",
-                "select": "path"
-              },
-              "source": {
-                "store": "behaviour",
-                "select": "source"
-              },
-              "types": {
-                "store": "behaviour",
-                "select": "types"
-              },
-              "sourceUrl": {
-                "store": "behaviour",
-                "select": "sourceUrl"
-              },
-              "error": {
-                "store": "behaviour",
-                "select": "error"
-              },
-              "locale": {
-                "store": "ui",
-                "select": "locale"
-              },
-              "readOnly": {
-                "derive": "toolbar-view",
-                "select": "readOnly"
-              }
+            "data": {
+              "testid": "behaviour-code"
             },
-            "on": {
-              "save": "save-behaviour-code",
-              "revert": {
-                "steps": [
+            "props": {
+              "gap": "2"
+            },
+            "children": [
+              {
+                "id": "behaviour-header",
+                "part": "shadcn:stack",
+                "className": "min-w-0",
+                "props": {
+                  "direction": "row",
+                  "align": "center",
+                  "gap": "2"
+                },
+                "children": [
                   {
-                    "set": {
-                      "store": "behaviour",
-                      "select": "error"
+                    "id": "behaviour-title",
+                    "part": "shadcn:text",
+                    "className": "text-xs font-medium",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$t": "studio:behaviourTitle"
+                      }
+                    }
+                  },
+                  {
+                    "id": "behaviour-path",
+                    "part": "shadcn:text",
+                    "className": "min-w-0 flex-1 truncate font-mono text-[11px]",
+                    "data": {
+                      "testid": "behaviour-code-path"
                     },
-                    "value": null
+                    "props": {
+                      "variant": "inherit"
+                    },
+                    "bind": {
+                      "text": {
+                        "store": "behaviour",
+                        "select": "path"
+                      }
+                    }
+                  },
+                  {
+                    "id": "behaviour-vscode",
+                    "part": "shadcn:link-button",
+                    "className": "shrink-0 text-[11px]",
+                    "props": {
+                      "variant": "link",
+                      "size": "xs",
+                      "testId": "behaviour-open-vscode",
+                      "label": {
+                        "$t": "studio:behaviourOpenVscode"
+                      }
+                    },
+                    "bind": {
+                      "href": {
+                        "store": "behaviour",
+                        "select": "sourceUrl"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "behaviour-types-block",
+                "part": "shadcn:stack",
+                "props": {
+                  "gap": "0.5"
+                },
+                "children": [
+                  {
+                    "id": "behaviour-types-label",
+                    "part": "shadcn:text",
+                    "className": "text-[10px] text-muted-foreground",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$t": "studio:behaviourTypes"
+                      }
+                    }
+                  },
+                  {
+                    "id": "behaviour-types",
+                    "part": "shadcn:text",
+                    "className": "max-h-24 overflow-auto whitespace-pre-wrap rounded bg-muted/50 p-1.5 font-mono text-[10px]",
+                    "data": {
+                      "testid": "behaviour-code-types"
+                    },
+                    "props": {
+                      "variant": "inherit"
+                    },
+                    "bind": {
+                      "text": {
+                        "store": "behaviour",
+                        "select": "types"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "behaviour-editor",
+                "part": "studio:code-editor",
+                "props": {
+                  "testId": "behaviour-code-editor"
+                },
+                "bind": {
+                  "value": {
+                    "store": "behaviour",
+                    "select": "draft"
+                  },
+                  "label": {
+                    "derive": "behaviour-view",
+                    "select": "editorLabel"
+                  },
+                  "readOnly": {
+                    "derive": "toolbar-view",
+                    "select": "readOnly"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "behaviour",
+                          "select": "draft"
+                        },
+                        "value": {
+                          "$event": true
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "behaviour-error",
+                "part": "shadcn:text",
+                "className": "text-[11px] text-destructive",
+                "when": {
+                  "derive": "behaviour-view",
+                  "select": "hasError"
+                },
+                "aria": {
+                  "role": "alert"
+                },
+                "data": {
+                  "testid": "behaviour-code-error"
+                },
+                "props": {
+                  "variant": "inherit"
+                },
+                "bind": {
+                  "text": {
+                    "derive": "behaviour-view",
+                    "select": "errorText"
+                  }
+                }
+              },
+              {
+                "id": "behaviour-actions",
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "row",
+                  "align": "center",
+                  "gap": "2"
+                },
+                "children": [
+                  {
+                    "id": "behaviour-save",
+                    "part": "shadcn:button",
+                    "props": {
+                      "size": "xs",
+                      "testId": "behaviour-code-save",
+                      "label": {
+                        "$t": "studio:behaviourSave"
+                      }
+                    },
+                    "bind": {
+                      "disabled": {
+                        "derive": "behaviour-view",
+                        "select": "saveDisabled"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "save-behaviour-code",
+                            "args": {
+                              "source": {
+                                "store": "behaviour",
+                                "select": "draft"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "behaviour-revert",
+                    "part": "shadcn:button",
+                    "props": {
+                      "size": "xs",
+                      "variant": "outline",
+                      "testId": "behaviour-code-revert",
+                      "label": {
+                        "$t": "studio:behaviourRevert"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "behaviour",
+                              "select": "error"
+                            },
+                            "value": null
+                          },
+                          {
+                            "set": {
+                              "store": "behaviour",
+                              "select": "draft"
+                            },
+                            "value": {
+                              "store": "behaviour",
+                              "select": "source"
+                            }
+                          }
+                        ]
+                      }
+                    }
                   }
                 ]
               }
-            },
-            "className": "min-w-0 max-w-full"
+            ]
           },
           {
             "id": "fragment-editor-panel",

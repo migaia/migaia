@@ -42,6 +42,7 @@ import { computeSelectionExtras as compute_selection_extras } from '../../metada
 import { computeModelGeneratorView as compute_model_generator_view } from '../../metadata/derives/model-generator-view.ts'
 import { computeCodeView as compute_code_view } from '../../metadata/derives/code-view.ts'
 import { computePageSettingsView as compute_page_settings_view } from '../../metadata/derives/page-settings-view.ts'
+import { computeBehaviourView as compute_behaviour_view } from '../../metadata/derives/behaviour-view.ts'
 import { computeUnitDraftView as compute_unit_draft_view } from '../../metadata/derives/unit-draft-view.ts'
 import { computeDataView as compute_data_view } from '../../metadata/derives/data-view.ts'
 import { computeIntegrationsView as compute_integrations_view } from '../../metadata/derives/integrations-view.ts'
@@ -608,6 +609,46 @@ export function useDerive_page_settings_view(params?: Readonly<Record<string, un
             params
           ),
     [read_draft_page, read_project_state, read_ui_locale, params]
+  )
+}
+export function useDerive_behaviour_view(params?: Readonly<Record<string, unknown>>) {
+  const read_behaviour = useSelect(store_behaviour, selectIdentity)
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_behaviour_view as any)({
+            behaviour: read_behaviour,
+            project: {
+              projectId: read_project_projectId,
+              projects: read_project_projects,
+              state: read_project_state
+            },
+            ui: { locale: read_ui_locale }
+          })
+        : (compute_behaviour_view as any)(
+            {
+              behaviour: read_behaviour,
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: { locale: read_ui_locale }
+            },
+            params
+          ),
+    [
+      read_behaviour,
+      read_project_projectId,
+      read_project_projects,
+      read_project_state,
+      read_ui_locale,
+      params
+    ]
   )
 }
 export function useDerive_unit_draft_view(params?: Readonly<Record<string, unknown>>) {

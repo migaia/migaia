@@ -18,7 +18,7 @@ export default defineEffect({
   result: 'studio-result'
 })
 
-/** Effect entry point for the `save` event of `studio:behaviour-code-panel`. */
+/** Effect entry point for the behaviour panel save button; `detail.source` is the edited text. */
 export async function saveBehaviourCode(
   ctx: IProjectEffectContext<'save-behaviour-code'>
 ): Promise<void> {

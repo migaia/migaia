@@ -1,6 +1,6 @@
 /**
- * Behaviour store: the unit open in the inline behaviour code panel (its source, path, context type
- * and source link) and the refusal of its last save or read.
+ * Behaviour store: the unit open in the inline behaviour code panel (its source, the text being
+ * edited, path, context type and source link) and the refusal of its last save or read.
  */
 import { defineStore } from '@migaia/part-host'
 
@@ -21,6 +21,8 @@ export type IBehaviourState = {
   readonly path?: string
   /** Saved source of the unit. */
   readonly source?: string
+  /** Text being edited in the panel; the saved source until the user types, again after revert. */
+  readonly draft?: string
   readonly types?: string
   readonly sourceUrl?: string
   /** Refusal of the last save or read; null once revert clears it, absent when there is none. */

@@ -419,9 +419,9 @@ export type {
   IStepTextDetail
 } from './parts/event-step-row/step-context.ts'
 export {
-  StudioBehaviourCodePanel,
-  type IStudioBehaviourCodePanelProps
-} from './parts/behaviour-code-panel/index.tsx'
+  StudioCodeEditor,
+  type IStudioCodeEditorProps
+} from './parts/code-editor/index.tsx'
 export {
   behaviourErrorText,
   insertIndent,

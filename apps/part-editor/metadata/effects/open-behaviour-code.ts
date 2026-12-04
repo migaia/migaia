@@ -52,7 +52,13 @@ export async function openBehaviourCode(
       ? {}
       : { label: unitTitle(project, detail.kind, detail.id, locale) }),
     ...(read.ok
-      ? { path: read.path, source: read.source, types: read.types, sourceUrl: read.sourceUrl }
+      ? {
+          path: read.path,
+          source: read.source,
+          types: read.types,
+          sourceUrl: read.sourceUrl,
+          draft: read.source
+        }
       : {
           error: {
             ...(read.code === undefined ? {} : { code: read.code }),

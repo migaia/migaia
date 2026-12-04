@@ -61,6 +61,7 @@ import {
   run_apply_page_settings,
   store_behaviour,
   type IState_behaviour,
+  useDerive_behaviour_view,
   run_save_behaviour_code,
   run_set_fragment_params,
   useDerive_unit_draft_view,
@@ -131,7 +132,8 @@ import { StudioLayerExtrasSection as Part_studio_layer_extras_section } from '@m
 import { StudioLayoutDesigner as Part_studio_layout_designer } from '@migaia/part-plugin-studio/parts/layout-designer'
 import { StudioCodeBlock as Part_studio_code_block } from '@migaia/part-plugin-studio/parts/code-block'
 import { StudioPageSettingsPanel as Part_studio_page_settings_panel } from '@migaia/part-plugin-studio/parts/page-settings-panel'
-import { StudioBehaviourCodePanel as Part_studio_behaviour_code_panel } from '@migaia/part-plugin-studio/parts/behaviour-code-panel'
+import { ShadcnLinkButton as Part_shadcn_link_button } from '@migaia/part-plugin-shadcn/parts/link-button'
+import { StudioCodeEditor as Part_studio_code_editor } from '@migaia/part-plugin-studio/parts/code-editor'
 import { StudioFragmentEditor as Part_studio_fragment_editor } from '@migaia/part-plugin-studio/parts/fragment-editor'
 import { ShadcnTextarea as Part_shadcn_textarea } from '@migaia/part-plugin-shadcn/parts/textarea'
 import { AssetPicker as Part_studio_asset_picker } from '@migaia/part-plugin-studio/parts/asset-picker'
@@ -169,14 +171,10 @@ const sel_ui_tab = (s: IState_ui) => s.tab
 const sel_ui_resolvedTheme = (s: IState_ui) => s.resolvedTheme
 const sel_ui_datasetDraftKey = (s: IState_ui) => s.datasetDraftKey
 const sel_ui_datasetDraftValue = (s: IState_ui) => s.datasetDraftValue
-const sel_behaviour_kind = (s: IState_behaviour) => s.kind
-const sel_behaviour_id = (s: IState_behaviour) => s.id
-const sel_behaviour_label = (s: IState_behaviour) => s.label
 const sel_behaviour_path = (s: IState_behaviour) => s.path
-const sel_behaviour_source = (s: IState_behaviour) => s.source
-const sel_behaviour_types = (s: IState_behaviour) => s.types
 const sel_behaviour_sourceUrl = (s: IState_behaviour) => s.sourceUrl
-const sel_behaviour_error = (s: IState_behaviour) => s.error
+const sel_behaviour_types = (s: IState_behaviour) => s.types
+const sel_behaviour_draft = (s: IState_behaviour) => s.draft
 const sel_ui_unitDraftKind = (s: IState_ui) => s.unitDraftKind
 const sel_ui_unitDraftId = (s: IState_ui) => s.unitDraftId
 const sel_ui_unitDraftSource = (s: IState_ui) => s.unitDraftSource
@@ -3377,8 +3375,139 @@ const Node_page_settings_panel = memo(function Node_page_settings_panel() {
   )
 })
 
-/** Node "behaviour-code-panel" · part studio:behaviour-code-panel · pages/editor.json */
-const Node_behaviour_code_panel = memo(function Node_behaviour_code_panel() {
+/** Node "behaviour-title" · part shadcn:text · pages/editor.json */
+const Node_behaviour_title = memo(function Node_behaviour_title() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:behaviourTitle')}
+      className={'text-xs font-medium'}
+    />
+  )
+})
+
+const ATTRS_behaviour_path = { 'data-testid': 'behaviour-code-path' } as const
+/** Node "behaviour-path" · part shadcn:text · pages/editor.json */
+const Node_behaviour_path = memo(function Node_behaviour_path() {
+  const text = useSelect(store_behaviour, sel_behaviour_path)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={text}
+      attrs={ATTRS_behaviour_path}
+      className={'min-w-0 flex-1 truncate font-mono text-[11px]'}
+    />
+  )
+})
+
+/** Node "behaviour-vscode" · part shadcn:link-button · pages/editor.json */
+const Node_behaviour_vscode = memo(function Node_behaviour_vscode() {
+  const t = useT(i18n)
+  const href = useSelect(store_behaviour, sel_behaviour_sourceUrl)
+  return (
+    <Part_shadcn_link_button
+      variant={'link'}
+      size={'xs'}
+      testId={'behaviour-open-vscode'}
+      label={t('studio:behaviourOpenVscode')}
+      href={href}
+      className={'shrink-0 text-[11px]'}
+    />
+  )
+})
+
+/** Node "behaviour-header" · part shadcn:stack · pages/editor.json */
+const Node_behaviour_header = memo(function Node_behaviour_header() {
+  return (
+    <Part_shadcn_stack direction={'row'} align={'center'} gap={'2'} className={'min-w-0'}>
+      <Node_behaviour_title />
+      <Node_behaviour_path />
+      <Node_behaviour_vscode />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "behaviour-types-label" · part shadcn:text · pages/editor.json */
+const Node_behaviour_types_label = memo(function Node_behaviour_types_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:behaviourTypes')}
+      className={'text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+const ATTRS_behaviour_types = { 'data-testid': 'behaviour-code-types' } as const
+/** Node "behaviour-types" · part shadcn:text · pages/editor.json */
+const Node_behaviour_types = memo(function Node_behaviour_types() {
+  const text = useSelect(store_behaviour, sel_behaviour_types)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={text}
+      attrs={ATTRS_behaviour_types}
+      className={
+        'max-h-24 overflow-auto whitespace-pre-wrap rounded bg-muted/50 p-1.5 font-mono text-[10px]'
+      }
+    />
+  )
+})
+
+/** Node "behaviour-types-block" · part shadcn:stack · pages/editor.json */
+const Node_behaviour_types_block = memo(function Node_behaviour_types_block() {
+  return (
+    <Part_shadcn_stack gap={'0.5'}>
+      <Node_behaviour_types_label />
+      <Node_behaviour_types />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "behaviour-editor" · part studio:code-editor · pages/editor.json */
+const Node_behaviour_editor = memo(function Node_behaviour_editor() {
+  const value = useSelect(store_behaviour, sel_behaviour_draft)
+  const label = (useDerive_behaviour_view() as any)?.['editorLabel']
+  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_behaviour.setField('draft', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_studio_code_editor
+      testId={'behaviour-code-editor'}
+      value={value}
+      label={label}
+      readOnly={readOnly}
+      onChange={onChange}
+    />
+  )
+})
+
+const ATTRS_behaviour_error = { role: 'alert', 'data-testid': 'behaviour-code-error' } as const
+/** Node "behaviour-error" · part shadcn:text · pages/editor.json */
+const Node_behaviour_error = memo(function Node_behaviour_error() {
+  const cond_0 = (useDerive_behaviour_view() as any)?.['hasError']
+  const text = (useDerive_behaviour_view() as any)?.['errorText']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={text}
+      attrs={ATTRS_behaviour_error}
+      className={'text-[11px] text-destructive'}
+    />
+  )
+})
+
+/** Node "behaviour-save" · part shadcn:button · pages/editor.json */
+const Node_behaviour_save = memo(function Node_behaviour_save() {
+  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -3386,52 +3515,78 @@ const Node_behaviour_code_panel = memo(function Node_behaviour_code_panel() {
       mountedRef.current = false
     }
   }, [])
-  const cond_0 = useSelect(store_ui, sel_ui_tab)
-  const unitKind = useSelect(store_behaviour, sel_behaviour_kind)
-  const unitId = useSelect(store_behaviour, sel_behaviour_id)
-  const unitLabel = useSelect(store_behaviour, sel_behaviour_label)
-  const path = useSelect(store_behaviour, sel_behaviour_path)
-  const source = useSelect(store_behaviour, sel_behaviour_source)
-  const types = useSelect(store_behaviour, sel_behaviour_types)
-  const sourceUrl = useSelect(store_behaviour, sel_behaviour_sourceUrl)
-  const error = useSelect(store_behaviour, sel_behaviour_error)
-  const locale = useSelect(store_ui, sel_ui_locale)
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
-  const genRef_save = useRef(0)
-  const onSave = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_save.current
+  const disabled = (useDerive_behaviour_view() as any)?.['saveDisabled']
+  const genRef_press = useRef(0)
+  const onPress = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_press.current
     try {
-      await run_save_behaviour_code(detail)
-      if (!mountedRef.current || genRef_save.current !== __gen) return
+      await run_save_behaviour_code({ source: (store_behaviour.get() as any).draft })
+      if (!mountedRef.current || genRef_press.current !== __gen) return
     } catch (__unhandled) {
-      if (!mountedRef.current || genRef_save.current !== __gen) return
+      if (!mountedRef.current || genRef_press.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  const onRevert = useCallback(async (_detail?: unknown) => {
+  return (
+    <Part_shadcn_button
+      size={'xs'}
+      testId={'behaviour-code-save'}
+      label={t('studio:behaviourSave')}
+      disabled={disabled}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "behaviour-revert" · part shadcn:button · pages/editor.json */
+const Node_behaviour_revert = memo(function Node_behaviour_revert() {
+  const t = useT(i18n)
+  const onPress = useCallback(async (_detail?: unknown) => {
     try {
       store_behaviour.setField('error', null)
+      store_behaviour.setField('draft', (store_behaviour.get() as any).source)
     } catch (__unhandled) {
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  return (
+    <Part_shadcn_button
+      size={'xs'}
+      variant={'outline'}
+      testId={'behaviour-code-revert'}
+      label={t('studio:behaviourRevert')}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "behaviour-actions" · part shadcn:stack · pages/editor.json */
+const Node_behaviour_actions = memo(function Node_behaviour_actions() {
+  return (
+    <Part_shadcn_stack direction={'row'} align={'center'} gap={'2'}>
+      <Node_behaviour_save />
+      <Node_behaviour_revert />
+    </Part_shadcn_stack>
+  )
+})
+
+const ATTRS_behaviour_code_panel = { 'data-testid': 'behaviour-code' } as const
+/** Node "behaviour-code-panel" · part shadcn:stack · pages/editor.json */
+const Node_behaviour_code_panel = memo(function Node_behaviour_code_panel() {
+  const cond_0 = useSelect(store_ui, sel_ui_tab)
   if (!(cond_0 === 'behaviour')) return null
   return (
-    <Part_studio_behaviour_code_panel
-      unitKind={unitKind}
-      unitId={unitId}
-      unitLabel={unitLabel}
-      path={path}
-      source={source}
-      types={types}
-      sourceUrl={sourceUrl}
-      error={error}
-      locale={locale}
-      readOnly={readOnly}
+    <Part_shadcn_stack
+      gap={'2'}
+      attrs={ATTRS_behaviour_code_panel}
       className={'min-w-0 max-w-full'}
-      onSave={onSave}
-      onRevert={onRevert}
-    />
+    >
+      <Node_behaviour_header />
+      <Node_behaviour_types_block />
+      <Node_behaviour_editor />
+      <Node_behaviour_error />
+      <Node_behaviour_actions />
+    </Part_shadcn_stack>
   )
 })
 

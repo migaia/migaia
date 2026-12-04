@@ -7751,6 +7751,26 @@
       }
     },
     {
+      "key": "part:studio:code-editor",
+      "kind": "part",
+      "id": "studio:code-editor",
+      "path": "packages/part-plugin-studio/src/parts/code-editor/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-studio/src/parts/code-editor/index.tsx",
+        "line": 65,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "studio",
+      "material": "StudioCodeEditor",
+      "propSpec": {
+        "value": "string",
+        "label": "string",
+        "readOnly": "boolean",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:studio:a11y-editor",
       "kind": "part",
       "id": "studio:a11y-editor",
@@ -8692,32 +8712,6 @@
         "empty": "boolean",
         "emptyText": "string",
         "defaultOpen": "boolean"
-      }
-    },
-    {
-      "key": "part:studio:behaviour-code-panel",
-      "kind": "part",
-      "id": "studio:behaviour-code-panel",
-      "path": "packages/part-plugin-studio/src/parts/behaviour-code-panel/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-studio/src/parts/behaviour-code-panel/index.tsx",
-        "line": 197,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "studio",
-      "material": "StudioBehaviourCodePanel",
-      "propSpec": {
-        "unitKind": "string",
-        "unitId": "string",
-        "unitLabel": "string",
-        "path": "string",
-        "source": "string",
-        "types": "string",
-        "sourceUrl": "string",
-        "error": "object",
-        "locale": "string",
-        "readOnly": "boolean"
       }
     },
     {

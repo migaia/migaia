@@ -26,6 +26,7 @@ export type IProjectDeriveId =
   | 'integrations-view'
   | 'presets-view'
   | 'fragments-view'
+  | 'behaviour-view'
   | 'unit-draft-view'
   | 'graph-view'
   | 'toolbar-view'
@@ -242,6 +243,7 @@ export type IProjectPartId =
   | 'studio:library-browser'
   | 'studio:sidebar'
   | 'studio:asset-picker'
+  | 'studio:code-editor'
   | 'studio:a11y-editor'
   | 'studio:event-add'
   | 'studio:audit-table'
@@ -285,7 +287,6 @@ export type IProjectPartId =
   | 'studio:command-bar'
   | 'studio:release-pipeline'
   | 'studio:inspector-section'
-  | 'studio:behaviour-code-panel'
   | 'router:outlet'
   | 'router:link'
   | 'graphics:transition'
@@ -434,6 +435,7 @@ export type IProjectUnitExports = {
   readonly 'derive:integrations-view': 'computeIntegrationsView'
   readonly 'derive:presets-view': 'computePresetsView'
   readonly 'derive:fragments-view': 'computeFragmentsView'
+  readonly 'derive:behaviour-view': 'computeBehaviourView'
   readonly 'derive:unit-draft-view': 'computeUnitDraftView'
   readonly 'derive:graph-view': 'computeGraphView'
   readonly 'derive:toolbar-view': 'computeToolbarView'
@@ -796,6 +798,7 @@ export type IProjectUnitExports = {
   readonly 'part:studio:library-browser': 'WorkbenchLibraryBrowser'
   readonly 'part:studio:sidebar': 'StudioSidebar'
   readonly 'part:studio:asset-picker': 'AssetPicker'
+  readonly 'part:studio:code-editor': 'StudioCodeEditor'
   readonly 'part:studio:a11y-editor': 'StudioA11yEditor'
   readonly 'part:studio:event-add': 'eventLabel' | 'StudioEventAdd'
   readonly 'part:studio:audit-table': 'WorkbenchAuditTable'
@@ -844,7 +847,6 @@ export type IProjectUnitExports = {
   readonly 'part:studio:command-bar': 'WorkbenchCommandBar'
   readonly 'part:studio:release-pipeline': 'WorkbenchReleasePipeline'
   readonly 'part:studio:inspector-section': 'StudioInspectorSection'
-  readonly 'part:studio:behaviour-code-panel': 'StudioBehaviourCodePanel'
   readonly 'part:router:outlet': 'RouterOutlet'
   readonly 'part:router:link': 'RouterLink'
   readonly 'part:graphics:transition': 'GraphicsTransition'
@@ -1527,6 +1529,11 @@ export type IProjectDeriveDepsMap = {
     readonly project: IProjectStoreState_project
     readonly ui: IProjectStoreState_ui
     readonly fragment: IProjectStoreState_fragment
+  }
+  readonly 'behaviour-view': {
+    readonly behaviour: IProjectStoreState_behaviour
+    readonly project: IProjectStoreState_project
+    readonly ui: IProjectStoreState_ui
   }
   readonly 'unit-draft-view': {
     readonly project: IProjectStoreState_project
