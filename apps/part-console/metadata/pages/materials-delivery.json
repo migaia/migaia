@@ -420,24 +420,204 @@
             "children": [
               {
                 "id": "materials-token-swatches",
-                "part": "shadcn:tianshu-token-swatches",
-                "props": {
-                  "tokenHeader": {
-                    "$t": "console:materials.colToken"
+                "part": "shadcn:table",
+                "className": "ts-table",
+                "children": [
+                  {
+                    "id": "materials-token-swatches-header",
+                    "part": "shadcn:table-header",
+                    "children": [
+                      {
+                        "id": "materials-token-swatches-header-row",
+                        "part": "shadcn:table-row",
+                        "children": [
+                          {
+                            "id": "materials-token-swatches-h-token",
+                            "part": "shadcn:table-head",
+                            "props": {
+                              "text": {
+                                "$t": "console:materials.colToken"
+                              }
+                            }
+                          },
+                          {
+                            "id": "materials-token-swatches-h-dark",
+                            "part": "shadcn:table-head",
+                            "props": {
+                              "text": {
+                                "$t": "console:materials.colDark"
+                              }
+                            }
+                          },
+                          {
+                            "id": "materials-token-swatches-h-light",
+                            "part": "shadcn:table-head",
+                            "props": {
+                              "text": {
+                                "$t": "console:materials.colLight"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   },
-                  "darkHeader": {
-                    "$t": "console:materials.colDark"
-                  },
-                  "lightHeader": {
-                    "$t": "console:materials.colLight"
+                  {
+                    "id": "materials-token-swatches-body",
+                    "part": "shadcn:table-body",
+                    "template": {
+                      "rows": {
+                        "derive": "materials-tokens-view",
+                        "select": "tokenSwatchRows"
+                      },
+                      "itemKey": "name"
+                    },
+                    "children": [
+                      {
+                        "id": "materials-token-swatches-row",
+                        "part": "shadcn:table-row",
+                        "children": [
+                          {
+                            "id": "materials-token-swatches-c-token",
+                            "part": "shadcn:table-cell",
+                            "children": [
+                              {
+                                "id": "materials-token-swatches-c-token-stack",
+                                "part": "shadcn:stack",
+                                "className": "ts-token",
+                                "data": {
+                                  "labelled": {
+                                    "$item": "labelled"
+                                  }
+                                },
+                                "props": {
+                                  "gap": "0"
+                                },
+                                "children": [
+                                  {
+                                    "id": "materials-token-swatches-c-token-label",
+                                    "part": "shadcn:text",
+                                    "className": "font-medium",
+                                    "when": {
+                                      "$item": "labelled"
+                                    },
+                                    "props": {
+                                      "text": {
+                                        "$item": "label"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "materials-token-swatches-c-token-name",
+                                    "part": "shadcn:button",
+                                    "className": "ts-token-name ts-mono",
+                                    "props": {
+                                      "variant": "ghost",
+                                      "label": {
+                                        "$item": "name"
+                                      },
+                                      "title": {
+                                        "$item": "name"
+                                      }
+                                    },
+                                    "on": {
+                                      "press": {
+                                        "steps": [
+                                          {
+                                            "effect": "copy-token-name",
+                                            "args": {
+                                              "value": {
+                                                "$item": "name"
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "id": "materials-token-swatches-c-dark",
+                            "part": "shadcn:table-cell",
+                            "children": [
+                              {
+                                "id": "materials-token-swatches-c-dark-value",
+                                "part": "shadcn:stack",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "center",
+                                  "gap": "2"
+                                },
+                                "children": [
+                                  {
+                                    "id": "materials-token-swatches-c-dark-chip",
+                                    "part": "shadcn:swatch",
+                                    "className": "ts-swatch",
+                                    "props": {
+                                      "color": {
+                                        "$item": "dark"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "materials-token-swatches-c-dark-text",
+                                    "part": "shadcn:text",
+                                    "className": "ts-mono",
+                                    "props": {
+                                      "text": {
+                                        "$item": "dark"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "id": "materials-token-swatches-c-light",
+                            "part": "shadcn:table-cell",
+                            "children": [
+                              {
+                                "id": "materials-token-swatches-c-light-value",
+                                "part": "shadcn:stack",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "center",
+                                  "gap": "2"
+                                },
+                                "children": [
+                                  {
+                                    "id": "materials-token-swatches-c-light-chip",
+                                    "part": "shadcn:swatch",
+                                    "className": "ts-swatch",
+                                    "props": {
+                                      "color": {
+                                        "$item": "light"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "materials-token-swatches-c-light-text",
+                                    "part": "shadcn:text",
+                                    "className": "ts-mono",
+                                    "props": {
+                                      "text": {
+                                        "$item": "light"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
                   }
-                },
-                "bind": {
-                  "rows": {
-                    "derive": "materials-tokens-view",
-                    "select": "tokenSwatchRows"
-                  }
-                }
+                ]
               }
             ]
           }
@@ -483,29 +663,107 @@
             "children": [
               {
                 "id": "materials-message-matrix",
-                "part": "shadcn:tianshu-message-matrix",
-                "props": {
-                  "keyHeader": {
-                    "$t": "console:materials.colKey"
+                "part": "shadcn:table",
+                "className": "ts-table",
+                "children": [
+                  {
+                    "id": "materials-message-matrix-header",
+                    "part": "shadcn:table-header",
+                    "children": [
+                      {
+                        "id": "materials-message-matrix-header-row",
+                        "part": "shadcn:table-row",
+                        "children": [
+                          {
+                            "id": "materials-message-matrix-h-key",
+                            "part": "shadcn:table-head",
+                            "props": {
+                              "text": {
+                                "$t": "console:materials.colKey"
+                              }
+                            }
+                          },
+                          {
+                            "id": "materials-message-matrix-h-zh",
+                            "part": "shadcn:table-head",
+                            "when": {
+                              "derive": "materials-tokens-view",
+                              "select": "messageMatrixShowZh"
+                            },
+                            "props": {
+                              "text": {
+                                "$t": "console:materials.colZh"
+                              }
+                            }
+                          },
+                          {
+                            "id": "materials-message-matrix-h-en",
+                            "part": "shadcn:table-head",
+                            "props": {
+                              "text": {
+                                "$t": "console:materials.colEn"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   },
-                  "zhHeader": {
-                    "$t": "console:materials.colZh"
-                  },
-                  "enHeader": {
-                    "$t": "console:materials.colEn"
-                  },
-                  "readOnly": true
-                },
-                "bind": {
-                  "rows": {
-                    "derive": "materials-tokens-view",
-                    "select": "messageMatrixRows"
-                  },
-                  "activeLocale": {
-                    "derive": "materials-tokens-view",
-                    "select": "messageMatrixLocale"
+                  {
+                    "id": "materials-message-matrix-body",
+                    "part": "shadcn:table-body",
+                    "template": {
+                      "rows": {
+                        "derive": "materials-tokens-view",
+                        "select": "messageMatrixRows"
+                      },
+                      "itemKey": "key"
+                    },
+                    "children": [
+                      {
+                        "id": "materials-message-matrix-row",
+                        "part": "shadcn:table-row",
+                        "children": [
+                          {
+                            "id": "materials-message-matrix-c-key",
+                            "part": "shadcn:table-cell",
+                            "className": "ts-mono",
+                            "props": {
+                              "text": {
+                                "$item": "key"
+                              },
+                              "placeholder": "—"
+                            }
+                          },
+                          {
+                            "id": "materials-message-matrix-c-zh",
+                            "part": "shadcn:table-cell",
+                            "when": {
+                              "derive": "materials-tokens-view",
+                              "select": "messageMatrixShowZh"
+                            },
+                            "props": {
+                              "text": {
+                                "$item": "zh"
+                              },
+                              "placeholder": "—"
+                            }
+                          },
+                          {
+                            "id": "materials-message-matrix-c-en",
+                            "part": "shadcn:table-cell",
+                            "props": {
+                              "text": {
+                                "$item": "en"
+                              },
+                              "placeholder": "—"
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   }
-                }
+                ]
               }
             ]
           }

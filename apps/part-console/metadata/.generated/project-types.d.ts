@@ -53,6 +53,7 @@ export type IProjectEffectId =
   | 'select-tenant'
   | 'rollback-env'
   | 'open-link-folder'
+  | 'copy-token-name'
   | 'set-locale'
   | 'close-menus'
   | 'auth-login'
@@ -122,6 +123,7 @@ export type IProjectPartId =
   | 'shadcn:tooltip'
   | 'shadcn:card-header'
   | 'shadcn:input-otp'
+  | 'shadcn:swatch'
   | 'shadcn:pagination-previous'
   | 'shadcn:dropdown-menu-separator'
   | 'shadcn:table-caption'
@@ -163,7 +165,6 @@ export type IProjectPartId =
   | 'shadcn:hover-card'
   | 'shadcn:tianshu-rail-tree'
   | 'shadcn:carousel-dot'
-  | 'shadcn:tianshu-message-matrix'
   | 'shadcn:checkbox'
   | 'shadcn:table-header'
   | 'shadcn:label'
@@ -221,7 +222,6 @@ export type IProjectPartId =
   | 'shadcn:dialog-description'
   | 'shadcn:command-item'
   | 'shadcn:resizable'
-  | 'shadcn:tianshu-token-swatches'
   | 'shadcn:navigation-menu-item'
   | 'shadcn:cell-date'
   | 'shadcn:field-error'
@@ -654,6 +654,7 @@ export type IProjectUnitExports = {
   readonly 'effect:select-tenant': 'runSelectTenant'
   readonly 'effect:rollback-env': 'runRollbackEnv'
   readonly 'effect:open-link-folder': 'runOpenLinkFolder'
+  readonly 'effect:copy-token-name': 'runCopyTokenName'
   readonly 'effect:set-locale': 'runSetLocale'
   readonly 'effect:close-menus': 'runCloseMenus'
   readonly 'effect:auth-login': 'runAuthLogin'
@@ -811,6 +812,7 @@ export type IProjectUnitExports = {
   readonly 'part:shadcn:tooltip': 'ShadcnTooltip'
   readonly 'part:shadcn:card-header': 'ShadcnCardHeader'
   readonly 'part:shadcn:input-otp': 'ShadcnInputOtp'
+  readonly 'part:shadcn:swatch': 'ShadcnSwatch'
   readonly 'part:shadcn:pagination-previous': 'ShadcnPaginationPrevious'
   readonly 'part:shadcn:dropdown-menu-separator': 'ShadcnDropdownMenuSeparator'
   readonly 'part:shadcn:table-caption': 'ShadcnTableCaption'
@@ -852,7 +854,6 @@ export type IProjectUnitExports = {
   readonly 'part:shadcn:hover-card': 'ShadcnHoverCard'
   readonly 'part:shadcn:tianshu-rail-tree': 'TianshuRailTreePart'
   readonly 'part:shadcn:carousel-dot': 'ShadcnCarouselDot'
-  readonly 'part:shadcn:tianshu-message-matrix': 'TianshuMessageMatrixPart'
   readonly 'part:shadcn:checkbox': 'ShadcnCheckbox'
   readonly 'part:shadcn:table-header': 'ShadcnTableHeader'
   readonly 'part:shadcn:label': 'ShadcnLabel'
@@ -910,7 +911,6 @@ export type IProjectUnitExports = {
   readonly 'part:shadcn:dialog-description': 'ShadcnDialogDescription'
   readonly 'part:shadcn:command-item': 'ShadcnCommandItem'
   readonly 'part:shadcn:resizable': 'ShadcnResizable'
-  readonly 'part:shadcn:tianshu-token-swatches': 'TianshuTokenSwatchesPart'
   readonly 'part:shadcn:navigation-menu-item': 'ShadcnNavigationMenuItem'
   readonly 'part:shadcn:cell-date': 'ShadcnCellDate'
   readonly 'part:shadcn:field-error': 'ShadcnFieldError'
@@ -1295,6 +1295,14 @@ export type IProjectEffectContextMap = {
       readonly ui: IStoreHandle<IProjectStoreState_ui>
     }
     readonly resources: { readonly catalog: IProjectResourceMap['catalog'] }
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
+  readonly 'copy-token-name': {
+    readonly detail: unknown
+    readonly stores: {}
+    readonly resources: {}
     readonly features?: {}
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal

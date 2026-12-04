@@ -1910,6 +1910,33 @@
       }
     },
     {
+      "key": "part:shadcn:swatch",
+      "kind": "part",
+      "id": "shadcn:swatch",
+      "title": {
+        "zh": "色块",
+        "en": "Swatch"
+      },
+      "description": {
+        "zh": "以给定颜色填充的装饰色块，旁边的文字说明颜色值",
+        "en": "Decorative chip filled with a colour; the text beside it names the value."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/swatch/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/swatch/index.tsx",
+        "line": 35,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnSwatch",
+      "propSpec": {
+        "color": "string",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:pagination-previous",
       "kind": "part",
       "id": "shadcn:pagination-previous",
@@ -3097,30 +3124,6 @@
         "ariaLabel": "string",
         "className": "string",
         "testId": "string"
-      }
-    },
-    {
-      "key": "part:shadcn:tianshu-message-matrix",
-      "kind": "part",
-      "id": "shadcn:tianshu-message-matrix",
-      "title": "TianshuMessageMatrix",
-      "description": "Side-by-side editable zh/en message catalog matrix.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-message-matrix/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-message-matrix/index.tsx",
-        "line": 33,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuMessageMatrixPart",
-      "propSpec": {
-        "keyHeader": "string",
-        "zhHeader": "string",
-        "enHeader": "string",
-        "rows": "array",
-        "readOnly": "boolean",
-        "activeLocale": "string"
       }
     },
     {
@@ -4829,28 +4832,6 @@
         "maxSize": "number",
         "className": "string",
         "testId": "string"
-      }
-    },
-    {
-      "key": "part:shadcn:tianshu-token-swatches",
-      "kind": "part",
-      "id": "shadcn:tianshu-token-swatches",
-      "title": "TianshuTokenSwatches",
-      "description": "Live dark and light OKLCH design token table with colour swatches.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-token-swatches/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-token-swatches/index.tsx",
-        "line": 31,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuTokenSwatchesPart",
-      "propSpec": {
-        "tokenHeader": "string",
-        "darkHeader": "string",
-        "lightHeader": "string",
-        "rows": "array"
       }
     },
     {

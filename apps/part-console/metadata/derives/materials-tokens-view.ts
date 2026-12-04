@@ -17,6 +17,25 @@ type IMaterialCenterTokens = {
   }[]
 }
 
+/**
+ * One token table row. `labelled` is true when the token has a readable label other than its name,
+ * so the table shows the label above the copyable name.
+ */
+function tokenSwatchRow(
+  token: { readonly name: string; readonly dark?: string; readonly light?: string },
+  locale: string
+) {
+  /** Readable label for the token. */
+  const label = tokenDisplayLabel(token.name, locale)
+  return {
+    name: token.name,
+    label,
+    labelled: label !== '' && label !== token.name,
+    dark: typeof token.dark === 'string' ? token.dark : '',
+    light: typeof token.light === 'string' ? token.light : ''
+  }
+}
+
 /** Computes theme token swatch rows and message matrix rows for the Materials page. */
 export function computeMaterialsTokensView(stores: {
   readonly session: Record<string, unknown>
@@ -32,12 +51,7 @@ export function computeMaterialsTokensView(stores: {
       ): token is { readonly name: string; readonly dark?: string; readonly light?: string } =>
         typeof token.name === 'string' && token.name.trim() !== ''
     )
-    .map((token) => ({
-      name: token.name,
-      label: tokenDisplayLabel(token.name, locale),
-      dark: typeof token.dark === 'string' ? token.dark : '',
-      light: typeof token.light === 'string' ? token.light : ''
-    }))
+    .map((token) => tokenSwatchRow(token, locale))
   const rawMessages = Array.isArray(rawMc?.messages) ? rawMc.messages : []
   const messageMatrixRows = rawMessages
     .filter(
@@ -54,7 +68,8 @@ export function computeMaterialsTokensView(stores: {
     hasThemeTokens: tokenSwatchRows.length > 0,
     messageMatrixRows,
     hasMessages: messageMatrixRows.length > 0,
-    messageMatrixLocale: locale
+    messageMatrixLocale: locale,
+    messageMatrixShowZh: locale !== 'en'
   }
 }
 

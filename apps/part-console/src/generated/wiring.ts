@@ -109,6 +109,7 @@ import { runGovOpenShip as effect_gov_open_ship } from '../../metadata/effects/g
 import { runGovDeleteAsset as effect_gov_delete_asset } from '../../metadata/effects/gov-delete-asset.ts'
 import { runGovSaveAsset as effect_gov_save_asset } from '../../metadata/effects/gov-save-asset.ts'
 import { runGovConfirmShip as effect_gov_confirm_ship } from '../../metadata/effects/gov-confirm-ship.ts'
+import { runCopyTokenName as effect_copy_token_name } from '../../metadata/effects/copy-token-name.ts'
 import { runAuthReset as effect_auth_reset } from '../../metadata/effects/auth-reset.ts'
 import { runSetTheme as effect_set_theme } from '../../metadata/effects/set-theme.ts'
 import { runOpenPalette as effect_open_palette } from '../../metadata/effects/open-palette.ts'
@@ -1378,6 +1379,15 @@ export const run_gov_confirm_ship = (detail?: unknown, signal?: AbortSignal) => 
     detail: detail as never,
     stores: { session: store_session, ui: store_ui, catalog: store_catalog },
     resources: { catalog: resource_catalog } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_copy_token_name = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_copy_token_name({
+    detail: detail as never,
+    stores: {},
+    resources: {} as never,
     raise: raiseAppError,
     signal
   })

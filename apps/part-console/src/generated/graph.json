@@ -289,7 +289,7 @@
       "path": "derives/materials-tokens-view.ts",
       "loc": {
         "file": "apps/part-console/metadata/derives/materials-tokens-view.ts",
-        "line": 21,
+        "line": 40,
         "column": 8
       },
       "origin": "project",
@@ -787,6 +787,19 @@
       },
       "origin": "project",
       "material": "runOpenLinkFolder"
+    },
+    {
+      "key": "effect:copy-token-name",
+      "kind": "effect",
+      "id": "copy-token-name",
+      "path": "effects/copy-token-name.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/effects/copy-token-name.ts",
+        "line": 17,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "runCopyTokenName"
     },
     {
       "key": "effect:set-locale",
@@ -2600,6 +2613,33 @@
       }
     },
     {
+      "key": "part:shadcn:swatch",
+      "kind": "part",
+      "id": "shadcn:swatch",
+      "title": {
+        "zh": "色块",
+        "en": "Swatch"
+      },
+      "description": {
+        "zh": "以给定颜色填充的装饰色块，旁边的文字说明颜色值",
+        "en": "Decorative chip filled with a colour; the text beside it names the value."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/swatch/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/swatch/index.tsx",
+        "line": 35,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnSwatch",
+      "propSpec": {
+        "color": "string",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:pagination-previous",
       "kind": "part",
       "id": "shadcn:pagination-previous",
@@ -3787,30 +3827,6 @@
         "ariaLabel": "string",
         "className": "string",
         "testId": "string"
-      }
-    },
-    {
-      "key": "part:shadcn:tianshu-message-matrix",
-      "kind": "part",
-      "id": "shadcn:tianshu-message-matrix",
-      "title": "TianshuMessageMatrix",
-      "description": "Side-by-side editable zh/en message catalog matrix.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-message-matrix/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-message-matrix/index.tsx",
-        "line": 33,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuMessageMatrixPart",
-      "propSpec": {
-        "keyHeader": "string",
-        "zhHeader": "string",
-        "enHeader": "string",
-        "rows": "array",
-        "readOnly": "boolean",
-        "activeLocale": "string"
       }
     },
     {
@@ -5519,28 +5535,6 @@
         "maxSize": "number",
         "className": "string",
         "testId": "string"
-      }
-    },
-    {
-      "key": "part:shadcn:tianshu-token-swatches",
-      "kind": "part",
-      "id": "shadcn:tianshu-token-swatches",
-      "title": "TianshuTokenSwatches",
-      "description": "Live dark and light OKLCH design token table with colour swatches.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-token-swatches/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-token-swatches/index.tsx",
-        "line": 31,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuTokenSwatchesPart",
-      "propSpec": {
-        "tokenHeader": "string",
-        "darkHeader": "string",
-        "lightHeader": "string",
-        "rows": "array"
       }
     },
     {
@@ -21033,13 +21027,241 @@
       }
     },
     {
+      "key": "node:materials-delivery/materials-token-swatches-header",
+      "kind": "node",
+      "id": "materials-delivery/materials-token-swatches-header",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 426,
+        "column": 19,
+        "pointer": "/root/children/3/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-token-swatches-header-row",
+      "kind": "node",
+      "id": "materials-delivery/materials-token-swatches-header-row",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 430,
+        "column": 23,
+        "pointer": "/root/children/3/children/1/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-token-swatches-h-token",
+      "kind": "node",
+      "id": "materials-delivery/materials-token-swatches-h-token",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 434,
+        "column": 27,
+        "pointer": "/root/children/3/children/1/children/0/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-token-swatches-h-dark",
+      "kind": "node",
+      "id": "materials-delivery/materials-token-swatches-h-dark",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 443,
+        "column": 27,
+        "pointer": "/root/children/3/children/1/children/0/children/0/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-token-swatches-h-light",
+      "kind": "node",
+      "id": "materials-delivery/materials-token-swatches-h-light",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 452,
+        "column": 27,
+        "pointer": "/root/children/3/children/1/children/0/children/0/children/0/children/2"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-token-swatches-body",
+      "kind": "node",
+      "id": "materials-delivery/materials-token-swatches-body",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 465,
+        "column": 19,
+        "pointer": "/root/children/3/children/1/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-token-swatches-row",
+      "kind": "node",
+      "id": "materials-delivery/materials-token-swatches-row",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 476,
+        "column": 23,
+        "pointer": "/root/children/3/children/1/children/0/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-token-swatches-c-token",
+      "kind": "node",
+      "id": "materials-delivery/materials-token-swatches-c-token",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 480,
+        "column": 27,
+        "pointer": "/root/children/3/children/1/children/0/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-token-swatches-c-token-stack",
+      "kind": "node",
+      "id": "materials-delivery/materials-token-swatches-c-token-stack",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 484,
+        "column": 31,
+        "pointer": "/root/children/3/children/1/children/0/children/1/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-token-swatches-c-token-label",
+      "kind": "node",
+      "id": "materials-delivery/materials-token-swatches-c-token-label",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 497,
+        "column": 35,
+        "pointer": "/root/children/3/children/1/children/0/children/1/children/0/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-token-swatches-c-token-name",
+      "kind": "node",
+      "id": "materials-delivery/materials-token-swatches-c-token-name",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 510,
+        "column": 35,
+        "pointer": "/root/children/3/children/1/children/0/children/1/children/0/children/0/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-token-swatches-c-dark",
+      "kind": "node",
+      "id": "materials-delivery/materials-token-swatches-c-dark",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 542,
+        "column": 27,
+        "pointer": "/root/children/3/children/1/children/0/children/1/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-token-swatches-c-dark-value",
+      "kind": "node",
+      "id": "materials-delivery/materials-token-swatches-c-dark-value",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 546,
+        "column": 31,
+        "pointer": "/root/children/3/children/1/children/0/children/1/children/0/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-token-swatches-c-dark-chip",
+      "kind": "node",
+      "id": "materials-delivery/materials-token-swatches-c-dark-chip",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 555,
+        "column": 35,
+        "pointer": "/root/children/3/children/1/children/0/children/1/children/0/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-token-swatches-c-dark-text",
+      "kind": "node",
+      "id": "materials-delivery/materials-token-swatches-c-dark-text",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 565,
+        "column": 35,
+        "pointer": "/root/children/3/children/1/children/0/children/1/children/0/children/1/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-token-swatches-c-light",
+      "kind": "node",
+      "id": "materials-delivery/materials-token-swatches-c-light",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 579,
+        "column": 27,
+        "pointer": "/root/children/3/children/1/children/0/children/1/children/0/children/2"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-token-swatches-c-light-value",
+      "kind": "node",
+      "id": "materials-delivery/materials-token-swatches-c-light-value",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 583,
+        "column": 31,
+        "pointer": "/root/children/3/children/1/children/0/children/1/children/0/children/2/children/0"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-token-swatches-c-light-chip",
+      "kind": "node",
+      "id": "materials-delivery/materials-token-swatches-c-light-chip",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 592,
+        "column": 35,
+        "pointer": "/root/children/3/children/1/children/0/children/1/children/0/children/2/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-token-swatches-c-light-text",
+      "kind": "node",
+      "id": "materials-delivery/materials-token-swatches-c-light-text",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 602,
+        "column": 35,
+        "pointer": "/root/children/3/children/1/children/0/children/1/children/0/children/2/children/0/children/1"
+      }
+    },
+    {
       "key": "node:materials-delivery/materials-messages-sec",
       "kind": "node",
       "id": "materials-delivery/materials-messages-sec",
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 446,
+        "line": 626,
         "column": 7,
         "pointer": "/root/children/4"
       }
@@ -21051,7 +21273,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 458,
+        "line": 638,
         "column": 11,
         "pointer": "/root/children/4/children/0"
       }
@@ -21063,7 +21285,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 465,
+        "line": 645,
         "column": 15,
         "pointer": "/root/children/4/children/0/children/0"
       }
@@ -21075,7 +21297,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 477,
+        "line": 657,
         "column": 11,
         "pointer": "/root/children/4/children/1"
       }
@@ -21087,9 +21309,129 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 484,
+        "line": 664,
         "column": 15,
         "pointer": "/root/children/4/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-message-matrix-header",
+      "kind": "node",
+      "id": "materials-delivery/materials-message-matrix-header",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 669,
+        "column": 19,
+        "pointer": "/root/children/4/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-message-matrix-header-row",
+      "kind": "node",
+      "id": "materials-delivery/materials-message-matrix-header-row",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 673,
+        "column": 23,
+        "pointer": "/root/children/4/children/1/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-message-matrix-h-key",
+      "kind": "node",
+      "id": "materials-delivery/materials-message-matrix-h-key",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 677,
+        "column": 27,
+        "pointer": "/root/children/4/children/1/children/0/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-message-matrix-h-zh",
+      "kind": "node",
+      "id": "materials-delivery/materials-message-matrix-h-zh",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 686,
+        "column": 27,
+        "pointer": "/root/children/4/children/1/children/0/children/0/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-message-matrix-h-en",
+      "kind": "node",
+      "id": "materials-delivery/materials-message-matrix-h-en",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 699,
+        "column": 27,
+        "pointer": "/root/children/4/children/1/children/0/children/0/children/0/children/2"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-message-matrix-body",
+      "kind": "node",
+      "id": "materials-delivery/materials-message-matrix-body",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 712,
+        "column": 19,
+        "pointer": "/root/children/4/children/1/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-message-matrix-row",
+      "kind": "node",
+      "id": "materials-delivery/materials-message-matrix-row",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 723,
+        "column": 23,
+        "pointer": "/root/children/4/children/1/children/0/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-message-matrix-c-key",
+      "kind": "node",
+      "id": "materials-delivery/materials-message-matrix-c-key",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 727,
+        "column": 27,
+        "pointer": "/root/children/4/children/1/children/0/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-message-matrix-c-zh",
+      "kind": "node",
+      "id": "materials-delivery/materials-message-matrix-c-zh",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 738,
+        "column": 27,
+        "pointer": "/root/children/4/children/1/children/0/children/1/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:materials-delivery/materials-message-matrix-c-en",
+      "kind": "node",
+      "id": "materials-delivery/materials-message-matrix-c-en",
+      "path": "pages/materials-delivery.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/materials-delivery.json",
+        "line": 752,
+        "column": 27,
+        "pointer": "/root/children/4/children/1/children/0/children/1/children/0/children/2"
       }
     },
     {
@@ -21099,7 +21441,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 514,
+        "line": 772,
         "column": 7,
         "pointer": "/root/children/5"
       }
@@ -21111,7 +21453,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 526,
+        "line": 784,
         "column": 11,
         "pointer": "/root/children/5/children/0"
       }
@@ -21123,7 +21465,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 533,
+        "line": 791,
         "column": 15,
         "pointer": "/root/children/5/children/0/children/0"
       }
@@ -21135,7 +21477,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 545,
+        "line": 803,
         "column": 11,
         "pointer": "/root/children/5/children/1"
       }
@@ -21147,7 +21489,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 552,
+        "line": 810,
         "column": 15,
         "pointer": "/root/children/5/children/1/children/0"
       }
@@ -21159,7 +21501,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 564,
+        "line": 822,
         "column": 19,
         "pointer": "/root/children/5/children/1/children/0/children/0"
       }
@@ -21171,7 +21513,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 594,
+        "line": 852,
         "column": 7,
         "pointer": "/root/children/6"
       }
@@ -21183,7 +21525,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 599,
+        "line": 857,
         "column": 11,
         "pointer": "/root/children/6/children/0"
       }
@@ -21195,7 +21537,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 610,
+        "line": 868,
         "column": 11,
         "pointer": "/root/children/6/children/1"
       }
@@ -21207,7 +21549,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 620,
+        "line": 878,
         "column": 11,
         "pointer": "/root/children/6/children/2"
       }
@@ -21219,7 +21561,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 631,
+        "line": 889,
         "column": 11,
         "pointer": "/root/children/6/children/3"
       }
@@ -35590,32 +35932,133 @@
     },
     {
       "from": "node:materials-delivery/materials-token-swatches",
-      "to": "part:shadcn:tianshu-token-swatches",
+      "to": "part:shadcn:table",
       "type": "instance-of"
     },
     {
-      "from": "node:materials-delivery/materials-token-swatches",
+      "from": "node:materials-delivery/materials-token-swatches-header",
+      "to": "part:shadcn:table-header",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-token-swatches-header-row",
+      "to": "part:shadcn:table-row",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-token-swatches-h-token",
+      "to": "part:shadcn:table-head",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-token-swatches-h-token",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:materials-delivery/materials-token-swatches-h-dark",
+      "to": "part:shadcn:table-head",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-token-swatches-h-dark",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:materials-delivery/materials-token-swatches-h-light",
+      "to": "part:shadcn:table-head",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-token-swatches-h-light",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:materials-delivery/materials-token-swatches-body",
+      "to": "part:shadcn:table-body",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-token-swatches-body",
       "to": "derive:materials-tokens-view",
       "type": "reads",
-      "label": "rows"
+      "label": "template.rows"
     },
     {
-      "from": "node:materials-delivery/materials-token-swatches",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "tokenHeader"
+      "from": "node:materials-delivery/materials-token-swatches-row",
+      "to": "part:shadcn:table-row",
+      "type": "instance-of"
     },
     {
-      "from": "node:materials-delivery/materials-token-swatches",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "darkHeader"
+      "from": "node:materials-delivery/materials-token-swatches-c-token",
+      "to": "part:shadcn:table-cell",
+      "type": "instance-of"
     },
     {
-      "from": "node:materials-delivery/materials-token-swatches",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "lightHeader"
+      "from": "node:materials-delivery/materials-token-swatches-c-token-stack",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-token-swatches-c-token-label",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-token-swatches-c-token-name",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-token-swatches-c-token-name",
+      "to": "effect:copy-token-name",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:materials-delivery/materials-token-swatches-c-dark",
+      "to": "part:shadcn:table-cell",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-token-swatches-c-dark-value",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-token-swatches-c-dark-chip",
+      "to": "part:shadcn:swatch",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-token-swatches-c-dark-text",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-token-swatches-c-light",
+      "to": "part:shadcn:table-cell",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-token-swatches-c-light-value",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-token-swatches-c-light-chip",
+      "to": "part:shadcn:swatch",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-token-swatches-c-light-text",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
     },
     {
       "from": "node:materials-delivery/materials-messages-sec",
@@ -35651,38 +36094,94 @@
     },
     {
       "from": "node:materials-delivery/materials-message-matrix",
-      "to": "part:shadcn:tianshu-message-matrix",
+      "to": "part:shadcn:table",
       "type": "instance-of"
     },
     {
-      "from": "node:materials-delivery/materials-message-matrix",
+      "from": "node:materials-delivery/materials-message-matrix-header",
+      "to": "part:shadcn:table-header",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-message-matrix-header-row",
+      "to": "part:shadcn:table-row",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-message-matrix-h-key",
+      "to": "part:shadcn:table-head",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-message-matrix-h-key",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:materials-delivery/materials-message-matrix-h-zh",
+      "to": "part:shadcn:table-head",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-message-matrix-h-zh",
       "to": "derive:materials-tokens-view",
       "type": "reads",
-      "label": "rows"
+      "label": "when"
     },
     {
-      "from": "node:materials-delivery/materials-message-matrix",
+      "from": "node:materials-delivery/materials-message-matrix-h-zh",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:materials-delivery/materials-message-matrix-h-en",
+      "to": "part:shadcn:table-head",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-message-matrix-h-en",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:materials-delivery/materials-message-matrix-body",
+      "to": "part:shadcn:table-body",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-message-matrix-body",
       "to": "derive:materials-tokens-view",
       "type": "reads",
-      "label": "activeLocale"
+      "label": "template.rows"
     },
     {
-      "from": "node:materials-delivery/materials-message-matrix",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "keyHeader"
+      "from": "node:materials-delivery/materials-message-matrix-row",
+      "to": "part:shadcn:table-row",
+      "type": "instance-of"
     },
     {
-      "from": "node:materials-delivery/materials-message-matrix",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "zhHeader"
+      "from": "node:materials-delivery/materials-message-matrix-c-key",
+      "to": "part:shadcn:table-cell",
+      "type": "instance-of"
     },
     {
-      "from": "node:materials-delivery/materials-message-matrix",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "enHeader"
+      "from": "node:materials-delivery/materials-message-matrix-c-zh",
+      "to": "part:shadcn:table-cell",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-message-matrix-c-zh",
+      "to": "derive:materials-tokens-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:materials-delivery/materials-message-matrix-c-en",
+      "to": "part:shadcn:table-cell",
+      "type": "instance-of"
     },
     {
       "from": "node:materials-delivery/materials-integrations-sec",
