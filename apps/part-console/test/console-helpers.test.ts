@@ -6,10 +6,11 @@
  * - Materials tokens derive (no locale ternary for `messageMatrixLocale`);
  * - History view derive (restore confirmation open only while a version id is pending).
  */
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { computeHomeView } from '../metadata/derives/home-view.ts'
 import { computeWorkspaceView } from '../metadata/derives/workspace-view.ts'
 import { buildShellCrumbs } from '../metadata/helpers/shell-crumbs.ts'
+import { runCopyTokenName } from '../metadata/effects/copy-token-name.ts'
 import { computeHistoryView } from '../metadata/derives/history-view.ts'
 import { computeMaterialsTokensView } from '../metadata/derives/materials-tokens-view.ts'
 import { computeProjectDialogsView } from '../metadata/derives/project-dialogs-view.ts'
@@ -213,5 +214,55 @@ describe('console metadata helper and derive regressions', () => {
       ['workspace', '/t/acme/w/ws', false],
       ['project', '/t/acme/w/ws/p/orders', true]
     ])
+  })
+
+  it('flags labelled token rows and whether the message matrix shows Chinese', () => {
+    /** Tokens view with one labelled and one bare token. */
+    const view = computeMaterialsTokensView({
+      session: { locale: 'en' },
+      catalog: {
+        materialCenter: {
+          themeTokens: [
+            { name: '--accent', dark: '#000', light: '#fff' },
+            { name: '--x-custom', dark: '#111', light: '#eee' }
+          ]
+        }
+      }
+    })
+    expect(
+      view.tokenSwatchRows.map((row) => [row.name, row.labelled === (row.label !== row.name)])
+    ).toEqual([
+      ['--accent', true],
+      ['--x-custom', true]
+    ])
+    expect(
+      ['zh', 'en'].map(
+        (locale) =>
+          computeMaterialsTokensView({ session: { locale }, catalog: {} }).messageMatrixShowZh
+      )
+    ).toEqual([true, false])
+  })
+
+  it('copies a token name to the clipboard without a status toast', async () => {
+    /** Clipboard writes. */
+    const writes: string[] = []
+    vi.stubGlobal('navigator', {
+      clipboard: { writeText: async (text: string) => writes.push(text) }
+    })
+    /** Session fields written by the effect. */
+    const session: Record<string, unknown> = {}
+    await runCopyTokenName({
+      detail: { value: '--accent' },
+      stores: {
+        session: {
+          get: () => session,
+          setField: (key: string, value: unknown) => {
+            session[key] = value
+          }
+        }
+      }
+    } as never)
+    vi.unstubAllGlobals()
+    expect([writes, session]).toEqual([['--accent'], {}])
   })
 })

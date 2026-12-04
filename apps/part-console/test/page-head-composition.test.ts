@@ -492,4 +492,48 @@ describe('console page heads, empty states and alerts', () => {
     ])
     expect(toast?.children?.[2]?.props?.ariaLabel).toEqual({ $t: 'console:nav.dismissToast' })
   })
+
+  it('compose the token table from table parts with copyable names and colour swatches', () => {
+    /** The materials token table. */
+    const table = nodesOfPart('shadcn:table').find((node) => node.id === 'materials-token-swatches')
+    /** Templated row cells. */
+    const cells = table?.children?.[1]?.children?.[0]?.children ?? []
+    /** Name cell content. */
+    const name = cells[0]?.children?.[0]
+    expect([
+      table?.children?.[1]?.template?.itemKey,
+      cells.map((cell) => cell.part),
+      name?.data,
+      name?.children?.map((child) => [child.part, child.when]),
+      cells.slice(1).map((cell) => cell.children?.[0]?.children?.map((child) => child.part))
+    ]).toEqual([
+      'name',
+      ['shadcn:table-cell', 'shadcn:table-cell', 'shadcn:table-cell'],
+      { labelled: { $item: 'labelled' } },
+      [
+        ['shadcn:text', { $item: 'labelled' }],
+        ['shadcn:button', undefined]
+      ],
+      [
+        ['shadcn:swatch', 'shadcn:text'],
+        ['shadcn:swatch', 'shadcn:text']
+      ]
+    ])
+  })
+
+  it('compose the message matrix from table parts with the Chinese column behind a flag', () => {
+    /** The materials message table. */
+    const table = nodesOfPart('shadcn:table').find((node) => node.id === 'materials-message-matrix')
+    /** Header cells. */
+    const heads = table?.children?.[0]?.children?.[0]?.children ?? []
+    /** Templated row cells. */
+    const cells = table?.children?.[1]?.children?.[0]?.children ?? []
+    /** Chinese column flag. */
+    const flag = { derive: 'materials-tokens-view', select: 'messageMatrixShowZh' }
+    expect([
+      table?.children?.[1]?.template?.itemKey,
+      heads.map((head) => head.when),
+      cells.map((cell) => cell.when)
+    ]).toEqual(['key', [undefined, flag, undefined], [undefined, flag, undefined]])
+  })
 })
