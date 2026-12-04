@@ -124,7 +124,7 @@ describe('project map inspector', () => {
                   ['shadcn:heading', 'm-0 text-[16px] font-semibold truncate ts-mono', []]
                 ]
               ],
-              ['shadcn:button', 'ts-btn ts-btn-sm', [['shadcn:icon', 'size-4', []]]]
+              ['shadcn:button', 'ts-btn ts-btn-sm ts-btn-ghost', [['shadcn:icon', 'size-4', []]]]
             ]
           ],
           [
@@ -132,7 +132,7 @@ describe('project map inspector', () => {
             undefined,
             [
               ['shadcn:text', 'ts-mono truncate flex-1', []],
-              ['shadcn:button', 'ts-btn ts-btn-sm', []]
+              ['shadcn:button', 'ts-btn ts-btn-sm ts-btn-ghost', []]
             ]
           ],
           ['shadcn:text', 'ts-mono truncate ts-muted', []],
@@ -186,7 +186,7 @@ describe('project map inspector', () => {
             'shadcn:stack',
             'ts-form-foot',
             [
-              ['shadcn:button', 'ts-btn ts-btn-sm', []],
+              ['shadcn:button', 'ts-btn ts-btn-sm ts-btn-ghost', []],
               ['shadcn:button', 'ts-btn ts-btn-sm', []]
             ]
           ]

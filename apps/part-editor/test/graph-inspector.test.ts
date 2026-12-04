@@ -157,7 +157,7 @@ describe('graph inspector', () => {
             undefined,
             [
               ['shadcn:text', 'ts-mono truncate flex-1', []],
-              ['shadcn:button', 'ts-btn ts-btn-sm', []]
+              ['shadcn:button', 'ts-btn ts-btn-sm ts-btn-ghost', []]
             ]
           ],
           ['shadcn:text', 'ts-mono truncate ts-muted', []],
@@ -210,7 +210,7 @@ describe('graph inspector', () => {
             'shadcn:stack',
             'ts-form-foot',
             [
-              ['shadcn:button', 'ts-btn ts-btn-sm', []],
+              ['shadcn:button', 'ts-btn ts-btn-sm ts-btn-ghost', []],
               ['shadcn:button', 'ts-btn ts-btn-sm', []]
             ]
           ]
