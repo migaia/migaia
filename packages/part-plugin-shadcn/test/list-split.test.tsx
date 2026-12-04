@@ -20,6 +20,12 @@ import { ShadcnBreadcrumbItem } from '../src/parts/breadcrumb-item/index.tsx'
 import { ShadcnBreadcrumbPage } from '../src/parts/breadcrumb-page/index.tsx'
 import { ShadcnBreadcrumbSeparator } from '../src/parts/breadcrumb-separator/index.tsx'
 import breadcrumbPart, { ShadcnBreadcrumb } from '../src/parts/breadcrumb/index.tsx'
+import { paginationState } from '../src/pagination-state.ts'
+import { ShadcnPaginationEllipsis } from '../src/parts/pagination-ellipsis/index.tsx'
+import { ShadcnPaginationLink } from '../src/parts/pagination-link/index.tsx'
+import { ShadcnPaginationNext } from '../src/parts/pagination-next/index.tsx'
+import { ShadcnPaginationPrevious } from '../src/parts/pagination-previous/index.tsx'
+import paginationPart, { ShadcnPagination } from '../src/parts/pagination/index.tsx'
 import { ShadcnNavigationMenuItem } from '../src/parts/navigation-menu-item/index.tsx'
 import navigationMenuPart, { ShadcnNavigationMenu } from '../src/parts/navigation-menu/index.tsx'
 import { ShadcnSelectContent } from '../src/parts/select-content/index.tsx'
@@ -58,7 +64,12 @@ const LIST_PARTS = [
   'shadcn:select',
   'shadcn:select-trigger',
   'shadcn:select-content',
-  'shadcn:select-item'
+  'shadcn:select-item',
+  'shadcn:pagination',
+  'shadcn:pagination-previous',
+  'shadcn:pagination-link',
+  'shadcn:pagination-ellipsis',
+  'shadcn:pagination-next'
 ]
 
 /** List roots whose entries are now item parts; none may declare an item array prop. */
@@ -69,7 +80,8 @@ const LIST_ROOTS = {
   accordion: accordionPart,
   breadcrumb: breadcrumbPart,
   'navigation-menu': navigationMenuPart,
-  select: selectPart
+  select: selectPart,
+  pagination: paginationPart
 }
 
 /** Temporary project that enables the shadcn plugin. */
@@ -151,7 +163,18 @@ describe('list parts', () => {
     /** Item array props a list root still declares, as `<root>.<prop>`. */
     const arrays = Object.entries(LIST_ROOTS).flatMap(([id, config]) =>
       Object.keys(config.props)
-        .filter((name) => ['items', 'tabs', 'options', 'valueKey', 'labelKey'].includes(name))
+        .filter((name) =>
+          [
+            'items',
+            'tabs',
+            'options',
+            'valueKey',
+            'labelKey',
+            'total',
+            'totalPages',
+            'pageSize'
+          ].includes(name)
+        )
         .map((name) => `${id}.${name}`)
     )
     expect(arrays).toEqual([])
@@ -375,5 +398,105 @@ describe('list parts', () => {
       )
     )
     expect(all('[data-testid="empty-value"]')[0]?.textContent).toContain('Pick one')
+  })
+
+  it('renders composed pagination items around the current page and reports a picked page', () => {
+    /** Page listener. */
+    const onChange = vi.fn()
+    mount(
+      h(
+        ShadcnPagination,
+        { page: 2, ariaLabel: 'Pages', onChange },
+        h(ShadcnPaginationPrevious, { page: 1, text: 'Back', ariaLabel: 'Previous page' }),
+        h(ShadcnPaginationLink, { page: 1 }),
+        h(ShadcnPaginationLink, { page: 2 }),
+        h(ShadcnPaginationLink, { page: 3 }),
+        h(ShadcnPaginationEllipsis, { label: 'More pages' }),
+        h(ShadcnPaginationNext, { page: 3, text: 'Forward', ariaLabel: 'Next page' })
+      )
+    )
+    /** Pagination landmark. */
+    const nav = all('nav')[0]
+    expect(nav?.getAttribute('aria-label')).toBe('Pages')
+    expect(all('nav > ul > li')).toHaveLength(6)
+    /** Numbered page buttons. */
+    const links = all('[data-slot="pagination-link"] button')
+    expect(links.map((link) => link.textContent)).toEqual(['1', '2', '3'])
+    expect(links.map((link) => link.getAttribute('aria-current'))).toEqual([null, 'page', null])
+    expect(all('[data-slot="pagination-ellipsis"]')[0]?.textContent).toBe('More pages')
+    expect(all('[data-slot="pagination-previous"] button')[0]?.textContent).toBe('Back')
+    expect(all('[data-slot="pagination-next"] button')[0]?.getAttribute('aria-label')).toBe(
+      'Next page'
+    )
+    act(() => {
+      links[2]?.click()
+    })
+    act(() => {
+      links[1]?.click()
+    })
+    act(() => {
+      all('[data-slot="pagination-previous"] button')[0]?.click()
+    })
+    expect(onChange.mock.calls).toEqual([[3], [1]])
+  })
+
+  it('disables the step past either end and every item while the pagination is disabled', () => {
+    /** Page listener. */
+    const onChange = vi.fn()
+    mount(
+      h(
+        ShadcnPagination,
+        { page: 1, onChange },
+        h(ShadcnPaginationPrevious, { page: 0, disabled: true, text: 'Back' }),
+        h(ShadcnPaginationLink, { page: 1 }),
+        h(ShadcnPaginationNext, { page: 2, text: 'Forward' })
+      )
+    )
+    mount(
+      h(
+        ShadcnPagination,
+        { page: 1, disabled: true, onChange, testId: 'off' },
+        h(ShadcnPaginationLink, { page: 2 }),
+        h(ShadcnPaginationNext, { page: 2, text: 'Forward' })
+      )
+    )
+    expect(all('[data-slot="pagination-previous"] button')[0]?.hasAttribute('disabled')).toBe(true)
+    expect(
+      all('[data-testid="off"] button').map((button) => button.hasAttribute('disabled'))
+    ).toEqual([true, true])
+    act(() => {
+      all('[data-testid="off"] button')[0]?.click()
+    })
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('computes a bounded page window with steps from a total and page size', () => {
+    expect(paginationState({ page: 5, pageSize: 10, total: 95 })).toEqual({
+      page: 5,
+      pageCount: 10,
+      items: [
+        { key: 'page-1', kind: 'page', page: 1 },
+        { key: 'gap-start', kind: 'gap', page: 0 },
+        { key: 'page-4', kind: 'page', page: 4 },
+        { key: 'page-5', kind: 'page', page: 5 },
+        { key: 'page-6', kind: 'page', page: 6 },
+        { key: 'gap-end', kind: 'gap', page: 0 },
+        { key: 'page-10', kind: 'page', page: 10 }
+      ],
+      previous: 4,
+      next: 6,
+      atFirst: false,
+      atLast: false
+    })
+    /** Window for an out-of-range page over an empty list. */
+    const empty = paginationState({ page: 9, pageSize: 0, total: 0 })
+    expect(empty.page).toBe(1)
+    expect(empty.pageCount).toBe(1)
+    expect(empty.items).toEqual([{ key: 'page-1', kind: 'page', page: 1 }])
+    expect([empty.atFirst, empty.atLast]).toEqual([true, true])
+    /** Window for a short list keeps every page. */
+    const short = paginationState({ page: 3, pageSize: 10, total: 30 })
+    expect(short.items.map((item) => item.page)).toEqual([1, 2, 3])
+    expect([short.previous, short.next, short.atLast]).toEqual([2, 3, true])
   })
 })
