@@ -415,17 +415,6 @@ export type IFreeBox = {
   readonly h: string | number
 }
 
-/** Derived inspector view model for the selected node's error `boundary` layer. */
-export type IBoundaryView = {
-  readonly nodeId: string
-  readonly enabled: boolean
-  readonly fallback: string
-  readonly fallbackText: string
-  readonly resetOnText: string
-  readonly storeIds: readonly string[]
-  readonly spec: IBoundarySpec | undefined
-}
-
 /** Derived row model for one event chain card in the inspector. */
 export type IEventChainRow = {
   readonly event: string

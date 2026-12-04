@@ -14,7 +14,6 @@ import {
 import type {
   IBinding,
   IBindOption,
-  IBoundaryView,
   IColumn,
   IColumnRowItem,
   IEventChainRow,
@@ -71,15 +70,6 @@ export function emptySelection() {
     styleAddOptions: STUDIO_STYLE_ADD_OPTIONS,
     styleRows: [] as ILayerKvRow[],
     className: '',
-    boundary: {
-      nodeId: '',
-      enabled: false,
-      fallback: '',
-      fallbackText: '',
-      resetOnText: '',
-      storeIds: [],
-      spec: undefined
-    } as IBoundaryView,
     hasEvents: false,
     eventRows: [] as IEventChainRow[]
   }

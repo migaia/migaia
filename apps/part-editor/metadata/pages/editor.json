@@ -2284,34 +2284,363 @@
                       },
                       {
                         "id": "boundary-editor",
-                        "part": "studio:boundary-section",
+                        "part": "shadcn:stack",
+                        "className": "rounded-md border border-border bg-card p-2 text-xs",
+                        "data": {
+                          "testid": "boundary-section"
+                        },
+                        "when": {
+                          "derive": "boundary-view",
+                          "select": "hasNode"
+                        },
                         "props": {
-                          "enabledLabel": {
-                            "$t": "studio:boundaryEnabled"
-                          },
-                          "fallbackLabel": {
-                            "$t": "studio:boundaryFallback"
-                          },
-                          "fallbackTextLabel": {
-                            "$t": "studio:boundaryFallbackText"
-                          },
-                          "resetOnLabel": {
-                            "$t": "studio:boundaryResetOn"
-                          }
+                          "gap": "2"
                         },
-                        "bind": {
-                          "boundary": {
-                            "derive": "selection",
-                            "select": "boundary"
+                        "children": [
+                          {
+                            "id": "boundary-toggle",
+                            "part": "shadcn:switch",
+                            "className": "text-[11px] font-medium",
+                            "props": {
+                              "size": "sm",
+                              "testId": "boundary-toggle",
+                              "label": {
+                                "$t": "studio:boundaryEnabled"
+                              }
+                            },
+                            "bind": {
+                              "checked": {
+                                "derive": "boundary-view",
+                                "select": "enabled"
+                              },
+                              "disabled": {
+                                "derive": "toolbar-view",
+                                "select": "readOnly"
+                              }
+                            },
+                            "on": {
+                              "change": {
+                                "steps": [
+                                  {
+                                    "effect": "patch-node",
+                                    "args": {
+                                      "op": "boundary",
+                                      "boundary": {
+                                        "derive": "boundary-view",
+                                        "select": "toggledBoundary"
+                                      },
+                                      "immediate": true
+                                    }
+                                  }
+                                ]
+                              }
+                            }
                           },
-                          "readOnly": {
-                            "derive": "toolbar-view",
-                            "select": "readOnly"
+                          {
+                            "id": "boundary-fields",
+                            "part": "shadcn:stack",
+                            "when": {
+                              "derive": "boundary-view",
+                              "select": "enabled"
+                            },
+                            "props": {
+                              "gap": "1.5"
+                            },
+                            "children": [
+                              {
+                                "id": "boundary-fallback-text-field",
+                                "part": "shadcn:stack",
+                                "props": {
+                                  "gap": "1"
+                                },
+                                "children": [
+                                  {
+                                    "id": "boundary-fallback-text-label",
+                                    "part": "shadcn:text",
+                                    "className": "text-[10px] text-muted-foreground",
+                                    "props": {
+                                      "variant": "inherit",
+                                      "text": {
+                                        "$t": "studio:boundaryFallbackText"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "boundary-fallback-text-input",
+                                    "part": "shadcn:input",
+                                    "className": "h-7 text-[11px]",
+                                    "aria": {
+                                      "label": {
+                                        "$t": "studio:boundaryFallbackText"
+                                      }
+                                    },
+                                    "props": {
+                                      "testId": "boundary-fallback-text-input",
+                                      "placeholder": {
+                                        "$t": "studio:boundaryFallbackTextHint"
+                                      }
+                                    },
+                                    "bind": {
+                                      "value": {
+                                        "derive": "boundary-view",
+                                        "select": "fallbackTextValue"
+                                      },
+                                      "disabled": {
+                                        "derive": "toolbar-view",
+                                        "select": "readOnly"
+                                      }
+                                    },
+                                    "on": {
+                                      "change": {
+                                        "steps": [
+                                          {
+                                            "set": {
+                                              "store": "ui",
+                                              "select": "boundaryDraft"
+                                            },
+                                            "value": {
+                                              "nodeId": {
+                                                "derive": "boundary-view",
+                                                "select": "nodeId"
+                                              },
+                                              "field": "fallbackText",
+                                              "text": {
+                                                "$event": true
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      "blur": {
+                                        "steps": [
+                                          {
+                                            "when": {
+                                              "derive": "boundary-view",
+                                              "select": "draftChanged"
+                                            },
+                                            "effect": "patch-node",
+                                            "args": {
+                                              "op": "boundary",
+                                              "boundary": {
+                                                "derive": "boundary-view",
+                                                "select": "draftBoundary"
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "set": {
+                                              "store": "ui",
+                                              "select": "boundaryDraft"
+                                            },
+                                            "value": {
+                                              "nodeId": "",
+                                              "field": "",
+                                              "text": ""
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "boundary-fallback-field",
+                                "part": "shadcn:stack",
+                                "props": {
+                                  "gap": "1"
+                                },
+                                "children": [
+                                  {
+                                    "id": "boundary-fallback-label",
+                                    "part": "shadcn:text",
+                                    "className": "text-[10px] text-muted-foreground",
+                                    "props": {
+                                      "variant": "inherit",
+                                      "text": {
+                                        "$t": "studio:boundaryFallback"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "boundary-fallback-input",
+                                    "part": "shadcn:input",
+                                    "className": "h-7 font-mono text-[11px]",
+                                    "aria": {
+                                      "label": {
+                                        "$t": "studio:boundaryFallback"
+                                      }
+                                    },
+                                    "props": {
+                                      "testId": "boundary-fallback-input",
+                                      "placeholder": {
+                                        "$t": "studio:boundaryFallbackHint"
+                                      }
+                                    },
+                                    "bind": {
+                                      "value": {
+                                        "derive": "boundary-view",
+                                        "select": "fallbackValue"
+                                      },
+                                      "disabled": {
+                                        "derive": "toolbar-view",
+                                        "select": "readOnly"
+                                      }
+                                    },
+                                    "on": {
+                                      "change": {
+                                        "steps": [
+                                          {
+                                            "set": {
+                                              "store": "ui",
+                                              "select": "boundaryDraft"
+                                            },
+                                            "value": {
+                                              "nodeId": {
+                                                "derive": "boundary-view",
+                                                "select": "nodeId"
+                                              },
+                                              "field": "fallback",
+                                              "text": {
+                                                "$event": true
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      "blur": {
+                                        "steps": [
+                                          {
+                                            "when": {
+                                              "derive": "boundary-view",
+                                              "select": "draftChanged"
+                                            },
+                                            "effect": "patch-node",
+                                            "args": {
+                                              "op": "boundary",
+                                              "boundary": {
+                                                "derive": "boundary-view",
+                                                "select": "draftBoundary"
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "set": {
+                                              "store": "ui",
+                                              "select": "boundaryDraft"
+                                            },
+                                            "value": {
+                                              "nodeId": "",
+                                              "field": "",
+                                              "text": ""
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "boundary-reset-on-field",
+                                "part": "shadcn:stack",
+                                "props": {
+                                  "gap": "1"
+                                },
+                                "children": [
+                                  {
+                                    "id": "boundary-reset-on-label",
+                                    "part": "shadcn:text",
+                                    "className": "text-[10px] text-muted-foreground",
+                                    "props": {
+                                      "variant": "inherit",
+                                      "text": {
+                                        "$t": "studio:boundaryResetOn"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "boundary-reset-on-input",
+                                    "part": "shadcn:input",
+                                    "className": "h-7 font-mono text-[11px]",
+                                    "aria": {
+                                      "label": {
+                                        "$t": "studio:boundaryResetOn"
+                                      }
+                                    },
+                                    "props": {
+                                      "testId": "boundary-reset-on-input",
+                                      "placeholder": {
+                                        "$t": "studio:boundaryResetOnHint"
+                                      }
+                                    },
+                                    "bind": {
+                                      "value": {
+                                        "derive": "boundary-view",
+                                        "select": "resetOnValue"
+                                      },
+                                      "disabled": {
+                                        "derive": "toolbar-view",
+                                        "select": "readOnly"
+                                      }
+                                    },
+                                    "on": {
+                                      "change": {
+                                        "steps": [
+                                          {
+                                            "set": {
+                                              "store": "ui",
+                                              "select": "boundaryDraft"
+                                            },
+                                            "value": {
+                                              "nodeId": {
+                                                "derive": "boundary-view",
+                                                "select": "nodeId"
+                                              },
+                                              "field": "resetOn",
+                                              "text": {
+                                                "$event": true
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      "blur": {
+                                        "steps": [
+                                          {
+                                            "when": {
+                                              "derive": "boundary-view",
+                                              "select": "draftChanged"
+                                            },
+                                            "effect": "patch-node",
+                                            "args": {
+                                              "op": "boundary",
+                                              "boundary": {
+                                                "derive": "boundary-view",
+                                                "select": "draftBoundary"
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "set": {
+                                              "store": "ui",
+                                              "select": "boundaryDraft"
+                                            },
+                                            "value": {
+                                              "nodeId": "",
+                                              "field": "",
+                                              "text": ""
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
                           }
-                        },
-                        "on": {
-                          "patch": "patch-node"
-                        }
+                        ]
                       },
                       {
                         "id": "layer-extras-editor",

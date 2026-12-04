@@ -110,6 +110,7 @@
               "enum": [
                 "data-view",
                 "page-settings-view",
+                "boundary-view",
                 "designer-view",
                 "selection",
                 "selection-depth",
@@ -568,8 +569,6 @@
             "toolbar",
             "studio:status-badge",
             "status-badge",
-            "studio:boundary-section",
-            "boundary-section",
             "studio:member-list",
             "member-list",
             "studio:state-editor",

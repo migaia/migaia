@@ -6,7 +6,6 @@
 import { defineDerive, normalizeUiLocale, resolvePartDisplayInfo } from '@migaia/part-host'
 import { instanceParamRows } from '@migaia/part-plugin-studio'
 import { datasetRows } from '../helpers/dataset-keys.ts'
-import { formatResetOn } from '../helpers/draft-ops.ts'
 import { addableEvents, handledEvents } from '../helpers/event-options.ts'
 import { holdsOnlySlots } from '../helpers/layout-page.ts'
 import { studioMessages } from '../messages/studio.ts'
@@ -20,14 +19,7 @@ import {
   UNSET
 } from '../helpers/selection-rows.ts'
 import { ARIA_KEYS, chainOf, locate, lookupPart } from '../helpers/tree.ts'
-import type {
-  IBoundaryView,
-  IEventChainRow,
-  IFreeBox,
-  IPage,
-  ISelectOption,
-  IState
-} from '../types.ts'
+import type { IEventChainRow, IFreeBox, IPage, ISelectOption, IState } from '../types.ts'
 
 /** Computes the fine-grained inspector view model for the currently selected node. */
 export function computeSelection(stores: {
@@ -98,16 +90,6 @@ export function computeSelection(stores: {
     w: node.style?.w ?? '',
     h: node.style?.h ?? ''
   }
-  const storeIds = materials.storeUnits.map((u) => u.id)
-  const boundary: IBoundaryView = {
-    nodeId: node.id,
-    enabled: node.boundary !== undefined,
-    fallback: node.boundary?.fallback ?? '',
-    fallbackText: node.boundary?.fallbackText ?? '',
-    resetOnText: formatResetOn(node.boundary?.resetOn),
-    storeIds,
-    spec: node.boundary
-  }
 
   const partDisplay = resolvePartDisplayInfo({ id: node.part, config: partConfig }, locale)
   const isDataTable = Boolean(partConfig?.props?.columns)
@@ -146,7 +128,6 @@ export function computeSelection(stores: {
     styleAddOptions: STYLE_ADD_OPTIONS,
     styleRows,
     className: (node as { readonly className?: string }).className ?? '',
-    boundary,
     hasEvents: eventRows.length > 0,
     eventRows
   }

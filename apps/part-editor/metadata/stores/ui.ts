@@ -1,13 +1,23 @@
 /**
  * UI store: active inspector tab, canvas select/grid toggles, graph query, iframe reload counter,
  * active locale, live write/paint status, pending write timestamp, and the unit creator, dataset
- * editor and fragment parameter drafts, and the model generator pick.
+ * editor, fragment parameter and error boundary drafts, and the model generator pick.
  */
 import { buildDefineTemplate, defineStore } from '@migaia/part-host'
 import type { IWriteStatus } from '../types.ts'
 
 /** Active right-rail tab identifier. */
 export type IStudioTab = 'inspect' | 'code' | 'data' | 'graph' | 'page' | 'behaviour' | 'fragment'
+
+/**
+ * Text typed in one error boundary field of the inspector and not yet written. `field` is
+ * `fallback`, `fallbackText` or `resetOn`; an empty `nodeId` means nothing is being typed.
+ */
+export type IBoundaryDraft = {
+  readonly nodeId: string
+  readonly field: string
+  readonly text: string
+}
 
 /** User-selectable editor theme mode. */
 export type IStudioThemeMode = 'system' | 'dark' | 'light'
@@ -65,6 +75,8 @@ export type IUiState = {
   readonly datasetDraftValue: string
   /** Text typed in fragment parameter fields and not yet committed, by node, parameter and field. */
   readonly fragmentParamDrafts: Readonly<Record<string, string>>
+  /** Text typed in an error boundary field, written when the field is left. */
+  readonly boundaryDraft: IBoundaryDraft
   /** Model the advanced section generators act on; empty picks the project's first model. */
   readonly generatorModel: string
 }
@@ -103,6 +115,7 @@ export const initial: IUiState = {
   datasetDraftKey: '',
   datasetDraftValue: '',
   fragmentParamDrafts: {},
+  boundaryDraft: { nodeId: '', field: '', text: '' },
   generatorModel: ''
 }
 

@@ -8115,28 +8115,6 @@
       }
     },
     {
-      "key": "part:studio:boundary-section",
-      "kind": "part",
-      "id": "studio:boundary-section",
-      "path": "packages/part-plugin-studio/src/parts/boundary-section/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-studio/src/parts/boundary-section/index.tsx",
-        "line": 74,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "studio",
-      "material": "StudioBoundarySection",
-      "propSpec": {
-        "boundary": "object",
-        "enabledLabel": "string",
-        "fallbackLabel": "string",
-        "fallbackTextLabel": "string",
-        "resetOnLabel": "string",
-        "readOnly": "boolean"
-      }
-    },
-    {
       "key": "part:studio:member-list",
       "kind": "part",
       "id": "studio:member-list",

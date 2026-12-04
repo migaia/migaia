@@ -47,6 +47,7 @@ import {
   useDerive_surface_view,
   run_apply_state,
   useDerive_dataset_view,
+  useDerive_boundary_view,
   useDerive_selection_extras,
   useDerive_model_generator_view,
   run_apply_expressive,
@@ -125,7 +126,7 @@ import { StudioLayerKvRow as Part_studio_layer_kv_row } from '@migaia/part-plugi
 import { ThemeTokenEditor as Part_studio_theme_token_editor } from '@migaia/part-plugin-studio/parts/theme-token-editor'
 import { StudioA11yEditor as Part_studio_a11y_editor } from '@migaia/part-plugin-studio/parts/a11y-editor'
 import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
-import { StudioBoundarySection as Part_studio_boundary_section } from '@migaia/part-plugin-studio/parts/boundary-section'
+import { ShadcnSwitch as Part_shadcn_switch } from '@migaia/part-plugin-shadcn/parts/switch'
 import { StudioLayerExtrasSection as Part_studio_layer_extras_section } from '@migaia/part-plugin-studio/parts/layer-extras-section'
 import { StudioLayoutDesigner as Part_studio_layout_designer } from '@migaia/part-plugin-studio/parts/layout-designer'
 import { StudioCodeBlock as Part_studio_code_block } from '@migaia/part-plugin-studio/parts/code-block'
@@ -2618,8 +2619,8 @@ const Node_dataset_editor = memo(function Node_dataset_editor() {
   )
 })
 
-/** Node "boundary-editor" · part studio:boundary-section · pages/editor.json */
-const Node_boundary_editor = memo(function Node_boundary_editor() {
+/** Node "boundary-toggle" · part shadcn:switch · pages/editor.json */
+const Node_boundary_toggle = memo(function Node_boundary_toggle() {
   const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
@@ -2628,29 +2629,307 @@ const Node_boundary_editor = memo(function Node_boundary_editor() {
       mountedRef.current = false
     }
   }, [])
-  const boundary = (useDerive_selection() as any)?.['boundary']
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
-  const genRef_patch = useRef(0)
-  const onPatch = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_patch.current
-    try {
-      await run_patch_node(detail)
-      if (!mountedRef.current || genRef_patch.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_patch.current !== __gen) return
-      reportAppError(__unhandled, i18n)
+  const checked = (useDerive_boundary_view() as any)?.['enabled']
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const genRef_change = useRef(0)
+  const stepVal_0 = (useDerive_boundary_view() as any)?.['toggledBoundary']
+  const onChange = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_patch_node({ op: 'boundary', boundary: stepVal_0, immediate: true })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0]
+  )
+  return (
+    <Part_shadcn_switch
+      size={'sm'}
+      testId={'boundary-toggle'}
+      label={t('studio:boundaryEnabled')}
+      checked={checked}
+      disabled={disabled}
+      className={'text-[11px] font-medium'}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "boundary-fallback-text-label" · part shadcn:text · pages/editor.json */
+const Node_boundary_fallback_text_label = memo(function Node_boundary_fallback_text_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:boundaryFallbackText')}
+      className={'text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "boundary-fallback-text-input" · part shadcn:input · pages/editor.json */
+const Node_boundary_fallback_text_input = memo(function Node_boundary_fallback_text_input() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
     }
   }, [])
+  const value = (useDerive_boundary_view() as any)?.['fallbackTextValue']
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:boundaryFallbackText')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const stepVal_0 = (useDerive_boundary_view() as any)?.['nodeId']
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_ui.setField('boundaryDraft', {
+          nodeId: stepVal_0,
+          field: 'fallbackText',
+          text: detail
+        })
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0]
+  )
+  const genRef_blur = useRef(0)
+  const stepVal_1 = (useDerive_boundary_view() as any)?.['draftBoundary']
+  const stepCond_2 = (useDerive_boundary_view() as any)?.['draftChanged']
+  const onBlur = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        if (Boolean(stepCond_2)) {
+          await run_patch_node({ op: 'boundary', boundary: stepVal_1 })
+          if (!mountedRef.current || genRef_blur.current !== __gen) return
+        }
+        store_ui.setField('boundaryDraft', { nodeId: '', field: '', text: '' })
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_1, stepCond_2]
+  )
   return (
-    <Part_studio_boundary_section
-      enabledLabel={t('studio:boundaryEnabled')}
-      fallbackLabel={t('studio:boundaryFallback')}
-      fallbackTextLabel={t('studio:boundaryFallbackText')}
-      resetOnLabel={t('studio:boundaryResetOn')}
-      boundary={boundary}
-      readOnly={readOnly}
-      onPatch={onPatch}
+    <Part_shadcn_input
+      testId={'boundary-fallback-text-input'}
+      placeholder={t('studio:boundaryFallbackTextHint')}
+      value={value}
+      disabled={disabled}
+      attrs={attrs}
+      className={'h-7 text-[11px]'}
+      onChange={onChange}
+      onBlur={onBlur}
     />
+  )
+})
+
+/** Node "boundary-fallback-text-field" · part shadcn:stack · pages/editor.json */
+const Node_boundary_fallback_text_field = memo(function Node_boundary_fallback_text_field() {
+  return (
+    <Part_shadcn_stack gap={'1'}>
+      <Node_boundary_fallback_text_label />
+      <Node_boundary_fallback_text_input />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "boundary-fallback-label" · part shadcn:text · pages/editor.json */
+const Node_boundary_fallback_label = memo(function Node_boundary_fallback_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:boundaryFallback')}
+      className={'text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "boundary-fallback-input" · part shadcn:input · pages/editor.json */
+const Node_boundary_fallback_input = memo(function Node_boundary_fallback_input() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const value = (useDerive_boundary_view() as any)?.['fallbackValue']
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:boundaryFallback')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const stepVal_0 = (useDerive_boundary_view() as any)?.['nodeId']
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_ui.setField('boundaryDraft', { nodeId: stepVal_0, field: 'fallback', text: detail })
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0]
+  )
+  const genRef_blur = useRef(0)
+  const stepVal_1 = (useDerive_boundary_view() as any)?.['draftBoundary']
+  const stepCond_2 = (useDerive_boundary_view() as any)?.['draftChanged']
+  const onBlur = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        if (Boolean(stepCond_2)) {
+          await run_patch_node({ op: 'boundary', boundary: stepVal_1 })
+          if (!mountedRef.current || genRef_blur.current !== __gen) return
+        }
+        store_ui.setField('boundaryDraft', { nodeId: '', field: '', text: '' })
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_1, stepCond_2]
+  )
+  return (
+    <Part_shadcn_input
+      testId={'boundary-fallback-input'}
+      placeholder={t('studio:boundaryFallbackHint')}
+      value={value}
+      disabled={disabled}
+      attrs={attrs}
+      className={'h-7 font-mono text-[11px]'}
+      onChange={onChange}
+      onBlur={onBlur}
+    />
+  )
+})
+
+/** Node "boundary-fallback-field" · part shadcn:stack · pages/editor.json */
+const Node_boundary_fallback_field = memo(function Node_boundary_fallback_field() {
+  return (
+    <Part_shadcn_stack gap={'1'}>
+      <Node_boundary_fallback_label />
+      <Node_boundary_fallback_input />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "boundary-reset-on-label" · part shadcn:text · pages/editor.json */
+const Node_boundary_reset_on_label = memo(function Node_boundary_reset_on_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:boundaryResetOn')}
+      className={'text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "boundary-reset-on-input" · part shadcn:input · pages/editor.json */
+const Node_boundary_reset_on_input = memo(function Node_boundary_reset_on_input() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const value = (useDerive_boundary_view() as any)?.['resetOnValue']
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:boundaryResetOn')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const stepVal_0 = (useDerive_boundary_view() as any)?.['nodeId']
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_ui.setField('boundaryDraft', { nodeId: stepVal_0, field: 'resetOn', text: detail })
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0]
+  )
+  const genRef_blur = useRef(0)
+  const stepVal_1 = (useDerive_boundary_view() as any)?.['draftBoundary']
+  const stepCond_2 = (useDerive_boundary_view() as any)?.['draftChanged']
+  const onBlur = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        if (Boolean(stepCond_2)) {
+          await run_patch_node({ op: 'boundary', boundary: stepVal_1 })
+          if (!mountedRef.current || genRef_blur.current !== __gen) return
+        }
+        store_ui.setField('boundaryDraft', { nodeId: '', field: '', text: '' })
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_1, stepCond_2]
+  )
+  return (
+    <Part_shadcn_input
+      testId={'boundary-reset-on-input'}
+      placeholder={t('studio:boundaryResetOnHint')}
+      value={value}
+      disabled={disabled}
+      attrs={attrs}
+      className={'h-7 font-mono text-[11px]'}
+      onChange={onChange}
+      onBlur={onBlur}
+    />
+  )
+})
+
+/** Node "boundary-reset-on-field" · part shadcn:stack · pages/editor.json */
+const Node_boundary_reset_on_field = memo(function Node_boundary_reset_on_field() {
+  return (
+    <Part_shadcn_stack gap={'1'}>
+      <Node_boundary_reset_on_label />
+      <Node_boundary_reset_on_input />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "boundary-fields" · part shadcn:stack · pages/editor.json */
+const Node_boundary_fields = memo(function Node_boundary_fields() {
+  const cond_0 = (useDerive_boundary_view() as any)?.['enabled']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack gap={'1.5'}>
+      <Node_boundary_fallback_text_field />
+      <Node_boundary_fallback_field />
+      <Node_boundary_reset_on_field />
+    </Part_shadcn_stack>
+  )
+})
+
+const ATTRS_boundary_editor = { 'data-testid': 'boundary-section' } as const
+/** Node "boundary-editor" · part shadcn:stack · pages/editor.json */
+const Node_boundary_editor = memo(function Node_boundary_editor() {
+  const cond_0 = (useDerive_boundary_view() as any)?.['hasNode']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack
+      gap={'2'}
+      attrs={ATTRS_boundary_editor}
+      className={'rounded-md border border-border bg-card p-2 text-xs'}
+    >
+      <Node_boundary_toggle />
+      <Node_boundary_fields />
+    </Part_shadcn_stack>
   )
 })
 

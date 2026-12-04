@@ -223,7 +223,6 @@ export type {
   IBinding,
   IBindOption,
   IBoundarySpec,
-  IBoundaryView,
   ICanvasOverlayApi,
   ICanvasOverlayContext,
   IChain,

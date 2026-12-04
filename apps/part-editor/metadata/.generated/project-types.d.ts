@@ -12,6 +12,7 @@ export type IProjectStoreId =
 export type IProjectDeriveId =
   | 'data-view'
   | 'page-settings-view'
+  | 'boundary-view'
   | 'designer-view'
   | 'selection'
   | 'selection-depth'
@@ -256,7 +257,6 @@ export type IProjectPartId =
   | 'studio:layer-extras-section'
   | 'studio:toolbar'
   | 'studio:status-badge'
-  | 'studio:boundary-section'
   | 'studio:member-list'
   | 'studio:state-editor'
   | 'studio:layer-kv-row'
@@ -419,6 +419,7 @@ export type IProjectUnitExports = {
   readonly 'store:ui': 'initial'
   readonly 'derive:data-view': 'computeDataView'
   readonly 'derive:page-settings-view': 'computePageSettingsView'
+  readonly 'derive:boundary-view': 'computeBoundaryView'
   readonly 'derive:designer-view': 'computeDesignerView'
   readonly 'derive:selection': 'computeSelection'
   readonly 'derive:selection-depth': 'computeSelectionDepth'
@@ -808,7 +809,6 @@ export type IProjectUnitExports = {
   readonly 'part:studio:layer-extras-section': 'StudioLayerExtrasSection'
   readonly 'part:studio:toolbar': 'StudioToolbar'
   readonly 'part:studio:status-badge': 'StudioStatusBadge'
-  readonly 'part:studio:boundary-section': 'StudioBoundarySection'
   readonly 'part:studio:member-list': 'WorkbenchMemberList'
   readonly 'part:studio:state-editor': 'StudioStateEditor'
   readonly 'part:studio:layer-kv-row': 'StudioLayerKvRow'
@@ -1445,6 +1445,11 @@ export type IProjectDeriveDepsMap = {
     readonly ui: IProjectStoreState_ui
   }
   readonly 'page-settings-view': {
+    readonly draft: IProjectStoreState_draft
+    readonly project: IProjectStoreState_project
+    readonly ui: IProjectStoreState_ui
+  }
+  readonly 'boundary-view': {
     readonly draft: IProjectStoreState_draft
     readonly project: IProjectStoreState_project
     readonly ui: IProjectStoreState_ui

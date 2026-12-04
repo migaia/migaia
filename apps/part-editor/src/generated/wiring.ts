@@ -37,6 +37,7 @@ import { computeFragmentParamView as compute_fragment_param_view } from '../../m
 import { computeSelectionDepth as compute_selection_depth } from '../../metadata/derives/selection-depth.ts'
 import { computeSurfaceView as compute_surface_view } from '../../metadata/derives/surface-view.ts'
 import { computeDatasetView as compute_dataset_view } from '../../metadata/derives/dataset-view.ts'
+import { computeBoundaryView as compute_boundary_view } from '../../metadata/derives/boundary-view.ts'
 import { computeSelectionExtras as compute_selection_extras } from '../../metadata/derives/selection-extras.ts'
 import { computeModelGeneratorView as compute_model_generator_view } from '../../metadata/derives/model-generator-view.ts'
 import { computeCodeView as compute_code_view } from '../../metadata/derives/code-view.ts'
@@ -164,6 +165,7 @@ const sel_ui_addedEvents = (s: IState_ui) => s.addedEvents
 const sel_ui_fragmentParamDrafts = (s: IState_ui) => s.fragmentParamDrafts
 const sel_ui_datasetDraftKey = (s: IState_ui) => s.datasetDraftKey
 const sel_ui_datasetDraftValue = (s: IState_ui) => s.datasetDraftValue
+const sel_ui_boundaryDraft = (s: IState_ui) => s.boundaryDraft
 const sel_draft_multiSelectMode = (s: IState_draft) => s.multiSelectMode
 const sel_draft_selectedIds = (s: IState_draft) => s.selectedIds
 const sel_ui_generatorModel = (s: IState_ui) => s.generatorModel
@@ -483,6 +485,30 @@ export function useDerive_dataset_view(params?: Readonly<Record<string, unknown>
       read_ui_datasetDraftValue,
       params
     ]
+  )
+}
+export function useDerive_boundary_view(params?: Readonly<Record<string, unknown>>) {
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_boundaryDraft = useSelect(store_ui, sel_ui_boundaryDraft)
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_boundary_view as any)({
+            draft: { page: read_draft_page, selected: read_draft_selected },
+            project: { state: read_project_state },
+            ui: { boundaryDraft: read_ui_boundaryDraft }
+          })
+        : (compute_boundary_view as any)(
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: { state: read_project_state },
+              ui: { boundaryDraft: read_ui_boundaryDraft }
+            },
+            params
+          ),
+    [read_draft_page, read_draft_selected, read_project_state, read_ui_boundaryDraft, params]
   )
 }
 export function useDerive_selection_extras(params?: Readonly<Record<string, unknown>>) {
