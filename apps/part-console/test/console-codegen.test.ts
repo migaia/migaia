@@ -236,7 +236,7 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
     expect(bootTs).not.toContain('startDevAutoReload')
     expect(emittedBySuffix(result.files, '/pages/login.tsx')).toContain('ConsoleFormBox')
     expect(emittedBySuffix(result.files, '/pages/materials-delivery.tsx')).toContain(
-      'TianshuDataTablePart'
+      'ShadcnTableCell'
     )
     expect(emittedBySuffix(result.files, '/pages/workspaces-projects.tsx')).not.toContain(
       'data-node='
