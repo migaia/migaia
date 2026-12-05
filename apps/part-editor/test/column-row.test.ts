@@ -392,6 +392,7 @@ describe('column row page', () => {
               undefined,
               [
                 ['column-label-input', 'shadcn:input', 'h-7 flex-1 text-[11px]', []],
+                ['column-label-en-input', 'shadcn:input', 'h-7 flex-1 text-[11px]', []],
                 ['column-action-input', 'shadcn:input', 'h-7 flex-1 font-mono text-[11px]', []]
               ]
             ]
@@ -414,7 +415,6 @@ describe('column row page', () => {
     expect(
       [
         ['field', 'columnField'],
-        ['label', 'columnLabel'],
         ['action', 'columnAction']
       ].map(([field, text]) => {
         /** Field input. */
@@ -424,7 +424,6 @@ describe('column row page', () => {
     ).toEqual(
       [
         ['field', 'columnField'],
-        ['label', 'columnLabel'],
         ['action', 'columnAction']
       ].map(([field, text]) => [
         { label: { $t: `studio:${text}` } },
@@ -434,6 +433,51 @@ describe('column row page', () => {
         text
       ])
     )
+  })
+
+  it('wire the label inputs to keep both typed texts and write them as a label edit when left', () => {
+    for (const [id, text, value, locale] of [
+      ['column-label-input', 'columnLabel', 'labelZh', 'zh'],
+      ['column-label-en-input', 'columnLabelEn', 'labelEn', 'en']
+    ] as const) {
+      /** Label input of the locale. */
+      const input = findNode(EDITOR_PAGE, id)
+      expect([input?.aria, input?.props, input?.bind, input?.on], id).toEqual([
+        { label: { $t: `studio:${text}` } },
+        { value: item(value), placeholder: { $t: `studio:${text}` } },
+        { disabled: READ_ONLY },
+        {
+          change: {
+            steps: [
+              {
+                set: { store: 'ui', select: 'columnLabelDraft' },
+                value: {
+                  nodeId: item('nodeId'),
+                  index: item('index'),
+                  zh: locale === 'zh' ? { $event: true } : item('labelZh'),
+                  en: locale === 'en' ? { $event: true } : item('labelEn'),
+                  base: item('labelBase')
+                }
+              }
+            ]
+          },
+          blur: {
+            steps: [
+              {
+                when: item('labelChanged'),
+                effect: 'patch-node',
+                args: {
+                  op: 'column-label',
+                  index: item('index'),
+                  zh: item('labelZh'),
+                  en: item('labelEn')
+                }
+              }
+            ]
+          }
+        }
+      ])
+    }
   })
 
   it('wire the header input to keep the typed header and write it as a header edit when left', () => {
