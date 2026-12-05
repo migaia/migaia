@@ -308,9 +308,11 @@ export default definePart({
     const project = await scanProject(root)
     const findings = checkProject(project, { strict: true })
     const missing = findings.filter((f) => f.code === HostErrorCode.PART_EXAMPLE_MISSING)
+    // Placeholder-only examples are reported once; examples that leave a prop out are reported too.
     expect(missing.map((f) => f.address).sort()).toEqual([
       'part:acme-ui:no-examples',
-      'part:acme-ui:placeholder-only'
+      'part:acme-ui:placeholder-only',
+      'part:acme-ui:with-top-examples'
     ])
     expect(missing[0]?.level).toBe('warning')
   })

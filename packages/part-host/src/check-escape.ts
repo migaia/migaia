@@ -15,6 +15,7 @@ import {
   USER_FACING_ATTRS
 } from './check-metadata-discipline.ts'
 import { PartEscapeKind, type IPartEscape } from './define.ts'
+import { hasMeaningfulExamples } from './check-metadata-discipline.ts'
 import { HostErrorCode } from './error-code.ts'
 import type { IFragmentUnit, IPageNode, IProject, IUnit } from './scan.ts'
 import { hostErrorText } from './text.ts'
@@ -672,12 +673,22 @@ function reportEvents(unit: IUnit, scan: LeafScan, findings: IFinding[]): void {
   }
 }
 
-/** Reports declared props that no example covers, when the part has examples. */
+/**
+ * Reports declared props that no example covers, when the part has examples. A library or plugin
+ * part whose examples set only placeholder props is already reported by the library example rule,
+ * so it is not reported twice.
+ */
 function reportExampleCoverage(unit: IUnit, findings: IFinding[]): void {
   if (unit.config.kind !== 'part') return
   /** Example records of the part. */
   const examples = [...(unit.config.examples ?? []), ...(unit.config.editor?.examples ?? [])]
   if (examples.length === 0) return
+  if (
+    (unit.origin === 'library' || unit.origin === 'plugin') &&
+    !hasMeaningfulExamples(unit.config.examples, unit.config.props) &&
+    !hasMeaningfulExamples(unit.config.editor?.examples, unit.config.props)
+  )
+    return
   /** Prop keys some example sets. */
   const covered = new Set<string>()
   for (const example of examples) for (const key of Object.keys(example)) covered.add(key)

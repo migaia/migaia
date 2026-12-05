@@ -18,6 +18,7 @@ import {
   checkPluginConflicts,
   reportUnknownNodeProps
 } from './check-fragments.ts'
+import { applyExemptions, checkEscapeLeaves } from './check-escape.ts'
 import { checkMetadataDiscipline } from './check-metadata-discipline.ts'
 import { checkPageRouterExtras, checkPageTransactionStores, checkUnit } from './check-units.ts'
 import { HostErrorCode } from './error-code.ts'
@@ -401,10 +402,13 @@ export function checkProject(project: IProject, options?: ICheckProjectOptions):
     checkPageFormsAndSlots(project, page, page.root, findings)
     checkPageAriaIdRefs(page, findings)
   }
-  checkMetadataDiscipline(project, findings, {
-    strict: options?.strict === true || project.config.strictMetadata === true,
-    appRoot: options?.appRoot
-  })
+  /** True when the strict metadata rules apply. */
+  const strict = options?.strict === true || project.config.strictMetadata === true
+  checkMetadataDiscipline(project, findings, { strict, appRoot: options?.appRoot })
+  if (strict) {
+    checkEscapeLeaves(project, findings)
+    applyExemptions(project, findings)
+  }
   const scope = options?.scope?.trim()
   if (scope === undefined || scope.length === 0) return findings
   return findings.filter((f) => {

@@ -1230,7 +1230,7 @@ const TRIVIAL_EXAMPLE_KEYS: ReadonlySet<string> = new Set(['testId', 'className'
  * Returns true when `examples` is non-empty and every entry sets at least one declared prop other
  * than `testId`, `className`, or `style` (unless the part declares zero non-trivial props).
  */
-function hasMeaningfulExamples(
+export function hasMeaningfulExamples(
   examples: readonly Readonly<Record<string, unknown>>[] | undefined,
   declaredProps: Readonly<Record<string, unknown>>
 ): boolean {
