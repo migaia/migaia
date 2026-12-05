@@ -46,6 +46,7 @@ import {
 } from '@migaia/part-host/vite'
 import { reactTarget } from '@migaia/part-plugin-react'
 import { writePreviewRuntimeEntries } from './catalog-workspace-preview.ts'
+import { editResponseMeta } from './edit-response.ts'
 import type { CatalogLink, ICatalogAnswer } from './forward.ts'
 import { PREVIEW_PREFIX, PREVIEW_UNAVAILABLE_HTML, ServerText } from './text.ts'
 
@@ -1280,11 +1281,6 @@ export class CatalogWorkspaceManager {
           readonly file: string
           readonly files?: readonly string[]
           readonly fragmentFile?: string
-          readonly affectedIds?: readonly string[]
-          readonly messageKey?: string
-          readonly messageUnitId?: string
-          readonly previousValues?: Readonly<Record<string, string | null>>
-          readonly previousTarget?: { readonly exists: boolean; readonly value?: unknown }
         }
         const filesTouched =
           Array.isArray(result.files) && result.files.length > 0
@@ -1294,13 +1290,7 @@ export class CatalogWorkspaceManager {
           const rel = p.startsWith(slot.projectDir) ? p.slice(slot.projectDir.length + 1) : p
           if (!changedPaths.includes(rel)) changedPaths.push(rel)
         }
-        editMeta = {
-          ...(result.affectedIds !== undefined ? { affectedIds: result.affectedIds } : {}),
-          ...(result.messageKey !== undefined ? { messageKey: result.messageKey } : {}),
-          ...(result.messageUnitId !== undefined ? { messageUnitId: result.messageUnitId } : {}),
-          ...(result.previousValues !== undefined ? { previousValues: result.previousValues } : {}),
-          ...(result.previousTarget !== undefined ? { previousTarget: result.previousTarget } : {})
-        }
+        editMeta = editResponseMeta(result)
       } catch (error) {
         restoreSnapshot(slot.projectDir, backup)
         return json(
