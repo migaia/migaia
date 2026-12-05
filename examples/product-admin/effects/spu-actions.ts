@@ -15,20 +15,26 @@ type ISpuActionDetail = {
  * the product fields (`saveSpu`).
  */
 export async function runSpuAction(ctx: IProjectEffectContext<'spu-actions'>): Promise<unknown> {
+  /** Action detail, or an empty object when the press carried none. */
   const detail = (
     ctx.detail && typeof ctx.detail === 'object' ? ctx.detail : {}
   ) as ISpuActionDetail
+  /** Product editor state before this action. */
   const state = ctx.stores['sku-editor'].get() as ISkuEditorState
+  /** Requested operation; a bare press saves the product fields. */
   const op = typeof detail.op === 'string' ? detail.op : 'saveSpu'
 
   if (op === 'uploadImage') {
+    /** Upload size in bytes; 64 KiB when the detail gives none. */
     const size =
       typeof detail.payloadBytes === 'number' && detail.payloadBytes > 0
         ? detail.payloadBytes
         : 65536
+    /** Placeholder image bytes sent as the upload body. */
     const payload = new Uint8Array(size)
     payload.fill(72)
     ctx.stores['sku-editor'].set({ ...state, uploadProgress: 5 })
+    /** Server reply with the stored image address. */
     const res = await httpRequest<{
       readonly ok: boolean
       readonly url: string
@@ -38,13 +44,16 @@ export async function runSpuAction(ctx: IProjectEffectContext<'spu-actions'>): P
       headers: { 'content-type': 'application/octet-stream' },
       body: new Blob([payload], { type: 'image/webp' }),
       onProgress: (ev) => {
+        /** Upload progress of this event, when the browser reports it. */
         const up = ev.upload
         if (up !== undefined && up.total !== undefined && up.total > 0) {
+          /** Uploaded share as a whole percentage, capped at 100. */
           const pct = Math.min(100, Math.round((up.loaded / up.total) * 100))
           ctx.stores['sku-editor'].setField?.('uploadProgress', pct)
         }
       }
     })
+    /** Editor state after the upload, which progress events have changed. */
     const latest = ctx.stores['sku-editor'].get() as ISkuEditorState
     ctx.stores['sku-editor'].set({
       ...latest,
@@ -57,9 +66,12 @@ export async function runSpuAction(ctx: IProjectEffectContext<'spu-actions'>): P
   }
 
   if (op === 'saveSpu') {
+    /** Submitted form values. */
     const vals = detail.values ?? {}
+    /** Submitted name, else the current product name. */
     const nextName =
       typeof vals.name === 'string' && vals.name.length > 0 ? vals.name : state.productName
+    /** Submitted positive price, else the current base price. */
     const nextPrice =
       typeof vals.price === 'number' && vals.price > 0 ? vals.price : state.basePrice
     ctx.stores['sku-editor'].set({

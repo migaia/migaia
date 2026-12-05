@@ -27,13 +27,17 @@ function toggleSelected(
 export async function runProductTrayAction(
   ctx: IProjectEffectContext<'product-tray-actions'>
 ): Promise<unknown> {
+  /** Action detail, or an empty object when the press carried none. */
   const detail = (
     ctx.detail && typeof ctx.detail === 'object' ? ctx.detail : {}
   ) as IProductActionDetail
+  /** Requested operation; a bare press toggles a product. */
   const op = typeof detail.op === 'string' ? detail.op : 'toggleSelect'
+  /** Bulk tray state before this action. */
   const tray = ctx.stores['bulk-tray'].get() as IBulkTrayState
 
   if (op === 'toggleSelect' && typeof detail.id === 'string') {
+    /** Selection map after the product is toggled. */
     const selected = toggleSelected(tray.selected, detail.id)
     /** Selected product count after the toggle. */
     const count = tray.count + (selected[detail.id] === true ? 1 : -1)
@@ -47,7 +51,9 @@ export async function runProductTrayAction(
   }
 
   if (op === 'bulkAction') {
+    /** Bulk action to apply; `promote` when the detail gives none. */
     const actionName = typeof detail.action === 'string' ? detail.action : 'promote'
+    /** Result line shown in the tray after the action. */
     const summary = `${actionName} applied to ${tray.count} products`
     ctx.stores['bulk-tray'].set({ selected: {}, count: 0, lastBulkAction: summary })
     return { ok: true, summary }

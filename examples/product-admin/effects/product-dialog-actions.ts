@@ -17,15 +17,21 @@ type IProductActionDetail = {
 export async function runProductDialogAction(
   ctx: IProjectEffectContext<'product-dialog-actions'>
 ): Promise<unknown> {
+  /** Action detail, or an empty object when the press carried none. */
   const detail = (
     ctx.detail && typeof ctx.detail === 'object' ? ctx.detail : {}
   ) as IProductActionDetail
+  /** Requested operation; a bare press opens the dialog. */
   const op = typeof detail.op === 'string' ? detail.op : 'openDialog'
+  /** Product list filters, which mirror the dialog state. */
   const filters = ctx.stores['products-filter'].get() as IProductsFilterState
+  /** New-product dialog state before this action. */
   const dlg = ctx.stores['dialog-state'].get() as IDialogState
+  /** Shared admin state that shows the last created product. */
   const ui = ctx.stores['admin-ui'].get() as IAdminUiState
 
   if (op === 'openDialog') {
+    /** Form engine of the dialog; any value other than `builtin` selects the form library. */
     const engine: 'rhf' | 'builtin' = detail.engine === 'builtin' ? 'builtin' : 'rhf'
     ctx.stores['dialog-state'].set({ ...dlg, open: true, engine })
     ctx.stores['products-filter'].set({ ...filters, dialogOpen: true, dialogEngine: engine })
@@ -39,12 +45,15 @@ export async function runProductDialogAction(
   }
 
   if (op === 'createProduct') {
+    /** Submitted product fields. */
     const payload = detail.payload ?? {}
+    /** Product the server created. */
     const created = (await ctx.resources['products-api'].create(payload)) as {
       readonly id?: string
       readonly sku?: string
       readonly name?: string
     }
+    /** Name and SKU of the created product, shown after the dialog closes. */
     const label = `${created?.name ?? String(payload.name ?? 'Product')} (${created?.sku ?? String(payload.sku ?? '')})`
     ctx.stores['dialog-state'].set({ ...dlg, open: false, lastSubmitted: label })
     ctx.stores['products-filter'].set({ ...filters, dialogOpen: false })

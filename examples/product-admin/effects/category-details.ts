@@ -26,6 +26,7 @@ function parseCommaList(raw: string | undefined): string[] | undefined {
   /** Trimmed non-empty entries. */
   const out: string[] = []
   for (const part of raw.split(',')) {
+    /** Entry without surrounding spaces. */
     const name = part.trim()
     if (name.length > 0) out.push(name)
   }
@@ -34,7 +35,9 @@ function parseCommaList(raw: string | undefined): string[] | undefined {
 
 /** Toggles a product id inside a category's `productIds` array in O(n). */
 function toggleProductId(ids: readonly string[], productId: string): readonly string[] {
+  /** True once `productId` was found, so the toggle removes it instead of adding it. */
   let exists = false
+  /** Ids kept after the toggle. */
   const next: string[] = []
   for (const id of ids) {
     if (id === productId) exists = true
@@ -51,26 +54,35 @@ function toggleProductId(ids: readonly string[], productId: string): readonly st
 export async function runCategoryDetails(
   ctx: IProjectEffectContext<'category-details'>
 ): Promise<unknown> {
+  /** Action detail, or an empty object when the press carried none. */
   const detail = (
     ctx.detail && typeof ctx.detail === 'object' ? ctx.detail : {}
   ) as ICategoryDetailsDetail
+  /** Requested operation; a bare press saves the details form. */
   const op = typeof detail.op === 'string' ? detail.op : 'saveDetails'
+  /** Category screen state before this action. */
   const state = ctx.stores['categories-view'].get() as ICategoriesViewState
 
   if (op === 'saveDetails') {
+    /** Category to save: the explicit `id`, else the selected category. */
     const targetId =
       typeof detail.id === 'string' && detail.id.length > 0 ? detail.id : state.selectedId
+    /** Stored node of the target category, when it exists. */
     const existing = findCategory(state.nodes, targetId)
+    /** Trimmed new name, else the current selected name. */
     const nextName =
       typeof detail.name === 'string' && detail.name.trim().length > 0
         ? detail.name.trim()
         : state.selectedName
+    /** Attribute names from the array, else the form text, else the current ones. */
     const nextAttrs = Array.isArray(detail.attributes)
       ? [...detail.attributes]
       : (parseCommaList(detail.attributesText) ?? [...state.attributes])
+    /** Variation axes from the array, else the form text, else the current ones. */
     const nextVars = Array.isArray(detail.variations)
       ? [...detail.variations]
       : (parseCommaList(detail.variationsText) ?? [...state.variations])
+    /** Category node written back to the list and the server. */
     const updated: ICategoryNode = {
       id: targetId,
       name: nextName,
@@ -79,6 +91,7 @@ export async function runCategoryDetails(
       variations: nextVars,
       productIds: existing ? [...existing.productIds] : [...state.linkedProductIds]
     }
+    /** Category list with the node replaced, or appended when it is new. */
     const nextNodes =
       existing !== undefined ? replaceCategory(state.nodes, updated) : [...state.nodes, updated]
     ctx.stores['categories-view'].set({
@@ -95,8 +108,11 @@ export async function runCategoryDetails(
   }
 
   if (op === 'toggleProductLink' && typeof detail.productId === 'string') {
+    /** Linked product ids after the toggle. */
     const nextLinked = toggleProductId(state.linkedProductIds, detail.productId)
+    /** Selected category node, when it exists. */
     const target = findCategory(state.nodes, state.selectedId)
+    /** Selected node with its new product links, saved to the server. */
     const updatedNode: ICategoryNode | undefined =
       target !== undefined ? { ...target, productIds: nextLinked } : undefined
     ctx.stores['categories-view'].set({
