@@ -110,8 +110,8 @@ describe('graphics:three-scene real Three.js WebGL rendering and boundary recove
       commands as unknown as { readonly readProductDetailMetadata: () => Promise<string> }
     ).readProductDetailMetadata()
     expect(detailText).toContain('"value": "obj-scan"')
-    expect(detailText).toContain('"label": "Legacy scan (.obj)"')
-    expect(detailText).toContain('"fallbackTitle": "3D preview unavailable"')
+    expect(detailText).toContain('"text": { "$t": "detail:n3dAssetObjScan" }')
+    expect(detailText).toContain('"fallbackTitle": { "$t": "detail:n3dFallbackTitle" }')
     expect(detailText).toContain('"part": "graphics:three-scene"')
     expect(detailText).toContain('"select": "previewAsset"')
   })

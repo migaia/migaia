@@ -1047,7 +1047,7 @@
                       "testId": "detail-3d-boundary"
                     },
                     "boundary": {
-                      "fallbackTitle": "3D preview unavailable",
+                      "fallbackTitle": { "$t": "detail:n3dFallbackTitle" },
                       "fallbackText": "This asset format cannot be rendered. Choose another edition or re-export the model.",
                       "resetOn": [
                         {

@@ -57,7 +57,7 @@
                     "id": "kpi-revenue",
                     "part": "shadcn:badge",
                     "props": {
-                      "prefix": "Today:",
+                      "prefix": { "$t": "dashboard:kpiTodayPrefix" },
                       "variant": "default",
                       "testId": "kpi-revenue"
                     },
@@ -72,7 +72,7 @@
                     "id": "kpi-orders-min",
                     "part": "shadcn:badge",
                     "props": {
-                      "prefix": "Velocity:",
+                      "prefix": { "$t": "dashboard:kpiVelocityPrefix" },
                       "variant": "secondary",
                       "testId": "kpi-orders-min"
                     },
@@ -87,7 +87,7 @@
                     "id": "kpi-active-carts",
                     "part": "shadcn:badge",
                     "props": {
-                      "prefix": "Carts:",
+                      "prefix": { "$t": "dashboard:kpiCartsPrefix" },
                       "variant": "outline",
                       "testId": "kpi-active-carts"
                     },
@@ -120,12 +120,12 @@
                         "use": "hooks-react:id",
                         "as": "dashId",
                         "args": {
-                          "prefix": "dash"
+                          "prefix": "kpi"
                         }
                       }
                     ],
                     "props": {
-                      "prefix": "View ID:",
+                      "prefix": { "$t": "dashboard:viewIdPrefix" },
                       "variant": "outline",
                       "testId": "dash-hook-id"
                     },

@@ -30,7 +30,11 @@
                 "id": "admin-top-nav",
                 "part": "shadcn:stack",
                 "fragment": "shadcn:top-nav",
-                "props": { "testId": "admin-top-nav" },
+                "props": {
+                  "homeLabel": { "$t": "admin:navDashboard" },
+                  "ordersLabel": { "$t": "admin:navOrders" },
+                  "testId": "admin-top-nav"
+                },
                 "slots": {
                   "brand": {
                     "id": "admin-brand-slot",
@@ -259,15 +263,29 @@
                         }
                       },
                       {
-                        "id": "ctx-density-prefs",
+                        "id": "ctx-density-prefs-compact",
                         "part": "operator-currency-badge",
+                        "when": {
+                          "$eq": [{ "context": "density-prefs", "field": "density" }, "compact"]
+                        },
                         "props": {
                           "label": { "$t": "admin:ctxDensityPrefsLabel" },
+                          "currency": { "$t": "admin:densityCompact" },
                           "testId": "density-prefs-badge",
                           "renderTestId": "density-prefs-renders"
+                        }
+                      },
+                      {
+                        "id": "ctx-density-prefs",
+                        "part": "operator-currency-badge",
+                        "when": {
+                          "$ne": [{ "context": "density-prefs", "field": "density" }, "compact"]
                         },
-                        "bind": {
-                          "currency": { "context": "density-prefs", "field": "density" }
+                        "props": {
+                          "label": { "$t": "admin:ctxDensityPrefsLabel" },
+                          "currency": { "$t": "admin:densityComfortable" },
+                          "testId": "density-prefs-badge",
+                          "renderTestId": "density-prefs-renders"
                         }
                       }
                     ]
@@ -439,14 +457,26 @@
                         ]
                       },
                       {
-                        "id": "sidebar-theme-badge",
+                        "id": "sidebar-theme-badge-dark",
                         "part": "shadcn:badge",
+                        "when": { "$eq": [{ "store": "admin-ui", "select": "theme" }, "dark"] },
                         "props": {
-                          "prefix": "Theme:",
+                          "prefix": { "$t": "admin:themePrefix" },
+                          "text": { "$t": "admin:themeDark" },
                           "variant": "outline",
                           "testId": "admin-active-theme"
-                        },
-                        "bind": { "text": { "store": "admin-ui", "select": "theme" } }
+                        }
+                      },
+                      {
+                        "id": "sidebar-theme-badge",
+                        "part": "shadcn:badge",
+                        "when": { "$ne": [{ "store": "admin-ui", "select": "theme" }, "dark"] },
+                        "props": {
+                          "prefix": { "$t": "admin:themePrefix" },
+                          "text": { "$t": "admin:themeLight" },
+                          "variant": "outline",
+                          "testId": "admin-active-theme"
+                        }
                       }
                     ]
                   },

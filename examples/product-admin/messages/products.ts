@@ -12,6 +12,8 @@ export const productsMessages = {
     toolbarCardDescription:
       'Filterable product list with spreadsheet export, bulk editing and new-product forms.',
     flagshipLinkLabel: 'Flagship: Aurora ANC',
+    createdPrefix: 'Created:',
+    flagshipPromo: 'FLAGSHIP',
     exportProgressCaption: 'Export progress',
     exportProgressLabel: 'Export progress',
     filtersCardTitle: 'Product filters',
@@ -91,6 +93,8 @@ export const productsMessages = {
     toolbarCardTitle: '商品目录',
     toolbarCardDescription: '可筛选的商品列表，支持导出表格、批量编辑与新建商品。',
     flagshipLinkLabel: '旗舰商品：极光降噪耳机',
+    createdPrefix: '已创建：',
+    flagshipPromo: '旗舰',
     exportProgressCaption: '导出进度',
     exportProgressLabel: '导出进度',
     filtersCardTitle: '商品筛选',
