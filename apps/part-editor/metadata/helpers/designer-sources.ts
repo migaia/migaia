@@ -24,13 +24,28 @@ function layoutTitle(unit: IUnit, locale: 'en' | 'zh'): string {
 }
 
 /** One saved layout in the left rail list. */
-export type ILayoutListItem = { readonly id: string; readonly label: string }
+export type ILayoutListItem = {
+  readonly id: string
+  readonly label: string
+  readonly current: string
+}
 
-/** Saved layouts that hold a tree, labelled in the active locale. */
-export function layoutList(state: IState | undefined, locale: 'en' | 'zh'): ILayoutListItem[] {
+/**
+ * Saved layouts that hold a tree, labelled in the active locale; the one with `activeId` is current
+ * (`'true'`, as `aria-current` takes it).
+ */
+export function layoutList(
+  state: IState | undefined,
+  locale: 'en' | 'zh',
+  activeId: string
+): ILayoutListItem[] {
   return (state?.units ?? [])
     .filter((unit) => unit.kind === 'layout' && (unit.config as { root?: unknown })?.root)
-    .map((unit) => ({ id: unit.id, label: layoutTitle(unit, locale) }))
+    .map((unit) => ({
+      id: unit.id,
+      label: layoutTitle(unit, locale),
+      current: String(unit.id === activeId)
+    }))
 }
 
 /** Theme spacing steps the gap snaps to, in px. */

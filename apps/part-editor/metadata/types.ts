@@ -415,12 +415,11 @@ export type ILayerKvRow = {
   readonly displayValue: string
 }
 
-/** Derived free-layout coordinate box (`x/y/w/h`). */
-export type IFreeBox = {
-  readonly x: string | number
-  readonly y: string | number
-  readonly w: string | number
-  readonly h: string | number
+/** One free placement field of the selected node: its axis (`x`, `y`, `w` or `h`) and stored value. */
+export type IFreeBoxRow = {
+  readonly axis: string
+  /** Stored value as text; empty when the node has none. */
+  readonly value: string
 }
 
 /** Text style of a palette part label: inherit for a declared title, mono for a raw part id. */
@@ -452,6 +451,8 @@ export type IStoreCardItem = {
   readonly persist:
     | { readonly storage: string; readonly key?: string; readonly version?: number }
     | undefined
+  /** True while the store is persisted; drives the persist switch. */
+  readonly persistOn: boolean
   readonly fields: readonly string[]
   readonly config: any
 }

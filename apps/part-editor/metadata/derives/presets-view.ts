@@ -8,7 +8,7 @@ import { PRESET_BLOCK_KEYS, PRESET_BLOCK_META } from '../helpers/preset-ops.ts'
 import { studioMessages } from '../messages/studio.ts'
 import type { IPresetsState, IPresetStatus, IPresetStatusKind } from '../stores/presets.ts'
 import type { ISelectOption } from '../types.ts'
-import type { IPresetBlockKey, IPresetSpec } from '../types-ext.ts'
+import type { IPresetBlockKey, IPresetRenderedFile, IPresetSpec } from '../types-ext.ts'
 
 /** Localized studio messages of one locale. */
 type IStudioCatalog = (typeof studioMessages)[keyof typeof studioMessages]
@@ -72,7 +72,23 @@ function blockRow(presets: IPresetsState, key: IPresetBlockKey, catalog: IStudio
   }
 }
 
-/** Projects preset switcher options, the active preset and the form cards. */
+/** Open file of the preview: the chosen one, else the first rendered file. */
+function openFile(
+  files: readonly IPresetRenderedFile[],
+  activeFile: string
+): IPresetRenderedFile | undefined {
+  return files.find((file) => file.path === activeFile) ?? files[0]
+}
+
+/** Preview rows of the rendered files, the open one shown as the selected button. */
+function fileRows(files: readonly IPresetRenderedFile[], openPath: string | undefined) {
+  return files.map((file) => ({
+    path: file.path,
+    variant: file.path === openPath ? 'secondary' : 'outline'
+  }))
+}
+
+/** Projects preset switcher options, the active preset, the form cards and the files preview. */
 export function computePresetsView(stores: {
   readonly presets: IPresetsState
   readonly ui: { readonly locale: 'en' | 'zh' }
@@ -88,6 +104,10 @@ export function computePresetsView(stores: {
   }))
   /** Name the form shows: the typed one, else the saved one. */
   const nameValue = p.nameDraft.edited ? p.nameDraft.text : (p.draft.name ?? '')
+  /** File the preview shows. */
+  const current = openFile(p.files, p.activeFile)
+  /** Status line text; empty while idle. */
+  const status = statusText(p.status, catalog)
   /** Active preset under the name the form shows. */
   const namedDraft: IPresetSpec = p.nameDraft.edited ? { ...p.draft, name: nameValue } : p.draft
   return {
@@ -101,7 +121,19 @@ export function computePresetsView(stores: {
     blockRows: PRESET_BLOCK_KEYS.map((key) => blockRow(p, key, catalog)),
     files: p.files,
     activeFile: p.activeFile,
-    status: statusText(p.status, catalog),
+    fileRows: fileRows(p.files, current?.path),
+    fileCountLabel: `${p.files.length} ${catalog.presetFilesCountSuffix}`,
+    currentFile:
+      current === undefined
+        ? undefined
+        : {
+            path: current.path,
+            blockLabel: `${catalog.presetBlockPrefix}: ${current.block || '-'}`,
+            content: current.content
+          },
+    hasCurrentFile: current !== undefined,
+    status,
+    hasStatus: status !== '',
     loading: p.loading
   }
 }

@@ -93,7 +93,7 @@ export type IPresetSpec = {
   readonly blocks: Readonly<Record<IPresetBlockKey, IPresetBlock>>
 }
 
-/** One rendered file entry shown in `StudioPresetPreview`. */
+/** One file a preset renders, shown in the presets page preview. */
 export type IPresetRenderedFile = {
   readonly path: string
   readonly block: string

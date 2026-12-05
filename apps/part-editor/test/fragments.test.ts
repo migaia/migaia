@@ -139,11 +139,11 @@ describe('fragments view', () => {
       ui: { locale: 'zh' },
       fragment: { id: 'currency-switch' }
     })
-    expect(view.fragments).toEqual([{ id: 'currency-switch', label: '币种切换' }])
+    expect(view.fragments).toEqual([{ id: 'currency-switch', label: '币种切换', current: 'true' }])
     expect(view.open).toBe(true)
     expect(view.label).toBe('币种切换')
-    expect(view.params).toEqual([{ name: 'label', type: 'text' }])
-    expect(view.candidates).toEqual([{ name: 'variant', type: 'string' }])
+    expect(view.paramRows).toEqual([{ name: 'label', type: 'text', removeLabel: '移除参数 label' }])
+    expect(view.candidateOptions).toEqual([{ value: 'variant', label: 'variant' }])
   })
 
   it('leaves plugin fragments out of the list, since the project does not own their files', () => {
@@ -165,7 +165,7 @@ describe('fragments view', () => {
       ui: { locale: 'zh' },
       fragment: {}
     })
-    expect(view.fragments).toEqual([{ id: 'currency-switch', label: '币种切换' }])
+    expect(view.fragments).toEqual([{ id: 'currency-switch', label: '币种切换', current: 'false' }])
   })
 
   it('shows an instance parameter in the Content section of a selected instance', () => {
@@ -189,9 +189,9 @@ describe('fragment effects', () => {
     expect(ctx.stores.ui.get().tab).toBe('fragment')
   })
 
-  it('writes the parameters through set-unit-config and refreshes the state', async () => {
+  it('writes the parameters with the added one through set-unit-config and refreshes the state', async () => {
     const calls: ICall[] = []
-    const ctx = fakeContext({ props: { label: 'text' } }, { ok: true }, calls)
+    const ctx = fakeContext({ add: 'variant' }, { ok: true }, calls)
     ctx.stores.fragment.update(() => ({ id: 'currency-switch' }))
     await setFragmentParams(ctx as never)
     expect(calls).toEqual([
@@ -203,7 +203,7 @@ describe('fragment effects', () => {
           payload: {
             kind: 'fragment',
             id: 'currency-switch',
-            config: { props: { label: 'text' } },
+            config: { props: { label: 'text', variant: 'string' } },
             merge: true
           }
         }

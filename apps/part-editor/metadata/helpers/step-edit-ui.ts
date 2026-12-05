@@ -12,13 +12,16 @@ import { markTextCommitted } from './text-draft.ts'
 
 /**
  * UI state with the draft that text `patch` of node `nodeId` came from marked committed: the step
- * text draft for a step text, else the prop row draft.
+ * text draft for a step text, the accessibility draft for an aria text, else the prop row draft.
  */
 export function markDraftCommitted(
   ui: IUiState,
   nodeId: string,
   patch: INodePatch & { readonly op: 'i18n-text' }
 ): IUiState {
+  if (patch.kind === 'aria') {
+    return { ...ui, ariaTextDraft: markTextCommitted(ui.ariaTextDraft, nodeId, patch) }
+  }
   if (patch.kind !== 'step') {
     return { ...ui, propTextDraft: markTextCommitted(ui.propTextDraft, nodeId, patch) }
   }

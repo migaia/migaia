@@ -30,6 +30,7 @@ export function computeDataView(stores: {
         testid: `store-${u.id}`,
         scope: u.config?.scope ?? 'app',
         persist: u.config?.persist,
+        persistOn: u.config?.persist !== undefined,
         fields: state.storeShapes[u.id] ?? [],
         config: u.config
       })

@@ -85,6 +85,8 @@ export function computeDesignerView(stores: IDesignerStores) {
   }
   /** Confirmed removal, moving the page content to a remaining region. */
   const confirmed = commitStep(planDesignerCommit(input, 'confirm', ''))
+  /** Saved layouts for the left rail list, the open one current. */
+  const layouts = layoutList(project.state, locale, layoutId)
   /** Page using the saved layout. */
   const applied = (project.state?.pages ?? []).find(
     (page) => layoutId !== '' && (page as ILayoutPageRef).layout === layoutId
@@ -131,7 +133,8 @@ export function computeDesignerView(stores: IDesignerStores) {
     removalOpen: designer.removal !== null,
     removalTitle: removalTitle(catalog, designer.removal),
     confirmAction: confirmed.commitAction,
-    layouts: layoutList(project.state, locale)
+    layouts,
+    hasLayouts: layouts.length > 0
   }
 }
 

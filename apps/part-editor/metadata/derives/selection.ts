@@ -4,9 +4,9 @@
  * inspector templates.
  */
 import { defineDerive, normalizeUiLocale, resolvePartDisplayInfo } from '@migaia/part-host'
-import { instanceParamRows } from '@migaia/part-plugin-studio'
+import { FREE_AXES, instanceParamRows } from '@migaia/part-plugin-studio'
 import { datasetRows } from '../helpers/dataset-keys.ts'
-import { addableEvents, handledEvents } from '../helpers/event-options.ts'
+import { addableEvents, eventOptions, handledEvents } from '../helpers/event-options.ts'
 import { holdsOnlySlots } from '../helpers/layout-page.ts'
 import { studioMessages } from '../messages/studio.ts'
 import {
@@ -18,12 +18,17 @@ import {
   UNSET
 } from '../helpers/selection-rows.ts'
 import { ARIA_KEYS, locate, lookupPart } from '../helpers/tree.ts'
-import type { IFreeBox, IPage, ISelectOption, IState } from '../types.ts'
+import { isProjectReadOnly } from '../helpers/project-access.ts'
+import type { IFreeBoxRow, IPage, IProjectSummary, ISelectOption, IState } from '../types.ts'
 
 /** Computes the fine-grained inspector view model for the currently selected node. */
 export function computeSelection(stores: {
   readonly draft: { readonly page: IPage | undefined; readonly selected: string | undefined }
-  readonly project: { readonly state: IState | undefined }
+  readonly project: {
+    readonly state: IState | undefined
+    readonly projectId?: string
+    readonly projects?: readonly IProjectSummary[]
+  }
   readonly ui?: { readonly locale?: 'en' | 'zh'; readonly addedEvents?: readonly string[] }
 }) {
   const { page, selected } = stores.draft
@@ -72,13 +77,15 @@ export function computeSelection(stores: {
   /** Events with a row: declared by the part, handled on the node, or just added. */
   const events = handledEvents(partEvents, node.on, node.id, stores.ui?.addedEvents ?? [])
   /** Events the event adder offers: the part's and the standard DOM events without a row. */
-  const addEventOptions = addableEvents(partEvents, events)
-  const freeBox: IFreeBox = {
-    x: node.style?.x ?? '',
-    y: node.style?.y ?? '',
-    w: node.style?.w ?? '',
-    h: node.style?.h ?? ''
-  }
+  const addEventOptions = eventOptions(addableEvents(partEvents, events), catalog)
+  /**
+   * One field per free placement axis with the value stored on the node. Bounded: FREE_AXES has 4
+   * entries.
+   */
+  const freeBoxRows: IFreeBoxRow[] = FREE_AXES.map((axis) => ({
+    axis,
+    value: String(node.style?.[axis] ?? '')
+  }))
 
   const partDisplay = resolvePartDisplayInfo({ id: node.part, config: partConfig }, locale)
   const isDataTable = Boolean(partConfig?.props?.columns)
@@ -97,12 +104,19 @@ export function computeSelection(stores: {
     isTemplateNode: located.ownerTable !== undefined,
     ownerTableId: located.ownerTable?.id ?? '',
     parentFree: parentPart?.config?.layout === 'free',
-    freeBox,
+    freeBoxRows,
     hasProps: propRows.length > 0,
     emptyContent: propRows.length === 0 && fragmentParams.length === 0,
     emptyData: !hasData,
     emptyInteractions: events.length === 0 && addEventOptions.length === 0,
     addEventOptions,
+    addEventDisabled:
+      addEventOptions.length === 0 ||
+      isProjectReadOnly({
+        projectId: stores.project.projectId ?? '',
+        projects: stores.project.projects ?? [],
+        state
+      }),
     dataRows: datasetRows(node.data ?? {}),
     hasFragmentParams: fragmentParams.length > 0,
     fragmentParams,
@@ -119,6 +133,14 @@ export function computeSelection(stores: {
 }
 
 export default defineDerive({
-  reads: ['draft.page', 'draft.selected', 'project.state', 'ui.locale', 'ui.addedEvents'],
+  reads: [
+    'draft.page',
+    'draft.selected',
+    'project.state',
+    'project.projectId',
+    'project.projects',
+    'ui.locale',
+    'ui.addedEvents'
+  ],
   compute: 'computeSelection'
 })

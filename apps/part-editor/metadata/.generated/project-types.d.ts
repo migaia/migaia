@@ -16,6 +16,7 @@ export type IProjectDeriveId =
   | 'layer-extras-view'
   | 'page-settings-view'
   | 'boundary-view'
+  | 'theme-token-view'
   | 'column-view'
   | 'designer-view'
   | 'palette-view'
@@ -23,6 +24,7 @@ export type IProjectDeriveId =
   | 'selection-depth'
   | 'prop-field-view'
   | 'agent-map-view'
+  | 'asset-view'
   | 'unit-config-view'
   | 'fragment-param-view'
   | 'fragment-save-view'
@@ -78,6 +80,7 @@ export type IProjectEffectId =
   | 'sign-out'
   | 'load-studio'
   | 'toggle-add-page'
+  | 'set-theme-token'
   | 'fragment-param-draft'
   | 'apply-layout'
   | 'insert-node'
@@ -259,39 +262,19 @@ export type IProjectPartId =
   | 'shadcn:toggle-group-item'
   | 'shadcn:tabs-content'
   | 'shadcn:badge'
-  | 'studio:library-browser'
-  | 'studio:sidebar'
-  | 'studio:asset-picker'
   | 'studio:code-editor'
-  | 'studio:a11y-editor'
-  | 'studio:event-add'
-  | 'studio:audit-table'
   | 'studio:code-block'
-  | 'studio:theme-token-editor'
   | 'studio:shell'
   | 'studio:agent-map-bridge'
   | 'studio:toolbar'
-  | 'studio:status-badge'
-  | 'studio:member-list'
   | 'studio:layer-kv-row'
-  | 'studio:fragment-editor'
   | 'studio:canvas'
   | 'studio:drag-source'
-  | 'studio:fragments-list'
-  | 'studio:store-card'
   | 'studio:part-preview'
-  | 'studio:column-header'
   | 'studio:layout-board'
-  | 'studio:preset-preview'
   | 'studio:drop-target'
   | 'studio:template-banner'
   | 'studio:source-row'
-  | 'studio:derive-row'
-  | 'studio:free-box-row'
-  | 'studio:layouts-list'
-  | 'studio:command-bar'
-  | 'studio:release-pipeline'
-  | 'studio:inspector-section'
   | 'router:outlet'
   | 'router:link'
   | 'graphics:transition'
@@ -437,6 +420,7 @@ export type IProjectUnitExports = {
   readonly 'derive:layer-extras-view': 'computeLayerExtrasView'
   readonly 'derive:page-settings-view': 'computePageSettingsView'
   readonly 'derive:boundary-view': 'computeBoundaryView'
+  readonly 'derive:theme-token-view': 'computeThemeTokenView'
   readonly 'derive:column-view': 'computeColumnView'
   readonly 'derive:designer-view': 'computeDesignerView'
   readonly 'derive:palette-view': 'computePaletteView'
@@ -444,6 +428,7 @@ export type IProjectUnitExports = {
   readonly 'derive:selection-depth': 'computeSelectionDepth'
   readonly 'derive:prop-field-view': 'computePropFieldView'
   readonly 'derive:agent-map-view': 'computeAgentMapView'
+  readonly 'derive:asset-view': 'computeAssetView'
   readonly 'derive:unit-config-view': 'computeUnitConfigView'
   readonly 'derive:fragment-param-view': 'computeFragmentParamView'
   readonly 'derive:fragment-save-view': 'computeFragmentSaveView'
@@ -512,6 +497,7 @@ export type IProjectUnitExports = {
   readonly 'effect:sign-out': 'signOut'
   readonly 'effect:load-studio': 'loadStudio'
   readonly 'effect:toggle-add-page': 'toggleAddPage'
+  readonly 'effect:set-theme-token': 'setThemeToken'
   readonly 'effect:fragment-param-draft': 'fragmentParamDraft'
   readonly 'effect:apply-layout': 'applyLayout'
   readonly 'effect:insert-node': 'insertNode'
@@ -588,6 +574,7 @@ export type IProjectUnitExports = {
     | 'replaceChainStep'
     | 'updateChainModifierMs'
   readonly 'helper:canvas-frame': 'rulerRows' | 'deviceFrame'
+  readonly 'helper:theme-tokens': 'THEME_TOKEN_DEFAULTS' | 'THEME_TOKEN_LABEL_KEYS'
   readonly 'helper:fragment-param-fields': 'fragmentDraftKey' | 'draftOr' | 'fragmentParamFields'
   readonly 'helper:text-draft': 'draftTextValues' | 'markTextCommitted'
   readonly 'helper:draft-write-order': 'draftWriteOrder'
@@ -628,6 +615,8 @@ export type IProjectUnitExports = {
     | 'measureNodeRect'
     | 'nearestContainer'
     | 'snapWithGuides'
+  readonly 'helper:fragment-params': 'projectFragment' | 'fragmentCandidates' | 'nextFragmentParams'
+  readonly 'helper:store-config': 'nextStoreConfig'
   readonly 'helper:bar-status': 'barProblems' | 'barSync'
   readonly 'helper:fragment-param-commit': 'fragmentParamCommit' | 'withoutParamDrafts'
   readonly 'helper:outline-menu': 'menuItems'
@@ -750,7 +739,7 @@ export type IProjectUnitExports = {
     | 'MOTION_PRESETS'
     | 'nodeExtrasFields'
     | 'shownExtrasFields'
-  readonly 'helper:event-options': 'handledEvents' | 'addableEvents'
+  readonly 'helper:event-options': 'handledEvents' | 'addableEvents' | 'eventOptions'
   readonly 'helper:step-rows': 'stepRows'
   readonly 'helper:project-access': 'isProjectReadOnly'
   readonly 'helper:palette-lists':
@@ -909,39 +898,19 @@ export type IProjectUnitExports = {
   readonly 'part:shadcn:toggle-group-item': 'ShadcnToggleGroupItem'
   readonly 'part:shadcn:tabs-content': 'ShadcnTabsContent'
   readonly 'part:shadcn:badge': 'ShadcnBadge'
-  readonly 'part:studio:library-browser': 'WorkbenchLibraryBrowser'
-  readonly 'part:studio:sidebar': 'StudioSidebar'
-  readonly 'part:studio:asset-picker': 'AssetPicker'
   readonly 'part:studio:code-editor': 'StudioCodeEditor'
-  readonly 'part:studio:a11y-editor': 'StudioA11yEditor'
-  readonly 'part:studio:event-add': 'eventLabel' | 'StudioEventAdd'
-  readonly 'part:studio:audit-table': 'WorkbenchAuditTable'
   readonly 'part:studio:code-block': 'StudioCodeBlock'
-  readonly 'part:studio:theme-token-editor': 'ThemeTokenEditor'
   readonly 'part:studio:shell': 'shellShortcutOf' | 'StudioShell'
   readonly 'part:studio:agent-map-bridge': 'AgentMapBridge'
   readonly 'part:studio:toolbar': 'StudioToolbar'
-  readonly 'part:studio:status-badge': 'StudioStatusBadge'
-  readonly 'part:studio:member-list': 'WorkbenchMemberList'
   readonly 'part:studio:layer-kv-row': 'StudioLayerKvRow'
-  readonly 'part:studio:fragment-editor': 'StudioFragmentEditor'
   readonly 'part:studio:canvas': 'StudioCanvas'
   readonly 'part:studio:drag-source': 'StudioDragSource'
-  readonly 'part:studio:fragments-list': 'StudioFragmentsList'
-  readonly 'part:studio:store-card': 'StudioStoreCard'
   readonly 'part:studio:part-preview': 'StudioPartPreview'
-  readonly 'part:studio:column-header': 'StudioColumnHeader'
   readonly 'part:studio:layout-board': 'StudioLayoutBoard'
-  readonly 'part:studio:preset-preview': 'StudioPresetPreview'
   readonly 'part:studio:drop-target': 'StudioDropTarget'
   readonly 'part:studio:template-banner': 'StudioTemplateBanner'
   readonly 'part:studio:source-row': 'StudioSourceRow'
-  readonly 'part:studio:derive-row': 'StudioDeriveRow'
-  readonly 'part:studio:free-box-row': 'StudioFreeBoxRow'
-  readonly 'part:studio:layouts-list': 'StudioLayoutsList'
-  readonly 'part:studio:command-bar': 'WorkbenchCommandBar'
-  readonly 'part:studio:release-pipeline': 'WorkbenchReleasePipeline'
-  readonly 'part:studio:inspector-section': 'StudioInspectorSection'
   readonly 'part:router:outlet': 'RouterOutlet'
   readonly 'part:router:link': 'RouterLink'
   readonly 'part:graphics:transition': 'GraphicsTransition'
@@ -1303,6 +1272,14 @@ export type IProjectEffectContextMap = {
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
   }
+  readonly 'set-theme-token': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: { readonly ui: IStoreHandle<IProjectStoreState_ui> }
+    readonly resources: {}
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
   readonly 'fragment-param-draft': {
     readonly detail: IProjectModel_studio_action
     readonly stores: {
@@ -1648,6 +1625,7 @@ export type IProjectDeriveDepsMap = {
     readonly project: IProjectStoreState_project
     readonly ui: IProjectStoreState_ui
   }
+  readonly 'theme-token-view': { readonly ui: IProjectStoreState_ui }
   readonly 'column-view': {
     readonly draft: IProjectStoreState_draft
     readonly project: IProjectStoreState_project
@@ -1672,6 +1650,7 @@ export type IProjectDeriveDepsMap = {
   readonly 'selection-depth': {
     readonly draft: IProjectStoreState_draft
     readonly project: IProjectStoreState_project
+    readonly ui: IProjectStoreState_ui
   }
   readonly 'prop-field-view': {
     readonly draft: IProjectStoreState_draft
@@ -1679,6 +1658,7 @@ export type IProjectDeriveDepsMap = {
     readonly ui: IProjectStoreState_ui
   }
   readonly 'agent-map-view': { readonly ui: IProjectStoreState_ui }
+  readonly 'asset-view': { readonly ui: IProjectStoreState_ui }
   readonly 'unit-config-view': {
     readonly project: IProjectStoreState_project
     readonly ui: IProjectStoreState_ui

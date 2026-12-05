@@ -236,7 +236,8 @@ describe('state view', () => {
       Object.keys(
         computeSelectionDepth({
           draft: { page: PAGE, selected: 'reload' },
-          project: { state: STATE }
+          project: { state: STATE },
+          ui: uiInitial
         })
       )
     ).not.toContain('supportedStates')

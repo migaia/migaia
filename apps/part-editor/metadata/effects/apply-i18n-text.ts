@@ -17,8 +17,8 @@ import type { IUiState } from '../stores/ui.ts'
 import type { IPage, IState } from '../types.ts'
 
 /**
- * Bilingual text edit: a prop or `aria-*` text of a node (`StudioA11yEditor`, `StudioPropFieldRow`)
- * or a text argument of an event-chain step (`kind: 'step'`, with its event and the path from the
+ * Bilingual text edit: a prop or `aria-*` text of a node (the accessibility section, a prop row) or
+ * a text argument of an event-chain step (`kind: 'step'`, with its event and the path from the
  * chain to the step, such as `['steps', 0, 'then', 1]`).
  */
 export type II18nTextDetail = {
@@ -181,7 +181,7 @@ async function commitI18nText(ctx: II18nExecContext, detail: II18nTextDetail): P
   ctx.stores.project.update((s) => ({ ...s, state: nextState, codeData }))
 }
 
-/** Effect entry point for `StudioA11yEditor` `commitI18n` events. */
+/** Effect entry point for a bilingual text commit event carrying an `II18nTextDetail`. */
 export async function applyI18nText(ctx: IProjectEffectContext<'apply-i18n-text'>): Promise<void> {
   const detail = ctx.detail as II18nTextDetail | undefined
   if (!detail?.kind || !detail?.name) return

@@ -446,42 +446,233 @@
           },
           {
             "id": "presets-preview",
-            "part": "studio:preset-preview",
-            "bind": {
-              "files": {
-                "derive": "presets-view",
-                "select": "files"
-              },
-              "activeFile": {
-                "derive": "presets-view",
-                "select": "activeFile"
-              },
-              "status": {
-                "derive": "presets-view",
-                "select": "status"
-              },
-              "locale": {
-                "store": "ui",
-                "select": "locale"
-              }
+            "part": "shadcn:stack",
+            "className": "h-full min-h-0 gap-3 rounded-xl border border-border bg-card py-3",
+            "props": {
+              "testId": "preset-file-preview"
             },
-            "on": {
-              "selectFile": {
-                "steps": [
+            "children": [
+              {
+                "id": "presets-preview-head",
+                "part": "shadcn:stack",
+                "className": "flex-row items-center justify-between gap-2 px-4",
+                "children": [
                   {
-                    "set": {
-                      "store": "presets",
-                      "select": "activeFile"
-                    },
-                    "value": {
-                      "$event": true
-                    }
+                    "id": "presets-preview-heading",
+                    "part": "shadcn:stack",
+                    "className": "flex-row items-center gap-2",
+                    "children": [
+                      {
+                        "id": "presets-preview-title",
+                        "part": "shadcn:text",
+                        "className": "text-xs font-semibold uppercase tracking-wide text-muted-foreground",
+                        "props": {
+                          "variant": "inherit",
+                          "text": {
+                            "$t": "studio:presetFilesTitle"
+                          }
+                        }
+                      },
+                      {
+                        "id": "presets-preview-count",
+                        "part": "shadcn:badge",
+                        "className": "font-mono text-[10px]",
+                        "props": {
+                          "variant": "secondary"
+                        },
+                        "bind": {
+                          "text": {
+                            "derive": "presets-view",
+                            "select": "fileCountLabel"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "presets-preview-actions",
+                    "part": "shadcn:stack",
+                    "className": "flex-row items-center gap-2",
+                    "children": [
+                      {
+                        "id": "presets-preview-reload",
+                        "part": "shadcn:button",
+                        "props": {
+                          "variant": "outline",
+                          "label": {
+                            "$t": "studio:presetReloadBtn"
+                          }
+                        },
+                        "on": {
+                          "press": "load-presets"
+                        }
+                      },
+                      {
+                        "id": "presets-preview-save",
+                        "part": "shadcn:button",
+                        "props": {
+                          "label": {
+                            "$t": "studio:presetSaveDiskBtn"
+                          }
+                        },
+                        "on": {
+                          "press": "save-preset"
+                        }
+                      }
+                    ]
                   }
                 ]
               },
-              "reload": "load-presets",
-              "save": "save-preset"
-            }
+              {
+                "id": "presets-preview-body",
+                "part": "shadcn:stack",
+                "className": "min-h-0 flex-1 gap-3 px-4",
+                "children": [
+                  {
+                    "id": "presets-preview-status",
+                    "part": "shadcn:text",
+                    "when": {
+                      "derive": "presets-view",
+                      "select": "hasStatus"
+                    },
+                    "className": "rounded bg-muted px-2.5 py-1.5 font-mono text-[11px] text-muted-foreground",
+                    "props": {
+                      "variant": "inherit"
+                    },
+                    "bind": {
+                      "text": {
+                        "derive": "presets-view",
+                        "select": "status"
+                      }
+                    }
+                  },
+                  {
+                    "id": "presets-preview-files",
+                    "part": "shadcn:stack",
+                    "className": "flex-row flex-wrap gap-1.5",
+                    "props": {
+                      "testId": "preset-file-list"
+                    },
+                    "template": {
+                      "rows": {
+                        "derive": "presets-view",
+                        "select": "fileRows"
+                      },
+                      "itemKey": "path"
+                    },
+                    "children": [
+                      {
+                        "id": "presets-preview-file",
+                        "part": "shadcn:button",
+                        "className": "font-mono text-[11px]",
+                        "props": {
+                          "size": "sm",
+                          "label": {
+                            "$item": "path"
+                          },
+                          "variant": {
+                            "$item": "variant"
+                          }
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "presets",
+                                  "select": "activeFile"
+                                },
+                                "value": {
+                                  "$item": "path"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "presets-preview-current",
+                    "part": "shadcn:stack",
+                    "className": "min-h-0 flex-1 gap-1.5",
+                    "when": {
+                      "derive": "presets-view",
+                      "select": "hasCurrentFile"
+                    },
+                    "children": [
+                      {
+                        "id": "presets-preview-current-head",
+                        "part": "shadcn:stack",
+                        "className": "flex-row items-center justify-between text-[11px] text-muted-foreground",
+                        "children": [
+                          {
+                            "id": "presets-preview-path",
+                            "part": "shadcn:text",
+                            "className": "font-mono font-medium text-foreground",
+                            "props": {
+                              "variant": "inherit"
+                            },
+                            "bind": {
+                              "text": {
+                                "derive": "presets-view",
+                                "select": "currentFile.path"
+                              }
+                            }
+                          },
+                          {
+                            "id": "presets-preview-block",
+                            "part": "shadcn:badge",
+                            "className": "font-mono text-[10px]",
+                            "props": {
+                              "variant": "outline"
+                            },
+                            "bind": {
+                              "text": {
+                                "derive": "presets-view",
+                                "select": "currentFile.blockLabel"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "presets-preview-content",
+                        "part": "shadcn:text",
+                        "className": "block max-h-[420px] flex-1 overflow-auto whitespace-pre rounded-md border border-border bg-muted/50 p-3 font-mono text-[11px] leading-relaxed",
+                        "props": {
+                          "variant": "inherit",
+                          "testId": "preset-file-content"
+                        },
+                        "bind": {
+                          "text": {
+                            "derive": "presets-view",
+                            "select": "currentFile.content"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "presets-preview-empty",
+                    "part": "shadcn:text",
+                    "when": {
+                      "$not": {
+                        "derive": "presets-view",
+                        "select": "hasCurrentFile"
+                      }
+                    },
+                    "className": "text-xs text-muted-foreground",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$t": "studio:presetNoFiles"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
           }
         ]
       }

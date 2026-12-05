@@ -29,13 +29,9 @@ import {
   run_structure_op,
   run_remove_node,
   useDerive_fragment_save_view,
-  useDerive_designer_view,
-  store_designer,
-  type IState_designer,
   run_open_layout_designer,
+  useDerive_designer_view,
   useDerive_fragments_view,
-  store_fragment,
-  type IState_fragment,
   run_open_fragment_editor,
   useDerive_palette_view,
   run_toggle_palette_favourite,
@@ -49,6 +45,7 @@ import {
   run_designer_field,
   run_designer_write,
   run_designer_save,
+  store_designer,
   run_designer_select,
   run_designer_apply,
   useDerive_selection,
@@ -67,8 +64,9 @@ import {
   useDerive_surface_view,
   useDerive_state_view,
   run_apply_state,
+  run_set_theme_token,
+  useDerive_theme_token_view,
   useDerive_selection_depth,
-  run_apply_i18n_text,
   useDerive_dataset_view,
   useDerive_boundary_view,
   useDerive_layer_extras_view,
@@ -86,6 +84,7 @@ import {
   useDerive_unit_draft_view,
   run_unit_draft_change,
   run_create_unit,
+  useDerive_asset_view,
   useDerive_unit_config_view,
   run_open_source,
   run_save_unit_config,
@@ -135,15 +134,16 @@ import { ShadcnDialogTitle as Part_shadcn_dialog_title } from '@migaia/part-plug
 import { ShadcnDialogFooter as Part_shadcn_dialog_footer } from '@migaia/part-plugin-shadcn/parts/dialog-footer'
 import { ShadcnDialogContent as Part_shadcn_dialog_content } from '@migaia/part-plugin-shadcn/parts/dialog-content'
 import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/parts/dialog'
-import { StudioLayoutsList as Part_studio_layouts_list } from '@migaia/part-plugin-studio/parts/layouts-list'
-import { StudioFragmentsList as Part_studio_fragments_list } from '@migaia/part-plugin-studio/parts/fragments-list'
 import { ShadcnSection as Part_shadcn_section } from '@migaia/part-plugin-shadcn/parts/section'
+import { ShadcnResizablePanel as Part_shadcn_resizable_panel } from '@migaia/part-plugin-shadcn/parts/resizable-panel'
+import { ShadcnResizableHandle as Part_shadcn_resizable_handle } from '@migaia/part-plugin-shadcn/parts/resizable-handle'
 import { StudioDragSource as Part_studio_drag_source } from '@migaia/part-plugin-studio/parts/drag-source'
 import { ShadcnHoverCardTrigger as Part_shadcn_hover_card_trigger } from '@migaia/part-plugin-shadcn/parts/hover-card-trigger'
 import { StudioPartPreview as Part_studio_part_preview } from '@migaia/part-plugin-studio/parts/part-preview'
 import { ShadcnHoverCardContent as Part_shadcn_hover_card_content } from '@migaia/part-plugin-shadcn/parts/hover-card-content'
 import { ShadcnHoverCard as Part_shadcn_hover_card } from '@migaia/part-plugin-shadcn/parts/hover-card'
-import { StudioSidebar as Part_studio_sidebar } from '@migaia/part-plugin-studio/parts/sidebar'
+import { ShadcnScrollArea as Part_shadcn_scroll_area } from '@migaia/part-plugin-shadcn/parts/scroll-area'
+import { ShadcnResizable as Part_shadcn_resizable } from '@migaia/part-plugin-shadcn/parts/resizable'
 import { StudioCanvas as Part_studio_canvas } from '@migaia/part-plugin-studio/parts/canvas'
 import { useCanvasOverlay as hookFn_canvas_overlay } from '../../../metadata/hooks/canvas-overlay.ts'
 import { ShadcnTabsTrigger as Part_shadcn_tabs_trigger } from '@migaia/part-plugin-shadcn/parts/tabs-trigger'
@@ -154,16 +154,13 @@ import { ShadcnHeading as Part_shadcn_heading } from '@migaia/part-plugin-shadcn
 import { StudioLayoutBoard as Part_studio_layout_board } from '@migaia/part-plugin-studio/parts/layout-board'
 import { StudioCodeBlock as Part_studio_code_block } from '@migaia/part-plugin-studio/parts/code-block'
 import { StudioTemplateBanner as Part_studio_template_banner } from '@migaia/part-plugin-studio/parts/template-banner'
+import { ShadcnCollapsibleTrigger as Part_shadcn_collapsible_trigger } from '@migaia/part-plugin-shadcn/parts/collapsible-trigger'
 import { ShadcnLabel as Part_shadcn_label } from '@migaia/part-plugin-shadcn/parts/label'
 import { ShadcnSwitch as Part_shadcn_switch } from '@migaia/part-plugin-shadcn/parts/switch'
-import { StudioInspectorSection as Part_studio_inspector_section } from '@migaia/part-plugin-studio/parts/inspector-section'
-import { StudioFreeBoxRow as Part_studio_free_box_row } from '@migaia/part-plugin-studio/parts/free-box-row'
-import { StudioColumnHeader as Part_studio_column_header } from '@migaia/part-plugin-studio/parts/column-header'
+import { ShadcnCollapsibleContent as Part_shadcn_collapsible_content } from '@migaia/part-plugin-shadcn/parts/collapsible-content'
+import { ShadcnCollapsible as Part_shadcn_collapsible } from '@migaia/part-plugin-shadcn/parts/collapsible'
 import { ShadcnCheckbox as Part_shadcn_checkbox } from '@migaia/part-plugin-shadcn/parts/checkbox'
-import { StudioEventAdd as Part_studio_event_add } from '@migaia/part-plugin-studio/parts/event-add'
 import { StudioLayerKvRow as Part_studio_layer_kv_row } from '@migaia/part-plugin-studio/parts/layer-kv-row'
-import { ThemeTokenEditor as Part_studio_theme_token_editor } from '@migaia/part-plugin-studio/parts/theme-token-editor'
-import { StudioA11yEditor as Part_studio_a11y_editor } from '@migaia/part-plugin-studio/parts/a11y-editor'
 import { ShadcnAlertDialogTitle as Part_shadcn_alert_dialog_title } from '@migaia/part-plugin-shadcn/parts/alert-dialog-title'
 import { ShadcnAlertDialogDescription as Part_shadcn_alert_dialog_description } from '@migaia/part-plugin-shadcn/parts/alert-dialog-description'
 import { ShadcnAlertDialogCancel as Part_shadcn_alert_dialog_cancel } from '@migaia/part-plugin-shadcn/parts/alert-dialog-cancel'
@@ -171,13 +168,9 @@ import { ShadcnAlertDialogAction as Part_shadcn_alert_dialog_action } from '@mig
 import { ShadcnAlertDialogContent as Part_shadcn_alert_dialog_content } from '@migaia/part-plugin-shadcn/parts/alert-dialog-content'
 import { ShadcnAlertDialog as Part_shadcn_alert_dialog } from '@migaia/part-plugin-shadcn/parts/alert-dialog'
 import { StudioCodeEditor as Part_studio_code_editor } from '@migaia/part-plugin-studio/parts/code-editor'
-import { StudioFragmentEditor as Part_studio_fragment_editor } from '@migaia/part-plugin-studio/parts/fragment-editor'
 import { ShadcnTextarea as Part_shadcn_textarea } from '@migaia/part-plugin-shadcn/parts/textarea'
-import { AssetPicker as Part_studio_asset_picker } from '@migaia/part-plugin-studio/parts/asset-picker'
-import { StudioStoreCard as Part_studio_store_card } from '@migaia/part-plugin-studio/parts/store-card'
 import { StudioSourceRow as Part_studio_source_row } from '@migaia/part-plugin-studio/parts/source-row'
 import { useLiveTick as hookFn_live_tick } from '../../../metadata/hooks/live-tick.ts'
-import { StudioDeriveRow as Part_studio_derive_row } from '@migaia/part-plugin-studio/parts/derive-row'
 import { GraphicsFocusGlow as Part_graphics_focus_glow } from '@migaia/part-plugin-graphics/parts/focus-glow'
 import { GraphicsGraphMap3d as Part_graphics_graph_map_3d } from '@migaia/part-plugin-graphics/parts/graph-map-3d'
 import { ShadcnSegment as Part_shadcn_segment } from '@migaia/part-plugin-shadcn/parts/segment'
@@ -191,21 +184,17 @@ const sel_ui_userEmail = (s: IState_ui) => s.userEmail
 const sel_ui_themeMode = (s: IState_ui) => s.themeMode
 const sel_draft_dragPart = (s: IState_draft) => s.dragPart
 const sel_ui_fragmentSaveOpen = (s: IState_ui) => s.fragmentSaveOpen
-const sel_designer_layoutId = (s: IState_designer) => s.layoutId
-const sel_ui_locale = (s: IState_ui) => s.locale
-const sel_fragment_id = (s: IState_fragment) => s.id
 const sel_ui_paletteQuery = (s: IState_ui) => s.paletteQuery
+const sel_ui_locale = (s: IState_ui) => s.locale
 const sel_ui_frameKey = (s: IState_ui) => s.frameKey
 const sel_ui_selectMode = (s: IState_ui) => s.selectMode
-const sel_ui_showGrid = (s: IState_ui) => s.showGrid
 const sel_draft_selected = (s: IState_draft) => s.selected
 const sel_draft_hovered = (s: IState_draft) => s.hovered
 const sel_draft_page = (s: IState_draft) => s.page
-const sel_draft_multiSelectMode = (s: IState_draft) => s.multiSelectMode
 const sel_ui_previewState = (s: IState_ui) => s.previewState
 const sel_ui_overlayPreview = (s: IState_ui) => s.overlayPreview
+const sel_ui_showGrid = (s: IState_ui) => s.showGrid
 const sel_ui_tab = (s: IState_ui) => s.tab
-const sel_ui_resolvedTheme = (s: IState_ui) => s.resolvedTheme
 const sel_ui_datasetDraftKey = (s: IState_ui) => s.datasetDraftKey
 const sel_ui_datasetDraftValue = (s: IState_ui) => s.datasetDraftValue
 const sel_behaviour_path = (s: IState_behaviour) => s.path
@@ -215,6 +204,8 @@ const sel_behaviour_draft = (s: IState_behaviour) => s.draft
 const sel_ui_unitDraftKind = (s: IState_ui) => s.unitDraftKind
 const sel_ui_unitDraftId = (s: IState_ui) => s.unitDraftId
 const sel_ui_unitDraftSource = (s: IState_ui) => s.unitDraftSource
+const sel_ui_assetPropName = (s: IState_ui) => s.assetPropName
+const sel_ui_assetHash = (s: IState_ui) => s.assetHash
 const sel_project_newStoreId = (s: IState_project) => s.newStoreId
 const sel_project_storeMsg = (s: IState_project) => s.storeMsg
 const sel_ui_graphSearch = (s: IState_ui) => s.graphSearch
@@ -3833,43 +3824,21 @@ const Node_fragment_save = memo(function Node_fragment_save() {
   )
 })
 
-/** Node "layouts-list" · part studio:layouts-list · pages/editor.json */
-const Node_layouts_list = memo(function Node_layouts_list() {
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const layouts = (useDerive_designer_view() as any)?.['layouts']
-  const activeId = useSelect(store_designer, sel_designer_layoutId)
-  const locale = useSelect(store_ui, sel_ui_locale)
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
-  const genRef_open = useRef(0)
-  const onOpen = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_open.current
-    try {
-      await run_open_layout_designer(detail)
-      if (!mountedRef.current || genRef_open.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_open.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
+/** Node "layouts-title" · part shadcn:text · pages/editor.json */
+const Node_layouts_title = memo(function Node_layouts_title() {
+  const t = useT(i18n)
   return (
-    <Part_studio_layouts_list
-      layouts={layouts}
-      activeId={activeId}
-      locale={locale}
-      readOnly={readOnly}
-      onOpen={onOpen}
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:layoutsTitle')}
+      className={'text-[11px] font-medium text-muted-foreground'}
     />
   )
 })
 
-/** Node "fragments-list" · part studio:fragments-list · pages/editor.json */
-const Node_fragments_list = memo(function Node_fragments_list() {
+/** Node "layouts-add" · part shadcn:button · pages/editor.json */
+const Node_layouts_add = memo(function Node_layouts_add() {
+  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -3877,27 +3846,311 @@ const Node_fragments_list = memo(function Node_fragments_list() {
       mountedRef.current = false
     }
   }, [])
-  const fragments = (useDerive_fragments_view() as any)?.['fragments']
-  const activeId = useSelect(store_fragment, sel_fragment_id)
-  const locale = useSelect(store_ui, sel_ui_locale)
-  const genRef_open = useRef(0)
-  const onOpen = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_open.current
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const genRef_press = useRef(0)
+  const onPress = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_press.current
     try {
-      await run_open_fragment_editor(detail)
-      if (!mountedRef.current || genRef_open.current !== __gen) return
+      await run_open_layout_designer({})
+      if (!mountedRef.current || genRef_press.current !== __gen) return
     } catch (__unhandled) {
-      if (!mountedRef.current || genRef_open.current !== __gen) return
+      if (!mountedRef.current || genRef_press.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
   return (
-    <Part_studio_fragments_list
-      fragments={fragments}
-      activeId={activeId}
-      locale={locale}
-      onOpen={onOpen}
+    <Part_shadcn_button
+      variant={'outline'}
+      size={'sm'}
+      testId={'editor-add-layout-btn'}
+      label={t('studio:addLayout')}
+      disabled={disabled}
+      className={
+        'h-7 rounded-[6px] px-2 text-[11px] disabled:cursor-not-allowed disabled:opacity-45'
+      }
+      onPress={onPress}
     />
+  )
+})
+
+/** Node "layouts-add-trigger" · part shadcn:tooltip-trigger · pages/editor.json */
+const Node_layouts_add_trigger = memo(function Node_layouts_add_trigger() {
+  return (
+    <Part_shadcn_tooltip_trigger>
+      <Node_layouts_add />
+    </Part_shadcn_tooltip_trigger>
+  )
+})
+
+/** Node "layouts-add-tip-name" · part shadcn:text · pages/editor.json */
+const Node_layouts_add_tip_name = memo(function Node_layouts_add_tip_name() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text variant={'inherit'} text={t('studio:addLayout')} className={'font-medium'} />
+  )
+})
+
+/** Node "layouts-add-tip-desc" · part shadcn:text · pages/editor.json */
+const Node_layouts_add_tip_desc = memo(function Node_layouts_add_tip_desc() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:addLayoutDesc')}
+      className={'text-[11px] leading-snug opacity-85'}
+    />
+  )
+})
+
+/** Node "layouts-add-tip-reason" · part shadcn:text · pages/editor.json */
+const Node_layouts_add_tip_reason = memo(function Node_layouts_add_tip_reason() {
+  const t = useT(i18n)
+  const cond_0 = (useDerive_toolbar_view() as any)?.['readOnly']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:addLayoutReadOnlyReason')}
+      className={'text-[11px] leading-snug text-amber-300'}
+    />
+  )
+})
+
+/** Node "layouts-add-tip-content" · part shadcn:tooltip-content · pages/editor.json */
+const Node_layouts_add_tip_content = memo(function Node_layouts_add_tip_content() {
+  return (
+    <Part_shadcn_tooltip_content
+      side={'bottom'}
+      className={'flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left'}
+    >
+      <Node_layouts_add_tip_name />
+      <Node_layouts_add_tip_desc />
+      <Node_layouts_add_tip_reason />
+    </Part_shadcn_tooltip_content>
+  )
+})
+
+/** Node "layouts-add-tip" · part shadcn:tooltip · pages/editor.json */
+const Node_layouts_add_tip = memo(function Node_layouts_add_tip() {
+  return (
+    <Part_shadcn_tooltip>
+      <Node_layouts_add_trigger />
+      <Node_layouts_add_tip_content />
+    </Part_shadcn_tooltip>
+  )
+})
+
+/** Node "layouts-head" · part shadcn:stack · pages/editor.json */
+const Node_layouts_head = memo(function Node_layouts_head() {
+  return (
+    <Part_shadcn_stack direction={'row'} justify={'between'} align={'center'} gap={'2'}>
+      <Node_layouts_title />
+      <Node_layouts_add_tip />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "layouts-empty" · part shadcn:text · pages/editor.json */
+const Node_layouts_empty = memo(function Node_layouts_empty() {
+  const t = useT(i18n)
+  const cond_0 = (useDerive_designer_view() as any)?.['hasLayouts']
+  if (cond_0) return null
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:layoutsEmpty')}
+      className={'px-1 text-[11px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "layouts-entry" · part shadcn:button · pages/editor.json */
+const Node_layouts_entry = memo(function Node_layouts_entry(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const attr_aria_current = (item as any)?.['current']
+  const attrs = useMemo(() => ({ 'aria-current': attr_aria_current }), [attr_aria_current])
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_open_layout_designer({ layoutId: (item as any)?.['id'] })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_button
+      variant={'ghost'}
+      size={'sm'}
+      label={(item as any)?.['label'] as any}
+      disabled={disabled}
+      attrs={attrs}
+      className={
+        'h-7 w-full justify-start truncate px-2 text-left text-xs aria-[current=true]:bg-muted'
+      }
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "layouts-rows" · part shadcn:stack · pages/editor.json */
+const Node_layouts_rows = memo(function Node_layouts_rows() {
+  const tplRows = (useDerive_designer_view() as any)?.['layouts']
+  return (
+    <Part_shadcn_stack className={'min-w-0 gap-0.5'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_layouts_entry
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "layouts-items" · part shadcn:stack · pages/editor.json */
+const Node_layouts_items = memo(function Node_layouts_items() {
+  return (
+    <Part_shadcn_stack testId={'editor-layouts-list'} className={'min-w-0 gap-0.5'}>
+      <Node_layouts_empty />
+      <Node_layouts_rows />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "layouts-list" · part shadcn:stack · pages/editor.json */
+const Node_layouts_list = memo(function Node_layouts_list() {
+  return (
+    <Part_shadcn_stack className={'min-w-0 gap-1.5 border-t border-border/60 pt-2'}>
+      <Node_layouts_head />
+      <Node_layouts_items />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "fragments-title" · part shadcn:text · pages/editor.json */
+const Node_fragments_title = memo(function Node_fragments_title() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:fragmentsTitle')}
+      className={'text-[11px] font-medium text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "fragments-empty" · part shadcn:text · pages/editor.json */
+const Node_fragments_empty = memo(function Node_fragments_empty() {
+  const t = useT(i18n)
+  const cond_0 = (useDerive_fragments_view() as any)?.['hasFragments']
+  if (cond_0) return null
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:fragmentsEmpty')}
+      className={'px-1 text-[11px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "fragments-entry" · part shadcn:button · pages/editor.json */
+const Node_fragments_entry = memo(function Node_fragments_entry(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const attr_aria_current = (item as any)?.['current']
+  const attrs = useMemo(() => ({ 'aria-current': attr_aria_current }), [attr_aria_current])
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_open_fragment_editor({ fragmentId: (item as any)?.['id'] })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_button
+      variant={'ghost'}
+      size={'sm'}
+      label={(item as any)?.['label'] as any}
+      attrs={attrs}
+      className={
+        'h-7 w-full justify-start truncate px-2 text-left text-xs aria-[current=true]:bg-muted'
+      }
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "fragments-rows" · part shadcn:stack · pages/editor.json */
+const Node_fragments_rows = memo(function Node_fragments_rows() {
+  const tplRows = (useDerive_fragments_view() as any)?.['fragments']
+  return (
+    <Part_shadcn_stack className={'min-w-0 gap-0.5'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_fragments_entry
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "fragments-items" · part shadcn:stack · pages/editor.json */
+const Node_fragments_items = memo(function Node_fragments_items() {
+  return (
+    <Part_shadcn_stack testId={'editor-fragments-list'} className={'min-w-0 gap-0.5'}>
+      <Node_fragments_empty />
+      <Node_fragments_rows />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "fragments-list" · part shadcn:stack · pages/editor.json */
+const Node_fragments_list = memo(function Node_fragments_list() {
+  return (
+    <Part_shadcn_stack className={'min-w-0 gap-1.5 border-t border-border/60 pt-2'}>
+      <Node_fragments_title />
+      <Node_fragments_items />
+    </Part_shadcn_stack>
   )
 })
 
@@ -3911,6 +4164,44 @@ const Node_outline_section = memo(function Node_outline_section() {
       <Node_layouts_list />
       <Node_fragments_list />
     </Part_shadcn_section>
+  )
+})
+
+/** Node "left-rail-outline" · part shadcn:stack · pages/editor.json */
+const Node_left_rail_outline = memo(function Node_left_rail_outline() {
+  return (
+    <Part_shadcn_stack
+      testId={'outline-scroll-pane'}
+      className={
+        'box-border h-full w-full max-w-full min-w-0 gap-3 overflow-x-hidden overflow-y-auto p-3 pb-6'
+      }
+    >
+      <Node_outline_section />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "left-rail-top" · part shadcn:resizable-panel · pages/editor.json */
+const Node_left_rail_top = memo(function Node_left_rail_top() {
+  return (
+    <Part_shadcn_resizable_panel side={'start'} className={'min-h-[120px] min-w-0 overflow-hidden'}>
+      <Node_left_rail_outline />
+    </Part_shadcn_resizable_panel>
+  )
+})
+
+/** Node "left-rail-handle" · part shadcn:resizable-handle · pages/editor.json */
+const Node_left_rail_handle = memo(function Node_left_rail_handle() {
+  const t = useT(i18n)
+  const attr_aria_label = t('studio:resizeOutlineAria')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  return (
+    <Part_shadcn_resizable_handle
+      withHandle={true}
+      testId={'left-pane-resizer'}
+      attrs={attrs}
+      className={'h-2 border-y border-border bg-muted/40 hover:bg-primary/20'}
+    />
   )
 })
 
@@ -4853,14 +5144,67 @@ const Node_left_palette_pane = memo(function Node_left_palette_pane() {
   )
 })
 
-/** Node "left-rail" · part studio:sidebar · pages/editor.json */
-const Node_left_rail = memo(function Node_left_rail() {
-  const locale = useSelect(store_ui, sel_ui_locale)
+/** Node "left-rail-palette" · part shadcn:stack · pages/editor.json */
+const Node_left_rail_palette = memo(function Node_left_rail_palette() {
   return (
-    <Part_studio_sidebar side={'left'} split={true} locale={locale}>
-      <Node_outline_section />
+    <Part_shadcn_stack
+      className={'box-border w-full max-w-full min-w-0 gap-4 overflow-x-hidden p-3'}
+    >
       <Node_left_palette_pane />
-    </Part_studio_sidebar>
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "left-rail-scroll" · part shadcn:scroll-area · pages/editor.json */
+const Node_left_rail_scroll = memo(function Node_left_rail_scroll() {
+  return (
+    <Part_shadcn_scroll_area
+      className={
+        'h-full w-full max-w-full min-w-0 overflow-x-hidden [&_[data-slot=scroll-area-viewport]]:!overflow-x-hidden [&_[data-slot=scroll-area-viewport]>div]:!block [&_[data-slot=scroll-area-viewport]>div]:!w-full [&_[data-slot=scroll-area-viewport]>div]:!max-w-full [&_[data-slot=scroll-area-viewport]>div]:!min-w-0'
+      }
+    >
+      <Node_left_rail_palette />
+    </Part_shadcn_scroll_area>
+  )
+})
+
+/** Node "left-rail-bottom" · part shadcn:resizable-panel · pages/editor.json */
+const Node_left_rail_bottom = memo(function Node_left_rail_bottom() {
+  return (
+    <Part_shadcn_resizable_panel side={'end'} className={'min-h-0 min-w-0 overflow-hidden'}>
+      <Node_left_rail_scroll />
+    </Part_shadcn_resizable_panel>
+  )
+})
+
+/** Node "left-rail-split" · part shadcn:resizable · pages/editor.json */
+const Node_left_rail_split = memo(function Node_left_rail_split() {
+  return (
+    <Part_shadcn_resizable
+      direction={'vertical'}
+      defaultSize={38}
+      minSize={20}
+      maxSize={75}
+      className={'h-full min-h-0 rounded-none border-0'}
+    >
+      <Node_left_rail_top />
+      <Node_left_rail_handle />
+      <Node_left_rail_bottom />
+    </Part_shadcn_resizable>
+  )
+})
+
+/** Node "left-rail" · part shadcn:stack · pages/editor.json */
+const Node_left_rail = memo(function Node_left_rail() {
+  return (
+    <Part_shadcn_stack
+      element={'aside'}
+      className={
+        'border-r border-border box-border min-h-0 max-w-full min-w-0 overflow-hidden bg-sidebar'
+      }
+    >
+      <Node_left_rail_split />
+    </Part_shadcn_stack>
   )
 })
 
@@ -5256,17 +5600,14 @@ const Node_canvas_stage = memo(function Node_canvas_stage() {
   const src = (useDerive_toolbar_view() as any)?.['previewUrl']
   const frameKey = useSelect(store_ui, sel_ui_frameKey)
   const selectMode = useSelect(store_ui, sel_ui_selectMode)
-  const showGrid = useSelect(store_ui, sel_ui_showGrid)
   const dragPart = useSelect(store_draft, sel_draft_dragPart)
   const selected = useSelect(store_draft, sel_draft_selected)
   const hovered = useSelect(store_draft, sel_draft_hovered)
   const page = useSelect(store_draft, sel_draft_page)
   const units = (useDerive_toolbar_view() as any)?.['units']
-  const multiSelectMode = useSelect(store_draft, sel_draft_multiSelectMode)
   const previewState = useSelect(store_ui, sel_ui_previewState)
   const writePhase = (useDerive_toolbar_view() as any)?.['statusPhase']
   const locale = useSelect(store_ui, sel_ui_locale)
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
   const overlayPreview = useSelect(store_ui, sel_ui_overlayPreview)
   const genRef_select = useRef(0)
   const onSelect = useCallback(async (detail?: unknown) => {
@@ -5323,28 +5664,6 @@ const Node_canvas_stage = memo(function Node_canvas_stage() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  const genRef_structureAction = useRef(0)
-  const onStructureAction = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_structureAction.current
-    try {
-      await run_structure_op(detail)
-      if (!mountedRef.current || genRef_structureAction.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_structureAction.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  const genRef_removeNode = useRef(0)
-  const onRemoveNode = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_removeNode.current
-    try {
-      await run_remove_node(detail)
-      if (!mountedRef.current || genRef_removeNode.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_removeNode.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
   const onOverlayClosed = useCallback(async (_detail?: unknown) => {
     try {
       store_ui.setField('overlayPreview', '')
@@ -5360,28 +5679,102 @@ const Node_canvas_stage = memo(function Node_canvas_stage() {
         src={src}
         frameKey={frameKey}
         selectMode={selectMode}
-        showGrid={showGrid}
         dragPart={dragPart}
         selected={selected}
         hovered={hovered}
         page={page}
         units={units}
-        multiSelectMode={multiSelectMode}
         previewState={previewState}
         writePhase={writePhase}
         locale={locale}
-        readOnly={readOnly}
         overlayPreview={overlayPreview}
         onSelect={onSelect}
         onHover={onHover}
         onDropPart={onDropPart}
         onMoveFree={onMoveFree}
         onPaint={onPaint}
-        onStructureAction={onStructureAction}
-        onRemoveNode={onRemoveNode}
         onOverlayClosed={onOverlayClosed}
       />
     </NodeErrorBoundary>
+  )
+})
+
+/** Node "canvas-dot-grid" · part shadcn:stack · pages/editor.json */
+const Node_canvas_dot_grid = memo(function Node_canvas_dot_grid() {
+  const cond_0 = useSelect(store_ui, sel_ui_showGrid)
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack
+      testId={'editor-dot-grid'}
+      className={
+        'pointer-events-none absolute inset-0 bg-[radial-gradient(circle,currentColor_1px,transparent_1px)] bg-[length:8px_8px] text-border/60 opacity-45'
+      }
+    />
+  )
+})
+
+/** Node "canvas-surface" · part shadcn:stack · pages/editor.json */
+const Node_canvas_surface = memo(function Node_canvas_surface() {
+  return (
+    <Part_shadcn_stack className={'relative min-h-0 flex-1 overflow-hidden'}>
+      <Node_canvas_stage />
+      <Node_canvas_dot_grid />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "canvas-menu" · part shadcn:context-menu · pages/editor.json */
+const Node_canvas_menu = memo(function Node_canvas_menu() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const items = (useDerive_outline_view() as any)?.['selectedMenuItems']
+  const genRef_select = useRef(0)
+  const onSelect = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_select.current
+    try {
+      if (detail === 'move-up') {
+        await run_structure_op({ op: 'move', delta: -1 })
+        if (!mountedRef.current || genRef_select.current !== __gen) return
+      }
+      if (detail === 'move-down') {
+        await run_structure_op({ op: 'move', delta: 1 })
+        if (!mountedRef.current || genRef_select.current !== __gen) return
+      }
+      if (detail === 'duplicate') {
+        await run_structure_op({ op: 'copy' })
+        if (!mountedRef.current || genRef_select.current !== __gen) return
+      }
+      if (detail === 'wrap-fragment') {
+        store_ui.setField('fragmentDraft', { zh: '', en: '', id: '', idEdited: false })
+      }
+      if (detail === 'wrap-fragment') {
+        store_ui.setField('fragmentSaveOpen', true)
+      }
+      if (detail === 'multi-select') {
+        await run_structure_op({ op: 'toggle-multi-select' })
+        if (!mountedRef.current || genRef_select.current !== __gen) return
+      }
+      if (detail === 'delete') {
+        await run_remove_node(detail)
+        if (!mountedRef.current || genRef_select.current !== __gen) return
+      }
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_select.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_context_menu
+      items={items}
+      className={'relative flex min-h-0 flex-1 overflow-hidden'}
+      onSelect={onSelect}
+      trigger={<Node_canvas_surface />}
+    />
   )
 })
 
@@ -5396,7 +5789,7 @@ const Node_canvas_device_frame = memo(function Node_canvas_device_frame() {
   return (
     <Part_shadcn_stack gap={'0'} testId={'canvas-device-frame'} attrs={attrs} className={className}>
       <Node_canvas_frame_head />
-      <Node_canvas_stage />
+      <Node_canvas_menu />
     </Part_shadcn_stack>
   )
 })
@@ -7015,6 +7408,32 @@ const Node_template_banner = memo(function Node_template_banner() {
   )
 })
 
+/** Node "section-content-title" · part shadcn:collapsible-trigger · pages/editor.json */
+const Node_section_content_title = memo(function Node_section_content_title() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_collapsible_trigger
+      text={t('studio:sectionContent')}
+      testId={'section-title'}
+      className={'px-0 py-0.5 text-[11px] font-semibold text-foreground hover:bg-transparent'}
+    />
+  )
+})
+
+/** Node "section-content-empty" · part shadcn:text · pages/editor.json */
+const Node_section_content_empty = memo(function Node_section_content_empty() {
+  const t = useT(i18n)
+  const cond_0 = (useDerive_selection() as any)?.['emptyContent']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:emptyContentSection')}
+      className={'text-[11px] leading-snug text-muted-foreground'}
+    />
+  )
+})
+
 /** Node "prop-field-label" · part shadcn:label · pages/editor.json */
 const Node_prop_field_label = memo(function Node_prop_field_label(nodeProps: {
   readonly item: any
@@ -8091,22 +8510,55 @@ const Node_fragment_params = memo(function Node_fragment_params() {
   )
 })
 
-/** Node "section-content" · part studio:inspector-section · pages/editor.json */
-const Node_section_content = memo(function Node_section_content() {
-  const t = useT(i18n)
-  const cond_0 = (useDerive_selection() as any)?.['hasSelection']
-  const empty = (useDerive_selection() as any)?.['emptyContent']
-  if (!cond_0) return null
+/** Node "section-content-fields" · part shadcn:stack · pages/editor.json */
+const Node_section_content_fields = memo(function Node_section_content_fields() {
+  const cond_0 = (useDerive_selection() as any)?.['emptyContent']
+  if (cond_0) return null
   return (
-    <Part_studio_inspector_section
-      sectionId={'content'}
-      title={t('studio:sectionContent')}
-      emptyText={t('studio:emptyContentSection')}
-      empty={empty}
-    >
+    <Part_shadcn_stack className={'min-w-0 max-w-full gap-2'}>
       <Node_props_list />
       <Node_fragment_params />
-    </Part_studio_inspector_section>
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "section-content-body" · part shadcn:collapsible-content · pages/editor.json */
+const Node_section_content_body = memo(function Node_section_content_body() {
+  return (
+    <Part_shadcn_collapsible_content className={'flex min-w-0 max-w-full flex-col gap-2'}>
+      <Node_section_content_empty />
+      <Node_section_content_fields />
+    </Part_shadcn_collapsible_content>
+  )
+})
+
+/** Node "section-content" · part shadcn:collapsible · pages/editor.json */
+const Node_section_content = memo(function Node_section_content() {
+  const cond_0 = (useDerive_selection() as any)?.['hasSelection']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_collapsible
+      defaultOpen={true}
+      testId={'inspector-section-content'}
+      className={
+        'flex min-w-0 max-w-full flex-col gap-2 rounded-lg border border-border bg-card p-2.5 text-xs'
+      }
+    >
+      <Node_section_content_title />
+      <Node_section_content_body />
+    </Part_shadcn_collapsible>
+  )
+})
+
+/** Node "section-layout-title" · part shadcn:collapsible-trigger · pages/editor.json */
+const Node_section_layout_title = memo(function Node_section_layout_title() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_collapsible_trigger
+      text={t('studio:sectionLayout')}
+      testId={'section-title'}
+      className={'px-0 py-0.5 text-[11px] font-semibold text-foreground hover:bg-transparent'}
+    />
   )
 })
 
@@ -8993,48 +9445,27 @@ const Node_layout_editor = memo(function Node_layout_editor() {
   )
 })
 
-/** Node "free-box-row" · part studio:free-box-row · pages/editor.json */
-const Node_free_box_row = memo(function Node_free_box_row() {
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const cond_0 = (useDerive_selection() as any)?.['parentFree']
-  const box = (useDerive_selection() as any)?.['freeBox']
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
-  const genRef_patch = useRef(0)
-  const onPatch = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_patch.current
-    try {
-      await run_patch_node(detail)
-      if (!mountedRef.current || genRef_patch.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_patch.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  if (!cond_0) return null
-  return <Part_studio_free_box_row box={box} readOnly={readOnly} onPatch={onPatch} />
-})
-
-/** Node "section-layout" · part studio:inspector-section · pages/editor.json */
-const Node_section_layout = memo(function Node_section_layout() {
-  const t = useT(i18n)
-  const cond_0 = (useDerive_selection() as any)?.['hasSelection']
-  if (!cond_0) return null
+/** Node "free-box-axis" · part shadcn:text · pages/editor.json */
+const Node_free_box_axis = memo(function Node_free_box_axis(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
   return (
-    <Part_studio_inspector_section sectionId={'layout'} title={t('studio:sectionLayout')}>
-      <Node_layout_editor />
-      <Node_free_box_row />
-    </Part_studio_inspector_section>
+    <Part_shadcn_text
+      text={(item as any)?.['axis'] as any}
+      className={'font-mono text-[10px] text-muted-foreground'}
+    />
   )
 })
 
-/** Node "column-header" · part studio:column-header · pages/editor.json */
-const Node_column_header = memo(function Node_column_header() {
+/** Node "free-box-input" · part shadcn:input · pages/editor.json */
+const Node_free_box_input = memo(function Node_free_box_input(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -9042,18 +9473,204 @@ const Node_column_header = memo(function Node_column_header() {
       mountedRef.current = false
     }
   }, [])
-  const genRef_patch = useRef(0)
-  const onPatch = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_patch.current
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_patch_node({ op: 'style', name: (item as any)?.['axis'], value: detail })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_input
+      type={'number'}
+      value={(item as any)?.['value'] as any}
+      disabled={disabled}
+      readOnly={readOnly}
+      className={'h-7 px-1.5 font-mono text-[11px]'}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "free-box-field" · part shadcn:stack · pages/editor.json */
+const Node_free_box_field = memo(function Node_free_box_field(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack className={'gap-0.5'}>
+      <Node_free_box_axis item={item} itemIndex={itemIndex} />
+      <Node_free_box_input item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "free-box-fields" · part shadcn:stack · pages/editor.json */
+const Node_free_box_fields = memo(function Node_free_box_fields() {
+  const tplRows = (useDerive_selection() as any)?.['freeBoxRows']
+  return (
+    <Part_shadcn_stack className={'grid grid-cols-4 gap-1'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_free_box_field
+          key={String((item as any)?.['axis'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "free-box-row" · part shadcn:stack · pages/editor.json */
+const Node_free_box_row = memo(function Node_free_box_row() {
+  const cond_0 = (useDerive_selection() as any)?.['parentFree']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack>
+      <Node_free_box_fields />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "section-layout-body" · part shadcn:collapsible-content · pages/editor.json */
+const Node_section_layout_body = memo(function Node_section_layout_body() {
+  return (
+    <Part_shadcn_collapsible_content className={'flex min-w-0 max-w-full flex-col gap-2'}>
+      <Node_layout_editor />
+      <Node_free_box_row />
+    </Part_shadcn_collapsible_content>
+  )
+})
+
+/** Node "section-layout" · part shadcn:collapsible · pages/editor.json */
+const Node_section_layout = memo(function Node_section_layout() {
+  const cond_0 = (useDerive_selection() as any)?.['hasSelection']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_collapsible
+      defaultOpen={true}
+      testId={'inspector-section-layout'}
+      className={
+        'flex min-w-0 max-w-full flex-col gap-2 rounded-lg border border-border bg-card p-2.5 text-xs'
+      }
+    >
+      <Node_section_layout_title />
+      <Node_section_layout_body />
+    </Part_shadcn_collapsible>
+  )
+})
+
+/** Node "section-data-title" · part shadcn:collapsible-trigger · pages/editor.json */
+const Node_section_data_title = memo(function Node_section_data_title() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_collapsible_trigger
+      text={t('studio:sectionData')}
+      testId={'section-title'}
+      className={'px-0 py-0.5 text-[11px] font-semibold text-foreground hover:bg-transparent'}
+    />
+  )
+})
+
+/** Node "section-data-empty" · part shadcn:text · pages/editor.json */
+const Node_section_data_empty = memo(function Node_section_data_empty() {
+  const t = useT(i18n)
+  const cond_0 = (useDerive_selection() as any)?.['emptyData']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:emptyDataSection')}
+      className={'text-[11px] leading-snug text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "column-infer" · part shadcn:button · pages/editor.json */
+const Node_column_infer = memo(function Node_column_infer() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const genRef_press = useRef(0)
+  const onPress = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_press.current
     try {
-      await run_patch_node(detail)
-      if (!mountedRef.current || genRef_patch.current !== __gen) return
+      await run_patch_node({ op: 'infer-columns', immediate: true })
+      if (!mountedRef.current || genRef_press.current !== __gen) return
     } catch (__unhandled) {
-      if (!mountedRef.current || genRef_patch.current !== __gen) return
+      if (!mountedRef.current || genRef_press.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  return <Part_studio_column_header onPatch={onPatch} />
+  return (
+    <Part_shadcn_button
+      size={'xs'}
+      variant={'outline'}
+      label={t('studio:columnInfer')}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "column-add" · part shadcn:button · pages/editor.json */
+const Node_column_add = memo(function Node_column_add() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const genRef_press = useRef(0)
+  const onPress = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_press.current
+    try {
+      await run_patch_node({ op: 'column-add', immediate: true })
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_button
+      size={'xs'}
+      variant={'outline'}
+      label={t('studio:columnAdd')}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "column-header" · part shadcn:stack · pages/editor.json */
+const Node_column_header = memo(function Node_column_header() {
+  return (
+    <Part_shadcn_stack className={'flex flex-row items-center justify-end gap-1'}>
+      <Node_column_infer />
+      <Node_column_add />
+    </Part_shadcn_stack>
+  )
 })
 
 /** Node "column-field-input" · part shadcn:input · pages/editor.json */
@@ -10105,22 +10722,69 @@ const Node_context_block = memo(function Node_context_block() {
   )
 })
 
-/** Node "section-data" · part studio:inspector-section · pages/editor.json */
-const Node_section_data = memo(function Node_section_data() {
-  const t = useT(i18n)
-  const cond_0 = (useDerive_selection() as any)?.['hasSelection']
-  const empty = (useDerive_selection() as any)?.['emptyData']
-  if (!cond_0) return null
+/** Node "section-data-fields" · part shadcn:stack · pages/editor.json */
+const Node_section_data_fields = memo(function Node_section_data_fields() {
+  const cond_0 = (useDerive_selection() as any)?.['emptyData']
+  if (cond_0) return null
   return (
-    <Part_studio_inspector_section
-      sectionId={'data'}
-      title={t('studio:sectionData')}
-      emptyText={t('studio:emptyDataSection')}
-      empty={empty}
-    >
+    <Part_shadcn_stack className={'min-w-0 max-w-full gap-2'}>
       <Node_columns_block />
       <Node_context_block />
-    </Part_studio_inspector_section>
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "section-data-body" · part shadcn:collapsible-content · pages/editor.json */
+const Node_section_data_body = memo(function Node_section_data_body() {
+  return (
+    <Part_shadcn_collapsible_content className={'flex min-w-0 max-w-full flex-col gap-2'}>
+      <Node_section_data_empty />
+      <Node_section_data_fields />
+    </Part_shadcn_collapsible_content>
+  )
+})
+
+/** Node "section-data" · part shadcn:collapsible · pages/editor.json */
+const Node_section_data = memo(function Node_section_data() {
+  const cond_0 = (useDerive_selection() as any)?.['hasSelection']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_collapsible
+      defaultOpen={true}
+      testId={'inspector-section-data'}
+      className={
+        'flex min-w-0 max-w-full flex-col gap-2 rounded-lg border border-border bg-card p-2.5 text-xs'
+      }
+    >
+      <Node_section_data_title />
+      <Node_section_data_body />
+    </Part_shadcn_collapsible>
+  )
+})
+
+/** Node "section-interactions-title" · part shadcn:collapsible-trigger · pages/editor.json */
+const Node_section_interactions_title = memo(function Node_section_interactions_title() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_collapsible_trigger
+      text={t('studio:sectionInteractions')}
+      testId={'section-title'}
+      className={'px-0 py-0.5 text-[11px] font-semibold text-foreground hover:bg-transparent'}
+    />
+  )
+})
+
+/** Node "section-interactions-empty" · part shadcn:text · pages/editor.json */
+const Node_section_interactions_empty = memo(function Node_section_interactions_empty() {
+  const t = useT(i18n)
+  const cond_0 = (useDerive_selection() as any)?.['emptyInteractions']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:emptyInteractionsSection')}
+      className={'text-[11px] leading-snug text-muted-foreground'}
+    />
   )
 })
 
@@ -11828,7 +12492,49 @@ const Node_events_list = memo(function Node_events_list() {
   )
 })
 
-/** Node "event-add" · part studio:event-add · pages/editor.json */
+/** Node "event-add-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_event_add_trigger = memo(function Node_event_add_trigger() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_select_trigger
+      size={'sm'}
+      testId={'event-add'}
+      placeholder={t('studio:eventAdd')}
+      className={'h-7 w-full text-xs'}
+    />
+  )
+})
+
+/** Node "event-add-option" · part shadcn:select-item · pages/editor.json */
+const Node_event_add_option = memo(function Node_event_add_option(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const value = (item as any)?.['value']
+  const text = (item as any)?.['label']
+  return <Part_shadcn_select_item value={value} text={text} className={'text-xs'} />
+})
+
+/** Node "event-add-options" · part shadcn:select-content · pages/editor.json */
+const Node_event_add_options = memo(function Node_event_add_options() {
+  const tplRows = (useDerive_selection() as any)?.['addEventOptions']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_event_add_option
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "event-add" · part shadcn:select · pages/editor.json */
 const Node_event_add = memo(function Node_event_add() {
   const mountedRef = useRef(true)
   useEffect(() => {
@@ -11837,39 +12543,75 @@ const Node_event_add = memo(function Node_event_add() {
       mountedRef.current = false
     }
   }, [])
-  const events = (useDerive_selection() as any)?.['addEventOptions']
-  const locale = useSelect(store_ui, sel_ui_locale)
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
-  const genRef_add = useRef(0)
-  const onAdd = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_add.current
+  const disabled = (useDerive_selection() as any)?.['addEventDisabled']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_change.current
     try {
-      await run_add_event(detail)
-      if (!mountedRef.current || genRef_add.current !== __gen) return
+      await run_add_event({ event: detail })
+      if (!mountedRef.current || genRef_change.current !== __gen) return
     } catch (__unhandled) {
-      if (!mountedRef.current || genRef_add.current !== __gen) return
+      if (!mountedRef.current || genRef_change.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  return <Part_studio_event_add events={events} locale={locale} readOnly={readOnly} onAdd={onAdd} />
+  return (
+    <Part_shadcn_select value={''} disabled={disabled} onChange={onChange}>
+      <Node_event_add_trigger />
+      <Node_event_add_options />
+    </Part_shadcn_select>
+  )
 })
 
-/** Node "section-interactions" · part studio:inspector-section · pages/editor.json */
-const Node_section_interactions = memo(function Node_section_interactions() {
-  const t = useT(i18n)
-  const cond_0 = (useDerive_selection() as any)?.['hasSelection']
-  const empty = (useDerive_selection() as any)?.['emptyInteractions']
-  if (!cond_0) return null
+/** Node "section-interactions-fields" · part shadcn:stack · pages/editor.json */
+const Node_section_interactions_fields = memo(function Node_section_interactions_fields() {
+  const cond_0 = (useDerive_selection() as any)?.['emptyInteractions']
+  if (cond_0) return null
   return (
-    <Part_studio_inspector_section
-      sectionId={'interactions'}
-      title={t('studio:sectionInteractions')}
-      emptyText={t('studio:emptyInteractionsSection')}
-      empty={empty}
-    >
+    <Part_shadcn_stack className={'min-w-0 max-w-full gap-2'}>
       <Node_events_list />
       <Node_event_add />
-    </Part_studio_inspector_section>
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "section-interactions-body" · part shadcn:collapsible-content · pages/editor.json */
+const Node_section_interactions_body = memo(function Node_section_interactions_body() {
+  return (
+    <Part_shadcn_collapsible_content className={'flex min-w-0 max-w-full flex-col gap-2'}>
+      <Node_section_interactions_empty />
+      <Node_section_interactions_fields />
+    </Part_shadcn_collapsible_content>
+  )
+})
+
+/** Node "section-interactions" · part shadcn:collapsible · pages/editor.json */
+const Node_section_interactions = memo(function Node_section_interactions() {
+  const cond_0 = (useDerive_selection() as any)?.['hasSelection']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_collapsible
+      defaultOpen={true}
+      testId={'inspector-section-interactions'}
+      className={
+        'flex min-w-0 max-w-full flex-col gap-2 rounded-lg border border-border bg-card p-2.5 text-xs'
+      }
+    >
+      <Node_section_interactions_title />
+      <Node_section_interactions_body />
+    </Part_shadcn_collapsible>
+  )
+})
+
+/** Node "section-appearance-title" · part shadcn:collapsible-trigger · pages/editor.json */
+const Node_section_appearance_title = memo(function Node_section_appearance_title() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_collapsible_trigger
+      text={t('studio:sectionAppearance')}
+      testId={'section-title'}
+      className={'px-0 py-0.5 text-[11px] font-semibold text-foreground hover:bg-transparent'}
+    />
   )
 })
 
@@ -12688,31 +13430,28 @@ const Node_style_list = memo(function Node_style_list() {
   )
 })
 
-/** Node "theme-token-editor" · part studio:theme-token-editor · pages/editor.json */
-const Node_theme_token_editor = memo(function Node_theme_token_editor() {
-  const theme = useSelect(store_ui, sel_ui_resolvedTheme)
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
-  return <Part_studio_theme_token_editor theme={theme} readOnly={readOnly} />
-})
-
-/** Node "section-appearance" · part studio:inspector-section · pages/editor.json */
-const Node_section_appearance = memo(function Node_section_appearance() {
-  const t = useT(i18n)
-  const cond_0 = (useDerive_selection() as any)?.['hasSelection']
-  if (!cond_0) return null
+/** Node "theme-token-name" · part shadcn:text · pages/editor.json */
+const Node_theme_token_name = memo(function Node_theme_token_name(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
   return (
-    <Part_studio_inspector_section sectionId={'appearance'} title={t('studio:sectionAppearance')}>
-      <Node_surface_tokens />
-      <Node_state_editor />
-      <Node_style_add_select />
-      <Node_style_list />
-      <Node_theme_token_editor />
-    </Part_studio_inspector_section>
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['label'] as any}
+      className={'truncate font-mono text-muted-foreground'}
+    />
   )
 })
 
-/** Node "a11y-editor" · part studio:a11y-editor · pages/editor.json */
-const Node_a11y_editor = memo(function Node_a11y_editor() {
+/** Node "theme-token-input" · part shadcn:input · pages/editor.json */
+const Node_theme_token_input = memo(function Node_theme_token_input(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -12720,35 +13459,517 @@ const Node_a11y_editor = memo(function Node_a11y_editor() {
       mountedRef.current = false
     }
   }, [])
-  const nodeId = useSelect(store_draft, sel_draft_selected)
-  const ariaLabelZh = (useDerive_selection_depth() as any)?.['ariaLabelZh']
-  const ariaLabelEn = (useDerive_selection_depth() as any)?.['ariaLabelEn']
-  const ariaLabelKey = (useDerive_selection_depth() as any)?.['ariaLabelKey']
-  const derivedRole = (useDerive_selection_depth() as any)?.['derivedRole']
-  const locale = useSelect(store_ui, sel_ui_locale)
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
-  const genRef_commitI18n = useRef(0)
-  const onCommitI18n = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_commitI18n.current
-    try {
-      await run_apply_i18n_text(detail)
-      if (!mountedRef.current || genRef_commitI18n.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_commitI18n.current !== __gen) return
-      reportAppError(__unhandled, i18n)
+  const attr_aria_label = (item as any)?.['label']
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_set_theme_token({ token: (item as any)?.['token'], value: detail })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_input
+      value={(item as any)?.['value'] as any}
+      testId={(item as any)?.['testId'] as any}
+      disabled={disabled}
+      readOnly={readOnly}
+      attrs={attrs}
+      className={'h-6 min-w-0 font-mono text-[11px]'}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "theme-token-row" · part shadcn:stack · pages/editor.json */
+const Node_theme_token_row = memo(function Node_theme_token_row(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack
+      className={'grid min-w-0 grid-cols-[96px_minmax(0,1fr)] items-center gap-2 text-[11px]'}
+    >
+      <Node_theme_token_name item={item} itemIndex={itemIndex} />
+      <Node_theme_token_input item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "theme-token-rows" · part shadcn:stack · pages/editor.json */
+const Node_theme_token_rows = memo(function Node_theme_token_rows() {
+  const tplRows = (useDerive_theme_token_view() as any)?.['rows']
+  return (
+    <Part_shadcn_stack className={'grid gap-1.5'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_theme_token_row
+          key={String((item as any)?.['token'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "theme-token-editor" · part shadcn:stack · pages/editor.json */
+const Node_theme_token_editor = memo(function Node_theme_token_editor() {
+  return (
+    <Part_shadcn_stack testId={'theme-token-editor'}>
+      <Node_theme_token_rows />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "section-appearance-body" · part shadcn:collapsible-content · pages/editor.json */
+const Node_section_appearance_body = memo(function Node_section_appearance_body() {
+  return (
+    <Part_shadcn_collapsible_content className={'flex min-w-0 max-w-full flex-col gap-2'}>
+      <Node_surface_tokens />
+      <Node_state_editor />
+      <Node_style_add_select />
+      <Node_style_list />
+      <Node_theme_token_editor />
+    </Part_shadcn_collapsible_content>
+  )
+})
+
+/** Node "section-appearance" · part shadcn:collapsible · pages/editor.json */
+const Node_section_appearance = memo(function Node_section_appearance() {
+  const cond_0 = (useDerive_selection() as any)?.['hasSelection']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_collapsible
+      defaultOpen={true}
+      testId={'inspector-section-appearance'}
+      className={
+        'flex min-w-0 max-w-full flex-col gap-2 rounded-lg border border-border bg-card p-2.5 text-xs'
+      }
+    >
+      <Node_section_appearance_title />
+      <Node_section_appearance_body />
+    </Part_shadcn_collapsible>
+  )
+})
+
+/** Node "section-accessibility-title" · part shadcn:collapsible-trigger · pages/editor.json */
+const Node_section_accessibility_title = memo(function Node_section_accessibility_title() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_collapsible_trigger
+      text={t('studio:sectionAccessibility')}
+      testId={'section-title'}
+      className={'px-0 py-0.5 text-[11px] font-semibold text-foreground hover:bg-transparent'}
+    />
+  )
+})
+
+/** Node "a11y-label-title" · part shadcn:text · pages/editor.json */
+const Node_a11y_label_title = memo(function Node_a11y_label_title() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:ariaLabelTitle')}
+      className={'text-[11px] font-medium text-foreground'}
+    />
+  )
+})
+
+/** Node "a11y-label-zh-label" · part shadcn:text · pages/editor.json */
+const Node_a11y_label_zh_label = memo(function Node_a11y_label_zh_label(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:i18nZhLabel')}
+      className={'text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "a11y-label-zh-input" · part shadcn:input · pages/editor.json */
+const Node_a11y_label_zh_input = memo(function Node_a11y_label_zh_input(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
     }
   }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:i18nZhLabel')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_ui.setField('ariaTextDraft', {
+          nodeId: (item as any)?.['nodeId'],
+          name: 'label',
+          zh: detail,
+          en: (item as any)?.['enValue'],
+          committed: false
+        })
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_blur = useRef(0)
+  const onBlur = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        if ((item as any)?.['textChanged']) {
+          await run_patch_node({
+            op: 'i18n-text',
+            kind: 'aria',
+            name: 'label',
+            key: (item as any)?.['textKey'],
+            zh: (item as any)?.['zhValue'],
+            en: (item as any)?.['enValue'],
+            immediate: true,
+            draft: true
+          })
+          if (!mountedRef.current || genRef_blur.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_submit = useRef(0)
+  const onSubmit = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_submit.current
+      try {
+        if ((item as any)?.['textChanged']) {
+          await run_patch_node({
+            op: 'i18n-text',
+            kind: 'aria',
+            name: 'label',
+            key: (item as any)?.['textKey'],
+            zh: (item as any)?.['zhValue'],
+            en: (item as any)?.['enValue'],
+            immediate: true,
+            draft: true
+          })
+          if (!mountedRef.current || genRef_submit.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
   return (
-    <Part_studio_a11y_editor
-      nodeId={nodeId}
-      ariaLabelZh={ariaLabelZh}
-      ariaLabelEn={ariaLabelEn}
-      ariaLabelKey={ariaLabelKey}
-      derivedRole={derivedRole}
-      locale={locale}
+    <Part_shadcn_input
+      testId={'aria-label-zh'}
+      value={(item as any)?.['zhValue'] as any}
+      placeholder={t('studio:i18nZhPlaceholder')}
+      disabled={disabled}
       readOnly={readOnly}
-      onCommitI18n={onCommitI18n}
+      attrs={attrs}
+      className={'h-7 min-w-0 px-2 text-xs'}
+      onChange={onChange}
+      onBlur={onBlur}
+      onSubmit={onSubmit}
     />
+  )
+})
+
+/** Node "a11y-label-zh" · part shadcn:stack · pages/editor.json */
+const Node_a11y_label_zh = memo(function Node_a11y_label_zh(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack gap={'0.5'} className={'min-w-0 flex-1'}>
+      <Node_a11y_label_zh_label item={item} itemIndex={itemIndex} />
+      <Node_a11y_label_zh_input item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "a11y-label-en-label" · part shadcn:text · pages/editor.json */
+const Node_a11y_label_en_label = memo(function Node_a11y_label_en_label(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:i18nEnLabel')}
+      className={'text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "a11y-label-en-input" · part shadcn:input · pages/editor.json */
+const Node_a11y_label_en_input = memo(function Node_a11y_label_en_input(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:i18nEnLabel')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_ui.setField('ariaTextDraft', {
+          nodeId: (item as any)?.['nodeId'],
+          name: 'label',
+          zh: (item as any)?.['zhValue'],
+          en: detail,
+          committed: false
+        })
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_blur = useRef(0)
+  const onBlur = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        if ((item as any)?.['textChanged']) {
+          await run_patch_node({
+            op: 'i18n-text',
+            kind: 'aria',
+            name: 'label',
+            key: (item as any)?.['textKey'],
+            zh: (item as any)?.['zhValue'],
+            en: (item as any)?.['enValue'],
+            immediate: true,
+            draft: true
+          })
+          if (!mountedRef.current || genRef_blur.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_submit = useRef(0)
+  const onSubmit = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_submit.current
+      try {
+        if ((item as any)?.['textChanged']) {
+          await run_patch_node({
+            op: 'i18n-text',
+            kind: 'aria',
+            name: 'label',
+            key: (item as any)?.['textKey'],
+            zh: (item as any)?.['zhValue'],
+            en: (item as any)?.['enValue'],
+            immediate: true,
+            draft: true
+          })
+          if (!mountedRef.current || genRef_submit.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_input
+      testId={'aria-label-en'}
+      value={(item as any)?.['enValue'] as any}
+      placeholder={t('studio:i18nEnPlaceholder')}
+      disabled={disabled}
+      readOnly={readOnly}
+      attrs={attrs}
+      className={'h-7 min-w-0 px-2 text-xs'}
+      onChange={onChange}
+      onBlur={onBlur}
+      onSubmit={onSubmit}
+    />
+  )
+})
+
+/** Node "a11y-label-en" · part shadcn:stack · pages/editor.json */
+const Node_a11y_label_en = memo(function Node_a11y_label_en(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack gap={'0.5'} className={'min-w-0 flex-1'}>
+      <Node_a11y_label_en_label item={item} itemIndex={itemIndex} />
+      <Node_a11y_label_en_input item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "a11y-label-text-row" · part shadcn:stack · pages/editor.json */
+const Node_a11y_label_text_row = memo(function Node_a11y_label_text_row(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack direction={'row'} gap={'1.5'} className={'min-w-0'}>
+      <Node_a11y_label_zh item={item} itemIndex={itemIndex} />
+      <Node_a11y_label_en item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "a11y-label-ref" · part shadcn:text · pages/editor.json */
+const Node_a11y_label_ref = memo(function Node_a11y_label_ref(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!(item as any)?.['hasRef']) return null
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['refText'] as any}
+      className={'truncate font-mono text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "a11y-label-rows" · part shadcn:stack · pages/editor.json */
+const Node_a11y_label_rows = memo(function Node_a11y_label_rows() {
+  const tplRows = (useDerive_selection_depth() as any)?.['ariaRows']
+  return (
+    <Part_shadcn_stack gap={'1'} className={'min-w-0'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Fragment key={String((item as any)?.['nodeId'] ?? itemIndex)}>
+          <Node_a11y_label_text_row item={item} itemIndex={itemIndex} />
+          <Node_a11y_label_ref item={item} itemIndex={itemIndex} />
+        </Fragment>
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "a11y-label" · part shadcn:stack · pages/editor.json */
+const Node_a11y_label = memo(function Node_a11y_label() {
+  return (
+    <Part_shadcn_stack gap={'1'} className={'min-w-0'}>
+      <Node_a11y_label_title />
+      <Node_a11y_label_rows />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "a11y-role-label" · part shadcn:text · pages/editor.json */
+const Node_a11y_role_label = memo(function Node_a11y_role_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:derivedAriaRole')}
+      className={'text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "a11y-role-value" · part shadcn:badge · pages/editor.json */
+const Node_a11y_role_value = memo(function Node_a11y_role_value() {
+  const text = (useDerive_selection_depth() as any)?.['derivedRoleText']
+  return (
+    <Part_shadcn_badge
+      variant={'outline'}
+      text={text}
+      className={'h-5 px-1.5 font-mono text-[10px]'}
+    />
+  )
+})
+
+/** Node "a11y-role" · part shadcn:stack · pages/editor.json */
+const Node_a11y_role = memo(function Node_a11y_role() {
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      gap={'2'}
+      testId={'derived-aria-info'}
+      className={
+        'items-center justify-between rounded border border-border/70 bg-muted/35 px-2 py-1 text-[11px]'
+      }
+    >
+      <Node_a11y_role_label />
+      <Node_a11y_role_value />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "a11y-editor" · part shadcn:stack · pages/editor.json */
+const Node_a11y_editor = memo(function Node_a11y_editor() {
+  return (
+    <Part_shadcn_stack gap={'2'} className={'min-w-0'}>
+      <Node_a11y_label />
+      <Node_a11y_role />
+    </Part_shadcn_stack>
   )
 })
 
@@ -12876,20 +14097,44 @@ const Node_aria_list = memo(function Node_aria_list() {
   )
 })
 
-/** Node "section-accessibility" · part studio:inspector-section · pages/editor.json */
-const Node_section_accessibility = memo(function Node_section_accessibility() {
-  const t = useT(i18n)
-  const cond_0 = (useDerive_selection() as any)?.['hasSelection']
-  if (!cond_0) return null
+/** Node "section-accessibility-body" · part shadcn:collapsible-content · pages/editor.json */
+const Node_section_accessibility_body = memo(function Node_section_accessibility_body() {
   return (
-    <Part_studio_inspector_section
-      sectionId={'accessibility'}
-      title={t('studio:sectionAccessibility')}
-    >
+    <Part_shadcn_collapsible_content className={'flex min-w-0 max-w-full flex-col gap-2'}>
       <Node_a11y_editor />
       <Node_aria_add_select />
       <Node_aria_list />
-    </Part_studio_inspector_section>
+    </Part_shadcn_collapsible_content>
+  )
+})
+
+/** Node "section-accessibility" · part shadcn:collapsible · pages/editor.json */
+const Node_section_accessibility = memo(function Node_section_accessibility() {
+  const cond_0 = (useDerive_selection() as any)?.['hasSelection']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_collapsible
+      defaultOpen={true}
+      testId={'inspector-section-accessibility'}
+      className={
+        'flex min-w-0 max-w-full flex-col gap-2 rounded-lg border border-border bg-card p-2.5 text-xs'
+      }
+    >
+      <Node_section_accessibility_title />
+      <Node_section_accessibility_body />
+    </Part_shadcn_collapsible>
+  )
+})
+
+/** Node "section-advanced-title" · part shadcn:collapsible-trigger · pages/editor.json */
+const Node_section_advanced_title = memo(function Node_section_advanced_title() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_collapsible_trigger
+      text={t('studio:sectionAdvanced')}
+      testId={'section-title'}
+      className={'px-0 py-0.5 text-[11px] font-semibold text-foreground hover:bg-transparent'}
+    />
   )
 })
 
@@ -14014,18 +15259,33 @@ const Node_advanced_tools_panel = memo(function Node_advanced_tools_panel() {
   )
 })
 
-/** Node "section-advanced" · part studio:inspector-section · pages/editor.json */
-const Node_section_advanced = memo(function Node_section_advanced() {
-  const t = useT(i18n)
-  const cond_0 = (useDerive_selection() as any)?.['hasSelection']
-  if (!cond_0) return null
+/** Node "section-advanced-body" · part shadcn:collapsible-content · pages/editor.json */
+const Node_section_advanced_body = memo(function Node_section_advanced_body() {
   return (
-    <Part_studio_inspector_section sectionId={'advanced'} title={t('studio:sectionAdvanced')}>
+    <Part_shadcn_collapsible_content className={'flex min-w-0 max-w-full flex-col gap-2'}>
       <Node_dataset_editor />
       <Node_boundary_editor />
       <Node_layer_extras_editor />
       <Node_advanced_tools_panel />
-    </Part_studio_inspector_section>
+    </Part_shadcn_collapsible_content>
+  )
+})
+
+/** Node "section-advanced" · part shadcn:collapsible · pages/editor.json */
+const Node_section_advanced = memo(function Node_section_advanced() {
+  const cond_0 = (useDerive_selection() as any)?.['hasSelection']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_collapsible
+      defaultOpen={true}
+      testId={'inspector-section-advanced'}
+      className={
+        'flex min-w-0 max-w-full flex-col gap-2 rounded-lg border border-border bg-card p-2.5 text-xs'
+      }
+    >
+      <Node_section_advanced_title />
+      <Node_section_advanced_body />
+    </Part_shadcn_collapsible>
   )
 })
 
@@ -15815,8 +17075,119 @@ const Node_behaviour_code_panel = memo(function Node_behaviour_code_panel() {
   )
 })
 
-/** Node "fragment-editor-panel" · part studio:fragment-editor · pages/editor.json */
-const Node_fragment_editor_panel = memo(function Node_fragment_editor_panel() {
+/** Node "fragment-editor-title" · part shadcn:text · pages/editor.json */
+const Node_fragment_editor_title = memo(function Node_fragment_editor_title() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:fragmentEditorTitle')}
+      className={'text-xs font-medium'}
+    />
+  )
+})
+
+/** Node "fragment-editor-label" · part shadcn:text · pages/editor.json */
+const Node_fragment_editor_label = memo(function Node_fragment_editor_label() {
+  const text = (useDerive_fragments_view() as any)?.['label']
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={text}
+      className={'min-w-0 flex-1 truncate text-xs'}
+    />
+  )
+})
+
+/** Node "fragment-editor-id" · part shadcn:text · pages/editor.json */
+const Node_fragment_editor_id = memo(function Node_fragment_editor_id() {
+  const text = (useDerive_fragments_view() as any)?.['fragmentId']
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={text}
+      className={'shrink-0 font-mono text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "fragment-editor-head" · part shadcn:stack · pages/editor.json */
+const Node_fragment_editor_head = memo(function Node_fragment_editor_head() {
+  return (
+    <Part_shadcn_stack direction={'row'} gap={'2'} className={'min-w-0 items-baseline'}>
+      <Node_fragment_editor_title />
+      <Node_fragment_editor_label />
+      <Node_fragment_editor_id />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "fragment-params-title" · part shadcn:text · pages/editor.json */
+const Node_fragment_params_title = memo(function Node_fragment_params_title() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:fragmentParamsTitle')}
+      className={'text-[11px] font-medium text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "fragment-params-empty" · part shadcn:text · pages/editor.json */
+const Node_fragment_params_empty = memo(function Node_fragment_params_empty() {
+  const t = useT(i18n)
+  const cond_0 = (useDerive_fragments_view() as any)?.['hasParams']
+  if (cond_0) return null
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:fragmentParamsEmpty')}
+      className={'text-[11px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "fragment-editor-param-name" · part shadcn:text · pages/editor.json */
+const Node_fragment_editor_param_name = memo(function Node_fragment_editor_param_name(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['name'] as any}
+      className={'min-w-0 flex-1 truncate font-mono text-[11px]'}
+    />
+  )
+})
+
+/** Node "fragment-param-type" · part shadcn:text · pages/editor.json */
+const Node_fragment_param_type = memo(function Node_fragment_param_type(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['type'] as any}
+      className={'text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "fragment-param-remove" · part shadcn:button · pages/editor.json */
+const Node_fragment_param_remove = memo(function Node_fragment_param_remove(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -15824,36 +17195,178 @@ const Node_fragment_editor_panel = memo(function Node_fragment_editor_panel() {
       mountedRef.current = false
     }
   }, [])
-  const cond_0 = useSelect(store_ui, sel_ui_tab)
-  const fragmentId = (useDerive_fragments_view() as any)?.['fragmentId']
-  const label = (useDerive_fragments_view() as any)?.['label']
-  const params = (useDerive_fragments_view() as any)?.['params']
-  const candidates = (useDerive_fragments_view() as any)?.['candidates']
-  const locale = useSelect(store_ui, sel_ui_locale)
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const attr_aria_label = (item as any)?.['removeLabel']
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_set_fragment_params({ remove: (item as any)?.['name'] })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_button
+      variant={'ghost'}
+      size={'xs'}
+      testId={'fragment-param-remove'}
+      label={t('studio:removeMark')}
+      disabled={disabled}
+      attrs={attrs}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "fragment-param-row" · part shadcn:stack · pages/editor.json */
+const Node_fragment_param_row = memo(function Node_fragment_param_row(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const attr_data_param = (item as any)?.['name']
+  const attrs = useMemo(() => ({ 'data-param': attr_data_param }), [attr_data_param])
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      gap={'2'}
+      attrs={attrs}
+      className={'items-center rounded border border-border px-2 py-1'}
+    >
+      <Node_fragment_editor_param_name item={item} itemIndex={itemIndex} />
+      <Node_fragment_param_type item={item} itemIndex={itemIndex} />
+      <Node_fragment_param_remove item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "fragment-param-rows" · part shadcn:stack · pages/editor.json */
+const Node_fragment_param_rows = memo(function Node_fragment_param_rows() {
+  const tplRows = (useDerive_fragments_view() as any)?.['paramRows']
+  return (
+    <Part_shadcn_stack className={'min-w-0 gap-1'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_fragment_param_row
+          key={String((item as any)?.['name'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "fragment-editor-params" · part shadcn:stack · pages/editor.json */
+const Node_fragment_editor_params = memo(function Node_fragment_editor_params() {
+  return (
+    <Part_shadcn_stack testId={'fragment-params'} className={'min-w-0 gap-1'}>
+      <Node_fragment_params_empty />
+      <Node_fragment_param_rows />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "fragment-param-add-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_fragment_param_add_trigger = memo(function Node_fragment_param_add_trigger() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_select_trigger
+      size={'sm'}
+      testId={'fragment-param-add'}
+      placeholder={t('studio:fragmentParamAdd')}
+      className={'h-7 text-[11px]'}
+    />
+  )
+})
+
+/** Node "fragment-param-add-option" · part shadcn:select-item · pages/editor.json */
+const Node_fragment_param_add_option = memo(function Node_fragment_param_add_option(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const value = (item as any)?.['value']
+  const text = (item as any)?.['label']
+  return <Part_shadcn_select_item value={value} text={text} className={'text-xs'} />
+})
+
+/** Node "fragment-param-add-options" · part shadcn:select-content · pages/editor.json */
+const Node_fragment_param_add_options = memo(function Node_fragment_param_add_options() {
+  const tplRows = (useDerive_fragments_view() as any)?.['candidateOptions']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_fragment_param_add_option
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "fragment-param-add" · part shadcn:select · pages/editor.json */
+const Node_fragment_param_add = memo(function Node_fragment_param_add() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const disabled = (useDerive_fragments_view() as any)?.['addParamDisabled']
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_change.current
     try {
-      await run_set_fragment_params(detail)
+      await run_set_fragment_params({ add: detail })
       if (!mountedRef.current || genRef_change.current !== __gen) return
     } catch (__unhandled) {
       if (!mountedRef.current || genRef_change.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  return (
+    <Part_shadcn_select value={''} disabled={disabled} onChange={onChange}>
+      <Node_fragment_param_add_trigger />
+      <Node_fragment_param_add_options />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "fragment-editor-panel" · part shadcn:stack · pages/editor.json */
+const Node_fragment_editor_panel = memo(function Node_fragment_editor_panel() {
+  const cond_0 = useSelect(store_ui, sel_ui_tab)
+  const attr_data_fragment = (useDerive_fragments_view() as any)?.['fragmentId']
+  const attrs = useMemo(() => ({ 'data-fragment': attr_data_fragment }), [attr_data_fragment])
   if (!(cond_0 === 'fragment')) return null
   return (
-    <Part_studio_fragment_editor
-      fragmentId={fragmentId}
-      label={label}
-      params={params}
-      candidates={candidates}
-      locale={locale}
-      readOnly={readOnly}
-      className={'min-w-0 max-w-full'}
-      onChange={onChange}
-    />
+    <Part_shadcn_stack
+      element={'section'}
+      testId={'fragment-editor'}
+      attrs={attrs}
+      className={'min-w-0 max-w-full gap-2'}
+    >
+      <Node_fragment_editor_head />
+      <Node_fragment_params_title />
+      <Node_fragment_editor_params />
+      <Node_fragment_param_add />
+    </Part_shadcn_stack>
   )
 })
 
@@ -16081,8 +17594,91 @@ const Node_assets_section_title = memo(function Node_assets_section_title() {
   return <Part_shadcn_section_title text={t('studio:sectionAssets')} />
 })
 
-/** Node "asset-picker" · part studio:asset-picker · pages/editor.json */
-const Node_asset_picker = memo(function Node_asset_picker() {
+/** Node "asset-prop-label" · part shadcn:text · pages/editor.json */
+const Node_asset_prop_label = memo(function Node_asset_prop_label() {
+  const t = useT(i18n)
+  return <Part_shadcn_text variant={'inherit'} text={t('studio:assetPropPlaceholder')} />
+})
+
+/** Node "asset-prop-input" · part shadcn:input · pages/editor.json */
+const Node_asset_prop_input = memo(function Node_asset_prop_input() {
+  const t = useT(i18n)
+  const value = useSelect(store_ui, sel_ui_assetPropName)
+  const attr_aria_label = t('studio:assetPropPlaceholder')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('assetPropName', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_input
+      testId={'asset-prop-input'}
+      value={value}
+      attrs={attrs}
+      className={'h-8 text-xs text-foreground'}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "asset-prop" · part shadcn:stack · pages/editor.json */
+const Node_asset_prop = memo(function Node_asset_prop() {
+  return (
+    <Part_shadcn_stack className={'gap-2 text-xs text-muted-foreground'}>
+      <Node_asset_prop_label />
+      <Node_asset_prop_input />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "asset-hash-label" · part shadcn:text · pages/editor.json */
+const Node_asset_hash_label = memo(function Node_asset_hash_label() {
+  const t = useT(i18n)
+  return <Part_shadcn_text variant={'inherit'} text={t('studio:assetHashLabel')} />
+})
+
+/** Node "asset-hash-input" · part shadcn:input · pages/editor.json */
+const Node_asset_hash_input = memo(function Node_asset_hash_input() {
+  const t = useT(i18n)
+  const value = useSelect(store_ui, sel_ui_assetHash)
+  const attr_aria_label = t('studio:assetHashLabel')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('assetHash', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_input
+      testId={'asset-hash-input'}
+      value={value}
+      attrs={attrs}
+      className={'h-8 font-mono text-xs text-foreground'}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "asset-hash" · part shadcn:stack · pages/editor.json */
+const Node_asset_hash = memo(function Node_asset_hash() {
+  return (
+    <Part_shadcn_stack className={'gap-2 text-xs text-muted-foreground'}>
+      <Node_asset_hash_label />
+      <Node_asset_hash_input />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "asset-bind" · part shadcn:button · pages/editor.json */
+const Node_asset_bind = memo(function Node_asset_bind(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
   const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
@@ -16091,27 +17687,76 @@ const Node_asset_picker = memo(function Node_asset_picker() {
       mountedRef.current = false
     }
   }, [])
-  const locale = useSelect(store_ui, sel_ui_locale)
-  const genRef_bindAsset = useRef(0)
-  const onBindAsset = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_bindAsset.current
-    try {
-      await run_patch_node(detail)
-      if (!mountedRef.current || genRef_bindAsset.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_bindAsset.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_patch_node({
+          op: 'bind',
+          name: (item as any)?.['name'],
+          binding: (item as any)?.['binding'],
+          immediate: true
+        })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
   return (
-    <Part_studio_asset_picker
-      emptyLabel={t('studio:assetEmpty')}
-      applyLabel={t('studio:assetApplyProp')}
-      propPlaceholder={t('studio:assetPropPlaceholder')}
-      hashLabel={t('studio:assetHashLabel')}
-      locale={locale}
-      onBindAsset={onBindAsset}
+    <Part_shadcn_button
+      variant={'outline'}
+      testId={'asset-bind-btn'}
+      label={t('studio:assetApplyProp')}
+      disabled={(item as any)?.['bindDisabled'] as any}
+      onPress={onPress}
     />
+  )
+})
+
+/** Node "asset-bind-rows" · part shadcn:stack · pages/editor.json */
+const Node_asset_bind_rows = memo(function Node_asset_bind_rows() {
+  const tplRows = (useDerive_asset_view() as any)?.['bindRows']
+  return (
+    <Part_shadcn_stack>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_asset_bind
+          key={String((item as any)?.['name'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "asset-empty" · part shadcn:text · pages/editor.json */
+const Node_asset_empty = memo(function Node_asset_empty() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:assetEmpty')}
+      className={'text-[11px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "asset-picker" · part shadcn:stack · pages/editor.json */
+const Node_asset_picker = memo(function Node_asset_picker() {
+  return (
+    <Part_shadcn_stack testId={'asset-picker'} className={'grid gap-4'}>
+      <Node_asset_prop />
+      <Node_asset_hash />
+      <Node_asset_bind_rows />
+      <Node_asset_empty />
+    </Part_shadcn_stack>
   )
 })
 
@@ -16475,8 +18120,233 @@ const Node_stores_section_title = memo(function Node_stores_section_title() {
   return <Part_shadcn_section_title text={t('studio:sectionStores')} />
 })
 
-/** Node "store-card" · part studio:store-card · pages/editor.json */
-const Node_store_card = memo(function Node_store_card(nodeProps: {
+/** Node "store-card-title" · part shadcn:text · pages/editor.json */
+const Node_store_card_title = memo(function Node_store_card_title(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!(item as any)?.['title']) return null
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['title'] as any}
+      className={'truncate font-semibold'}
+    />
+  )
+})
+
+/** Node "store-card-id" · part shadcn:text · pages/editor.json */
+const Node_store_card_id = memo(function Node_store_card_id(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if ((item as any)?.['title']) return null
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['id'] as any}
+      className={'truncate font-mono font-semibold'}
+    />
+  )
+})
+
+/** Node "store-card-open" · part shadcn:button · pages/editor.json */
+const Node_store_card_open = memo(function Node_store_card_open(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_open_source((item as any)?.['path'])
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_button
+      variant={'ghost'}
+      size={'sm'}
+      label={t('studio:openBtn')}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "store-card-head" · part shadcn:stack · pages/editor.json */
+const Node_store_card_head = memo(function Node_store_card_head(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack className={'flex-row items-center justify-between gap-1'}>
+      <Node_store_card_title item={item} itemIndex={itemIndex} />
+      <Node_store_card_id item={item} itemIndex={itemIndex} />
+      <Node_store_card_open item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "store-card-field" · part shadcn:badge · pages/editor.json */
+const Node_store_card_field = memo(function Node_store_card_field(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_badge
+      variant={'secondary'}
+      text={item as any}
+      className={'h-4 px-1 font-mono text-[10px]'}
+    />
+  )
+})
+
+/** Node "store-card-fields" · part shadcn:stack · pages/editor.json */
+const Node_store_card_fields = memo(function Node_store_card_fields(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const tplRows = (item as any)?.['fields']
+  return (
+    <Part_shadcn_stack className={'flex-row flex-wrap gap-1'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_store_card_field key={String(itemIndex)} item={item} itemIndex={itemIndex} />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "store-card-scope-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_store_card_scope_trigger = memo(function Node_store_card_scope_trigger(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return <Part_shadcn_select_trigger size={'sm'} className={'h-8 w-24 text-[11px]'} />
+})
+
+/** Node "store-card-scope-app" · part shadcn:select-item · pages/editor.json */
+const Node_store_card_scope_app = memo(function Node_store_card_scope_app(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item value={'app'} text={t('studio:storeScopeApp')} className={'text-xs'} />
+  )
+})
+
+/** Node "store-card-scope-page" · part shadcn:select-item · pages/editor.json */
+const Node_store_card_scope_page = memo(function Node_store_card_scope_page(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={'page'}
+      text={t('studio:storeScopePage')}
+      className={'text-xs'}
+    />
+  )
+})
+
+/** Node "store-card-scope-section" · part shadcn:select-item · pages/editor.json */
+const Node_store_card_scope_section = memo(function Node_store_card_scope_section(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={'section'}
+      text={t('studio:storeScopeSection')}
+      className={'text-xs'}
+    />
+  )
+})
+
+/** Node "store-card-scope-part" · part shadcn:select-item · pages/editor.json */
+const Node_store_card_scope_part = memo(function Node_store_card_scope_part(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={'part'}
+      text={t('studio:storeScopePart')}
+      className={'text-xs'}
+    />
+  )
+})
+
+/** Node "store-card-scope-options" · part shadcn:select-content · pages/editor.json */
+const Node_store_card_scope_options = memo(function Node_store_card_scope_options(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_content>
+      <Node_store_card_scope_app item={item} itemIndex={itemIndex} />
+      <Node_store_card_scope_page item={item} itemIndex={itemIndex} />
+      <Node_store_card_scope_section item={item} itemIndex={itemIndex} />
+      <Node_store_card_scope_part item={item} itemIndex={itemIndex} />
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "store-card-scope" · part shadcn:select · pages/editor.json */
+const Node_store_card_scope = memo(function Node_store_card_scope(nodeProps: {
   readonly item: any
   readonly itemIndex: number
 }) {
@@ -16490,37 +18360,102 @@ const Node_store_card = memo(function Node_store_card(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const locale = useSelect(store_ui, sel_ui_locale)
-  const genRef_save = useRef(0)
-  const onSave = useCallback(
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
     async (detail?: unknown) => {
-      const __gen = ++genRef_save.current
+      const __gen = ++genRef_change.current
       try {
-        await run_save_store(detail)
-        if (!mountedRef.current || genRef_save.current !== __gen) return
+        await run_save_store({ id: (item as any)?.['id'], scope: detail })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
       } catch (__unhandled) {
-        if (!mountedRef.current || genRef_save.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [item, itemIndex]
-  )
-  const genRef_open = useRef(0)
-  const onOpen = useCallback(
-    async (detail?: unknown) => {
-      const __gen = ++genRef_open.current
-      try {
-        await run_open_source(detail)
-        if (!mountedRef.current || genRef_open.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_open.current !== __gen) return
+        if (!mountedRef.current || genRef_change.current !== __gen) return
         reportAppError(__unhandled, i18n)
       }
     },
     [item, itemIndex]
   )
   return (
-    <Part_studio_store_card item={item as any} locale={locale} onSave={onSave} onOpen={onOpen} />
+    <Part_shadcn_select value={(item as any)?.['scope'] as any} onChange={onChange}>
+      <Node_store_card_scope_trigger item={item} itemIndex={itemIndex} />
+      <Node_store_card_scope_options item={item} itemIndex={itemIndex} />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "store-card-persist" · part shadcn:switch · pages/editor.json */
+const Node_store_card_persist = memo(function Node_store_card_persist(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_save_store({ id: (item as any)?.['id'], persist: detail })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_switch
+      size={'sm'}
+      checked={(item as any)?.['persistOn'] as any}
+      label={t('studio:storePersistLabel')}
+      className={'text-[11px] text-muted-foreground'}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "store-card-controls" · part shadcn:stack · pages/editor.json */
+const Node_store_card_controls = memo(function Node_store_card_controls(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack className={'flex-row items-center justify-between gap-2'}>
+      <Node_store_card_scope item={item} itemIndex={itemIndex} />
+      <Node_store_card_persist item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "store-card" · part shadcn:stack · pages/editor.json */
+const Node_store_card = memo(function Node_store_card(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack
+      testId={(item as any)?.['testid'] as any}
+      className={'gap-2 rounded-xl border border-border bg-card px-2.5 py-2 text-xs'}
+    >
+      <Node_store_card_head item={item} itemIndex={itemIndex} />
+      <Node_store_card_fields item={item} itemIndex={itemIndex} />
+      <Node_store_card_controls item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
   )
 })
 
@@ -16731,11 +18666,98 @@ const Node_derives_section_title = memo(function Node_derives_section_title() {
   return <Part_shadcn_section_title text={t('studio:sectionDerives')} />
 })
 
-/** Node "derive-row" · part studio:derive-row · pages/editor.json */
-const Node_derive_row = memo(function Node_derive_row(nodeProps: {
+/** Node "derive-row-title" · part shadcn:text · pages/editor.json */
+const Node_derive_row_title = memo(function Node_derive_row_title(nodeProps: {
   readonly item: any
   readonly itemIndex: number
 }) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!(item as any)?.['title']) return null
+  return (
+    <Part_shadcn_text
+      text={(item as any)?.['title'] as any}
+      className={'text-[11px] font-medium'}
+    />
+  )
+})
+
+/** Node "derive-row-id" · part shadcn:text · pages/editor.json */
+const Node_derive_row_id = memo(function Node_derive_row_id(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if ((item as any)?.['title']) return null
+  return (
+    <Part_shadcn_text
+      text={(item as any)?.['id'] as any}
+      className={'font-mono text-[11px] font-medium'}
+    />
+  )
+})
+
+/** Node "derive-row-read" · part shadcn:badge · pages/editor.json */
+const Node_derive_row_read = memo(function Node_derive_row_read(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_badge
+      variant={'outline'}
+      text={item as any}
+      className={'h-4 px-1 font-mono text-[10px]'}
+    />
+  )
+})
+
+/** Node "derive-row-reads" · part shadcn:stack · pages/editor.json */
+const Node_derive_row_reads = memo(function Node_derive_row_reads(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const tplRows = (item as any)?.['reads']
+  return (
+    <Part_shadcn_stack className={'contents'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_derive_row_read key={String(itemIndex)} item={item} itemIndex={itemIndex} />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "derive-row-label" · part shadcn:stack · pages/editor.json */
+const Node_derive_row_label = memo(function Node_derive_row_label(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack className={'flex-row flex-wrap items-center gap-1'}>
+      <Node_derive_row_title item={item} itemIndex={itemIndex} />
+      <Node_derive_row_id item={item} itemIndex={itemIndex} />
+      <Node_derive_row_reads item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "derive-row-open" · part shadcn:button · pages/editor.json */
+const Node_derive_row_open = memo(function Node_derive_row_open(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -16746,22 +18768,48 @@ const Node_derive_row = memo(function Node_derive_row(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const locale = useSelect(store_ui, sel_ui_locale)
-  const genRef_open = useRef(0)
-  const onOpen = useCallback(
-    async (detail?: unknown) => {
-      const __gen = ++genRef_open.current
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
       try {
-        await run_open_source(detail)
-        if (!mountedRef.current || genRef_open.current !== __gen) return
+        await run_open_source((item as any)?.['path'])
+        if (!mountedRef.current || genRef_press.current !== __gen) return
       } catch (__unhandled) {
-        if (!mountedRef.current || genRef_open.current !== __gen) return
+        if (!mountedRef.current || genRef_press.current !== __gen) return
         reportAppError(__unhandled, i18n)
       }
     },
     [item, itemIndex]
   )
-  return <Part_studio_derive_row item={item as any} locale={locale} onOpen={onOpen} />
+  return (
+    <Part_shadcn_button
+      variant={'ghost'}
+      size={'xs'}
+      label={t('studio:openBtn')}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "derive-row" · part shadcn:stack · pages/editor.json */
+const Node_derive_row = memo(function Node_derive_row(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack
+      className={
+        'flex-row items-center justify-between gap-1.5 rounded-md border border-border bg-card px-2 py-1.5 text-xs'
+      }
+    >
+      <Node_derive_row_label item={item} itemIndex={itemIndex} />
+      <Node_derive_row_open item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
 })
 
 /** Node "derive-list" · part shadcn:stack · pages/editor.json */
@@ -18420,10 +20468,14 @@ const Node_graph_panel = memo(function Node_graph_panel() {
   )
 })
 
-/** Node "right-rail" · part studio:sidebar · pages/editor.json */
-const Node_right_rail = memo(function Node_right_rail() {
+/** Node "right-rail-body" · part shadcn:stack · pages/editor.json */
+const Node_right_rail_body = memo(function Node_right_rail_body() {
   return (
-    <Part_studio_sidebar side={'right'}>
+    <Part_shadcn_stack
+      className={
+        'box-border w-full max-w-full min-w-0 gap-4 overflow-x-hidden p-3 [&>*]:max-w-full [&>*]:min-w-0 [&_input]:max-w-full [&_input]:min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_textarea]:max-w-full [&_textarea]:min-w-0'
+      }
+    >
       <Node_right_tabs />
       <Node_panel_transition_fx />
       <Node_layout_designer />
@@ -18433,7 +20485,34 @@ const Node_right_rail = memo(function Node_right_rail() {
       <Node_fragment_editor_panel />
       <Node_data_panel />
       <Node_graph_panel />
-    </Part_studio_sidebar>
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "right-rail-scroll" · part shadcn:scroll-area · pages/editor.json */
+const Node_right_rail_scroll = memo(function Node_right_rail_scroll() {
+  return (
+    <Part_shadcn_scroll_area
+      className={
+        'h-full w-full max-w-full min-w-0 overflow-x-hidden [&_[data-slot=scroll-area-viewport]]:!overflow-x-hidden [&_[data-slot=scroll-area-viewport]>div]:!block [&_[data-slot=scroll-area-viewport]>div]:!w-full [&_[data-slot=scroll-area-viewport]>div]:!max-w-full [&_[data-slot=scroll-area-viewport]>div]:!min-w-0'
+      }
+    >
+      <Node_right_rail_body />
+    </Part_shadcn_scroll_area>
+  )
+})
+
+/** Node "right-rail" · part shadcn:stack · pages/editor.json */
+const Node_right_rail = memo(function Node_right_rail() {
+  return (
+    <Part_shadcn_stack
+      element={'aside'}
+      className={
+        'border-l border-border box-border min-h-0 max-w-full min-w-0 overflow-hidden bg-sidebar'
+      }
+    >
+      <Node_right_rail_scroll />
+    </Part_shadcn_stack>
   )
 })
 

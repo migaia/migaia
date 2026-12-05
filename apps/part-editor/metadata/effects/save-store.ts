@@ -4,6 +4,7 @@
  */
 import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
+import { nextStoreConfig, type IStoreConfigChange } from '../helpers/store-config.ts'
 import { studioMessages } from '../messages/studio.ts'
 import type { IProjectState } from '../stores/project.ts'
 import type { IUiState } from '../stores/ui.ts'
@@ -17,10 +18,13 @@ export default defineEffect({
   result: 'studio-result'
 })
 
-/** Persists a store config update or creates a new store from `project.newStoreId`. */
+/**
+ * Applies a store card change (`{ id, scope }` or `{ id, persist }`) to the store config, or
+ * creates a new store from `project.newStoreId`.
+ */
 export async function saveStore(ctx: IProjectEffectContext<'save-store'>): Promise<void> {
   const detail = ctx.detail as
-    | { readonly id?: string; readonly config?: unknown; readonly create?: boolean }
+    | (Partial<IStoreConfigChange> & { readonly id?: string; readonly create?: boolean })
     | undefined
   const project = ctx.stores.project.get() as IProjectState
   const locale = normalizeUiLocale((ctx.stores.ui.get() as IUiState).locale)
@@ -32,7 +36,13 @@ export async function saveStore(ctx: IProjectEffectContext<'save-store'>): Promi
     ctx.stores.project.update((s) => ({ ...s, storeMsg: catalog.errIdKebab }))
     return
   }
-  const config = create ? { scope: 'app' } : detail?.config
+  /** Config to write: the default of a new store, or the card change applied to the store. */
+  const config = create
+    ? { scope: 'app' }
+    : detail === undefined
+      ? undefined
+      : nextStoreConfig(project.state, id, detail as IStoreConfigChange)
+  if (config === undefined) return
   const res = (await ctx.resources['dev-server'].writeStore({
     project: project.projectId,
     id,

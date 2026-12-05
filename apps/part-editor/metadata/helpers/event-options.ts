@@ -35,4 +35,46 @@ export function addableEvents(partEvents: readonly string[], rows: readonly stri
   return [...offered]
 }
 
+/**
+ * Message key of the name of each DOM event the adder labels; an event without an entry is shown by
+ * its id. Keys are written out so the messages check sees them used.
+ */
+const EVENT_NAME_KEYS: Readonly<Record<string, string>> = {
+  click: 'event_click',
+  dblclick: 'event_dblclick',
+  contextmenu: 'event_contextmenu',
+  keydown: 'event_keydown',
+  keyup: 'event_keyup',
+  focus: 'event_focus',
+  blur: 'event_blur',
+  input: 'event_input',
+  change: 'event_change',
+  submit: 'event_submit',
+  pointerdown: 'event_pointerdown',
+  pointerup: 'event_pointerup',
+  pointerenter: 'event_pointerenter',
+  pointerleave: 'event_pointerleave',
+  resize: 'event_resize'
+}
+
+/** One event adder option: the event id and its label. */
+export type IEventOption = { readonly value: string; readonly label: string }
+
+/**
+ * Event adder options of `events`: a known DOM event is labelled with its name and id, any other
+ * event (a part event) with its id.
+ */
+export function eventOptions(
+  events: readonly string[],
+  catalog: Readonly<Record<string, string>>
+): IEventOption[] {
+  return events.map((event) => {
+    /** Message key of a known DOM event's name. */
+    const key = Object.hasOwn(EVENT_NAME_KEYS, event) ? EVENT_NAME_KEYS[event] : undefined
+    /** Name of a known DOM event. */
+    const known = key === undefined ? undefined : catalog[key]
+    return { value: event, label: known === undefined ? event : `${known} · ${event}` }
+  })
+}
+
 export default defineHelper({})

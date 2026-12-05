@@ -46,6 +46,7 @@ import { computeColumnView as compute_column_view } from '../../metadata/derives
 import { computeEventChainsView as compute_event_chains_view } from '../../metadata/derives/event-chains-view.ts'
 import { computeSurfaceView as compute_surface_view } from '../../metadata/derives/surface-view.ts'
 import { computeStateView as compute_state_view } from '../../metadata/derives/state-view.ts'
+import { computeThemeTokenView as compute_theme_token_view } from '../../metadata/derives/theme-token-view.ts'
 import { computeSelectionDepth as compute_selection_depth } from '../../metadata/derives/selection-depth.ts'
 import { computeDatasetView as compute_dataset_view } from '../../metadata/derives/dataset-view.ts'
 import { computeBoundaryView as compute_boundary_view } from '../../metadata/derives/boundary-view.ts'
@@ -55,6 +56,7 @@ import { computeCodeView as compute_code_view } from '../../metadata/derives/cod
 import { computePageSettingsView as compute_page_settings_view } from '../../metadata/derives/page-settings-view.ts'
 import { computeBehaviourView as compute_behaviour_view } from '../../metadata/derives/behaviour-view.ts'
 import { computeUnitDraftView as compute_unit_draft_view } from '../../metadata/derives/unit-draft-view.ts'
+import { computeAssetView as compute_asset_view } from '../../metadata/derives/asset-view.ts'
 import { computeUnitConfigView as compute_unit_config_view } from '../../metadata/derives/unit-config-view.ts'
 import { computeDataView as compute_data_view } from '../../metadata/derives/data-view.ts'
 import { computeIntegrationsView as compute_integrations_view } from '../../metadata/derives/integrations-view.ts'
@@ -102,7 +104,7 @@ import { openBehaviourCode as effect_open_behaviour_code } from '../../metadata/
 import { toggleStepMore as effect_toggle_step_more } from '../../metadata/effects/toggle-step-more.ts'
 import { addEvent as effect_add_event } from '../../metadata/effects/add-event.ts'
 import { applyState as effect_apply_state } from '../../metadata/effects/apply-state.ts'
-import { applyI18nText as effect_apply_i18n_text } from '../../metadata/effects/apply-i18n-text.ts'
+import { setThemeToken as effect_set_theme_token } from '../../metadata/effects/set-theme-token.ts'
 import { editExtras as effect_edit_extras } from '../../metadata/effects/edit-extras.ts'
 import { applyExpressive as effect_apply_expressive } from '../../metadata/effects/apply-expressive.ts'
 import { applyPageSettings as effect_apply_page_settings } from '../../metadata/effects/apply-page-settings.ts'
@@ -123,6 +125,7 @@ import { graphPointAgent as effect_graph_point_agent } from '../../metadata/effe
 import { graphClearFocus as effect_graph_clear_focus } from '../../metadata/effects/graph-clear-focus.ts'
 import { graphAgentEvent as effect_graph_agent_event } from '../../metadata/effects/graph-agent-event.ts'
 import { setGraphQuery as effect_set_graph_query } from '../../metadata/effects/set-graph-query.ts'
+import { applyI18nText as effect_apply_i18n_text } from '../../metadata/effects/apply-i18n-text.ts'
 
 // stores
 export type IState_presets = typeof initial_presets
@@ -215,6 +218,8 @@ const sel_ui_stepTextDraft = (s: IState_ui) => s.stepTextDraft
 const sel_ui_stepInputDraft = (s: IState_ui) => s.stepInputDraft
 const sel_ui_previewState = (s: IState_ui) => s.previewState
 const sel_ui_stateTab = (s: IState_ui) => s.stateTab
+const sel_ui_themeTokens = (s: IState_ui) => s.themeTokens
+const sel_ui_ariaTextDraft = (s: IState_ui) => s.ariaTextDraft
 const sel_ui_datasetDraftKey = (s: IState_ui) => s.datasetDraftKey
 const sel_ui_datasetDraftValue = (s: IState_ui) => s.datasetDraftValue
 const sel_ui_boundaryDraft = (s: IState_ui) => s.boundaryDraft
@@ -223,6 +228,8 @@ const sel_ui_generatorModel = (s: IState_ui) => s.generatorModel
 const sel_ui_pageRouteDraft = (s: IState_ui) => s.pageRouteDraft
 const sel_ui_pageTextDraft = (s: IState_ui) => s.pageTextDraft
 const sel_ui_unitDraftId = (s: IState_ui) => s.unitDraftId
+const sel_ui_assetPropName = (s: IState_ui) => s.assetPropName
+const sel_ui_assetHash = (s: IState_ui) => s.assetHash
 const sel_project_storeMsg = (s: IState_project) => s.storeMsg
 const sel_ui_unitConfigKind = (s: IState_ui) => s.unitConfigKind
 const sel_ui_unitConfigId = (s: IState_ui) => s.unitConfigId
@@ -510,25 +517,42 @@ export function useDerive_designer_view(params?: Readonly<Record<string, unknown
 }
 export function useDerive_fragments_view(params?: Readonly<Record<string, unknown>>) {
   const read_project_state = useSelect(store_project, sel_project_state)
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
   const read_ui_locale = useSelect(store_ui, sel_ui_locale)
   const read_fragment_id = useSelect(store_fragment, sel_fragment_id)
   return useMemo(
     () =>
       params === undefined
         ? (compute_fragments_view as any)({
-            project: { state: read_project_state },
+            project: {
+              state: read_project_state,
+              projectId: read_project_projectId,
+              projects: read_project_projects
+            },
             ui: { locale: read_ui_locale },
             fragment: { id: read_fragment_id }
           })
         : (compute_fragments_view as any)(
             {
-              project: { state: read_project_state },
+              project: {
+                state: read_project_state,
+                projectId: read_project_projectId,
+                projects: read_project_projects
+              },
               ui: { locale: read_ui_locale },
               fragment: { id: read_fragment_id }
             },
             params
           ),
-    [read_project_state, read_ui_locale, read_fragment_id, params]
+    [
+      read_project_state,
+      read_project_projectId,
+      read_project_projects,
+      read_ui_locale,
+      read_fragment_id,
+      params
+    ]
   )
 }
 export function useDerive_palette_view(params?: Readonly<Record<string, unknown>>) {
@@ -652,6 +676,8 @@ export function useDerive_selection(params?: Readonly<Record<string, unknown>>) 
   const read_draft_page = useSelect(store_draft, sel_draft_page)
   const read_draft_selected = useSelect(store_draft, sel_draft_selected)
   const read_project_state = useSelect(store_project, sel_project_state)
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
   const read_ui_locale = useSelect(store_ui, sel_ui_locale)
   const read_ui_addedEvents = useSelect(store_ui, sel_ui_addedEvents)
   return useMemo(
@@ -659,13 +685,21 @@ export function useDerive_selection(params?: Readonly<Record<string, unknown>>) 
       params === undefined
         ? (compute_selection as any)({
             draft: { page: read_draft_page, selected: read_draft_selected },
-            project: { state: read_project_state },
+            project: {
+              state: read_project_state,
+              projectId: read_project_projectId,
+              projects: read_project_projects
+            },
             ui: { locale: read_ui_locale, addedEvents: read_ui_addedEvents }
           })
         : (compute_selection as any)(
             {
               draft: { page: read_draft_page, selected: read_draft_selected },
-              project: { state: read_project_state },
+              project: {
+                state: read_project_state,
+                projectId: read_project_projectId,
+                projects: read_project_projects
+              },
               ui: { locale: read_ui_locale, addedEvents: read_ui_addedEvents }
             },
             params
@@ -674,6 +708,8 @@ export function useDerive_selection(params?: Readonly<Record<string, unknown>>) 
       read_draft_page,
       read_draft_selected,
       read_project_state,
+      read_project_projectId,
+      read_project_projects,
       read_ui_locale,
       read_ui_addedEvents,
       params
@@ -985,25 +1021,52 @@ export function useDerive_state_view(params?: Readonly<Record<string, unknown>>)
     ]
   )
 }
+export function useDerive_theme_token_view(params?: Readonly<Record<string, unknown>>) {
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_themeTokens = useSelect(store_ui, sel_ui_themeTokens)
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_theme_token_view as any)({
+            ui: { locale: read_ui_locale, themeTokens: read_ui_themeTokens }
+          })
+        : (compute_theme_token_view as any)(
+            { ui: { locale: read_ui_locale, themeTokens: read_ui_themeTokens } },
+            params
+          ),
+    [read_ui_locale, read_ui_themeTokens, params]
+  )
+}
 export function useDerive_selection_depth(params?: Readonly<Record<string, unknown>>) {
   const read_draft_page = useSelect(store_draft, sel_draft_page)
   const read_draft_selected = useSelect(store_draft, sel_draft_selected)
   const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_ariaTextDraft = useSelect(store_ui, sel_ui_ariaTextDraft)
   return useMemo(
     () =>
       params === undefined
         ? (compute_selection_depth as any)({
             draft: { page: read_draft_page, selected: read_draft_selected },
-            project: { state: read_project_state }
+            project: { state: read_project_state },
+            ui: { locale: read_ui_locale, ariaTextDraft: read_ui_ariaTextDraft }
           })
         : (compute_selection_depth as any)(
             {
               draft: { page: read_draft_page, selected: read_draft_selected },
-              project: { state: read_project_state }
+              project: { state: read_project_state },
+              ui: { locale: read_ui_locale, ariaTextDraft: read_ui_ariaTextDraft }
             },
             params
           ),
-    [read_draft_page, read_draft_selected, read_project_state, params]
+    [
+      read_draft_page,
+      read_draft_selected,
+      read_project_state,
+      read_ui_locale,
+      read_ui_ariaTextDraft,
+      params
+    ]
   )
 }
 export function useDerive_dataset_view(params?: Readonly<Record<string, unknown>>) {
@@ -1276,6 +1339,22 @@ export function useDerive_unit_draft_view(params?: Readonly<Record<string, unkno
       read_ui_locale,
       params
     ]
+  )
+}
+export function useDerive_asset_view(params?: Readonly<Record<string, unknown>>) {
+  const read_ui_assetPropName = useSelect(store_ui, sel_ui_assetPropName)
+  const read_ui_assetHash = useSelect(store_ui, sel_ui_assetHash)
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_asset_view as any)({
+            ui: { assetPropName: read_ui_assetPropName, assetHash: read_ui_assetHash }
+          })
+        : (compute_asset_view as any)(
+            { ui: { assetPropName: read_ui_assetPropName, assetHash: read_ui_assetHash } },
+            params
+          ),
+    [read_ui_assetPropName, read_ui_assetHash, params]
   )
 }
 export function useDerive_unit_config_view(params?: Readonly<Record<string, unknown>>) {
@@ -1944,11 +2023,11 @@ export const run_apply_state = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
-export const run_apply_i18n_text = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_apply_i18n_text({
+export const run_set_theme_token = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_set_theme_token({
     detail: detail as never,
-    stores: { draft: store_draft, project: store_project, ui: store_ui },
-    resources: { 'dev-server': resource_dev_server } as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
     raise: raiseAppError,
     signal
   })
@@ -2129,6 +2208,15 @@ export const run_set_graph_query = (detail?: unknown, signal?: AbortSignal) => {
     detail: detail as never,
     stores: { ui: store_ui },
     resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_apply_i18n_text = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_apply_i18n_text({
+    detail: detail as never,
+    stores: { draft: store_draft, project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
     raise: raiseAppError,
     signal
   })

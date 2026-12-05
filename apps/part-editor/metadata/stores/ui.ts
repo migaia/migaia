@@ -5,6 +5,7 @@
  */
 import { buildDefineTemplate, defineStore } from '@migaia/part-host'
 import type { IExtrasFields } from '../helpers/extras-fields.ts'
+import { THEME_TOKEN_DEFAULTS } from '../helpers/theme-tokens.ts'
 import type { IWriteStatus } from '../types.ts'
 
 /** Active right-rail tab identifier. */
@@ -187,6 +188,8 @@ export type IUiState = {
   readonly stateTab: IStateTab
   /** Bilingual text typed into one text prop row. */
   readonly propTextDraft: ITextDraft
+  /** Bilingual aria-label typed in the accessibility section; `name` is the aria attribute. */
+  readonly ariaTextDraft: ITextDraft
   /** Route typed into the page settings route input. */
   readonly pageRouteDraft: IPageRouteDraft
   /** Bilingual page title or description typed into the page settings panel. */
@@ -209,6 +212,12 @@ export type IUiState = {
   readonly extrasDraft: IExtrasDraft
   /** Add-page form of the top bar; closed and empty until the add-page button opens it. */
   readonly addPage: IAddPageDraft
+  /** Prop the asset picker binds an asset on, as typed; starts on `src`. */
+  readonly assetPropName: string
+  /** Asset hash typed in the asset picker. */
+  readonly assetHash: string
+  /** Value of each editable theme token, as last typed; starts from `THEME_TOKEN_DEFAULTS`. */
+  readonly themeTokens: Readonly<Record<string, string>>
 }
 
 /** Initial state of the UI store. */
@@ -256,6 +265,7 @@ export const initial: IUiState = {
   unitConfigDraft: { kind: '', id: '', text: '' },
   stateTab: { nodeId: '', state: '' },
   propTextDraft: { nodeId: '', name: '', zh: '', en: '', committed: false },
+  ariaTextDraft: { nodeId: '', name: '', zh: '', en: '', committed: false },
   pageRouteDraft: { pageId: '', base: '', text: '' },
   pageTextDraft: { nodeId: '', name: '', zh: '', en: '', committed: false },
   fragmentSaveOpen: false,
@@ -266,7 +276,10 @@ export const initial: IUiState = {
   stepTextDraft: { nodeId: '', name: '', zh: '', en: '', committed: false },
   stepInputDraft: { owner: '', name: '', text: '' },
   extrasDraft: { nodeId: '', fields: {} },
-  addPage: { open: false, pageId: '', route: '', title: '', error: '' }
+  addPage: { open: false, pageId: '', route: '', title: '', error: '' },
+  assetPropName: 'src',
+  assetHash: '',
+  themeTokens: THEME_TOKEN_DEFAULTS
 }
 
 export default defineStore({

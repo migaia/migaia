@@ -1,7 +1,8 @@
 /**
  * Page outline projection: one row per outline entry of the page tree, with its indent steps, its
  * text and part label, its highlight tone, and for node rows the structure menu entries with their
- * shortcuts and what the node and the project allow.
+ * shortcuts and what the node and the project allow; the selected node's entries also serve the
+ * canvas right-click menu.
  */
 import { defineDerive, normalizeUiLocale, resolvePartDisplayInfo } from '@migaia/part-host'
 import { menuItems, type IMenuItem } from '../helpers/outline-menu.ts'
@@ -85,6 +86,22 @@ function slotRow(entry: IOutlineEntry & { readonly kind: 'slot' }, catalog: ICat
   }
 }
 
+/**
+ * Structure menu entries of the selected node row, for the canvas right-click menu; empty when no
+ * node is selected.
+ */
+function selectedMenu(
+  rows: readonly {
+    readonly isSlot: boolean
+    readonly nodeId: string
+    readonly menuItems: IMenuItem[]
+  }[],
+  selected: string | undefined
+): IMenuItem[] {
+  if (selected === undefined) return []
+  return rows.find((row) => !row.isSlot && row.nodeId === selected)?.menuItems ?? []
+}
+
 /** Page outline view model. */
 export function computeOutlineView(stores: {
   readonly draft: {
@@ -102,7 +119,7 @@ export function computeOutlineView(stores: {
 }) {
   /** Root of the page tree. */
   const root = stores.draft.page?.root
-  if (root === undefined) return { hasRoot: false, rows: [] }
+  if (root === undefined) return { hasRoot: false, rows: [], selectedMenuItems: [] as IMenuItem[] }
   /** UI locale of the labels. */
   const locale = normalizeUiLocale(stores.ui.locale)
   /** Shared row inputs. */
@@ -116,12 +133,11 @@ export function computeOutlineView(stores: {
     multi: stores.draft.multiSelectMode,
     rootId: root.id
   }
-  return {
-    hasRoot: true,
-    rows: outlineEntries(root, ctx.lookup).map((entry) =>
-      entry.kind === 'node' ? nodeRow(entry, ctx) : slotRow(entry, ctx.catalog)
-    )
-  }
+  /** Outline rows in tree order. */
+  const rows = outlineEntries(root, ctx.lookup).map((entry) =>
+    entry.kind === 'node' ? nodeRow(entry, ctx) : slotRow(entry, ctx.catalog)
+  )
+  return { hasRoot: true, rows, selectedMenuItems: selectedMenu(rows, ctx.selected) }
 }
 
 export default defineDerive({
