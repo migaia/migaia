@@ -79,3 +79,24 @@ function frameTarget(
   }
   return count === 0 ? [0, 0, 0] : [sum[0] / count, sum[1] / count, sum[2] / count]
 }
+
+/** Gap between a node's centre and the near edge of its label, in CSS pixels. */
+const LABEL_GAP = 7
+
+/** Room kept between a label and the edge of the view, in CSS pixels. */
+const LABEL_EDGE = 4
+
+/**
+ * Left edge of a `textW`-wide label for a node drawn at `sx` in a `viewW`-wide view. The label sits
+ * right of the node when it fits there, left of it when only that side fits, and is otherwise
+ * pulled back inside the view so no part of it is cut.
+ */
+export function graph3dLabelLeft(sx: number, textW: number, viewW: number): number {
+  /** Left edge of a label drawn right of the node. */
+  const right = sx + LABEL_GAP
+  if (right + textW <= viewW - LABEL_EDGE) return right
+  /** Left edge of a label drawn left of the node. */
+  const left = sx - LABEL_GAP - textW
+  if (left >= LABEL_EDGE) return left
+  return Math.max(LABEL_EDGE, viewW - LABEL_EDGE - textW)
+}

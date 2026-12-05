@@ -4,7 +4,7 @@
  * / zoom / fly-to, Obsidian-like hover & neighbour highlighting, and live CSS token reactivity.
  */
 import * as THREE from 'three'
-import { fitGraph3dFrame, GRAPH3D_MAX_DIST } from './frame.ts'
+import { fitGraph3dFrame, graph3dLabelLeft, GRAPH3D_MAX_DIST } from './frame.ts'
 import { frames, prefersReducedMotion } from '../../scheduler.ts'
 import {
   resolveTokenPalette,
@@ -1003,7 +1003,7 @@ export class GraphMap3dController {
       if (p.scale <= 0 || p.sx < 8 || p.sx > w - 20 || p.sy < 12 || p.sy > h - 36) continue
       const text = node.label.length > 24 ? `${node.label.slice(0, 22)}…` : node.label
       const textW = Math.min(160, text.length * 6.5 + 10)
-      const lx = p.sx + 7
+      const lx = graph3dLabelLeft(p.sx, textW, w)
       const ly = p.sy - 8
       const box: ILabelBox = { x1: lx, y1: ly - 8, x2: lx + textW, y2: ly + 8 }
       if (overlapsAnyBox(box, placed)) continue
