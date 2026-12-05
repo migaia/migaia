@@ -324,7 +324,8 @@ const Node_login_form = memo(function Node_login_form() {
   const form_login_form = useFormModel('login-model', model_login_model, {
     ...modelOptions_login_model,
     formId: 'login-form',
-    registerOnMount: true
+    registerOnMount: true,
+    i18n
   })
   const formScopeRef_login_form = useFormScopeRef({
     runtime: form_login_form.runtime,
