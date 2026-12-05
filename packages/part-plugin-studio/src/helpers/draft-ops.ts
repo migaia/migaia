@@ -117,12 +117,15 @@ export function applyNodePatch(page: IPage, nodeId: string, patch: INodePatch): 
 
   if (patch.op === 'prop') {
     if (node.bind) delete node.bind[patch.name]
+    if (node.bind && Object.keys(node.bind).length === 0) delete node.bind
     node.props = { ...node.props, [patch.name]: patch.value }
   } else if (patch.op === 'bind') {
     if (patch.binding === undefined) {
       if (node.bind) delete node.bind[patch.name]
+      if (node.bind && Object.keys(node.bind).length === 0) delete node.bind
     } else {
       if (node.props) delete node.props[patch.name]
+      if (node.props && Object.keys(node.props).length === 0) delete node.props
       node.bind = { ...node.bind, [patch.name]: patch.binding }
     }
   } else if (patch.op === 'aria') {
