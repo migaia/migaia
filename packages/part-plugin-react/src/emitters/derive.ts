@@ -196,11 +196,15 @@ export function emitWiringDerives(
       )
     } else {
       imports.add('react', 'useMemo')
+      imports.add(coreRuntime, 'SharedDeriveResult')
       const depList = [...deps, 'params']
+      /** Module-level result every param-less reader of this derive shares. */
+      const sharedVar = `sharedDerive_${did}`
+      deriveLines.push(`const ${sharedVar} = new SharedDeriveResult()`)
       deriveLines.push(
         `export function useDerive_${did}(params?: Readonly<Record<string, unknown>>) {`,
         ...hookLines,
-        `  return useMemo(() => (params === undefined ? (${computeAlias} as any)(${depsObjExpr}) : (${computeAlias} as any)(${depsObjExpr}, params)), [${depList.join(', ')}])`,
+        `  return useMemo(() => (params === undefined ? ${sharedVar}.read([${deps.join(', ')}], ${depsObjExpr}, ${computeAlias} as any) : (${computeAlias} as any)(${depsObjExpr}, params)), [${depList.join(', ')}])`,
         '}'
       )
     }

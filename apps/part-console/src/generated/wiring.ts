@@ -8,6 +8,7 @@ import {
   callReadOp,
   createOpContext,
   runResourceWrite,
+  SharedDeriveResult,
   FormRuntime,
   createMergedErrorRaiser
 } from '@migaia/part-runtime'
@@ -268,6 +269,7 @@ export const resource_catalog = {
 
 // derives: hoisted module-level selectors with field-level subscriptions
 const selectIdentity = <T>(state: T): T => state
+const sharedDerive_shell_view = new SharedDeriveResult()
 export function useDerive_shell_view(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
   const read_ui = useSelect(store_ui, selectIdentity)
@@ -275,7 +277,11 @@ export function useDerive_shell_view(params?: Readonly<Record<string, unknown>>)
   return useMemo(
     () =>
       params === undefined
-        ? (compute_shell_view as any)({ session: read_session, ui: read_ui, catalog: read_catalog })
+        ? sharedDerive_shell_view.read(
+            [read_session, read_ui, read_catalog],
+            { session: read_session, ui: read_ui, catalog: read_catalog },
+            compute_shell_view as any
+          )
         : (compute_shell_view as any)(
             { session: read_session, ui: read_ui, catalog: read_catalog },
             params
@@ -283,6 +289,7 @@ export function useDerive_shell_view(params?: Readonly<Record<string, unknown>>)
     [read_session, read_ui, read_catalog, params]
   )
 }
+const sharedDerive_home_view = new SharedDeriveResult()
 export function useDerive_home_view(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
   const read_ui = useSelect(store_ui, selectIdentity)
@@ -292,12 +299,11 @@ export function useDerive_home_view(params?: Readonly<Record<string, unknown>>) 
   return useMemo(
     () =>
       params === undefined
-        ? (compute_home_view as any)({
-            session: read_session,
-            ui: read_ui,
-            catalog: read_catalog,
-            forms: read_forms
-          })
+        ? sharedDerive_home_view.read(
+            [read_session, read_ui, read_catalog, read_forms],
+            { session: read_session, ui: read_ui, catalog: read_catalog, forms: read_forms },
+            compute_home_view as any
+          )
         : (compute_home_view as any)(
             { session: read_session, ui: read_ui, catalog: read_catalog, forms: read_forms },
             params
@@ -305,6 +311,7 @@ export function useDerive_home_view(params?: Readonly<Record<string, unknown>>) 
     [read_session, read_ui, read_catalog, read_forms, params]
   )
 }
+const sharedDerive_workspace_view = new SharedDeriveResult()
 export function useDerive_workspace_view(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
   const read_ui = useSelect(store_ui, selectIdentity)
@@ -312,11 +319,11 @@ export function useDerive_workspace_view(params?: Readonly<Record<string, unknow
   return useMemo(
     () =>
       params === undefined
-        ? (compute_workspace_view as any)({
-            session: read_session,
-            ui: read_ui,
-            catalog: read_catalog
-          })
+        ? sharedDerive_workspace_view.read(
+            [read_session, read_ui, read_catalog],
+            { session: read_session, ui: read_ui, catalog: read_catalog },
+            compute_workspace_view as any
+          )
         : (compute_workspace_view as any)(
             { session: read_session, ui: read_ui, catalog: read_catalog },
             params
@@ -324,6 +331,7 @@ export function useDerive_workspace_view(params?: Readonly<Record<string, unknow
     [read_session, read_ui, read_catalog, params]
   )
 }
+const sharedDerive_workspace_wizard_view = new SharedDeriveResult()
 export function useDerive_workspace_wizard_view(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
   const read_ui = useSelect(store_ui, selectIdentity)
@@ -333,12 +341,11 @@ export function useDerive_workspace_wizard_view(params?: Readonly<Record<string,
   return useMemo(
     () =>
       params === undefined
-        ? (compute_workspace_wizard_view as any)({
-            session: read_session,
-            ui: read_ui,
-            catalog: read_catalog,
-            forms: read_forms
-          })
+        ? sharedDerive_workspace_wizard_view.read(
+            [read_session, read_ui, read_catalog, read_forms],
+            { session: read_session, ui: read_ui, catalog: read_catalog, forms: read_forms },
+            compute_workspace_wizard_view as any
+          )
         : (compute_workspace_wizard_view as any)(
             { session: read_session, ui: read_ui, catalog: read_catalog, forms: read_forms },
             params
@@ -346,6 +353,7 @@ export function useDerive_workspace_wizard_view(params?: Readonly<Record<string,
     [read_session, read_ui, read_catalog, read_forms, params]
   )
 }
+const sharedDerive_members_outbox_view = new SharedDeriveResult()
 export function useDerive_members_outbox_view(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
   const read_ui = useSelect(store_ui, selectIdentity)
@@ -353,11 +361,11 @@ export function useDerive_members_outbox_view(params?: Readonly<Record<string, u
   return useMemo(
     () =>
       params === undefined
-        ? (compute_members_outbox_view as any)({
-            session: read_session,
-            ui: read_ui,
-            catalog: read_catalog
-          })
+        ? sharedDerive_members_outbox_view.read(
+            [read_session, read_ui, read_catalog],
+            { session: read_session, ui: read_ui, catalog: read_catalog },
+            compute_members_outbox_view as any
+          )
         : (compute_members_outbox_view as any)(
             { session: read_session, ui: read_ui, catalog: read_catalog },
             params
@@ -365,17 +373,23 @@ export function useDerive_members_outbox_view(params?: Readonly<Record<string, u
     [read_session, read_ui, read_catalog, params]
   )
 }
+const sharedDerive_project_view = new SharedDeriveResult()
 export function useDerive_project_view(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
   const read_catalog = useSelect(store_catalog, selectIdentity)
   return useMemo(
     () =>
       params === undefined
-        ? (compute_project_view as any)({ session: read_session, catalog: read_catalog })
+        ? sharedDerive_project_view.read(
+            [read_session, read_catalog],
+            { session: read_session, catalog: read_catalog },
+            compute_project_view as any
+          )
         : (compute_project_view as any)({ session: read_session, catalog: read_catalog }, params),
     [read_session, read_catalog, params]
   )
 }
+const sharedDerive_project_map_view = new SharedDeriveResult()
 export function useDerive_project_map_view(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
   const read_ui = useSelect(store_ui, selectIdentity)
@@ -383,11 +397,11 @@ export function useDerive_project_map_view(params?: Readonly<Record<string, unkn
   return useMemo(
     () =>
       params === undefined
-        ? (compute_project_map_view as any)({
-            session: read_session,
-            ui: read_ui,
-            catalog: read_catalog
-          })
+        ? sharedDerive_project_map_view.read(
+            [read_session, read_ui, read_catalog],
+            { session: read_session, ui: read_ui, catalog: read_catalog },
+            compute_project_map_view as any
+          )
         : (compute_project_map_view as any)(
             { session: read_session, ui: read_ui, catalog: read_catalog },
             params
@@ -395,6 +409,7 @@ export function useDerive_project_map_view(params?: Readonly<Record<string, unkn
     [read_session, read_ui, read_catalog, params]
   )
 }
+const sharedDerive_project_dialogs_view = new SharedDeriveResult()
 export function useDerive_project_dialogs_view(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
   const read_ui = useSelect(store_ui, selectIdentity)
@@ -402,11 +417,11 @@ export function useDerive_project_dialogs_view(params?: Readonly<Record<string, 
   return useMemo(
     () =>
       params === undefined
-        ? (compute_project_dialogs_view as any)({
-            session: read_session,
-            ui: read_ui,
-            catalog: read_catalog
-          })
+        ? sharedDerive_project_dialogs_view.read(
+            [read_session, read_ui, read_catalog],
+            { session: read_session, ui: read_ui, catalog: read_catalog },
+            compute_project_dialogs_view as any
+          )
         : (compute_project_dialogs_view as any)(
             { session: read_session, ui: read_ui, catalog: read_catalog },
             params
@@ -414,6 +429,7 @@ export function useDerive_project_dialogs_view(params?: Readonly<Record<string, 
     [read_session, read_ui, read_catalog, params]
   )
 }
+const sharedDerive_presets_audit_view = new SharedDeriveResult()
 export function useDerive_presets_audit_view(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
   const read_ui = useSelect(store_ui, selectIdentity)
@@ -421,11 +437,11 @@ export function useDerive_presets_audit_view(params?: Readonly<Record<string, un
   return useMemo(
     () =>
       params === undefined
-        ? (compute_presets_audit_view as any)({
-            session: read_session,
-            ui: read_ui,
-            catalog: read_catalog
-          })
+        ? sharedDerive_presets_audit_view.read(
+            [read_session, read_ui, read_catalog],
+            { session: read_session, ui: read_ui, catalog: read_catalog },
+            compute_presets_audit_view as any
+          )
         : (compute_presets_audit_view as any)(
             { session: read_session, ui: read_ui, catalog: read_catalog },
             params
@@ -433,16 +449,18 @@ export function useDerive_presets_audit_view(params?: Readonly<Record<string, un
     [read_session, read_ui, read_catalog, params]
   )
 }
+const sharedDerive_history_view = new SharedDeriveResult()
 export function useDerive_history_view(params?: Readonly<Record<string, unknown>>) {
   const read_ui = useSelect(store_ui, selectIdentity)
   return useMemo(
     () =>
       params === undefined
-        ? (compute_history_view as any)({ ui: read_ui })
+        ? sharedDerive_history_view.read([read_ui], { ui: read_ui }, compute_history_view as any)
         : (compute_history_view as any)({ ui: read_ui }, params),
     [read_ui, params]
   )
 }
+const sharedDerive_builds_audit_view = new SharedDeriveResult()
 export function useDerive_builds_audit_view(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
   const read_ui = useSelect(store_ui, selectIdentity)
@@ -450,11 +468,11 @@ export function useDerive_builds_audit_view(params?: Readonly<Record<string, unk
   return useMemo(
     () =>
       params === undefined
-        ? (compute_builds_audit_view as any)({
-            session: read_session,
-            ui: read_ui,
-            catalog: read_catalog
-          })
+        ? sharedDerive_builds_audit_view.read(
+            [read_session, read_ui, read_catalog],
+            { session: read_session, ui: read_ui, catalog: read_catalog },
+            compute_builds_audit_view as any
+          )
         : (compute_builds_audit_view as any)(
             { session: read_session, ui: read_ui, catalog: read_catalog },
             params
@@ -462,6 +480,7 @@ export function useDerive_builds_audit_view(params?: Readonly<Record<string, unk
     [read_session, read_ui, read_catalog, params]
   )
 }
+const sharedDerive_data_view = new SharedDeriveResult()
 export function useDerive_data_view(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
   const read_ui = useSelect(store_ui, selectIdentity)
@@ -469,7 +488,11 @@ export function useDerive_data_view(params?: Readonly<Record<string, unknown>>) 
   return useMemo(
     () =>
       params === undefined
-        ? (compute_data_view as any)({ session: read_session, ui: read_ui, catalog: read_catalog })
+        ? sharedDerive_data_view.read(
+            [read_session, read_ui, read_catalog],
+            { session: read_session, ui: read_ui, catalog: read_catalog },
+            compute_data_view as any
+          )
         : (compute_data_view as any)(
             { session: read_session, ui: read_ui, catalog: read_catalog },
             params
@@ -477,13 +500,18 @@ export function useDerive_data_view(params?: Readonly<Record<string, unknown>>) 
     [read_session, read_ui, read_catalog, params]
   )
 }
+const sharedDerive_platform_admin_view = new SharedDeriveResult()
 export function useDerive_platform_admin_view(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
   const read_catalog = useSelect(store_catalog, selectIdentity)
   return useMemo(
     () =>
       params === undefined
-        ? (compute_platform_admin_view as any)({ session: read_session, catalog: read_catalog })
+        ? sharedDerive_platform_admin_view.read(
+            [read_session, read_catalog],
+            { session: read_session, catalog: read_catalog },
+            compute_platform_admin_view as any
+          )
         : (compute_platform_admin_view as any)(
             { session: read_session, catalog: read_catalog },
             params
@@ -491,13 +519,18 @@ export function useDerive_platform_admin_view(params?: Readonly<Record<string, u
     [read_session, read_catalog, params]
   )
 }
+const sharedDerive_platform_catalog_view = new SharedDeriveResult()
 export function useDerive_platform_catalog_view(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
   const read_catalog = useSelect(store_catalog, selectIdentity)
   return useMemo(
     () =>
       params === undefined
-        ? (compute_platform_catalog_view as any)({ session: read_session, catalog: read_catalog })
+        ? sharedDerive_platform_catalog_view.read(
+            [read_session, read_catalog],
+            { session: read_session, catalog: read_catalog },
+            compute_platform_catalog_view as any
+          )
         : (compute_platform_catalog_view as any)(
             { session: read_session, catalog: read_catalog },
             params
@@ -505,6 +538,7 @@ export function useDerive_platform_catalog_view(params?: Readonly<Record<string,
     [read_session, read_catalog, params]
   )
 }
+const sharedDerive_governance_view = new SharedDeriveResult()
 export function useDerive_governance_view(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
   const read_ui = useSelect(store_ui, selectIdentity)
@@ -512,11 +546,11 @@ export function useDerive_governance_view(params?: Readonly<Record<string, unkno
   return useMemo(
     () =>
       params === undefined
-        ? (compute_governance_view as any)({
-            session: read_session,
-            ui: read_ui,
-            catalog: read_catalog
-          })
+        ? sharedDerive_governance_view.read(
+            [read_session, read_ui, read_catalog],
+            { session: read_session, ui: read_ui, catalog: read_catalog },
+            compute_governance_view as any
+          )
         : (compute_governance_view as any)(
             { session: read_session, ui: read_ui, catalog: read_catalog },
             params
@@ -524,17 +558,23 @@ export function useDerive_governance_view(params?: Readonly<Record<string, unkno
     [read_session, read_ui, read_catalog, params]
   )
 }
+const sharedDerive_governance_editor_view = new SharedDeriveResult()
 export function useDerive_governance_editor_view(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
   const read_ui = useSelect(store_ui, selectIdentity)
   return useMemo(
     () =>
       params === undefined
-        ? (compute_governance_editor_view as any)({ session: read_session, ui: read_ui })
+        ? sharedDerive_governance_editor_view.read(
+            [read_session, read_ui],
+            { session: read_session, ui: read_ui },
+            compute_governance_editor_view as any
+          )
         : (compute_governance_editor_view as any)({ session: read_session, ui: read_ui }, params),
     [read_session, read_ui, params]
   )
 }
+const sharedDerive_data_materials_view = new SharedDeriveResult()
 export function useDerive_data_materials_view(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
   const read_ui = useSelect(store_ui, selectIdentity)
@@ -542,11 +582,11 @@ export function useDerive_data_materials_view(params?: Readonly<Record<string, u
   return useMemo(
     () =>
       params === undefined
-        ? (compute_data_materials_view as any)({
-            session: read_session,
-            ui: read_ui,
-            catalog: read_catalog
-          })
+        ? sharedDerive_data_materials_view.read(
+            [read_session, read_ui, read_catalog],
+            { session: read_session, ui: read_ui, catalog: read_catalog },
+            compute_data_materials_view as any
+          )
         : (compute_data_materials_view as any)(
             { session: read_session, ui: read_ui, catalog: read_catalog },
             params
@@ -554,13 +594,18 @@ export function useDerive_data_materials_view(params?: Readonly<Record<string, u
     [read_session, read_ui, read_catalog, params]
   )
 }
+const sharedDerive_materials_tokens_view = new SharedDeriveResult()
 export function useDerive_materials_tokens_view(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
   const read_catalog = useSelect(store_catalog, selectIdentity)
   return useMemo(
     () =>
       params === undefined
-        ? (compute_materials_tokens_view as any)({ session: read_session, catalog: read_catalog })
+        ? sharedDerive_materials_tokens_view.read(
+            [read_session, read_catalog],
+            { session: read_session, catalog: read_catalog },
+            compute_materials_tokens_view as any
+          )
         : (compute_materials_tokens_view as any)(
             { session: read_session, catalog: read_catalog },
             params
@@ -568,16 +613,18 @@ export function useDerive_materials_tokens_view(params?: Readonly<Record<string,
     [read_session, read_catalog, params]
   )
 }
+const sharedDerive_materials_integrations_view = new SharedDeriveResult()
 export function useDerive_materials_integrations_view(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
   const read_catalog = useSelect(store_catalog, selectIdentity)
   return useMemo(
     () =>
       params === undefined
-        ? (compute_materials_integrations_view as any)({
-            session: read_session,
-            catalog: read_catalog
-          })
+        ? sharedDerive_materials_integrations_view.read(
+            [read_session, read_catalog],
+            { session: read_session, catalog: read_catalog },
+            compute_materials_integrations_view as any
+          )
         : (compute_materials_integrations_view as any)(
             { session: read_session, catalog: read_catalog },
             params
@@ -585,6 +632,7 @@ export function useDerive_materials_integrations_view(params?: Readonly<Record<s
     [read_session, read_catalog, params]
   )
 }
+const sharedDerive_shell_nav_view = new SharedDeriveResult()
 export function useDerive_shell_nav_view(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
   const read_ui = useSelect(store_ui, selectIdentity)
@@ -592,11 +640,11 @@ export function useDerive_shell_nav_view(params?: Readonly<Record<string, unknow
   return useMemo(
     () =>
       params === undefined
-        ? (compute_shell_nav_view as any)({
-            session: read_session,
-            ui: read_ui,
-            catalog: read_catalog
-          })
+        ? sharedDerive_shell_nav_view.read(
+            [read_session, read_ui, read_catalog],
+            { session: read_session, ui: read_ui, catalog: read_catalog },
+            compute_shell_nav_view as any
+          )
         : (compute_shell_nav_view as any)(
             { session: read_session, ui: read_ui, catalog: read_catalog },
             params
@@ -604,6 +652,7 @@ export function useDerive_shell_nav_view(params?: Readonly<Record<string, unknow
     [read_session, read_ui, read_catalog, params]
   )
 }
+const sharedDerive_command_palette_view = new SharedDeriveResult()
 export function useDerive_command_palette_view(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
   const read_ui = useSelect(store_ui, selectIdentity)
@@ -611,11 +660,11 @@ export function useDerive_command_palette_view(params?: Readonly<Record<string, 
   return useMemo(
     () =>
       params === undefined
-        ? (compute_command_palette_view as any)({
-            session: read_session,
-            ui: read_ui,
-            catalog: read_catalog
-          })
+        ? sharedDerive_command_palette_view.read(
+            [read_session, read_ui, read_catalog],
+            { session: read_session, ui: read_ui, catalog: read_catalog },
+            compute_command_palette_view as any
+          )
         : (compute_command_palette_view as any)(
             { session: read_session, ui: read_ui, catalog: read_catalog },
             params
@@ -623,12 +672,17 @@ export function useDerive_command_palette_view(params?: Readonly<Record<string, 
     [read_session, read_ui, read_catalog, params]
   )
 }
+const sharedDerive_session_summary = new SharedDeriveResult()
 export function useDerive_session_summary(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
   return useMemo(
     () =>
       params === undefined
-        ? (compute_session_summary as any)({ session: read_session })
+        ? sharedDerive_session_summary.read(
+            [read_session],
+            { session: read_session },
+            compute_session_summary as any
+          )
         : (compute_session_summary as any)({ session: read_session }, params),
     [read_session, params]
   )
