@@ -43,7 +43,7 @@ function collectForcedText(node: unknown, container: string | undefined, out: st
   /** Node read as page metadata. */
   const page = node as IPageNode
   /** Class tokens of this node. */
-  const classes = (page.className ?? '').split(' ')
+  const classes = (typeof page.className === 'string' ? page.className : '').split(' ')
   if (
     page.part === 'shadcn:text' &&
     container !== undefined &&

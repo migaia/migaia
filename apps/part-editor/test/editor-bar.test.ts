@@ -426,6 +426,12 @@ describe('editor bar page', () => {
     ).toEqual([])
   })
 
+  it('renders the bar as the page header naming the brand, and its crumbs as navigation', () => {
+    expect(findNode(EDITOR_PAGE, 'toolbar')?.props?.element).toBe('header')
+    expect(findNode(EDITOR_PAGE, 'bar-crumbs')?.props?.element).toBe('nav')
+    expect(findNode(EDITOR_PAGE, 'bar-brand')?.props?.text).toEqual({ $t: 'studio:brand' })
+  })
+
   it('builds the segments from the editor bar view', () => {
     expect(findNode(EDITOR_PAGE, 'bar-device-width')?.template).toEqual({
       rows: { derive: 'editor-bar-view', select: 'widthSegments' },
