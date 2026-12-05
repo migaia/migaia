@@ -1,6 +1,7 @@
 /**
  * Reusable e-commerce price display library part (`PriceTag`). Formats primary amount with
- * currency, optional struck-through compare-at price, and promo badge.
+ * currency, optional struck-through compare-at price, and promo badge; an absent compare-at price
+ * or promo leaves its element empty, and empty elements are hidden.
  */
 import { Badge } from '@migaia/part-plugin-shadcn/ui/badge'
 import { definePart, type IRootProps } from '@migaia/part-host'
@@ -35,6 +36,7 @@ function formatMoney(amount: number, currency: string): string {
 }
 
 export default definePart({
+  escape: { reason: 'one formatted price element of the commerce kit', kind: 'primitive' },
   component: 'PriceTag',
   props: {
     amount: 'number',
@@ -57,7 +59,8 @@ export default definePart({
         amount: 249.99,
         currency: 'USD',
         compareAt: 299.99,
-        promo: { zh: '立省 17%', en: 'SAVE 17%' }
+        promo: { zh: '立省 17%', en: 'SAVE 17%' },
+        testId: 'ui-lib-price-tag'
       }
     ],
     dropConstraints: { maxChildren: 0 }
@@ -89,16 +92,12 @@ export function PriceTag(props: IPriceTagProps) {
       <span className="text-base font-semibold tabular-nums text-foreground">
         {formatMoney(amount, currency)}
       </span>
-      {showCompare ? (
-        <span className="text-xs tabular-nums text-muted-foreground line-through">
-          {formatMoney(props.compareAt as number, currency)}
-        </span>
-      ) : null}
-      {props.promo ? (
-        <Badge variant="destructive" className="h-4 px-1.5 text-[10px] font-semibold">
-          {props.promo}
-        </Badge>
-      ) : null}
+      <span className="text-xs tabular-nums text-muted-foreground line-through empty:hidden">
+        {showCompare ? formatMoney(props.compareAt as number, currency) : ''}
+      </span>
+      <Badge variant="destructive" className="h-4 px-1.5 text-[10px] font-semibold empty:hidden">
+        {props.promo ?? ''}
+      </Badge>
     </div>
   )
 }

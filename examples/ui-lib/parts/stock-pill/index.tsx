@@ -44,6 +44,7 @@ function classifyStock(count: number, lowThreshold: number): IStockStatus {
 }
 
 export default definePart({
+  escape: { reason: 'one inventory status element of the commerce kit', kind: 'primitive' },
   component: 'StockPill',
   props: {
     count: 'number',
@@ -61,7 +62,7 @@ export default definePart({
       en: 'Shows In Stock, Low Stock, or Out of Stock status pill with live inventory count.'
     },
     examples: [
-      { count: 42, lowThreshold: 10, showCount: true },
+      { count: 42, lowThreshold: 10, showCount: true, testId: 'ui-lib-stock-pill' },
       { count: 3, lowThreshold: 10, showCount: true },
       { count: 0, lowThreshold: 10, showCount: true }
     ],
