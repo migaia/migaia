@@ -682,7 +682,7 @@
       "path": "effects/apply-i18n-text.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/apply-i18n-text.ts",
-        "line": 190,
+        "line": 196,
         "column": 8
       },
       "origin": "project",
@@ -2083,6 +2083,18 @@
       "loc": {
         "file": "apps/part-editor/metadata/helpers/palette-classify.ts",
         "line": 57,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "helper:stored-text",
+      "kind": "helper",
+      "id": "stored-text",
+      "path": "helpers/stored-text.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/helpers/stored-text.ts",
+        "line": 60,
         "column": 16
       },
       "origin": "project"
@@ -24289,6 +24301,11 @@
       "type": "uses-helper"
     },
     {
+      "from": "effect:apply-i18n-text",
+      "to": "helper:stored-text",
+      "type": "uses-helper"
+    },
+    {
       "from": "effect:remove-node",
       "to": "store:draft",
       "type": "writes"
@@ -25536,6 +25553,16 @@
     {
       "from": "helper:fragment-param-commit",
       "to": "helper:fragment-param-fields",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:stored-text",
+      "to": "helper:draft-ops",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:stored-text",
+      "to": "helper:tree",
       "type": "uses-helper"
     },
     {
