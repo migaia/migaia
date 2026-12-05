@@ -223,6 +223,7 @@ const sel_ui_propTextDraft = (s: IState_ui) => s.propTextDraft
 const sel_ui_fragmentParamDrafts = (s: IState_ui) => s.fragmentParamDrafts
 const sel_ui_columnCellDraft = (s: IState_ui) => s.columnCellDraft
 const sel_ui_columnHeaderDraft = (s: IState_ui) => s.columnHeaderDraft
+const sel_ui_columnLabelDraft = (s: IState_ui) => s.columnLabelDraft
 const sel_ui_formModel = (s: IState_ui) => s.formModel
 const sel_ui_formSubmitEffect = (s: IState_ui) => s.formSubmitEffect
 const sel_ui_formSkipped = (s: IState_ui) => s.formSkipped
@@ -1039,6 +1040,7 @@ export function useDerive_column_view(params?: Readonly<Record<string, unknown>>
   const read_ui_locale = useSelect(store_ui, sel_ui_locale)
   const read_ui_columnCellDraft = useSelect(store_ui, sel_ui_columnCellDraft)
   const read_ui_columnHeaderDraft = useSelect(store_ui, sel_ui_columnHeaderDraft)
+  const read_ui_columnLabelDraft = useSelect(store_ui, sel_ui_columnLabelDraft)
   return useMemo(
     () =>
       params === undefined
@@ -1051,7 +1053,8 @@ export function useDerive_column_view(params?: Readonly<Record<string, unknown>>
               read_project_state,
               read_ui_locale,
               read_ui_columnCellDraft,
-              read_ui_columnHeaderDraft
+              read_ui_columnHeaderDraft,
+              read_ui_columnLabelDraft
             ],
             {
               draft: { page: read_draft_page, selected: read_draft_selected },
@@ -1063,7 +1066,8 @@ export function useDerive_column_view(params?: Readonly<Record<string, unknown>>
               ui: {
                 locale: read_ui_locale,
                 columnCellDraft: read_ui_columnCellDraft,
-                columnHeaderDraft: read_ui_columnHeaderDraft
+                columnHeaderDraft: read_ui_columnHeaderDraft,
+                columnLabelDraft: read_ui_columnLabelDraft
               }
             },
             compute_column_view as any
@@ -1079,7 +1083,8 @@ export function useDerive_column_view(params?: Readonly<Record<string, unknown>>
               ui: {
                 locale: read_ui_locale,
                 columnCellDraft: read_ui_columnCellDraft,
-                columnHeaderDraft: read_ui_columnHeaderDraft
+                columnHeaderDraft: read_ui_columnHeaderDraft,
+                columnLabelDraft: read_ui_columnLabelDraft
               }
             },
             params
@@ -1093,6 +1098,7 @@ export function useDerive_column_view(params?: Readonly<Record<string, unknown>>
       read_ui_locale,
       read_ui_columnCellDraft,
       read_ui_columnHeaderDraft,
+      read_ui_columnLabelDraft,
       params
     ]
   )

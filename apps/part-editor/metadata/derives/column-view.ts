@@ -4,13 +4,14 @@
  * the row selects offer.
  */
 import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
-import { cellPropsText, readCellProps } from '../helpers/column-cell-props.ts'
+import { cellPropsFields } from '../helpers/column-cell-props.ts'
 import { columnHeaderFields } from '../helpers/column-header-patch.ts'
+import { columnLabelFields } from '../helpers/column-label.ts'
 import { isProjectReadOnly } from '../helpers/project-access.ts'
 import { UNSET } from '../helpers/selection-rows.ts'
 import { COLUMN_FORMATS, countNodes, locate } from '../helpers/tree.ts'
 import { studioMessages } from '../messages/studio.ts'
-import type { IColumnCellDraft } from '../stores/ui.ts'
+import type { IColumnCellDraft, IColumnLabelDraft } from '../stores/ui.ts'
 import type { IColumn, INode, IPage, IProjectSummary, IState, IUnit } from '../types.ts'
 
 /** Marks of the icon buttons of a column row. Stable because the row buttons read them as labels. */
@@ -38,41 +39,9 @@ type IRowContext = {
   readonly defaultCell: string | undefined
   readonly draft: IColumnCellDraft
   readonly headerDraft: IColumnCellDraft
+  readonly labelDraft: IColumnLabelDraft
   readonly units: readonly IUnit[] | undefined
   readonly locale: 'en' | 'zh'
-}
-
-/** Cell props fields of column `index`: shown text, refusal and the patch that writes them. */
-function cellPropsFields(column: IColumn, index: number, context: IRowContext) {
-  /** Saved cell props. */
-  const saved = column.cellProps
-  /** True when the typed text belongs to this column. */
-  const typing = context.draft.nodeId === context.node.id && context.draft.index === index
-  if (!typing) {
-    return {
-      cellPropsText: cellPropsText(saved),
-      hasCellPropsError: false,
-      cellPropsError: '',
-      cellPropsChanged: false,
-      cellPropsPatch: { cellProps: saved }
-    }
-  }
-  /** Typed text as read. */
-  const reading = readCellProps(context.draft.text)
-  /** Refusal text, empty when the text can be written. */
-  const error =
-    reading.problem === 'invalid'
-      ? context.catalog.columnCellPropsInvalid
-      : reading.problem === 'notObject'
-        ? context.catalog.columnCellPropsNotObject
-        : ''
-  return {
-    cellPropsText: context.draft.text,
-    hasCellPropsError: error !== '',
-    cellPropsError: error,
-    cellPropsChanged: error === '' && cellPropsText(reading.value) !== cellPropsText(saved),
-    cellPropsPatch: { cellProps: reading.value }
-  }
 }
 
 /** Template row of column `index`. */
@@ -99,7 +68,7 @@ function columnRow(column: IColumn, index: number, context: IRowContext) {
     isButton: column.format === 'button',
     // A button column and a custom cell (a row action cell) both read the label and action.
     showAction: column.format === 'button' || column.format === 'custom',
-    label: column.label ?? '',
+    ...columnLabelFields(column.label, index, context),
     action: column.action ?? '',
     defaultCell: column.cell ?? context.defaultCell,
     cellValue: column.cell ?? UNSET,
@@ -131,6 +100,7 @@ export function computeColumnView(stores: {
     readonly locale: 'en' | 'zh'
     readonly columnCellDraft: IColumnCellDraft
     readonly columnHeaderDraft: IColumnCellDraft
+    readonly columnLabelDraft: IColumnLabelDraft
   }
 }) {
   const { page, selected } = stores.draft
@@ -152,6 +122,7 @@ export function computeColumnView(stores: {
     defaultCell: cells[1]?.value,
     draft: stores.ui.columnCellDraft,
     headerDraft: stores.ui.columnHeaderDraft,
+    labelDraft: stores.ui.columnLabelDraft,
     units: stores.project.state?.units,
     locale
   }
@@ -178,7 +149,8 @@ export default defineDerive({
     'project.state',
     'ui.locale',
     'ui.columnCellDraft',
-    'ui.columnHeaderDraft'
+    'ui.columnHeaderDraft',
+    'ui.columnLabelDraft'
   ],
   compute: 'computeColumnView'
 })

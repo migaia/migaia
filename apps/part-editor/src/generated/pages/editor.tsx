@@ -10561,19 +10561,38 @@ const Node_column_label_input = memo(function Node_column_label_input(nodeProps:
   const bind_disabled = (useDerive_column_view() as any)?.['readOnly']
   const attr_aria_label = t('studio:columnLabel')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-  const genRef_change = useRef(0)
   const onChange = useCallback(
     async (detail?: unknown) => {
-      const __gen = ++genRef_change.current
       try {
-        await run_patch_node({
-          op: 'column-update',
+        store_ui.setField('columnLabelDraft', {
+          nodeId: (item as any)?.['nodeId'],
           index: (item as any)?.['index'],
-          patch: { label: detail }
+          zh: detail,
+          en: (item as any)?.['labelEn'],
+          base: (item as any)?.['labelBase']
         })
-        if (!mountedRef.current || genRef_change.current !== __gen) return
       } catch (__unhandled) {
-        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_blur = useRef(0)
+  const onBlur = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        if ((item as any)?.['labelChanged']) {
+          await run_patch_node({
+            op: 'column-label',
+            index: (item as any)?.['index'],
+            zh: (item as any)?.['labelZh'],
+            en: (item as any)?.['labelEn']
+          })
+          if (!mountedRef.current || genRef_blur.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
         reportAppError(__unhandled, i18n)
       }
     },
@@ -10581,12 +10600,82 @@ const Node_column_label_input = memo(function Node_column_label_input(nodeProps:
   )
   return (
     <Part_shadcn_input
-      value={(item as any)?.['label'] as any}
+      value={(item as any)?.['labelZh'] as any}
       placeholder={t('studio:columnLabel')}
       disabled={bind_disabled}
       attrs={attrs}
       className={'h-7 flex-1 text-[11px]'}
       onChange={onChange}
+      onBlur={onBlur}
+    />
+  )
+})
+
+/** Node "column-label-en-input" · part shadcn:input · pages/editor.json */
+const Node_column_label_en_input = memo(function Node_column_label_en_input(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const bind_disabled = (useDerive_column_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:columnLabelEn')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_ui.setField('columnLabelDraft', {
+          nodeId: (item as any)?.['nodeId'],
+          index: (item as any)?.['index'],
+          zh: (item as any)?.['labelZh'],
+          en: detail,
+          base: (item as any)?.['labelBase']
+        })
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_blur = useRef(0)
+  const onBlur = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        if ((item as any)?.['labelChanged']) {
+          await run_patch_node({
+            op: 'column-label',
+            index: (item as any)?.['index'],
+            zh: (item as any)?.['labelZh'],
+            en: (item as any)?.['labelEn']
+          })
+          if (!mountedRef.current || genRef_blur.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_input
+      value={(item as any)?.['labelEn'] as any}
+      placeholder={t('studio:columnLabelEn')}
+      disabled={bind_disabled}
+      attrs={attrs}
+      className={'h-7 flex-1 text-[11px]'}
+      onChange={onChange}
+      onBlur={onBlur}
     />
   )
 })
@@ -10652,6 +10741,7 @@ const Node_column_button = memo(function Node_column_button(nodeProps: {
   return (
     <Part_shadcn_stack direction={'row'} gap={'1'}>
       <Node_column_label_input item={item} itemIndex={itemIndex} />
+      <Node_column_label_en_input item={item} itemIndex={itemIndex} />
       <Node_column_action_input item={item} itemIndex={itemIndex} />
     </Part_shadcn_stack>
   )

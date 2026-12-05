@@ -631,6 +631,7 @@ export type IProjectUnitExports = {
   readonly 'helper:fragment-param-commit': 'fragmentParamCommit' | 'withoutParamDrafts'
   readonly 'helper:outline-menu': 'menuItems'
   readonly 'helper:palette-classify': 'classifyPartOrigin' | 'buildMaterialUrl'
+  readonly 'helper:column-label': 'columnLabelFields' | 'columnLabelPatch'
   readonly 'helper:stored-text': 'pageWithStoredText' | 'holdsUnstoredEdits' | 'draftWithStoredText'
   readonly 'helper:structure-ops':
     | 'applyBatchNodes'
@@ -693,7 +694,7 @@ export type IProjectUnitExports = {
   readonly 'helper:bar-segments': 'barSegments'
   readonly 'helper:palette-filter': 'matchesPalette'
   readonly 'helper:layout-field-patch': 'LAYOUT_UNSET' | 'layoutFieldPatch'
-  readonly 'helper:column-cell-props': 'readCellProps' | 'cellPropsText'
+  readonly 'helper:column-cell-props': 'readCellProps' | 'cellPropsText' | 'cellPropsFields'
   readonly 'helper:page-title': 'resolvePageTitle' | 'resolveTextValues'
   readonly 'helper:boot': 'detectInitialLocale' | 'detectInitialThemeMode'
   readonly 'helper:designer-fields': 'DesignerField' | 'fieldRows' | 'cellTexts'

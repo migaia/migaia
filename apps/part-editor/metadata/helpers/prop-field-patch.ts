@@ -7,12 +7,14 @@
 import { defineHelper } from '@migaia/part-host'
 import type { IBindingPickerMode } from '../stores/ui.ts'
 import { columnHeaderPatch, type IColumnHeaderEdit } from './column-header-patch.ts'
+import { columnLabelPatch, type IColumnLabelEdit } from './column-label.ts'
 import type { IBinding, INode, INodePatch } from '../types.ts'
 import { LITERAL } from './selection-rows.ts'
 
 /** Prop row patches carried in metadata form. */
 export type IPropFieldPatch =
-  | {
+    | IColumnLabelEdit
+| {
       /** Binds prop `name` to the source whose select key is `key`; the fixed value unbinds it. */
       readonly op: 'bind-key'
       readonly name: string
@@ -85,6 +87,7 @@ export function normalizePropFieldPatch(
   }
   if (patch.op === 'pick-source') return pickSourcePatch(patch)
   if (patch.op === 'column-header') return columnHeaderPatch(patch)
+  if (patch.op === 'column-label') return columnLabelPatch(patch)
   if (patch.op === 'template-item-key')
     return {
       op: 'template',

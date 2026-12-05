@@ -59,6 +59,19 @@ export type IColumnCellDraft = {
   readonly text: string
 }
 
+/**
+ * Button label typed in both languages for one column of one table, with the stored texts typing
+ * started from: the typed texts are shown while the stored label is still `base`.
+ */
+export type IColumnLabelDraft = {
+  readonly nodeId: string
+  /** Column index; -1 when no label is being typed. */
+  readonly index: number
+  readonly zh: string
+  readonly en: string
+  readonly base: { readonly zh: string; readonly en: string }
+}
+
 /** Config text typed for one unit in the Data tab unit config editor, not yet saved. */
 export type IUnitConfigDraft = {
   readonly kind: string
@@ -209,6 +222,8 @@ export type IUiState = {
   readonly columnCellDraft: IColumnCellDraft
   /** Header typed in a column, written when the field is left. */
   readonly columnHeaderDraft: IColumnCellDraft
+  /** Button label typed in a column, written when either field is left. */
+  readonly columnLabelDraft: IColumnLabelDraft
   /** Unit kind picked in the Data tab unit config editor. */
   readonly unitConfigKind: string
   /** Unit picked in the unit config editor; empty picks the first unit of the kind. */
@@ -296,6 +311,7 @@ export const initial: IUiState = {
   paletteParentChoices: {},
   columnCellDraft: { nodeId: '', index: -1, text: '' },
   columnHeaderDraft: { nodeId: '', index: -1, text: '' },
+  columnLabelDraft: { nodeId: '', index: -1, zh: '', en: '', base: { zh: '', en: '' } },
   unitConfigKind: 'store',
   unitConfigId: '',
   unitConfigDraft: { kind: '', id: '', text: '' },

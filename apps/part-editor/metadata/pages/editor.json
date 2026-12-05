@@ -9669,7 +9669,7 @@
                                                                 },
                                                                 "props": {
                                                                   "value": {
-                                                                    "$item": "label"
+                                                                    "$item": "labelZh"
                                                                   },
                                                                   "placeholder": {
                                                                     "$t": "studio:columnLabel"
@@ -9685,16 +9685,122 @@
                                                                   "change": {
                                                                     "steps": [
                                                                       {
-                                                                        "effect": "patch-node",
-                                                                        "args": {
-                                                                          "op": "column-update",
+                                                                        "set": {
+                                                                          "store": "ui",
+                                                                          "select": "columnLabelDraft"
+                                                                        },
+                                                                        "value": {
+                                                                          "nodeId": {
+                                                                            "$item": "nodeId"
+                                                                          },
                                                                           "index": {
                                                                             "$item": "index"
                                                                           },
-                                                                          "patch": {
-                                                                            "label": {
-                                                                              "$event": true
-                                                                            }
+                                                                          "zh": {
+                                                                            "$event": true
+                                                                          },
+                                                                          "en": {
+                                                                            "$item": "labelEn"
+                                                                          },
+                                                                          "base": {
+                                                                            "$item": "labelBase"
+                                                                          }
+                                                                        }
+                                                                      }
+                                                                    ]
+                                                                  },
+                                                                  "blur": {
+                                                                    "steps": [
+                                                                      {
+                                                                        "when": {
+                                                                          "$item": "labelChanged"
+                                                                        },
+                                                                        "effect": "patch-node",
+                                                                        "args": {
+                                                                          "op": "column-label",
+                                                                          "index": {
+                                                                            "$item": "index"
+                                                                          },
+                                                                          "zh": {
+                                                                            "$item": "labelZh"
+                                                                          },
+                                                                          "en": {
+                                                                            "$item": "labelEn"
+                                                                          }
+                                                                        }
+                                                                      }
+                                                                    ]
+                                                                  }
+                                                                }
+                                                              },
+                                                              {
+                                                                "id": "column-label-en-input",
+                                                                "part": "shadcn:input",
+                                                                "className": "h-7 flex-1 text-[11px]",
+                                                                "aria": {
+                                                                  "label": {
+                                                                    "$t": "studio:columnLabelEn"
+                                                                  }
+                                                                },
+                                                                "props": {
+                                                                  "value": {
+                                                                    "$item": "labelEn"
+                                                                  },
+                                                                  "placeholder": {
+                                                                    "$t": "studio:columnLabelEn"
+                                                                  }
+                                                                },
+                                                                "bind": {
+                                                                  "disabled": {
+                                                                    "derive": "column-view",
+                                                                    "select": "readOnly"
+                                                                  }
+                                                                },
+                                                                "on": {
+                                                                  "change": {
+                                                                    "steps": [
+                                                                      {
+                                                                        "set": {
+                                                                          "store": "ui",
+                                                                          "select": "columnLabelDraft"
+                                                                        },
+                                                                        "value": {
+                                                                          "nodeId": {
+                                                                            "$item": "nodeId"
+                                                                          },
+                                                                          "index": {
+                                                                            "$item": "index"
+                                                                          },
+                                                                          "zh": {
+                                                                            "$item": "labelZh"
+                                                                          },
+                                                                          "en": {
+                                                                            "$event": true
+                                                                          },
+                                                                          "base": {
+                                                                            "$item": "labelBase"
+                                                                          }
+                                                                        }
+                                                                      }
+                                                                    ]
+                                                                  },
+                                                                  "blur": {
+                                                                    "steps": [
+                                                                      {
+                                                                        "when": {
+                                                                          "$item": "labelChanged"
+                                                                        },
+                                                                        "effect": "patch-node",
+                                                                        "args": {
+                                                                          "op": "column-label",
+                                                                          "index": {
+                                                                            "$item": "index"
+                                                                          },
+                                                                          "zh": {
+                                                                            "$item": "labelZh"
+                                                                          },
+                                                                          "en": {
+                                                                            "$item": "labelEn"
                                                                           }
                                                                         }
                                                                       }
