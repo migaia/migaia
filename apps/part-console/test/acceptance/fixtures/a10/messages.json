@@ -1,0 +1,34 @@
+{
+  "zh": {
+    "a10.ordersTitle": "订单列表",
+    "a10.statusLabel": "订单状态",
+    "a10.colId": "订单号",
+    "a10.colCustomer": "客户",
+    "a10.colAmount": "金额",
+    "a10.colStatus": "状态",
+    "a10.detail": "详情",
+    "a10.prev": "上一页",
+    "a10.next": "下一页",
+    "a10.detailTitle": "订单详情",
+    "a10.formTitle": "新建订单草稿",
+    "a10.submit": "提交",
+    "a10.dashboardTitle": "订单看板",
+    "a10.countLabel": "笔订单"
+  },
+  "en": {
+    "a10.ordersTitle": "Order list",
+    "a10.statusLabel": "Order status",
+    "a10.colId": "id",
+    "a10.colCustomer": "customer",
+    "a10.colAmount": "amount",
+    "a10.colStatus": "status",
+    "a10.detail": "Detail",
+    "a10.prev": "Previous",
+    "a10.next": "Next",
+    "a10.detailTitle": "Order detail",
+    "a10.formTitle": "New order draft",
+    "a10.submit": "Submit",
+    "a10.dashboardTitle": "Orders dashboard",
+    "a10.countLabel": "orders"
+  }
+}

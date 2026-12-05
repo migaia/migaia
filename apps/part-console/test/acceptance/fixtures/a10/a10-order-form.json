@@ -1,0 +1,150 @@
+{
+  "id": "a10-order-form",
+  "route": "/a10-order-form",
+  "title": { "$t": "a10.formTitle" },
+  "root": {
+    "id": "a10-order-form-root",
+    "part": "shadcn:stack",
+    "props": { "direction": "column", "gap": "4" },
+    "children": [
+      {
+        "id": "title",
+        "part": "shadcn:heading",
+        "props": { "text": { "$t": "a10.formTitle" } }
+      },
+      {
+        "id": "draft-form",
+        "part": "shadcn:stack",
+        "props": { "direction": "column", "gap": "4" },
+        "form": { "model": "order-draft" },
+        "children": [
+          {
+            "id": "customer-group",
+            "part": "shadcn:stack",
+            "props": { "direction": "column", "gap": "1.5" },
+            "children": [
+              {
+                "id": "customer-label",
+                "part": "shadcn:label",
+                "props": { "text": { "$t": "createOrder.customerLabel" } },
+                "bind": { "htmlFor": { "$field": "customer", "select": "controlId" } }
+              },
+              { "id": "customer-control", "field": "customer", "part": "shadcn:input" },
+              {
+                "id": "customer-error",
+                "part": "shadcn:field-error",
+                "bind": {
+                  "message": { "$field": "customer", "select": "error" },
+                  "errorId": { "$field": "customer", "select": "errorId" }
+                }
+              }
+            ]
+          },
+          {
+            "id": "code-group",
+            "part": "shadcn:stack",
+            "props": { "direction": "column", "gap": "1.5" },
+            "children": [
+              {
+                "id": "code-label",
+                "part": "shadcn:label",
+                "props": { "text": { "$t": "createOrder.codeLabel" } },
+                "bind": { "htmlFor": { "$field": "code", "select": "controlId" } }
+              },
+              { "id": "code-control", "field": "code", "part": "shadcn:input" },
+              {
+                "id": "code-error",
+                "part": "shadcn:field-error",
+                "bind": {
+                  "message": { "$field": "code", "select": "error" },
+                  "errorId": { "$field": "code", "select": "errorId" }
+                }
+              }
+            ]
+          },
+          {
+            "id": "amount-group",
+            "part": "shadcn:stack",
+            "props": { "direction": "column", "gap": "1.5" },
+            "children": [
+              {
+                "id": "amount-label",
+                "part": "shadcn:label",
+                "props": { "text": { "$t": "createOrder.amountLabel" } },
+                "bind": { "htmlFor": { "$field": "amount", "select": "controlId" } }
+              },
+              {
+                "id": "amount-control",
+                "field": "amount",
+                "part": "shadcn:input",
+                "props": { "type": "number" }
+              },
+              {
+                "id": "amount-error",
+                "part": "shadcn:field-error",
+                "bind": {
+                  "message": { "$field": "amount", "select": "error" },
+                  "errorId": { "$field": "amount", "select": "errorId" }
+                }
+              }
+            ]
+          },
+          {
+            "id": "notes-group",
+            "part": "shadcn:stack",
+            "props": { "direction": "column", "gap": "1.5" },
+            "children": [
+              {
+                "id": "notes-label",
+                "part": "shadcn:label",
+                "props": { "text": { "$t": "createOrder.notesLabel" } },
+                "bind": { "htmlFor": { "$field": "notes", "select": "controlId" } }
+              },
+              { "id": "notes-control", "field": "notes", "part": "shadcn:input" },
+              {
+                "id": "notes-error",
+                "part": "shadcn:field-error",
+                "bind": {
+                  "message": { "$field": "notes", "select": "error" },
+                  "errorId": { "$field": "notes", "select": "errorId" }
+                }
+              }
+            ]
+          },
+          {
+            "id": "draft-form-announcement",
+            "part": "shadcn:live-region",
+            "props": { "tone": "error" },
+            "bind": { "message": { "$form": "announcement" } }
+          },
+          {
+            "id": "draft-form-submit",
+            "part": "shadcn:button",
+            "props": { "label": { "$t": "a10.submit" } },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "submitForm": true,
+                    "then": [
+                      {
+                        "when": { "$result": "ok" },
+                        "effect": "save-draft",
+                        "args": { "values": { "$result": "values" } }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "saved",
+        "part": "shadcn:text",
+        "bind": { "text": { "store": "draft-log", "select": "saved" } }
+      }
+    ]
+  }
+}

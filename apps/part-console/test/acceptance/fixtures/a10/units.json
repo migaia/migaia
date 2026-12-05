@@ -1,0 +1,32 @@
+[
+  {
+    "kind": "store",
+    "id": "pager",
+    "source": "import { defineStore } from '@migaia/part-host'\n\n/** Page index and selected order of the order list page. */\nexport default defineStore({\n  title: { zh: '订单分页', en: 'Order Pager' },\n  description: {\n    zh: '保存订单列表当前页码与详情对话框选中的订单号。',\n    en: 'Holds the current order list page and the order shown in the detail dialog.'\n  },\n  initial: 'initial'\n})\n\n/** First page, no order selected. */\nexport const initial = { page: 0, selectedId: '' }\n"
+  },
+  {
+    "kind": "store",
+    "id": "draft-log",
+    "source": "import { defineStore } from '@migaia/part-host'\n\n/** Order code of the last saved order draft. */\nexport default defineStore({\n  title: { zh: '草稿保存记录', en: 'Draft Log' },\n  description: {\n    zh: '保存最近一次提交成功的订单草稿编号。',\n    en: 'Holds the code of the last order draft saved by the form.'\n  },\n  initial: 'initial'\n})\n\n/** Nothing saved yet. */\nexport const initial = { saved: '' }\n"
+  },
+  {
+    "kind": "derive",
+    "id": "paged-orders",
+    "source": "import { defineDerive } from '@migaia/part-host'\nimport type { IOrder } from '../stores/orders.ts'\n\n/** Orders shown on one page. */\nconst PAGE_SIZE = 2\n\n/** One page of the filtered orders, with its label and the neighbouring page indexes. */\nexport default defineDerive({\n  title: { zh: '分页订单', en: 'Paged Orders' },\n  description: {\n    zh: '按状态筛选后的订单的当前一页，以及页码文字与翻页目标。',\n    en: 'The current page of the status-filtered orders, its label and the pages around it.'\n  },\n  reads: ['orders.items', 'filters.status', 'pager.page'],\n  compute: 'pagedOrders'\n})\n\n/** Pure: the page is clamped to the pages the filtered orders fill. */\nexport const pagedOrders = (s: {\n  orders: { items: IOrder[] }\n  filters: { status: string }\n  pager: { page: number }\n}) => {\n  const visible =\n    s.filters.status === 'all'\n      ? s.orders.items\n      : s.orders.items.filter((o) => o.status === s.filters.status)\n  const pages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE))\n  const page = Math.min(Math.max(0, s.pager.page), pages - 1)\n  return {\n    rows: visible.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE),\n    label: `${page + 1} / ${pages}`,\n    prevPage: Math.max(0, page - 1),\n    nextPage: Math.min(pages - 1, page + 1),\n    isFirst: page === 0,\n    isLast: page === pages - 1\n  }\n}\n"
+  },
+  {
+    "kind": "derive",
+    "id": "selected-order",
+    "source": "import { defineDerive } from '@migaia/part-host'\nimport type { IOrder } from '../stores/orders.ts'\n\n/** The order whose detail dialog is open, as display text. */\nexport default defineDerive({\n  title: { zh: '选中订单', en: 'Selected Order' },\n  description: {\n    zh: '详情对话框是否打开，以及选中订单的客户、金额与状态。',\n    en: 'Whether the detail dialog is open, and the customer, amount and status of the order.'\n  },\n  reads: ['orders.items', 'pager.selectedId'],\n  compute: 'selectedOrder'\n})\n\n/** Pure: closed when no order or an unknown order is selected. */\nexport const selectedOrder = (s: { orders: { items: IOrder[] }; pager: { selectedId: string } }) => {\n  const order = s.orders.items.find((o) => o.id === s.pager.selectedId)\n  return {\n    open: order !== undefined,\n    customer: order?.customer ?? '',\n    amount: order === undefined ? '' : String(order.amount),\n    status: order?.status ?? ''\n  }\n}\n"
+  },
+  {
+    "kind": "derive",
+    "id": "orders-by-status",
+    "source": "import { defineDerive } from '@migaia/part-host'\nimport type { IOrder } from '../stores/orders.ts'\n\n/** Statuses in chart order. */\nconst STATUSES = ['new', 'paid', 'shipped'] as const\n\n/** Order count per status, as chart rows. */\nexport default defineDerive({\n  title: { zh: '订单状态分布', en: 'Orders by Status' },\n  description: {\n    zh: '每种履约状态的订单数量，供图表展示。',\n    en: 'Number of orders in each fulfillment status, as chart rows.'\n  },\n  reads: ['orders.items'],\n  compute: 'ordersByStatus'\n})\n\n/** Pure: one row per status, zero when no order has it. */\nexport const ordersByStatus = (s: { orders: { items: IOrder[] } }) =>\n  STATUSES.map((status) => ({\n    name: status,\n    value: s.orders.items.filter((o) => o.status === status).length\n  }))\n"
+  },
+  {
+    "kind": "effect",
+    "id": "save-draft",
+    "source": "import { defineEffect, type IEffectContext } from '@migaia/part-host'\n\n/** Saves a valid order draft submitted by the order form. */\nexport default defineEffect({\n  title: { zh: '保存订单草稿', en: 'Save Order Draft' },\n  description: {\n    zh: '记录表单提交的订单草稿编号。',\n    en: 'Records the code of the order draft the form submitted.'\n  },\n  run: 'saveDraft',\n  writes: ['draft-log']\n})\n\n/** Writes the submitted order code to the draft log. */\nexport function saveDraft(ctx: IEffectContext) {\n  const values = (ctx.detail as { values?: { code?: string } } | undefined)?.values\n  ctx.stores['draft-log'].set({ saved: values?.code ?? '' })\n}\n"
+  }
+]

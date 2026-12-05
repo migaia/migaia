@@ -1,0 +1,47 @@
+{
+  "id": "a10-dashboard",
+  "route": "/a10-dashboard",
+  "title": { "$t": "a10.dashboardTitle" },
+  "onMount": "load-orders",
+  "root": {
+    "id": "a10-dashboard-root",
+    "part": "shadcn:stack",
+    "props": { "direction": "column", "gap": "4" },
+    "children": [
+      {
+        "id": "title",
+        "part": "shadcn:heading",
+        "props": { "text": { "$t": "a10.dashboardTitle" } }
+      },
+      {
+        "id": "board",
+        "part": "shadcn:stack",
+        "props": { "gap": "4" },
+        "layout": { "display": "grid", "columns": "repeat(3, minmax(0, 1fr))" },
+        "responsive": {
+          "tablet": { "layout": { "display": "grid", "columns": "repeat(2, minmax(0, 1fr))" } },
+          "mobile": { "layout": { "display": "grid", "columns": "repeat(1, minmax(0, 1fr))" } }
+        },
+        "children": [
+          {
+            "id": "stats",
+            "part": "stats-card",
+            "props": { "countLabel": { "$t": "a10.countLabel" } },
+            "bind": { "stats": { "derive": "order-stats" } }
+          },
+          {
+            "id": "total",
+            "part": "value-badge",
+            "bind": { "value": { "derive": "order-stats", "select": "total" } }
+          },
+          {
+            "id": "chart",
+            "part": "chart-recharts:chart",
+            "props": { "kind": "bar" },
+            "bind": { "data": { "derive": "orders-by-status" } }
+          }
+        ]
+      }
+    ]
+  }
+}

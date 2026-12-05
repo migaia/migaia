@@ -1,0 +1,142 @@
+{
+  "id": "a10-orders",
+  "route": "/a10-orders",
+  "title": { "$t": "a10.ordersTitle" },
+  "onMount": "load-orders",
+  "root": {
+    "id": "a10-orders-root",
+    "part": "shadcn:stack",
+    "props": { "direction": "column", "gap": "4" },
+    "children": [
+      {
+        "id": "title",
+        "part": "shadcn:heading",
+        "props": { "text": { "$t": "a10.ordersTitle" } }
+      },
+      {
+        "id": "filter",
+        "part": "status-filter",
+        "props": { "label": { "$t": "a10.statusLabel" } },
+        "bind": { "value": { "store": "filters", "select": "status" } },
+        "on": {
+          "change": {
+            "steps": [
+              { "set": { "store": "filters", "select": "status" }, "value": { "$event": true } },
+              { "set": { "store": "pager", "select": "page" }, "value": 0 }
+            ]
+          }
+        }
+      },
+      {
+        "id": "table",
+        "part": "data-table",
+        "props": {
+          "columns": [
+            { "field": "id", "header": { "$t": "a10.colId" } },
+            { "field": "customer", "header": { "$t": "a10.colCustomer" } },
+            { "field": "amount", "header": { "$t": "a10.colAmount" } },
+            { "field": "status", "header": { "$t": "a10.colStatus" } },
+            {
+              "field": "detail",
+              "header": "",
+              "format": "custom",
+              "cell": "action-cell",
+              "label": { "$t": "a10.detail" },
+              "action": "detail"
+            }
+          ]
+        },
+        "bind": { "rows": { "derive": "paged-orders", "select": "rows" } },
+        "on": {
+          "rowAction": {
+            "steps": [
+              { "set": { "store": "pager", "select": "selectedId" }, "value": { "$event": "id" } }
+            ]
+          }
+        }
+      },
+      {
+        "id": "pager",
+        "part": "shadcn:stack",
+        "props": { "direction": "row", "gap": "2", "align": "center" },
+        "children": [
+          {
+            "id": "prev",
+            "part": "shadcn:button",
+            "props": { "label": { "$t": "a10.prev" } },
+            "bind": { "disabled": { "derive": "paged-orders", "select": "isFirst" } },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "set": { "store": "pager", "select": "page" },
+                    "value": { "derive": "paged-orders", "select": "prevPage" }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "page-label",
+            "part": "shadcn:text",
+            "bind": { "text": { "derive": "paged-orders", "select": "label" } }
+          },
+          {
+            "id": "next",
+            "part": "shadcn:button",
+            "props": { "label": { "$t": "a10.next" } },
+            "bind": { "disabled": { "derive": "paged-orders", "select": "isLast" } },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "set": { "store": "pager", "select": "page" },
+                    "value": { "derive": "paged-orders", "select": "nextPage" }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "detail",
+        "part": "shadcn:dialog",
+        "bind": { "open": { "derive": "selected-order", "select": "open" } },
+        "on": {
+          "openChange": {
+            "steps": [{ "set": { "store": "pager", "select": "selectedId" }, "value": "" }]
+          }
+        },
+        "children": [
+          {
+            "id": "detail-content",
+            "part": "shadcn:dialog-content",
+            "children": [
+              {
+                "id": "detail-title",
+                "part": "shadcn:dialog-title",
+                "props": { "text": { "$t": "a10.detailTitle" } }
+              },
+              {
+                "id": "detail-customer",
+                "part": "shadcn:text",
+                "bind": { "text": { "derive": "selected-order", "select": "customer" } }
+              },
+              {
+                "id": "detail-amount",
+                "part": "shadcn:text",
+                "bind": { "text": { "derive": "selected-order", "select": "amount" } }
+              },
+              {
+                "id": "detail-status",
+                "part": "shadcn:text",
+                "bind": { "text": { "derive": "selected-order", "select": "status" } }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
