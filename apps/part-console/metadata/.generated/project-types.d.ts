@@ -313,7 +313,6 @@ export type IProjectPartId =
   | 'studio:store-card'
   | 'studio:part-preview'
   | 'studio:column-header'
-  | 'studio:expressive-inspector'
   | 'studio:layout-designer'
   | 'studio:preset-preview'
   | 'studio:drop-target'
@@ -981,7 +980,6 @@ export type IProjectUnitExports = {
   readonly 'part:studio:store-card': 'StudioStoreCard'
   readonly 'part:studio:part-preview': 'StudioPartPreview'
   readonly 'part:studio:column-header': 'StudioColumnHeader'
-  readonly 'part:studio:expressive-inspector': 'StudioExpressiveInspector'
   readonly 'part:studio:layout-designer':
     | 'LayoutRegionKind'
     | 'ILayoutDesignerAction'

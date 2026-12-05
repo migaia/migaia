@@ -303,10 +303,6 @@ export {
   type IPageSettingsPatch
 } from './studio-helpers/expressive-ops.ts'
 export {
-  StudioExpressiveInspector,
-  type IStudioExpressiveInspectorProps
-} from './parts/expressive-inspector/index.tsx'
-export {
   PAGE_SETTINGS_NONE,
   pageFieldChange,
   pageMetadataJson,

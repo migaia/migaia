@@ -1,6 +1,6 @@
 /**
- * Applies expressive inspector actions (responsive layout, visual states, model form / column
- * generation) to the selected node and persists via `dev-server.writePage`.
+ * Applies the model generators (form binding, table column mapping) to the selected node and
+ * persists via `dev-server.writePage`.
  */
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
@@ -9,9 +9,9 @@ import type { IProjectState } from '../stores/project.ts'
 import type { IUiState } from '../stores/ui.ts'
 import type { INode, IPage, IState, IWritePageResult } from '../types.ts'
 
-/** Action payload dispatched from `studio:expressive-inspector` events. */
+/** Model generator action dispatched by the inspector buttons. */
 type IExpressiveAction = {
-  readonly op?: 'responsive' | 'state' | 'generateForm' | 'mapColumns'
+  readonly op?: 'generateForm' | 'mapColumns'
   readonly payload?: Readonly<Record<string, unknown>>
 }
 
@@ -52,34 +52,10 @@ function mappedColumnHeader(tableId: string, modelId: string): INode[] {
   ]
 }
 
-/** Transforms a selected node according to an expressive inspector action using schema-valid fields. */
+/** Selected node after model generator `action`; the node itself when the action does not apply. */
 function applyExpressiveToNode(node: INode, action: IExpressiveAction): INode {
   const rec = { ...(node as Record<string, unknown>) }
   const payload = action.payload ?? {}
-  if (action.op === 'responsive' && typeof payload.breakpoint === 'string') {
-    const layout = (payload.layout as Record<string, unknown> | undefined) ?? {}
-    const curStyle = (rec.style as Record<string, string | number> | undefined) ?? {}
-    const curData = (rec.data as Record<string, unknown> | undefined) ?? {}
-    rec.style = {
-      ...curStyle,
-      ...(typeof layout.display === 'string' ? { display: layout.display } : {}),
-      ...(typeof layout.direction === 'string' ? { flexDirection: layout.direction } : {}),
-      ...(typeof layout.gap === 'string' ? { gap: layout.gap } : {})
-    }
-    rec.data = { ...curData, [`responsive-${payload.breakpoint}`]: JSON.stringify(layout) }
-    return rec as unknown as INode
-  }
-  if (action.op === 'state' && typeof payload.state === 'string') {
-    const cls = String(payload.className ?? '').trim()
-    const curData = (rec.data as Record<string, unknown> | undefined) ?? {}
-    rec.data = { ...curData, [`state-${payload.state}`]: cls }
-    if (cls.length > 0) {
-      const curClass = typeof rec.className === 'string' ? rec.className.trim() : ''
-      const prefixed = `${payload.state}:${cls}`
-      rec.className = curClass.length > 0 ? `${curClass} ${prefixed}` : prefixed
-    }
-    return rec as unknown as INode
-  }
   if (action.op === 'generateForm' && typeof payload.modelId === 'string') {
     rec.form = { ...(rec.form as Record<string, unknown> | undefined), model: payload.modelId }
     return rec as unknown as INode

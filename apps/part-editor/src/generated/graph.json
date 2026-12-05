@@ -877,7 +877,7 @@
       "path": "effects/apply-expressive.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/apply-expressive.ts",
-        "line": 103,
+        "line": 79,
         "column": 8
       },
       "origin": "project",
@@ -7168,30 +7168,6 @@
       "source": "studio",
       "material": "StudioColumnHeader",
       "propSpec": {}
-    },
-    {
-      "key": "part:studio:expressive-inspector",
-      "kind": "part",
-      "id": "studio:expressive-inspector",
-      "path": "packages/part-plugin-studio/src/parts/expressive-inspector/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-studio/src/parts/expressive-inspector/index.tsx",
-        "line": 100,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "studio",
-      "material": "StudioExpressiveInspector",
-      "propSpec": {
-        "nodeId": "string",
-        "deviceWidth": "string",
-        "locale": "string",
-        "readOnly": "boolean",
-        "folderPath": "string",
-        "unitPath": "string",
-        "unitSource": "string",
-        "modelIds": "array"
-      }
     },
     {
       "key": "part:studio:layout-designer",
