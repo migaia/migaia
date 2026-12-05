@@ -3,6 +3,7 @@
  * register, as options of the top bar's router switch (`data-testid="project-router-select"`).
  */
 import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
+import { RouterEngine } from '@migaia/part-plugin-router/runtime'
 import { isProjectReadOnly } from '../helpers/project-access.ts'
 import { studioMessages } from '../messages/studio.ts'
 import type { IProjectSummary, ISelectOption, IState } from '../types.ts'
@@ -12,8 +13,8 @@ type IStudioCatalog = (typeof studioMessages)[keyof typeof studioMessages]
 
 /** Display name of a router engine; an engine without one shows its registered name. */
 function routerLabel(engine: string, catalog: IStudioCatalog): string {
-  if (engine === 'react-router') return catalog.routerReactRouter
-  if (engine === 'tanstack') return catalog.routerTanstack
+  if (engine === RouterEngine['react-router']) return catalog.routerReactRouter
+  if (engine === RouterEngine.tanstack) return catalog.routerTanstack
   return engine
 }
 

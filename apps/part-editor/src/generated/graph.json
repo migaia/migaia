@@ -428,7 +428,7 @@
       "path": "derives/project-router-view.ts",
       "loc": {
         "file": "apps/part-editor/metadata/derives/project-router-view.ts",
-        "line": 21,
+        "line": 22,
         "column": 8
       },
       "origin": "project",
