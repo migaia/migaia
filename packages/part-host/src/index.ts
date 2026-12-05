@@ -39,6 +39,7 @@ export {
   readProjectConfig,
   type IPluginModuleLoader
 } from './scan-plugins.ts'
+export * from './project-router.ts'
 export * from './scan.ts'
 export * from './static-read.ts'
 export * from './step-catalog.ts'

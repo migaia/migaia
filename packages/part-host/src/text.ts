@@ -3,6 +3,12 @@
  * scanner, static reader, graph builder, contract checker, config rewriter, and code generator.
  */
 
+/**
+ * File name of a project's config (`defineProjectConfig`): the scanner reads plugins, libraries and
+ * the router engine from it and the `set-project-config` edit rewrites it.
+ */
+export const PROJECT_CONFIG_FILE = 'part.config.ts'
+
 /** Canonical error and diagnostic text factories owned by `part.host`. */
 export const hostErrorText = {
   /**

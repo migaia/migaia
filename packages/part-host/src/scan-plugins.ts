@@ -13,7 +13,7 @@ import { registerPlugin, type IMutablePluginRegistry, type IPartPlugin } from '.
 import { scanFragmentsDir, scanPluginHooks } from './scan-extras.ts'
 import { unitKey, type IDiscoveredProject, type IFragmentUnit, type IUnit } from './scan-types.ts'
 import { readModule } from './static-read.ts'
-import { hostErrorText } from './text.ts'
+import { hostErrorText, PROJECT_CONFIG_FILE } from './text.ts'
 
 /** Valid unit id pattern: lowercase kebab-case (`a-z`, `0-9`, `-`). */
 const VALID_UNIT_ID_RE = /^[a-z0-9][a-z0-9-]*$/
@@ -135,7 +135,7 @@ function resolveWorkspacePackagePlugin(packagesDir: string, entry: string): stri
 /** Reads optional `part.config.ts` from a project root statically without executing module code. */
 export function readProjectConfig(root: string): IProjectConfig {
   /** Path to optional project configuration module. */
-  const configPath = join(root, 'part.config.ts')
+  const configPath = join(root, PROJECT_CONFIG_FILE)
   if (!existsSync(configPath)) return {}
   /** Statically parsed AST facts for `part.config.ts`. */
   const facts = readModule(configPath)

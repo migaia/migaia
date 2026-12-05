@@ -34,7 +34,7 @@ import { createHostError, HostErrorCode } from './error-code.ts'
 import { LAYOUT_PAGE_PREFIX } from './node-layout.ts'
 import type { IPage, IProject } from './scan.ts'
 import { readModule } from './static-read.ts'
-import { hostErrorText } from './text.ts'
+import { hostErrorText, PROJECT_CONFIG_FILE } from './text.ts'
 import { openLayoutTreePage, resolveUnitSourceFile, UNIT_KIND_TO_FOLDER } from './unit-files.ts'
 
 export {
@@ -57,6 +57,7 @@ export const EDIT_COMMANDS = {
   'set-i18n-text': 'set-i18n-text',
   'batch-nodes': 'batch-nodes',
   'set-unit-config': 'set-unit-config',
+  'set-project-config': 'set-project-config',
   'set-page': 'set-page',
   'set-unit-source': 'set-unit-source',
   'columns-from-source': 'columns-from-source',
@@ -90,6 +91,37 @@ export type IEditCommandResult = {
   readonly previousTarget?: II18nPreviousTarget
   /** Model fields `generate-form` left out because their type has no single control. */
   readonly skipped?: readonly string[]
+}
+
+/**
+ * Executes `set-project-config`: the keys of `payload.config` replace the same keys of the plain
+ * literal passed to `defineProjectConfig(...)` in `part.config.ts`; every other key stays. A
+ * missing config file or a config that is not a plain literal is refused.
+ */
+function executeSetProjectConfig(
+  projectRoot: string,
+  payload: Readonly<Record<string, unknown>>
+): IEditCommandResult {
+  /** Keys to replace in the project config. */
+  const incoming = payload.config
+  if (incoming === null || typeof incoming !== 'object' || Array.isArray(incoming)) {
+    throw createHostError(
+      HostErrorCode.EDIT_INVALID_COMMAND,
+      hostErrorText.editInvalidCommand('set-project-config', 'missing required object "config"')
+    )
+  }
+  /** The project's config file. */
+  const file = join(projectRoot, PROJECT_CONFIG_FILE)
+  if (!existsSync(file)) {
+    throw createHostError(
+      HostErrorCode.EDIT_TARGET_NOT_FOUND,
+      hostErrorText.editTargetNotFound('config', PROJECT_CONFIG_FILE)
+    )
+  }
+  /** Current config literal, read statically. */
+  const current = readModule(file).define?.config ?? {}
+  rewriteConfig(file, { ...current, ...(incoming as Record<string, unknown>) })
+  return { ok: true, command: 'set-project-config', file, files: [file] }
 }
 
 /** Executes `set-unit-config` to update the plain literal config passed to `defineXXX(...)`. */
@@ -171,6 +203,9 @@ export function executeEditCommand(
     return payload.kind === 'fragment'
       ? executeSetFragmentConfig(projectRoot, payload)
       : executeSetUnitConfig(projectRoot, payload)
+  }
+  if (command === 'set-project-config') {
+    return executeSetProjectConfig(projectRoot, payload)
   }
   if (command === 'set-i18n-text') {
     return executeSetI18nText(projectRoot, payload)
