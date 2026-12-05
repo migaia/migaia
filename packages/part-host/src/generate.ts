@@ -161,9 +161,11 @@ export function generate(
   const files = target.emit(project, graph, options)
   /** Deterministic responsive & state CSS emitted only when at least one node uses those layers. */
   const nodeStylesCss = emitProjectNodeStylesCss(project)
-  /** Path to generated responsive/state stylesheet when present. */
+  /** Path to the generated responsive/state stylesheet; always present in dev output. */
   const nodeStylesFile = join(options.outDir, 'node-styles.css')
-  if (nodeStylesCss.length > 0) {
+  // A dev app module always imports the stylesheet, empty or not: the app module exports the route
+  // table and cannot hot-update, so adding the import with the first style would reload the preview.
+  if (nodeStylesCss.length > 0 || options.dev === true) {
     files.set(nodeStylesFile, nodeStylesCss)
     const appFile = join(options.outDir, 'app.tsx')
     const appSource = files.get(appFile)
