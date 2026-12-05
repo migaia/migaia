@@ -20,7 +20,8 @@ function tsIdent(id: string): string {
 
 /** Infers a TypeScript type string from a statically evaluated plain-literal value. */
 function literalToTsType(value: unknown): string {
-  if (value === null) return 'null'
+  // A null initial value stands for a value set later, so it does not fix the field's type.
+  if (value === null) return 'unknown'
   if (typeof value === 'string') return 'string'
   if (typeof value === 'number') return 'number'
   if (typeof value === 'boolean') return 'boolean'
