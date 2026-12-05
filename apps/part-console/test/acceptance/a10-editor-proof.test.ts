@@ -248,7 +248,13 @@ async function nodeTops(frame: Frame, ids: readonly string[]): Promise<number[]>
   return frame.evaluate((nodeIds) => {
     const tops: number[] = []
     for (const id of nodeIds) {
-      const box = document.querySelector(`[data-node="${id}"]`)?.getBoundingClientRect()
+      const marker = document.querySelector(`[data-node="${id}"]`)
+      // A dev marker wrapper has `display: contents` and no box; its part's element has one.
+      const laid =
+        marker !== null && getComputedStyle(marker).display === 'contents'
+          ? marker.firstElementChild
+          : marker
+      const box = laid?.getBoundingClientRect()
       if (box !== undefined && box.width > 0) tops.push(Math.round(box.top / 8))
     }
     return tops
@@ -465,6 +471,8 @@ describe('A10 three reference pages built in the editor', () => {
     await pick(byTestId('form-submit-effect'), /save-draft|保存订单草稿/)
     await byTestId('form-generate').click()
     await expect.poll(() => page.locator('[data-testid="form-skipped"]').count()).toBe(0)
+    // Generation selects the new form once the server wrote it.
+    await expect.poll(() => selectedId(), { timeout: 10_000 }).not.toBe(root)
     const formId = await selectedId()
     await expect
       .poll(() => page.locator(`[data-outline-node="${formId}"]`).count(), { timeout: 10_000 })
