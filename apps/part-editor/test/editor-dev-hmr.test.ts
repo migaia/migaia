@@ -75,6 +75,20 @@ describe('EditorServer --dev shared Vite HMR host', () => {
     const pageHtmlText = await pageRes.text()
     expect(pageHtmlText).toContain('/@vite/client')
     expect(pageHtmlText).toContain('_editor_dev_entry.tsx')
+    // The entry is named from the origin root, so the shell served on a project path such as
+    // `/t/<tenant>/w/<workspace>/p/<project>/e` still loads it.
+    expect(pageHtmlText).toMatch(/src="\/_editor_dev_entry\.tsx"/)
+
+    // The entry module transforms: its imports of the generated app resolve.
+    const entryRes = await fetch(`${origin}/_editor_dev_entry.tsx`, { headers: { cookie } })
+    expect(entryRes.status).toBe(200)
+    // So does the generated dev editor page it imports.
+    const pageModule = await fetch(`${origin}/.editor-dev-gen/studio/pages/editor.tsx`, {
+      headers: { cookie }
+    })
+    /** Body of the page module, the Vite error page when it fails to transform. */
+    const pageModuleText = await pageModule.text()
+    expect(pageModule.status, pageModuleText.slice(0, 2000)).toBe(200)
 
     // Authenticated Vite client script is proxied cleanly.
     const clientRes = await fetch(`${origin}/@vite/client`, { headers: { cookie } })

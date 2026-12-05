@@ -227,7 +227,8 @@ function toPosixPath(filePath: string): string {
 function toRelativeSpecifier(fromDir: string, targetPath: string): string {
   /** POSIX-normalized relative path between `fromDir` and `targetPath`. */
   const rel = toPosixPath(relative(fromDir, targetPath))
-  return rel.startsWith('.') ? rel : `./${rel}`
+  // A hidden folder such as `.editor-dev-gen` also starts with a dot but is not relative.
+  return rel.startsWith('./') || rel.startsWith('../') ? rel : `./${rel}`
 }
 
 /** Builds the Tailwind v4 CSS entry importing shadcn tokens and scanning studio + metadata roots. */
@@ -370,7 +371,7 @@ class EditorDevUiHost {
     )
     writeFileSync(
       join(wsRoot, 'index.html'),
-      devPageHtml({ api: API_PREFIX }, './_editor_dev_entry.tsx'),
+      devPageHtml({ api: API_PREFIX }, '/_editor_dev_entry.tsx'),
       'utf8'
     )
 
