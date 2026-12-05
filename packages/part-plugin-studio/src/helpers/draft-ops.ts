@@ -188,9 +188,10 @@ function isExampleText(key: string, def: unknown, value: unknown): boolean {
 
 /**
  * Resolves initial props for a newly dropped part generically from declared `props[k].default` and
- * the text props of the part's first `editor.examples` / `examples` entry in `locale` (zero part-id
- * branching). The rest of the example (test ids, classes, icons, sizes, sample data) is preview
- * material and stays out of page metadata.
+ * the first text prop of the part's first `editor.examples` / `examples` entry in `locale` (zero
+ * part-id branching), so the node shows content. The rest of the example (further texts such as a
+ * tooltip title, test ids, classes, icons, sizes, sample data) is preview material and stays out of
+ * page metadata.
  */
 function buildDefaultNodeProps(
   partUnit: IUnit,
@@ -243,6 +244,7 @@ function buildDefaultNodeProps(
     if (enforceDeclared && !(key in declaredProps!)) continue
     if (!isExampleText(key, declaredProps?.[key], value)) continue
     props[key] = value
+    break
   }
   return props
 }
@@ -275,8 +277,7 @@ export function applyInsertNode(
     id: newId,
     part: partUnit.id,
     ...(Object.keys(props).length > 0 ? { props } : {}),
-    ...(at ? { style: { x: at.x, y: at.y } } : {}),
-    ...(partUnit.config?.container ? { children: [] } : {})
+    ...(at ? { style: { x: at.x, y: at.y } } : {})
   }
   /** Existing sibling list before inserting `created`. */
   const siblings = [...(parent.children ?? [])]
