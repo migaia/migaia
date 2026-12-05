@@ -74,7 +74,8 @@
                 "promo-metrics",
                 "category-tree",
                 "products-page-window",
-                "sku-cartesian"
+                "sku-cartesian",
+                "category-transfer"
               ]
             },
             "select": {
@@ -183,8 +184,6 @@
             "aurora-background",
             "react-bits:spotlight-card",
             "spotlight-card",
-            "sku-picker-control",
-            "category-transfer-slot",
             "react-bits:shiny-text",
             "shiny-text",
             "ui-lib:stock-pill",

@@ -3,6 +3,11 @@ import { defineMessages } from '@migaia/part-host'
 /** Localized copy of the products page (`en` and `zh`). */
 export const productsMessages = {
   en: {
+    bundleSku1: 'AUR-1001-0001 · Aurora Studio ANC, Obsidian Black',
+    bundleSku2: 'AUR-1001-0002 · Aurora Studio ANC, Arctic Silver',
+    bundleSku3: 'KES-1002-01 · Kestrel planar open-back monitors',
+    bundleSku4: 'NOR-1003-01 · Nordic Ultrabook 14 Pro',
+    bundleSku5: 'VAN-1010-01 · Vanguard commuter pack 24L',
     toolbarCardTitle: 'Products Catalogue',
     toolbarCardDescription:
       'Filterable product list with spreadsheet export, bulk editing and new-product forms.',
@@ -78,6 +83,11 @@ export const productsMessages = {
     newDialogCloseLabel: 'Close'
   },
   zh: {
+    bundleSku1: 'AUR-1001-0001 · 极光录音室降噪耳机，曜石黑',
+    bundleSku2: 'AUR-1001-0002 · 极光录音室降噪耳机，极地银',
+    bundleSku3: 'KES-1002-01 · 红隼平板开放式监听耳机',
+    bundleSku4: 'NOR-1003-01 · 北欧超极本 14 Pro',
+    bundleSku5: 'VAN-1010-01 · 先锋通勤背包 24L',
     toolbarCardTitle: '商品目录',
     toolbarCardDescription: '可筛选的商品列表，支持导出表格、批量编辑与新建商品。',
     flagshipLinkLabel: '旗舰商品：极光降噪耳机',

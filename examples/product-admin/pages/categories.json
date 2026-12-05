@@ -884,45 +884,227 @@
                         "slots": {
                           "leftItems": {
                             "id": "transfer-available-slot",
-                            "part": "category-transfer-slot",
+                            "part": "shadcn:stack",
                             "props": {
-                              "mode": "available",
+                              "direction": "column",
+                              "gap": "1.5",
                               "testId": "transfer-slot-available"
                             },
-                            "bind": {
-                              "availableProducts": {
-                                "store": "categories-view",
-                                "select": "availableProducts"
+                            "className": "p-2",
+                            "children": [
+                              {
+                                "id": "transfer-available-empty",
+                                "part": "shadcn:text",
+                                "props": {
+                                  "text": {
+                                    "$t": "categories:transferAvailableEmpty"
+                                  },
+                                  "variant": "muted"
+                                },
+                                "className": "py-3 text-center text-xs",
+                                "when": {
+                                  "derive": "category-transfer",
+                                  "select": "availableEmpty"
+                                }
                               },
-                              "linkedProductIds": {
-                                "store": "categories-view",
-                                "select": "linkedProductIds"
+                              {
+                                "id": "transfer-available-list",
+                                "part": "shadcn:stack",
+                                "props": {
+                                  "direction": "column",
+                                  "gap": "1.5"
+                                },
+                                "template": {
+                                  "rows": {
+                                    "derive": "category-transfer",
+                                    "select": "available"
+                                  },
+                                  "itemKey": "id"
+                                },
+                                "children": [
+                                  {
+                                    "id": "transfer-available-item",
+                                    "part": "shadcn:stack",
+                                    "props": {
+                                      "direction": "row",
+                                      "align": "center",
+                                      "justify": "between",
+                                      "gap": "2"
+                                    },
+                                    "className": "rounded border px-2 py-1.5 text-xs",
+                                    "data": {
+                                      "product-id": {
+                                        "$item": "id"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "transfer-available-item-id",
+                                        "part": "shadcn:text",
+                                        "props": {
+                                          "variant": "muted"
+                                        },
+                                        "className": "font-mono text-[10px]",
+                                        "bind": {
+                                          "text": {
+                                            "$item": "id"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "id": "transfer-available-item-name",
+                                        "part": "shadcn:text",
+                                        "className": "min-w-0 flex-1 truncate",
+                                        "bind": {
+                                          "text": {
+                                            "$item": "name"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "id": "transfer-available-toggle",
+                                        "part": "shadcn:button",
+                                        "props": {
+                                          "label": {
+                                            "$t": "categories:transferLink"
+                                          },
+                                          "variant": "outline",
+                                          "size": "sm"
+                                        },
+                                        "className": "h-6 px-2 text-[11px]",
+                                        "on": {
+                                          "press": {
+                                            "steps": [
+                                              {
+                                                "effect": "category-actions",
+                                                "args": {
+                                                  "op": "toggleProductLink",
+                                                  "productId": {
+                                                    "$item": "id"
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
                               }
-                            },
-                            "on": {
-                              "toggleLink": "category-actions"
-                            }
+                            ]
                           },
                           "rightItems": {
                             "id": "transfer-linked-slot",
-                            "part": "category-transfer-slot",
+                            "part": "shadcn:stack",
                             "props": {
-                              "mode": "linked",
+                              "direction": "column",
+                              "gap": "1.5",
                               "testId": "transfer-slot-linked"
                             },
-                            "bind": {
-                              "availableProducts": {
-                                "store": "categories-view",
-                                "select": "availableProducts"
+                            "className": "p-2",
+                            "children": [
+                              {
+                                "id": "transfer-linked-empty",
+                                "part": "shadcn:text",
+                                "props": {
+                                  "text": {
+                                    "$t": "categories:transferLinkedEmpty"
+                                  },
+                                  "variant": "muted"
+                                },
+                                "className": "py-3 text-center text-xs",
+                                "when": {
+                                  "derive": "category-transfer",
+                                  "select": "linkedEmpty"
+                                }
                               },
-                              "linkedProductIds": {
-                                "store": "categories-view",
-                                "select": "linkedProductIds"
+                              {
+                                "id": "transfer-linked-list",
+                                "part": "shadcn:stack",
+                                "props": {
+                                  "direction": "column",
+                                  "gap": "1.5"
+                                },
+                                "template": {
+                                  "rows": {
+                                    "derive": "category-transfer",
+                                    "select": "linked"
+                                  },
+                                  "itemKey": "id"
+                                },
+                                "children": [
+                                  {
+                                    "id": "transfer-linked-item",
+                                    "part": "shadcn:stack",
+                                    "props": {
+                                      "direction": "row",
+                                      "align": "center",
+                                      "justify": "between",
+                                      "gap": "2"
+                                    },
+                                    "className": "rounded border px-2 py-1.5 text-xs",
+                                    "data": {
+                                      "product-id": {
+                                        "$item": "id"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "transfer-linked-item-id",
+                                        "part": "shadcn:text",
+                                        "props": {
+                                          "variant": "muted"
+                                        },
+                                        "className": "font-mono text-[10px]",
+                                        "bind": {
+                                          "text": {
+                                            "$item": "id"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "id": "transfer-linked-item-name",
+                                        "part": "shadcn:text",
+                                        "className": "min-w-0 flex-1 truncate",
+                                        "bind": {
+                                          "text": {
+                                            "$item": "name"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "id": "transfer-linked-toggle",
+                                        "part": "shadcn:button",
+                                        "props": {
+                                          "label": {
+                                            "$t": "categories:transferRemove"
+                                          },
+                                          "variant": "outline",
+                                          "size": "sm"
+                                        },
+                                        "className": "h-6 px-2 text-[11px]",
+                                        "on": {
+                                          "press": {
+                                            "steps": [
+                                              {
+                                                "effect": "category-actions",
+                                                "args": {
+                                                  "op": "toggleProductLink",
+                                                  "productId": {
+                                                    "$item": "id"
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
                               }
-                            },
-                            "on": {
-                              "toggleLink": "category-actions"
-                            }
+                            ]
                           }
                         }
                       }

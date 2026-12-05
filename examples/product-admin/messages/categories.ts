@@ -3,6 +3,10 @@ import { defineMessages } from '@migaia/part-host'
 /** Localized copy of the categories page (`en` and `zh`). */
 export const categoriesMessages = {
   en: {
+    transferAvailableEmpty: 'Every product is linked.',
+    transferLinkedEmpty: 'No linked products yet.',
+    transferLink: 'Link',
+    transferRemove: 'Remove',
     headerTitle: 'Categories, Attributes & Variations',
     headerDescription:
       'Manage the category tree (add, rename, move), validate the category form, and choose the products in each category.',
@@ -26,6 +30,10 @@ export const categoriesMessages = {
     transferCardDescription: 'Add products to the selected category or remove them from it.'
   },
   zh: {
+    transferAvailableEmpty: '所有商品都已关联。',
+    transferLinkedEmpty: '还没有关联商品。',
+    transferLink: '关联',
+    transferRemove: '移除',
     headerTitle: '类目、属性与规格',
     headerDescription: '管理类目层级（添加、重命名、移动），校验类目表单，并维护类目下的商品。',
     treeCardTitle: '类目树',

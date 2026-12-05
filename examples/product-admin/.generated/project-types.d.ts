@@ -17,6 +17,7 @@ export type IProjectDeriveId =
   | 'category-tree'
   | 'products-page-window'
   | 'sku-cartesian'
+  | 'category-transfer'
 export type IProjectResourceId = 'categories-api' | 'orders-api' | 'products-api' | 'dashboard-api'
 export type IProjectEffectId =
   | 'admin-actions'
@@ -30,8 +31,6 @@ export type IProjectPartId =
   | 'operator-currency-badge'
   | 'react-bits:aurora-background'
   | 'react-bits:spotlight-card'
-  | 'sku-picker-control'
-  | 'category-transfer-slot'
   | 'react-bits:shiny-text'
   | 'ui-lib:stock-pill'
   | 'ui-lib:price-tag'
@@ -493,6 +492,7 @@ export type IProjectUnitExports = {
   readonly 'derive:category-tree': 'buildCategoryTree'
   readonly 'derive:products-page-window': 'computeProductsPageWindow'
   readonly 'derive:sku-cartesian': 'computeSkuCartesian'
+  readonly 'derive:category-transfer': 'splitCategoryTransfer'
   readonly 'resource:categories-api': 'fetchCategories' | 'fetchCarriers' | 'saveCategoryOp'
   readonly 'resource:orders-api': 'fetchOrdersList' | 'syncOrdersQuery' | 'advanceOrderOp'
   readonly 'resource:products-api':
@@ -540,8 +540,6 @@ export type IProjectUnitExports = {
   readonly 'part:operator-currency-badge': 'OperatorCurrencyBadge'
   readonly 'part:react-bits:aurora-background': 'AuroraBackground'
   readonly 'part:react-bits:spotlight-card': 'SpotlightCard'
-  readonly 'part:sku-picker-control': 'SkuPickerControl'
-  readonly 'part:category-transfer-slot': 'CategoryTransferSlot'
   readonly 'part:react-bits:shiny-text': 'ShinyText'
   readonly 'part:ui-lib:stock-pill': 'StockPill'
   readonly 'part:ui-lib:price-tag': 'PriceTag'
@@ -830,6 +828,7 @@ export type IProjectDeriveDepsMap = {
     readonly 'products-filter': IProjectStoreState_products_filter
   }
   readonly 'sku-cartesian': { readonly 'sku-editor': IProjectStoreState_sku_editor }
+  readonly 'category-transfer': { readonly 'categories-view': IProjectStoreState_categories_view }
 }
 
 export type IProjectDeriveDeps<Id extends keyof IProjectDeriveDepsMap> = IProjectDeriveDepsMap[Id]

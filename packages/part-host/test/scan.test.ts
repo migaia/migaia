@@ -43,7 +43,7 @@ describe('scanProject', () => {
       'context:operator-prefs',
       'errors:admin-errors',
       'messages:admin',
-      'part:sku-picker-control'
+      'part:operator-currency-badge'
     ]) {
       expect(keys.has(key), key).toBe(true)
     }
