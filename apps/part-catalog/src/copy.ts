@@ -18,7 +18,8 @@ import {
 } from './project-tree/index.ts'
 import type { IAssetRecord, IProjectCatalogState, IProjectRecord } from './records.ts'
 import type { CatalogStore, ICatalogKv } from './store.ts'
-import { StoreKey } from './text.ts'
+import type { ILibsLockDocument } from './libraries.ts'
+import { ProjectFile, StoreKey } from './text.ts'
 
 /** Input accepted by `copyProject`. */
 export type ICopyProjectInput = {
@@ -99,6 +100,158 @@ async function copyProjectAssets(
   return copied
 }
 
+/** Shared tree reader/writer of the copy. */
+const TREE = new ProjectTreeStore()
+
+/**
+ * Copies the tree of `srcPrefix` into `dstPrefix` with its blobs; `rewrite` may replace the bytes
+ * of a file (the copied project's identity). Returns the source head and the number of files.
+ */
+async function copyTree(
+  tx: ICatalogKv,
+  srcPrefix: string,
+  dstPrefix: string,
+  now: string,
+  rewrite: (path: string, blob: Uint8Array) => Uint8Array
+): Promise<{ readonly head: IProjectTreeHead; readonly files: number }> {
+  /** Source tree head at copy time. */
+  const head = await TREE.readHead(tx, srcPrefix)
+  /** Copied file entries indexed by path. */
+  const dstFiles: Record<
+    string,
+    { readonly path: string; readonly hash: string; readonly size: number }
+  > = {}
+  /** Number of copied tree files. */
+  let files = 0
+  for (const [path, file] of Object.entries(head.files)) {
+    /** Source blob bytes. */
+    const blob = await TREE.readBlob(tx, srcPrefix, file.hash)
+    if (blob !== null) {
+      /** Destination blob bytes. */
+      const nextBlob = rewrite(path, blob)
+      /** Destination content hash. */
+      const nextHash = nextBlob === blob ? file.hash : sha256Bytes(nextBlob)
+      await tx.putBytes(TreeKey.blob(dstPrefix, nextHash), nextBlob)
+      dstFiles[path] = { path: file.path, hash: nextHash, size: nextBlob.byteLength }
+    } else {
+      dstFiles[path] = { ...file }
+    }
+    files += 1
+  }
+  await tx.put(TreeKey.head(dstPrefix), {
+    rev: files > 0 ? 1 : 0,
+    files: dstFiles,
+    updatedAt: now
+  } satisfies IProjectTreeHead)
+  return { head, files }
+}
+
+/**
+ * Writes the record, empty draft and clean run state of a copy of `src` at `dstRef`, with
+ * environment definitions and no artifacts; `upstream` names the source at `rev`.
+ */
+async function writeCopyRecord(
+  tx: ICatalogKv,
+  src: { readonly ref: IProjectRef; readonly record: IProjectRecord; readonly rev: number },
+  dstRef: IProjectRef,
+  meta: {
+    readonly title: string
+    readonly description?: string
+    readonly actor: string
+    readonly now: string
+  }
+): Promise<IProjectRecord> {
+  /** Source project record. */
+  const srcProject = src.record
+  /** New project record carrying `upstream` and environment definitions (no artifacts). */
+  const created: IProjectRecord = {
+    id: dstRef.project,
+    title: meta.title,
+    ...(meta.description === undefined ? {} : { description: meta.description }),
+    environments: srcProject.environments,
+    settings: { ...srcProject.settings },
+    createdBy: meta.actor,
+    createdAt: meta.now,
+    version: 1,
+    ...(srcProject.kind === undefined ? {} : { kind: srcProject.kind }),
+    ...(srcProject.libraryScope === undefined ? {} : { libraryScope: srcProject.libraryScope }),
+    ...(srcProject.metadataMode === undefined ? {} : { metadataMode: srcProject.metadataMode }),
+    ...(srcProject.preset === undefined ? {} : { preset: { ...srcProject.preset } }),
+    upstream: {
+      tenant: src.ref.tenant,
+      workspace: src.ref.workspace,
+      project: src.ref.project,
+      rev: src.rev
+    }
+  }
+  /** Destination key prefix. */
+  const dstPrefix = prefixOf(dstRef)
+  await writeProject(tx, dstRef, created)
+  await tx.put(StoreKey.p.draft(dstPrefix), emptyDraft())
+  /** Clean catalog state with zero environment build pointers. */
+  const cleanState: IProjectCatalogState = { envs: {}, publicRead: {} }
+  await tx.put(StoreKey.p.state(dstPrefix), cleanState)
+  return created
+}
+
+/** Ids of the workspace library projects (`../<id>`) named by the library lock bytes `lock`. */
+function workspaceLibraryIds(lock: Uint8Array | null): string[] {
+  if (lock === null) return []
+  /** Parsed lock; an unreadable lock names no library, as the build reads it the same way. */
+  let parsed: ILibsLockDocument
+  try {
+    parsed = JSON.parse(new TextDecoder().decode(lock)) as ILibsLockDocument
+  } catch {
+    return []
+  }
+  /** Library project ids in lock order. */
+  const ids: string[] = []
+  for (const entry of Object.values(parsed.libraries ?? {})) {
+    /** Sibling id after `../`, without trailing slashes. */
+    const id = entry.path?.startsWith('../') ? entry.path.slice(3).replace(/\/+$/, '') : ''
+    if (id.length > 0 && !id.includes('/')) ids.push(id)
+  }
+  return ids
+}
+
+/**
+ * Copies into the target workspace each workspace library the copied project uses and the target
+ * workspace lacks, so `../<id>` resolves there as it did at the source. A library already present
+ * is kept; a library missing at the source is left for the build to report.
+ */
+async function copyWorkspaceLibraries(
+  tx: ICatalogKv,
+  source: IProjectRef,
+  target: IProjectRef,
+  lockHash: string | undefined,
+  meta: { readonly actor: string; readonly now: string }
+): Promise<void> {
+  if (lockHash === undefined || source.workspace === target.workspace) return
+  /** Library lock bytes of the source project. */
+  const lock = await TREE.readBlob(tx, prefixOf(source), lockHash)
+  for (const id of workspaceLibraryIds(lock)) {
+    /** Library at the source and at the target. */
+    const srcLib: IProjectRef = { ...source, project: id }
+    const dstLib: IProjectRef = { ...target, project: id }
+    if ((await readProject(tx, prefixOf(dstLib))) !== undefined) continue
+    /** Source library record. */
+    const record = await readProject(tx, prefixOf(srcLib))
+    if (record === undefined || record.deletedAt !== undefined) continue
+    /** Copied library tree. */
+    const tree = await copyTree(tx, prefixOf(srcLib), prefixOf(dstLib), meta.now, keepBlob)
+    await copyProjectAssets(tx, prefixOf(srcLib), prefixOf(dstLib))
+    await writeCopyRecord(tx, { ref: srcLib, record, rev: tree.head.rev }, dstLib, {
+      title: record.title,
+      ...meta
+    })
+  }
+}
+
+/** Keeps a copied blob as it is (library copies keep their own identity). */
+function keepBlob(_path: string, blob: Uint8Array): Uint8Array {
+  return blob
+}
+
 /**
  * Copies a project atomically inside one `CatalogStore.transaction`.
  *
@@ -108,6 +261,7 @@ async function copyProjectAssets(
  * - Active assets & asset bytes
  * - Environment definitions (`clientUrl`/`previewUrl` shape) without published artifacts/pointers
  * - Project `kind`, `metadataMode`, and `preset`
+ * - The workspace libraries it uses, copied into a target workspace that lacks them
  *
  * Excludes:
  *
@@ -117,8 +271,6 @@ export async function copyProject(
   store: CatalogStore,
   input: ICopyProjectInput
 ): Promise<ICopyProjectResult> {
-  /** Shared tree reader/writer. */
-  const treeStore = new ProjectTreeStore()
   /** Source key prefix. */
   const srcPrefix = prefixOf(input.source)
   /** Destination ref. */
@@ -137,85 +289,49 @@ export async function copyProject(
       if (srcProject === undefined || srcProject.deletedAt !== undefined) {
         throw new CatalogFailure(Code.scopeNotFound)
       }
-      /** Existing target record check. */
-      const existing = await readProject(tx, dstPrefix)
-      if (existing !== undefined) {
+      if ((await readProject(tx, dstPrefix)) !== undefined) {
         throw new CatalogFailure(Code.projectExists)
       }
-
-      /** Source tree head at copy time. */
-      const srcHead = await treeStore.readHead(tx, srcPrefix)
-      /** Copied file entries indexed by path. */
-      const dstFiles: Record<
-        string,
-        { readonly path: string; readonly hash: string; readonly size: number }
-      > = {}
-      /** Number of copied tree files. */
-      let copiedFiles = 0
-      for (const [path, file] of Object.entries(srcHead.files)) {
-        /** Source blob bytes. */
-        const blob = await treeStore.readBlob(tx, srcPrefix, file.hash)
-        if (blob !== null) {
-          /** Destination blob bytes (with `part.project.json` title/scope updated for the copy). */
-          const nextBlob =
-            path === 'part.project.json'
-              ? rewriteCopiedProjectJson(blob, dstRef, input.target.title)
-              : blob
-          /** Destination content hash. */
-          const nextHash = nextBlob === blob ? file.hash : sha256Bytes(nextBlob)
-          await tx.putBytes(TreeKey.blob(dstPrefix, nextHash), nextBlob)
-          dstFiles[path] = { path: file.path, hash: nextHash, size: nextBlob.byteLength }
-        } else {
-          dstFiles[path] = { ...file }
-        }
-        copiedFiles += 1
-      }
-
-      /** Target tree starts at rev 1 if source had files, else rev 0. */
-      const dstRev = copiedFiles > 0 ? 1 : 0
-      await tx.put(TreeKey.head(dstPrefix), {
-        rev: dstRev,
-        files: dstFiles,
-        updatedAt: input.now
-      } satisfies IProjectTreeHead)
-
+      /** Copied tree, with `part.project.json` rewritten for the copy. */
+      const tree = await copyTree(tx, srcPrefix, dstPrefix, input.now, (path, blob) =>
+        path === ProjectFile.projectJson
+          ? rewriteCopiedProjectJson(blob, dstRef, input.target.title)
+          : blob
+      )
       /** Copied active project assets. */
       const copiedAssets = await copyProjectAssets(tx, srcPrefix, dstPrefix)
-
-      /** New project record carrying `upstream` and environment definitions (no artifacts). */
-      const created: IProjectRecord = {
-        id: dstRef.project,
-        title: input.target.title,
-        ...(input.target.description === undefined
-          ? {}
-          : { description: input.target.description }),
-        environments: srcProject.environments,
-        settings: { ...srcProject.settings },
-        createdBy: input.actor,
-        createdAt: input.now,
-        version: 1,
-        ...(srcProject.kind === undefined ? {} : { kind: srcProject.kind }),
-        ...(srcProject.libraryScope === undefined ? {} : { libraryScope: srcProject.libraryScope }),
-        ...(srcProject.metadataMode === undefined ? {} : { metadataMode: srcProject.metadataMode }),
-        ...(srcProject.preset === undefined ? {} : { preset: { ...srcProject.preset } }),
-        upstream: {
-          tenant: input.source.tenant,
-          workspace: input.source.workspace,
-          project: input.source.project,
-          rev: srcHead.rev
+      /** Record of the copy. */
+      const created = await writeCopyRecord(
+        tx,
+        { ref: input.source, record: srcProject, rev: tree.head.rev },
+        dstRef,
+        {
+          title: input.target.title,
+          ...(input.target.description === undefined
+            ? {}
+            : { description: input.target.description }),
+          actor: input.actor,
+          now: input.now
         }
-      }
-      await writeProject(tx, dstRef, created)
-      await tx.put(StoreKey.p.draft(dstPrefix), emptyDraft())
-      /** Clean catalog state with zero environment build pointers. */
-      const cleanState: IProjectCatalogState = { envs: {}, publicRead: {} }
-      await tx.put(StoreKey.p.state(dstPrefix), cleanState)
+      )
+      await copyWorkspaceLibraries(
+        tx,
+        input.source,
+        dstRef,
+        tree.head.files[ProjectFile.libsLock]?.hash,
+        { actor: input.actor, now: input.now }
+      )
 
       if (input.beforeCommit !== undefined) {
         await input.beforeCommit(tx)
       }
 
-      return { project: created, rev: dstRev, copiedFiles, copiedAssets }
+      return {
+        project: created,
+        rev: tree.files > 0 ? 1 : 0,
+        copiedFiles: tree.files,
+        copiedAssets
+      }
     })
   } catch (error) {
     if (error instanceof CatalogFailure) throw error

@@ -23,7 +23,7 @@ import {
 } from './project-tree/index.ts'
 import type { IProjectRecord } from './records.ts'
 import type { CatalogStore, ICatalogKv } from './store.ts'
-import { StoreKey } from './text.ts'
+import { ProjectFile, StoreKey } from './text.ts'
 
 /** Index pointer stored for each tenant-wide library project. */
 type ITenantLibraryPointer = {
@@ -50,7 +50,7 @@ export type IResolvedLibrary = {
 }
 
 /** Parsed structure of `part.libs.lock.json`. */
-type ILibsLockDocument = {
+export type ILibsLockDocument = {
   readonly version?: number
   readonly libraries?: Record<
     string,
@@ -222,7 +222,7 @@ export class LibraryService {
       /** Current tree head. */
       const head = await this.#tree.readHead(tx, prefix)
       /** Existing lockfile entry. */
-      const lockEntry = head.files['part.libs.lock.json']
+      const lockEntry = head.files[ProjectFile.libsLock]
       if (lockEntry === undefined) return { updated: [] }
       /** Lockfile blob bytes. */
       const lockBytes = await this.#tree.readBlob(tx, prefix, lockEntry.hash)
@@ -252,7 +252,7 @@ export class LibraryService {
         base: head.rev,
         changes: [
           {
-            path: 'part.libs.lock.json',
+            path: ProjectFile.libsLock,
             bytes: nextBytes,
             hash: sha256Bytes(nextBytes)
           }

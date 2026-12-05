@@ -276,6 +276,17 @@ const OrgKey = {
 /** History keys (shared by project and material timelines). */
 export const HistoryStoreKey = HistoryKey
 
+/**
+ * Paths of project tree files the catalog reads itself. They are file names of the project format
+ * shared with `partom` and part-host, so they never change; copy and library resolution read them.
+ */
+export const ProjectFile = {
+  /** Library lock: each used library with its version and, for a workspace library, `../<id>`. */
+  libsLock: 'part.libs.lock.json',
+  /** Project identity (org, workspace, project, title), rewritten when a project is copied. */
+  projectJson: 'part.project.json'
+} as const
+
 /** Storage key builders; one place owns the key layout of the catalog database. */
 export const StoreKey = {
   /** Identity keys under `id/`. */
