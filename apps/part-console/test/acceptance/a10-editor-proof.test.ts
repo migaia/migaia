@@ -42,7 +42,6 @@ type IMessageFixture = {
 type IStateUnit = {
   readonly kind: string
   readonly id: string
-  readonly source?: string
   /** For a messages unit, `locales` holds the scanned catalogs by locale. */
   readonly config?: { readonly locales?: Partial<IMessageFixture> }
 }
@@ -285,6 +284,22 @@ async function projectState(): Promise<IProjectState> {
   }, stateUrl)
   expect(answer.status).toBe(200)
   return answer.body as IProjectState
+}
+
+/**
+ * Source of unit `kind`:`id` as the editor's unit source route serves it; the project state lists
+ * units without their source.
+ */
+async function unitSource(kind: string, id: string): Promise<string | undefined> {
+  /** Unit source route of the project the state route serves. */
+  const url = new URL(stateUrl.replace('/__part/state?', '/__part/unit-source?'))
+  url.searchParams.set('kind', kind)
+  url.searchParams.set('id', id)
+  const answer = await page.evaluate(async (href) => {
+    const res = await fetch(href)
+    return (await res.json()) as { readonly source?: string }
+  }, url.href)
+  return answer.source
 }
 
 /** Text of every message key: the project's catalogs, then the reference catalogs. */
@@ -581,8 +596,9 @@ describe('A10 three reference pages built in the editor', () => {
       expect(actual, id).toEqual(pageShape(expected, texts))
     }
     for (const unit of UNITS) {
-      const written = state.units.find((u) => u.kind === unit.kind && u.id === unit.id)
-      expect(written?.source?.trim(), `${unit.kind}:${unit.id}`).toBe(unit.source.trim())
+      /** Source the unit creator wrote. */
+      const written = await unitSource(unit.kind, unit.id)
+      expect(written?.trim(), `${unit.kind}:${unit.id}`).toBe(unit.source.trim())
     }
   }, 60_000)
 })
