@@ -9,6 +9,23 @@ import { resolvePageTitle } from '../helpers/page-title.ts'
 import { studioMessages } from '../messages/studio.ts'
 import type { IPage, IProjectSummary, ISelectOption, IState, IWriteStatus } from '../types.ts'
 
+/**
+ * Appends a static page route to the preview base URL (before its query). The root route, a route
+ * with parameters (it cannot open without values) and a missing route keep the base unchanged.
+ */
+function withPageRoute(baseUrl: string, route: string | undefined): string {
+  if (baseUrl.length === 0 || route === undefined || route === '/' || /[:*]/.test(route)) {
+    return baseUrl
+  }
+  /** Index of the base query, where the route is inserted. */
+  const queryAt = baseUrl.indexOf('?')
+  /** Base path without its query. */
+  const path = queryAt < 0 ? baseUrl : baseUrl.slice(0, queryAt)
+  /** Base query including its `?`, or empty. */
+  const query = queryAt < 0 ? '' : baseUrl.slice(queryAt)
+  return `${path.replace(/\/+$/, '')}/${route.replace(/^\/+/, '')}${query}`
+}
+
 /** Derived toolbar and chrome view model. */
 export function computeToolbarView(stores: {
   readonly draft: {
@@ -69,9 +86,13 @@ export function computeToolbarView(stores: {
    * `lang`).
    */
   const isStudioTarget = activeProject?.isStudio === true || projectId === 'platform/studio'
-  const previewSep = baseUrl.includes('?') ? '&' : '?'
+  /** Preview base followed by the edited page's route, so the frame shows the page being edited. */
+  const pageUrl = isStudioTarget
+    ? baseUrl
+    : withPageRoute(baseUrl, (draft.page as { readonly route?: string } | undefined)?.route)
+  const previewSep = pageUrl.includes('?') ? '&' : '?'
   const previewQuery = isStudioTarget ? `preview=1&lang=${locale}` : `lang=${locale}`
-  const previewUrl = baseUrl.length > 0 ? `${baseUrl}${previewSep}${previewQuery}` : baseUrl
+  const previewUrl = pageUrl.length > 0 ? `${pageUrl}${previewSep}${previewQuery}` : pageUrl
   /** Localized message catalog for the current UI locale. */
   const catalog = studioMessages[locale]
   /** Localized right-rail tab entries, the rows of the `shadcn:tabs-trigger` template. */

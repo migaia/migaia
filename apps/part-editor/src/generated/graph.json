@@ -532,7 +532,7 @@
       "path": "derives/toolbar-view.ts",
       "loc": {
         "file": "apps/part-editor/metadata/derives/toolbar-view.ts",
-        "line": 13,
+        "line": 30,
         "column": 8
       },
       "origin": "project",
