@@ -185,6 +185,34 @@ export default defineTheme({
     expect(readFileSync(join(outDir, 'app.tsx'), 'utf8')).not.toContain('node-styles.css')
   })
 
+  it('writes production node styles without dev markers or editor preview selectors', async () => {
+    const root = createTempProject()
+    writeFileSync(
+      join(root, 'pages', 'shop.json'),
+      JSON.stringify({
+        id: 'shop',
+        route: '/',
+        root: {
+          id: 'search',
+          part: 'box',
+          responsive: { mobile: { hidden: true } },
+          states: { hover: { style: { opacity: '0.5' } } }
+        }
+      }),
+      'utf8'
+    )
+    const project = await scanProject(root)
+    const outDir = join(root, '.generated')
+    generate(project, buildGraph(project), { outDir, dev: false }, STUB_TARGET)
+    /** Production stylesheet as written. */
+    const css = readFileSync(join(outDir, 'node-styles.css'), 'utf8')
+    // Production markup carries only the scope class, so the rules match through it alone.
+    expect(css).toContain(`.${nodeStyleScopeClass('shop', 'search')}:hover`)
+    expect(css).toContain('display: none !important;')
+    expect(css).not.toContain('data-node')
+    expect(css).not.toContain('data-preview-state')
+  })
+
   it('keeps the dev app module unchanged when the first state style appears', async () => {
     const root = createTempProject()
     /** Page file edited between the two generations. */
