@@ -26,6 +26,9 @@ import { copyDemoProject, openEditor, previewFrame, publish, selectNode } from '
 /** Text typed into the preview's product search field; it must survive every edit. */
 const TYPED = 'aurora'
 
+/** Preview state after an edit that did not reload the preview. */
+const KEPT = { marker: 'kept', typed: TYPED }
+
 /** Strings that only dev builds or metadata carry; none may reach the production artifact. */
 const DEV_ONLY: readonly RegExp[] = [
   /data-node=/,
@@ -83,29 +86,38 @@ async function railTab(label: RegExp): Promise<void> {
   await page.waitForTimeout(400)
 }
 
-/** True when the preview kept its window marker and the typed search text (no reload). */
-async function previewKept(): Promise<boolean> {
-  return previewFrame(page).evaluate((typed) => {
-    const marked = (window as unknown as { __a12?: string }).__a12 === 'kept'
+/**
+ * The preview window's marker and the search field's text; both survive an edit that does not
+ * reload.
+ */
+async function previewState(): Promise<{ readonly marker?: string; readonly typed?: string }> {
+  return previewFrame(page).evaluate(() => {
     const input = document.querySelector('[data-node="filter-search"] input, input[type="search"]')
-    return marked && (input as HTMLInputElement | null)?.value === typed
-  }, TYPED)
+    return {
+      marker: (window as unknown as { __a12?: string }).__a12,
+      typed: (input as HTMLInputElement | null)?.value
+    }
+  })
 }
 
-/** Fetches `url` with the user's session and returns its body text. */
-async function body(url: string): Promise<string> {
-  const res = await context.request.get(url)
-  expect(res.status(), url).toBe(200)
-  return res.text()
-}
-
-/** The served production `index.html` and every script and stylesheet it loads, joined. */
+/**
+ * The served production `index.html` and every script and stylesheet the app loads, joined in load
+ * order. The app is opened in a tab of the signed-in user, as a person opens it, so the document
+ * and assets come with the same credentials the console uses.
+ */
 async function prodArtifact(prodUrl: string): Promise<string> {
-  const html = await body(prodUrl)
-  const assets = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)].map((m) => m[1]!)
-  expect(assets.length).toBeGreaterThan(0)
-  const texts = [html]
-  for (const asset of assets) texts.push(await body(new URL(asset, prodUrl).href))
+  const app = await context.newPage()
+  /** Bodies of the document and its scripts and stylesheets. */
+  const bodies: Promise<string>[] = []
+  app.on('response', (res) => {
+    const url = res.url()
+    if (url === prodUrl || /\.(js|css)(\?|$)/.test(url)) bodies.push(res.text().catch(() => ''))
+  })
+  const doc = await app.goto(prodUrl, { waitUntil: 'networkidle' })
+  expect(doc?.status(), prodUrl).toBe(200)
+  const texts = await Promise.all(bodies)
+  await app.close()
+  expect(texts.length).toBeGreaterThan(1)
   return texts.join('\n')
 }
 
@@ -162,7 +174,7 @@ describe('A12 program acceptance on the real stack', () => {
     await expect
       .poll(() => frame.locator(`text=${TYPED}`).count(), { timeout: 10_000 })
       .toBeGreaterThan(1)
-    expect(await previewKept()).toBe(true)
+    expect(await previewState()).toEqual(KEPT)
 
     // An aria name and a hover style on the search field.
     await selectNode(page, 'filter-search')
@@ -187,7 +199,7 @@ describe('A12 program acceptance on the real stack', () => {
     await appearance.locator('[data-testid="state-style-opacity"]').click()
     await page.locator('[role="option"]').filter({ hasText: /50/ }).first().click()
     await page.waitForTimeout(800)
-    expect(await previewKept()).toBe(true)
+    expect(await previewState()).toEqual(KEPT)
 
     // An event chain step on the builtin "new product" button.
     await selectNode(page, 'btn-new-product-builtin')
@@ -202,7 +214,7 @@ describe('A12 program acceptance on the real stack', () => {
       .poll(() => chain.locator('[data-testid="event-step"]').count(), { timeout: 5_000 })
       .toBe(steps + 1)
     await page.waitForTimeout(800)
-    expect(await previewKept()).toBe(true)
+    expect(await previewState()).toEqual(KEPT)
 
     // The editor's own check of the copy reports no error.
     expect(stateUrl).toContain('/__part/state?project=')
