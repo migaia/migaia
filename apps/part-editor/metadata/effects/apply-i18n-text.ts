@@ -9,6 +9,7 @@ import { applyNodePatch } from '../helpers/draft-ops.ts'
 import { draftWriteOrder } from '../helpers/draft-write-order.ts'
 import { appendHistoryStep } from '../helpers/e4-ops.ts'
 import { isUnsavedLayoutPage, refreshedPage } from '../helpers/layout-page.ts'
+import { literalTextValue } from '../helpers/nested-text.ts'
 import { pageWithStepText } from '../helpers/step-text.ts'
 import type { IEditCommandHttpResult } from '../resources/dev-server.ts'
 import type { IDraftState, II18nUndoMeta } from '../stores/draft.ts'
@@ -17,9 +18,10 @@ import type { IUiState } from '../stores/ui.ts'
 import type { IPage, IState } from '../types.ts'
 
 /**
- * Bilingual text edit: a prop or `aria-*` text of a node (the accessibility section, a prop row) or
- * a text argument of an event-chain step (`kind: 'step'`, with its event and the path from the
- * chain to the step, such as `['steps', 0, 'then', 1]`).
+ * Bilingual text edit: a prop or `aria-*` text of a node (the accessibility section, a prop row), a
+ * text nested in a prop value (`kind: 'prop'` with the path from the value, such as a column header
+ * at `[1, 'header']`), or a text argument of an event-chain step (`kind: 'step'`, with its event
+ * and the path from the chain to the step, such as `['steps', 0, 'then', 1]`).
  */
 export type II18nTextDetail = {
   readonly kind: 'prop' | 'aria' | 'step'
@@ -46,20 +48,22 @@ export default defineEffect({
 })
 
 /**
- * `set-i18n-text` target of `detail`: the prop or aria name, or a step text with its event and
- * path.
+ * `set-i18n-text` target of `detail`: the prop or aria name, a prop text nested in the prop value
+ * with its path (a column header), or a step text with its event and path.
  */
-function editTarget(detail: II18nTextDetail): II18nEditTarget {
-  return detail.kind === 'step'
-    ? { kind: 'step', name: detail.name, event: detail.event, path: detail.path }
-    : { kind: detail.kind, name: detail.name }
+export function editTarget(detail: II18nTextDetail): II18nEditTarget {
+  if (detail.kind === 'step')
+    return { kind: 'step', name: detail.name, event: detail.event, path: detail.path }
+  if (detail.kind === 'prop' && detail.path !== undefined)
+    return { kind: 'prop', name: detail.name, path: detail.path }
+  return { kind: detail.kind, name: detail.name }
 }
 
 /**
  * Stores a text edited on an unsaved layout in the draft. The layout file does not exist yet, so
  * the text has no catalog to go to: a prop or aria text stays a literal `{ zh, en }` pair, which
- * saving the layout moves to the catalog; a step text becomes a plain string (see
- * `pageWithStepText`).
+ * saving the layout moves to the catalog; a step text or a text nested in a prop value becomes a
+ * plain string (see `pageWithStepText` and `literalTextValue`).
  */
 function keepLiteralText(
   ctx: II18nExecContext,
@@ -67,19 +71,20 @@ function keepLiteralText(
   nodeId: string,
   detail: II18nTextDetail
 ): void {
+  /** UI locale, whose text a plain-string literal keeps. */
+  const locale = (ctx.stores.ui.get() as unknown as IUiState).locale === 'zh' ? 'zh' : 'en'
+  /** Literal value written for a prop or aria text. */
+  const literal =
+    detail.kind === 'step' ? undefined : literalTextValue(page, nodeId, detail, locale)
+  if (detail.kind !== 'step' && literal === undefined) return
   /** Page with the literal text on the node. */
   const next =
     detail.kind === 'step'
-      ? pageWithStepText(
-          page,
-          nodeId,
-          detail,
-          (ctx.stores.ui.get() as unknown as IUiState).locale === 'zh' ? 'zh' : 'en'
-        )
+      ? pageWithStepText(page, nodeId, detail, locale)
       : applyNodePatch(page, nodeId, {
           op: detail.kind === 'aria' ? 'aria' : 'prop',
           name: detail.name,
-          value: { zh: detail.zh, en: detail.en }
+          value: literal
         })
   if (next === undefined) return
   ctx.stores.draft.update((d) => ({

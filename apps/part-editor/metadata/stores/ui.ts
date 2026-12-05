@@ -207,6 +207,8 @@ export type IUiState = {
   readonly paletteParentChoices: Readonly<Record<string, boolean>>
   /** Cell props typed in a custom column, written when the field is left. */
   readonly columnCellDraft: IColumnCellDraft
+  /** Header typed in a column, written when the field is left. */
+  readonly columnHeaderDraft: IColumnCellDraft
   /** Unit kind picked in the Data tab unit config editor. */
   readonly unitConfigKind: string
   /** Unit picked in the unit config editor; empty picks the first unit of the kind. */
@@ -293,6 +295,7 @@ export const initial: IUiState = {
   paletteClosed: [],
   paletteParentChoices: {},
   columnCellDraft: { nodeId: '', index: -1, text: '' },
+  columnHeaderDraft: { nodeId: '', index: -1, text: '' },
   unitConfigKind: 'store',
   unitConfigId: '',
   unitConfigDraft: { kind: '', id: '', text: '' },

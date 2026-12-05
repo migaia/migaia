@@ -9802,19 +9802,37 @@ const Node_column_header_input = memo(function Node_column_header_input(nodeProp
   const bind_disabled = (useDerive_column_view() as any)?.['readOnly']
   const attr_aria_label = t('studio:columnHeader')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-  const genRef_change = useRef(0)
   const onChange = useCallback(
     async (detail?: unknown) => {
-      const __gen = ++genRef_change.current
       try {
-        await run_patch_node({
-          op: 'column-update',
+        store_ui.setField('columnHeaderDraft', {
+          nodeId: (item as any)?.['nodeId'],
           index: (item as any)?.['index'],
-          patch: { header: detail }
+          text: detail
         })
-        if (!mountedRef.current || genRef_change.current !== __gen) return
       } catch (__unhandled) {
-        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_blur = useRef(0)
+  const onBlur = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        if ((item as any)?.['headerChanged']) {
+          await run_patch_node({
+            op: 'column-header',
+            index: (item as any)?.['index'],
+            header: (item as any)?.['headerPatch'],
+            text: (item as any)?.['headerText']
+          })
+          if (!mountedRef.current || genRef_blur.current !== __gen) return
+        }
+        store_ui.setField('columnHeaderDraft', { nodeId: '', index: -1, text: '' })
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
         reportAppError(__unhandled, i18n)
       }
     },
@@ -9822,12 +9840,13 @@ const Node_column_header_input = memo(function Node_column_header_input(nodeProp
   )
   return (
     <Part_shadcn_input
-      value={(item as any)?.['header'] as any}
+      value={(item as any)?.['headerText'] as any}
       placeholder={t('studio:columnHeader')}
       disabled={bind_disabled}
       attrs={attrs}
       className={'h-7 flex-1 text-[11px]'}
       onChange={onChange}
+      onBlur={onBlur}
     />
   )
 })

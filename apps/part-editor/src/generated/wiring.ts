@@ -222,6 +222,7 @@ const sel_ui_addedEvents = (s: IState_ui) => s.addedEvents
 const sel_ui_propTextDraft = (s: IState_ui) => s.propTextDraft
 const sel_ui_fragmentParamDrafts = (s: IState_ui) => s.fragmentParamDrafts
 const sel_ui_columnCellDraft = (s: IState_ui) => s.columnCellDraft
+const sel_ui_columnHeaderDraft = (s: IState_ui) => s.columnHeaderDraft
 const sel_ui_formModel = (s: IState_ui) => s.formModel
 const sel_ui_formSubmitEffect = (s: IState_ui) => s.formSubmitEffect
 const sel_ui_formSkipped = (s: IState_ui) => s.formSkipped
@@ -1037,6 +1038,7 @@ export function useDerive_column_view(params?: Readonly<Record<string, unknown>>
   const read_project_state = useSelect(store_project, sel_project_state)
   const read_ui_locale = useSelect(store_ui, sel_ui_locale)
   const read_ui_columnCellDraft = useSelect(store_ui, sel_ui_columnCellDraft)
+  const read_ui_columnHeaderDraft = useSelect(store_ui, sel_ui_columnHeaderDraft)
   return useMemo(
     () =>
       params === undefined
@@ -1048,7 +1050,8 @@ export function useDerive_column_view(params?: Readonly<Record<string, unknown>>
               read_project_projects,
               read_project_state,
               read_ui_locale,
-              read_ui_columnCellDraft
+              read_ui_columnCellDraft,
+              read_ui_columnHeaderDraft
             ],
             {
               draft: { page: read_draft_page, selected: read_draft_selected },
@@ -1057,7 +1060,11 @@ export function useDerive_column_view(params?: Readonly<Record<string, unknown>>
                 projects: read_project_projects,
                 state: read_project_state
               },
-              ui: { locale: read_ui_locale, columnCellDraft: read_ui_columnCellDraft }
+              ui: {
+                locale: read_ui_locale,
+                columnCellDraft: read_ui_columnCellDraft,
+                columnHeaderDraft: read_ui_columnHeaderDraft
+              }
             },
             compute_column_view as any
           )
@@ -1069,7 +1076,11 @@ export function useDerive_column_view(params?: Readonly<Record<string, unknown>>
                 projects: read_project_projects,
                 state: read_project_state
               },
-              ui: { locale: read_ui_locale, columnCellDraft: read_ui_columnCellDraft }
+              ui: {
+                locale: read_ui_locale,
+                columnCellDraft: read_ui_columnCellDraft,
+                columnHeaderDraft: read_ui_columnHeaderDraft
+              }
             },
             params
           ),
@@ -1081,6 +1092,7 @@ export function useDerive_column_view(params?: Readonly<Record<string, unknown>>
       read_project_state,
       read_ui_locale,
       read_ui_columnCellDraft,
+      read_ui_columnHeaderDraft,
       params
     ]
   )

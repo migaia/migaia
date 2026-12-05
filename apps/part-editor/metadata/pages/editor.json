@@ -8996,7 +8996,7 @@
                                                             },
                                                             "props": {
                                                               "value": {
-                                                                "$item": "header"
+                                                                "$item": "headerText"
                                                               },
                                                               "placeholder": {
                                                                 "$t": "studio:columnHeader"
@@ -9012,17 +9012,53 @@
                                                               "change": {
                                                                 "steps": [
                                                                   {
-                                                                    "effect": "patch-node",
-                                                                    "args": {
-                                                                      "op": "column-update",
+                                                                    "set": {
+                                                                      "store": "ui",
+                                                                      "select": "columnHeaderDraft"
+                                                                    },
+                                                                    "value": {
+                                                                      "nodeId": {
+                                                                        "$item": "nodeId"
+                                                                      },
                                                                       "index": {
                                                                         "$item": "index"
                                                                       },
-                                                                      "patch": {
-                                                                        "header": {
-                                                                          "$event": true
-                                                                        }
+                                                                      "text": {
+                                                                        "$event": true
                                                                       }
+                                                                    }
+                                                                  }
+                                                                ]
+                                                              },
+                                                              "blur": {
+                                                                "steps": [
+                                                                  {
+                                                                    "when": {
+                                                                      "$item": "headerChanged"
+                                                                    },
+                                                                    "effect": "patch-node",
+                                                                    "args": {
+                                                                      "op": "column-header",
+                                                                      "index": {
+                                                                        "$item": "index"
+                                                                      },
+                                                                      "header": {
+                                                                        "$item": "headerPatch"
+                                                                      },
+                                                                      "text": {
+                                                                        "$item": "headerText"
+                                                                      }
+                                                                    }
+                                                                  },
+                                                                  {
+                                                                    "set": {
+                                                                      "store": "ui",
+                                                                      "select": "columnHeaderDraft"
+                                                                    },
+                                                                    "value": {
+                                                                      "nodeId": "",
+                                                                      "index": -1,
+                                                                      "text": ""
                                                                     }
                                                                   }
                                                                 ]

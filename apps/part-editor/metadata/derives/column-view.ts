@@ -5,12 +5,13 @@
  */
 import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
 import { cellPropsText, readCellProps } from '../helpers/column-cell-props.ts'
+import { columnHeaderFields } from '../helpers/column-header-patch.ts'
 import { isProjectReadOnly } from '../helpers/project-access.ts'
 import { UNSET } from '../helpers/selection-rows.ts'
 import { COLUMN_FORMATS, countNodes, locate } from '../helpers/tree.ts'
 import { studioMessages } from '../messages/studio.ts'
 import type { IColumnCellDraft } from '../stores/ui.ts'
-import type { IColumn, INode, IPage, IProjectSummary, IState } from '../types.ts'
+import type { IColumn, INode, IPage, IProjectSummary, IState, IUnit } from '../types.ts'
 
 /** Marks of the icon buttons of a column row. Stable because the row buttons read them as labels. */
 const COLUMN_MARKS = { up: '↑', down: '↓', remove: '×' } as const
@@ -36,6 +37,9 @@ type IRowContext = {
   readonly catalog: ICatalog
   readonly defaultCell: string | undefined
   readonly draft: IColumnCellDraft
+  readonly headerDraft: IColumnCellDraft
+  readonly units: readonly IUnit[] | undefined
+  readonly locale: 'en' | 'zh'
 }
 
 /** Cell props fields of column `index`: shown text, refusal and the patch that writes them. */
@@ -81,6 +85,7 @@ function columnRow(column: IColumn, index: number, context: IRowContext) {
     index,
     field: column.field,
     header: column.header,
+    ...columnHeaderFields(column.header, index, context),
     format: column.format ?? 'text',
     align: column.align ?? 'left',
     upDisabled: context.readOnly || index === 0,
@@ -120,10 +125,16 @@ export function computeColumnView(stores: {
     readonly projects: readonly IProjectSummary[]
     readonly state: IState | undefined
   }
-  readonly ui: { readonly locale: 'en' | 'zh'; readonly columnCellDraft: IColumnCellDraft }
+  readonly ui: {
+    readonly locale: 'en' | 'zh'
+    readonly columnCellDraft: IColumnCellDraft
+    readonly columnHeaderDraft: IColumnCellDraft
+  }
 }) {
   const { page, selected } = stores.draft
-  const catalog = studioMessages[normalizeUiLocale(stores.ui.locale)]
+  /** UI locale of the editor. */
+  const locale = normalizeUiLocale(stores.ui.locale)
+  const catalog = studioMessages[locale]
   /** Selected node, if the page holds it. */
   const node = page && selected ? locate(page.root, selected)?.node : undefined
   /** Columns of the node; none unless it declares a column list. */
@@ -137,7 +148,10 @@ export function computeColumnView(stores: {
     readOnly: isProjectReadOnly(stores.project),
     catalog,
     defaultCell: cells[1]?.value,
-    draft: stores.ui.columnCellDraft
+    draft: stores.ui.columnCellDraft,
+    headerDraft: stores.ui.columnHeaderDraft,
+    units: stores.project.state?.units,
+    locale
   }
   return {
     rows: context ? columns.map((column, index) => columnRow(column, index, context)) : [],
@@ -161,7 +175,8 @@ export default defineDerive({
     'project.projects',
     'project.state',
     'ui.locale',
-    'ui.columnCellDraft'
+    'ui.columnCellDraft',
+    'ui.columnHeaderDraft'
   ],
   compute: 'computeColumnView'
 })

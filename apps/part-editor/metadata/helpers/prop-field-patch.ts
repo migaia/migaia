@@ -1,10 +1,12 @@
 /**
  * Patches the inspector sends that metadata cannot shape itself: a binding picked by its select
- * key, a source chosen in the binding picker, a list item key, and the text typed into a number
- * input. `normalizePropFieldPatch` turns them into the node patches `patch-node` applies.
+ * key, a source chosen in the binding picker, a list item key, the text typed into a number input,
+ * and a typed column header. `normalizePropFieldPatch` turns them into the node patches
+ * `patch-node` applies.
  */
 import { defineHelper } from '@migaia/part-host'
 import type { IBindingPickerMode } from '../stores/ui.ts'
+import { columnHeaderPatch, type IColumnHeaderEdit } from './column-header-patch.ts'
 import type { IBinding, INode, INodePatch } from '../types.ts'
 import { LITERAL } from './selection-rows.ts'
 
@@ -39,6 +41,7 @@ export type IPropFieldPatch =
       readonly template: string
       readonly disabled: boolean
     }
+  | IColumnHeaderEdit
   | {
       /** Item key `key` of the list template stored as JSON `template`. */
       readonly op: 'template-item-key'
@@ -81,6 +84,7 @@ export function normalizePropFieldPatch(
     }
   }
   if (patch.op === 'pick-source') return pickSourcePatch(patch)
+  if (patch.op === 'column-header') return columnHeaderPatch(patch)
   if (patch.op === 'template-item-key')
     return {
       op: 'template',
