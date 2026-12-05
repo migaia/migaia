@@ -2,7 +2,15 @@
  * Unit tests for real library artifact compilation (`part-library-v1`) and cached sandbox
  * dependency preparation (no monorepo `node_modules` symlinks).
  */
-import { existsSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -86,6 +94,54 @@ describe('prepareSandboxDependencies', () => {
     } finally {
       if (prevCache === undefined) delete process.env.PART_BUILD_DEPS_CACHE_DIR
       else process.env.PART_BUILD_DEPS_CACHE_DIR = prevCache
+    }
+  })
+
+  it('serves the rebuilt platform package after its build output changes', () => {
+    const cacheDir = mkdtempSync(join(tmpdir(), 'part-sandbox-cache-test-'))
+    const localRoot = mkdtempSync(join(tmpdir(), 'part-sandbox-local-'))
+    const projA = mkdtempSync(join(tmpdir(), 'part-sandbox-proj-a-'))
+    const projB = mkdtempSync(join(tmpdir(), 'part-sandbox-proj-b-'))
+    temps.push(cacheDir, localRoot, projA, projB)
+    /** Build output folder of the local platform package. */
+    const dist = join(localRoot, 'fake-kit', 'dist')
+    mkdirSync(dist, { recursive: true })
+    writeFileSync(
+      join(localRoot, 'fake-kit', 'package.json'),
+      JSON.stringify({ name: '@migaia/fake-kit', version: '0.0.1' })
+    )
+    writeFileSync(join(dist, 'index.js'), 'export const build = 1\n')
+    writeFileSync(join(dist, '.input-digest.json'), JSON.stringify({ digest: 'one' }))
+    /** Project manifest depending only on the local platform package. */
+    const pkgJson = JSON.stringify({
+      name: '@acme/sandbox-rebuild',
+      version: '0.1.0',
+      dependencies: { '@migaia/fake-kit': '0.0.1' }
+    })
+    writeFileSync(join(projA, 'package.json'), pkgJson)
+    writeFileSync(join(projB, 'package.json'), pkgJson)
+
+    const prevCache = process.env.PART_BUILD_DEPS_CACHE_DIR
+    const prevLocal = process.env.PART_BUILD_LOCAL_PACKAGES_DIR
+    process.env.PART_BUILD_DEPS_CACHE_DIR = cacheDir
+    process.env.PART_BUILD_LOCAL_PACKAGES_DIR = localRoot
+    try {
+      const first = prepareSandboxDependencies(projA)
+      first.cleanup()
+      // A rebuild of the package changes its output and its input digest.
+      writeFileSync(join(dist, 'index.js'), 'export const build = 2\n')
+      writeFileSync(join(dist, '.input-digest.json'), JSON.stringify({ digest: 'two' }))
+      const second = prepareSandboxDependencies(projB)
+      expect(second.depsHash).not.toBe(first.depsHash)
+      expect(readFileSync(join(projB, 'node_modules/@migaia/fake-kit/dist/index.js'), 'utf8')).toBe(
+        'export const build = 2\n'
+      )
+      second.cleanup()
+    } finally {
+      if (prevCache === undefined) delete process.env.PART_BUILD_DEPS_CACHE_DIR
+      else process.env.PART_BUILD_DEPS_CACHE_DIR = prevCache
+      if (prevLocal === undefined) delete process.env.PART_BUILD_LOCAL_PACKAGES_DIR
+      else process.env.PART_BUILD_LOCAL_PACKAGES_DIR = prevLocal
     }
   })
 })
