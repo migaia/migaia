@@ -1,8 +1,8 @@
 /**
- * Column header text and edits: the header a column row shows (typed, or saved in the UI
- * language), and the patch a typed header becomes. A literal header is written as typed; a header
- * bound to a message updates the message text in the UI language, keeps the other language and the
- * key, and addresses the header inside the `columns` prop.
+ * Column header text and edits: the header a column row shows (typed, or saved in the UI language),
+ * and the patch a typed header becomes. A literal header is written as typed; a header bound to a
+ * message updates the message text in the UI language, keeps the other language and the key, and
+ * addresses the header inside the `columns` prop.
  */
 import { defineHelper } from '@migaia/part-host'
 import { resolveI18nField } from '@migaia/part-plugin-studio'

@@ -13,8 +13,8 @@ import { LITERAL } from './selection-rows.ts'
 
 /** Prop row patches carried in metadata form. */
 export type IPropFieldPatch =
-    | IColumnLabelEdit
-| {
+  | IColumnLabelEdit
+  | {
       /** Binds prop `name` to the source whose select key is `key`; the fixed value unbinds it. */
       readonly op: 'bind-key'
       readonly name: string

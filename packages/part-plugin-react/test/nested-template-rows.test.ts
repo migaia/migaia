@@ -1,6 +1,6 @@
 /**
- * A list template inside a row of another list template reads its rows from the outer row with
- * `{ $item: field }`. Each inner row then binds its own fields, so a card can list its package tags
+ * A list template inside a row of another list template reads its rows from the outer row with `{
+ * $item: field }`. Each inner row then binds its own fields, so a card can list its package tags
  * without a dedicated part.
  */
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
