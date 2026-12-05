@@ -238,6 +238,16 @@ describe('prop field view', () => {
     ])
   })
 
+  it('leaves the select of an unset enum prop empty, so picking its first option is a change', () => {
+    /** View of the text that sets no variant. */
+    const view = fieldView('missing')
+    expect(rowOf(view, 'variant')?.selectValue).toBe('')
+    expect(rowOf(view, 'variant')?.selectChoices.map((choice) => choice.value)).toEqual([
+      'muted',
+      'title'
+    ])
+  })
+
   it('shows a template row field as a badge without a binding select or control', () => {
     /** Label row of the button. */
     const row = rowOf(fieldView('cell'), 'label')
