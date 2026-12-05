@@ -98,7 +98,7 @@ export function computeIntegrationsView(stores: {
       statusTone,
       packageTags: packageNames.map((name) => ({ id: name, name })),
       hasPackages: packageNames.length > 0,
-      usedByLabel: item.referrers.length > 0 ? item.referrers.join(', ') : '',
+      usedByLabel: catalog.integrationUsedBy.replace('{count}', String(item.referrers.length)),
       hasUsedBy: item.referrers.length > 0,
       enabled: item.enabled,
       toggleLabel: item.enabled ? catalog.integrationDisable : catalog.integrationEnable,
