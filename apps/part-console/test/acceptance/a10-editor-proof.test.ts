@@ -396,6 +396,12 @@ describe('A10 three reference pages built in the editor', () => {
     const label = action.getByRole('textbox', { name: /^(按钮文字|Label)$/ })
     await label.fill('详情')
     await label.press('Tab')
+    /** English text of the row action label. */
+    const labelEn = action.getByRole('textbox', {
+      name: /^(按钮文字（英文）|Button label \(English\))$/
+    })
+    await labelEn.fill('Detail')
+    await labelEn.press('Tab')
     const actionName = action.getByRole('textbox', { name: /^(动作|Action)$/ })
     await actionName.fill('detail')
     await actionName.press('Tab')
