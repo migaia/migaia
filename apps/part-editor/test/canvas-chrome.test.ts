@@ -17,6 +17,7 @@ type IPageNode = {
   readonly part?: string
   readonly props?: Readonly<Record<string, unknown>>
   readonly data?: Readonly<Record<string, unknown>>
+  readonly aria?: Readonly<Record<string, unknown>>
   readonly template?: unknown
   readonly children?: readonly IPageNode[]
 }
@@ -213,6 +214,15 @@ describe('canvas view', () => {
     expect(tool(open, 'overlay-preview')?.variant).toBe('secondary')
   })
 
+  it('marks only the overlay toggle as a pressable toggle', () => {
+    /** View of the dialog, which offers the toggle. */
+    const view = canvasView('confirm')
+    expect(tool(view, 'overlay-preview')?.ariaPressed).toBe(false)
+    expect(
+      view.tools.filter((row) => row.ariaPressed !== undefined).map((row) => row.action)
+    ).toEqual(['overlay-preview'])
+  })
+
   it('walks the breadcrumbs to a slot node through its owner', () => {
     /** View of the dialog trigger. */
     const view = canvasView('open-confirm')
@@ -248,6 +258,13 @@ describe('canvas chrome page', () => {
     expect(findNode(EDITOR_PAGE, 'canvas-tools')?.template).toEqual({
       rows: { derive: 'canvas-view', select: 'tools' },
       itemKey: 'key'
+    })
+  })
+
+  it('exposes the pressed state only through the toggle field', () => {
+    expect(findNode(EDITOR_PAGE, 'canvas-tool-button')?.aria).toEqual({
+      label: { $item: 'label' },
+      pressed: { $item: 'ariaPressed' }
     })
   })
 
