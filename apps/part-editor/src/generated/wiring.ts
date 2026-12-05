@@ -92,6 +92,7 @@ import { removeNode as effect_remove_node } from '../../metadata/effects/remove-
 import { openLayoutDesigner as effect_open_layout_designer } from '../../metadata/effects/open-layout-designer.ts'
 import { openFragmentEditor as effect_open_fragment_editor } from '../../metadata/effects/open-fragment-editor.ts'
 import { recordPaletteDrag as effect_record_palette_drag } from '../../metadata/effects/record-palette-drag.ts'
+import { togglePaletteParent as effect_toggle_palette_parent } from '../../metadata/effects/toggle-palette-parent.ts'
 import { togglePaletteFavourite as effect_toggle_palette_favourite } from '../../metadata/effects/toggle-palette-favourite.ts'
 import { hoverNode as effect_hover_node } from '../../metadata/effects/hover-node.ts'
 import { moveFreeNode as effect_move_free_node } from '../../metadata/effects/move-free-node.ts'
@@ -211,6 +212,7 @@ const sel_fragment_id = (s: IState_fragment) => s.id
 const sel_ui_paletteQuery = (s: IState_ui) => s.paletteQuery
 const sel_ui_paletteFilter = (s: IState_ui) => s.paletteFilter
 const sel_ui_paletteClosed = (s: IState_ui) => s.paletteClosed
+const sel_ui_paletteOpenParents = (s: IState_ui) => s.paletteOpenParents
 const sel_palette_favourites = (s: IState_palette) => s.favourites
 const sel_palette_recent = (s: IState_palette) => s.recent
 const sel_ui_overlayPreview = (s: IState_ui) => s.overlayPreview
@@ -655,6 +657,7 @@ export function useDerive_palette_view(params?: Readonly<Record<string, unknown>
   const read_ui_paletteQuery = useSelect(store_ui, sel_ui_paletteQuery)
   const read_ui_paletteFilter = useSelect(store_ui, sel_ui_paletteFilter)
   const read_ui_paletteClosed = useSelect(store_ui, sel_ui_paletteClosed)
+  const read_ui_paletteOpenParents = useSelect(store_ui, sel_ui_paletteOpenParents)
   const read_palette_favourites = useSelect(store_palette, sel_palette_favourites)
   const read_palette_recent = useSelect(store_palette, sel_palette_recent)
   return useMemo(
@@ -667,6 +670,7 @@ export function useDerive_palette_view(params?: Readonly<Record<string, unknown>
               read_ui_paletteQuery,
               read_ui_paletteFilter,
               read_ui_paletteClosed,
+              read_ui_paletteOpenParents,
               read_palette_favourites,
               read_palette_recent
             ],
@@ -676,7 +680,8 @@ export function useDerive_palette_view(params?: Readonly<Record<string, unknown>
                 locale: read_ui_locale,
                 paletteQuery: read_ui_paletteQuery,
                 paletteFilter: read_ui_paletteFilter,
-                paletteClosed: read_ui_paletteClosed
+                paletteClosed: read_ui_paletteClosed,
+                paletteOpenParents: read_ui_paletteOpenParents
               },
               palette: { favourites: read_palette_favourites, recent: read_palette_recent }
             },
@@ -689,7 +694,8 @@ export function useDerive_palette_view(params?: Readonly<Record<string, unknown>
                 locale: read_ui_locale,
                 paletteQuery: read_ui_paletteQuery,
                 paletteFilter: read_ui_paletteFilter,
-                paletteClosed: read_ui_paletteClosed
+                paletteClosed: read_ui_paletteClosed,
+                paletteOpenParents: read_ui_paletteOpenParents
               },
               palette: { favourites: read_palette_favourites, recent: read_palette_recent }
             },
@@ -701,6 +707,7 @@ export function useDerive_palette_view(params?: Readonly<Record<string, unknown>
       read_ui_paletteQuery,
       read_ui_paletteFilter,
       read_ui_paletteClosed,
+      read_ui_paletteOpenParents,
       read_palette_favourites,
       read_palette_recent,
       params
@@ -2219,6 +2226,15 @@ export const run_record_palette_drag = (detail?: unknown, signal?: AbortSignal) 
   return effect_record_palette_drag({
     detail: detail as never,
     stores: { palette: store_palette },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_toggle_palette_parent = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_toggle_palette_parent({
+    detail: detail as never,
+    stores: { ui: store_ui },
     resources: {} as never,
     raise: raiseAppError,
     signal

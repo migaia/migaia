@@ -35,6 +35,7 @@ import {
   run_open_fragment_editor,
   useDerive_palette_view,
   run_record_palette_drag,
+  run_toggle_palette_parent,
   run_toggle_palette_favourite,
   useDerive_palette,
   useDerive_canvas_view,
@@ -4641,6 +4642,50 @@ const Node_palette_item_drag_mono = memo(function Node_palette_item_drag_mono(no
   )
 })
 
+/** Node "palette-item-subparts" · part shadcn:button · pages/editor.json */
+const Node_palette_item_subparts = memo(function Node_palette_item_subparts(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const attr_aria_label = (item as any)?.['subAria']
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_toggle_palette_parent({ id: (item as any)?.['id'] })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  if (!(item as any)?.['hasSubParts']) return null
+  return (
+    <Part_shadcn_button
+      variant={'ghost'}
+      size={'xs'}
+      label={(item as any)?.['subLabel'] as any}
+      attrs={attrs}
+      className={'h-4 px-1 font-mono text-[10px] text-muted-foreground hover:text-foreground'}
+      onPress={onPress}
+    />
+  )
+})
+
 /** Node "palette-item-badge" · part shadcn:badge · pages/editor.json */
 const Node_palette_item_badge = memo(function Node_palette_item_badge(nodeProps: {
   readonly item: any
@@ -4749,6 +4794,7 @@ const Node_palette_item_actions = memo(function Node_palette_item_actions(nodePr
   void itemIndex
   return (
     <Part_shadcn_stack direction={'row'} gap={'1'} align={'center'} className={'shrink-0'}>
+      <Node_palette_item_subparts item={item} itemIndex={itemIndex} />
       <Node_palette_item_badge item={item} itemIndex={itemIndex} />
       <Node_palette_item_favourite item={item} itemIndex={itemIndex} />
       <Node_palette_item_material item={item} itemIndex={itemIndex} />
@@ -4764,13 +4810,16 @@ const Node_palette_item_chip = memo(function Node_palette_item_chip(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
+  const attr_data_nested = (item as any)?.['nested']
+  const attrs = useMemo(() => ({ 'data-nested': attr_data_nested }), [attr_data_nested])
   return (
     <Part_shadcn_stack
       direction={'row'}
       align={'center'}
       justify={'between'}
+      attrs={attrs}
       className={
-        'flex w-full items-center justify-between gap-1 rounded-md border border-border bg-card px-2 py-1 text-xs transition-colors hover:border-primary/60 hover:bg-accent'
+        'flex w-full items-center justify-between gap-1 rounded-md border border-border bg-card px-2 py-1 text-xs transition-colors hover:border-primary/60 hover:bg-accent data-[nested=true]:ml-4'
       }
     >
       <Node_palette_item_drag item={item} itemIndex={itemIndex} />

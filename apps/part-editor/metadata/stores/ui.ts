@@ -176,6 +176,8 @@ export type IUiState = {
   readonly paletteFilter: IPaletteFilter
   /** Keys of the palette scopes the user closed; every other scope is open. */
   readonly paletteClosed: readonly string[]
+  /** Ids of the palette parts whose inner parts the user opened; every other parent is closed. */
+  readonly paletteOpenParents: readonly string[]
   /** Cell props typed in a custom column, written when the field is left. */
   readonly columnCellDraft: IColumnCellDraft
   /** Unit kind picked in the Data tab unit config editor. */
@@ -259,6 +261,7 @@ export const initial: IUiState = {
   paletteQuery: '',
   paletteFilter: 'all',
   paletteClosed: [],
+  paletteOpenParents: [],
   columnCellDraft: { nodeId: '', index: -1, text: '' },
   unitConfigKind: 'store',
   unitConfigId: '',

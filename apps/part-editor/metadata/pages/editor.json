@@ -3951,7 +3951,12 @@
                                               {
                                                 "id": "palette-item-chip",
                                                 "part": "shadcn:stack",
-                                                "className": "flex w-full items-center justify-between gap-1 rounded-md border border-border bg-card px-2 py-1 text-xs transition-colors hover:border-primary/60 hover:bg-accent",
+                                                "className": "flex w-full items-center justify-between gap-1 rounded-md border border-border bg-card px-2 py-1 text-xs transition-colors hover:border-primary/60 hover:bg-accent data-[nested=true]:ml-4",
+                                                "data": {
+                                                  "nested": {
+                                                    "$item": "nested"
+                                                  }
+                                                },
                                                 "props": {
                                                   "direction": "row",
                                                   "align": "center",
@@ -4080,6 +4085,40 @@
                                                       "align": "center"
                                                     },
                                                     "children": [
+                                                      {
+                                                        "id": "palette-item-subparts",
+                                                        "part": "shadcn:button",
+                                                        "className": "h-4 px-1 font-mono text-[10px] text-muted-foreground hover:text-foreground",
+                                                        "when": {
+                                                          "$item": "hasSubParts"
+                                                        },
+                                                        "aria": {
+                                                          "label": {
+                                                            "$item": "subAria"
+                                                          }
+                                                        },
+                                                        "props": {
+                                                          "variant": "ghost",
+                                                          "size": "xs",
+                                                          "label": {
+                                                            "$item": "subLabel"
+                                                          }
+                                                        },
+                                                        "on": {
+                                                          "press": {
+                                                            "steps": [
+                                                              {
+                                                                "effect": "toggle-palette-parent",
+                                                                "args": {
+                                                                  "id": {
+                                                                    "$item": "id"
+                                                                  }
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      },
                                                       {
                                                         "id": "palette-item-badge",
                                                         "part": "shadcn:badge",

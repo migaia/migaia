@@ -146,7 +146,8 @@ function paletteView(ui: IPaletteUi = {}, palette: Partial<IPaletteState> = {}) 
       locale: ui.locale ?? 'en',
       paletteQuery: ui.paletteQuery ?? '',
       paletteFilter: ui.paletteFilter ?? 'all',
-      paletteClosed: ui.paletteClosed ?? []
+      paletteClosed: ui.paletteClosed ?? [],
+      paletteOpenParents: []
     },
     palette: { ...paletteInitial, ...palette }
   })
@@ -177,6 +178,10 @@ const ORDER_CARD_ROW = {
   hasCategory: true,
   category: 'Data Display',
   isContainer: true,
+  nested: false,
+  hasSubParts: false,
+  subLabel: '',
+  subAria: '',
   previewUrl: '/__preview/?part-preview=order-card&lang=en'
 }
 
@@ -474,7 +479,7 @@ describe('palette page', () => {
                     [
                       'palette-item-chip',
                       'shadcn:stack',
-                      'flex w-full items-center justify-between gap-1 rounded-md border border-border bg-card px-2 py-1 text-xs transition-colors hover:border-primary/60 hover:bg-accent',
+                      'flex w-full items-center justify-between gap-1 rounded-md border border-border bg-card px-2 py-1 text-xs transition-colors hover:border-primary/60 hover:bg-accent data-[nested=true]:ml-4',
                       [
                         [
                           'palette-item-drag',
@@ -493,6 +498,12 @@ describe('palette page', () => {
                           'shadcn:stack',
                           'shrink-0',
                           [
+                            [
+                              'palette-item-subparts',
+                              'shadcn:button',
+                              'h-4 px-1 font-mono text-[10px] text-muted-foreground hover:text-foreground',
+                              []
+                            ],
                             ['palette-item-badge', 'shadcn:badge', 'h-4 px-1 text-[10px]', []],
                             [
                               'palette-item-favourite',

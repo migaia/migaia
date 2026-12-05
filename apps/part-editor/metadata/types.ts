@@ -437,6 +437,11 @@ export type IPaletteItem = {
   readonly description?: string
   readonly propNames?: readonly string[]
   readonly isContainer?: boolean
+  /**
+   * Part this one is used inside: the outermost of its declared preview parents. The palette lists
+   * the part under that parent's row instead of beside it. Absent for a free-standing part.
+   */
+  readonly owner?: string
   /** Text style of the label: plain for a titled part, monospace for a raw part id. */
   readonly labelVariant?: IPaletteLabelVariant
 }

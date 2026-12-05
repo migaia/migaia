@@ -91,6 +91,7 @@ export type IProjectEffectId =
   | 'structure-op'
   | 'designer-write'
   | 'edit-add-page'
+  | 'toggle-palette-parent'
   | 'set-fragment-param'
   | 'save-store'
   | 'apply-preset-block'
@@ -508,6 +509,7 @@ export type IProjectUnitExports = {
   readonly 'effect:structure-op': 'structureOp'
   readonly 'effect:designer-write': 'designerWrite'
   readonly 'effect:edit-add-page': 'editAddPage'
+  readonly 'effect:toggle-palette-parent': 'togglePaletteParent'
   readonly 'effect:set-fragment-param': 'setFragmentParam'
   readonly 'effect:save-store': 'saveStore'
   readonly 'effect:apply-preset-block': 'applyPresetBlock'
@@ -573,6 +575,7 @@ export type IProjectUnitExports = {
     | 'removeChainStep'
     | 'replaceChainStep'
     | 'updateChainModifierMs'
+  readonly 'helper:palette-nesting': 'isNested' | 'pushItemRows' | 'NO_NESTING' | 'nestParts'
   readonly 'helper:canvas-frame': 'rulerRows' | 'deviceFrame'
   readonly 'helper:theme-tokens': 'THEME_TOKEN_DEFAULTS' | 'THEME_TOKEN_LABEL_KEYS'
   readonly 'helper:fragment-param-fields': 'fragmentDraftKey' | 'draftOr' | 'fragmentParamFields'
@@ -607,6 +610,7 @@ export type IProjectUnitExports = {
   readonly 'helper:designer-steps': 'commitStep' | 'withCommits'
   readonly 'helper:step-edit': 'normalizeStepEdit'
   readonly 'helper:unit-kinds': 'UNIT_KINDS' | 'draftTemplateId'
+  readonly 'helper:palette-item-rows': 'PALETTE_MARKS' | 'itemRow'
   readonly 'helper:canvas-geometry':
     | 'findNodeElement'
     | 'HighlightTracker'
@@ -1376,6 +1380,14 @@ export type IProjectEffectContextMap = {
     readonly signal?: AbortSignal
   }
   readonly 'edit-add-page': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: { readonly ui: IStoreHandle<IProjectStoreState_ui> }
+    readonly resources: {}
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
+  readonly 'toggle-palette-parent': {
     readonly detail: IProjectModel_studio_action
     readonly stores: { readonly ui: IStoreHandle<IProjectStoreState_ui> }
     readonly resources: {}

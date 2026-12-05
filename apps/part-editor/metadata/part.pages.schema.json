@@ -68,6 +68,7 @@
         "structure-op",
         "designer-write",
         "edit-add-page",
+        "toggle-palette-parent",
         "set-fragment-param",
         "save-store",
         "apply-preset-block",

@@ -20,6 +20,20 @@ function pushBucket(map: Map<string, IPaletteItem[]>, key: string, item: IPalett
   list.push(item)
 }
 
+/**
+ * Part `id` is used inside: the first (outermost) part its `editor.preview.parents` names, or
+ * undefined when it declares none or names itself.
+ */
+function ownerOf(id: string, editor: Readonly<Record<string, unknown>> | undefined) {
+  /** Declared preview parents, outermost first. */
+  const parents = (editor?.preview as { readonly parents?: unknown } | undefined)?.parents
+  /** Part of the outermost parent. */
+  const part = Array.isArray(parents)
+    ? (parents[0] as { readonly part?: unknown })?.part
+    : undefined
+  return typeof part === 'string' && part !== '' && part !== id ? part : undefined
+}
+
 /** Converts insertion-ordered category buckets into `IPaletteGroup[]` arrays in O(G). */
 function toGroups(
   origin: IPaletteOrigin,
@@ -87,7 +101,8 @@ export function computePalette(stores: {
       category: catTitle,
       description: display.description || undefined,
       propNames: Object.keys(u.config?.props ?? {}),
-      isContainer: Boolean(u.config?.container)
+      isContainer: Boolean(u.config?.container),
+      owner: ownerOf(u.id, ed)
     }
     if (origin === 'project') pushBucket(projectBuckets, catTitle, item)
     else if (origin === 'workspace-library') pushBucket(workspaceLibBuckets, catTitle, item)
