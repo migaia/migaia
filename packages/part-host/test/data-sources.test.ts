@@ -65,7 +65,7 @@ async function failure(command: string, payload: Record<string, unknown>): Promi
 }
 
 /** Source groups of node `nodeId` on the home page. */
-async function groupsOf(nodeId: string): Promise<IBindingSourceGroup[] | undefined> {
+async function groupsOf(nodeId: string): Promise<readonly IBindingSourceGroup[] | undefined> {
   /** Scanned project. */
   const project = await scanProject(root)
   return listBindingSources({

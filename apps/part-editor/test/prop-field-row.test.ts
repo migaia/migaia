@@ -509,7 +509,13 @@ describe('prop field page', () => {
       head?.props,
       label?.props,
       [badge?.when, badge?.props],
-      [bind?.when, bind?.props, bind?.data, bind?.aria, bind?.on],
+      [
+        bind?.when,
+        bind?.props,
+        (bind as { data?: unknown } | undefined)?.data,
+        bind?.aria,
+        bind?.on
+      ],
       findNode(EDITOR_PAGE, 'prop-field-bind')
     ]).toEqual([
       { direction: 'row', align: 'center', justify: 'between', gap: '2' },
