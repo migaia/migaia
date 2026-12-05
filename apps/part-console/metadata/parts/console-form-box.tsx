@@ -18,6 +18,10 @@ function handleFormSubmit(event: FormEvent<HTMLFormElement>, onSubmit?: () => vo
 
 export default definePart({
   component: 'ConsoleFormBox',
+  escape: {
+    reason: 'renders the native form and stops the browser submit navigation before firing submit',
+    kind: 'primitive'
+  },
   container: true,
   props: { formId: 'string', className: 'string' },
   events: ['submit'],

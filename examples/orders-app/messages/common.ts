@@ -47,9 +47,11 @@ export const commonMessages = {
     'import.startBtn': 'Start Import',
     'import.cancelBtn': 'Cancel Upload',
     'fulfillment.title': 'Store Fulfillment & Layout',
-    'fulfillment.subtitle': 'Guarded operations workspace with storefront floor canvas and browser tools.',
+    'fulfillment.subtitle':
+      'Guarded operations workspace with storefront floor canvas and browser tools.',
     'fulfillment.toolsTitle': 'Storefront Display Tools',
-    'fulfillment.toolsDesc': 'Switch storefront theme tokens or copy the active fulfillment summary.',
+    'fulfillment.toolsDesc':
+      'Switch storefront theme tokens or copy the active fulfillment summary.',
     'fulfillment.themeBtn': 'Switch Display Theme',
     'fulfillment.copyBtn': 'Copy Summary',
     'fulfillment.exportBtn': 'Export Fulfillment Sheet',
@@ -58,7 +60,8 @@ export const commonMessages = {
     'fulfillment.zonePacking': 'Packing Station',
     'fulfillment.zoneDispatch': 'Dispatch Bay',
     'fulfillment.boundaryTitle': 'Protected Fulfillment Panel',
-    'fulfillment.boundaryFallback': 'This fulfillment panel encountered an error and was safely isolated.'
+    'fulfillment.boundaryFallback':
+      'This fulfillment panel encountered an error and was safely isolated.'
   },
   zh: {
     'orders.title': '订单管理',

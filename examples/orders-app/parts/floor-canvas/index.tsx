@@ -4,6 +4,10 @@ import { definePart, type IRootProps } from '@migaia/part-host'
 /** Free-layout storefront & warehouse floor canvas: children snap to the editor grid. */
 export default definePart({
   component: 'FloorCanvas',
+  escape: {
+    reason: 'a free-layout board; the generated code places each child at its x and y',
+    kind: 'primitive'
+  },
   props: { title: 'string' },
   container: true,
   layout: 'free',
@@ -26,9 +30,9 @@ export function FloorCanvas(props: { title?: string; children?: ReactNode } & IR
       style={props.style}
       className="relative min-h-[220px] rounded-xl border border-dashed border-border bg-muted/40 p-3"
     >
-      {props.title ? (
-        <span className="text-xs font-medium text-muted-foreground">{props.title}</span>
-      ) : null}
+      <span hidden={!props.title} className="text-xs font-medium text-muted-foreground">
+        {props.title}
+      </span>
       {props.children}
     </div>
   )

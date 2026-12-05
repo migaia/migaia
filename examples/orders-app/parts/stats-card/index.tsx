@@ -3,6 +3,10 @@ import { definePart, type IRootProps } from '@migaia/part-host'
 /** Summary card showing order count and total revenue. */
 export default definePart({
   component: 'StatsCard',
+  escape: {
+    reason: 'formats the order count and revenue summary line from the stats object',
+    kind: 'primitive'
+  },
   editor: {
     title: { zh: '订单统计卡片', en: 'Order Stats Card' },
     description: {

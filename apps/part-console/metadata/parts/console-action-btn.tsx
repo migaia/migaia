@@ -4,6 +4,11 @@ import { buildActionBtnAttrs, type IActionBtnProps } from '../helpers/part-props
 
 export default definePart({
   component: 'ConsoleActionBtn',
+  escape: {
+    reason:
+      'renders the native button or, with an href, the native link the console forms submit and navigate with',
+    kind: 'primitive'
+  },
   props: {
     label: 'string',
     variant: 'string',

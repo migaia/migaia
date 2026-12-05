@@ -4,6 +4,10 @@ import { definePart, type ICellRenderProps } from '@migaia/part-host'
 /** Custom DataTable cell rendering a currency amount alongside a progress bar scaled to `max`. */
 export default definePart({
   component: 'AmountCell',
+  escape: {
+    reason: 'shows the amount with a progress bar scaled to the column maximum',
+    kind: 'primitive'
+  },
   role: 'cell',
   editor: {
     title: { zh: '金额进度单元格', en: 'Amount Cell' },

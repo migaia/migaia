@@ -20,15 +20,16 @@ function formatValue(value: unknown): string {
   if (value === null || value === undefined) return '—'
   if (typeof value === 'string') return value
   if (typeof value === 'number' || typeof value === 'boolean') return String(value)
-  try {
-    return JSON.stringify(value)
-  } catch {
-    return String(value)
-  }
+  // Store and route values are JSON data, so stringify cannot meet a cycle.
+  return JSON.stringify(value)
 }
 
 export default definePart({
   component: 'ValueBadge',
+  escape: {
+    reason: 'formats any runtime value, null and objects included, into badge text',
+    kind: 'primitive'
+  },
   editor: {
     title: { zh: '数值状态徽章', en: 'Value Badge' },
     description: {
@@ -40,7 +41,8 @@ export default definePart({
       {
         prefix: { zh: '已支付', en: 'Paid' },
         value: { zh: '¥48,200', en: '$48,200' },
-        variant: 'secondary'
+        variant: 'secondary',
+        testId: 'paid-badge'
       }
     ]
   },
@@ -49,8 +51,7 @@ export default definePart({
     prefix: 'string',
     variant: { type: 'string', options: ['default', 'secondary', 'destructive', 'outline'] },
     testId: 'string'
-  },
-  events: []
+  }
 })
 
 /** Badge part rendering arbitrary store/route values (including `null`, booleans, and JSON objects). */
@@ -59,14 +60,12 @@ export function ValueBadge(props: IValueBadgeProps) {
   const formatted = formatValue(props.value)
   /** Combined badge label with optional prefix. */
   const content = props.prefix ? `${props.prefix} ${formatted}` : formatted
-  /** Optional explicit `data-testid` attribute. */
-  const testAttr = props.testId !== undefined ? { 'data-testid': props.testId } : undefined
   return (
     <Badge
       variant={props.variant ?? 'secondary'}
       className={props.className}
       {...(props.attrs as object)}
-      {...testAttr}
+      data-testid={props.testId}
       style={props.style}
     >
       {content}

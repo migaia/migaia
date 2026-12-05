@@ -25,7 +25,9 @@ export function OrderForm(props: IOrderFormProps) {
       onSubmit={(event) => handleFormSubmit(event, props.onSubmit)}
       className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 text-card-foreground"
     >
-      {props.title ? <h3 className="text-base font-semibold">{props.title}</h3> : null}
+      <h3 hidden={!props.title} className="text-base font-semibold">
+        {props.title}
+      </h3>
       {props.children}
     </form>
   )
@@ -33,6 +35,10 @@ export function OrderForm(props: IOrderFormProps) {
 
 export default definePart({
   component: 'OrderForm',
+  escape: {
+    reason: 'renders the native form and stops the browser submit navigation before firing submit',
+    kind: 'primitive'
+  },
   container: true,
   editor: {
     title: { zh: '订单录入表单', en: 'Order Form' },
@@ -41,11 +47,12 @@ export default definePart({
       en: 'Form container hosting order draft fields and actions'
     },
     category: { zh: '表单', en: 'Forms' },
-    examples: [{ title: { zh: '订单草稿', en: 'Order Draft' } }]
+    examples: [{ title: { zh: '订单草稿', en: 'Order Draft' }, testId: 'order-form' }]
   },
   props: {
     title: 'string',
     testId: 'string'
   },
-  events: ['submit']
+  events: ['submit'],
+  eventPayloads: { submit: { type: 'shape', fields: {} } }
 })

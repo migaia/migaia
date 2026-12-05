@@ -1,39 +1,42 @@
 import { TableCell, TableRow } from '@migaia/part-plugin-shadcn/ui/table'
-import type { ICellComponent, IColumn } from '@migaia/part-host'
-import { DataTableCell, type IDataTableRow } from './cell.tsx'
+import type { ICellComponent, IColumn, IResourceSnapshot, IRootProps } from '@migaia/part-host'
 
-/** Props accepted by `DataTableRow`. */
-type IDataTableRowProps = {
-  readonly row: IDataTableRow
-  readonly columns: readonly IColumn[]
+/** A DataTable row record with an optional identifier. */
+export type IDataTableRow = Readonly<Record<string, unknown>> & { readonly id?: unknown }
+
+/** Props accepted by `DataTable`. */
+export type IDataTableProps = {
+  readonly columns?: readonly IColumn[]
   readonly cells?: Readonly<Record<number, ICellComponent>>
+  readonly rows?: readonly IDataTableRow[]
+  readonly source?: IResourceSnapshot<readonly IDataTableRow[]>
   readonly currency?: string
   readonly onRowAction?: (detail: { action: string; id: unknown }) => void
-}
+} & IRootProps
 
-/** Text alignment utility for a column. */
-export function alignClass(column: IColumn): string {
-  if (column.align === 'right') return 'text-right'
-  if (column.align === 'center') return 'text-center'
-  return 'text-left'
-}
-
-/** Renders the `<table>` header row and body rows using shared column alignment and `DataTableRow`. */
-export function DataTableBody(props: {
+/** Props accepted by `DataTableGrid`: the columns, the rows, and whether the grid is hidden. */
+type IDataTableGridProps = Pick<IDataTableProps, 'cells' | 'currency' | 'onRowAction'> & {
   readonly columns: readonly IColumn[]
   readonly rows: readonly IDataTableRow[]
-  readonly cells?: Readonly<Record<number, ICellComponent>>
-  readonly currency?: string
-  readonly onRowAction?: (detail: { action: string; id: unknown }) => void
-}) {
+  readonly hidden: boolean
+}
+
+/** Text alignment utility per column `align`; a column without one aligns left. */
+const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' } as const
+
+/** Cell of a column without a cell part: the value as text. */
+const TextCell: ICellComponent = (props) => String(props.value ?? '')
+
+/** The table: one header cell per column, then one body row per record. */
+export function DataTableGrid(props: IDataTableGridProps) {
   return (
-    <table className="w-full caption-bottom text-sm">
+    <table hidden={props.hidden} className="w-full caption-bottom text-sm">
       <thead className="border-b bg-muted/30">
         <tr>
           {props.columns.map((c, colIndex) => (
             <th
               key={`${colIndex}-${c.field}-${c.header}`}
-              className={`h-10 px-3 font-medium text-muted-foreground ${alignClass(c)}`}
+              className={`h-10 px-3 font-medium text-muted-foreground ${ALIGN[c.align ?? 'left']}`}
             >
               {c.header}
             </th>
@@ -42,48 +45,33 @@ export function DataTableBody(props: {
       </thead>
       <tbody>
         {props.rows.map((row, i) => (
-          <DataTableRow
-            key={String(row.id ?? i)}
-            row={row}
-            columns={props.columns}
-            cells={props.cells}
-            currency={props.currency}
-            onRowAction={props.onRowAction}
-          />
+          <DataTableRow key={String(row.id ?? i)} {...props} row={row} />
         ))}
       </tbody>
     </table>
   )
 }
 
-/**
- * One DataTable body row: a custom or template cell when configured, else the built-in formatted
- * cell.
- */
-export function DataTableRow(props: IDataTableRowProps) {
+/** One body row: each column's cell part with the cell props, or the value as text. */
+function DataTableRow(props: IDataTableGridProps & { readonly row: IDataTableRow }) {
   return (
     <TableRow>
       {props.columns.map((c, colIndex) => {
-        const CustomCell = props.cells?.[colIndex]
+        /** Cell part of this column. */
+        const Cell = props.cells?.[colIndex] ?? TextCell
         return (
-          <TableCell key={`${colIndex}-${c.field}-${c.header}`} className={alignClass(c)}>
-            {CustomCell ? (
-              <CustomCell
-                {...(c.cellProps ?? {})}
-                value={props.row[c.field]}
-                row={props.row}
-                column={c}
-                currency={props.currency}
-                onAction={props.onRowAction}
-              />
-            ) : (
-              <DataTableCell
-                column={c}
-                row={props.row}
-                currency={props.currency}
-                onAction={props.onRowAction}
-              />
-            )}
+          <TableCell
+            key={`${colIndex}-${c.field}-${c.header}`}
+            className={ALIGN[c.align ?? 'left']}
+          >
+            <Cell
+              {...(c.cellProps ?? {})}
+              value={props.row[c.field]}
+              row={props.row}
+              column={c}
+              currency={props.currency}
+              onAction={props.onRowAction}
+            />
           </TableCell>
         )
       })}

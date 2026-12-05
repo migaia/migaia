@@ -41,6 +41,10 @@ export function StatusPill(props: IStatusPillProps): ReactNode {
 
 export default definePart({
   component: 'StatusPill',
+  escape: {
+    reason: 'maps the status tone to its token colours on one native span',
+    kind: 'primitive'
+  },
   role: 'cell',
   props: {
     status: 'string',

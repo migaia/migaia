@@ -4,6 +4,10 @@ import { definePart, type IRootProps } from '@migaia/part-host'
 /** Page frame: heading, optional description, stacked content. */
 export default definePart({
   component: 'PageLayout',
+  escape: {
+    reason: 'the page main landmark with its level-one heading',
+    kind: 'primitive'
+  },
   editor: {
     title: { zh: '订单页框架', en: 'Page Layout' },
     description: {
@@ -38,7 +42,9 @@ export function PageLayout(
     >
       <div className="flex flex-col gap-1">
         <h1 className="font-heading text-2xl font-semibold tracking-tight">{props.title}</h1>
-        {props.description && <p className="text-sm text-muted-foreground">{props.description}</p>}
+        <p hidden={!props.description} className="text-sm text-muted-foreground">
+          {props.description}
+        </p>
       </div>
       {props.children}
     </main>

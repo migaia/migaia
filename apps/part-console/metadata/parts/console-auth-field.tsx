@@ -5,6 +5,11 @@ import { buildAuthInputProps, type IAuthFieldProps } from '../helpers/part-props
 
 export default definePart({
   component: 'ConsoleAuthField',
+  escape: {
+    reason:
+      'wires a native input to its label, help and inline error through id, aria-invalid and aria-describedby',
+    kind: 'primitive'
+  },
   props: {
     fieldId: 'string',
     label: 'string',
@@ -32,11 +37,7 @@ export function ConsoleAuthField(p: IAuthFieldProps) {
   const invalid = errorText !== ''
   const inputProps = buildAuthInputProps(p, id, invalid, errorId)
   return (
-    <div
-      {...(p.attrs as object)}
-      className={p.className ? `mb-4 ${p.className}` : 'mb-4'}
-      style={p.style}
-    >
+    <div {...(p.attrs as object)} className={`mb-4 ${p.className ?? ''}`.trim()} style={p.style}>
       <TianshuFormField
         label={p.label ?? ''}
         help={p.help}

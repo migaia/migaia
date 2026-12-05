@@ -12,6 +12,10 @@ type IHeadingBoxProps = {
 
 export default definePart({
   component: 'HeadingBox',
+  escape: {
+    reason: 'a section heading with the DOM id that aria-labelledby targets',
+    kind: 'primitive'
+  },
   editor: {
     title: { zh: '分区标题', en: 'Section Heading' },
     description: {
@@ -19,7 +23,13 @@ export default definePart({
       en: 'Semantic section heading with accessible id binding'
     },
     category: { zh: '排版', en: 'Typography' },
-    examples: [{ text: { zh: '今日履约概览', en: 'Today Fulfillment Overview' } }]
+    examples: [
+      {
+        id: 'fulfillment-heading',
+        text: { zh: '今日履约概览', en: 'Today Fulfillment Overview' },
+        testId: 'fulfillment-heading'
+      }
+    ]
   },
   props: {
     id: 'string',

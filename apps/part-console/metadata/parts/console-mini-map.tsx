@@ -10,6 +10,10 @@ export type IMiniMapProps = {
 
 export default definePart({
   component: 'ConsoleMiniMap',
+  escape: {
+    reason: 'draws an SVG star map whose points are hashed from the project id',
+    kind: 'native-render'
+  },
   props: { seed: 'string', ariaLabel: 'string' }
 })
 

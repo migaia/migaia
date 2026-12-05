@@ -4,6 +4,10 @@ import { definePart, type ICellRenderProps } from '@migaia/part-host'
 /** Custom DataTable cell rendering an order status as a shadcn Badge with an inline status icon. */
 export default definePart({
   component: 'StatusCell',
+  escape: {
+    reason: 'pairs the status badge with the icon path of each status',
+    kind: 'primitive'
+  },
   role: 'cell',
   editor: {
     title: { zh: '状态徽章单元格', en: 'Status Cell' },

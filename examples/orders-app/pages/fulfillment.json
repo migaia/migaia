@@ -127,9 +127,7 @@
           "fallbackText": {
             "$t": "fulfillment.boundaryFallback"
           },
-          "resetOn": [
-            "fulfillment-state.panelResetKey"
-          ]
+          "resetOn": ["fulfillment-state.panelResetKey"]
         },
         "children": [
           {

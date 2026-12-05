@@ -18,6 +18,11 @@ type IConsoleCodeEditorProps = {
 
 export default definePart({
   component: 'ConsoleCodeEditor',
+  escape: {
+    reason:
+      'wires a native monospace textarea to its label and inline error through id, aria-invalid and aria-describedby',
+    kind: 'primitive'
+  },
   props: {
     fieldId: 'string',
     label: 'string',

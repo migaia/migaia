@@ -3,6 +3,10 @@ import { definePart, type IRootProps } from '@migaia/part-host'
 /** Select dropdown for filtering orders by fulfillment status. */
 export default definePart({
   component: 'StatusFilter',
+  escape: {
+    reason: 'renders a native select whose options are the fixed order statuses',
+    kind: 'native-render'
+  },
   editor: {
     title: { zh: '订单状态筛选器', en: 'Status Filter' },
     description: {
@@ -10,10 +14,17 @@ export default definePart({
       en: 'Filter orders by fulfillment status'
     },
     category: { zh: '表单输入', en: 'Forms' },
-    examples: [{ label: { zh: '订单状态', en: 'Order Status' }, value: 'all' }]
+    examples: [
+      {
+        label: { zh: '订单状态', en: 'Order Status' },
+        value: 'all',
+        statusLabels: { all: 'All', new: 'New', paid: 'Paid', shipped: 'Shipped' }
+      }
+    ]
   },
   props: { value: 'string', label: 'string', statusLabels: 'object' },
-  events: ['change']
+  events: ['change'],
+  eventPayloads: { change: 'string' }
 })
 
 /** Fixed status list. */

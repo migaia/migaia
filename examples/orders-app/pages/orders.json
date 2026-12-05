@@ -201,13 +201,13 @@
             {
               "field": "next",
               "header": "",
-              "format": "button",
+              "format": "custom",
+              "cell": "action-cell",
               "label": { "$t": "orders.advance" },
               "action": "advance",
               "align": "right"
             }
-          ],
-          "emptyText": { "$t": "orders.emptyText" }
+          ]
         },
         "bind": {
           "rows": {
@@ -221,6 +221,13 @@
         "on": {
           "rowAction": "update-order-status"
         }
+      },
+      {
+        "id": "table-empty",
+        "part": "shadcn:text",
+        "className": "py-6 text-center text-sm text-muted-foreground",
+        "when": { "$not": { "derive": "visible-orders", "select": "length" } },
+        "props": { "variant": "inherit", "text": { "$t": "orders.emptyText" } }
       },
       {
         "id": "live",
@@ -276,7 +283,8 @@
                     {
                       "field": "status",
                       "header": { "$t": "orders.colStatus" },
-                      "format": "badge",
+                      "format": "custom",
+                      "cell": "status-cell",
                       "cellProps": {
                         "labels": {
                           "new": { "$t": "orders.statusNew" },
@@ -285,14 +293,19 @@
                         }
                       }
                     }
-                  ],
-                  "caption": { "$t": "orders.liveCaption" }
+                  ]
                 },
                 "bind": {
                   "source": {
                     "resource": "order-list.list"
                   }
                 }
+              },
+              {
+                "id": "live-table-caption",
+                "part": "shadcn:text",
+                "className": "text-xs text-muted-foreground",
+                "props": { "variant": "inherit", "text": { "$t": "orders.liveCaption" } }
               }
             ]
           }
