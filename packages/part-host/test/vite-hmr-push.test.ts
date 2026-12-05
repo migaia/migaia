@@ -1,0 +1,110 @@
+/**
+ * After a refresh rewrites generated modules, the codegen plugin pushes the hot update for each
+ * written module itself instead of waiting for the file watcher to notice the write. Under load the
+ * watcher event can arrive late or not at all, and the preview then keeps showing the old page.
+ */
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { afterEach, describe, expect, it } from 'vitest'
+import type { IGenerateTarget } from '../src/emit/index.ts'
+import { partCodegen } from '../src/vite/index.ts'
+
+/** Repo root, to load the built React target. */
+const REPO_ROOT = resolve(import.meta.dirname, '../../..')
+
+/** Temporary directories removed after each test. */
+const temps: string[] = []
+
+afterEach(() => {
+  for (const dir of temps.splice(0)) rmSync(dir, { recursive: true, force: true })
+})
+
+/** Loads `reactTarget` from the built `@migaia/part-plugin-react`. */
+async function loadReactTarget(): Promise<IGenerateTarget> {
+  /** Built entry URL. */
+  const url = pathToFileURL(join(REPO_ROOT, 'packages/part-plugin-react/dist/index.js')).href
+  return ((await import(url)) as { readonly reactTarget: IGenerateTarget }).reactTarget
+}
+
+/** Writes a one-page project and returns its roots. */
+function createProject(): {
+  readonly projectsRoot: string
+  readonly page: string
+  readonly outDir: string
+} {
+  /** Workspace temp root. */
+  const ws = mkdtempSync(join(tmpdir(), 'tianshu-hmr-push-'))
+  temps.push(ws)
+  /** Project root. */
+  const root = join(ws, 'projects', 'acme', 'demo')
+  mkdirSync(join(root, 'pages'), { recursive: true })
+  writeFileSync(join(root, 'part.project.json'), JSON.stringify({ org: 'acme', project: 'demo' }))
+  /** Page metadata file. */
+  const page = join(root, 'pages', 'home.json')
+  writeFileSync(
+    page,
+    JSON.stringify({ id: 'home', route: '/', root: { id: 'box', part: 'html:div' } })
+  )
+  return { projectsRoot: join(ws, 'projects'), page, outDir: join(ws, '.generated') }
+}
+
+/** Dev server stand-in recording the modules the plugin asks to hot-reload. */
+class FakeDevServer {
+  /** Files whose modules were asked to hot-reload, in order. */
+  readonly reloaded: string[] = []
+  readonly config = { logger: { info: () => undefined, error: () => undefined } }
+  readonly moduleGraph = {
+    invalidateAll: () => undefined,
+    getModulesByFile: (file: string) => [{ file }],
+    invalidateModule: () => undefined
+  }
+  readonly watcher = { add: () => undefined, on: () => undefined }
+  readonly middlewares = { use: () => undefined }
+  readonly ws = { send: () => undefined }
+
+  /** Records the reload of `mod`. */
+  async reloadModule(mod: unknown): Promise<void> {
+    this.reloaded.push((mod as { readonly file: string }).file)
+  }
+
+  /** Not used by a refresh. */
+  async ssrLoadModule(): Promise<Record<string, unknown>> {
+    return {}
+  }
+
+  /** Not used by a refresh. */
+  async transformIndexHtml(_url: string, html: string): Promise<string> {
+    return html
+  }
+}
+
+describe('codegen hot update push', () => {
+  it('hot-reloads every module a refresh rewrote', async () => {
+    /** Project roots. */
+    const { projectsRoot, page, outDir } = createProject()
+    /** Refresh control the plugin hands out. */
+    let refreshSlot: ((projectId?: string) => Promise<void>) | undefined
+    /** Codegen plugin under test. */
+    const [plugin] = partCodegen({
+      projectsRoot,
+      outDir,
+      target: await loadReactTarget(),
+      defaultProject: 'acme/demo',
+      onHostReady: (controller) => {
+        refreshSlot = controller.refreshSlot
+      }
+    })
+    await plugin!.configResolved!({ command: 'serve' })
+    /** Server the plugin is configured with. */
+    const server = new FakeDevServer()
+    plugin!.configureServer!(server as never)
+    writeFileSync(
+      page,
+      JSON.stringify({ id: 'home', route: '/', root: { id: 'box2', part: 'html:div' } })
+    )
+    await refreshSlot!()
+    expect(server.reloaded.some((file) => file.endsWith('home.tsx'))).toBe(true)
+  })
+})
