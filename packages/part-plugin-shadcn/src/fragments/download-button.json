@@ -98,7 +98,7 @@
             "id": "download-button-spinner-caption",
             "part": "shadcn:text",
             "props": {
-              "text": "Downloading...",
+              "text": { "$prop": "statusLabel", "default": "Downloading..." },
               "variant": "muted",
               "size": "xs"
             }
@@ -108,7 +108,7 @@
             "part": "shadcn:spinner",
             "props": {
               "size": "sm",
-              "label": "Downloading...",
+              "label": { "$prop": "statusLabel", "default": "Downloading..." },
               "testId": "download-spinner"
             }
           },

@@ -2,6 +2,8 @@
   "id": "top-nav",
   "props": {
     "mobileTitle": "string",
+    "homeLabel": "string",
+    "ordersLabel": "string",
     "userMenuLabel": "string",
     "testId": "string"
   },
@@ -86,7 +88,7 @@
                         "part": "shadcn:navigation-menu-item",
                         "props": {
                           "value": "home",
-                          "text": "Home"
+                          "text": { "$prop": "homeLabel", "default": "Home" }
                         }
                       },
                       {
@@ -94,7 +96,7 @@
                         "part": "shadcn:navigation-menu-item",
                         "props": {
                           "value": "orders",
-                          "text": "Orders"
+                          "text": { "$prop": "ordersLabel", "default": "Orders" }
                         }
                       }
                     ]
@@ -129,7 +131,7 @@
             "part": "shadcn:navigation-menu-item",
             "props": {
               "value": "home",
-              "text": "Home"
+              "text": { "$prop": "homeLabel", "default": "Home" }
             }
           },
           {
@@ -137,7 +139,7 @@
             "part": "shadcn:navigation-menu-item",
             "props": {
               "value": "orders",
-              "text": "Orders"
+              "text": { "$prop": "ordersLabel", "default": "Orders" }
             }
           }
         ]
