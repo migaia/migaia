@@ -6,9 +6,6 @@
  * `part.config.ts` (refusing disable while referenced and listing referrers), and audited platform
  * version upgrade offers with `package.json` diffs, apply, and undo.
  */
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
 import {
   checkProjectIntegrations,
   computeIntegrationUpgradeOffer,
@@ -26,6 +23,7 @@ import {
 } from '@migaia/part-host'
 import { CatalogFailure, Code } from './failure.ts'
 import { prefixOf, type IProjectRef } from './project-core.ts'
+import { dropStage, stageProject } from './project-stage.ts'
 import { ProjectTreeStore } from './project-tree/index.ts'
 import type { CatalogStore, ICatalogKv } from './store.ts'
 
@@ -53,37 +51,20 @@ type IStoredPlatformRegistry = {
   }[]
 }
 
-/** Materializes a project's committed tree into a temp directory and runs `scanProject`. */
+/**
+ * Stages a project with the workspace libraries it names and runs `scanProject` on it; the caller
+ * removes the stage with `cleanup`.
+ */
 async function scanCatalogProject(
   kv: ICatalogKv,
-  tree: ProjectTreeStore,
   ref: IProjectRef
 ): Promise<{ readonly project: IProject; readonly rev: number; readonly cleanup: () => void }> {
-  const prefix = prefixOf(ref)
-  const head = await tree.readHead(kv, prefix)
-  const dir = mkdtempSync(join(tmpdir(), 'part-catalog-int-'))
+  const staged = await stageProject(kv, ref, true)
   try {
-    for (const entry of Object.values(head.files)) {
-      const blob = await tree.readBlob(kv, prefix, entry.hash)
-      if (blob === null) continue
-      const target = join(dir, entry.path)
-      mkdirSync(dirname(target), { recursive: true })
-      writeFileSync(target, blob)
-    }
-    if (!('part.project.json' in head.files)) {
-      writeFileSync(
-        join(dir, 'part.project.json'),
-        JSON.stringify({ org: ref.tenant, project: ref.project })
-      )
-    }
-    const project = await scanProject(dir)
-    return {
-      project,
-      rev: head.rev,
-      cleanup: () => rmSync(dir, { recursive: true, force: true })
-    }
+    const project = await scanProject(staged.dir)
+    return { project, rev: staged.rev, cleanup: () => dropStage(staged) }
   } catch (error) {
-    rmSync(dir, { recursive: true, force: true })
+    dropStage(staged)
     throw error
   }
 }
@@ -166,7 +147,7 @@ export class IntegrationsService {
   }> {
     const { items: registry } = await this.listPlatform(kv)
     const lock = await kv.json<IProjectIntegrationLock>(projectIntegrationLockKey(prefixOf(ref)))
-    const scanned = await scanCatalogProject(kv, this.#tree, ref)
+    const scanned = await scanCatalogProject(kv, ref)
     try {
       const derived = deriveProjectPackageJson(scanned.project, { registry })
       const findings = checkProjectIntegrations(scanned.project, {
@@ -234,7 +215,7 @@ export class IntegrationsService {
     const entry = registry.find((r) => r.id === input.integration)
     if (entry === undefined) throw new CatalogFailure(Code.scopeNotFound)
     const lockKey = projectIntegrationLockKey(prefix)
-    const scanned = await scanCatalogProject(store.kv, this.#tree, ref)
+    const scanned = await scanCatalogProject(store.kv, ref)
     try {
       if (input.action === 'upgrade' || input.action === 'undoUpgrade') {
         const primaryVer = Object.values(entry.packages)[0] ?? ''

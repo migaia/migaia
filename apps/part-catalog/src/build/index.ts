@@ -9,14 +9,15 @@
  * - Rollback restores the previous succeeded build pointer or throws `ENV_NO_PREVIOUS_BUILD`.
  */
 import { spawn } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import type { EnvironmentName } from '@migaia/part-contract/commands'
-import { buildGraph, checkProject, readProjectConfig, scanProject } from '@migaia/part-host'
+import { buildGraph, checkProject, scanProject } from '@migaia/part-host'
 import { CatalogFailure, Code } from '../failure.ts'
 import { prefixOf, type IProjectRef } from '../project-core.ts'
-import { ProjectTreeStore, sha256Bytes } from '../project-tree/index.ts'
+import { dropStage, materializeTree, stageProject } from '../project-stage.ts'
+import { sha256Bytes } from '../project-tree/index.ts'
 import type { CatalogStore, ICatalogKv } from '../store.ts'
 
 /** Lifecycle status of one queued build. */
@@ -256,28 +257,6 @@ async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T
   }
 }
 
-/** Materializes the project tree blobs into an isolated temp working directory. */
-async function materializeWorkDir(
-  kv: ICatalogKv,
-  prefix: string,
-  workDir: string
-): Promise<number> {
-  /** Tree store helper. */
-  const treeStore = new ProjectTreeStore()
-  /** Current tree head. */
-  const head = await treeStore.readHead(kv, prefix)
-  for (const file of Object.values(head.files)) {
-    /** File bytes. */
-    const bytes = await treeStore.readBlob(kv, prefix, file.hash)
-    if (bytes === null) continue
-    /** Materialized target file path inside isolated temp directory. */
-    const dest = join(workDir, file.path)
-    mkdirSync(dirname(dest), { recursive: true })
-    writeFileSync(dest, bytes)
-  }
-  return head.rev
-}
-
 /** Manages isolated project builds and environment delivery pointers (`dev`, `staging`, `prod`). */
 export class DeliveryBuildService {
   /** Backing catalog store. */
@@ -332,7 +311,7 @@ export class DeliveryBuildService {
 
     try {
       /** Materialized revision number. */
-      const headRev = await materializeWorkDir(this.#store.kv, prefix, workDir)
+      const headRev = await materializeTree(this.#store.kv, prefix, workDir)
       /** Target revision. */
       const rev = options.rev ?? headRev
       /** Queued/running record saved before invoking the isolated runner. */
@@ -356,36 +335,21 @@ export class DeliveryBuildService {
         options.runner === undefined &&
         (existsSync(join(workDir, 'part.project.json')) || existsSync(join(workDir, 'pages')))
       ) {
-        const stageRoot = mkdtempSync(join(tmpdir(), 'part-catalog-stage-'))
-        const projDir = join(stageRoot, ref.project)
-        mkdirSync(projDir, { recursive: true })
-        await materializeWorkDir(this.#store.kv, prefix, projDir)
-        const cfg = readProjectConfig(projDir)
-        const libEntries: readonly [string, unknown][] = Array.isArray(cfg.libraries)
-          ? cfg.libraries.map((spec) => [spec, spec] as const)
-          : Object.entries(cfg.libraries ?? {})
-        for (const [libName, libSpec] of libEntries) {
-          if (typeof libSpec !== 'string' || !libSpec.startsWith('../')) continue
-          const sibId = libSpec.slice('../'.length).replace(/\/+$/, '')
-          if (sibId.length === 0 || sibId.includes('/')) continue
-          const sibPrefix = prefixOf({
-            tenant: ref.tenant,
-            workspace: ref.workspace,
-            project: sibId
+        /** The project staged with the workspace libraries it names. */
+        const staged = await stageProject(this.#store.kv, ref)
+        const stageRoot = staged.root
+        const projDir = staged.dir
+        if (staged.missing.length > 0) {
+          dropStage(staged)
+          throw new CatalogFailure(Code.buildFailed, {
+            extra: {
+              reason: 'missing-library',
+              logs: staged.missing.map(
+                (lib) =>
+                  `ERROR [LIBRARY_NOT_FOUND]: declared library "${lib.name}" (${lib.spec}) was not found in workspace "${ref.workspace}"`
+              )
+            }
           })
-          const sibDir = join(stageRoot, sibId)
-          const sibRev = await materializeWorkDir(this.#store.kv, sibPrefix, sibDir)
-          if (sibRev === 0 && !existsSync(join(sibDir, 'part.project.json'))) {
-            rmSync(stageRoot, { recursive: true, force: true })
-            throw new CatalogFailure(Code.buildFailed, {
-              extra: {
-                reason: 'missing-library',
-                logs: [
-                  `ERROR [LIBRARY_NOT_FOUND]: declared library "${libName}" (${libSpec}) was not found in workspace "${ref.workspace}"`
-                ]
-              }
-            })
-          }
         }
         try {
           const scanned = await scanProject(projDir)

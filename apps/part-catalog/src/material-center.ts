@@ -5,9 +5,7 @@
  * `workspace`, `tenant`, `platform`) with per-item detail (`contract_get` + read-only source +
  * grouped relations/used-by linking directly to the 3D map).
  */
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { existsSync, readFileSync } from 'node:fs'
 import {
   buildGraph,
   collectProjectMessageTables,
@@ -23,6 +21,7 @@ import {
 } from '@migaia/part-host'
 import { prefixOf, type IProjectRef } from './project-core.ts'
 import { sanitizePublicPath, type ProjectMapService } from './project-map.ts'
+import { dropStage, stageProject } from './project-stage.ts'
 import { ProjectTreeStore } from './project-tree/index.ts'
 import type { ICatalogKv } from './store.ts'
 
@@ -95,24 +94,10 @@ export class MaterialCenterService {
     readonly themeTokens: readonly IMaterialThemeTokenRow[]
     readonly messages: readonly IMaterialMessageRow[]
   }> {
-    const prefix = prefixOf(ref)
-    const head = await this.#tree.readHead(kv, prefix)
-    const dir = mkdtempSync(join(tmpdir(), 'part-catalog-mc-'))
+    /** The project staged with the workspace libraries it names. */
+    const staged = await stageProject(kv, ref, true)
     try {
-      for (const entry of Object.values(head.files)) {
-        const blob = await this.#tree.readBlob(kv, prefix, entry.hash)
-        if (blob === null) continue
-        const target = join(dir, entry.path)
-        mkdirSync(dirname(target), { recursive: true })
-        writeFileSync(target, blob)
-      }
-      if (!('part.project.json' in head.files)) {
-        writeFileSync(
-          join(dir, 'part.project.json'),
-          JSON.stringify({ org: ref.tenant, project: ref.project })
-        )
-      }
-      const project = await scanProject(dir)
+      const project = await scanProject(staged.dir)
       const graph = buildGraph(project)
       /** Flattened project message tables used to expand `{ $t }` titles/descriptions. */
       const msgTables = collectProjectMessageTables(project)
@@ -149,7 +134,7 @@ export class MaterialCenterService {
           scope,
           path:
             sanitizePublicPath(unit.path, {
-              projectDir: dir,
+              projectDir: staged.dir,
               origin: unit.origin,
               source: unit.source
             }) ?? unit.path,
@@ -201,7 +186,9 @@ export class MaterialCenterService {
           id: page.id,
           kind: 'page',
           scope: 'project',
-          path: sanitizePublicPath(page.path, { projectDir: dir, origin: 'project' }) ?? page.path,
+          path:
+            sanitizePublicPath(page.path, { projectDir: staged.dir, origin: 'project' }) ??
+            page.path,
           usedByCount: usedByCounts.get(addr) ?? 0,
           ...(title === undefined ? {} : { title }),
           summary: page.route
@@ -215,7 +202,8 @@ export class MaterialCenterService {
           kind: 'fragment',
           scope: frag.origin === 'plugin' ? 'platform' : 'project',
           path:
-            sanitizePublicPath(frag.path, { projectDir: dir, origin: frag.origin }) ?? frag.path,
+            sanitizePublicPath(frag.path, { projectDir: staged.dir, origin: frag.origin }) ??
+            frag.path,
           usedByCount: usedByCounts.get(addr) ?? 0
         })
       }
@@ -233,7 +221,7 @@ export class MaterialCenterService {
       )
       return { taxonomy: METADATA_TAXONOMY, items: filtered, themeTokens, messages }
     } finally {
-      rmSync(dir, { recursive: true, force: true })
+      dropStage(staged)
     }
   }
 
