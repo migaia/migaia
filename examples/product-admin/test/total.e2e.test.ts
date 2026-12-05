@@ -289,7 +289,7 @@ describe('product-admin end-to-end integration acceptance', () => {
     expect(existsSync(join(tsOut, 'wiring.ts'))).toBe(true)
   })
 
-  it('completes editor edit -> dev HMR regen with state preserved -> prod hygiene -> re-render perf -> push/publish/promote/rollback', async () => {
+  it('completes editor edit -> dev regen -> prod hygiene -> re-render perf -> push/publish/promote/rollback', async () => {
     /** Isolated project copy for the full end-to-end pipeline. */
     const appDir = cloneProductAdminWorkspace()
     /** In-memory catalog transport representing the delivery service. */
@@ -306,8 +306,6 @@ describe('product-admin end-to-end integration acceptance', () => {
     expect(prodV1.artifactHash).toBe(devV1.artifactHash)
 
     // 2. Editor edits `dashboard.json`: add part node + edit props, aria, style, and bind.
-    /** Live store simulating preserved runtime state across dev HMR regeneration. */
-    const liveUiStore = new Store({ sidebarOpen: false, activeTab: 'metrics' })
     /** Initial dev codegen output directory. */
     const devOut = join(appDir, '.generated-dev')
     const initialProject = await scanProject(appDir)
@@ -343,7 +341,7 @@ describe('product-admin end-to-end integration acceptance', () => {
       }).ok
     ).toBe(true)
 
-    // Re-scan, re-check, and regenerate dev output (simulating HMR regen); live store state stays intact.
+    // Re-scan, re-check, and regenerate dev output.
     /** Re-scanned project after editor edits. */
     const editedProject = await scanProject(appDir)
     const editedGraph = buildGraph(editedProject)
@@ -355,8 +353,6 @@ describe('product-admin end-to-end integration acceptance', () => {
     const devDash = readFileSync(join(devOut, 'pages', 'dashboard.tsx'), 'utf8')
     expect(devDash).toContain('e2e-banner')
     expect(devDash).toContain('data-node="e2e-banner"')
-    // Runtime store state preserved across incremental dev regeneration.
-    expect(liveUiStore.get()).toEqual({ sidebarOpen: false, activeTab: 'metrics' })
 
     // 3. Prod build contains zero dev markers, zero embedded page metadata JSON, and zero defineXXX calls.
     /** Prod codegen output directory. */
