@@ -213,21 +213,30 @@ export function bindingExpr(ctx: IPageEmitCtx, state: INodeEmitState, binding: I
   return `${selectHook}(${storeVar}, ${selName})`
 }
 
+/**
+ * Body local holding bound prop `prop`. The `bind_` prefix keeps it apart from the locals the
+ * generator adds itself (`t`, `previewState`, `attrs` and others), which a prop may share a name
+ * with.
+ */
+function boundLocal(prop: string): string {
+  return `bind_${ident(prop)}`
+}
+
 /** Layer emitter for `node.bind` subscriptions and dev-only `devRecord` instrumentation. */
 export const bindingsLayerEmitter: ILayerEmitter = {
   name: 'bindings',
   emit(ctx: IPageEmitCtx, state: INodeEmitState, node: IPageNode): void {
     for (const [prop, binding] of Object.entries(node.bind ?? {})) {
       if ('$route' in binding) continue
-      state.lines.push(`  const ${ident(prop)} = ${bindingExpr(ctx, state, binding)}`)
-      state.props.push(`${prop}={${ident(prop)}}`)
+      state.lines.push(`  const ${boundLocal(prop)} = ${bindingExpr(ctx, state, binding)}`)
+      state.props.push(`${prop}={${boundLocal(prop)}}`)
     }
   },
   afterHooks(ctx: IPageEmitCtx, state: INodeEmitState, node: IPageNode): void {
     const boundKeys = Object.keys(node.bind ?? {})
     if (ctx.dev && boundKeys.length > 0 && !state.inTemplate) {
       ctx.imports.add(spec(ctx.file, RUNTIME_CORE), 'devRecord')
-      const recFields = boundKeys.map((k) => `${JSON.stringify(k)}: ${ident(k)}`).join(', ')
+      const recFields = boundKeys.map((k) => `${JSON.stringify(k)}: ${boundLocal(k)}`).join(', ')
       state.lines.push(`  devRecord('${node.id}', { ${recFields} })`)
     }
   }
