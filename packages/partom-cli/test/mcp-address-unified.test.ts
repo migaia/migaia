@@ -139,10 +139,14 @@ describe('unified MCP address contract & product-admin I/O coverage', () => {
     const effects = [
       'admin-actions',
       'category-actions',
+      'category-details',
       'order-actions',
       'product-actions',
+      'product-dialog-actions',
       'product-save-action',
-      'sku-actions'
+      'product-tray-actions',
+      'sku-actions',
+      'spu-actions'
     ]
     for (const id of effects) {
       const schema = (await executeMcpTool(PRODUCT_ADMIN_DIR, 'contract_get', {

@@ -1424,7 +1424,7 @@
                   "press": {
                     "steps": [
                       {
-                        "effect": "product-actions",
+                        "effect": "product-dialog-actions",
                         "args": {
                           "op": "closeDialog"
                         }
@@ -1456,7 +1456,7 @@
                             "when": {
                               "$result": "ok"
                             },
-                            "effect": "product-actions",
+                            "effect": "product-dialog-actions",
                             "args": {
                               "op": "createProduct",
                               "payload": {

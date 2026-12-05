@@ -1,0 +1,96 @@
+import { httpRequest } from '@migaia/part-runtime'
+import { defineEffect } from '@migaia/part-host'
+import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
+import type { ISkuEditorState } from '../stores/sku-editor.ts'
+
+/** Action detail accepted by `spu-actions`. */
+type ISpuActionDetail = {
+  readonly op?: string
+  readonly values?: Readonly<Record<string, unknown>>
+  readonly payloadBytes?: number
+}
+
+/**
+ * Handles the product details form: uploads the hero image with progress (`uploadImage`) and saves
+ * the product fields (`saveSpu`).
+ */
+export async function runSpuAction(ctx: IProjectEffectContext<'spu-actions'>): Promise<unknown> {
+  const detail = (
+    ctx.detail && typeof ctx.detail === 'object' ? ctx.detail : {}
+  ) as ISpuActionDetail
+  const state = ctx.stores['sku-editor'].get() as ISkuEditorState
+  const op = typeof detail.op === 'string' ? detail.op : 'saveSpu'
+
+  if (op === 'uploadImage') {
+    const size =
+      typeof detail.payloadBytes === 'number' && detail.payloadBytes > 0
+        ? detail.payloadBytes
+        : 65536
+    const payload = new Uint8Array(size)
+    payload.fill(72)
+    ctx.stores['sku-editor'].set({ ...state, uploadProgress: 5 })
+    const res = await httpRequest<{
+      readonly ok: boolean
+      readonly url: string
+      readonly bytes: number
+    }>(`/__api/admin/products/${encodeURIComponent(state.productId)}/image`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/octet-stream' },
+      body: new Blob([payload], { type: 'image/webp' }),
+      onProgress: (ev) => {
+        const up = ev.upload
+        if (up !== undefined && up.total !== undefined && up.total > 0) {
+          const pct = Math.min(100, Math.round((up.loaded / up.total) * 100))
+          ctx.stores['sku-editor'].setField?.('uploadProgress', pct)
+        }
+      }
+    })
+    const latest = ctx.stores['sku-editor'].get() as ISkuEditorState
+    ctx.stores['sku-editor'].set({
+      ...latest,
+      uploadProgress: 100,
+      uploadedUrl: res.data.url,
+      dirty: true,
+      saveStatus: 'image-uploaded'
+    })
+    return res.data
+  }
+
+  if (op === 'saveSpu') {
+    const vals = detail.values ?? {}
+    const nextName =
+      typeof vals.name === 'string' && vals.name.length > 0 ? vals.name : state.productName
+    const nextPrice =
+      typeof vals.price === 'number' && vals.price > 0 ? vals.price : state.basePrice
+    ctx.stores['sku-editor'].set({
+      ...state,
+      productName: nextName,
+      basePrice: nextPrice,
+      dirty: false,
+      saveStatus: 'saved'
+    })
+    await ctx.resources['products-api'].save({
+      id: state.productId,
+      name: nextName,
+      price: nextPrice,
+      brand: typeof vals.brand === 'string' ? vals.brand : undefined,
+      sku: typeof vals.sku === 'string' ? vals.sku : undefined,
+      categoryId: typeof vals.categoryId === 'string' ? vals.categoryId : undefined,
+      stock: typeof vals.stock === 'number' ? vals.stock : undefined,
+      status: typeof vals.status === 'string' ? vals.status : undefined
+    })
+    return { ok: true, saved: true }
+  }
+
+  return { ok: true, op }
+}
+
+/** Product details form effect: hero image upload and product field save. */
+export default defineEffect({
+  run: 'runSpuAction',
+  input: 'sku-action-input',
+  result: 'action-result',
+  reads: ['sku-editor'],
+  writes: ['sku-editor'],
+  resources: ['products-api']
+})

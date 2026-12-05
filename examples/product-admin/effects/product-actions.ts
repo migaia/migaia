@@ -1,9 +1,6 @@
 import { downloadFeature } from '@migaia/part-plugin-dom'
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
-import type { IAdminUiState } from '../stores/admin-ui.ts'
-import type { IBulkTrayState } from '../stores/bulk-tray.ts'
-import type { IDialogState } from '../stores/dialog-state.ts'
 import type { IProductsFilterState } from '../stores/products-filter.ts'
 
 /** Action detail accepted by `product-actions`. */
@@ -68,21 +65,9 @@ function buildExportQuery(filters: IProductsFilterState): string {
   return q.toString()
 }
 
-/** Returns a copy of `selected` with `id` toggled; one O(n) copy per click. */
-function toggleSelected(
-  selected: Readonly<Record<string, true>>,
-  id: string
-): Readonly<Record<string, true>> {
-  /** Next selection record. */
-  const next: Record<string, true> = { ...selected }
-  if (next[id] === true) delete next[id]
-  else next[id] = true
-  return next
-}
-
 /**
- * Handles catalog filters, pagination, CSV export download, dialog engine switching, product
- * creation, and bulk tray selection.
+ * Handles product filters, pagination and the CSV export download; the new-product dialog is
+ * `product-dialog-actions` and the bulk tray is `product-tray-actions`.
  */
 export async function runProductAction(
   ctx: IProjectEffectContext<'product-actions'>
@@ -92,9 +77,6 @@ export async function runProductAction(
   ) as IProductActionDetail
   const op = typeof detail.op === 'string' ? detail.op : 'setFilter'
   const filters = ctx.stores['products-filter'].get() as IProductsFilterState
-  const tray = ctx.stores['bulk-tray'].get() as IBulkTrayState
-  const dlg = ctx.stores['dialog-state'].get() as IDialogState
-  const ui = ctx.stores['admin-ui'].get() as IAdminUiState
 
   if (op === 'setFilter' && typeof detail.field === 'string') {
     const resetPage = PAGE_RESET_FIELDS.has(detail.field)
@@ -157,65 +139,15 @@ export async function runProductAction(
     return res
   }
 
-  if (op === 'openDialog') {
-    const engine: 'rhf' | 'builtin' = detail.engine === 'builtin' ? 'builtin' : 'rhf'
-    ctx.stores['dialog-state'].set({ ...dlg, open: true, engine })
-    ctx.stores['products-filter'].set({ ...filters, dialogOpen: true, dialogEngine: engine })
-    return { ok: true, engine }
-  }
-
-  if (op === 'closeDialog') {
-    ctx.stores['dialog-state'].set({ ...dlg, open: false })
-    ctx.stores['products-filter'].set({ ...filters, dialogOpen: false })
-    return { ok: true }
-  }
-
-  if (op === 'createProduct') {
-    const payload = detail.payload ?? {}
-    const created = (await ctx.resources['products-api'].create(payload)) as {
-      readonly id?: string
-      readonly sku?: string
-      readonly name?: string
-    }
-    const label = `${created?.name ?? String(payload.name ?? 'Product')} (${created?.sku ?? String(payload.sku ?? '')})`
-    ctx.stores['dialog-state'].set({ ...dlg, open: false, lastSubmitted: label })
-    ctx.stores['products-filter'].set({ ...filters, dialogOpen: false })
-    ctx.stores['admin-ui'].set({ ...ui, newProductResult: label })
-    return created
-  }
-
-  if (op === 'toggleSelect' && typeof detail.id === 'string') {
-    const selected = toggleSelected(tray.selected, detail.id)
-    /** Selected product count after the toggle. */
-    const count = tray.count + (selected[detail.id] === true ? 1 : -1)
-    ctx.stores['bulk-tray'].set({ ...tray, selected, count })
-    return { ok: true, count }
-  }
-
-  if (op === 'clearSelection') {
-    ctx.stores['bulk-tray'].set({ ...tray, selected: {}, count: 0, lastBulkAction: 'cleared' })
-    return { ok: true }
-  }
-
-  if (op === 'bulkAction') {
-    const actionName = typeof detail.action === 'string' ? detail.action : 'promote'
-    const summary = `${actionName} applied to ${tray.count} products`
-    ctx.stores['bulk-tray'].set({ selected: {}, count: 0, lastBulkAction: summary })
-    return { ok: true, summary }
-  }
-
   return { ok: true, op }
 }
 
-/**
- * Products catalog actions effect coordinating filters, pagination, CSV export, dialog state, and
- * Zustand bulk tray.
- */
+/** Products list effect coordinating filters, pagination and the CSV export. */
 export default defineEffect({
   run: 'runProductAction',
   input: 'product-action-input',
   result: 'action-result',
-  reads: ['products-filter', 'bulk-tray', 'dialog-state', 'admin-ui'],
-  writes: ['products-filter', 'bulk-tray', 'dialog-state', 'admin-ui'],
+  reads: ['products-filter'],
+  writes: ['products-filter'],
   resources: ['products-api']
 })

@@ -24,11 +24,15 @@
     "onMount": {
       "type": "string",
       "enum": [
+        "product-tray-actions",
         "admin-actions",
         "product-save-action",
         "sku-actions",
         "product-actions",
+        "category-details",
         "category-actions",
+        "product-dialog-actions",
+        "spu-actions",
         "order-actions"
       ]
     },

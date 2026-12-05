@@ -725,7 +725,7 @@
                                             "when": {
                                               "$result": "ok"
                                             },
-                                            "effect": "category-actions",
+                                            "effect": "category-details",
                                             "args": {
                                               "op": "saveDetails",
                                               "id": {
@@ -976,7 +976,7 @@
                                           "press": {
                                             "steps": [
                                               {
-                                                "effect": "category-actions",
+                                                "effect": "category-details",
                                                 "args": {
                                                   "op": "toggleProductLink",
                                                   "productId": {
@@ -1088,7 +1088,7 @@
                                           "press": {
                                             "steps": [
                                               {
-                                                "effect": "category-actions",
+                                                "effect": "category-details",
                                                 "args": {
                                                   "op": "toggleProductLink",
                                                   "productId": {

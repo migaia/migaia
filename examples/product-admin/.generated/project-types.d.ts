@@ -20,11 +20,15 @@ export type IProjectDeriveId =
   | 'category-transfer'
 export type IProjectResourceId = 'categories-api' | 'orders-api' | 'products-api' | 'dashboard-api'
 export type IProjectEffectId =
+  | 'product-tray-actions'
   | 'admin-actions'
   | 'product-save-action'
   | 'sku-actions'
   | 'product-actions'
+  | 'category-details'
   | 'category-actions'
+  | 'product-dialog-actions'
+  | 'spu-actions'
   | 'order-actions'
 export type IProjectPartId =
   | 'operator-locale-badge'
@@ -503,11 +507,15 @@ export type IProjectUnitExports = {
     | 'createProductOp'
     | 'saveProductOp'
   readonly 'resource:dashboard-api': 'fetchDashboardSummary' | 'refreshDashboardOp'
+  readonly 'effect:product-tray-actions': 'runProductTrayAction'
   readonly 'effect:admin-actions': 'runAdminAction'
   readonly 'effect:product-save-action': 'runProductSaveAction'
   readonly 'effect:sku-actions': 'runSkuAction'
   readonly 'effect:product-actions': 'runProductAction'
+  readonly 'effect:category-details': 'runCategoryDetails'
   readonly 'effect:category-actions': 'runCategoryAction'
+  readonly 'effect:product-dialog-actions': 'runProductDialogAction'
+  readonly 'effect:spu-actions': 'runSpuAction'
   readonly 'effect:order-actions': 'runOrderAction'
   readonly 'errors:admin-errors': never
   readonly 'context:compat-brand': never
@@ -527,6 +535,7 @@ export type IProjectUnitExports = {
   readonly 'model:product-save-input': never
   readonly 'model:category-action-input': never
   readonly 'model:action-result': never
+  readonly 'helper:category-nodes': 'findCategory' | 'replaceCategory' | 'findSibling'
   readonly 'messages:errors': 'errorMessages'
   readonly 'messages:detail': 'detailMessages'
   readonly 'messages:admin': 'adminMessages'
@@ -754,6 +763,14 @@ export type IProjectUnitExports = {
 export type IMaterialExport<K extends keyof IProjectUnitExports> = IProjectUnitExports[K]
 
 export type IProjectEffectContextMap = {
+  readonly 'product-tray-actions': {
+    readonly detail: IProjectModel_product_action_input
+    readonly stores: { readonly 'bulk-tray': IStoreHandle<IProjectStoreState_bulk_tray> }
+    readonly resources: {}
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
   readonly 'admin-actions': {
     readonly detail: IProjectModel_admin_action_input
     readonly stores: { readonly 'admin-ui': IStoreHandle<IProjectStoreState_admin_ui> }
@@ -785,11 +802,18 @@ export type IProjectEffectContextMap = {
     readonly detail: IProjectModel_product_action_input
     readonly stores: {
       readonly 'products-filter': IStoreHandle<IProjectStoreState_products_filter>
-      readonly 'bulk-tray': IStoreHandle<IProjectStoreState_bulk_tray>
-      readonly 'dialog-state': IStoreHandle<IProjectStoreState_dialog_state>
-      readonly 'admin-ui': IStoreHandle<IProjectStoreState_admin_ui>
     }
     readonly resources: { readonly 'products-api': IProjectResourceMap['products-api'] }
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
+  readonly 'category-details': {
+    readonly detail: IProjectModel_category_action_input
+    readonly stores: {
+      readonly 'categories-view': IStoreHandle<IProjectStoreState_categories_view>
+    }
+    readonly resources: { readonly 'categories-api': IProjectResourceMap['categories-api'] }
     readonly features?: {}
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
@@ -800,6 +824,26 @@ export type IProjectEffectContextMap = {
       readonly 'categories-view': IStoreHandle<IProjectStoreState_categories_view>
     }
     readonly resources: { readonly 'categories-api': IProjectResourceMap['categories-api'] }
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
+  readonly 'product-dialog-actions': {
+    readonly detail: IProjectModel_product_action_input
+    readonly stores: {
+      readonly 'products-filter': IStoreHandle<IProjectStoreState_products_filter>
+      readonly 'dialog-state': IStoreHandle<IProjectStoreState_dialog_state>
+      readonly 'admin-ui': IStoreHandle<IProjectStoreState_admin_ui>
+    }
+    readonly resources: { readonly 'products-api': IProjectResourceMap['products-api'] }
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
+  readonly 'spu-actions': {
+    readonly detail: IProjectModel_sku_action_input
+    readonly stores: { readonly 'sku-editor': IStoreHandle<IProjectStoreState_sku_editor> }
+    readonly resources: { readonly 'products-api': IProjectResourceMap['products-api'] }
     readonly features?: {}
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal

@@ -1,5 +1,4 @@
 import { copyClipboard } from '@migaia/part-plugin-dom'
-import { httpRequest } from '@migaia/part-runtime'
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { computeSkuCartesian } from '../derives/sku-cartesian.ts'
@@ -63,8 +62,8 @@ function bulkUpdateSkuColumn(
 }
 
 /**
- * Handles SKU cell edits, variation additions, bulk price/warehouse set, 3D crash toggle, XHR image
- * upload, and clipboard copy.
+ * Handles SKU cell edits, variation additions, bulk price/warehouse set, the 3D crash toggle and
+ * clipboard copy; the product form is `spu-actions`.
  */
 export async function runSkuAction(ctx: IProjectEffectContext<'sku-actions'>): Promise<unknown> {
   const detail = (
@@ -158,102 +157,10 @@ export async function runSkuAction(ctx: IProjectEffectContext<'sku-actions'>): P
     return { ok: true, sku: skuCode }
   }
 
-  if (op === 'uploadImage') {
-    const size =
-      typeof detail.payloadBytes === 'number' && detail.payloadBytes > 0
-        ? detail.payloadBytes
-        : 65536
-    const payload = new Uint8Array(size)
-    payload.fill(72)
-    ctx.stores['sku-editor'].set({ ...state, uploadProgress: 5 })
-    const res = await httpRequest<{
-      readonly ok: boolean
-      readonly url: string
-      readonly bytes: number
-    }>(`/__api/admin/products/${encodeURIComponent(state.productId)}/image`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/octet-stream' },
-      body: new Blob([payload], { type: 'image/webp' }),
-      onProgress: (ev) => {
-        const up = ev.upload
-        if (up !== undefined && up.total !== undefined && up.total > 0) {
-          const pct = Math.min(100, Math.round((up.loaded / up.total) * 100))
-          ctx.stores['sku-editor'].setField?.('uploadProgress', pct)
-        }
-      }
-    })
-    const latest = ctx.stores['sku-editor'].get() as ISkuEditorState
-    ctx.stores['sku-editor'].set({
-      ...latest,
-      uploadProgress: 100,
-      uploadedUrl: res.data.url,
-      dirty: true,
-      saveStatus: 'image-uploaded'
-    })
-    return res.data
-  }
-
-  if (op === 'saveSpu') {
-    const vals = detail.values ?? {}
-    const nextName =
-      typeof vals.name === 'string' && vals.name.length > 0 ? vals.name : state.productName
-    const nextPrice =
-      typeof vals.price === 'number' && vals.price > 0 ? vals.price : state.basePrice
-    ctx.stores['sku-editor'].set({
-      ...state,
-      productName: nextName,
-      basePrice: nextPrice,
-      dirty: false,
-      saveStatus: 'saved'
-    })
-    await ctx.resources['products-api'].save({
-      id: state.productId,
-      name: nextName,
-      price: nextPrice,
-      brand: typeof vals.brand === 'string' ? vals.brand : undefined,
-      sku: typeof vals.sku === 'string' ? vals.sku : undefined,
-      categoryId: typeof vals.categoryId === 'string' ? vals.categoryId : undefined,
-      stock: typeof vals.stock === 'number' ? vals.stock : undefined,
-      status: typeof vals.status === 'string' ? vals.status : undefined
-    })
-    return { ok: true, saved: true }
-  }
-
-  if (op === 'saveAll') {
-    if (state.conflictFlag) {
-      ctx.raise('SKU_CONFLICT', { params: { productId: state.productId } })
-    }
-    await ctx.resources['products-api'].save({
-      id: state.productId,
-      name: state.productName,
-      price: state.basePrice,
-      skus: state.skus.map((r) => ({
-        skuCode: r.sku,
-        attrs: { Color: r.color, Edition: r.edition, Region: r.region },
-        price: r.price,
-        stock: r.stock,
-        volume: r.volume,
-        weight: r.weight,
-        size: '192x168x82 mm',
-        listingTime: r.listingDate
-      }))
-    })
-    ctx.stores['sku-editor'].set({
-      ...state,
-      dirty: false,
-      saveStatus: 'saved',
-      caughtCode: 'none'
-    })
-    return { ok: true, count: state.skus.length }
-  }
-
   return { ok: true, op }
 }
 
-/**
- * Product detail & SKU editor effect supporting cell edits, bulk updates, XHR upload, clipboard,
- * and SKU conflict raising.
- */
+/** SKU editor effect supporting cell edits, bulk updates, clipboard and SKU conflict raising. */
 export default defineEffect({
   run: 'runSkuAction',
   input: 'sku-action-input',

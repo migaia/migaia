@@ -829,7 +829,7 @@
                               "press": {
                                 "steps": [
                                   {
-                                    "effect": "sku-actions",
+                                    "effect": "spu-actions",
                                     "args": {
                                       "op": "uploadImage",
                                       "payloadBytes": 98304
@@ -929,7 +929,7 @@
                                         "when": {
                                           "$result": "ok"
                                         },
-                                        "effect": "sku-actions",
+                                        "effect": "spu-actions",
                                         "args": {
                                           "op": "saveSpu",
                                           "values": {

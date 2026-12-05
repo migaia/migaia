@@ -1,5 +1,6 @@
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
+import { findCategory, findSibling, replaceCategory } from '../helpers/category-nodes.ts'
 import type { ICategoriesViewState, ICategoryNode } from '../stores/categories-view.ts'
 
 /** Action detail accepted by `category-actions`. */
@@ -21,75 +22,8 @@ type ICategoryActionDetail = {
 }
 
 /**
- * Splits comma-separated form text into trimmed non-empty names; `undefined` when `raw` is not a
- * string.
- */
-function parseCommaList(raw: string | undefined): string[] | undefined {
-  if (typeof raw !== 'string') return undefined
-  /** Trimmed non-empty entries. */
-  const out: string[] = []
-  for (const part of raw.split(',')) {
-    const name = part.trim()
-    if (name.length > 0) out.push(name)
-  }
-  return out
-}
-
-/** Finds a category node by `id` in O(n). */
-function findCategory(nodes: readonly ICategoryNode[], id: string): ICategoryNode | undefined {
-  for (const node of nodes) {
-    if (node.id === id) return node
-  }
-  return undefined
-}
-
-/** Replaces a single category node by `id` in O(n). */
-function replaceCategory(
-  nodes: readonly ICategoryNode[],
-  updated: ICategoryNode
-): readonly ICategoryNode[] {
-  return nodes.map((n) => (n.id === updated.id ? updated : n))
-}
-
-/** Returns the previous (`before`) or next sibling of `id` under the same parent, in O(n). */
-function findSibling(
-  nodes: readonly ICategoryNode[],
-  id: string,
-  before: boolean
-): ICategoryNode | undefined {
-  /** The category being moved. */
-  const self = findCategory(nodes, id)
-  if (self === undefined) return undefined
-  /** Last same-parent node seen before `id`. */
-  let previous: ICategoryNode | undefined
-  /** True once `id` has been passed. */
-  let passed = false
-  for (const node of nodes) {
-    if (node.parentId !== self.parentId) continue
-    if (node.id === id) {
-      if (before) return previous
-      passed = true
-    } else if (passed) return node
-    else previous = node
-  }
-  return undefined
-}
-
-/** Toggles a product id inside a category's `productIds` array in O(n). */
-function toggleProductId(ids: readonly string[], productId: string): readonly string[] {
-  let exists = false
-  const next: string[] = []
-  for (const id of ids) {
-    if (id === productId) exists = true
-    else next.push(id)
-  }
-  if (!exists) next.push(productId)
-  return next
-}
-
-/**
- * Handles category tree selection, add, rename, patch `move`, detail form save, and transfer-list
- * product linking.
+ * Handles category tree selection, add, rename and moves; the details form and product links are
+ * `category-details`.
  */
 export async function runCategoryAction(
   ctx: IProjectEffectContext<'category-actions'>
@@ -207,64 +141,10 @@ export async function runCategoryAction(
     return { ok: true, sibling: sibling.id }
   }
 
-  if (op === 'saveDetails') {
-    const targetId =
-      typeof detail.id === 'string' && detail.id.length > 0 ? detail.id : state.selectedId
-    const existing = findCategory(state.nodes, targetId)
-    const nextName =
-      typeof detail.name === 'string' && detail.name.trim().length > 0
-        ? detail.name.trim()
-        : state.selectedName
-    const nextAttrs = Array.isArray(detail.attributes)
-      ? [...detail.attributes]
-      : (parseCommaList(detail.attributesText) ?? [...state.attributes])
-    const nextVars = Array.isArray(detail.variations)
-      ? [...detail.variations]
-      : (parseCommaList(detail.variationsText) ?? [...state.variations])
-    const updated: ICategoryNode = {
-      id: targetId,
-      name: nextName,
-      parentId: existing?.parentId ?? null,
-      attributes: nextAttrs,
-      variations: nextVars,
-      productIds: existing ? [...existing.productIds] : [...state.linkedProductIds]
-    }
-    const nextNodes =
-      existing !== undefined ? replaceCategory(state.nodes, updated) : [...state.nodes, updated]
-    ctx.stores['categories-view'].set({
-      ...state,
-      nodes: nextNodes,
-      selectedId: updated.id,
-      selectedName: updated.name,
-      attributes: nextAttrs,
-      variations: nextVars,
-      saveNote: `saved:${updated.name}`
-    })
-    await ctx.resources['categories-api'].save(updated)
-    return { ok: true, id: updated.id }
-  }
-
-  if (op === 'toggleProductLink' && typeof detail.productId === 'string') {
-    const nextLinked = toggleProductId(state.linkedProductIds, detail.productId)
-    const target = findCategory(state.nodes, state.selectedId)
-    const updatedNode: ICategoryNode | undefined =
-      target !== undefined ? { ...target, productIds: nextLinked } : undefined
-    ctx.stores['categories-view'].set({
-      ...state,
-      nodes: updatedNode !== undefined ? replaceCategory(state.nodes, updatedNode) : state.nodes,
-      linkedProductIds: nextLinked,
-      saveNote: `linked:${nextLinked.length}`
-    })
-    if (updatedNode !== undefined) {
-      await ctx.resources['categories-api'].save(updatedNode)
-    }
-    return { ok: true, linkedCount: nextLinked.length }
-  }
-
   return { ok: true, op }
 }
 
-/** Category hierarchy, attribute/variation editing, patch `move`, and product transfer-list effect. */
+/** Category tree effect: select, add, rename and move categories. */
 export default defineEffect({
   run: 'runCategoryAction',
   input: 'category-action-input',

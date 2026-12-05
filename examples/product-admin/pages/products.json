@@ -69,7 +69,7 @@
                       "press": {
                         "steps": [
                           {
-                            "effect": "product-actions",
+                            "effect": "product-dialog-actions",
                             "args": {
                               "op": "openDialog",
                               "engine": "rhf"
@@ -94,7 +94,7 @@
                       "press": {
                         "steps": [
                           {
-                            "effect": "product-actions",
+                            "effect": "product-dialog-actions",
                             "args": {
                               "op": "openDialog",
                               "engine": "builtin"
@@ -1095,7 +1095,7 @@
                       "press": {
                         "steps": [
                           {
-                            "effect": "product-actions",
+                            "effect": "product-tray-actions",
                             "args": {
                               "op": "bulkAction",
                               "action": "promote"
@@ -1118,7 +1118,7 @@
                       "press": {
                         "steps": [
                           {
-                            "effect": "product-actions",
+                            "effect": "product-tray-actions",
                             "args": {
                               "op": "clearSelection"
                             }
@@ -1259,7 +1259,7 @@
                                   "change": {
                                     "steps": [
                                       {
-                                        "effect": "product-actions",
+                                        "effect": "product-tray-actions",
                                         "args": {
                                           "op": "toggleSelect",
                                           "id": {
@@ -1696,7 +1696,7 @@
                     false
                   ]
                 },
-                "effect": "product-actions",
+                "effect": "product-dialog-actions",
                 "args": {
                   "op": "closeDialog"
                 }
@@ -1747,7 +1747,7 @@
                       "press": {
                         "steps": [
                           {
-                            "effect": "product-actions",
+                            "effect": "product-dialog-actions",
                             "args": {
                               "op": "openDialog",
                               "engine": "rhf"
@@ -1770,7 +1770,7 @@
                       "press": {
                         "steps": [
                           {
-                            "effect": "product-actions",
+                            "effect": "product-dialog-actions",
                             "args": {
                               "op": "openDialog",
                               "engine": "builtin"
