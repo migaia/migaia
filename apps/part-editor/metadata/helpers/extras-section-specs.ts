@@ -85,9 +85,6 @@ export const SECTIONS: readonly ISectionSpec[] = [
     title: 'templateTitle',
     hasApply: true,
     fields: [
-      { field: 'tplStore', control: 'text', label: 'tplRowsStore', hint: 'tplStorePlaceholder' },
-      { field: 'tplField', control: 'text', label: 'tplRowsField', hint: 'tplFieldPlaceholder' },
-      { field: 'tplItemKey', control: 'text', label: 'tplItemKey', hint: 'tplItemKeyPlaceholder' },
       { field: 'tplRowSubscribe', control: 'switch', label: 'tplRowSubscribe' }
     ]
   }

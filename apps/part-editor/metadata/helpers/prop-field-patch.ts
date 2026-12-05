@@ -1,10 +1,11 @@
 /**
- * Patches the inspector prop rows send that metadata cannot shape itself: a binding picked by its
- * select key, and the text typed into a number input. `normalizePropFieldPatch` turns them into the
- * node patches `patch-node` applies.
+ * Patches the inspector sends that metadata cannot shape itself: a binding picked by its select
+ * key, a source chosen in the binding picker, a list item key, and the text typed into a number
+ * input. `normalizePropFieldPatch` turns them into the node patches `patch-node` applies.
  */
 import { defineHelper } from '@migaia/part-host'
-import type { IBinding, INodePatch } from '../types.ts'
+import type { IBindingPickerMode } from '../stores/ui.ts'
+import type { IBinding, INode, INodePatch } from '../types.ts'
 import { LITERAL } from './selection-rows.ts'
 
 /** Prop row patches carried in metadata form. */
@@ -24,6 +25,45 @@ export type IPropFieldPatch =
       readonly name: string
       readonly text: string
     }
+  | {
+      /**
+       * Source chosen in the binding picker: `prop` mode binds prop `name`; `rows` mode sets the
+       * list template source over `template` (JSON of the stored template) with `itemKey`. A
+       * disabled row writes nothing.
+       */
+      readonly op: 'pick-source'
+      readonly mode: IBindingPickerMode
+      readonly name: string
+      readonly key: string
+      readonly itemKey: string
+      readonly template: string
+      readonly disabled: boolean
+    }
+  | {
+      /** Item key `key` of the list template stored as JSON `template`. */
+      readonly op: 'template-item-key'
+      readonly key: string
+      readonly template: string
+    }
+
+/** Node patch of a source chosen in the binding picker; undefined for a disabled row. */
+function pickSourcePatch(
+  patch: Extract<IPropFieldPatch, { readonly op: 'pick-source' }>
+): INodePatch | undefined {
+  if (patch.disabled || patch.key === '') return undefined
+  /** Chosen binding. */
+  const binding = JSON.parse(patch.key) as IBinding
+  if (patch.mode === 'prop') return { op: 'bind', name: patch.name, binding, immediate: true }
+  return {
+    op: 'template',
+    value: {
+      ...(JSON.parse(patch.template || '{}') as INode['template']),
+      rows: binding,
+      itemKey: patch.itemKey
+    } as INode['template'],
+    immediate: true
+  }
+}
 
 /**
  * Returns the node patch for `patch`, undefined when it writes nothing; any other patch comes back
@@ -40,6 +80,16 @@ export function normalizePropFieldPatch(
       immediate: true
     }
   }
+  if (patch.op === 'pick-source') return pickSourcePatch(patch)
+  if (patch.op === 'template-item-key')
+    return {
+      op: 'template',
+      value: {
+        ...(JSON.parse(patch.template) as INode['template']),
+        itemKey: patch.key
+      } as INode['template'],
+      immediate: true
+    }
   if (patch.op === 'prop-number') {
     /** Typed number. */
     const value = Number(patch.text)

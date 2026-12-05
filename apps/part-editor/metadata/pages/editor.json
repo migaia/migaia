@@ -7104,14 +7104,27 @@
                                                         }
                                                       },
                                                       {
-                                                        "id": "prop-field-bind",
-                                                        "part": "shadcn:select",
+                                                        "id": "prop-bind-button",
+                                                        "part": "shadcn:button",
+                                                        "className": "h-7 max-w-40 shrink-0 truncate px-2 font-mono text-[11px]",
                                                         "when": {
                                                           "$item": "showBind"
                                                         },
                                                         "props": {
-                                                          "value": {
-                                                            "$item": "boundKey"
+                                                          "size": "sm",
+                                                          "variant": "outline",
+                                                          "label": {
+                                                            "$item": "bindLabel"
+                                                          }
+                                                        },
+                                                        "data": {
+                                                          "testid": {
+                                                            "$item": "bindTestId"
+                                                          }
+                                                        },
+                                                        "aria": {
+                                                          "label": {
+                                                            "$item": "label"
                                                           }
                                                         },
                                                         "bind": {
@@ -7121,63 +7134,21 @@
                                                           }
                                                         },
                                                         "on": {
-                                                          "change": {
+                                                          "press": {
                                                             "steps": [
                                                               {
-                                                                "effect": "patch-node",
+                                                                "effect": "binding-picker",
                                                                 "args": {
-                                                                  "op": "bind-key",
-                                                                  "name": {
+                                                                  "op": "open",
+                                                                  "mode": "prop",
+                                                                  "prop": {
                                                                     "$item": "name"
-                                                                  },
-                                                                  "key": {
-                                                                    "$event": true
                                                                   }
                                                                 }
                                                               }
                                                             ]
                                                           }
-                                                        },
-                                                        "children": [
-                                                          {
-                                                            "id": "prop-field-bind-trigger",
-                                                            "part": "shadcn:select-trigger",
-                                                            "className": "h-8 w-32 shrink-0 text-xs",
-                                                            "aria": {
-                                                              "label": {
-                                                                "$item": "label"
-                                                              }
-                                                            },
-                                                            "props": {
-                                                              "size": "default"
-                                                            }
-                                                          },
-                                                          {
-                                                            "id": "prop-field-bind-options",
-                                                            "part": "shadcn:select-content",
-                                                            "template": {
-                                                              "rows": {
-                                                                "$item": "bindChoices"
-                                                              },
-                                                              "itemKey": "value"
-                                                            },
-                                                            "children": [
-                                                              {
-                                                                "id": "prop-field-bind-option",
-                                                                "part": "shadcn:select-item",
-                                                                "className": "font-mono text-xs",
-                                                                "props": {
-                                                                  "value": {
-                                                                    "$item": "value"
-                                                                  },
-                                                                  "text": {
-                                                                    "$item": "label"
-                                                                  }
-                                                                }
-                                                              }
-                                                            ]
-                                                          }
-                                                        ]
+                                                        }
                                                       }
                                                     ]
                                                   },
@@ -9746,6 +9717,43 @@
                                                     ]
                                                   }
                                                 ]
+                                              },
+                                              {
+                                                "id": "columns-from-source",
+                                                "part": "shadcn:button",
+                                                "className": "h-7 justify-start px-2 text-xs",
+                                                "props": {
+                                                  "size": "sm",
+                                                  "variant": "outline",
+                                                  "label": {
+                                                    "$t": "studio:columnsFromSource"
+                                                  }
+                                                },
+                                                "data": {
+                                                  "testid": "columns-from-source"
+                                                },
+                                                "bind": {
+                                                  "disabled": {
+                                                    "derive": "toolbar-view",
+                                                    "select": "readOnly"
+                                                  }
+                                                },
+                                                "on": {
+                                                  "press": {
+                                                    "steps": [
+                                                      {
+                                                        "effect": "data-generate",
+                                                        "args": {
+                                                          "op": "columns"
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                },
+                                                "when": {
+                                                  "derive": "data-builder-view",
+                                                  "select": "canColumns"
+                                                }
                                               }
                                             ]
                                           },
@@ -9822,6 +9830,470 @@
                                                         }
                                                       }
                                                     ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "id": "template-block",
+                                            "part": "shadcn:stack",
+                                            "when": {
+                                              "derive": "selection",
+                                              "select": "isContainer"
+                                            },
+                                            "props": {
+                                              "gap": "1.5"
+                                            },
+                                            "children": [
+                                              {
+                                                "id": "template-source-label",
+                                                "part": "shadcn:text",
+                                                "className": "text-[11px] font-medium text-muted-foreground",
+                                                "props": {
+                                                  "text": {
+                                                    "$t": "studio:templateSourceLabel"
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "id": "template-source",
+                                                "part": "shadcn:button",
+                                                "className": "h-7 justify-start px-2 text-xs",
+                                                "props": {
+                                                  "size": "sm",
+                                                  "variant": "outline"
+                                                },
+                                                "data": {
+                                                  "testid": "template-source"
+                                                },
+                                                "bind": {
+                                                  "disabled": {
+                                                    "derive": "toolbar-view",
+                                                    "select": "readOnly"
+                                                  },
+                                                  "label": {
+                                                    "derive": "data-builder-view",
+                                                    "select": "templateSource"
+                                                  }
+                                                },
+                                                "on": {
+                                                  "press": {
+                                                    "steps": [
+                                                      {
+                                                        "effect": "binding-picker",
+                                                        "args": {
+                                                          "op": "open",
+                                                          "mode": "rows"
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "id": "template-item-key-row",
+                                                "part": "shadcn:stack",
+                                                "when": {
+                                                  "derive": "data-builder-view",
+                                                  "select": "hasTemplate"
+                                                },
+                                                "props": {
+                                                  "gap": "1"
+                                                },
+                                                "children": [
+                                                  {
+                                                    "id": "template-item-key-label",
+                                                    "part": "shadcn:text",
+                                                    "className": "text-[11px] font-medium text-muted-foreground",
+                                                    "props": {
+                                                      "text": {
+                                                        "$t": "studio:templateItemKeyLabel"
+                                                      }
+                                                    }
+                                                  },
+                                                  {
+                                                    "id": "template-item-key-select",
+                                                    "part": "shadcn:select",
+                                                    "props": {},
+                                                    "bind": {
+                                                      "disabled": {
+                                                        "derive": "toolbar-view",
+                                                        "select": "readOnly"
+                                                      },
+                                                      "value": {
+                                                        "derive": "data-builder-view",
+                                                        "select": "itemKey"
+                                                      }
+                                                    },
+                                                    "on": {
+                                                      "change": {
+                                                        "steps": [
+                                                          {
+                                                            "effect": "patch-node",
+                                                            "args": {
+                                                              "op": "template-item-key",
+                                                              "key": {
+                                                                "$event": true
+                                                              },
+                                                              "template": {
+                                                                "derive": "data-builder-view",
+                                                                "select": "templateJson"
+                                                              }
+                                                            }
+                                                          }
+                                                        ]
+                                                      }
+                                                    },
+                                                    "children": [
+                                                      {
+                                                        "id": "template-item-key-select-trigger",
+                                                        "part": "shadcn:select-trigger",
+                                                        "className": "h-8 w-full text-xs",
+                                                        "data": {
+                                                          "testid": "template-item-key"
+                                                        },
+                                                        "aria": {
+                                                          "label": {
+                                                            "$t": "studio:templateItemKeyLabel"
+                                                          }
+                                                        },
+                                                        "props": {
+                                                          "size": "default"
+                                                        }
+                                                      },
+                                                      {
+                                                        "id": "template-item-key-select-options",
+                                                        "part": "shadcn:select-content",
+                                                        "template": {
+                                                          "rows": {
+                                                            "derive": "data-builder-view",
+                                                            "select": "itemKeyOptions"
+                                                          },
+                                                          "itemKey": "value"
+                                                        },
+                                                        "children": [
+                                                          {
+                                                            "id": "template-item-key-select-option",
+                                                            "part": "shadcn:select-item",
+                                                            "className": "text-xs",
+                                                            "props": {
+                                                              "value": {
+                                                                "$item": "value"
+                                                              },
+                                                              "text": {
+                                                                "$item": "label"
+                                                              }
+                                                            }
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "id": "template-empty",
+                                                "part": "shadcn:button",
+                                                "className": "h-7 justify-start px-2 text-xs",
+                                                "props": {
+                                                  "size": "sm",
+                                                  "variant": "outline",
+                                                  "label": {
+                                                    "$t": "studio:templateEmpty"
+                                                  }
+                                                },
+                                                "data": {
+                                                  "testid": "template-empty"
+                                                },
+                                                "bind": {
+                                                  "disabled": {
+                                                    "derive": "toolbar-view",
+                                                    "select": "readOnly"
+                                                  }
+                                                },
+                                                "on": {
+                                                  "press": {
+                                                    "steps": [
+                                                      {
+                                                        "effect": "data-generate",
+                                                        "args": {
+                                                          "op": "empty",
+                                                          "when": {
+                                                            "derive": "data-builder-view",
+                                                            "select": "emptyWhen"
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                },
+                                                "when": {
+                                                  "derive": "data-builder-view",
+                                                  "select": "canEmpty"
+                                                }
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "id": "form-builder-block",
+                                            "part": "shadcn:stack",
+                                            "when": {
+                                              "derive": "selection",
+                                              "select": "isContainer"
+                                            },
+                                            "children": [
+                                              {
+                                                "id": "form-builder",
+                                                "part": "shadcn:stack",
+                                                "when": {
+                                                  "derive": "data-builder-view",
+                                                  "select": "hasModels"
+                                                },
+                                                "props": {
+                                                  "gap": "1.5"
+                                                },
+                                                "data": {
+                                                  "testid": "form-builder"
+                                                },
+                                                "children": [
+                                                  {
+                                                    "id": "form-builder-title",
+                                                    "part": "shadcn:text",
+                                                    "className": "text-[11px] font-medium text-muted-foreground",
+                                                    "props": {
+                                                      "text": {
+                                                        "$t": "studio:formBuilderTitle"
+                                                      }
+                                                    }
+                                                  },
+                                                  {
+                                                    "id": "form-model-label",
+                                                    "part": "shadcn:text",
+                                                    "className": "text-[11px] font-medium text-muted-foreground",
+                                                    "props": {
+                                                      "text": {
+                                                        "$t": "studio:formModelLabel"
+                                                      }
+                                                    }
+                                                  },
+                                                  {
+                                                    "id": "form-model-select",
+                                                    "part": "shadcn:select",
+                                                    "props": {},
+                                                    "bind": {
+                                                      "disabled": {
+                                                        "derive": "toolbar-view",
+                                                        "select": "readOnly"
+                                                      },
+                                                      "value": {
+                                                        "derive": "data-builder-view",
+                                                        "select": "formModel"
+                                                      }
+                                                    },
+                                                    "on": {
+                                                      "change": {
+                                                        "steps": [
+                                                          {
+                                                            "set": {
+                                                              "store": "ui",
+                                                              "select": "formModel"
+                                                            },
+                                                            "value": {
+                                                              "$event": true
+                                                            }
+                                                          }
+                                                        ]
+                                                      }
+                                                    },
+                                                    "children": [
+                                                      {
+                                                        "id": "form-model-select-trigger",
+                                                        "part": "shadcn:select-trigger",
+                                                        "className": "h-8 w-full text-xs",
+                                                        "data": {
+                                                          "testid": "form-model"
+                                                        },
+                                                        "aria": {
+                                                          "label": {
+                                                            "$t": "studio:formModelLabel"
+                                                          }
+                                                        },
+                                                        "props": {
+                                                          "size": "default"
+                                                        }
+                                                      },
+                                                      {
+                                                        "id": "form-model-select-options",
+                                                        "part": "shadcn:select-content",
+                                                        "template": {
+                                                          "rows": {
+                                                            "derive": "data-builder-view",
+                                                            "select": "modelOptions"
+                                                          },
+                                                          "itemKey": "value"
+                                                        },
+                                                        "children": [
+                                                          {
+                                                            "id": "form-model-select-option",
+                                                            "part": "shadcn:select-item",
+                                                            "className": "text-xs",
+                                                            "props": {
+                                                              "value": {
+                                                                "$item": "value"
+                                                              },
+                                                              "text": {
+                                                                "$item": "label"
+                                                              }
+                                                            }
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "id": "form-effect-label",
+                                                    "part": "shadcn:text",
+                                                    "className": "text-[11px] font-medium text-muted-foreground",
+                                                    "props": {
+                                                      "text": {
+                                                        "$t": "studio:formEffectLabel"
+                                                      }
+                                                    }
+                                                  },
+                                                  {
+                                                    "id": "form-submit-effect-select",
+                                                    "part": "shadcn:select",
+                                                    "props": {},
+                                                    "bind": {
+                                                      "disabled": {
+                                                        "derive": "toolbar-view",
+                                                        "select": "readOnly"
+                                                      },
+                                                      "value": {
+                                                        "derive": "data-builder-view",
+                                                        "select": "formSubmitEffect"
+                                                      }
+                                                    },
+                                                    "on": {
+                                                      "change": {
+                                                        "steps": [
+                                                          {
+                                                            "set": {
+                                                              "store": "ui",
+                                                              "select": "formSubmitEffect"
+                                                            },
+                                                            "value": {
+                                                              "$event": true
+                                                            }
+                                                          }
+                                                        ]
+                                                      }
+                                                    },
+                                                    "children": [
+                                                      {
+                                                        "id": "form-submit-effect-select-trigger",
+                                                        "part": "shadcn:select-trigger",
+                                                        "className": "h-8 w-full text-xs",
+                                                        "data": {
+                                                          "testid": "form-submit-effect"
+                                                        },
+                                                        "aria": {
+                                                          "label": {
+                                                            "$t": "studio:formEffectLabel"
+                                                          }
+                                                        },
+                                                        "props": {
+                                                          "size": "default"
+                                                        }
+                                                      },
+                                                      {
+                                                        "id": "form-submit-effect-select-options",
+                                                        "part": "shadcn:select-content",
+                                                        "template": {
+                                                          "rows": {
+                                                            "derive": "data-builder-view",
+                                                            "select": "effectOptions"
+                                                          },
+                                                          "itemKey": "value"
+                                                        },
+                                                        "children": [
+                                                          {
+                                                            "id": "form-submit-effect-select-option",
+                                                            "part": "shadcn:select-item",
+                                                            "className": "text-xs",
+                                                            "props": {
+                                                              "value": {
+                                                                "$item": "value"
+                                                              },
+                                                              "text": {
+                                                                "$item": "label"
+                                                              }
+                                                            }
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "id": "form-generate",
+                                                    "part": "shadcn:button",
+                                                    "className": "h-7 justify-start px-2 text-xs",
+                                                    "props": {
+                                                      "size": "sm",
+                                                      "variant": "outline",
+                                                      "label": {
+                                                        "$t": "studio:formGenerate"
+                                                      }
+                                                    },
+                                                    "data": {
+                                                      "testid": "form-generate"
+                                                    },
+                                                    "bind": {
+                                                      "disabled": {
+                                                        "derive": "toolbar-view",
+                                                        "select": "readOnly"
+                                                      }
+                                                    },
+                                                    "on": {
+                                                      "press": {
+                                                        "steps": [
+                                                          {
+                                                            "effect": "data-generate",
+                                                            "args": {
+                                                              "op": "form",
+                                                              "model": {
+                                                                "derive": "data-builder-view",
+                                                                "select": "formModel"
+                                                              },
+                                                              "submitEffect": {
+                                                                "derive": "data-builder-view",
+                                                                "select": "formSubmitEffect"
+                                                              }
+                                                            }
+                                                          }
+                                                        ]
+                                                      }
+                                                    }
+                                                  },
+                                                  {
+                                                    "id": "form-skipped",
+                                                    "part": "shadcn:text",
+                                                    "className": "text-[11px] text-muted-foreground",
+                                                    "when": {
+                                                      "derive": "data-builder-view",
+                                                      "select": "hasSkipped"
+                                                    },
+                                                    "data": {
+                                                      "testid": "form-skipped"
+                                                    },
+                                                    "props": {},
+                                                    "bind": {
+                                                      "text": {
+                                                        "derive": "data-builder-view",
+                                                        "select": "skippedText"
+                                                      }
+                                                    }
                                                   }
                                                 ]
                                               }
@@ -13901,182 +14373,6 @@
                                                     }
                                                   }
                                                 ]
-                                              }
-                                            ]
-                                          }
-                                        ]
-                                      },
-                                      {
-                                        "id": "advanced-tools-panel",
-                                        "part": "shadcn:stack",
-                                        "className": "min-w-0 border-t border-border/70 pt-2",
-                                        "when": {
-                                          "derive": "model-generator-view",
-                                          "select": "hasModels"
-                                        },
-                                        "props": {
-                                          "gap": "1.5"
-                                        },
-                                        "children": [
-                                          {
-                                            "id": "generator-title",
-                                            "part": "shadcn:text",
-                                            "className": "font-medium text-foreground",
-                                            "props": {
-                                              "variant": "inherit",
-                                              "text": {
-                                                "$t": "studio:modelGenerators"
-                                              }
-                                            }
-                                          },
-                                          {
-                                            "id": "generator-row",
-                                            "part": "shadcn:stack",
-                                            "props": {
-                                              "direction": "row",
-                                              "gap": "1.5"
-                                            },
-                                            "children": [
-                                              {
-                                                "id": "generator-model",
-                                                "part": "shadcn:select",
-                                                "bind": {
-                                                  "value": {
-                                                    "derive": "model-generator-view",
-                                                    "select": "generatorModel"
-                                                  },
-                                                  "disabled": {
-                                                    "derive": "toolbar-view",
-                                                    "select": "readOnly"
-                                                  }
-                                                },
-                                                "on": {
-                                                  "change": {
-                                                    "steps": [
-                                                      {
-                                                        "set": {
-                                                          "store": "ui",
-                                                          "select": "generatorModel"
-                                                        },
-                                                        "value": {
-                                                          "$event": true
-                                                        }
-                                                      }
-                                                    ]
-                                                  }
-                                                },
-                                                "children": [
-                                                  {
-                                                    "id": "generator-model-trigger",
-                                                    "part": "shadcn:select-trigger",
-                                                    "className": "h-7 min-w-0 flex-1 text-xs",
-                                                    "aria": {
-                                                      "label": {
-                                                        "$t": "studio:ariaTargetModel"
-                                                      }
-                                                    },
-                                                    "props": {
-                                                      "size": "sm"
-                                                    }
-                                                  },
-                                                  {
-                                                    "id": "generator-model-list",
-                                                    "part": "shadcn:select-content",
-                                                    "template": {
-                                                      "rows": {
-                                                        "derive": "model-generator-view",
-                                                        "select": "modelOptions"
-                                                      },
-                                                      "itemKey": "id"
-                                                    },
-                                                    "children": [
-                                                      {
-                                                        "id": "generator-model-item",
-                                                        "part": "shadcn:select-item",
-                                                        "bind": {
-                                                          "value": {
-                                                            "$item": "id"
-                                                          },
-                                                          "text": {
-                                                            "$item": "label"
-                                                          }
-                                                        }
-                                                      }
-                                                    ]
-                                                  }
-                                                ]
-                                              },
-                                              {
-                                                "id": "generator-form",
-                                                "part": "shadcn:button",
-                                                "className": "h-7 px-2 text-xs",
-                                                "props": {
-                                                  "size": "sm",
-                                                  "variant": "outline",
-                                                  "label": {
-                                                    "$t": "studio:generateForm"
-                                                  }
-                                                },
-                                                "bind": {
-                                                  "disabled": {
-                                                    "derive": "toolbar-view",
-                                                    "select": "readOnly"
-                                                  }
-                                                },
-                                                "on": {
-                                                  "press": {
-                                                    "steps": [
-                                                      {
-                                                        "effect": "apply-expressive",
-                                                        "args": {
-                                                          "op": "generateForm",
-                                                          "payload": {
-                                                            "modelId": {
-                                                              "derive": "model-generator-view",
-                                                              "select": "generatorModel"
-                                                            }
-                                                          }
-                                                        }
-                                                      }
-                                                    ]
-                                                  }
-                                                }
-                                              },
-                                              {
-                                                "id": "generator-columns",
-                                                "part": "shadcn:button",
-                                                "className": "h-7 px-2 text-xs",
-                                                "props": {
-                                                  "size": "sm",
-                                                  "variant": "outline",
-                                                  "label": {
-                                                    "$t": "studio:mapColumns"
-                                                  }
-                                                },
-                                                "bind": {
-                                                  "disabled": {
-                                                    "derive": "toolbar-view",
-                                                    "select": "readOnly"
-                                                  }
-                                                },
-                                                "on": {
-                                                  "press": {
-                                                    "steps": [
-                                                      {
-                                                        "effect": "apply-expressive",
-                                                        "args": {
-                                                          "op": "mapColumns",
-                                                          "payload": {
-                                                            "modelId": {
-                                                              "derive": "model-generator-view",
-                                                              "select": "generatorModel"
-                                                            }
-                                                          }
-                                                        }
-                                                      }
-                                                    ]
-                                                  }
-                                                }
                                               }
                                             ]
                                           }
@@ -18912,6 +19208,321 @@
                       }
                     ],
                     "className": "min-w-0 max-w-full"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "binding-picker",
+            "part": "shadcn:stack",
+            "className": "fixed right-4 top-16 z-50 flex max-h-[70vh] w-80 flex-col gap-2 overflow-hidden rounded-lg border border-border bg-popover p-2.5 text-xs shadow-lg",
+            "when": {
+              "derive": "binding-picker-view",
+              "select": "open"
+            },
+            "data": {
+              "testid": "binding-picker"
+            },
+            "aria": {
+              "role": "dialog",
+              "label": {
+                "$t": "studio:bindingPickerTitle"
+              }
+            },
+            "props": {
+              "gap": "2"
+            },
+            "children": [
+              {
+                "id": "binding-picker-head",
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "row",
+                  "align": "center",
+                  "justify": "between",
+                  "gap": "2"
+                },
+                "children": [
+                  {
+                    "id": "binding-picker-title",
+                    "part": "shadcn:text",
+                    "className": "text-xs font-medium",
+                    "props": {
+                      "text": {
+                        "$t": "studio:bindingPickerTitle"
+                      }
+                    }
+                  },
+                  {
+                    "id": "binding-close",
+                    "part": "shadcn:button",
+                    "className": "h-6 px-2 text-[11px]",
+                    "props": {
+                      "size": "sm",
+                      "variant": "ghost",
+                      "label": {
+                        "$t": "studio:bindingClose"
+                      }
+                    },
+                    "data": {
+                      "testid": "binding-close"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "binding-picker",
+                            "args": {
+                              "op": "close"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "binding-search",
+                "part": "shadcn:input",
+                "className": "h-8 text-xs",
+                "props": {
+                  "placeholder": {
+                    "$t": "studio:bindingSearch"
+                  }
+                },
+                "data": {
+                  "testid": "binding-search"
+                },
+                "aria": {
+                  "label": {
+                    "$t": "studio:bindingSearch"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "effect": "binding-picker",
+                        "args": {
+                          "op": "search",
+                          "text": {
+                            "$event": true
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "bind": {
+                  "value": {
+                    "derive": "binding-picker-view",
+                    "select": "search"
+                  }
+                }
+              },
+              {
+                "id": "binding-clear",
+                "part": "shadcn:button",
+                "className": "h-7 justify-start px-2 text-xs",
+                "props": {
+                  "size": "sm",
+                  "variant": "outline",
+                  "label": {
+                    "$t": "studio:bindingClear"
+                  }
+                },
+                "data": {
+                  "testid": "binding-clear"
+                },
+                "bind": {
+                  "disabled": {
+                    "derive": "toolbar-view",
+                    "select": "readOnly"
+                  }
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "patch-node",
+                        "args": {
+                          "op": "bind-key",
+                          "name": {
+                            "derive": "binding-picker-view",
+                            "select": "prop"
+                          },
+                          "key": "__literal__"
+                        }
+                      },
+                      {
+                        "effect": "binding-picker",
+                        "args": {
+                          "op": "close"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "when": {
+                  "derive": "binding-picker-view",
+                  "select": "isProp"
+                }
+              },
+              {
+                "id": "binding-none",
+                "part": "shadcn:text",
+                "className": "text-[11px] text-muted-foreground",
+                "when": {
+                  "derive": "binding-picker-view",
+                  "select": "empty"
+                },
+                "props": {
+                  "text": {
+                    "$t": "studio:bindingNone"
+                  }
+                }
+              },
+              {
+                "id": "binding-groups",
+                "part": "shadcn:stack",
+                "className": "min-h-0 overflow-y-auto",
+                "props": {
+                  "gap": "2"
+                },
+                "template": {
+                  "rows": {
+                    "derive": "binding-picker-view",
+                    "select": "groups"
+                  },
+                  "itemKey": "kind"
+                },
+                "children": [
+                  {
+                    "id": "binding-group",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "gap": "0.5"
+                    },
+                    "data": {
+                      "testid": {
+                        "$item": "testId"
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "binding-group-title",
+                        "part": "shadcn:text",
+                        "className": "text-[11px] font-medium text-muted-foreground",
+                        "props": {
+                          "text": {
+                            "$item": "title"
+                          }
+                        }
+                      },
+                      {
+                        "id": "binding-group-rows",
+                        "part": "shadcn:stack",
+                        "props": {
+                          "gap": "0.5"
+                        },
+                        "template": {
+                          "rows": {
+                            "$item": "rows"
+                          },
+                          "itemKey": "label"
+                        },
+                        "children": [
+                          {
+                            "id": "binding-leaf",
+                            "part": "shadcn:button",
+                            "className": "h-7 w-full justify-between gap-2 px-2 font-mono text-[11px]",
+                            "props": {
+                              "size": "sm",
+                              "variant": "ghost",
+                              "label": {
+                                "$item": "label"
+                              }
+                            },
+                            "data": {
+                              "testid": "binding-leaf",
+                              "binding": {
+                                "$item": "label"
+                              }
+                            },
+                            "aria": {
+                              "disabled": {
+                                "$item": "disabled"
+                              }
+                            },
+                            "attrs": {
+                              "title": {
+                                "$item": "reason"
+                              }
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "effect": "patch-node",
+                                    "args": {
+                                      "op": "pick-source",
+                                      "mode": {
+                                        "derive": "binding-picker-view",
+                                        "select": "mode"
+                                      },
+                                      "name": {
+                                        "derive": "binding-picker-view",
+                                        "select": "prop"
+                                      },
+                                      "key": {
+                                        "$item": "bindingKey"
+                                      },
+                                      "itemKey": {
+                                        "$item": "itemKey"
+                                      },
+                                      "template": {
+                                        "derive": "data-builder-view",
+                                        "select": "templateJson"
+                                      },
+                                      "disabled": {
+                                        "$item": "disabled"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "effect": "binding-picker",
+                                    "args": {
+                                      "op": "close",
+                                      "keep": {
+                                        "$item": "disabled"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            "children": [
+                              {
+                                "id": "binding-leaf-type",
+                                "part": "shadcn:badge",
+                                "className": "shrink-0 font-mono text-[10px]",
+                                "props": {
+                                  "variant": "secondary",
+                                  "text": {
+                                    "$item": "type"
+                                  }
+                                },
+                                "data": {
+                                  "testid": "binding-leaf-type"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               }

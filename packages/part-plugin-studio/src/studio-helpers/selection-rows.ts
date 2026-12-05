@@ -2,21 +2,11 @@
 import type { IFragmentParamRow } from './fragments.ts'
 import { HIDDEN_INSPECTOR_PROPS } from './human-labels.ts'
 import { isEditableTextProp, resolveI18nField } from './i18n-catalog.ts'
-import {
-  bindingText,
-  buildPartLookup,
-  collectContextsInScope,
-  isBinding,
-  isItemBinding,
-  STYLE_PROPS
-} from './tree.ts'
+import { buildPartLookup, isBinding, isItemBinding, STYLE_PROPS } from './tree.ts'
 import type {
-  IBinding,
-  IBindOption,
   IFreeBoxRow,
   ILayerKvRow,
   INode,
-  IPage,
   IPropFieldRow,
   ISelectOption,
   IState,
@@ -67,8 +57,8 @@ export function emptySelection() {
   }
 }
 
-/** Collects categorized units and in-scope bindable options in one O(U) pass. */
-export function collectProjectMaterials(state: IState, page: IPage, selectedId: string) {
+/** Collects the project units the inspector offers, by kind, in one O(U) pass. */
+export function collectProjectMaterials(state: IState) {
   const partLookup = buildPartLookup(state.units)
   const cellParts: IUnit[] = []
   const allContexts: IUnit[] = []
@@ -78,56 +68,20 @@ export function collectProjectMaterials(state: IState, page: IPage, selectedId: 
   const resources: IUnit[] = []
   /** Message catalog units, offered by step forms with a message argument. */
   const messageUnits: IUnit[] = []
-  const bindOptions: IBindOption[] = []
-  const inScopeContexts = new Set(collectContextsInScope(page.root, selectedId) ?? [])
 
   for (const u of state.units) {
     if (u.kind === 'part') {
       if (u.config?.role === 'cell') cellParts.push(u)
     } else if (u.kind === 'context') {
       allContexts.push(u)
-      if (inScopeContexts.has(u.id)) {
-        for (const field of Object.keys(u.config?.fields ?? {})) {
-          const binding: IBinding = { context: u.id, field }
-          bindOptions.push({ value: JSON.stringify(binding), label: bindingText(binding), binding })
-        }
-      }
     } else if (u.kind === 'effect') {
       effects.push(u)
     } else if (u.kind === 'store') {
       storeUnits.push(u)
-      for (const field of state.storeShapes[u.id] ?? []) {
-        const binding: IBinding = { store: u.id, select: field }
-        bindOptions.push({ value: JSON.stringify(binding), label: bindingText(binding), binding })
-      }
-    } else if (u.kind === 'derive') {
-      const binding: IBinding = { derive: u.id }
-      bindOptions.push({ value: JSON.stringify(binding), label: bindingText(binding), binding })
-      const selBinding = { derive: u.id, select: 'value' } as unknown as IBinding
-      bindOptions.push({
-        value: JSON.stringify(selBinding),
-        label: `derive:${u.id}.value`,
-        binding: selBinding
-      })
     } else if (u.kind === 'messages') {
       messageUnits.push(u)
-      const catalogs =
-        (u.config?.catalogs as Record<string, Record<string, string>> | undefined) ?? {}
-      const firstLocale = Object.values(catalogs)[0] ?? {}
-      for (const msgKey of Object.keys(firstLocale).slice(0, 40)) {
-        const tBind = { $t: `${u.id}:${msgKey}` } as unknown as IBinding
-        bindOptions.push({
-          value: JSON.stringify(tBind),
-          label: `$t:${u.id}:${msgKey}`,
-          binding: tBind
-        })
-      }
     } else if (u.kind === 'resource') {
       resources.push(u)
-      for (const op of Object.keys(u.config?.operations ?? {})) {
-        const binding: IBinding = { resource: `${u.id}.${op}` }
-        bindOptions.push({ value: JSON.stringify(binding), label: bindingText(binding), binding })
-      }
     }
   }
   return {
@@ -137,8 +91,7 @@ export function collectProjectMaterials(state: IState, page: IPage, selectedId: 
     effects,
     storeUnits,
     resources,
-    messageUnits,
-    bindOptions
+    messageUnits
   }
 }
 
@@ -146,7 +99,6 @@ export function collectProjectMaterials(state: IState, page: IPage, selectedId: 
 export function buildPropRows(
   node: INode,
   partConfig: any,
-  bindOptions: readonly IBindOption[],
   units?: readonly IUnit[]
 ): IPropFieldRow[] {
   const rows: IPropFieldRow[] = []
@@ -177,8 +129,7 @@ export function buildPropRows(
       isTextProp,
       ...(i18n
         ? { i18nZh: i18n.zh, i18nEn: i18n.en, i18nKey: i18n.refKey, i18nUnitId: i18n.unitId }
-        : {}),
-      bindOptions
+        : {})
     })
   }
   return rows

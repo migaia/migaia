@@ -248,6 +248,10 @@ export type IEditCommandHttpResult = {
   readonly messageUnitId?: string
   readonly previousValues?: Readonly<Record<string, string | null>>
   readonly previousTarget?: { readonly exists: boolean; readonly value?: unknown }
+  /** Node a generator created (`generate-form` names its form node). */
+  readonly id?: string
+  /** Model fields `generate-form` left out because their type has no single control. */
+  readonly skipped?: readonly string[]
 }
 
 /** Executes one HTTP request to `POST /__part/edit`. */

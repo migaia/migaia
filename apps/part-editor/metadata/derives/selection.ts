@@ -39,7 +39,7 @@ export function computeSelection(stores: {
   const located = locate(page.root, selected)
   if (!located) return emptySelection()
 
-  const materials = collectProjectMaterials(state, page, selected)
+  const materials = collectProjectMaterials(state)
   const node = located.node
   const partUnit = lookupPart(materials.partLookup, node.part)
   const parentPart = located.parent
@@ -47,7 +47,7 @@ export function computeSelection(stores: {
     : undefined
   const partConfig = partUnit?.config
   const isRoot = page.root.id === node.id
-  const propRows = buildPropRows(node, partConfig, materials.bindOptions, state.units)
+  const propRows = buildPropRows(node, partConfig, state.units)
   /** Fragment the node instantiates, if it is a fragment instance. */
   const fragment =
     node.fragment === undefined ? undefined : state.fragments?.find((f) => f.id === node.fragment)
@@ -90,7 +90,9 @@ export function computeSelection(stores: {
   const partDisplay = resolvePartDisplayInfo({ id: node.part, config: partConfig }, locale)
   const isDataTable = Boolean(partConfig?.props?.columns)
   const showContext = partConfig?.container === true && materials.allContexts.length > 0
-  const hasData = isDataTable || showContext
+  /** True when the node holds children, so it can hold a list template and a generated form. */
+  const isContainer = partConfig?.container === true && !holdsOnlySlots(node)
+  const hasData = isDataTable || showContext || isContainer
 
   return {
     hasSelection: true,
@@ -98,7 +100,7 @@ export function computeSelection(stores: {
     partId: node.part,
     partDisplayName: partDisplay.label,
     partNameVariant: partDisplay.hasTitle ? 'body' : 'mono',
-    isContainer: partConfig?.container === true && !holdsOnlySlots(node),
+    isContainer,
     canRemove: !isRoot,
     isDataTable,
     isTemplateNode: located.ownerTable !== undefined,

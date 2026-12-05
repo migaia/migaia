@@ -24,6 +24,24 @@ export type IBoundaryDraft = {
 /** User-selectable editor theme mode. */
 export type IStudioThemeMode = 'system' | 'dark' | 'light'
 
+/**
+ * What the binding picker writes: `prop` binds the prop named `prop` of the selected node; `rows`
+ * sets the source of the node's list template and offers array sources only.
+ */
+export type IBindingPickerMode = 'prop' | 'rows'
+
+/** Binding picker state. */
+export type IBindingPickerState = {
+  readonly open: boolean
+  readonly mode: IBindingPickerMode
+  /** Prop the picker binds (`prop` mode only). */
+  readonly prop: string
+  /** Search text; rows whose label contains it stay, with their ancestors. */
+  readonly search: string
+  /** Node the picker was opened on; another selected node shows the picker closed. */
+  readonly nodeId: string
+}
+
 /** One recent agent activity item received over Vite HMR `tianshu:agent-map`. */
 export type IAgentActivityItem = {
   readonly type: 'read' | 'edit' | 'check' | 'impact'
@@ -165,8 +183,14 @@ export type IUiState = {
   readonly fragmentParamDrafts: Readonly<Record<string, string>>
   /** Text typed in an error boundary field, written when the field is left. */
   readonly boundaryDraft: IBoundaryDraft
-  /** Model the advanced section generators act on; empty picks the project's first model. */
-  readonly generatorModel: string
+  /** Open binding picker: what it writes, the prop it writes and the search text. */
+  readonly bindingPicker: IBindingPickerState
+  /** Model the data section form builder generates from; empty picks the project's first model. */
+  readonly formModel: string
+  /** Effect the generated form runs after a valid submit; empty runs none. */
+  readonly formSubmitEffect: string
+  /** Model fields the last generated form skipped, shown under the form builder. */
+  readonly formSkipped: readonly string[]
   /**
    * Text typed in the parts palette search; matched against part id, title, category and
    * description.
@@ -260,7 +284,10 @@ export const initial: IUiState = {
   datasetDraftValue: '',
   fragmentParamDrafts: {},
   boundaryDraft: { nodeId: '', field: '', text: '' },
-  generatorModel: '',
+  bindingPicker: { open: false, mode: 'prop', prop: '', search: '', nodeId: '' },
+  formModel: '',
+  formSubmitEffect: '',
+  formSkipped: [],
   paletteQuery: '',
   paletteFilter: 'all',
   paletteClosed: [],

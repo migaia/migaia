@@ -12,11 +12,10 @@ export type IExtrasValue = string | boolean
 /** Layer extras field values keyed by field name. */
 export type IExtrasFields = Readonly<Record<string, IExtrasValue>>
 
-/** Field defaults: a motion lasts 180 ms, a hook runs every 1000 ms, rows key by `id`. */
+/** Field defaults: a motion lasts 180 ms, a hook runs every 1000 ms. */
 export const EXTRAS_DEFAULTS = {
   motionDuration: '180',
-  hookInterval: '1000',
-  tplItemKey: 'id'
+  hookInterval: '1000'
 } as const
 
 /** Prefix that marks a derive binding typed into a store field. */
@@ -68,9 +67,6 @@ export function nodeExtrasFields(node: INode): IExtrasFields {
     formLeavePrompt: node.form?.leavePrompt !== undefined && node.form.leavePrompt !== false,
     whenStore: bindingSource(node.when),
     whenField: bindingSelect(node.when),
-    tplStore: bindingSource(node.template?.rows),
-    tplField: bindingSelect(node.template?.rows),
-    tplItemKey: node.template?.itemKey ?? EXTRAS_DEFAULTS.tplItemKey,
     tplRowSubscribe: node.template?.rowSubscribe === true
   }
 }

@@ -1,20 +1,22 @@
 /**
  * Inspector prop rows projection: one row per editable prop of the selected node with its label,
- * binding choices and the control its type needs, the bilingual text typed into a text prop, and
+ * the label of its binding and the control its type needs, the bilingual text typed into a text prop, and
  * the read-only lock.
  */
-import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
+import {
+  bindingSourceLabel,
+  defineDerive,
+  normalizeUiLocale,
+  type IBinding
+} from '@migaia/part-host'
 import { humanPropLabel, isMessageRefValue, type IPropFieldRow } from '@migaia/part-plugin-studio'
 import { isProjectReadOnly } from '../helpers/project-access.ts'
-import { buildPropRows, collectProjectMaterials, LITERAL } from '../helpers/selection-rows.ts'
+import { buildPropRows, collectProjectMaterials } from '../helpers/selection-rows.ts'
 import { locate, lookupPart } from '../helpers/tree.ts'
 import { studioMessages } from '../messages/studio.ts'
 import { draftTextValues } from '../helpers/text-draft.ts'
 import type { ITextDraft } from '../stores/ui.ts'
 import type { IPage, IProjectSummary, IState } from '../types.ts'
-
-/** One choice of a row select. */
-type IPropChoice = { readonly value: string; readonly label: string }
 
 /** Control a row shows, by prop type; `none` for a bound prop or a template row field. */
 type IPropControl = 'text' | 'select' | 'switch' | 'number' | 'string' | 'other' | 'none'
@@ -59,12 +61,7 @@ function textValues(row: IPropFieldRow, draft: ITextDraft) {
 }
 
 /** View row of `row`. */
-function viewRow(
-  row: IPropFieldRow,
-  locale: 'en' | 'zh',
-  draft: ITextDraft,
-  bindChoices: readonly IPropChoice[]
-) {
+function viewRow(row: IPropFieldRow, locale: 'en' | 'zh', draft: ITextDraft, fixedValue: string) {
   /** Control the row shows. */
   const control = controlOf(row)
   /** Bilingual text the text control shows. */
@@ -80,8 +77,8 @@ function viewRow(
     isItem: row.isItem,
     itemText: `$item.${row.itemField}`,
     showBind: !row.isItem,
-    boundKey: row.boundKey,
-    bindChoices,
+    bindTestId: `prop-bind-${row.name}`,
+    bindLabel: row.bound === undefined ? fixedValue : bindingSourceLabel(row.bound as IBinding),
     isText: control === 'text',
     isSelect: control === 'select',
     isSwitch: control === 'switch',
@@ -126,19 +123,16 @@ export function computePropFieldView(stores: {
   if (!node) return { rows: [], readOnly }
   /** UI locale of labels. */
   const locale = normalizeUiLocale(stores.ui.locale)
-  /** Part lookup and bindable sources in scope of the node. */
-  const materials = collectProjectMaterials(state, page, selected)
-  /** Binding choices: the fixed value first, then every bindable source in scope. */
-  const bindChoices: IPropChoice[] = [
-    { value: LITERAL, label: studioMessages[locale].fixedValue },
-    ...materials.bindOptions.map((option) => ({ value: option.value, label: option.label }))
-  ]
+  /** Part lookup of the project. */
+  const materials = collectProjectMaterials(state)
   /** Registered unit of the node's part. */
   const unit = lookupPart(materials.partLookup, node.part)
   /** Rows of the editable props. */
-  const rows = buildPropRows(node, unit?.config, materials.bindOptions, state.units)
+  const rows = buildPropRows(node, unit?.config, state.units)
   return {
-    rows: rows.map((row) => viewRow(row, locale, stores.ui.propTextDraft, bindChoices)),
+    rows: rows.map((row) =>
+      viewRow(row, locale, stores.ui.propTextDraft, studioMessages[locale].fixedValue)
+    ),
     readOnly
   }
 }

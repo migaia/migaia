@@ -190,7 +190,6 @@ export {
 } from './helpers/tree.ts'
 export type {
   IBinding,
-  IBindOption,
   IBoundarySpec,
   ICanvasOverlayApi,
   ICanvasOverlayContext,

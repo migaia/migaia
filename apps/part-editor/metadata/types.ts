@@ -7,6 +7,7 @@ import type {
   ILocalizedText,
   INodeResponsiveSpec,
   INodeStateSpec,
+  ITypeShape,
   NodeStateName
 } from '@migaia/part-host'
 
@@ -161,6 +162,8 @@ export type IState = {
   readonly pages: readonly IPage[]
   readonly units: readonly IUnit[]
   readonly storeShapes: Readonly<Record<string, readonly string[]>>
+  /** Type shapes of store, derive, resource and model units, keyed `<kind>:<id>`. */
+  readonly unitTypes?: Readonly<Record<string, ITypeShape>>
   /** Scanned fragments of the project and its plugins. */
   readonly fragments?: readonly IStateFragment[]
 }
@@ -383,13 +386,6 @@ export type INodePatch =
       readonly draft?: boolean
     }
 
-/** One bindable option shown in prop/aria Select menus. */
-export type IBindOption = {
-  readonly value: string
-  readonly label: string
-  readonly binding: IBinding
-}
-
 /** Select option entry `{ value, label }`. */
 export type ISelectOption = { readonly value: string; readonly label: string }
 
@@ -403,7 +399,6 @@ export type IPropFieldRow = {
   readonly rawValue: unknown
   readonly isItem: boolean
   readonly itemField: string
-  readonly bindOptions: readonly IBindOption[]
 }
 
 /** Derived row model for one `aria` or `style` entry in the inspector. */

@@ -380,13 +380,6 @@ export type INodePatch =
       readonly immediate?: boolean
     }
 
-/** One bindable option shown in prop/aria Select menus. */
-export type IBindOption = {
-  readonly value: string
-  readonly label: string
-  readonly binding: IBinding
-}
-
 /** Select option entry `{ value, label }`. */
 export type ISelectOption = { readonly value: string; readonly label: string }
 
@@ -407,7 +400,6 @@ export type IPropFieldRow = {
   readonly i18nEn?: string
   readonly i18nKey?: string
   readonly i18nUnitId?: string
-  readonly bindOptions: readonly IBindOption[]
 }
 
 /** Derived row model for one `aria` or `style` entry in the inspector. */

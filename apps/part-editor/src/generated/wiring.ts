@@ -49,6 +49,7 @@ import { computePropFieldView as compute_prop_field_view } from '../../metadata/
 import { computeFragmentParamView as compute_fragment_param_view } from '../../metadata/derives/fragment-param-view.ts'
 import { computeLayoutEditorView as compute_layout_editor_view } from '../../metadata/derives/layout-editor-view.ts'
 import { computeColumnView as compute_column_view } from '../../metadata/derives/column-view.ts'
+import { computeDataBuilderView as compute_data_builder_view } from '../../metadata/derives/data-builder-view.ts'
 import { computeEventChainsView as compute_event_chains_view } from '../../metadata/derives/event-chains-view.ts'
 import { computeSurfaceView as compute_surface_view } from '../../metadata/derives/surface-view.ts'
 import { computeStateView as compute_state_view } from '../../metadata/derives/state-view.ts'
@@ -57,7 +58,6 @@ import { computeSelectionDepth as compute_selection_depth } from '../../metadata
 import { computeDatasetView as compute_dataset_view } from '../../metadata/derives/dataset-view.ts'
 import { computeBoundaryView as compute_boundary_view } from '../../metadata/derives/boundary-view.ts'
 import { computeLayerExtrasView as compute_layer_extras_view } from '../../metadata/derives/layer-extras-view.ts'
-import { computeModelGeneratorView as compute_model_generator_view } from '../../metadata/derives/model-generator-view.ts'
 import { computeCodeView as compute_code_view } from '../../metadata/derives/code-view.ts'
 import { computePageSettingsView as compute_page_settings_view } from '../../metadata/derives/page-settings-view.ts'
 import { computeBehaviourView as compute_behaviour_view } from '../../metadata/derives/behaviour-view.ts'
@@ -68,6 +68,7 @@ import { computeDataView as compute_data_view } from '../../metadata/derives/dat
 import { computeIntegrationsView as compute_integrations_view } from '../../metadata/derives/integrations-view.ts'
 import { computeGraphView as compute_graph_view } from '../../metadata/derives/graph-view.ts'
 import { computeAgentMapView as compute_agent_map_view } from '../../metadata/derives/agent-map-view.ts'
+import { computeBindingPickerView as compute_binding_picker_view } from '../../metadata/derives/binding-picker-view.ts'
 import { loadPresets as effect_load_presets } from '../../metadata/effects/load-presets.ts'
 import { savePreset as effect_save_preset } from '../../metadata/effects/save-preset.ts'
 import { presetBlockDraft as effect_preset_block_draft } from '../../metadata/effects/preset-block-draft.ts'
@@ -103,17 +104,18 @@ import { designerWrite as effect_designer_write } from '../../metadata/effects/d
 import { designerSave as effect_designer_save } from '../../metadata/effects/designer-save.ts'
 import { designerSelect as effect_designer_select } from '../../metadata/effects/designer-select.ts'
 import { designerApply as effect_designer_apply } from '../../metadata/effects/designer-apply.ts'
+import { bindingPicker as effect_binding_picker } from '../../metadata/effects/binding-picker.ts'
 import { patchNode as effect_patch_node } from '../../metadata/effects/patch-node.ts'
 import { fragmentParamDraft as effect_fragment_param_draft } from '../../metadata/effects/fragment-param-draft.ts'
 import { setFragmentParam as effect_set_fragment_param } from '../../metadata/effects/set-fragment-param.ts'
 import { applyLayout as effect_apply_layout } from '../../metadata/effects/apply-layout.ts'
+import { dataGenerate as effect_data_generate } from '../../metadata/effects/data-generate.ts'
 import { openBehaviourCode as effect_open_behaviour_code } from '../../metadata/effects/open-behaviour-code.ts'
 import { toggleStepMore as effect_toggle_step_more } from '../../metadata/effects/toggle-step-more.ts'
 import { addEvent as effect_add_event } from '../../metadata/effects/add-event.ts'
 import { applyState as effect_apply_state } from '../../metadata/effects/apply-state.ts'
 import { setThemeToken as effect_set_theme_token } from '../../metadata/effects/set-theme-token.ts'
 import { editExtras as effect_edit_extras } from '../../metadata/effects/edit-extras.ts'
-import { applyExpressive as effect_apply_expressive } from '../../metadata/effects/apply-expressive.ts'
 import { applyPageSettings as effect_apply_page_settings } from '../../metadata/effects/apply-page-settings.ts'
 import { saveBehaviourCode as effect_save_behaviour_code } from '../../metadata/effects/save-behaviour-code.ts'
 import { setFragmentParams as effect_set_fragment_params } from '../../metadata/effects/set-fragment-params.ts'
@@ -220,6 +222,9 @@ const sel_ui_addedEvents = (s: IState_ui) => s.addedEvents
 const sel_ui_propTextDraft = (s: IState_ui) => s.propTextDraft
 const sel_ui_fragmentParamDrafts = (s: IState_ui) => s.fragmentParamDrafts
 const sel_ui_columnCellDraft = (s: IState_ui) => s.columnCellDraft
+const sel_ui_formModel = (s: IState_ui) => s.formModel
+const sel_ui_formSubmitEffect = (s: IState_ui) => s.formSubmitEffect
+const sel_ui_formSkipped = (s: IState_ui) => s.formSkipped
 const sel_ui_stepMore = (s: IState_ui) => s.stepMore
 const sel_ui_stepPalette = (s: IState_ui) => s.stepPalette
 const sel_ui_stepTextDraft = (s: IState_ui) => s.stepTextDraft
@@ -232,7 +237,6 @@ const sel_ui_datasetDraftKey = (s: IState_ui) => s.datasetDraftKey
 const sel_ui_datasetDraftValue = (s: IState_ui) => s.datasetDraftValue
 const sel_ui_boundaryDraft = (s: IState_ui) => s.boundaryDraft
 const sel_ui_extrasDraft = (s: IState_ui) => s.extrasDraft
-const sel_ui_generatorModel = (s: IState_ui) => s.generatorModel
 const sel_ui_pageRouteDraft = (s: IState_ui) => s.pageRouteDraft
 const sel_ui_pageTextDraft = (s: IState_ui) => s.pageTextDraft
 const sel_ui_unitDraftId = (s: IState_ui) => s.unitDraftId
@@ -256,6 +260,7 @@ const sel_ui_agentPulse = (s: IState_ui) => s.agentPulse
 const sel_ui_agentFocus = (s: IState_ui) => s.agentFocus
 const sel_ui_agentActivity = (s: IState_ui) => s.agentActivity
 const sel_ui_resolvedTheme = (s: IState_ui) => s.resolvedTheme
+const sel_ui_bindingPicker = (s: IState_ui) => s.bindingPicker
 const sharedDerive_presets_view = new SharedDeriveResult()
 export function useDerive_presets_view(params?: Readonly<Record<string, unknown>>) {
   const read_presets = useSelect(store_presets, selectIdentity)
@@ -1080,6 +1085,65 @@ export function useDerive_column_view(params?: Readonly<Record<string, unknown>>
     ]
   )
 }
+const sharedDerive_data_builder_view = new SharedDeriveResult()
+export function useDerive_data_builder_view(params?: Readonly<Record<string, unknown>>) {
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_formModel = useSelect(store_ui, sel_ui_formModel)
+  const read_ui_formSubmitEffect = useSelect(store_ui, sel_ui_formSubmitEffect)
+  const read_ui_formSkipped = useSelect(store_ui, sel_ui_formSkipped)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_data_builder_view.read(
+            [
+              read_draft_page,
+              read_draft_selected,
+              read_project_state,
+              read_ui_locale,
+              read_ui_formModel,
+              read_ui_formSubmitEffect,
+              read_ui_formSkipped
+            ],
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: { state: read_project_state },
+              ui: {
+                locale: read_ui_locale,
+                formModel: read_ui_formModel,
+                formSubmitEffect: read_ui_formSubmitEffect,
+                formSkipped: read_ui_formSkipped
+              }
+            },
+            compute_data_builder_view as any
+          )
+        : (compute_data_builder_view as any)(
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: { state: read_project_state },
+              ui: {
+                locale: read_ui_locale,
+                formModel: read_ui_formModel,
+                formSubmitEffect: read_ui_formSubmitEffect,
+                formSkipped: read_ui_formSkipped
+              }
+            },
+            params
+          ),
+    [
+      read_draft_page,
+      read_draft_selected,
+      read_project_state,
+      read_ui_locale,
+      read_ui_formModel,
+      read_ui_formSubmitEffect,
+      read_ui_formSkipped,
+      params
+    ]
+  )
+}
 const sharedDerive_event_chains_view = new SharedDeriveResult()
 export function useDerive_event_chains_view(params?: Readonly<Record<string, unknown>>) {
   const read_draft_page = useSelect(store_draft, sel_draft_page)
@@ -1458,31 +1522,6 @@ export function useDerive_layer_extras_view(params?: Readonly<Record<string, unk
       read_ui_extrasDraft,
       params
     ]
-  )
-}
-const sharedDerive_model_generator_view = new SharedDeriveResult()
-export function useDerive_model_generator_view(params?: Readonly<Record<string, unknown>>) {
-  const read_project_state = useSelect(store_project, sel_project_state)
-  const read_ui_generatorModel = useSelect(store_ui, sel_ui_generatorModel)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_model_generator_view.read(
-            [read_project_state, read_ui_generatorModel],
-            {
-              project: { state: read_project_state },
-              ui: { generatorModel: read_ui_generatorModel }
-            },
-            compute_model_generator_view as any
-          )
-        : (compute_model_generator_view as any)(
-            {
-              project: { state: read_project_state },
-              ui: { generatorModel: read_ui_generatorModel }
-            },
-            params
-          ),
-    [read_project_state, read_ui_generatorModel, params]
   )
 }
 const sharedDerive_code_view = new SharedDeriveResult()
@@ -1942,6 +1981,49 @@ export function useDerive_agent_map_view(params?: Readonly<Record<string, unknow
     [read_ui_agentFocus, read_ui_agentActivity, params]
   )
 }
+const sharedDerive_binding_picker_view = new SharedDeriveResult()
+export function useDerive_binding_picker_view(params?: Readonly<Record<string, unknown>>) {
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_bindingPicker = useSelect(store_ui, sel_ui_bindingPicker)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_binding_picker_view.read(
+            [
+              read_draft_page,
+              read_draft_selected,
+              read_project_state,
+              read_ui_locale,
+              read_ui_bindingPicker
+            ],
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: { state: read_project_state },
+              ui: { locale: read_ui_locale, bindingPicker: read_ui_bindingPicker }
+            },
+            compute_binding_picker_view as any
+          )
+        : (compute_binding_picker_view as any)(
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: { state: read_project_state },
+              ui: { locale: read_ui_locale, bindingPicker: read_ui_bindingPicker }
+            },
+            params
+          ),
+    [
+      read_draft_page,
+      read_draft_selected,
+      read_project_state,
+      read_ui_locale,
+      read_ui_bindingPicker,
+      params
+    ]
+  )
+}
 
 // models
 export const model_studio_action = {
@@ -2338,6 +2420,15 @@ export const run_designer_apply = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
+export const run_binding_picker = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_binding_picker({
+    detail: detail as never,
+    stores: { draft: store_draft, ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
 export const run_patch_node = (detail?: unknown, signal?: AbortSignal) => {
   return effect_patch_node({
     detail: detail as never,
@@ -2367,6 +2458,15 @@ export const run_set_fragment_param = (detail?: unknown, signal?: AbortSignal) =
 }
 export const run_apply_layout = (detail?: unknown, signal?: AbortSignal) => {
   return effect_apply_layout({
+    detail: detail as never,
+    stores: { draft: store_draft, project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_data_generate = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_data_generate({
     detail: detail as never,
     stores: { draft: store_draft, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
@@ -2424,15 +2524,6 @@ export const run_edit_extras = (detail?: unknown, signal?: AbortSignal) => {
     detail: detail as never,
     stores: { draft: store_draft, ui: store_ui },
     resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_apply_expressive = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_apply_expressive({
-    detail: detail as never,
-    stores: { draft: store_draft, project: store_project, ui: store_ui },
-    resources: { 'dev-server': resource_dev_server } as never,
     raise: raiseAppError,
     signal
   })

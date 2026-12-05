@@ -123,7 +123,7 @@ export function computeEventChainsView(stores: {
   const node = page && state && selected ? locate(page.root, selected)?.node : undefined
   if (!page || !state || !selected || !node) return { readOnly, ...MARKS, chains: [] }
   /** Units in scope of the node. */
-  const materials = collectProjectMaterials(state, page, selected)
+  const materials = collectProjectMaterials(state)
   /** Events with a chain row. */
   const events = handledEvents(
     lookupPart(materials.partLookup, node.part)?.config?.events ?? [],

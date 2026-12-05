@@ -48,17 +48,13 @@ function formValue(fields: IExtrasFields, node: INode): Record<string, unknown> 
   }
 }
 
-/** Template layer of `fields` over the stored one; undefined while its rows are not bound. */
+/**
+ * Template layer with the row subscription of `fields` over the stored one; undefined while the
+ * node has no list template (its source is chosen in the data section).
+ */
 function templateValue(fields: IExtrasFields, node: INode): INode['template'] {
-  /** Rows binding. */
-  const rows = typedBinding(text(fields, 'tplStore'), text(fields, 'tplField'))
-  if (rows === undefined) return undefined
-  return {
-    ...node.template,
-    rows,
-    itemKey: text(fields, 'tplItemKey') || EXTRAS_DEFAULTS.tplItemKey,
-    rowSubscribe: fields.tplRowSubscribe === true
-  }
+  if (node.template === undefined) return undefined
+  return { ...node.template, rowSubscribe: fields.tplRowSubscribe === true }
 }
 
 /** Value written by `section`: undefined removes the layer. */

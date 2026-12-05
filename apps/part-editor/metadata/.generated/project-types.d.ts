@@ -29,12 +29,13 @@ export type IProjectDeriveId =
   | 'fragment-param-view'
   | 'fragment-save-view'
   | 'outline-view'
+  | 'binding-picker-view'
   | 'surface-view'
   | 'palette'
+  | 'data-builder-view'
   | 'event-chains-view'
   | 'editor-bar-view'
   | 'code-view'
-  | 'model-generator-view'
   | 'integrations-view'
   | 'presets-view'
   | 'fragments-view'
@@ -55,6 +56,7 @@ export type IProjectEffectId =
   | 'select-node'
   | 'hover-node'
   | 'set-theme'
+  | 'binding-picker'
   | 'preset-block-draft'
   | 'open-fragment-editor'
   | 'create-unit'
@@ -69,7 +71,6 @@ export type IProjectEffectId =
   | 'switch-target'
   | 'designer-field'
   | 'redo'
-  | 'apply-expressive'
   | 'graph-open-editor'
   | 'undo'
   | 'patch-node'
@@ -95,6 +96,7 @@ export type IProjectEffectId =
   | 'set-fragment-param'
   | 'save-store'
   | 'apply-preset-block'
+  | 'data-generate'
   | 'apply-state'
   | 'toggle-step-more'
   | 'designer-save'
@@ -434,12 +436,13 @@ export type IProjectUnitExports = {
   readonly 'derive:fragment-param-view': 'computeFragmentParamView'
   readonly 'derive:fragment-save-view': 'computeFragmentSaveView'
   readonly 'derive:outline-view': 'computeOutlineView'
+  readonly 'derive:binding-picker-view': 'computeBindingPickerView'
   readonly 'derive:surface-view': 'computeSurfaceView'
   readonly 'derive:palette': 'computePalette'
+  readonly 'derive:data-builder-view': 'computeDataBuilderView'
   readonly 'derive:event-chains-view': 'computeEventChainsView'
   readonly 'derive:editor-bar-view': 'computeEditorBarView'
   readonly 'derive:code-view': 'computeCodeView'
-  readonly 'derive:model-generator-view': 'computeModelGeneratorView'
   readonly 'derive:integrations-view': 'computeIntegrationsView'
   readonly 'derive:presets-view': 'computePresetsView'
   readonly 'derive:fragments-view': 'computeFragmentsView'
@@ -473,6 +476,7 @@ export type IProjectUnitExports = {
   readonly 'effect:select-node': 'selectNode'
   readonly 'effect:hover-node': 'hoverNode'
   readonly 'effect:set-theme': 'resolveThemeMode' | 'applyThemeToDocument' | 'setTheme'
+  readonly 'effect:binding-picker': 'bindingPicker'
   readonly 'effect:preset-block-draft': 'presetBlockDraft'
   readonly 'effect:open-fragment-editor': 'openFragmentEditor'
   readonly 'effect:create-unit': 'createUnit'
@@ -487,7 +491,6 @@ export type IProjectUnitExports = {
   readonly 'effect:switch-target': 'switchTarget'
   readonly 'effect:designer-field': 'designerField'
   readonly 'effect:redo': 'redoDraft'
-  readonly 'effect:apply-expressive': 'applyExpressive'
   readonly 'effect:graph-open-editor': 'graphOpenEditor'
   readonly 'effect:undo': 'undoDraft'
   readonly 'effect:patch-node': 'patchNode'
@@ -513,6 +516,7 @@ export type IProjectUnitExports = {
   readonly 'effect:set-fragment-param': 'setFragmentParam'
   readonly 'effect:save-store': 'saveStore'
   readonly 'effect:apply-preset-block': 'applyPresetBlock'
+  readonly 'effect:data-generate': 'dataGenerate'
   readonly 'effect:apply-state': 'applyState'
   readonly 'effect:toggle-step-more': 'toggleStepMore'
   readonly 'effect:designer-save': 'designerSave'
@@ -556,6 +560,7 @@ export type IProjectUnitExports = {
   readonly 'helper:designer-region-view': 'inspectorView'
   readonly 'helper:step-edit-ops': 'isStepEdit'
   readonly 'helper:step-values': 'ARG_NONE' | 'argValue' | 'looseJsonText' | 'keepStepType'
+  readonly 'helper:binding-picker': 'pickerGroups'
   readonly 'helper:designer-sources': 'NO_PAGE' | 'layoutList' | 'gapSteps' | 'pageOptions'
   readonly 'helper:bar-segment-specs': 'MODE_SEGMENTS' | 'SNAP_SEGMENTS' | 'WIDTH_SEGMENTS'
   readonly 'helper:draft-ops':
@@ -1022,6 +1027,17 @@ export type IProjectEffectContextMap = {
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
   }
+  readonly 'binding-picker': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: {
+      readonly draft: IStoreHandle<IProjectStoreState_draft>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+    }
+    readonly resources: {}
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
   readonly 'preset-block-draft': {
     readonly detail: IProjectModel_studio_action
     readonly stores: { readonly presets: IStoreHandle<IProjectStoreState_presets> }
@@ -1148,18 +1164,6 @@ export type IProjectEffectContextMap = {
   }
   readonly redo: {
     readonly detail: IProjectModel_studio_void
-    readonly stores: {
-      readonly draft: IStoreHandle<IProjectStoreState_draft>
-      readonly project: IStoreHandle<IProjectStoreState_project>
-      readonly ui: IStoreHandle<IProjectStoreState_ui>
-    }
-    readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
-    readonly features?: {}
-    readonly raise: IErrorRaiser<string>
-    readonly signal?: AbortSignal
-  }
-  readonly 'apply-expressive': {
-    readonly detail: IProjectModel_studio_action
     readonly stores: {
       readonly draft: IStoreHandle<IProjectStoreState_draft>
       readonly project: IStoreHandle<IProjectStoreState_project>
@@ -1429,6 +1433,18 @@ export type IProjectEffectContextMap = {
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
   }
+  readonly 'data-generate': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: {
+      readonly draft: IStoreHandle<IProjectStoreState_draft>
+      readonly project: IStoreHandle<IProjectStoreState_project>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+    }
+    readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
   readonly 'apply-state': {
     readonly detail: IProjectModel_studio_action
     readonly stores: {
@@ -1687,11 +1703,21 @@ export type IProjectDeriveDepsMap = {
     readonly project: IProjectStoreState_project
     readonly ui: IProjectStoreState_ui
   }
+  readonly 'binding-picker-view': {
+    readonly draft: IProjectStoreState_draft
+    readonly project: IProjectStoreState_project
+    readonly ui: IProjectStoreState_ui
+  }
   readonly 'surface-view': {
     readonly draft: IProjectStoreState_draft
     readonly ui: IProjectStoreState_ui
   }
   readonly palette: {
+    readonly project: IProjectStoreState_project
+    readonly ui: IProjectStoreState_ui
+  }
+  readonly 'data-builder-view': {
+    readonly draft: IProjectStoreState_draft
     readonly project: IProjectStoreState_project
     readonly ui: IProjectStoreState_ui
   }
@@ -1706,10 +1732,6 @@ export type IProjectDeriveDepsMap = {
     readonly ui: IProjectStoreState_ui
   }
   readonly 'code-view': { readonly project: IProjectStoreState_project }
-  readonly 'model-generator-view': {
-    readonly project: IProjectStoreState_project
-    readonly ui: IProjectStoreState_ui
-  }
   readonly 'integrations-view': {
     readonly project: IProjectStoreState_project
     readonly ui: IProjectStoreState_ui
