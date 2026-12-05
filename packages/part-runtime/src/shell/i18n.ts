@@ -85,18 +85,20 @@ function createUnsubscribe(listeners: Set<() => void>, listener: () => void): ()
   }
 }
 
-/** Copies readonly initial catalogs into mutable `Map` storage so lazy loads merge cleanly. */
-function cloneInitialCatalogs(
+/**
+ * Indexes the initial catalogs by namespace and locale. Message records are kept by reference, not
+ * copied: the runtime never writes into a record (a lazy load builds a new one), so boot costs
+ * nothing per message.
+ */
+function indexInitialCatalogs(
   catalogs: II18nCatalogs
-): Map<string, Map<string, Record<string, string>>> {
+): Map<string, Map<string, Readonly<Record<string, string>>>> {
   /** Mutable namespace -> locale -> messages map. */
-  const out = new Map<string, Map<string, Record<string, string>>>()
+  const out = new Map<string, Map<string, Readonly<Record<string, string>>>>()
   for (const [ns, locales] of Object.entries(catalogs)) {
     /** Locale map for `ns`. */
-    const localeMap = new Map<string, Record<string, string>>()
-    for (const [locale, messages] of Object.entries(locales)) {
-      localeMap.set(locale, { ...messages })
-    }
+    const localeMap = new Map<string, Readonly<Record<string, string>>>()
+    for (const [locale, messages] of Object.entries(locales)) localeMap.set(locale, messages)
     out.set(ns, localeMap)
   }
   return out
@@ -127,7 +129,7 @@ export class I18nRuntime {
   /** Optional `localStorage` key for persisting active locale. */
   readonly #persistKey: string | undefined
   /** Active message catalogs indexed by `namespace -> locale -> key -> template`. */
-  readonly #catalogs: Map<string, Map<string, Record<string, string>>>
+  readonly #catalogs: Map<string, Map<string, Readonly<Record<string, string>>>>
   /** Registered lazy catalog loaders indexed by `locale -> namespace -> loader`. */
   readonly #lazyLoaders = new Map<string, Map<string, II18nLazyLoader>>()
   /** Completed lazy `(locale, namespace)` keys. */
@@ -146,7 +148,7 @@ export class I18nRuntime {
     this.#defaultLocale = defaultLocale
     this.#defaultBase = baseLocaleTag(defaultLocale)
     this.#persistKey = options?.persistKey
-    this.#catalogs = cloneInitialCatalogs(catalogs)
+    this.#catalogs = indexInitialCatalogs(catalogs)
     /** Explicit `?lang=` override when the catalog supports that locale. */
     const urlLocale = readUrlLocaleOverride(catalogs)
     /** Restored persisted locale when `persistKey` is configured and non-empty. */
@@ -181,7 +183,7 @@ export class I18nRuntime {
     locales: Readonly<Record<string, Readonly<Record<string, string>>>>
   ): void {
     /** Fresh mutable locale table for `ns`. */
-    const localeMap = new Map<string, Record<string, string>>()
+    const localeMap = new Map<string, Readonly<Record<string, string>>>()
     for (const [locale, messages] of Object.entries(locales)) {
       localeMap.set(locale, { ...messages })
     }
@@ -341,16 +343,14 @@ export class I18nRuntime {
     try {
       /** Loaded message entries for `(ns, locale)`. */
       const messages = await loader()
-      /** Mutable locale map for `ns`. */
+      /** Locale map for `ns`. */
       let nsMap = this.#catalogs.get(ns)
       if (nsMap === undefined) {
-        nsMap = new Map<string, Record<string, string>>()
+        nsMap = new Map<string, Readonly<Record<string, string>>>()
         this.#catalogs.set(ns, nsMap)
       }
-      /** Existing messages record for `locale`. */
-      const existing = nsMap.get(locale)
-      if (existing !== undefined) Object.assign(existing, messages)
-      else nsMap.set(locale, { ...messages })
+      // A new record: the existing one may be the app's own catalog object.
+      nsMap.set(locale, { ...nsMap.get(locale), ...messages })
       this.#loadedLazy.add(key)
       this.#notify()
     } catch (error) {
