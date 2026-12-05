@@ -25,9 +25,13 @@ function put(root: string, rel: string, text: string): void {
 
 /**
  * Checks a project whose `home` page root is `pageNode` and whose `boxed` fragment root is
- * `fragmentNode`.
+ * `fragmentNode`; the fragment declares `fragmentProps`.
  */
-async function unknownPropFindings(pageNode: unknown, fragmentNode: unknown): Promise<IFinding[]> {
+async function unknownPropFindings(
+  pageNode: unknown,
+  fragmentNode: unknown,
+  fragmentProps: Record<string, string> = {}
+): Promise<IFinding[]> {
   /** Project folder. */
   const root = mkdtempSync(join(tmpdir(), 'node-prop-'))
   temps.push(root)
@@ -42,7 +46,7 @@ async function unknownPropFindings(pageNode: unknown, fragmentNode: unknown): Pr
     'stores/copy.ts',
     `import { defineStore } from '@migaia/part-host'\nexport default defineStore({ initial: { caption: 'Hi' } })\n`
   )
-  put(root, 'fragments/boxed.json', JSON.stringify({ id: 'boxed', root: fragmentNode }))
+  put(root, 'fragments/boxed.json', JSON.stringify({ id: 'boxed', props: fragmentProps, root: fragmentNode }))
   put(root, 'pages/home.json', JSON.stringify({ id: 'home', route: '/', root: pageNode }))
   return checkProject(await scanProject(root)).filter(
     (finding) => finding.code === 'NODE_PROP_UNKNOWN'
@@ -88,5 +92,19 @@ describe('node props a part does not declare', () => {
     })
     expect(findings.map((finding) => finding.address)).toEqual(['fragment:boxed'])
     expect(findings[0]?.message).toContain('"tone"')
+  })
+
+  it('accepts a prop the used fragment declares and still reports one it does not', async () => {
+    /** Fragment root reading the `caption` prop its host passes. */
+    const inner = { id: 'inner', part: 'label', props: { text: { $prop: 'caption' } } }
+    /** Findings for a page node that uses the fragment with its declared prop and a stray one. */
+    const findings = await unknownPropFindings(
+      { id: 'use', part: 'label', fragment: 'boxed', props: { caption: 'Hi', tone: 'muted' } },
+      inner,
+      { caption: 'string' }
+    )
+    expect(findings.map((finding) => finding.address)).toEqual(['node:home/use'])
+    expect(findings[0]?.message).toContain('"tone"')
+    expect(findings[0]?.message).not.toContain('"caption"')
   })
 })

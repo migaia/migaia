@@ -287,7 +287,9 @@ const UNIVERSAL_NODE_PROPS = new Set(['className', 'style'])
 
 /**
  * Reports each prop or bind key of `node` that its resolved part does not declare
- * (`NODE_PROP_UNKNOWN`) at `address`. Nodes whose part does not resolve are reported elsewhere.
+ * (`NODE_PROP_UNKNOWN`) at `address`. A node that uses a fragment may also set the props that
+ * fragment declares, since those reach the fragment's `{ $prop }` reads. Nodes whose part does not
+ * resolve are reported elsewhere.
  */
 export function reportUnknownNodeProps(
   project: IProject,
@@ -302,8 +304,13 @@ export function reportUnknownNodeProps(
   if (res.status !== 'found' || res.unit.config.kind !== 'part') return
   /** Props the part declares. */
   const declared = res.unit.config.props ?? {}
+  /** Props the used fragment declares; empty when the node uses none or it does not resolve. */
+  const fragmentProps =
+    typeof node.fragment === 'string'
+      ? (resolveFragmentUnit(project, node.fragment)?.definition.props ?? {})
+      : {}
   for (const key of [...Object.keys(node.props ?? {}), ...Object.keys(node.bind ?? {})]) {
-    if (key in declared || UNIVERSAL_NODE_PROPS.has(key)) continue
+    if (key in declared || key in fragmentProps || UNIVERSAL_NODE_PROPS.has(key)) continue
     findings.push({
       level: 'error',
       path,
