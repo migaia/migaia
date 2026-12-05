@@ -250,6 +250,33 @@ describe('10-part GPU shader material library in real Chromium', () => {
     }
   })
 
+  it('keeps drawing on Canvas2D after the browser takes its WebGL2 context away', async () => {
+    injectedStyle = installThemeTokens()
+    document.documentElement.dataset.theme = 'dark'
+    const mount = mountNode(
+      createElement(GraphicsStarField, { width: 240, height: 120, testId: 'lost-star-field' })
+    )
+    /** Material host whose WebGL2 context the browser reclaims, as it does past its context cap. */
+    const el = mount.container.querySelector<HTMLElement>('[data-testid="lost-star-field"]')!
+    expect(el.dataset.graphicsMode).toBe('webgl2')
+    el.querySelector('canvas')!
+      .getContext('webgl2')!
+      .getExtension('WEBGL_lose_context')!
+      .loseContext()
+    await new Promise((resolve) => setTimeout(resolve, 80))
+    expect(el.dataset.graphicsMode).toBe('canvas2d')
+    /**
+     * Canvases the host still shows; the lost WebGL2 canvas must not stay on screen as a blank
+     * tile.
+     */
+    const shown = [...el.querySelectorAll('canvas')].filter(
+      (canvas) => getComputedStyle(canvas).display !== 'none'
+    )
+    expect(shown).toHaveLength(1)
+    expect(shown[0]!.getContext('2d')).not.toBeNull()
+    expect(shown[0]!.width).toBeGreaterThan(0)
+  })
+
   it('stays static under prefers-reduced-motion: reduce and pauses shared scheduler when hidden', async () => {
     injectedStyle = installThemeTokens()
     document.documentElement.dataset.theme = 'dark'

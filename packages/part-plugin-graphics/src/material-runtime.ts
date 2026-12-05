@@ -186,8 +186,8 @@ function linkMaterialProgram(gl: WebGL2RenderingContext, fragment: string): WebG
 export class MaterialCanvasController {
   /** Host wrapper receiving `data-graphics-*` verification attributes. */
   readonly #host: HTMLElement
-  /** Target canvas element rendered via WebGL2 or Canvas2D. */
-  readonly #canvas: HTMLCanvasElement
+  /** Canvas the material draws on; a lost WebGL2 canvas is replaced by a Canvas2D one. */
+  #canvas: HTMLCanvasElement
   /** Material specification (shader source, 2D fallback, uniforms). */
   readonly #spec: IMaterialSpec
   /** Active material prop values. */
@@ -216,6 +216,12 @@ export class MaterialCanvasController {
   #startTime = typeof performance !== 'undefined' ? performance.now() : 0
   /** Whether one-shot animation (e.g., `pulse`) is currently active. */
   #oneShotUntil = 0
+  /**
+   * Listener for the browser taking the WebGL2 context away, which it does to the oldest context
+   * once a page holds more than its cap. A field initializer keeps it one stable function to
+   * remove.
+   */
+  readonly #onContextLost = (): void => this.#fallBackTo2d()
 
   constructor(
     host: HTMLElement,
@@ -277,6 +283,7 @@ export class MaterialCanvasController {
     this.#unsubTheme = undefined
     this.#resizeObserver?.disconnect()
     this.#resizeObserver = undefined
+    this.#canvas.removeEventListener('webglcontextlost', this.#onContextLost)
     if (this.#gl !== null) {
       if (this.#vao !== null) this.#gl.deleteVertexArray(this.#vao)
       if (this.#program !== null) this.#gl.deleteProgram(this.#program)
@@ -301,11 +308,35 @@ export class MaterialCanvasController {
         this.#program = program
         this.#vao = gl.createVertexArray()
         this.#host.dataset.graphicsMode = 'webgl2'
+        this.#canvas.addEventListener('webglcontextlost', this.#onContextLost)
         return
       }
     }
     this.#ctx2d = this.#canvas.getContext('2d')
     this.#host.dataset.graphicsMode = 'canvas2d'
+  }
+
+  /**
+   * Swaps a canvas whose WebGL2 context was lost for a fresh Canvas2D one and repaints, so the part
+   * keeps showing its material instead of a blank tile. A canvas that once held WebGL2 cannot give
+   * a 2D context, so the lost canvas is hidden and a new one takes its place in the host.
+   */
+  #fallBackTo2d(): void {
+    if (this.#disposed) return
+    this.#canvas.removeEventListener('webglcontextlost', this.#onContextLost)
+    this.#canvas.style.display = 'none'
+    /** Replacement canvas drawn with Canvas2D. */
+    const fresh = document.createElement('canvas')
+    fresh.style.cssText = 'width: 100%; height: 100%; display: block;'
+    this.#host.appendChild(fresh)
+    this.#canvas = fresh
+    this.#gl = null
+    this.#program = null
+    this.#vao = null
+    this.#ctx2d = fresh.getContext('2d')
+    this.#host.dataset.graphicsMode = 'canvas2d'
+    this.#syncSize()
+    this.#renderFrame(this.#nowSec())
   }
 
   /** Synchronizes backing canvas dimensions with element CSS size and devicePixelRatio. */
