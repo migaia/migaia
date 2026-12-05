@@ -7,6 +7,7 @@ export default defineProjectConfig({
     'layout',
     'motion',
     'graphics',
+    'chart-recharts',
     'router',
     'shell',
     'devtools',
