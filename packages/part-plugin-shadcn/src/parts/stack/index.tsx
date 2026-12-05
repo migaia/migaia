@@ -12,9 +12,11 @@ import {
   GAP_CLASSES,
   JUSTIFY_CLASSES,
   PADDING_CLASSES,
+  STACK_ELEMENTS,
   type IStackAlign,
   type IStackDirection,
-  type IStackJustify
+  type IStackJustify,
+  type StackElement
 } from '../../ui/stack-layout.ts'
 
 /** Props accepted by `ShadcnStack`. */
@@ -25,6 +27,7 @@ type IShadcnStackProps = {
   readonly justify?: IStackJustify
   readonly wrap?: boolean
   readonly padding?: string | number
+  readonly element?: StackElement
   readonly testId?: string
   readonly onPointerMove?: (detail: {
     readonly pointerX: number
@@ -34,7 +37,7 @@ type IShadcnStackProps = {
 } & IRootProps
 
 /** Reports the pointer through `props.onPointerMove` as coordinates normalized to `[-1, 1]`. */
-function reportStackPointer(props: IShadcnStackProps, ev: PointerEvent<HTMLDivElement>): void {
+function reportStackPointer(props: IShadcnStackProps, ev: PointerEvent<HTMLElement>): void {
   /** Stack box the pointer moves over. */
   const rect = ev.currentTarget.getBoundingClientRect()
   props.onPointerMove?.({
@@ -56,6 +59,10 @@ export default definePart({
     justify: { type: 'string', options: ['start', 'center', 'end', 'between', 'around', 'evenly'] },
     wrap: 'boolean',
     padding: { type: 'string', options: ['0', '1', '2', '3', '4', '6'] },
+    element: {
+      type: 'string',
+      options: ['div', 'header', 'nav', 'section', 'footer', 'aside', 'main']
+    },
     className: 'string',
     testId: 'string'
   },
@@ -72,7 +79,7 @@ export default definePart({
       en: 'Flexbox row or column container with gap, alignment, and wrap options.'
     },
     examples: [
-      { direction: 'row', gap: '2', align: 'center' },
+      { direction: 'row', gap: '2', align: 'center', element: 'nav' },
       { justify: 'start', wrap: true, padding: '0', className: 'w-full', testId: 'shadcn-stack' }
     ],
     dropConstraints: { accepts: ['*'] }
@@ -105,14 +112,16 @@ export function ShadcnStack(props: IShadcnStackProps) {
   const mergedStyle = buildStackStyle(props.style, gapKey, paddingKey)
   /** Optional explicit `data-testid` override when `testId` prop is supplied. */
   const testAttr = props.testId !== undefined ? { 'data-testid': props.testId } : undefined
+  /** Element rendered: the named landmark, else a plain box. */
+  const Element = ownEntry(STACK_ELEMENTS, props.element) ?? 'div'
   /** Pointer handler, attached only when a listener asks for pointer reports. */
   const handlePointerMove =
     props.onPointerMove !== undefined
-      ? (ev: PointerEvent<HTMLDivElement>) => reportStackPointer(props, ev)
+      ? (ev: PointerEvent<HTMLElement>) => reportStackPointer(props, ev)
       : undefined
 
   return (
-    <div
+    <Element
       {...(props.attrs as object)}
       {...testAttr}
       style={mergedStyle}
@@ -129,6 +138,6 @@ export function ShadcnStack(props: IShadcnStackProps) {
       )}
     >
       {props.children}
-    </div>
+    </Element>
   )
 }

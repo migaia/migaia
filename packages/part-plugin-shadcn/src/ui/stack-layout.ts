@@ -76,3 +76,16 @@ export function buildStackStyle(
     ...(customPadding ? { padding: paddingKey } : undefined)
   }
 }
+
+/** Elements a stack may render as: a plain box or one of the landmark sections. */
+export const STACK_ELEMENTS = {
+  div: 'div',
+  header: 'header',
+  nav: 'nav',
+  section: 'section',
+  footer: 'footer',
+  aside: 'aside',
+  main: 'main'
+} as const
+
+export type StackElement = keyof typeof STACK_ELEMENTS
