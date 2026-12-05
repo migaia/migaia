@@ -1691,7 +1691,7 @@
       "path": "helpers/fragment-param-fields.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/fragment-param-fields.ts",
-        "line": 77,
+        "line": 73,
         "column": 16
       },
       "origin": "project"

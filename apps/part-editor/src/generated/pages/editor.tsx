@@ -3438,7 +3438,7 @@ const Node_outline_node_menu = memo(function Node_outline_node_menu(nodeProps: {
     async (detail?: unknown) => {
       const __gen = ++genRef_openChange.current
       try {
-        if (Boolean(detail)) {
+        if (detail) {
           await run_select_node({ id: (item as any)?.['nodeId'], scroll: false })
           if (!mountedRef.current || genRef_openChange.current !== __gen) return
         }
@@ -5930,7 +5930,7 @@ const Node_prop_field_zh_input = memo(function Node_prop_field_zh_input(nodeProp
     async (_detail?: unknown) => {
       const __gen = ++genRef_blur.current
       try {
-        if (Boolean((item as any)?.['textChanged'])) {
+        if ((item as any)?.['textChanged']) {
           await run_patch_node({
             op: 'i18n-text',
             kind: 'prop',
@@ -5955,7 +5955,7 @@ const Node_prop_field_zh_input = memo(function Node_prop_field_zh_input(nodeProp
     async (_detail?: unknown) => {
       const __gen = ++genRef_submit.current
       try {
-        if (Boolean((item as any)?.['textChanged'])) {
+        if ((item as any)?.['textChanged']) {
           await run_patch_node({
             op: 'i18n-text',
             kind: 'prop',
@@ -6067,7 +6067,7 @@ const Node_prop_field_en_input = memo(function Node_prop_field_en_input(nodeProp
     async (_detail?: unknown) => {
       const __gen = ++genRef_blur.current
       try {
-        if (Boolean((item as any)?.['textChanged'])) {
+        if ((item as any)?.['textChanged']) {
           await run_patch_node({
             op: 'i18n-text',
             kind: 'prop',
@@ -6092,7 +6092,7 @@ const Node_prop_field_en_input = memo(function Node_prop_field_en_input(nodeProp
     async (_detail?: unknown) => {
       const __gen = ++genRef_submit.current
       try {
-        if (Boolean((item as any)?.['textChanged'])) {
+        if ((item as any)?.['textChanged']) {
           await run_patch_node({
             op: 'i18n-text',
             kind: 'prop',
@@ -8475,7 +8475,7 @@ const Node_column_cell_props_input = memo(function Node_column_cell_props_input(
     async (_detail?: unknown) => {
       const __gen = ++genRef_blur.current
       try {
-        if (Boolean((item as any)?.['cellPropsChanged'])) {
+        if ((item as any)?.['cellPropsChanged']) {
           await run_patch_node({
             op: 'column-update',
             index: (item as any)?.['index'],
@@ -9736,7 +9736,7 @@ const Node_step_arg_text_zh = memo(function Node_step_arg_text_zh(nodeProps: {
     async (_detail?: unknown) => {
       const __gen = ++genRef_blur.current
       try {
-        if (Boolean((item as any)?.['changed'])) {
+        if ((item as any)?.['changed']) {
           await run_patch_node({
             op: 'i18n-text',
             kind: 'step',
@@ -9762,7 +9762,7 @@ const Node_step_arg_text_zh = memo(function Node_step_arg_text_zh(nodeProps: {
     async (_detail?: unknown) => {
       const __gen = ++genRef_submit.current
       try {
-        if (Boolean((item as any)?.['changed'])) {
+        if ((item as any)?.['changed']) {
           await run_patch_node({
             op: 'i18n-text',
             kind: 'step',
@@ -9839,7 +9839,7 @@ const Node_step_arg_text_en = memo(function Node_step_arg_text_en(nodeProps: {
     async (_detail?: unknown) => {
       const __gen = ++genRef_blur.current
       try {
-        if (Boolean((item as any)?.['changed'])) {
+        if ((item as any)?.['changed']) {
           await run_patch_node({
             op: 'i18n-text',
             kind: 'step',
@@ -9865,7 +9865,7 @@ const Node_step_arg_text_en = memo(function Node_step_arg_text_en(nodeProps: {
     async (_detail?: unknown) => {
       const __gen = ++genRef_submit.current
       try {
-        if (Boolean((item as any)?.['changed'])) {
+        if ((item as any)?.['changed']) {
           await run_patch_node({
             op: 'i18n-text',
             kind: 'step',
@@ -11910,7 +11910,7 @@ const Node_boundary_fallback_text_input = memo(function Node_boundary_fallback_t
     async (_detail?: unknown) => {
       const __gen = ++genRef_blur.current
       try {
-        if (Boolean(stepCond_2)) {
+        if (stepCond_2) {
           await run_patch_node({ op: 'boundary', boundary: stepVal_1 })
           if (!mountedRef.current || genRef_blur.current !== __gen) return
         }
@@ -11990,7 +11990,7 @@ const Node_boundary_fallback_input = memo(function Node_boundary_fallback_input(
     async (_detail?: unknown) => {
       const __gen = ++genRef_blur.current
       try {
-        if (Boolean(stepCond_2)) {
+        if (stepCond_2) {
           await run_patch_node({ op: 'boundary', boundary: stepVal_1 })
           if (!mountedRef.current || genRef_blur.current !== __gen) return
         }
@@ -12070,7 +12070,7 @@ const Node_boundary_reset_on_input = memo(function Node_boundary_reset_on_input(
     async (_detail?: unknown) => {
       const __gen = ++genRef_blur.current
       try {
-        if (Boolean(stepCond_2)) {
+        if (stepCond_2) {
           await run_patch_node({ op: 'boundary', boundary: stepVal_1 })
           if (!mountedRef.current || genRef_blur.current !== __gen) return
         }
@@ -12213,7 +12213,7 @@ const Node_extras_field_input = memo(function Node_extras_field_input(nodeProps:
     async (_detail?: unknown) => {
       const __gen = ++genRef_blur.current
       try {
-        if (Boolean((item as any)?.['commits'])) {
+        if ((item as any)?.['commits']) {
           await run_patch_node({ op: 'extras-apply', section: (item as any)?.['section'] })
           if (!mountedRef.current || genRef_blur.current !== __gen) return
         }
@@ -12229,7 +12229,7 @@ const Node_extras_field_input = memo(function Node_extras_field_input(nodeProps:
     async (_detail?: unknown) => {
       const __gen = ++genRef_submit.current
       try {
-        if (Boolean((item as any)?.['commits'])) {
+        if ((item as any)?.['commits']) {
           await run_patch_node({ op: 'extras-apply', section: (item as any)?.['section'] })
           if (!mountedRef.current || genRef_submit.current !== __gen) return
         }
@@ -12337,7 +12337,7 @@ const Node_extras_field_select = memo(function Node_extras_field_select(nodeProp
       try {
         await run_edit_extras({ field: (item as any)?.['field'], value: detail })
         if (!mountedRef.current || genRef_change.current !== __gen) return
-        if (Boolean((item as any)?.['commits'])) {
+        if ((item as any)?.['commits']) {
           await run_patch_node({ op: 'extras-apply', section: (item as any)?.['section'] })
           if (!mountedRef.current || genRef_change.current !== __gen) return
         }
@@ -13130,7 +13130,7 @@ const Node_page_title_zh = memo(function Node_page_title_zh() {
     async (_detail?: unknown) => {
       const __gen = ++genRef_blur.current
       try {
-        if (Boolean(stepCond_4)) {
+        if (stepCond_4) {
           await run_apply_page_settings({
             op: 'text',
             name: 'title',
@@ -13155,7 +13155,7 @@ const Node_page_title_zh = memo(function Node_page_title_zh() {
     async (_detail?: unknown) => {
       const __gen = ++genRef_submit.current
       try {
-        if (Boolean(stepCond_7)) {
+        if (stepCond_7) {
           await run_apply_page_settings({
             op: 'text',
             name: 'title',
@@ -13249,7 +13249,7 @@ const Node_page_title_en = memo(function Node_page_title_en() {
     async (_detail?: unknown) => {
       const __gen = ++genRef_blur.current
       try {
-        if (Boolean(stepCond_4)) {
+        if (stepCond_4) {
           await run_apply_page_settings({
             op: 'text',
             name: 'title',
@@ -13274,7 +13274,7 @@ const Node_page_title_en = memo(function Node_page_title_en() {
     async (_detail?: unknown) => {
       const __gen = ++genRef_submit.current
       try {
-        if (Boolean(stepCond_7)) {
+        if (stepCond_7) {
           await run_apply_page_settings({
             op: 'text',
             name: 'title',
@@ -13400,7 +13400,7 @@ const Node_page_description_zh = memo(function Node_page_description_zh() {
     async (_detail?: unknown) => {
       const __gen = ++genRef_blur.current
       try {
-        if (Boolean(stepCond_4)) {
+        if (stepCond_4) {
           await run_apply_page_settings({
             op: 'text',
             name: 'description',
@@ -13425,7 +13425,7 @@ const Node_page_description_zh = memo(function Node_page_description_zh() {
     async (_detail?: unknown) => {
       const __gen = ++genRef_submit.current
       try {
-        if (Boolean(stepCond_7)) {
+        if (stepCond_7) {
           await run_apply_page_settings({
             op: 'text',
             name: 'description',
@@ -13519,7 +13519,7 @@ const Node_page_description_en = memo(function Node_page_description_en() {
     async (_detail?: unknown) => {
       const __gen = ++genRef_blur.current
       try {
-        if (Boolean(stepCond_4)) {
+        if (stepCond_4) {
           await run_apply_page_settings({
             op: 'text',
             name: 'description',
@@ -13544,7 +13544,7 @@ const Node_page_description_en = memo(function Node_page_description_en() {
     async (_detail?: unknown) => {
       const __gen = ++genRef_submit.current
       try {
-        if (Boolean(stepCond_7)) {
+        if (stepCond_7) {
           await run_apply_page_settings({
             op: 'text',
             name: 'description',

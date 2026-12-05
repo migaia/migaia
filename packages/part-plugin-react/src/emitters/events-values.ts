@@ -165,8 +165,8 @@ function emitRuntimeCondSide(ectx: IEventsEmitCtx, side: unknown, scope: IStepSc
 }
 
 /**
- * Emits a JS boolean expression for a step-level `when` condition evaluated inside an event
- * handler.
+ * Emits the test of the `if` that guards a step with a `when` condition, evaluated inside an event
+ * handler. A bare operand is emitted as is: the `if` coerces it to a boolean.
  */
 export function emitRuntimeCondition(
   ectx: IEventsEmitCtx,
@@ -180,7 +180,7 @@ export function emitRuntimeCondition(
     isItemRef(cond) ||
     isBinding(cond)
   ) {
-    return `Boolean(${emitRuntimeCondSide(ectx, cond, scope)})`
+    return emitRuntimeCondSide(ectx, cond, scope)
   }
   if ('$not' in cond) return `!(${emitRuntimeCondition(ectx, cond.$not, scope)})`
   if ('$and' in cond) {
