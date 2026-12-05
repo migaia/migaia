@@ -34,8 +34,8 @@ import {
   useDerive_fragments_view,
   run_open_fragment_editor,
   useDerive_palette_view,
-  run_toggle_palette_favourite,
   run_record_palette_drag,
+  run_toggle_palette_favourite,
   useDerive_palette,
   useDerive_canvas_view,
   run_hover_node,
@@ -123,7 +123,6 @@ import { ShadcnPopoverContent as Part_shadcn_popover_content } from '@migaia/par
 import { ShadcnPopover as Part_shadcn_popover } from '@migaia/part-plugin-shadcn/parts/popover'
 import { ShadcnBadge as Part_shadcn_badge } from '@migaia/part-plugin-shadcn/parts/badge'
 import { ShadcnKbd as Part_shadcn_kbd } from '@migaia/part-plugin-shadcn/parts/kbd'
-import { ShadcnIcon as Part_shadcn_icon } from '@migaia/part-plugin-shadcn/parts/icon'
 import { ShadcnLinkButton as Part_shadcn_link_button } from '@migaia/part-plugin-shadcn/parts/link-button'
 import { RouterLink as Part_router_link } from '@migaia/part-plugin-router/parts/link'
 import { ShadcnSeparator as Part_shadcn_separator } from '@migaia/part-plugin-shadcn/parts/separator'
@@ -342,7 +341,7 @@ const Node_bar_project = memo(function Node_bar_project() {
     }
   }, [])
   const cond_0 = (useDerive_editor_bar_view() as any)?.['showProjectSelect']
-  const value = (useDerive_toolbar_view() as any)?.['projectId']
+  const bind_value = (useDerive_toolbar_view() as any)?.['projectId']
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_change.current
@@ -356,7 +355,7 @@ const Node_bar_project = memo(function Node_bar_project() {
   }, [])
   if (!cond_0) return null
   return (
-    <Part_shadcn_select value={value} onChange={onChange}>
+    <Part_shadcn_select value={bind_value} onChange={onChange}>
       <Node_bar_project_tip />
       <Node_bar_project_options />
     </Part_shadcn_select>
@@ -366,13 +365,13 @@ const Node_bar_project = memo(function Node_bar_project() {
 /** Node "bar-project-label" · part shadcn:text · pages/editor.json */
 const Node_bar_project_label = memo(function Node_bar_project_label() {
   const cond_0 = (useDerive_editor_bar_view() as any)?.['showProjectLabel']
-  const text = (useDerive_editor_bar_view() as any)?.['projectLabel']
+  const bind_text = (useDerive_editor_bar_view() as any)?.['projectLabel']
   if (!cond_0) return null
   return (
     <Part_shadcn_text
       variant={'inherit'}
       testId={'target-switch'}
-      text={text}
+      text={bind_text}
       className={'max-w-[180px] truncate font-medium text-muted-foreground'}
     />
   )
@@ -503,7 +502,7 @@ const Node_bar_page_switch = memo(function Node_bar_page_switch() {
     }
   }, [])
   const cond_0 = (useDerive_editor_bar_view() as any)?.['showPageSelect']
-  const value = (useDerive_toolbar_view() as any)?.['pageId']
+  const bind_value = (useDerive_toolbar_view() as any)?.['pageId']
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_change.current
@@ -517,7 +516,7 @@ const Node_bar_page_switch = memo(function Node_bar_page_switch() {
   }, [])
   if (!cond_0) return null
   return (
-    <Part_shadcn_select value={value} onChange={onChange}>
+    <Part_shadcn_select value={bind_value} onChange={onChange}>
       <Node_bar_page_switch_tip />
       <Node_bar_page_switch_options />
     </Part_shadcn_select>
@@ -531,8 +530,8 @@ const Node_bar_page_dot = memo(function Node_bar_page_dot() {
 
 /** Node "bar-page-label-text" · part shadcn:text · pages/editor.json */
 const Node_bar_page_label_text = memo(function Node_bar_page_label_text() {
-  const text = (useDerive_editor_bar_view() as any)?.['pageLabel']
-  return <Part_shadcn_text variant={'inherit'} text={text} />
+  const bind_text = (useDerive_editor_bar_view() as any)?.['pageLabel']
+  return <Part_shadcn_text variant={'inherit'} text={bind_text} />
 })
 
 /** Node "bar-page-label" · part shadcn:stack · pages/editor.json */
@@ -555,13 +554,13 @@ const Node_bar_page_label = memo(function Node_bar_page_label() {
 /** Node "bar-add-page-button" · part shadcn:button · pages/editor.json */
 const Node_bar_add_page_button = memo(function Node_bar_add_page_button() {
   const t = useT(i18n)
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   return (
     <Part_shadcn_button
       variant={'outline'}
       testId={'editor-add-page-btn'}
       label={t('studio:addPage')}
-      disabled={disabled}
+      disabled={bind_disabled}
       className={'h-8 shrink-0 rounded-[6px] px-2 text-[11px]'}
     />
   )
@@ -611,12 +610,12 @@ const Node_bar_add_page_btn_tip_desc = memo(function Node_bar_add_page_btn_tip_d
 /** Node "bar-add-page-btn-tip-reason" · part shadcn:text · pages/editor.json */
 const Node_bar_add_page_btn_tip_reason = memo(function Node_bar_add_page_btn_tip_reason() {
   const cond_0 = (useDerive_editor_bar_view() as any)?.['hasAddPageReason']
-  const text = (useDerive_editor_bar_view() as any)?.['addPageReason']
+  const bind_text = (useDerive_editor_bar_view() as any)?.['addPageReason']
   if (!cond_0) return null
   return (
     <Part_shadcn_text
       variant={'inherit'}
-      text={text}
+      text={bind_text}
       className={'text-[11px] leading-snug text-amber-300'}
     />
   )
@@ -689,7 +688,7 @@ const Node_bar_add_page_id_input = memo(function Node_bar_add_page_id_input() {
       mountedRef.current = false
     }
   }, [])
-  const value = (useDerive_editor_bar_view() as any)?.['addPageId']
+  const bind_value = (useDerive_editor_bar_view() as any)?.['addPageId']
   const attr_aria_label = t('studio:addPageIdLabel')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const genRef_change = useRef(0)
@@ -706,7 +705,7 @@ const Node_bar_add_page_id_input = memo(function Node_bar_add_page_id_input() {
   return (
     <Part_shadcn_input
       testId={'add-page-id-input'}
-      value={value}
+      value={bind_value}
       attrs={attrs}
       className={'h-8 font-mono text-xs'}
       onChange={onChange}
@@ -746,7 +745,7 @@ const Node_bar_add_page_route_input = memo(function Node_bar_add_page_route_inpu
       mountedRef.current = false
     }
   }, [])
-  const value = (useDerive_editor_bar_view() as any)?.['addPageRoute']
+  const bind_value = (useDerive_editor_bar_view() as any)?.['addPageRoute']
   const attr_aria_label = t('studio:addPageRouteLabel')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const genRef_change = useRef(0)
@@ -763,7 +762,7 @@ const Node_bar_add_page_route_input = memo(function Node_bar_add_page_route_inpu
   return (
     <Part_shadcn_input
       testId={'add-page-route-input'}
-      value={value}
+      value={bind_value}
       attrs={attrs}
       className={'h-8 font-mono text-xs'}
       onChange={onChange}
@@ -803,7 +802,7 @@ const Node_bar_add_page_name_input = memo(function Node_bar_add_page_name_input(
       mountedRef.current = false
     }
   }, [])
-  const value = (useDerive_editor_bar_view() as any)?.['addPageTitle']
+  const bind_value = (useDerive_editor_bar_view() as any)?.['addPageTitle']
   const attr_aria_label = t('studio:addPageNameLabel')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const genRef_change = useRef(0)
@@ -821,7 +820,7 @@ const Node_bar_add_page_name_input = memo(function Node_bar_add_page_name_input(
     <Part_shadcn_input
       testId={'add-page-title-input'}
       placeholder={t('studio:pageTitlePlaceholder')}
-      value={value}
+      value={bind_value}
       attrs={attrs}
       className={'h-8 text-xs'}
       onChange={onChange}
@@ -843,13 +842,13 @@ const ATTRS_bar_add_page_error = { role: 'alert' } as const
 /** Node "bar-add-page-error" · part shadcn:text · pages/editor.json */
 const Node_bar_add_page_error = memo(function Node_bar_add_page_error() {
   const cond_0 = (useDerive_editor_bar_view() as any)?.['hasAddPageError']
-  const text = (useDerive_editor_bar_view() as any)?.['addPageError']
+  const bind_text = (useDerive_editor_bar_view() as any)?.['addPageError']
   if (!cond_0) return null
   return (
     <Part_shadcn_text
       variant={'inherit'}
       testId={'add-page-error'}
-      text={text}
+      text={bind_text}
       attrs={ATTRS_bar_add_page_error}
       className={'text-[11px] text-destructive'}
     />
@@ -969,7 +968,7 @@ const Node_bar_add_page = memo(function Node_bar_add_page() {
       mountedRef.current = false
     }
   }, [])
-  const open = (useDerive_editor_bar_view() as any)?.['addPageOpen']
+  const bind_open = (useDerive_editor_bar_view() as any)?.['addPageOpen']
   const genRef_openChange = useRef(0)
   const onOpenChange = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_openChange.current
@@ -982,7 +981,7 @@ const Node_bar_add_page = memo(function Node_bar_add_page() {
     }
   }, [])
   return (
-    <Part_shadcn_popover open={open} onOpenChange={onOpenChange}>
+    <Part_shadcn_popover open={bind_open} onOpenChange={onOpenChange}>
       <Node_bar_add_page_trigger />
       <Node_bar_add_page_form />
     </Part_shadcn_popover>
@@ -1414,11 +1413,6 @@ const Node_bar_snap_group = memo(function Node_bar_snap_group() {
   )
 })
 
-/** Node "bar-undo-icon" · part shadcn:icon · pages/editor.json */
-const Node_bar_undo_icon = memo(function Node_bar_undo_icon() {
-  return <Part_shadcn_icon name={'undo'} className={'size-3.5'} />
-})
-
 /** Node "bar-undo-button" · part shadcn:button · pages/editor.json */
 const Node_bar_undo_button = memo(function Node_bar_undo_button() {
   const t = useT(i18n)
@@ -1429,7 +1423,7 @@ const Node_bar_undo_button = memo(function Node_bar_undo_button() {
       mountedRef.current = false
     }
   }, [])
-  const disabled = (useDerive_toolbar_view() as any)?.['undoDisabled']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['undoDisabled']
   const attr_aria_label = t('studio:undo')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const genRef_press = useRef(0)
@@ -1447,13 +1441,12 @@ const Node_bar_undo_button = memo(function Node_bar_undo_button() {
     <Part_shadcn_button
       size={'icon'}
       variant={'outline'}
-      disabled={disabled}
+      icon={'undo'}
+      disabled={bind_disabled}
       attrs={attrs}
-      className={'size-8 rounded-[6px]'}
+      className={'size-8 rounded-[6px] [&_svg]:size-3.5'}
       onPress={onPress}
-    >
-      <Node_bar_undo_icon />
-    </Part_shadcn_button>
+    />
   )
 })
 
@@ -1474,10 +1467,10 @@ const Node_bar_undo_tip_name = memo(function Node_bar_undo_tip_name() {
 
 /** Node "bar-undo-tip-keys" · part shadcn:kbd · pages/editor.json */
 const Node_bar_undo_tip_keys = memo(function Node_bar_undo_tip_keys() {
-  const keys = (useDerive_editor_bar_view() as any)?.['undoKeys']
+  const bind_keys = (useDerive_editor_bar_view() as any)?.['undoKeys']
   return (
     <Part_shadcn_kbd
-      keys={keys}
+      keys={bind_keys}
       className={'rounded bg-background/15 px-1 py-0.5 font-mono text-[10px] leading-none'}
     />
   )
@@ -1513,12 +1506,12 @@ const Node_bar_undo_tip_desc = memo(function Node_bar_undo_tip_desc() {
 /** Node "bar-undo-tip-reason" · part shadcn:text · pages/editor.json */
 const Node_bar_undo_tip_reason = memo(function Node_bar_undo_tip_reason() {
   const cond_0 = (useDerive_editor_bar_view() as any)?.['hasUndoReason']
-  const text = (useDerive_editor_bar_view() as any)?.['undoReason']
+  const bind_text = (useDerive_editor_bar_view() as any)?.['undoReason']
   if (!cond_0) return null
   return (
     <Part_shadcn_text
       variant={'inherit'}
-      text={text}
+      text={bind_text}
       className={'text-[11px] leading-snug text-amber-300'}
     />
   )
@@ -1548,11 +1541,6 @@ const Node_bar_undo_tip = memo(function Node_bar_undo_tip() {
   )
 })
 
-/** Node "bar-redo-icon" · part shadcn:icon · pages/editor.json */
-const Node_bar_redo_icon = memo(function Node_bar_redo_icon() {
-  return <Part_shadcn_icon name={'redo'} className={'size-3.5'} />
-})
-
 /** Node "bar-redo-button" · part shadcn:button · pages/editor.json */
 const Node_bar_redo_button = memo(function Node_bar_redo_button() {
   const t = useT(i18n)
@@ -1563,7 +1551,7 @@ const Node_bar_redo_button = memo(function Node_bar_redo_button() {
       mountedRef.current = false
     }
   }, [])
-  const disabled = (useDerive_toolbar_view() as any)?.['redoDisabled']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['redoDisabled']
   const attr_aria_label = t('studio:redo')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const genRef_press = useRef(0)
@@ -1581,13 +1569,12 @@ const Node_bar_redo_button = memo(function Node_bar_redo_button() {
     <Part_shadcn_button
       size={'icon'}
       variant={'outline'}
-      disabled={disabled}
+      icon={'redo'}
+      disabled={bind_disabled}
       attrs={attrs}
-      className={'size-8 rounded-[6px]'}
+      className={'size-8 rounded-[6px] [&_svg]:size-3.5'}
       onPress={onPress}
-    >
-      <Node_bar_redo_icon />
-    </Part_shadcn_button>
+    />
   )
 })
 
@@ -1608,10 +1595,10 @@ const Node_bar_redo_tip_name = memo(function Node_bar_redo_tip_name() {
 
 /** Node "bar-redo-tip-keys" · part shadcn:kbd · pages/editor.json */
 const Node_bar_redo_tip_keys = memo(function Node_bar_redo_tip_keys() {
-  const keys = (useDerive_editor_bar_view() as any)?.['redoKeys']
+  const bind_keys = (useDerive_editor_bar_view() as any)?.['redoKeys']
   return (
     <Part_shadcn_kbd
-      keys={keys}
+      keys={bind_keys}
       className={'rounded bg-background/15 px-1 py-0.5 font-mono text-[10px] leading-none'}
     />
   )
@@ -1647,12 +1634,12 @@ const Node_bar_redo_tip_desc = memo(function Node_bar_redo_tip_desc() {
 /** Node "bar-redo-tip-reason" · part shadcn:text · pages/editor.json */
 const Node_bar_redo_tip_reason = memo(function Node_bar_redo_tip_reason() {
   const cond_0 = (useDerive_editor_bar_view() as any)?.['hasRedoReason']
-  const text = (useDerive_editor_bar_view() as any)?.['redoReason']
+  const bind_text = (useDerive_editor_bar_view() as any)?.['redoReason']
   if (!cond_0) return null
   return (
     <Part_shadcn_text
       variant={'inherit'}
-      text={text}
+      text={bind_text}
       className={'text-[11px] leading-snug text-amber-300'}
     />
   )
@@ -1888,29 +1875,17 @@ const Node_bar_device_width_group = memo(function Node_bar_device_width_group() 
   )
 })
 
-/** Node "bar-problems-dot" · part shadcn:stack · pages/editor.json */
-const Node_bar_problems_dot = memo(function Node_bar_problems_dot() {
-  return <Part_shadcn_stack className={'size-1.5 rounded-full bg-destructive'} />
-})
-
-/** Node "bar-problems-count" · part shadcn:text · pages/editor.json */
-const Node_bar_problems_count = memo(function Node_bar_problems_count() {
-  const text = (useDerive_editor_bar_view() as any)?.['problemCount']
-  return <Part_shadcn_text variant={'inherit'} text={text} />
-})
-
 /** Node "bar-problems-button" · part shadcn:button · pages/editor.json */
 const Node_bar_problems_button = memo(function Node_bar_problems_button() {
+  const bind_label = (useDerive_editor_bar_view() as any)?.['problemCount']
   return (
     <Part_shadcn_button
       size={'sm'}
       variant={'outline'}
       testId={'editor-problems-btn'}
+      label={bind_label}
       className={'h-7 gap-1.5 rounded-[6px] border-destructive/40 px-2 text-xs text-destructive'}
-    >
-      <Node_bar_problems_dot />
-      <Node_bar_problems_count />
-    </Part_shadcn_button>
+    />
   )
 })
 
@@ -2074,19 +2049,19 @@ const Node_bar_problems = memo(function Node_bar_problems() {
 
 /** Node "bar-sync-dot" · part shadcn:stack · pages/editor.json */
 const Node_bar_sync_dot = memo(function Node_bar_sync_dot() {
-  const className = (useDerive_editor_bar_view() as any)?.['syncDotClass']
-  return <Part_shadcn_stack className={className} />
+  const bind_className = (useDerive_editor_bar_view() as any)?.['syncDotClass']
+  return <Part_shadcn_stack className={bind_className} />
 })
 
 /** Node "bar-sync-label" · part shadcn:text · pages/editor.json */
 const Node_bar_sync_label = memo(function Node_bar_sync_label() {
-  const text = (useDerive_editor_bar_view() as any)?.['syncLabel']
-  return <Part_shadcn_text variant={'inherit'} text={text} />
+  const bind_text = (useDerive_editor_bar_view() as any)?.['syncLabel']
+  return <Part_shadcn_text variant={'inherit'} text={bind_text} />
 })
 
 /** Node "bar-sync" · part shadcn:stack · pages/editor.json */
 const Node_bar_sync = memo(function Node_bar_sync() {
-  const className = (useDerive_editor_bar_view() as any)?.['syncClass']
+  const bind_className = (useDerive_editor_bar_view() as any)?.['syncClass']
   const attr_data_write_phase = (useDerive_editor_bar_view() as any)?.['syncPhase']
   const attr_data_write_ms = (useDerive_editor_bar_view() as any)?.['syncWriteMs']
   const attr_data_paint_ms = (useDerive_editor_bar_view() as any)?.['syncPaintMs']
@@ -2104,7 +2079,7 @@ const Node_bar_sync = memo(function Node_bar_sync() {
       gap={'1.5'}
       align={'center'}
       attrs={attrs}
-      className={className}
+      className={bind_className}
     >
       <Node_bar_sync_dot />
       <Node_bar_sync_label />
@@ -2123,8 +2098,8 @@ const Node_bar_sync_trigger = memo(function Node_bar_sync_trigger() {
 
 /** Node "bar-sync-tip-name" · part shadcn:text · pages/editor.json */
 const Node_bar_sync_tip_name = memo(function Node_bar_sync_tip_name() {
-  const text = (useDerive_editor_bar_view() as any)?.['syncText']
-  return <Part_shadcn_text variant={'inherit'} text={text} />
+  const bind_text = (useDerive_editor_bar_view() as any)?.['syncText']
+  return <Part_shadcn_text variant={'inherit'} text={bind_text} />
 })
 
 /** Node "bar-sync-tip-head" · part shadcn:stack · pages/editor.json */
@@ -2179,7 +2154,7 @@ const Node_bar_sync_tip = memo(function Node_bar_sync_tip() {
 /** Node "bar-page-settings-button" · part shadcn:button · pages/editor.json */
 const Node_bar_page_settings_button = memo(function Node_bar_page_settings_button() {
   const t = useT(i18n)
-  const disabled = (useDerive_editor_bar_view() as any)?.['noPageId']
+  const bind_disabled = (useDerive_editor_bar_view() as any)?.['noPageId']
   const onPress = useCallback(async (_detail?: unknown) => {
     try {
       store_ui.setField('tab', 'page')
@@ -2192,7 +2167,7 @@ const Node_bar_page_settings_button = memo(function Node_bar_page_settings_butto
       variant={'outline'}
       testId={'editor-page-settings-btn'}
       label={t('studio:pageSettings')}
-      disabled={disabled}
+      disabled={bind_disabled}
       className={'h-8 rounded-[6px] px-2.5 text-xs'}
       onPress={onPress}
     />
@@ -2311,10 +2286,10 @@ const Node_bar_reload_tip_name = memo(function Node_bar_reload_tip_name() {
 
 /** Node "bar-reload-tip-keys" · part shadcn:kbd · pages/editor.json */
 const Node_bar_reload_tip_keys = memo(function Node_bar_reload_tip_keys() {
-  const keys = (useDerive_editor_bar_view() as any)?.['reloadKeys']
+  const bind_keys = (useDerive_editor_bar_view() as any)?.['reloadKeys']
   return (
     <Part_shadcn_kbd
-      keys={keys}
+      keys={bind_keys}
       className={'rounded bg-background/15 px-1 py-0.5 font-mono text-[10px] leading-none'}
     />
   )
@@ -2373,12 +2348,12 @@ const Node_bar_reload_tip = memo(function Node_bar_reload_tip() {
 /** Node "bar-open-app-link" · part shadcn:link-button · pages/editor.json */
 const Node_bar_open_app_link = memo(function Node_bar_open_app_link() {
   const t = useT(i18n)
-  const href = (useDerive_toolbar_view() as any)?.['openUrl']
+  const bind_href = (useDerive_toolbar_view() as any)?.['openUrl']
   return (
     <Part_shadcn_link_button
       variant={'outline'}
       label={t('studio:openApp')}
-      href={href}
+      href={bind_href}
       className={'h-8 rounded-[6px] px-2.5 text-xs'}
     />
   )
@@ -2554,7 +2529,7 @@ const Node_bar_publish_button = memo(function Node_bar_publish_button() {
       mountedRef.current = false
     }
   }, [])
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const genRef_press = useRef(0)
   const onPress = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_press.current
@@ -2571,7 +2546,7 @@ const Node_bar_publish_button = memo(function Node_bar_publish_button() {
       variant={'default'}
       testId={'editor-publish-btn'}
       label={t('studio:publish')}
-      disabled={disabled}
+      disabled={bind_disabled}
       className={'h-8 rounded-[6px] px-3 text-xs font-medium'}
       onPress={onPress}
     />
@@ -2622,12 +2597,12 @@ const Node_bar_publish_tip_desc = memo(function Node_bar_publish_tip_desc() {
 /** Node "bar-publish-tip-reason" · part shadcn:text · pages/editor.json */
 const Node_bar_publish_tip_reason = memo(function Node_bar_publish_tip_reason() {
   const cond_0 = (useDerive_editor_bar_view() as any)?.['hasPublishReason']
-  const text = (useDerive_editor_bar_view() as any)?.['publishReason']
+  const bind_text = (useDerive_editor_bar_view() as any)?.['publishReason']
   if (!cond_0) return null
   return (
     <Part_shadcn_text
       variant={'inherit'}
-      text={text}
+      text={bind_text}
       className={'text-[11px] leading-snug text-amber-300'}
     />
   )
@@ -2675,7 +2650,7 @@ const Node_nav_presets_link = memo(function Node_nav_presets_link() {
 /** Node "bar-avatar-button" · part shadcn:button · pages/editor.json */
 const Node_bar_avatar_button = memo(function Node_bar_avatar_button() {
   const t = useT(i18n)
-  const label = (useDerive_editor_bar_view() as any)?.['avatarInitial']
+  const bind_label = (useDerive_editor_bar_view() as any)?.['avatarInitial']
   const attr_aria_label = t('studio:accountPreferencesAria')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   return (
@@ -2683,7 +2658,7 @@ const Node_bar_avatar_button = memo(function Node_bar_avatar_button() {
       size={'icon'}
       variant={'outline'}
       testId={'editor-avatar-menu'}
-      label={label}
+      label={bind_label}
       attrs={attrs}
       className={'size-8 rounded-[6px] font-semibold'}
     />
@@ -2766,13 +2741,13 @@ const Node_bar_avatar_trigger = memo(function Node_bar_avatar_trigger() {
 /** Node "bar-identity-name" · part shadcn:text · pages/editor.json */
 const Node_bar_identity_name = memo(function Node_bar_identity_name() {
   const cond_0 = (useDerive_editor_bar_view() as any)?.['hasName']
-  const text = useSelect(store_ui, sel_ui_userName)
+  const bind_text = useSelect(store_ui, sel_ui_userName)
   if (!cond_0) return null
   return (
     <Part_shadcn_text
       variant={'inherit'}
       testId={'editor-avatar-name'}
-      text={text}
+      text={bind_text}
       className={'truncate font-semibold text-foreground'}
     />
   )
@@ -2781,13 +2756,13 @@ const Node_bar_identity_name = memo(function Node_bar_identity_name() {
 /** Node "bar-identity-email" · part shadcn:text · pages/editor.json */
 const Node_bar_identity_email = memo(function Node_bar_identity_email() {
   const cond_0 = (useDerive_editor_bar_view() as any)?.['hasEmail']
-  const text = useSelect(store_ui, sel_ui_userEmail)
+  const bind_text = useSelect(store_ui, sel_ui_userEmail)
   if (!cond_0) return null
   return (
     <Part_shadcn_text
       variant={'inherit'}
       testId={'editor-avatar-email'}
-      text={text}
+      text={bind_text}
       className={'truncate text-[11px] text-muted-foreground'}
     />
   )
@@ -2889,7 +2864,7 @@ const Node_bar_theme_select = memo(function Node_bar_theme_select() {
       mountedRef.current = false
     }
   }, [])
-  const value = useSelect(store_ui, sel_ui_themeMode)
+  const bind_value = useSelect(store_ui, sel_ui_themeMode)
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_change.current
@@ -2902,7 +2877,7 @@ const Node_bar_theme_select = memo(function Node_bar_theme_select() {
     }
   }, [])
   return (
-    <Part_shadcn_select value={value} onChange={onChange}>
+    <Part_shadcn_select value={bind_value} onChange={onChange}>
       <Node_bar_theme_trigger />
       <Node_bar_theme_options />
     </Part_shadcn_select>
@@ -2988,7 +2963,7 @@ const Node_bar_locale_select = memo(function Node_bar_locale_select() {
       mountedRef.current = false
     }
   }, [])
-  const value = (useDerive_editor_bar_view() as any)?.['locale']
+  const bind_value = (useDerive_editor_bar_view() as any)?.['locale']
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_change.current
@@ -3002,7 +2977,7 @@ const Node_bar_locale_select = memo(function Node_bar_locale_select() {
     }
   }, [])
   return (
-    <Part_shadcn_select value={value} onChange={onChange}>
+    <Part_shadcn_select value={bind_value} onChange={onChange}>
       <Node_bar_locale_trigger />
       <Node_bar_locale_options />
     </Part_shadcn_select>
@@ -3203,7 +3178,7 @@ const Node_outline_slot_row = memo(function Node_outline_slot_row(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const fallback = useSelect(store_draft, sel_draft_dragPart)
+  const bind_fallback = useSelect(store_draft, sel_draft_dragPart)
   const attr_data_outline_slot = (item as any)?.['slot']
   const attrs = useMemo(
     () => ({ 'data-outline-slot': attr_data_outline_slot, 'data-tone': 'idle' }),
@@ -3230,7 +3205,7 @@ const Node_outline_slot_row = memo(function Node_outline_slot_row(nodeProps: {
   if (!(item as any)?.['isSlot']) return null
   return (
     <Part_studio_drop_target
-      fallback={fallback}
+      fallback={bind_fallback}
       attrs={attrs}
       className={
         'group flex h-7 cursor-pointer items-center justify-start rounded px-2 text-xs transition-colors data-[tone=idle]:text-muted-foreground data-[tone=idle]:hover:bg-card data-[tone=idle]:hover:text-foreground data-[tone=hovered]:bg-secondary data-[tone=hovered]:text-foreground data-[tone=selected]:bg-primary/15 data-[tone=selected]:font-medium data-[tone=selected]:text-foreground data-[drop-over=true]:bg-primary/20 data-[drop-over=true]:ring-1 data-[drop-over=true]:ring-primary italic'
@@ -3343,7 +3318,7 @@ const Node_outline_node_row = memo(function Node_outline_node_row(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const fallback = useSelect(store_draft, sel_draft_dragPart)
+  const bind_fallback = useSelect(store_draft, sel_draft_dragPart)
   const attr_data_outline_node = (item as any)?.['nodeId']
   const attr_data_tone = (item as any)?.['tone']
   const attrs = useMemo(
@@ -3400,7 +3375,7 @@ const Node_outline_node_row = memo(function Node_outline_node_row(nodeProps: {
   )
   return (
     <Part_studio_drop_target
-      fallback={fallback}
+      fallback={bind_fallback}
       attrs={attrs}
       className={
         'group flex h-7 cursor-pointer items-center justify-between rounded px-2 text-xs transition-colors data-[tone=idle]:text-muted-foreground data-[tone=idle]:hover:bg-card data-[tone=idle]:hover:text-foreground data-[tone=hovered]:bg-secondary data-[tone=hovered]:text-foreground data-[tone=selected]:bg-primary/15 data-[tone=selected]:font-medium data-[tone=selected]:text-foreground data-[drop-over=true]:bg-primary/20 data-[drop-over=true]:ring-1 data-[drop-over=true]:ring-primary'
@@ -3549,7 +3524,7 @@ const Node_fragment_save_zh_label = memo(function Node_fragment_save_zh_label() 
 /** Node "fragment-save-zh" · part shadcn:input · pages/editor.json */
 const Node_fragment_save_zh = memo(function Node_fragment_save_zh() {
   const t = useT(i18n)
-  const value = (useDerive_fragment_save_view() as any)?.['zh']
+  const bind_value = (useDerive_fragment_save_view() as any)?.['zh']
   const attr_aria_label = t('studio:fragmentNameZh')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const stepVal_0 = (useDerive_fragment_save_view() as any)?.['en']
@@ -3573,7 +3548,7 @@ const Node_fragment_save_zh = memo(function Node_fragment_save_zh() {
   return (
     <Part_shadcn_input
       testId={'fragment-name-zh'}
-      value={value}
+      value={bind_value}
       attrs={attrs}
       className={'h-7 text-xs'}
       onChange={onChange}
@@ -3606,7 +3581,7 @@ const Node_fragment_save_en_label = memo(function Node_fragment_save_en_label() 
 /** Node "fragment-save-en" · part shadcn:input · pages/editor.json */
 const Node_fragment_save_en = memo(function Node_fragment_save_en() {
   const t = useT(i18n)
-  const value = (useDerive_fragment_save_view() as any)?.['en']
+  const bind_value = (useDerive_fragment_save_view() as any)?.['en']
   const attr_aria_label = t('studio:fragmentNameEn')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const stepVal_0 = (useDerive_fragment_save_view() as any)?.['zh']
@@ -3630,7 +3605,7 @@ const Node_fragment_save_en = memo(function Node_fragment_save_en() {
   return (
     <Part_shadcn_input
       testId={'fragment-name-en'}
-      value={value}
+      value={bind_value}
       attrs={attrs}
       className={'h-7 text-xs'}
       onChange={onChange}
@@ -3663,7 +3638,7 @@ const Node_fragment_save_id_label = memo(function Node_fragment_save_id_label() 
 /** Node "fragment-save-id" · part shadcn:input · pages/editor.json */
 const Node_fragment_save_id = memo(function Node_fragment_save_id() {
   const t = useT(i18n)
-  const value = (useDerive_fragment_save_view() as any)?.['id']
+  const bind_value = (useDerive_fragment_save_view() as any)?.['id']
   const attr_aria_label = t('studio:fragmentIdLabel')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const stepVal_0 = (useDerive_fragment_save_view() as any)?.['zh']
@@ -3686,7 +3661,7 @@ const Node_fragment_save_id = memo(function Node_fragment_save_id() {
   return (
     <Part_shadcn_input
       testId={'fragment-id'}
-      value={value}
+      value={bind_value}
       attrs={attrs}
       className={'h-7 font-mono text-xs'}
       onChange={onChange}
@@ -3746,7 +3721,7 @@ const Node_fragment_save_confirm = memo(function Node_fragment_save_confirm() {
       mountedRef.current = false
     }
   }, [])
-  const disabled = (useDerive_fragment_save_view() as any)?.['blocked']
+  const bind_disabled = (useDerive_fragment_save_view() as any)?.['blocked']
   const genRef_press = useRef(0)
   const stepVal_0 = (useDerive_fragment_save_view() as any)?.['id']
   const stepVal_1 = (useDerive_fragment_save_view() as any)?.['titleZh']
@@ -3774,7 +3749,7 @@ const Node_fragment_save_confirm = memo(function Node_fragment_save_confirm() {
       size={'xs'}
       testId={'fragment-save-confirm'}
       label={t('studio:fragmentSaveConfirm')}
-      disabled={disabled}
+      disabled={bind_disabled}
       onPress={onPress}
     />
   )
@@ -3809,7 +3784,7 @@ const Node_fragment_save_content = memo(function Node_fragment_save_content() {
 
 /** Node "fragment-save" · part shadcn:dialog · pages/editor.json */
 const Node_fragment_save = memo(function Node_fragment_save() {
-  const open = useSelect(store_ui, sel_ui_fragmentSaveOpen)
+  const bind_open = useSelect(store_ui, sel_ui_fragmentSaveOpen)
   const onOpenChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('fragmentSaveOpen', detail)
@@ -3818,7 +3793,7 @@ const Node_fragment_save = memo(function Node_fragment_save() {
     }
   }, [])
   return (
-    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+    <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
       <Node_fragment_save_content />
     </Part_shadcn_dialog>
   )
@@ -3846,7 +3821,7 @@ const Node_layouts_add = memo(function Node_layouts_add() {
       mountedRef.current = false
     }
   }, [])
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const genRef_press = useRef(0)
   const onPress = useCallback(async (_detail?: unknown) => {
     const __gen = ++genRef_press.current
@@ -3864,7 +3839,7 @@ const Node_layouts_add = memo(function Node_layouts_add() {
       size={'sm'}
       testId={'editor-add-layout-btn'}
       label={t('studio:addLayout')}
-      disabled={disabled}
+      disabled={bind_disabled}
       className={
         'h-7 rounded-[6px] px-2 text-[11px] disabled:cursor-not-allowed disabled:opacity-45'
       }
@@ -3979,7 +3954,7 @@ const Node_layouts_entry = memo(function Node_layouts_entry(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const attr_aria_current = (item as any)?.['current']
   const attrs = useMemo(() => ({ 'aria-current': attr_aria_current }), [attr_aria_current])
   const genRef_press = useRef(0)
@@ -4001,7 +3976,7 @@ const Node_layouts_entry = memo(function Node_layouts_entry(nodeProps: {
       variant={'ghost'}
       size={'sm'}
       label={(item as any)?.['label'] as any}
-      disabled={disabled}
+      disabled={bind_disabled}
       attrs={attrs}
       className={
         'h-7 w-full justify-start truncate px-2 text-left text-xs aria-[current=true]:bg-muted'
@@ -4214,7 +4189,7 @@ const Node_palette_section_title = memo(function Node_palette_section_title() {
 /** Node "palette-search-input" · part shadcn:input · pages/editor.json */
 const Node_palette_search_input = memo(function Node_palette_search_input() {
   const t = useT(i18n)
-  const value = useSelect(store_ui, sel_ui_paletteQuery)
+  const bind_value = useSelect(store_ui, sel_ui_paletteQuery)
   const attr_aria_label = t('studio:paletteSearchPlaceholder')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const onChange = useCallback(async (detail?: unknown) => {
@@ -4228,7 +4203,7 @@ const Node_palette_search_input = memo(function Node_palette_search_input() {
     <Part_shadcn_input
       testId={'palette-search-input'}
       placeholder={t('studio:paletteSearchPlaceholder')}
-      value={value}
+      value={bind_value}
       attrs={attrs}
       className={'h-7 text-xs'}
       onChange={onChange}
@@ -4239,7 +4214,7 @@ const Node_palette_search_input = memo(function Node_palette_search_input() {
 /** Node "palette-filter-all" · part shadcn:button · pages/editor.json */
 const Node_palette_filter_all = memo(function Node_palette_filter_all() {
   const t = useT(i18n)
-  const variant = (useDerive_palette_view() as any)?.['allVariant']
+  const bind_variant = (useDerive_palette_view() as any)?.['allVariant']
   const onPress = useCallback(async (_detail?: unknown) => {
     try {
       store_ui.setField('paletteFilter', 'all')
@@ -4251,7 +4226,7 @@ const Node_palette_filter_all = memo(function Node_palette_filter_all() {
     <Part_shadcn_button
       size={'sm'}
       label={t('studio:paletteAll')}
-      variant={variant}
+      variant={bind_variant}
       className={'h-6 px-2 text-[10px]'}
       onPress={onPress}
     />
@@ -4285,8 +4260,8 @@ const Node_palette_filter_all_tip = memo(function Node_palette_filter_all_tip() 
 
 /** Node "palette-filter-recent" · part shadcn:button · pages/editor.json */
 const Node_palette_filter_recent = memo(function Node_palette_filter_recent() {
-  const variant = (useDerive_palette_view() as any)?.['recentVariant']
-  const label = (useDerive_palette_view() as any)?.['recentLabel']
+  const bind_variant = (useDerive_palette_view() as any)?.['recentVariant']
+  const bind_label = (useDerive_palette_view() as any)?.['recentLabel']
   const onPress = useCallback(async (_detail?: unknown) => {
     try {
       store_ui.setField('paletteFilter', 'recent')
@@ -4297,8 +4272,8 @@ const Node_palette_filter_recent = memo(function Node_palette_filter_recent() {
   return (
     <Part_shadcn_button
       size={'sm'}
-      variant={variant}
-      label={label}
+      variant={bind_variant}
+      label={bind_label}
       className={'h-6 px-2 text-[10px]'}
       onPress={onPress}
     />
@@ -4332,8 +4307,8 @@ const Node_palette_filter_recent_tip = memo(function Node_palette_filter_recent_
 
 /** Node "palette-filter-favs" · part shadcn:button · pages/editor.json */
 const Node_palette_filter_favs = memo(function Node_palette_filter_favs() {
-  const variant = (useDerive_palette_view() as any)?.['favsVariant']
-  const label = (useDerive_palette_view() as any)?.['favsLabel']
+  const bind_variant = (useDerive_palette_view() as any)?.['favsVariant']
+  const bind_label = (useDerive_palette_view() as any)?.['favsLabel']
   const onPress = useCallback(async (_detail?: unknown) => {
     try {
       store_ui.setField('paletteFilter', 'favs')
@@ -4344,8 +4319,8 @@ const Node_palette_filter_favs = memo(function Node_palette_filter_favs() {
   return (
     <Part_shadcn_button
       size={'sm'}
-      variant={variant}
-      label={label}
+      variant={bind_variant}
+      label={bind_label}
       className={'h-6 px-2 text-[10px]'}
       onPress={onPress}
     />
@@ -4548,19 +4523,120 @@ const Node_palette_group_row = memo(function Node_palette_group_row(nodeProps: {
   )
 })
 
-/** Node "palette-item-label" · part shadcn:text · pages/editor.json */
-const Node_palette_item_label = memo(function Node_palette_item_label(nodeProps: {
+/** Node "palette-item-drag" · part studio:drag-source · pages/editor.json */
+const Node_palette_item_drag = memo(function Node_palette_item_drag(nodeProps: {
   readonly item: any
   readonly itemIndex: number
 }) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
+  const attr_data_palette_part = (item as any)?.['id']
+  const attrs = useMemo(
+    () => ({ 'data-palette-part': attr_data_palette_part }),
+    [attr_data_palette_part]
+  )
+  const genRef_dragStart = useRef(0)
+  const onDragStart = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_dragStart.current
+      try {
+        store_draft.setField('dragPart', detail)
+        await run_record_palette_drag({ id: detail })
+        if (!mountedRef.current || genRef_dragStart.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_dragStart.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const onDragEnd = useCallback(
+    async (_detail?: unknown) => {
+      try {
+        store_draft.setField('dragPart', null)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  if ((item as any)?.['mono']) return null
   return (
-    <Part_shadcn_text
-      variant={(item as any)?.['labelVariant'] as any}
-      text={(item as any)?.['label'] as any}
-      className={'truncate font-medium'}
+    <Part_studio_drag_source
+      payload={(item as any)?.['id'] as any}
+      label={(item as any)?.['label'] as any}
+      attrs={attrs}
+      className={'min-w-0 flex-1 cursor-grab truncate font-medium active:cursor-grabbing'}
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
+    />
+  )
+})
+
+/** Node "palette-item-drag-mono" · part studio:drag-source · pages/editor.json */
+const Node_palette_item_drag_mono = memo(function Node_palette_item_drag_mono(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const attr_data_palette_part = (item as any)?.['id']
+  const attrs = useMemo(
+    () => ({ 'data-palette-part': attr_data_palette_part }),
+    [attr_data_palette_part]
+  )
+  const genRef_dragStart = useRef(0)
+  const onDragStart = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_dragStart.current
+      try {
+        store_draft.setField('dragPart', detail)
+        await run_record_palette_drag({ id: detail })
+        if (!mountedRef.current || genRef_dragStart.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_dragStart.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const onDragEnd = useCallback(
+    async (_detail?: unknown) => {
+      try {
+        store_draft.setField('dragPart', null)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  if (!(item as any)?.['mono']) return null
+  return (
+    <Part_studio_drag_source
+      payload={(item as any)?.['id'] as any}
+      label={(item as any)?.['label'] as any}
+      attrs={attrs}
+      className={
+        'min-w-0 flex-1 cursor-grab truncate font-medium active:cursor-grabbing font-mono text-muted-foreground'
+      }
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
     />
   )
 })
@@ -4640,7 +4716,7 @@ const Node_palette_item_material = memo(function Node_palette_item_material(node
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const label = (useDerive_palette_view() as any)?.['materialMark']
+  const bind_label = (useDerive_palette_view() as any)?.['materialMark']
   const attr_aria_label = (item as any)?.['materialLabel']
   const attr_data_palette_material_link = (item as any)?.['id']
   const attrs = useMemo(
@@ -4656,7 +4732,7 @@ const Node_palette_item_material = memo(function Node_palette_item_material(node
       variant={'ghost'}
       size={'xs'}
       href={(item as any)?.['materialUrl'] as any}
-      label={label}
+      label={bind_label}
       attrs={attrs}
       className={'h-4 px-0.5 text-[10px] text-muted-foreground hover:text-foreground'}
     />
@@ -4680,64 +4756,27 @@ const Node_palette_item_actions = memo(function Node_palette_item_actions(nodePr
   )
 })
 
-/** Node "palette-item-drag" · part studio:drag-source · pages/editor.json */
-const Node_palette_item_drag = memo(function Node_palette_item_drag(nodeProps: {
+/** Node "palette-item-chip" · part shadcn:stack · pages/editor.json */
+const Node_palette_item_chip = memo(function Node_palette_item_chip(nodeProps: {
   readonly item: any
   readonly itemIndex: number
 }) {
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const attr_data_palette_part = (item as any)?.['id']
-  const attrs = useMemo(
-    () => ({ 'data-palette-part': attr_data_palette_part }),
-    [attr_data_palette_part]
-  )
-  const genRef_dragStart = useRef(0)
-  const onDragStart = useCallback(
-    async (detail?: unknown) => {
-      const __gen = ++genRef_dragStart.current
-      try {
-        store_draft.setField('dragPart', detail)
-        await run_record_palette_drag({ id: detail })
-        if (!mountedRef.current || genRef_dragStart.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_dragStart.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [item, itemIndex]
-  )
-  const onDragEnd = useCallback(
-    async (_detail?: unknown) => {
-      try {
-        store_draft.setField('dragPart', null)
-      } catch (__unhandled) {
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [item, itemIndex]
-  )
   return (
-    <Part_studio_drag_source
-      payload={(item as any)?.['id'] as any}
-      attrs={attrs}
+    <Part_shadcn_stack
+      direction={'row'}
+      align={'center'}
+      justify={'between'}
       className={
-        'flex w-full cursor-grab items-center justify-between gap-1 rounded-md border border-border bg-card px-2 py-1 text-xs transition-colors hover:border-primary/60 hover:bg-accent active:cursor-grabbing'
+        'flex w-full items-center justify-between gap-1 rounded-md border border-border bg-card px-2 py-1 text-xs transition-colors hover:border-primary/60 hover:bg-accent'
       }
-      onDragStart={onDragStart}
-      onDragEnd={onDragEnd}
     >
-      <Node_palette_item_label item={item} itemIndex={itemIndex} />
+      <Node_palette_item_drag item={item} itemIndex={itemIndex} />
+      <Node_palette_item_drag_mono item={item} itemIndex={itemIndex} />
       <Node_palette_item_actions item={item} itemIndex={itemIndex} />
-    </Part_studio_drag_source>
+    </Part_shadcn_stack>
   )
 })
 
@@ -4751,7 +4790,7 @@ const Node_palette_item_trigger = memo(function Node_palette_item_trigger(nodePr
   void itemIndex
   return (
     <Part_shadcn_hover_card_trigger className={'w-full'}>
-      <Node_palette_item_drag item={item} itemIndex={itemIndex} />
+      <Node_palette_item_chip item={item} itemIndex={itemIndex} />
     </Part_shadcn_hover_card_trigger>
   )
 })
@@ -4838,12 +4877,12 @@ const Node_palette_preview_frame = memo(function Node_palette_preview_frame(node
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const locale = useSelect(store_ui, sel_ui_locale)
+  const bind_locale = useSelect(store_ui, sel_ui_locale)
   return (
     <Part_studio_part_preview
       partId={(item as any)?.['id'] as any}
       previewUrl={(item as any)?.['previewUrl'] as any}
-      locale={locale}
+      locale={bind_locale}
     />
   )
 })
@@ -5315,8 +5354,10 @@ const Node_canvas_frame_dot_3 = memo(function Node_canvas_frame_dot_3() {
 
 /** Node "canvas-frame-label" · part shadcn:text · pages/editor.json */
 const Node_canvas_frame_label = memo(function Node_canvas_frame_label() {
-  const text = (useDerive_canvas_view() as any)?.['frameLabel']
-  return <Part_shadcn_text variant={'inherit'} text={text} className={'ml-2 truncate font-mono'} />
+  const bind_text = (useDerive_canvas_view() as any)?.['frameLabel']
+  return (
+    <Part_shadcn_text variant={'inherit'} text={bind_text} className={'ml-2 truncate font-mono'} />
+  )
 })
 
 /** Node "canvas-tool-button" · part shadcn:button · pages/editor.json */
@@ -5596,19 +5637,19 @@ const Node_canvas_stage = memo(function Node_canvas_stage() {
     }
   }, [])
   const hook_overlay = hookFn_canvas_overlay()
-  const overlay = hook_overlay
-  const src = (useDerive_toolbar_view() as any)?.['previewUrl']
-  const frameKey = useSelect(store_ui, sel_ui_frameKey)
-  const selectMode = useSelect(store_ui, sel_ui_selectMode)
-  const dragPart = useSelect(store_draft, sel_draft_dragPart)
-  const selected = useSelect(store_draft, sel_draft_selected)
-  const hovered = useSelect(store_draft, sel_draft_hovered)
-  const page = useSelect(store_draft, sel_draft_page)
-  const units = (useDerive_toolbar_view() as any)?.['units']
-  const previewState = useSelect(store_ui, sel_ui_previewState)
-  const writePhase = (useDerive_toolbar_view() as any)?.['statusPhase']
-  const locale = useSelect(store_ui, sel_ui_locale)
-  const overlayPreview = useSelect(store_ui, sel_ui_overlayPreview)
+  const bind_overlay = hook_overlay
+  const bind_src = (useDerive_toolbar_view() as any)?.['previewUrl']
+  const bind_frameKey = useSelect(store_ui, sel_ui_frameKey)
+  const bind_selectMode = useSelect(store_ui, sel_ui_selectMode)
+  const bind_dragPart = useSelect(store_draft, sel_draft_dragPart)
+  const bind_selected = useSelect(store_draft, sel_draft_selected)
+  const bind_hovered = useSelect(store_draft, sel_draft_hovered)
+  const bind_page = useSelect(store_draft, sel_draft_page)
+  const bind_units = (useDerive_toolbar_view() as any)?.['units']
+  const bind_previewState = useSelect(store_ui, sel_ui_previewState)
+  const bind_writePhase = (useDerive_toolbar_view() as any)?.['statusPhase']
+  const bind_locale = useSelect(store_ui, sel_ui_locale)
+  const bind_overlayPreview = useSelect(store_ui, sel_ui_overlayPreview)
   const genRef_select = useRef(0)
   const onSelect = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_select.current
@@ -5675,19 +5716,19 @@ const Node_canvas_stage = memo(function Node_canvas_stage() {
     <NodeErrorBoundary fallbackText={'Preview canvas failed to render'}>
       <Part_studio_canvas
         waitingLabel={t('studio:previewWaiting')}
-        overlay={overlay}
-        src={src}
-        frameKey={frameKey}
-        selectMode={selectMode}
-        dragPart={dragPart}
-        selected={selected}
-        hovered={hovered}
-        page={page}
-        units={units}
-        previewState={previewState}
-        writePhase={writePhase}
-        locale={locale}
-        overlayPreview={overlayPreview}
+        overlay={bind_overlay}
+        src={bind_src}
+        frameKey={bind_frameKey}
+        selectMode={bind_selectMode}
+        dragPart={bind_dragPart}
+        selected={bind_selected}
+        hovered={bind_hovered}
+        page={bind_page}
+        units={bind_units}
+        previewState={bind_previewState}
+        writePhase={bind_writePhase}
+        locale={bind_locale}
+        overlayPreview={bind_overlayPreview}
         onSelect={onSelect}
         onHover={onHover}
         onDropPart={onDropPart}
@@ -5732,7 +5773,7 @@ const Node_canvas_menu = memo(function Node_canvas_menu() {
       mountedRef.current = false
     }
   }, [])
-  const items = (useDerive_outline_view() as any)?.['selectedMenuItems']
+  const bind_items = (useDerive_outline_view() as any)?.['selectedMenuItems']
   const genRef_select = useRef(0)
   const onSelect = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_select.current
@@ -5770,7 +5811,7 @@ const Node_canvas_menu = memo(function Node_canvas_menu() {
   }, [])
   return (
     <Part_shadcn_context_menu
-      items={items}
+      items={bind_items}
       className={'relative flex min-h-0 flex-1 overflow-hidden'}
       onSelect={onSelect}
       trigger={<Node_canvas_surface />}
@@ -5780,14 +5821,19 @@ const Node_canvas_menu = memo(function Node_canvas_menu() {
 
 /** Node "canvas-device-frame" · part shadcn:stack · pages/editor.json */
 const Node_canvas_device_frame = memo(function Node_canvas_device_frame() {
-  const className = (useDerive_canvas_view() as any)?.['frameClass']
+  const bind_className = (useDerive_canvas_view() as any)?.['frameClass']
   const attr_data_device_width = (useDerive_canvas_view() as any)?.['deviceKey']
   const attrs = useMemo(
     () => ({ 'data-device-width': attr_data_device_width }),
     [attr_data_device_width]
   )
   return (
-    <Part_shadcn_stack gap={'0'} testId={'canvas-device-frame'} attrs={attrs} className={className}>
+    <Part_shadcn_stack
+      gap={'0'}
+      testId={'canvas-device-frame'}
+      attrs={attrs}
+      className={bind_className}
+    >
       <Node_canvas_frame_head />
       <Node_canvas_menu />
     </Part_shadcn_stack>
@@ -5813,9 +5859,9 @@ const Node_canvas_frame_stage = memo(function Node_canvas_frame_stage() {
 /** Node "canvas-page-crumb" · part shadcn:text · pages/editor.json */
 const Node_canvas_page_crumb = memo(function Node_canvas_page_crumb() {
   const cond_0 = (useDerive_canvas_view() as any)?.['hasPath']
-  const text = (useDerive_canvas_view() as any)?.['pageCrumb']
+  const bind_text = (useDerive_canvas_view() as any)?.['pageCrumb']
   if (cond_0) return null
-  return <Part_shadcn_text variant={'inherit'} text={text} />
+  return <Part_shadcn_text variant={'inherit'} text={bind_text} />
 })
 
 const ATTRS_canvas_crumb_separator = { 'aria-hidden': true } as const
@@ -5979,7 +6025,7 @@ const Node_right_tabs_list = memo(function Node_right_tabs_list() {
 
 /** Node "right-tabs" · part shadcn:tabs · pages/editor.json */
 const Node_right_tabs = memo(function Node_right_tabs() {
-  const value = useSelect(store_ui, sel_ui_tab)
+  const bind_value = useSelect(store_ui, sel_ui_tab)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('tab', detail)
@@ -5988,7 +6034,7 @@ const Node_right_tabs = memo(function Node_right_tabs() {
     }
   }, [])
   return (
-    <Part_shadcn_tabs value={value} className={'min-w-0 max-w-full'} onChange={onChange}>
+    <Part_shadcn_tabs value={bind_value} className={'min-w-0 max-w-full'} onChange={onChange}>
       <Node_right_tabs_list />
     </Part_shadcn_tabs>
   )
@@ -5996,14 +6042,14 @@ const Node_right_tabs = memo(function Node_right_tabs() {
 
 /** Node "panel-transition-fx" · part graphics:transition · pages/editor.json */
 const Node_panel_transition_fx = memo(function Node_panel_transition_fx() {
-  const trigger = useSelect(store_ui, sel_ui_tab)
+  const bind_trigger = useSelect(store_ui, sel_ui_tab)
   return (
     <Part_graphics_transition
       mode={'dissolve'}
       durationMs={160}
       height={4}
       testId={'editor-panel-transition'}
-      trigger={trigger}
+      trigger={bind_trigger}
       className={'pointer-events-none h-1 w-full shrink-0'}
     />
   )
@@ -6072,11 +6118,11 @@ const Node_layout_fields_label = memo(function Node_layout_fields_label(nodeProp
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const text = (item as any)?.['label']
+  const bind_text = (item as any)?.['label']
   return (
     <Part_shadcn_text
       variant={'inherit'}
-      text={text}
+      text={bind_text}
       className={'truncate text-[10px] text-muted-foreground'}
     />
   )
@@ -6097,10 +6143,10 @@ const Node_layout_fields_input = memo(function Node_layout_fields_input(nodeProp
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const testId = (item as any)?.['testId']
-  const type = (item as any)?.['type']
-  const value = (item as any)?.['value']
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_testId = (item as any)?.['testId']
+  const bind_type = (item as any)?.['type']
+  const bind_value = (item as any)?.['value']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const attr_aria_label = (item as any)?.['label']
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const genRef_change = useRef(0)
@@ -6177,10 +6223,10 @@ const Node_layout_fields_input = memo(function Node_layout_fields_input(nodeProp
   )
   return (
     <Part_shadcn_input
-      testId={testId}
-      type={type}
-      value={value}
-      disabled={disabled}
+      testId={bind_testId}
+      type={bind_type}
+      value={bind_value}
+      disabled={bind_disabled}
       attrs={attrs}
       className={'h-7 min-w-0 px-2 text-xs'}
       onChange={onChange}
@@ -6231,13 +6277,13 @@ const Node_layout_board = memo(function Node_layout_board() {
       mountedRef.current = false
     }
   }, [])
-  const regions = (useDerive_designer_view() as any)?.['regions']
-  const columns = (useDerive_designer_view() as any)?.['columns']
-  const gapPx = (useDerive_designer_view() as any)?.['gapPx']
-  const rowHeightPx = (useDerive_designer_view() as any)?.['rowHeightPx']
-  const selected = (useDerive_designer_view() as any)?.['selected']
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
-  const locale = useSelect(store_ui, sel_ui_locale)
+  const bind_regions = (useDerive_designer_view() as any)?.['regions']
+  const bind_columns = (useDerive_designer_view() as any)?.['columns']
+  const bind_gapPx = (useDerive_designer_view() as any)?.['gapPx']
+  const bind_rowHeightPx = (useDerive_designer_view() as any)?.['rowHeightPx']
+  const bind_selected = (useDerive_designer_view() as any)?.['selected']
+  const bind_readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_locale = useSelect(store_ui, sel_ui_locale)
   const genRef_select = useRef(0)
   const onSelect = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_select.current
@@ -6263,13 +6309,13 @@ const Node_layout_board = memo(function Node_layout_board() {
   return (
     <Part_studio_layout_board
       testId={'layout-board'}
-      regions={regions}
-      columns={columns}
-      gapPx={gapPx}
-      rowHeightPx={rowHeightPx}
-      selected={selected}
-      readOnly={readOnly}
-      locale={locale}
+      regions={bind_regions}
+      columns={bind_columns}
+      gapPx={bind_gapPx}
+      rowHeightPx={bind_rowHeightPx}
+      selected={bind_selected}
+      readOnly={bind_readOnly}
+      locale={bind_locale}
       onSelect={onSelect}
       onCells={onCells}
     />
@@ -6286,7 +6332,7 @@ const Node_layout_save = memo(function Node_layout_save() {
       mountedRef.current = false
     }
   }, [])
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const genRef_press = useRef(0)
   const onPress = useCallback(async (_detail?: unknown) => {
     const __gen = ++genRef_press.current
@@ -6307,7 +6353,7 @@ const Node_layout_save = memo(function Node_layout_save() {
       size={'sm'}
       testId={'layout-save'}
       label={t('studio:layoutSave')}
-      disabled={disabled}
+      disabled={bind_disabled}
       className={'h-8 text-xs'}
       onPress={onPress}
     />
@@ -6317,11 +6363,11 @@ const Node_layout_save = memo(function Node_layout_save() {
 /** Node "designer-apply-label" · part shadcn:text · pages/editor.json */
 const Node_designer_apply_label = memo(function Node_designer_apply_label() {
   const t = useT(i18n)
-  const text = t('studio:layoutApplyPage')
+  const bind_text = t('studio:layoutApplyPage')
   return (
     <Part_shadcn_text
       variant={'inherit'}
-      text={text}
+      text={bind_text}
       className={'truncate text-[10px] text-muted-foreground'}
     />
   )
@@ -6346,11 +6392,16 @@ const Node_designer_apply_select_item = memo(function Node_designer_apply_select
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const value = (item as any)?.['value']
-  const text = (item as any)?.['label']
-  const disabled = (item as any)?.['disabled']
+  const bind_value = (item as any)?.['value']
+  const bind_text = (item as any)?.['label']
+  const bind_disabled = (item as any)?.['disabled']
   return (
-    <Part_shadcn_select_item value={value} text={text} disabled={disabled} className={'text-xs'} />
+    <Part_shadcn_select_item
+      value={bind_value}
+      text={bind_text}
+      disabled={bind_disabled}
+      className={'text-xs'}
+    />
   )
 })
 
@@ -6379,8 +6430,8 @@ const Node_designer_apply_select = memo(function Node_designer_apply_select() {
       mountedRef.current = false
     }
   }, [])
-  const value = (useDerive_designer_view() as any)?.['applyValue']
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_value = (useDerive_designer_view() as any)?.['applyValue']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_change.current
@@ -6393,7 +6444,7 @@ const Node_designer_apply_select = memo(function Node_designer_apply_select() {
     }
   }, [])
   return (
-    <Part_shadcn_select value={value} disabled={disabled} onChange={onChange}>
+    <Part_shadcn_select value={bind_value} disabled={bind_disabled} onChange={onChange}>
       <Node_designer_apply_select_trigger />
       <Node_designer_apply_select_content />
     </Part_shadcn_select>
@@ -6424,12 +6475,12 @@ const Node_designer_save_row = memo(function Node_designer_save_row() {
 
 /** Node "designer-code-path" · part shadcn:text · pages/editor.json */
 const Node_designer_code_path = memo(function Node_designer_code_path() {
-  const text = (useDerive_designer_view() as any)?.['codePath']
+  const bind_text = (useDerive_designer_view() as any)?.['codePath']
   return (
     <Part_shadcn_text
       variant={'mono'}
       testId={'layout-code-path'}
-      text={text}
+      text={bind_text}
       className={'text-[10px]'}
     />
   )
@@ -6438,12 +6489,12 @@ const Node_designer_code_path = memo(function Node_designer_code_path() {
 /** Node "designer-code-block" · part studio:code-block · pages/editor.json */
 const Node_designer_code_block = memo(function Node_designer_code_block() {
   const t = useT(i18n)
-  const code = (useDerive_designer_view() as any)?.['code']
+  const bind_code = (useDerive_designer_view() as any)?.['code']
   return (
     <Part_studio_code_block
       title={t('studio:layoutCodeTitle')}
       testId={'layout-code'}
-      code={code}
+      code={bind_code}
     />
   )
 })
@@ -6518,11 +6569,11 @@ const Node_region_cells_label = memo(function Node_region_cells_label(nodeProps:
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const text = (item as any)?.['label']
+  const bind_text = (item as any)?.['label']
   return (
     <Part_shadcn_text
       variant={'inherit'}
-      text={text}
+      text={bind_text}
       className={'truncate text-[10px] text-muted-foreground'}
     />
   )
@@ -6543,10 +6594,10 @@ const Node_region_cells_input = memo(function Node_region_cells_input(nodeProps:
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const testId = (item as any)?.['testId']
-  const type = (item as any)?.['type']
-  const value = (item as any)?.['value']
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_testId = (item as any)?.['testId']
+  const bind_type = (item as any)?.['type']
+  const bind_value = (item as any)?.['value']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const attr_aria_label = (item as any)?.['label']
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const genRef_change = useRef(0)
@@ -6623,10 +6674,10 @@ const Node_region_cells_input = memo(function Node_region_cells_input(nodeProps:
   )
   return (
     <Part_shadcn_input
-      testId={testId}
-      type={type}
-      value={value}
-      disabled={disabled}
+      testId={bind_testId}
+      type={bind_type}
+      value={bind_value}
+      disabled={bind_disabled}
       attrs={attrs}
       className={'h-7 min-w-0 px-2 text-xs'}
       onChange={onChange}
@@ -6676,11 +6727,11 @@ const Node_region_id_label = memo(function Node_region_id_label(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const text = (item as any)?.['label']
+  const bind_text = (item as any)?.['label']
   return (
     <Part_shadcn_text
       variant={'inherit'}
-      text={text}
+      text={bind_text}
       className={'truncate text-[10px] text-muted-foreground'}
     />
   )
@@ -6701,8 +6752,8 @@ const Node_region_id_input = memo(function Node_region_id_input(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const value = (item as any)?.['value']
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_value = (item as any)?.['value']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const attr_aria_label = (item as any)?.['label']
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const genRef_change = useRef(0)
@@ -6780,8 +6831,8 @@ const Node_region_id_input = memo(function Node_region_id_input(nodeProps: {
   return (
     <Part_shadcn_input
       testId={'region-id'}
-      value={value}
-      disabled={disabled}
+      value={bind_value}
+      disabled={bind_disabled}
       attrs={attrs}
       className={'h-7 min-w-0 px-2 text-xs'}
       onChange={onChange}
@@ -6826,11 +6877,11 @@ const Node_region_id_fields = memo(function Node_region_id_fields() {
 /** Node "region-kind-label" · part shadcn:text · pages/editor.json */
 const Node_region_kind_label = memo(function Node_region_kind_label() {
   const t = useT(i18n)
-  const text = t('studio:regionKind')
+  const bind_text = t('studio:regionKind')
   return (
     <Part_shadcn_text
       variant={'inherit'}
-      text={text}
+      text={bind_text}
       className={'truncate text-[10px] text-muted-foreground'}
     />
   )
@@ -6849,11 +6900,16 @@ const Node_region_kind_select_item = memo(function Node_region_kind_select_item(
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const value = (item as any)?.['value']
-  const text = (item as any)?.['label']
-  const disabled = (item as any)?.['disabled']
+  const bind_value = (item as any)?.['value']
+  const bind_text = (item as any)?.['label']
+  const bind_disabled = (item as any)?.['disabled']
   return (
-    <Part_shadcn_select_item value={value} text={text} disabled={disabled} className={'text-xs'} />
+    <Part_shadcn_select_item
+      value={bind_value}
+      text={bind_text}
+      disabled={bind_disabled}
+      className={'text-xs'}
+    />
   )
 })
 
@@ -6882,8 +6938,8 @@ const Node_region_kind_select = memo(function Node_region_kind_select() {
       mountedRef.current = false
     }
   }, [])
-  const value = (useDerive_designer_view() as any)?.['kindValue']
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_value = (useDerive_designer_view() as any)?.['kindValue']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const stepVal_0 = (useDerive_designer_view() as any)?.['regionId']
   const onChange = useCallback(
@@ -6900,7 +6956,7 @@ const Node_region_kind_select = memo(function Node_region_kind_select() {
     [stepVal_0]
   )
   return (
-    <Part_shadcn_select value={value} disabled={disabled} onChange={onChange}>
+    <Part_shadcn_select value={bind_value} disabled={bind_disabled} onChange={onChange}>
       <Node_region_kind_select_trigger />
       <Node_region_kind_select_content />
     </Part_shadcn_select>
@@ -6926,9 +6982,9 @@ const Node_region_primary = memo(function Node_region_primary() {
       mountedRef.current = false
     }
   }, [])
-  const label = (useDerive_designer_view() as any)?.['primaryLabel']
-  const variant = (useDerive_designer_view() as any)?.['primaryVariant']
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_label = (useDerive_designer_view() as any)?.['primaryLabel']
+  const bind_variant = (useDerive_designer_view() as any)?.['primaryVariant']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const attr_aria_pressed = (useDerive_designer_view() as any)?.['primaryPressed']
   const attrs = useMemo(() => ({ 'aria-pressed': attr_aria_pressed }), [attr_aria_pressed])
   const genRef_press = useRef(0)
@@ -6953,9 +7009,9 @@ const Node_region_primary = memo(function Node_region_primary() {
     <Part_shadcn_button
       size={'sm'}
       testId={'region-primary'}
-      label={label}
-      variant={variant}
-      disabled={disabled}
+      label={bind_label}
+      variant={bind_variant}
+      disabled={bind_disabled}
       attrs={attrs}
       className={'h-7 text-[11px]'}
       onPress={onPress}
@@ -6973,7 +7029,7 @@ const Node_region_delete = memo(function Node_region_delete() {
       mountedRef.current = false
     }
   }, [])
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const genRef_press = useRef(0)
   const stepVal_0 = (useDerive_designer_view() as any)?.['deleteAction']
   const stepCond_1 = (useDerive_designer_view() as any)?.['deleteKind']
@@ -7003,7 +7059,7 @@ const Node_region_delete = memo(function Node_region_delete() {
       variant={'outline'}
       testId={'region-delete'}
       label={t('studio:regionDelete')}
-      disabled={disabled}
+      disabled={bind_disabled}
       className={'h-7 text-[11px] text-destructive'}
       onPress={onPress}
     />
@@ -7023,11 +7079,11 @@ const Node_region_actions = memo(function Node_region_actions() {
 /** Node "region-scale-label" · part shadcn:text · pages/editor.json */
 const Node_region_scale_label = memo(function Node_region_scale_label() {
   const t = useT(i18n)
-  const text = t('studio:scaleAxis')
+  const bind_text = t('studio:scaleAxis')
   return (
     <Part_shadcn_text
       variant={'inherit'}
-      text={text}
+      text={bind_text}
       className={'truncate text-[10px] text-muted-foreground'}
     />
   )
@@ -7048,10 +7104,10 @@ const Node_region_scale_axis = memo(function Node_region_scale_axis(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const label = (item as any)?.['label']
-  const variant = (item as any)?.['variant']
-  const testId = (item as any)?.['testId']
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_label = (item as any)?.['label']
+  const bind_variant = (item as any)?.['variant']
+  const bind_testId = (item as any)?.['testId']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const attr_aria_pressed = (item as any)?.['pressed']
   const attrs = useMemo(() => ({ 'aria-pressed': attr_aria_pressed }), [attr_aria_pressed])
   const genRef_press = useRef(0)
@@ -7072,10 +7128,10 @@ const Node_region_scale_axis = memo(function Node_region_scale_axis(nodeProps: {
   return (
     <Part_shadcn_button
       size={'sm'}
-      label={label}
-      variant={variant}
-      testId={testId}
-      disabled={disabled}
+      label={bind_label}
+      variant={bind_variant}
+      testId={bind_testId}
+      disabled={bind_disabled}
       attrs={attrs}
       className={'h-7 flex-1 text-[11px]'}
       onPress={onPress}
@@ -7110,11 +7166,11 @@ const Node_region_scale_sizes_label = memo(function Node_region_scale_sizes_labe
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const text = (item as any)?.['label']
+  const bind_text = (item as any)?.['label']
   return (
     <Part_shadcn_text
       variant={'inherit'}
-      text={text}
+      text={bind_text}
       className={'truncate text-[10px] text-muted-foreground'}
     />
   )
@@ -7135,10 +7191,10 @@ const Node_region_scale_sizes_input = memo(function Node_region_scale_sizes_inpu
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const testId = (item as any)?.['testId']
-  const type = (item as any)?.['type']
-  const value = (item as any)?.['value']
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_testId = (item as any)?.['testId']
+  const bind_type = (item as any)?.['type']
+  const bind_value = (item as any)?.['value']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const attr_aria_label = (item as any)?.['label']
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const genRef_change = useRef(0)
@@ -7215,10 +7271,10 @@ const Node_region_scale_sizes_input = memo(function Node_region_scale_sizes_inpu
   )
   return (
     <Part_shadcn_input
-      testId={testId}
-      type={type}
-      value={value}
-      disabled={disabled}
+      testId={bind_testId}
+      type={bind_type}
+      value={bind_value}
+      disabled={bind_disabled}
       attrs={attrs}
       className={'h-7 min-w-0 px-2 text-xs'}
       onChange={onChange}
@@ -7342,15 +7398,17 @@ const Node_empty_selection_hint = memo(function Node_empty_selection_hint() {
 
 /** Node "selected-id-badge" · part shadcn:badge · pages/editor.json */
 const Node_selected_id_badge = memo(function Node_selected_id_badge() {
-  const text = (useDerive_selection() as any)?.['nodeId']
-  return <Part_shadcn_badge variant={'secondary'} text={text} className={'font-mono text-[11px]'} />
+  const bind_text = (useDerive_selection() as any)?.['nodeId']
+  return (
+    <Part_shadcn_badge variant={'secondary'} text={bind_text} className={'font-mono text-[11px]'} />
+  )
 })
 
 /** Node "selected-part-name" · part shadcn:text · pages/editor.json */
 const Node_selected_part_name = memo(function Node_selected_part_name() {
-  const text = (useDerive_selection() as any)?.['partDisplayName']
-  const variant = (useDerive_selection() as any)?.['partNameVariant']
-  return <Part_shadcn_text text={text} variant={variant} />
+  const bind_text = (useDerive_selection() as any)?.['partDisplayName']
+  const bind_variant = (useDerive_selection() as any)?.['partNameVariant']
+  return <Part_shadcn_text text={bind_text} variant={bind_variant} />
 })
 
 /** Node "selected-meta" · part shadcn:stack · pages/editor.json */
@@ -7385,7 +7443,7 @@ const Node_template_banner = memo(function Node_template_banner() {
     }
   }, [])
   const cond_0 = (useDerive_selection() as any)?.['isTemplateNode']
-  const ownerTableId = (useDerive_selection() as any)?.['ownerTableId']
+  const bind_ownerTableId = (useDerive_selection() as any)?.['ownerTableId']
   const genRef_selectNode = useRef(0)
   const onSelectNode = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_selectNode.current
@@ -7402,7 +7460,7 @@ const Node_template_banner = memo(function Node_template_banner() {
     <Part_studio_template_banner
       hintLabel={t('studio:templateHint')}
       backLabel={t('studio:backToTable')}
-      ownerTableId={ownerTableId}
+      ownerTableId={bind_ownerTableId}
       onSelectNode={onSelectNode}
     />
   )
@@ -7542,7 +7600,7 @@ const Node_prop_field_bind = memo(function Node_prop_field_bind(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_prop_field_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_prop_field_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const onChange = useCallback(
     async (detail?: unknown) => {
@@ -7561,7 +7619,7 @@ const Node_prop_field_bind = memo(function Node_prop_field_bind(nodeProps: {
   return (
     <Part_shadcn_select
       value={(item as any)?.['boundKey'] as any}
-      disabled={disabled}
+      disabled={bind_disabled}
       onChange={onChange}
     >
       <Node_prop_field_bind_trigger item={item} itemIndex={itemIndex} />
@@ -7627,8 +7685,8 @@ const Node_prop_field_zh_input = memo(function Node_prop_field_zh_input(nodeProp
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_prop_field_view() as any)?.['readOnly']
-  const readOnly = (useDerive_prop_field_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_prop_field_view() as any)?.['readOnly']
+  const bind_readOnly = (useDerive_prop_field_view() as any)?.['readOnly']
   const attr_aria_label = t('studio:i18nZhLabel')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const onChange = useCallback(
@@ -7703,8 +7761,8 @@ const Node_prop_field_zh_input = memo(function Node_prop_field_zh_input(nodeProp
       testId={'text-i18n-zh'}
       value={(item as any)?.['zhValue'] as any}
       placeholder={t('studio:i18nZhPlaceholder')}
-      disabled={disabled}
-      readOnly={readOnly}
+      disabled={bind_disabled}
+      readOnly={bind_readOnly}
       attrs={attrs}
       className={'h-7 min-w-0 px-2 text-xs'}
       onChange={onChange}
@@ -7764,8 +7822,8 @@ const Node_prop_field_en_input = memo(function Node_prop_field_en_input(nodeProp
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_prop_field_view() as any)?.['readOnly']
-  const readOnly = (useDerive_prop_field_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_prop_field_view() as any)?.['readOnly']
+  const bind_readOnly = (useDerive_prop_field_view() as any)?.['readOnly']
   const attr_aria_label = t('studio:i18nEnLabel')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const onChange = useCallback(
@@ -7839,8 +7897,8 @@ const Node_prop_field_en_input = memo(function Node_prop_field_en_input(nodeProp
       testId={'text-i18n-en'}
       value={(item as any)?.['enValue'] as any}
       placeholder={t('studio:i18nEnPlaceholder')}
-      disabled={disabled}
-      readOnly={readOnly}
+      disabled={bind_disabled}
+      readOnly={bind_readOnly}
       attrs={attrs}
       className={'h-7 min-w-0 px-2 text-xs'}
       onChange={onChange}
@@ -7991,7 +8049,7 @@ const Node_prop_field_select = memo(function Node_prop_field_select(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_prop_field_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_prop_field_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const onChange = useCallback(
     async (detail?: unknown) => {
@@ -8015,7 +8073,7 @@ const Node_prop_field_select = memo(function Node_prop_field_select(nodeProps: {
   return (
     <Part_shadcn_select
       value={(item as any)?.['selectValue'] as any}
-      disabled={disabled}
+      disabled={bind_disabled}
       onChange={onChange}
     >
       <Node_prop_field_select_trigger item={item} itemIndex={itemIndex} />
@@ -8039,7 +8097,7 @@ const Node_prop_field_switch = memo(function Node_prop_field_switch(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_prop_field_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_prop_field_view() as any)?.['readOnly']
   const attr_aria_label = (item as any)?.['label']
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const genRef_change = useRef(0)
@@ -8066,7 +8124,7 @@ const Node_prop_field_switch = memo(function Node_prop_field_switch(nodeProps: {
     <Part_shadcn_switch
       checked={(item as any)?.['checked'] as any}
       id={(item as any)?.['inputId'] as any}
-      disabled={disabled}
+      disabled={bind_disabled}
       attrs={attrs}
       onChange={onChange}
     />
@@ -8088,8 +8146,8 @@ const Node_prop_field_number = memo(function Node_prop_field_number(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_prop_field_view() as any)?.['readOnly']
-  const readOnly = (useDerive_prop_field_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_prop_field_view() as any)?.['readOnly']
+  const bind_readOnly = (useDerive_prop_field_view() as any)?.['readOnly']
   const attr_aria_label = (item as any)?.['label']
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const genRef_change = useRef(0)
@@ -8112,8 +8170,8 @@ const Node_prop_field_number = memo(function Node_prop_field_number(nodeProps: {
       type={'number'}
       value={(item as any)?.['inputValue'] as any}
       id={(item as any)?.['inputId'] as any}
-      disabled={disabled}
-      readOnly={readOnly}
+      disabled={bind_disabled}
+      readOnly={bind_readOnly}
       attrs={attrs}
       className={'h-8 text-xs'}
       onChange={onChange}
@@ -8136,8 +8194,8 @@ const Node_prop_field_string = memo(function Node_prop_field_string(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_prop_field_view() as any)?.['readOnly']
-  const readOnly = (useDerive_prop_field_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_prop_field_view() as any)?.['readOnly']
+  const bind_readOnly = (useDerive_prop_field_view() as any)?.['readOnly']
   const attr_aria_label = (item as any)?.['label']
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const genRef_change = useRef(0)
@@ -8159,8 +8217,8 @@ const Node_prop_field_string = memo(function Node_prop_field_string(nodeProps: {
     <Part_shadcn_input
       value={(item as any)?.['inputValue'] as any}
       id={(item as any)?.['inputId'] as any}
-      disabled={disabled}
-      readOnly={readOnly}
+      disabled={bind_disabled}
+      readOnly={bind_readOnly}
       attrs={attrs}
       className={'h-8 text-xs'}
       onChange={onChange}
@@ -8258,9 +8316,9 @@ const Node_fragment_param_zh = memo(function Node_fragment_param_zh(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const value = (item as any)?.['zh']
-  const testId = (item as any)?.['zhTestId']
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_value = (item as any)?.['zh']
+  const bind_testId = (item as any)?.['zhTestId']
+  const bind_readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
   const attr_aria_label = (item as any)?.['zhLabel']
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const genRef_change = useRef(0)
@@ -8303,9 +8361,9 @@ const Node_fragment_param_zh = memo(function Node_fragment_param_zh(nodeProps: {
   )
   return (
     <Part_shadcn_input
-      value={value}
-      testId={testId}
-      readOnly={readOnly}
+      value={bind_value}
+      testId={bind_testId}
+      readOnly={bind_readOnly}
       attrs={attrs}
       className={'h-7 text-xs'}
       onChange={onChange}
@@ -8329,9 +8387,9 @@ const Node_fragment_param_en = memo(function Node_fragment_param_en(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const value = (item as any)?.['en']
-  const testId = (item as any)?.['enTestId']
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_value = (item as any)?.['en']
+  const bind_testId = (item as any)?.['enTestId']
+  const bind_readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
   const attr_aria_label = (item as any)?.['enLabel']
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const genRef_change = useRef(0)
@@ -8374,9 +8432,9 @@ const Node_fragment_param_en = memo(function Node_fragment_param_en(nodeProps: {
   )
   return (
     <Part_shadcn_input
-      value={value}
-      testId={testId}
-      readOnly={readOnly}
+      value={bind_value}
+      testId={bind_testId}
+      readOnly={bind_readOnly}
       attrs={attrs}
       className={'h-7 text-xs'}
       onChange={onChange}
@@ -8417,9 +8475,9 @@ const Node_fragment_param_value = memo(function Node_fragment_param_value(nodePr
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const value = (item as any)?.['value']
-  const testId = (item as any)?.['valueTestId']
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_value = (item as any)?.['value']
+  const bind_testId = (item as any)?.['valueTestId']
+  const bind_readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
   const attr_aria_label = (item as any)?.['name']
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const genRef_change = useRef(0)
@@ -8463,9 +8521,9 @@ const Node_fragment_param_value = memo(function Node_fragment_param_value(nodePr
   if ((item as any)?.['isText']) return null
   return (
     <Part_shadcn_input
-      value={value}
-      testId={testId}
-      readOnly={readOnly}
+      value={bind_value}
+      testId={bind_testId}
+      readOnly={bind_readOnly}
       attrs={attrs}
       className={'h-7 font-mono text-xs'}
       onChange={onChange}
@@ -8564,12 +8622,12 @@ const Node_section_layout_title = memo(function Node_section_layout_title() {
 
 /** Node "layout-breakpoint" · part shadcn:text · pages/editor.json */
 const Node_layout_breakpoint = memo(function Node_layout_breakpoint() {
-  const text = (useDerive_layout_editor_view() as any)?.['breakpointLabel']
+  const bind_text = (useDerive_layout_editor_view() as any)?.['breakpointLabel']
   return (
     <Part_shadcn_text
       variant={'inherit'}
       testId={'responsive-breakpoint'}
-      text={text}
+      text={bind_text}
       className={'truncate text-[11px] font-medium text-foreground'}
     />
   )
@@ -8584,9 +8642,9 @@ const Node_layout_hidden = memo(function Node_layout_hidden() {
       mountedRef.current = false
     }
   }, [])
-  const disabled = (useDerive_layout_editor_view() as any)?.['readOnly']
-  const variant = (useDerive_layout_editor_view() as any)?.['hiddenVariant']
-  const label = (useDerive_layout_editor_view() as any)?.['hiddenLabel']
+  const bind_disabled = (useDerive_layout_editor_view() as any)?.['readOnly']
+  const bind_variant = (useDerive_layout_editor_view() as any)?.['hiddenVariant']
+  const bind_label = (useDerive_layout_editor_view() as any)?.['hiddenLabel']
   const attr_aria_pressed = (useDerive_layout_editor_view() as any)?.['hidden']
   const attrs = useMemo(() => ({ 'aria-pressed': attr_aria_pressed }), [attr_aria_pressed])
   const genRef_press = useRef(0)
@@ -8608,9 +8666,9 @@ const Node_layout_hidden = memo(function Node_layout_hidden() {
     <Part_shadcn_button
       size={'xs'}
       testId={'responsive-hidden'}
-      disabled={disabled}
-      variant={variant}
-      label={label}
+      disabled={bind_disabled}
+      variant={bind_variant}
+      label={bind_label}
       attrs={attrs}
       className={'h-6 shrink-0 px-2 text-[10px]'}
       onPress={onPress}
@@ -8661,7 +8719,7 @@ const Node_layout_directions_button = memo(function Node_layout_directions_butto
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_layout_editor_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_layout_editor_view() as any)?.['readOnly']
   const genRef_press = useRef(0)
   const onPress = useCallback(
     async (_detail?: unknown) => {
@@ -8682,7 +8740,7 @@ const Node_layout_directions_button = memo(function Node_layout_directions_butto
       testId={(item as any)?.['testId'] as any}
       variant={(item as any)?.['variant'] as any}
       label={(item as any)?.['label'] as any}
-      disabled={disabled}
+      disabled={bind_disabled}
       className={'h-7 px-1.5 text-[11px]'}
       onPress={onPress}
     />
@@ -8807,7 +8865,7 @@ const Node_layout_flex_select = memo(function Node_layout_flex_select(nodeProps:
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_layout_editor_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_layout_editor_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const onChange = useCallback(
     async (detail?: unknown) => {
@@ -8825,7 +8883,7 @@ const Node_layout_flex_select = memo(function Node_layout_flex_select(nodeProps:
   return (
     <Part_shadcn_select
       value={(item as any)?.['value'] as any}
-      disabled={disabled}
+      disabled={bind_disabled}
       onChange={onChange}
     >
       <Node_layout_flex_trigger item={item} itemIndex={itemIndex} />
@@ -8893,7 +8951,7 @@ const Node_layout_aligns_button = memo(function Node_layout_aligns_button(nodePr
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_layout_editor_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_layout_editor_view() as any)?.['readOnly']
   const genRef_press = useRef(0)
   const onPress = useCallback(
     async (_detail?: unknown) => {
@@ -8914,7 +8972,7 @@ const Node_layout_aligns_button = memo(function Node_layout_aligns_button(nodePr
       testId={(item as any)?.['testId'] as any}
       variant={(item as any)?.['variant'] as any}
       label={(item as any)?.['label'] as any}
-      disabled={disabled}
+      disabled={bind_disabled}
       className={'h-7 px-1.5 text-[11px]'}
       onPress={onPress}
     />
@@ -9039,7 +9097,7 @@ const Node_layout_grid_select = memo(function Node_layout_grid_select(nodeProps:
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_layout_editor_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_layout_editor_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const onChange = useCallback(
     async (detail?: unknown) => {
@@ -9057,7 +9115,7 @@ const Node_layout_grid_select = memo(function Node_layout_grid_select(nodeProps:
   return (
     <Part_shadcn_select
       value={(item as any)?.['value'] as any}
-      disabled={disabled}
+      disabled={bind_disabled}
       onChange={onChange}
     >
       <Node_layout_grid_trigger item={item} itemIndex={itemIndex} />
@@ -9218,7 +9276,7 @@ const Node_layout_box_select = memo(function Node_layout_box_select(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_layout_editor_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_layout_editor_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const onChange = useCallback(
     async (detail?: unknown) => {
@@ -9236,7 +9294,7 @@ const Node_layout_box_select = memo(function Node_layout_box_select(nodeProps: {
   return (
     <Part_shadcn_select
       value={(item as any)?.['value'] as any}
-      disabled={disabled}
+      disabled={bind_disabled}
       onChange={onChange}
     >
       <Node_layout_box_trigger item={item} itemIndex={itemIndex} />
@@ -9371,7 +9429,7 @@ const Node_layout_span_select = memo(function Node_layout_span_select(nodeProps:
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_layout_editor_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_layout_editor_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const onChange = useCallback(
     async (detail?: unknown) => {
@@ -9389,7 +9447,7 @@ const Node_layout_span_select = memo(function Node_layout_span_select(nodeProps:
   return (
     <Part_shadcn_select
       value={(item as any)?.['value'] as any}
-      disabled={disabled}
+      disabled={bind_disabled}
       onChange={onChange}
     >
       <Node_layout_span_trigger item={item} itemIndex={itemIndex} />
@@ -9476,8 +9534,8 @@ const Node_free_box_input = memo(function Node_free_box_input(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const onChange = useCallback(
     async (detail?: unknown) => {
@@ -9496,8 +9554,8 @@ const Node_free_box_input = memo(function Node_free_box_input(nodeProps: {
     <Part_shadcn_input
       type={'number'}
       value={(item as any)?.['value'] as any}
-      disabled={disabled}
-      readOnly={readOnly}
+      disabled={bind_disabled}
+      readOnly={bind_readOnly}
       className={'h-7 px-1.5 font-mono text-[11px]'}
       onChange={onChange}
     />
@@ -9689,7 +9747,7 @@ const Node_column_field_input = memo(function Node_column_field_input(nodeProps:
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_column_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_column_view() as any)?.['readOnly']
   const attr_aria_label = t('studio:columnField')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const genRef_change = useRef(0)
@@ -9714,7 +9772,7 @@ const Node_column_field_input = memo(function Node_column_field_input(nodeProps:
     <Part_shadcn_input
       value={(item as any)?.['field'] as any}
       placeholder={t('studio:columnField')}
-      disabled={disabled}
+      disabled={bind_disabled}
       attrs={attrs}
       className={'h-7 flex-1 font-mono text-[11px]'}
       onChange={onChange}
@@ -9738,7 +9796,7 @@ const Node_column_header_input = memo(function Node_column_header_input(nodeProp
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_column_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_column_view() as any)?.['readOnly']
   const attr_aria_label = t('studio:columnHeader')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const genRef_change = useRef(0)
@@ -9763,7 +9821,7 @@ const Node_column_header_input = memo(function Node_column_header_input(nodeProp
     <Part_shadcn_input
       value={(item as any)?.['header'] as any}
       placeholder={t('studio:columnHeader')}
-      disabled={disabled}
+      disabled={bind_disabled}
       attrs={attrs}
       className={'h-7 flex-1 text-[11px]'}
       onChange={onChange}
@@ -9787,7 +9845,7 @@ const Node_column_move_up = memo(function Node_column_move_up(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const label = (useDerive_column_view() as any)?.['upMark']
+  const bind_label = (useDerive_column_view() as any)?.['upMark']
   const attr_aria_label = t('studio:columnMoveUp')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const genRef_press = useRef(0)
@@ -9814,7 +9872,7 @@ const Node_column_move_up = memo(function Node_column_move_up(nodeProps: {
       variant={'ghost'}
       size={'xs'}
       disabled={(item as any)?.['upDisabled'] as any}
-      label={label}
+      label={bind_label}
       attrs={attrs}
       onPress={onPress}
     />
@@ -9837,7 +9895,7 @@ const Node_column_move_down = memo(function Node_column_move_down(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const label = (useDerive_column_view() as any)?.['downMark']
+  const bind_label = (useDerive_column_view() as any)?.['downMark']
   const attr_aria_label = t('studio:columnMoveDown')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const genRef_press = useRef(0)
@@ -9864,7 +9922,7 @@ const Node_column_move_down = memo(function Node_column_move_down(nodeProps: {
       variant={'ghost'}
       size={'xs'}
       disabled={(item as any)?.['downDisabled'] as any}
-      label={label}
+      label={bind_label}
       attrs={attrs}
       onPress={onPress}
     />
@@ -9887,8 +9945,8 @@ const Node_column_remove = memo(function Node_column_remove(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const label = (useDerive_column_view() as any)?.['removeMark']
-  const disabled = (useDerive_column_view() as any)?.['readOnly']
+  const bind_label = (useDerive_column_view() as any)?.['removeMark']
+  const bind_disabled = (useDerive_column_view() as any)?.['readOnly']
   const attr_aria_label = t('studio:columnRemove')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const genRef_press = useRef(0)
@@ -9913,8 +9971,8 @@ const Node_column_remove = memo(function Node_column_remove(nodeProps: {
     <Part_shadcn_button
       variant={'ghost'}
       size={'xs'}
-      label={label}
-      disabled={disabled}
+      label={bind_label}
+      disabled={bind_disabled}
       attrs={attrs}
       onPress={onPress}
     />
@@ -10084,7 +10142,7 @@ const Node_column_format_select = memo(function Node_column_format_select(nodePr
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_column_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_column_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const onChange = useCallback(
     async (detail?: unknown) => {
@@ -10119,7 +10177,7 @@ const Node_column_format_select = memo(function Node_column_format_select(nodePr
   return (
     <Part_shadcn_select
       value={(item as any)?.['format'] as any}
-      disabled={disabled}
+      disabled={bind_disabled}
       onChange={onChange}
     >
       <Node_column_format_trigger item={item} itemIndex={itemIndex} />
@@ -10193,7 +10251,7 @@ const Node_column_align_select = memo(function Node_column_align_select(nodeProp
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_column_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_column_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const onChange = useCallback(
     async (detail?: unknown) => {
@@ -10216,7 +10274,7 @@ const Node_column_align_select = memo(function Node_column_align_select(nodeProp
   return (
     <Part_shadcn_select
       value={(item as any)?.['align'] as any}
-      disabled={disabled}
+      disabled={bind_disabled}
       onChange={onChange}
     >
       <Node_column_align_trigger item={item} itemIndex={itemIndex} />
@@ -10313,7 +10371,7 @@ const Node_column_cell_select = memo(function Node_column_cell_select(nodeProps:
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_column_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_column_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const stepVal_0 = (useDerive_column_view() as any)?.['cellUnsetPatch']
   const onChange = useCallback(
@@ -10348,7 +10406,7 @@ const Node_column_cell_select = memo(function Node_column_cell_select(nodeProps:
   return (
     <Part_shadcn_select
       value={(item as any)?.['cellValue'] as any}
-      disabled={disabled}
+      disabled={bind_disabled}
       onChange={onChange}
     >
       <Node_column_cell_trigger item={item} itemIndex={itemIndex} />
@@ -10373,7 +10431,7 @@ const Node_column_cell_props_input = memo(function Node_column_cell_props_input(
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_column_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_column_view() as any)?.['readOnly']
   const attr_aria_label = t('studio:columnCellProps')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const onChange = useCallback(
@@ -10415,7 +10473,7 @@ const Node_column_cell_props_input = memo(function Node_column_cell_props_input(
     <Part_shadcn_input
       value={(item as any)?.['cellPropsText'] as any}
       placeholder={t('studio:columnCellPropsExample')}
-      disabled={disabled}
+      disabled={bind_disabled}
       attrs={attrs}
       className={'h-7 font-mono text-[11px]'}
       onChange={onChange}
@@ -10478,7 +10536,7 @@ const Node_column_label_input = memo(function Node_column_label_input(nodeProps:
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_column_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_column_view() as any)?.['readOnly']
   const attr_aria_label = t('studio:columnLabel')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const genRef_change = useRef(0)
@@ -10503,7 +10561,7 @@ const Node_column_label_input = memo(function Node_column_label_input(nodeProps:
     <Part_shadcn_input
       value={(item as any)?.['label'] as any}
       placeholder={t('studio:columnLabel')}
-      disabled={disabled}
+      disabled={bind_disabled}
       attrs={attrs}
       className={'h-7 flex-1 text-[11px]'}
       onChange={onChange}
@@ -10527,7 +10585,7 @@ const Node_column_action_input = memo(function Node_column_action_input(nodeProp
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_column_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_column_view() as any)?.['readOnly']
   const attr_aria_label = t('studio:columnAction')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const genRef_change = useRef(0)
@@ -10552,7 +10610,7 @@ const Node_column_action_input = memo(function Node_column_action_input(nodeProp
     <Part_shadcn_input
       value={(item as any)?.['action'] as any}
       placeholder={t('studio:columnAction')}
-      disabled={disabled}
+      disabled={bind_disabled}
       attrs={attrs}
       className={'h-7 flex-1 font-mono text-[11px]'}
       onChange={onChange}
@@ -10690,8 +10748,8 @@ const Node_context_select = memo(function Node_context_select() {
       mountedRef.current = false
     }
   }, [])
-  const value = (useDerive_selection() as any)?.['contextValue']
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_value = (useDerive_selection() as any)?.['contextValue']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_change.current
@@ -10704,7 +10762,7 @@ const Node_context_select = memo(function Node_context_select() {
     }
   }, [])
   return (
-    <Part_shadcn_select value={value} disabled={disabled} onChange={onChange}>
+    <Part_shadcn_select value={bind_value} disabled={bind_disabled} onChange={onChange}>
       <Node_context_select_trigger />
       <Node_context_select_content />
     </Part_shadcn_select>
@@ -10832,8 +10890,8 @@ const Node_event_modifier_ms = memo(function Node_event_modifier_ms(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_event_chains_view() as any)?.['readOnly']
-  const readOnly = (useDerive_event_chains_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_event_chains_view() as any)?.['readOnly']
+  const bind_readOnly = (useDerive_event_chains_view() as any)?.['readOnly']
   const attr_aria_label = t('studio:modifierDelayAria')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const genRef_change = useRef(0)
@@ -10860,8 +10918,8 @@ const Node_event_modifier_ms = memo(function Node_event_modifier_ms(nodeProps: {
     <Part_shadcn_input
       type={'number'}
       value={(item as any)?.['ms'] as any}
-      disabled={disabled}
-      readOnly={readOnly}
+      disabled={bind_disabled}
+      readOnly={bind_readOnly}
       attrs={attrs}
       className={'h-5 w-14 px-1 font-mono text-[10px]'}
       onChange={onChange}
@@ -10884,8 +10942,8 @@ const Node_event_modifier_remove = memo(function Node_event_modifier_remove(node
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_event_chains_view() as any)?.['readOnly']
-  const label = (useDerive_event_chains_view() as any)?.['removeMark']
+  const bind_disabled = (useDerive_event_chains_view() as any)?.['readOnly']
+  const bind_label = (useDerive_event_chains_view() as any)?.['removeMark']
   const genRef_press = useRef(0)
   const onPress = useCallback(
     async (_detail?: unknown) => {
@@ -10908,8 +10966,8 @@ const Node_event_modifier_remove = memo(function Node_event_modifier_remove(node
     <Part_shadcn_button
       variant={'ghost'}
       size={'xs'}
-      disabled={disabled}
-      label={label}
+      disabled={bind_disabled}
+      label={bind_label}
       className={'h-5 px-1 text-muted-foreground hover:text-foreground'}
       onPress={onPress}
     />
@@ -11032,7 +11090,7 @@ const Node_event_modifier_add = memo(function Node_event_modifier_add(nodeProps:
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_event_chains_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_event_chains_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const onChange = useCallback(
     async (detail?: unknown) => {
@@ -11049,7 +11107,7 @@ const Node_event_modifier_add = memo(function Node_event_modifier_add(nodeProps:
   )
   if (!(item as any)?.['canAddModifier']) return null
   return (
-    <Part_shadcn_select value={''} disabled={disabled} onChange={onChange}>
+    <Part_shadcn_select value={''} disabled={bind_disabled} onChange={onChange}>
       <Node_event_modifier_add_trigger item={item} itemIndex={itemIndex} />
       <Node_event_modifier_add_options item={item} itemIndex={itemIndex} />
     </Part_shadcn_select>
@@ -11089,18 +11147,6 @@ const Node_event_step_indent = memo(function Node_event_step_indent(nodeProps: {
   )
 })
 
-/** Node "event-step-handle-mark" · part shadcn:text · pages/editor.json */
-const Node_event_step_handle_mark = memo(function Node_event_step_handle_mark(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  const text = (useDerive_event_chains_view() as any)?.['dragMark']
-  return <Part_shadcn_text variant={'inherit'} text={text} />
-})
-
 /** Node "event-step-handle" · part studio:drag-source · pages/editor.json */
 const Node_event_step_handle = memo(function Node_event_step_handle(nodeProps: {
   readonly item: any
@@ -11110,7 +11156,8 @@ const Node_event_step_handle = memo(function Node_event_step_handle(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_event_chains_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_event_chains_view() as any)?.['readOnly']
+  const bind_label = (useDerive_event_chains_view() as any)?.['dragMark']
   const attr_aria_label = t('studio:stepDrag')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   return (
@@ -11118,12 +11165,11 @@ const Node_event_step_handle = memo(function Node_event_step_handle(nodeProps: {
       dragType={'application/x-part-step'}
       testId={'step-drag-handle'}
       payload={(item as any)?.['dragPayload'] as any}
-      disabled={disabled}
+      disabled={bind_disabled}
+      label={bind_label}
       attrs={attrs}
       className={'cursor-grab select-none px-0.5 text-muted-foreground'}
-    >
-      <Node_event_step_handle_mark item={item} itemIndex={itemIndex} />
-    </Part_studio_drag_source>
+    />
   )
 })
 
@@ -11201,7 +11247,7 @@ const Node_event_step_code = memo(function Node_event_step_code(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_event_chains_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_event_chains_view() as any)?.['readOnly']
   const genRef_press = useRef(0)
   const onPress = useCallback(
     async (_detail?: unknown) => {
@@ -11223,7 +11269,7 @@ const Node_event_step_code = memo(function Node_event_step_code(nodeProps: {
       size={'xs'}
       testId={'step-edit-code'}
       label={t('studio:stepEditCode')}
-      disabled={disabled}
+      disabled={bind_disabled}
       onPress={onPress}
     />
   )
@@ -11289,8 +11335,8 @@ const Node_event_step_remove = memo(function Node_event_step_remove(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_event_chains_view() as any)?.['readOnly']
-  const label = (useDerive_event_chains_view() as any)?.['removeMark']
+  const bind_disabled = (useDerive_event_chains_view() as any)?.['readOnly']
+  const bind_label = (useDerive_event_chains_view() as any)?.['removeMark']
   const attr_aria_label = t('studio:stepRemove')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const genRef_press = useRef(0)
@@ -11315,8 +11361,8 @@ const Node_event_step_remove = memo(function Node_event_step_remove(nodeProps: {
     <Part_shadcn_button
       variant={'ghost'}
       size={'xs'}
-      disabled={disabled}
-      label={label}
+      disabled={bind_disabled}
+      label={bind_label}
       attrs={attrs}
       onPress={onPress}
     />
@@ -11432,7 +11478,7 @@ const Node_step_field_select = memo(function Node_step_field_select(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_event_chains_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_event_chains_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const onChange = useCallback(
     async (detail?: unknown) => {
@@ -11458,7 +11504,7 @@ const Node_step_field_select = memo(function Node_step_field_select(nodeProps: {
   return (
     <Part_shadcn_select
       value={(item as any)?.['value'] as any}
-      disabled={disabled}
+      disabled={bind_disabled}
       onChange={onChange}
     >
       <Node_step_field_select_trigger item={item} itemIndex={itemIndex} />
@@ -11482,7 +11528,7 @@ const Node_step_field_chip = memo(function Node_step_field_chip(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_event_chains_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_event_chains_view() as any)?.['readOnly']
   const genRef_press = useRef(0)
   const onPress = useCallback(
     async (_detail?: unknown) => {
@@ -11508,7 +11554,7 @@ const Node_step_field_chip = memo(function Node_step_field_chip(nodeProps: {
       variant={'outline'}
       size={'xs'}
       label={(item as any)?.['text'] as any}
-      disabled={disabled}
+      disabled={bind_disabled}
       className={'h-5 px-1 text-[10px]'}
       onPress={onPress}
     />
@@ -11609,7 +11655,7 @@ const Node_step_field_unit_add = memo(function Node_step_field_unit_add(nodeProp
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_event_chains_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_event_chains_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const onChange = useCallback(
     async (detail?: unknown) => {
@@ -11631,7 +11677,7 @@ const Node_step_field_unit_add = memo(function Node_step_field_unit_add(nodeProp
     [item, itemIndex]
   )
   return (
-    <Part_shadcn_select value={''} disabled={disabled} onChange={onChange}>
+    <Part_shadcn_select value={''} disabled={bind_disabled} onChange={onChange}>
       <Node_step_field_unit_add_trigger item={item} itemIndex={itemIndex} />
       <Node_step_field_unit_add_options item={item} itemIndex={itemIndex} />
     </Part_shadcn_select>
@@ -11678,8 +11724,8 @@ const Node_step_arg_text_zh = memo(function Node_step_arg_text_zh(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_event_chains_view() as any)?.['readOnly']
-  const readOnly = (useDerive_event_chains_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_event_chains_view() as any)?.['readOnly']
+  const bind_readOnly = (useDerive_event_chains_view() as any)?.['readOnly']
   const attr_aria_label = t('studio:i18nZhLabel')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const onChange = useCallback(
@@ -11754,8 +11800,8 @@ const Node_step_arg_text_zh = memo(function Node_step_arg_text_zh(nodeProps: {
     <Part_shadcn_input
       testId={(item as any)?.['testIdZh'] as any}
       value={(item as any)?.['zh'] as any}
-      disabled={disabled}
-      readOnly={readOnly}
+      disabled={bind_disabled}
+      readOnly={bind_readOnly}
       attrs={attrs}
       className={'h-6 min-w-0 flex-1 px-1.5 text-[11px]'}
       onChange={onChange}
@@ -11781,8 +11827,8 @@ const Node_step_arg_text_en = memo(function Node_step_arg_text_en(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_event_chains_view() as any)?.['readOnly']
-  const readOnly = (useDerive_event_chains_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_event_chains_view() as any)?.['readOnly']
+  const bind_readOnly = (useDerive_event_chains_view() as any)?.['readOnly']
   const attr_aria_label = t('studio:i18nEnLabel')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const onChange = useCallback(
@@ -11857,8 +11903,8 @@ const Node_step_arg_text_en = memo(function Node_step_arg_text_en(nodeProps: {
     <Part_shadcn_input
       testId={(item as any)?.['testIdEn'] as any}
       value={(item as any)?.['en'] as any}
-      disabled={disabled}
-      readOnly={readOnly}
+      disabled={bind_disabled}
+      readOnly={bind_readOnly}
       attrs={attrs}
       className={'h-6 min-w-0 flex-1 px-1.5 text-[11px]'}
       onChange={onChange}
@@ -11900,7 +11946,7 @@ const Node_step_field_check = memo(function Node_step_field_check(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_event_chains_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_event_chains_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const onChange = useCallback(
     async (detail?: unknown) => {
@@ -11927,7 +11973,7 @@ const Node_step_field_check = memo(function Node_step_field_check(nodeProps: {
     <Part_shadcn_checkbox
       testId={(item as any)?.['testId'] as any}
       checked={(item as any)?.['checked'] as any}
-      disabled={disabled}
+      disabled={bind_disabled}
       onChange={onChange}
     />
   )
@@ -11948,8 +11994,8 @@ const Node_step_arg_input = memo(function Node_step_arg_input(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_event_chains_view() as any)?.['readOnly']
-  const readOnly = (useDerive_event_chains_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_event_chains_view() as any)?.['readOnly']
+  const bind_readOnly = (useDerive_event_chains_view() as any)?.['readOnly']
   const attr_aria_label = (item as any)?.['label']
   const attr_data_mono = (item as any)?.['mono']
   const attrs = useMemo(
@@ -12020,8 +12066,8 @@ const Node_step_arg_input = memo(function Node_step_arg_input(nodeProps: {
       testId={(item as any)?.['testId'] as any}
       type={(item as any)?.['inputType'] as any}
       value={(item as any)?.['inputText'] as any}
-      disabled={disabled}
-      readOnly={readOnly}
+      disabled={bind_disabled}
+      readOnly={bind_readOnly}
       attrs={attrs}
       className={'h-6 min-w-0 flex-1 px-1.5 text-[11px] data-[mono=true]:font-mono'}
       onChange={onChange}
@@ -12040,7 +12086,7 @@ const Node_step_field_list_add = memo(function Node_step_field_list_add(nodeProp
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_event_chains_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_event_chains_view() as any)?.['readOnly']
   const attr_aria_expanded = (item as any)?.['open']
   const attrs = useMemo(() => ({ 'aria-expanded': attr_aria_expanded }), [attr_aria_expanded])
   const onPress = useCallback(
@@ -12059,7 +12105,7 @@ const Node_step_field_list_add = memo(function Node_step_field_list_add(nodeProp
       size={'xs'}
       testId={'step-add'}
       label={t('studio:stepAdd')}
-      disabled={disabled}
+      disabled={bind_disabled}
       attrs={attrs}
       className={'self-start text-[11px]'}
       onPress={onPress}
@@ -12323,7 +12369,7 @@ const Node_chain_add = memo(function Node_chain_add(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_event_chains_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_event_chains_view() as any)?.['readOnly']
   const attr_aria_expanded = (item as any)?.['open']
   const attrs = useMemo(() => ({ 'aria-expanded': attr_aria_expanded }), [attr_aria_expanded])
   const onPress = useCallback(
@@ -12342,7 +12388,7 @@ const Node_chain_add = memo(function Node_chain_add(nodeProps: {
       size={'xs'}
       testId={'step-add'}
       label={t('studio:stepAdd')}
-      disabled={disabled}
+      disabled={bind_disabled}
       attrs={attrs}
       className={'self-start text-[11px]'}
       onPress={onPress}
@@ -12513,9 +12559,9 @@ const Node_event_add_option = memo(function Node_event_add_option(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const value = (item as any)?.['value']
-  const text = (item as any)?.['label']
-  return <Part_shadcn_select_item value={value} text={text} className={'text-xs'} />
+  const bind_value = (item as any)?.['value']
+  const bind_text = (item as any)?.['label']
+  return <Part_shadcn_select_item value={bind_value} text={bind_text} className={'text-xs'} />
 })
 
 /** Node "event-add-options" · part shadcn:select-content · pages/editor.json */
@@ -12543,7 +12589,7 @@ const Node_event_add = memo(function Node_event_add() {
       mountedRef.current = false
     }
   }, [])
-  const disabled = (useDerive_selection() as any)?.['addEventDisabled']
+  const bind_disabled = (useDerive_selection() as any)?.['addEventDisabled']
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_change.current
@@ -12556,7 +12602,7 @@ const Node_event_add = memo(function Node_event_add() {
     }
   }, [])
   return (
-    <Part_shadcn_select value={''} disabled={disabled} onChange={onChange}>
+    <Part_shadcn_select value={''} disabled={bind_disabled} onChange={onChange}>
       <Node_event_add_trigger />
       <Node_event_add_options />
     </Part_shadcn_select>
@@ -12651,9 +12697,9 @@ const Node_surface_radius_item = memo(function Node_surface_radius_item(nodeProp
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const value = (item as any)?.['id']
-  const text = (item as any)?.['label']
-  return <Part_shadcn_select_item value={value} text={text} className={'text-xs'} />
+  const bind_value = (item as any)?.['id']
+  const bind_text = (item as any)?.['label']
+  return <Part_shadcn_select_item value={bind_value} text={bind_text} className={'text-xs'} />
 })
 
 /** Node "surface-radius-list" · part shadcn:select-content · pages/editor.json */
@@ -12681,8 +12727,8 @@ const Node_surface_radius = memo(function Node_surface_radius() {
       mountedRef.current = false
     }
   }, [])
-  const value = (useDerive_surface_view() as any)?.['radiusValue']
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_value = (useDerive_surface_view() as any)?.['radiusValue']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_change.current
@@ -12695,7 +12741,7 @@ const Node_surface_radius = memo(function Node_surface_radius() {
     }
   }, [])
   return (
-    <Part_shadcn_select value={value} disabled={disabled} onChange={onChange}>
+    <Part_shadcn_select value={bind_value} disabled={bind_disabled} onChange={onChange}>
       <Node_surface_radius_trigger />
       <Node_surface_radius_list />
     </Part_shadcn_select>
@@ -12748,9 +12794,9 @@ const Node_surface_shadow_item = memo(function Node_surface_shadow_item(nodeProp
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const value = (item as any)?.['id']
-  const text = (item as any)?.['label']
-  return <Part_shadcn_select_item value={value} text={text} className={'text-xs'} />
+  const bind_value = (item as any)?.['id']
+  const bind_text = (item as any)?.['label']
+  return <Part_shadcn_select_item value={bind_value} text={bind_text} className={'text-xs'} />
 })
 
 /** Node "surface-shadow-list" · part shadcn:select-content · pages/editor.json */
@@ -12778,8 +12824,8 @@ const Node_surface_shadow = memo(function Node_surface_shadow() {
       mountedRef.current = false
     }
   }, [])
-  const value = (useDerive_surface_view() as any)?.['shadowValue']
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_value = (useDerive_surface_view() as any)?.['shadowValue']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_change.current
@@ -12792,7 +12838,7 @@ const Node_surface_shadow = memo(function Node_surface_shadow() {
     }
   }, [])
   return (
-    <Part_shadcn_select value={value} disabled={disabled} onChange={onChange}>
+    <Part_shadcn_select value={bind_value} disabled={bind_disabled} onChange={onChange}>
       <Node_surface_shadow_trigger />
       <Node_surface_shadow_list />
     </Part_shadcn_select>
@@ -12944,8 +12990,8 @@ const Node_state_opacity_select = memo(function Node_state_opacity_select() {
       mountedRef.current = false
     }
   }, [])
-  const value = (useDerive_state_view() as any)?.['opacity']
-  const disabled = (useDerive_state_view() as any)?.['readOnly']
+  const bind_value = (useDerive_state_view() as any)?.['opacity']
+  const bind_disabled = (useDerive_state_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const stepVal_0 = (useDerive_state_view() as any)?.['activeState']
   const stepVal_1 = (useDerive_state_view() as any)?.['activeState']
@@ -12969,7 +13015,7 @@ const Node_state_opacity_select = memo(function Node_state_opacity_select() {
     [stepVal_0, stepVal_1]
   )
   return (
-    <Part_shadcn_select value={value} disabled={disabled} onChange={onChange}>
+    <Part_shadcn_select value={bind_value} disabled={bind_disabled} onChange={onChange}>
       <Node_state_opacity_trigger />
       <Node_state_opacity_options />
     </Part_shadcn_select>
@@ -13056,8 +13102,8 @@ const Node_state_bg_select = memo(function Node_state_bg_select() {
       mountedRef.current = false
     }
   }, [])
-  const value = (useDerive_state_view() as any)?.['background']
-  const disabled = (useDerive_state_view() as any)?.['readOnly']
+  const bind_value = (useDerive_state_view() as any)?.['background']
+  const bind_disabled = (useDerive_state_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const stepVal_0 = (useDerive_state_view() as any)?.['activeState']
   const stepVal_1 = (useDerive_state_view() as any)?.['activeState']
@@ -13081,7 +13127,7 @@ const Node_state_bg_select = memo(function Node_state_bg_select() {
     [stepVal_0, stepVal_1]
   )
   return (
-    <Part_shadcn_select value={value} disabled={disabled} onChange={onChange}>
+    <Part_shadcn_select value={bind_value} disabled={bind_disabled} onChange={onChange}>
       <Node_state_bg_trigger />
       <Node_state_bg_options />
     </Part_shadcn_select>
@@ -13168,8 +13214,8 @@ const Node_state_outline_select = memo(function Node_state_outline_select() {
       mountedRef.current = false
     }
   }, [])
-  const value = (useDerive_state_view() as any)?.['outline']
-  const disabled = (useDerive_state_view() as any)?.['readOnly']
+  const bind_value = (useDerive_state_view() as any)?.['outline']
+  const bind_disabled = (useDerive_state_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const stepVal_0 = (useDerive_state_view() as any)?.['activeState']
   const stepVal_1 = (useDerive_state_view() as any)?.['activeState']
@@ -13193,7 +13239,7 @@ const Node_state_outline_select = memo(function Node_state_outline_select() {
     [stepVal_0, stepVal_1]
   )
   return (
-    <Part_shadcn_select value={value} disabled={disabled} onChange={onChange}>
+    <Part_shadcn_select value={bind_value} disabled={bind_disabled} onChange={onChange}>
       <Node_state_outline_trigger />
       <Node_state_outline_options />
     </Part_shadcn_select>
@@ -13231,8 +13277,8 @@ const Node_state_disabled_prop = memo(function Node_state_disabled_prop() {
     }
   }, [])
   const cond_0 = (useDerive_state_view() as any)?.['showDisabledProp']
-  const checked = (useDerive_state_view() as any)?.['disabledChecked']
-  const disabled = (useDerive_state_view() as any)?.['readOnly']
+  const bind_checked = (useDerive_state_view() as any)?.['disabledChecked']
+  const bind_disabled = (useDerive_state_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const stepVal_0 = (useDerive_state_view() as any)?.['activeState']
   const onChange = useCallback(
@@ -13253,8 +13299,8 @@ const Node_state_disabled_prop = memo(function Node_state_disabled_prop() {
     <Part_shadcn_switch
       size={'sm'}
       label={t('studio:stateDisabledProp')}
-      checked={checked}
-      disabled={disabled}
+      checked={bind_checked}
+      disabled={bind_disabled}
       className={'text-[11px] text-muted-foreground'}
       onChange={onChange}
     />
@@ -13263,9 +13309,9 @@ const Node_state_disabled_prop = memo(function Node_state_disabled_prop() {
 
 /** Node "state-preview" · part shadcn:button · pages/editor.json */
 const Node_state_preview = memo(function Node_state_preview() {
-  const variant = (useDerive_state_view() as any)?.['previewVariant']
-  const label = (useDerive_state_view() as any)?.['previewLabel']
-  const disabled = (useDerive_state_view() as any)?.['readOnly']
+  const bind_variant = (useDerive_state_view() as any)?.['previewVariant']
+  const bind_label = (useDerive_state_view() as any)?.['previewLabel']
+  const bind_disabled = (useDerive_state_view() as any)?.['readOnly']
   const attr_aria_pressed = (useDerive_state_view() as any)?.['previewing']
   const attrs = useMemo(() => ({ 'aria-pressed': attr_aria_pressed }), [attr_aria_pressed])
   const stepVal_0 = (useDerive_state_view() as any)?.['previewNext']
@@ -13283,9 +13329,9 @@ const Node_state_preview = memo(function Node_state_preview() {
     <Part_shadcn_button
       size={'sm'}
       testId={'state-preview'}
-      variant={variant}
-      label={label}
-      disabled={disabled}
+      variant={bind_variant}
+      label={bind_label}
+      disabled={bind_disabled}
       attrs={attrs}
       className={'h-7 w-full text-xs'}
       onPress={onPress}
@@ -13361,7 +13407,7 @@ const Node_style_add_select = memo(function Node_style_add_select() {
       mountedRef.current = false
     }
   }, [])
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_change.current
@@ -13374,7 +13420,7 @@ const Node_style_add_select = memo(function Node_style_add_select() {
     }
   }, [])
   return (
-    <Part_shadcn_select disabled={disabled} onChange={onChange}>
+    <Part_shadcn_select disabled={bind_disabled} onChange={onChange}>
       <Node_style_add_select_trigger />
       <Node_style_add_select_content />
     </Part_shadcn_select>
@@ -13396,7 +13442,7 @@ const Node_style_row = memo(function Node_style_row(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
   const genRef_patch = useRef(0)
   const onPatch = useCallback(
     async (detail?: unknown) => {
@@ -13411,7 +13457,7 @@ const Node_style_row = memo(function Node_style_row(nodeProps: {
     },
     [item, itemIndex]
   )
-  return <Part_studio_layer_kv_row item={item as any} readOnly={readOnly} onPatch={onPatch} />
+  return <Part_studio_layer_kv_row item={item as any} readOnly={bind_readOnly} onPatch={onPatch} />
 })
 
 /** Node "style-list" · part shadcn:stack · pages/editor.json */
@@ -13462,8 +13508,8 @@ const Node_theme_token_input = memo(function Node_theme_token_input(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
   const attr_aria_label = (item as any)?.['label']
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const genRef_change = useRef(0)
@@ -13484,8 +13530,8 @@ const Node_theme_token_input = memo(function Node_theme_token_input(nodeProps: {
     <Part_shadcn_input
       value={(item as any)?.['value'] as any}
       testId={(item as any)?.['testId'] as any}
-      disabled={disabled}
-      readOnly={readOnly}
+      disabled={bind_disabled}
+      readOnly={bind_readOnly}
       attrs={attrs}
       className={'h-6 min-w-0 font-mono text-[11px]'}
       onChange={onChange}
@@ -13625,8 +13671,8 @@ const Node_a11y_label_zh_input = memo(function Node_a11y_label_zh_input(nodeProp
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
   const attr_aria_label = t('studio:i18nZhLabel')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const onChange = useCallback(
@@ -13700,8 +13746,8 @@ const Node_a11y_label_zh_input = memo(function Node_a11y_label_zh_input(nodeProp
       testId={'aria-label-zh'}
       value={(item as any)?.['zhValue'] as any}
       placeholder={t('studio:i18nZhPlaceholder')}
-      disabled={disabled}
-      readOnly={readOnly}
+      disabled={bind_disabled}
+      readOnly={bind_readOnly}
       attrs={attrs}
       className={'h-7 min-w-0 px-2 text-xs'}
       onChange={onChange}
@@ -13761,8 +13807,8 @@ const Node_a11y_label_en_input = memo(function Node_a11y_label_en_input(nodeProp
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
   const attr_aria_label = t('studio:i18nEnLabel')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const onChange = useCallback(
@@ -13836,8 +13882,8 @@ const Node_a11y_label_en_input = memo(function Node_a11y_label_en_input(nodeProp
       testId={'aria-label-en'}
       value={(item as any)?.['enValue'] as any}
       placeholder={t('studio:i18nEnPlaceholder')}
-      disabled={disabled}
-      readOnly={readOnly}
+      disabled={bind_disabled}
+      readOnly={bind_readOnly}
       attrs={attrs}
       className={'h-7 min-w-0 px-2 text-xs'}
       onChange={onChange}
@@ -13936,11 +13982,11 @@ const Node_a11y_role_label = memo(function Node_a11y_role_label() {
 
 /** Node "a11y-role-value" · part shadcn:badge · pages/editor.json */
 const Node_a11y_role_value = memo(function Node_a11y_role_value() {
-  const text = (useDerive_selection_depth() as any)?.['derivedRoleText']
+  const bind_text = (useDerive_selection_depth() as any)?.['derivedRoleText']
   return (
     <Part_shadcn_badge
       variant={'outline'}
-      text={text}
+      text={bind_text}
       className={'h-5 px-1.5 font-mono text-[10px]'}
     />
   )
@@ -14027,7 +14073,7 @@ const Node_aria_add_select = memo(function Node_aria_add_select() {
     }
   }, [])
   const cond_0 = (useDerive_selection() as any)?.['hasAvailableAria']
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_change.current
@@ -14041,7 +14087,7 @@ const Node_aria_add_select = memo(function Node_aria_add_select() {
   }, [])
   if (!cond_0) return null
   return (
-    <Part_shadcn_select disabled={disabled} onChange={onChange}>
+    <Part_shadcn_select disabled={bind_disabled} onChange={onChange}>
       <Node_aria_add_select_trigger />
       <Node_aria_add_select_content />
     </Part_shadcn_select>
@@ -14063,7 +14109,7 @@ const Node_aria_row = memo(function Node_aria_row(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
   const genRef_patch = useRef(0)
   const onPatch = useCallback(
     async (detail?: unknown) => {
@@ -14078,7 +14124,7 @@ const Node_aria_row = memo(function Node_aria_row(nodeProps: {
     },
     [item, itemIndex]
   )
-  return <Part_studio_layer_kv_row item={item as any} readOnly={readOnly} onPatch={onPatch} />
+  return <Part_studio_layer_kv_row item={item as any} readOnly={bind_readOnly} onPatch={onPatch} />
 })
 
 /** Node "aria-list" · part shadcn:stack · pages/editor.json */
@@ -14183,7 +14229,7 @@ const Node_dataset_entry_remove = memo(function Node_dataset_entry_remove(nodePr
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const genRef_press = useRef(0)
   const onPress = useCallback(
     async (_detail?: unknown) => {
@@ -14203,7 +14249,7 @@ const Node_dataset_entry_remove = memo(function Node_dataset_entry_remove(nodePr
       variant={'ghost'}
       size={'sm'}
       label={t('studio:datasetRemove')}
-      disabled={disabled}
+      disabled={bind_disabled}
       className={'h-6 px-1.5 text-[10px]'}
       onPress={onPress}
     />
@@ -14254,8 +14300,8 @@ const Node_dataset_entries = memo(function Node_dataset_entries() {
 /** Node "dataset-key" · part shadcn:input · pages/editor.json */
 const Node_dataset_key = memo(function Node_dataset_key() {
   const t = useT(i18n)
-  const value = useSelect(store_ui, sel_ui_datasetDraftKey)
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_value = useSelect(store_ui, sel_ui_datasetDraftKey)
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const attr_aria_label = t('studio:datasetKey')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const onChange = useCallback(async (detail?: unknown) => {
@@ -14269,8 +14315,8 @@ const Node_dataset_key = memo(function Node_dataset_key() {
     <Part_shadcn_input
       placeholder={t('studio:datasetKey')}
       testId={'dataset-key'}
-      value={value}
-      disabled={disabled}
+      value={bind_value}
+      disabled={bind_disabled}
       attrs={attrs}
       className={'h-7 px-2 text-xs'}
       onChange={onChange}
@@ -14281,8 +14327,8 @@ const Node_dataset_key = memo(function Node_dataset_key() {
 /** Node "dataset-value" · part shadcn:input · pages/editor.json */
 const Node_dataset_value = memo(function Node_dataset_value() {
   const t = useT(i18n)
-  const value = useSelect(store_ui, sel_ui_datasetDraftValue)
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_value = useSelect(store_ui, sel_ui_datasetDraftValue)
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const attr_aria_label = t('studio:datasetValue')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const onChange = useCallback(async (detail?: unknown) => {
@@ -14296,8 +14342,8 @@ const Node_dataset_value = memo(function Node_dataset_value() {
     <Part_shadcn_input
       placeholder={t('studio:datasetValue')}
       testId={'dataset-value'}
-      value={value}
-      disabled={disabled}
+      value={bind_value}
+      disabled={bind_disabled}
       attrs={attrs}
       className={'h-7 px-2 text-xs'}
       onChange={onChange}
@@ -14315,7 +14361,7 @@ const Node_dataset_add = memo(function Node_dataset_add() {
       mountedRef.current = false
     }
   }, [])
-  const disabled = (useDerive_dataset_view() as any)?.['datasetAddDisabled']
+  const bind_disabled = (useDerive_dataset_view() as any)?.['datasetAddDisabled']
   const genRef_press = useRef(0)
   const stepVal_0 = (useDerive_dataset_view() as any)?.['datasetDraftName']
   const stepVal_1 = (useDerive_dataset_view() as any)?.['datasetDraftValue']
@@ -14340,7 +14386,7 @@ const Node_dataset_add = memo(function Node_dataset_add() {
       size={'sm'}
       label={t('studio:datasetAdd')}
       testId={'dataset-add'}
-      disabled={disabled}
+      disabled={bind_disabled}
       className={'h-7 text-[11px]'}
       onPress={onPress}
     />
@@ -14379,8 +14425,8 @@ const Node_boundary_toggle = memo(function Node_boundary_toggle() {
       mountedRef.current = false
     }
   }, [])
-  const checked = (useDerive_boundary_view() as any)?.['enabled']
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_checked = (useDerive_boundary_view() as any)?.['enabled']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const stepVal_0 = (useDerive_boundary_view() as any)?.['toggledBoundary']
   const onChange = useCallback(
@@ -14402,8 +14448,8 @@ const Node_boundary_toggle = memo(function Node_boundary_toggle() {
       size={'sm'}
       testId={'boundary-toggle'}
       label={t('studio:boundaryEnabled')}
-      checked={checked}
-      disabled={disabled}
+      checked={bind_checked}
+      disabled={bind_disabled}
       className={'text-[11px] font-medium'}
       onChange={onChange}
     />
@@ -14432,8 +14478,8 @@ const Node_boundary_fallback_text_input = memo(function Node_boundary_fallback_t
       mountedRef.current = false
     }
   }, [])
-  const value = (useDerive_boundary_view() as any)?.['fallbackTextValue']
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_value = (useDerive_boundary_view() as any)?.['fallbackTextValue']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const attr_aria_label = t('studio:boundaryFallbackText')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const stepVal_0 = (useDerive_boundary_view() as any)?.['nodeId']
@@ -14474,8 +14520,8 @@ const Node_boundary_fallback_text_input = memo(function Node_boundary_fallback_t
     <Part_shadcn_input
       testId={'boundary-fallback-text-input'}
       placeholder={t('studio:boundaryFallbackTextHint')}
-      value={value}
-      disabled={disabled}
+      value={bind_value}
+      disabled={bind_disabled}
       attrs={attrs}
       className={'h-7 text-[11px]'}
       onChange={onChange}
@@ -14516,8 +14562,8 @@ const Node_boundary_fallback_input = memo(function Node_boundary_fallback_input(
       mountedRef.current = false
     }
   }, [])
-  const value = (useDerive_boundary_view() as any)?.['fallbackValue']
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_value = (useDerive_boundary_view() as any)?.['fallbackValue']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const attr_aria_label = t('studio:boundaryFallback')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const stepVal_0 = (useDerive_boundary_view() as any)?.['nodeId']
@@ -14554,8 +14600,8 @@ const Node_boundary_fallback_input = memo(function Node_boundary_fallback_input(
     <Part_shadcn_input
       testId={'boundary-fallback-input'}
       placeholder={t('studio:boundaryFallbackHint')}
-      value={value}
-      disabled={disabled}
+      value={bind_value}
+      disabled={bind_disabled}
       attrs={attrs}
       className={'h-7 font-mono text-[11px]'}
       onChange={onChange}
@@ -14596,8 +14642,8 @@ const Node_boundary_reset_on_input = memo(function Node_boundary_reset_on_input(
       mountedRef.current = false
     }
   }, [])
-  const value = (useDerive_boundary_view() as any)?.['resetOnValue']
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_value = (useDerive_boundary_view() as any)?.['resetOnValue']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const attr_aria_label = t('studio:boundaryResetOn')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const stepVal_0 = (useDerive_boundary_view() as any)?.['nodeId']
@@ -14634,8 +14680,8 @@ const Node_boundary_reset_on_input = memo(function Node_boundary_reset_on_input(
     <Part_shadcn_input
       testId={'boundary-reset-on-input'}
       placeholder={t('studio:boundaryResetOnHint')}
-      value={value}
-      disabled={disabled}
+      value={bind_value}
+      disabled={bind_disabled}
       attrs={attrs}
       className={'h-7 font-mono text-[11px]'}
       onChange={onChange}
@@ -14734,8 +14780,8 @@ const Node_extras_field_input = memo(function Node_extras_field_input(nodeProps:
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_layer_extras_view() as any)?.['readOnly']
-  const readOnly = (useDerive_layer_extras_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_layer_extras_view() as any)?.['readOnly']
+  const bind_readOnly = (useDerive_layer_extras_view() as any)?.['readOnly']
   const attr_aria_label = (item as any)?.['label']
   const attr_data_mono = (item as any)?.['mono']
   const attrs = useMemo(
@@ -14795,8 +14841,8 @@ const Node_extras_field_input = memo(function Node_extras_field_input(nodeProps:
       type={(item as any)?.['inputType'] as any}
       value={(item as any)?.['value'] as any}
       placeholder={(item as any)?.['placeholder'] as any}
-      disabled={disabled}
-      readOnly={readOnly}
+      disabled={bind_disabled}
+      readOnly={bind_readOnly}
       attrs={attrs}
       className={'h-8 text-xs text-foreground data-[mono=true]:font-mono'}
       onChange={onChange}
@@ -14877,7 +14923,7 @@ const Node_extras_field_select = memo(function Node_extras_field_select(nodeProp
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_layer_extras_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_layer_extras_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const onChange = useCallback(
     async (detail?: unknown) => {
@@ -14900,7 +14946,7 @@ const Node_extras_field_select = memo(function Node_extras_field_select(nodeProp
   return (
     <Part_shadcn_select
       value={(item as any)?.['value'] as any}
-      disabled={disabled}
+      disabled={bind_disabled}
       onChange={onChange}
     >
       <Node_extras_field_select_trigger item={item} itemIndex={itemIndex} />
@@ -14924,7 +14970,7 @@ const Node_extras_field_switch = memo(function Node_extras_field_switch(nodeProp
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_layer_extras_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_layer_extras_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const onChange = useCallback(
     async (detail?: unknown) => {
@@ -14945,7 +14991,7 @@ const Node_extras_field_switch = memo(function Node_extras_field_switch(nodeProp
       testId={(item as any)?.['testId'] as any}
       checked={(item as any)?.['checked'] as any}
       label={(item as any)?.['label'] as any}
-      disabled={disabled}
+      disabled={bind_disabled}
       onChange={onChange}
     />
   )
@@ -15007,8 +15053,8 @@ const Node_layer_extras_apply = memo(function Node_layer_extras_apply(nodeProps:
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_layer_extras_view() as any)?.['readOnly']
-  const title = (useDerive_layer_extras_view() as any)?.['applyTitle']
+  const bind_disabled = (useDerive_layer_extras_view() as any)?.['readOnly']
+  const bind_title = (useDerive_layer_extras_view() as any)?.['applyTitle']
   const genRef_press = useRef(0)
   const onPress = useCallback(
     async (_detail?: unknown) => {
@@ -15030,8 +15076,8 @@ const Node_layer_extras_apply = memo(function Node_layer_extras_apply(nodeProps:
       size={'default'}
       testId={(item as any)?.['applyTestId'] as any}
       label={t('studio:apply')}
-      disabled={disabled}
-      title={title}
+      disabled={bind_disabled}
+      title={bind_title}
       className={'self-start'}
       onPress={onPress}
     />
@@ -15120,9 +15166,9 @@ const Node_generator_model_item = memo(function Node_generator_model_item(nodePr
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const value = (item as any)?.['id']
-  const text = (item as any)?.['label']
-  return <Part_shadcn_select_item value={value} text={text} />
+  const bind_value = (item as any)?.['id']
+  const bind_text = (item as any)?.['label']
+  return <Part_shadcn_select_item value={bind_value} text={bind_text} />
 })
 
 /** Node "generator-model-list" · part shadcn:select-content · pages/editor.json */
@@ -15143,8 +15189,8 @@ const Node_generator_model_list = memo(function Node_generator_model_list() {
 
 /** Node "generator-model" · part shadcn:select · pages/editor.json */
 const Node_generator_model = memo(function Node_generator_model() {
-  const value = (useDerive_model_generator_view() as any)?.['generatorModel']
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_value = (useDerive_model_generator_view() as any)?.['generatorModel']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('generatorModel', detail)
@@ -15153,7 +15199,7 @@ const Node_generator_model = memo(function Node_generator_model() {
     }
   }, [])
   return (
-    <Part_shadcn_select value={value} disabled={disabled} onChange={onChange}>
+    <Part_shadcn_select value={bind_value} disabled={bind_disabled} onChange={onChange}>
       <Node_generator_model_trigger />
       <Node_generator_model_list />
     </Part_shadcn_select>
@@ -15170,7 +15216,7 @@ const Node_generator_form = memo(function Node_generator_form() {
       mountedRef.current = false
     }
   }, [])
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const genRef_press = useRef(0)
   const stepVal_0 = (useDerive_model_generator_view() as any)?.['generatorModel']
   const onPress = useCallback(
@@ -15191,7 +15237,7 @@ const Node_generator_form = memo(function Node_generator_form() {
       size={'sm'}
       variant={'outline'}
       label={t('studio:generateForm')}
-      disabled={disabled}
+      disabled={bind_disabled}
       className={'h-7 px-2 text-xs'}
       onPress={onPress}
     />
@@ -15208,7 +15254,7 @@ const Node_generator_columns = memo(function Node_generator_columns() {
       mountedRef.current = false
     }
   }, [])
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const genRef_press = useRef(0)
   const stepVal_0 = (useDerive_model_generator_view() as any)?.['generatorModel']
   const onPress = useCallback(
@@ -15229,7 +15275,7 @@ const Node_generator_columns = memo(function Node_generator_columns() {
       size={'sm'}
       variant={'outline'}
       label={t('studio:mapColumns')}
-      disabled={disabled}
+      disabled={bind_disabled}
       className={'h-7 px-2 text-xs'}
       onPress={onPress}
     />
@@ -15313,9 +15359,9 @@ const Node_inspect_panel = memo(function Node_inspect_panel() {
 
 /** Node "designer-aside" · part shadcn:stack · pages/editor.json */
 const Node_designer_aside = memo(function Node_designer_aside() {
-  const className = (useDerive_designer_view() as any)?.['asideClass']
+  const bind_className = (useDerive_designer_view() as any)?.['asideClass']
   return (
-    <Part_shadcn_stack testId={'layout-designer-aside'} className={className}>
+    <Part_shadcn_stack testId={'layout-designer-aside'} className={bind_className}>
       <Node_layout_region_inspector />
       <Node_inspect_panel />
     </Part_shadcn_stack>
@@ -15324,8 +15370,8 @@ const Node_designer_aside = memo(function Node_designer_aside() {
 
 /** Node "designer-removal-title" · part shadcn:alert-dialog-title · pages/editor.json */
 const Node_designer_removal_title = memo(function Node_designer_removal_title() {
-  const text = (useDerive_designer_view() as any)?.['removalTitle']
-  return <Part_shadcn_alert_dialog_title text={text} />
+  const bind_text = (useDerive_designer_view() as any)?.['removalTitle']
+  return <Part_shadcn_alert_dialog_title text={bind_text} />
 })
 
 /** Node "designer-removal-desc" · part shadcn:alert-dialog-description · pages/editor.json */
@@ -15426,7 +15472,7 @@ const Node_designer_removal_content = memo(function Node_designer_removal_conten
 
 /** Node "designer-removal" · part shadcn:alert-dialog · pages/editor.json */
 const Node_designer_removal = memo(function Node_designer_removal() {
-  const open = (useDerive_designer_view() as any)?.['removalOpen']
+  const bind_open = (useDerive_designer_view() as any)?.['removalOpen']
   const onOpenChange = useCallback(async (detail?: unknown) => {
     try {
       if (!detail) {
@@ -15437,7 +15483,7 @@ const Node_designer_removal = memo(function Node_designer_removal() {
     }
   }, [])
   return (
-    <Part_shadcn_alert_dialog open={open} onOpenChange={onOpenChange}>
+    <Part_shadcn_alert_dialog open={bind_open} onOpenChange={onOpenChange}>
       <Node_designer_removal_content />
     </Part_shadcn_alert_dialog>
   )
@@ -15445,12 +15491,17 @@ const Node_designer_removal = memo(function Node_designer_removal() {
 
 /** Node "layout-designer" · part shadcn:stack · pages/editor.json */
 const Node_layout_designer = memo(function Node_layout_designer() {
-  const className = (useDerive_designer_view() as any)?.['shellClass']
-  const testId = (useDerive_designer_view() as any)?.['shellTestId']
+  const bind_className = (useDerive_designer_view() as any)?.['shellClass']
+  const bind_testId = (useDerive_designer_view() as any)?.['shellTestId']
   const attr_aria_label = (useDerive_designer_view() as any)?.['shellLabel']
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   return (
-    <Part_shadcn_stack element={'section'} testId={testId} attrs={attrs} className={className}>
+    <Part_shadcn_stack
+      element={'section'}
+      testId={bind_testId}
+      attrs={attrs}
+      className={bind_className}
+    >
       <Node_designer_main />
       <Node_designer_aside />
       <Node_designer_removal />
@@ -15461,12 +15512,12 @@ const Node_layout_designer = memo(function Node_layout_designer() {
 /** Node "code-metadata-block" · part studio:code-block · pages/editor.json */
 const Node_code_metadata_block = memo(function Node_code_metadata_block() {
   const t = useT(i18n)
-  const code = (useDerive_code_view() as any)?.['metadataJson']
+  const bind_code = (useDerive_code_view() as any)?.['metadataJson']
   return (
     <Part_studio_code_block
       title={t('studio:sectionMetadata')}
       testId={'code-node-metadata'}
-      code={code}
+      code={bind_code}
     />
   )
 })
@@ -15474,8 +15525,8 @@ const Node_code_metadata_block = memo(function Node_code_metadata_block() {
 /** Node "code-generated-block" · part studio:code-block · pages/editor.json */
 const Node_code_generated_block = memo(function Node_code_generated_block() {
   const t = useT(i18n)
-  const code = (useDerive_code_view() as any)?.['generatedCode']
-  return <Part_studio_code_block title={t('studio:sectionGenerated')} code={code} />
+  const bind_code = (useDerive_code_view() as any)?.['generatedCode']
+  return <Part_studio_code_block title={t('studio:sectionGenerated')} code={bind_code} />
 })
 
 const ATTRS_code_panel = { 'data-testid': 'code-panel' } as const
@@ -15525,8 +15576,8 @@ const Node_page_route = memo(function Node_page_route() {
       mountedRef.current = false
     }
   }, [])
-  const value = (useDerive_page_settings_view() as any)?.['routeValue']
-  const disabled = (useDerive_page_settings_view() as any)?.['readOnly']
+  const bind_value = (useDerive_page_settings_view() as any)?.['routeValue']
+  const bind_disabled = (useDerive_page_settings_view() as any)?.['readOnly']
   const attr_aria_label = t('studio:ariaPageRoute')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const stepVal_0 = (useDerive_page_settings_view() as any)?.['pageId']
@@ -15575,8 +15626,8 @@ const Node_page_route = memo(function Node_page_route() {
     <Part_shadcn_input
       testId={'page-route'}
       placeholder={t('studio:pageRoutePlaceholder')}
-      value={value}
-      disabled={disabled}
+      value={bind_value}
+      disabled={bind_disabled}
       attrs={attrs}
       className={'h-7 font-mono text-xs'}
       onChange={onChange}
@@ -15689,8 +15740,8 @@ const Node_page_title_zh = memo(function Node_page_title_zh() {
       mountedRef.current = false
     }
   }, [])
-  const value = (useDerive_page_settings_view() as any)?.['titleZh']
-  const disabled = (useDerive_page_settings_view() as any)?.['readOnly']
+  const bind_value = (useDerive_page_settings_view() as any)?.['titleZh']
+  const bind_disabled = (useDerive_page_settings_view() as any)?.['readOnly']
   const attr_aria_label = t('studio:i18nZhLabel')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const stepVal_0 = (useDerive_page_settings_view() as any)?.['pageId']
@@ -15765,8 +15816,8 @@ const Node_page_title_zh = memo(function Node_page_title_zh() {
     <Part_shadcn_input
       testId={'page-title-zh'}
       placeholder={t('studio:i18nZhPlaceholder')}
-      value={value}
-      disabled={disabled}
+      value={bind_value}
+      disabled={bind_disabled}
       attrs={attrs}
       className={'h-7 min-w-0 px-2 text-xs'}
       onChange={onChange}
@@ -15808,8 +15859,8 @@ const Node_page_title_en = memo(function Node_page_title_en() {
       mountedRef.current = false
     }
   }, [])
-  const value = (useDerive_page_settings_view() as any)?.['titleEn']
-  const disabled = (useDerive_page_settings_view() as any)?.['readOnly']
+  const bind_value = (useDerive_page_settings_view() as any)?.['titleEn']
+  const bind_disabled = (useDerive_page_settings_view() as any)?.['readOnly']
   const attr_aria_label = t('studio:i18nEnLabel')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const stepVal_0 = (useDerive_page_settings_view() as any)?.['pageId']
@@ -15884,8 +15935,8 @@ const Node_page_title_en = memo(function Node_page_title_en() {
     <Part_shadcn_input
       testId={'page-title-en'}
       placeholder={t('studio:i18nEnPlaceholder')}
-      value={value}
-      disabled={disabled}
+      value={bind_value}
+      disabled={bind_disabled}
       attrs={attrs}
       className={'h-7 min-w-0 px-2 text-xs'}
       onChange={onChange}
@@ -15959,8 +16010,8 @@ const Node_page_description_zh = memo(function Node_page_description_zh() {
       mountedRef.current = false
     }
   }, [])
-  const value = (useDerive_page_settings_view() as any)?.['descriptionZh']
-  const disabled = (useDerive_page_settings_view() as any)?.['readOnly']
+  const bind_value = (useDerive_page_settings_view() as any)?.['descriptionZh']
+  const bind_disabled = (useDerive_page_settings_view() as any)?.['readOnly']
   const attr_aria_label = t('studio:i18nZhLabel')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const stepVal_0 = (useDerive_page_settings_view() as any)?.['pageId']
@@ -16035,8 +16086,8 @@ const Node_page_description_zh = memo(function Node_page_description_zh() {
     <Part_shadcn_input
       testId={'page-description-zh'}
       placeholder={t('studio:i18nZhPlaceholder')}
-      value={value}
-      disabled={disabled}
+      value={bind_value}
+      disabled={bind_disabled}
       attrs={attrs}
       className={'h-7 min-w-0 px-2 text-xs'}
       onChange={onChange}
@@ -16078,8 +16129,8 @@ const Node_page_description_en = memo(function Node_page_description_en() {
       mountedRef.current = false
     }
   }, [])
-  const value = (useDerive_page_settings_view() as any)?.['descriptionEn']
-  const disabled = (useDerive_page_settings_view() as any)?.['readOnly']
+  const bind_value = (useDerive_page_settings_view() as any)?.['descriptionEn']
+  const bind_disabled = (useDerive_page_settings_view() as any)?.['readOnly']
   const attr_aria_label = t('studio:i18nEnLabel')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const stepVal_0 = (useDerive_page_settings_view() as any)?.['pageId']
@@ -16154,8 +16205,8 @@ const Node_page_description_en = memo(function Node_page_description_en() {
     <Part_shadcn_input
       testId={'page-description-en'}
       placeholder={t('studio:i18nEnPlaceholder')}
-      value={value}
-      disabled={disabled}
+      value={bind_value}
+      disabled={bind_disabled}
       attrs={attrs}
       className={'h-7 min-w-0 px-2 text-xs'}
       onChange={onChange}
@@ -16264,8 +16315,8 @@ const Node_page_guard_select = memo(function Node_page_guard_select() {
       mountedRef.current = false
     }
   }, [])
-  const value = (useDerive_page_settings_view() as any)?.['guard']
-  const disabled = (useDerive_page_settings_view() as any)?.['readOnly']
+  const bind_value = (useDerive_page_settings_view() as any)?.['guard']
+  const bind_disabled = (useDerive_page_settings_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_change.current
@@ -16278,7 +16329,7 @@ const Node_page_guard_select = memo(function Node_page_guard_select() {
     }
   }, [])
   return (
-    <Part_shadcn_select value={value} disabled={disabled} onChange={onChange}>
+    <Part_shadcn_select value={bind_value} disabled={bind_disabled} onChange={onChange}>
       <Node_page_guard_trigger />
       <Node_page_guard_options />
     </Part_shadcn_select>
@@ -16364,8 +16415,8 @@ const Node_page_leave_guard_select = memo(function Node_page_leave_guard_select(
       mountedRef.current = false
     }
   }, [])
-  const value = (useDerive_page_settings_view() as any)?.['leaveGuard']
-  const disabled = (useDerive_page_settings_view() as any)?.['readOnly']
+  const bind_value = (useDerive_page_settings_view() as any)?.['leaveGuard']
+  const bind_disabled = (useDerive_page_settings_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_change.current
@@ -16378,7 +16429,7 @@ const Node_page_leave_guard_select = memo(function Node_page_leave_guard_select(
     }
   }, [])
   return (
-    <Part_shadcn_select value={value} disabled={disabled} onChange={onChange}>
+    <Part_shadcn_select value={bind_value} disabled={bind_disabled} onChange={onChange}>
       <Node_page_leave_guard_trigger />
       <Node_page_leave_guard_options />
     </Part_shadcn_select>
@@ -16474,8 +16525,8 @@ const Node_page_onmount_select = memo(function Node_page_onmount_select() {
       mountedRef.current = false
     }
   }, [])
-  const value = (useDerive_page_settings_view() as any)?.['onMount']
-  const disabled = (useDerive_page_settings_view() as any)?.['readOnly']
+  const bind_value = (useDerive_page_settings_view() as any)?.['onMount']
+  const bind_disabled = (useDerive_page_settings_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_change.current
@@ -16488,7 +16539,7 @@ const Node_page_onmount_select = memo(function Node_page_onmount_select() {
     }
   }, [])
   return (
-    <Part_shadcn_select value={value} disabled={disabled} onChange={onChange}>
+    <Part_shadcn_select value={bind_value} disabled={bind_disabled} onChange={onChange}>
       <Node_page_onmount_trigger />
       <Node_page_onmount_options />
     </Part_shadcn_select>
@@ -16574,8 +16625,8 @@ const Node_page_layout_select = memo(function Node_page_layout_select() {
       mountedRef.current = false
     }
   }, [])
-  const value = (useDerive_page_settings_view() as any)?.['layout']
-  const disabled = (useDerive_page_settings_view() as any)?.['readOnly']
+  const bind_value = (useDerive_page_settings_view() as any)?.['layout']
+  const bind_disabled = (useDerive_page_settings_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_change.current
@@ -16588,7 +16639,7 @@ const Node_page_layout_select = memo(function Node_page_layout_select() {
     }
   }, [])
   return (
-    <Part_shadcn_select value={value} disabled={disabled} onChange={onChange}>
+    <Part_shadcn_select value={bind_value} disabled={bind_disabled} onChange={onChange}>
       <Node_page_layout_trigger />
       <Node_page_layout_options />
     </Part_shadcn_select>
@@ -16653,8 +16704,8 @@ const Node_page_store_remove = memo(function Node_page_store_remove(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const label = (useDerive_page_settings_view() as any)?.['removeMark']
-  const disabled = (useDerive_page_settings_view() as any)?.['readOnly']
+  const bind_label = (useDerive_page_settings_view() as any)?.['removeMark']
+  const bind_disabled = (useDerive_page_settings_view() as any)?.['readOnly']
   const attr_aria_label = (item as any)?.['removeLabel']
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const genRef_press = useRef(0)
@@ -16675,8 +16726,8 @@ const Node_page_store_remove = memo(function Node_page_store_remove(nodeProps: {
     <Part_shadcn_button
       size={'sm'}
       variant={'ghost'}
-      label={label}
-      disabled={disabled}
+      label={bind_label}
+      disabled={bind_disabled}
       attrs={attrs}
       className={'h-5 px-1 text-xs'}
       onPress={onPress}
@@ -16783,7 +16834,7 @@ const Node_page_store_add_select = memo(function Node_page_store_add_select() {
       mountedRef.current = false
     }
   }, [])
-  const disabled = (useDerive_page_settings_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_page_settings_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_change.current
@@ -16796,7 +16847,7 @@ const Node_page_store_add_select = memo(function Node_page_store_add_select() {
     }
   }, [])
   return (
-    <Part_shadcn_select value={''} disabled={disabled} onChange={onChange}>
+    <Part_shadcn_select value={''} disabled={bind_disabled} onChange={onChange}>
       <Node_page_store_add_trigger />
       <Node_page_store_add_options />
     </Part_shadcn_select>
@@ -16826,12 +16877,12 @@ const Node_page_stores_field = memo(function Node_page_stores_field() {
 /** Node "page-metadata" · part studio:code-block · pages/editor.json */
 const Node_page_metadata = memo(function Node_page_metadata() {
   const t = useT(i18n)
-  const code = (useDerive_page_settings_view() as any)?.['metadataJson']
+  const bind_code = (useDerive_page_settings_view() as any)?.['metadataJson']
   return (
     <Part_studio_code_block
       testId={'code-page-metadata'}
       title={t('studio:pageMetadataTitle')}
-      code={code}
+      code={bind_code}
     />
   )
 })
@@ -16875,11 +16926,11 @@ const Node_behaviour_title = memo(function Node_behaviour_title() {
 const ATTRS_behaviour_path = { 'data-testid': 'behaviour-code-path' } as const
 /** Node "behaviour-path" · part shadcn:text · pages/editor.json */
 const Node_behaviour_path = memo(function Node_behaviour_path() {
-  const text = useSelect(store_behaviour, sel_behaviour_path)
+  const bind_text = useSelect(store_behaviour, sel_behaviour_path)
   return (
     <Part_shadcn_text
       variant={'inherit'}
-      text={text}
+      text={bind_text}
       attrs={ATTRS_behaviour_path}
       className={'min-w-0 flex-1 truncate font-mono text-[11px]'}
     />
@@ -16889,14 +16940,14 @@ const Node_behaviour_path = memo(function Node_behaviour_path() {
 /** Node "behaviour-vscode" · part shadcn:link-button · pages/editor.json */
 const Node_behaviour_vscode = memo(function Node_behaviour_vscode() {
   const t = useT(i18n)
-  const href = useSelect(store_behaviour, sel_behaviour_sourceUrl)
+  const bind_href = useSelect(store_behaviour, sel_behaviour_sourceUrl)
   return (
     <Part_shadcn_link_button
       variant={'link'}
       size={'xs'}
       testId={'behaviour-open-vscode'}
       label={t('studio:behaviourOpenVscode')}
-      href={href}
+      href={bind_href}
       className={'shrink-0 text-[11px]'}
     />
   )
@@ -16928,11 +16979,11 @@ const Node_behaviour_types_label = memo(function Node_behaviour_types_label() {
 const ATTRS_behaviour_types = { 'data-testid': 'behaviour-code-types' } as const
 /** Node "behaviour-types" · part shadcn:text · pages/editor.json */
 const Node_behaviour_types = memo(function Node_behaviour_types() {
-  const text = useSelect(store_behaviour, sel_behaviour_types)
+  const bind_text = useSelect(store_behaviour, sel_behaviour_types)
   return (
     <Part_shadcn_text
       variant={'inherit'}
-      text={text}
+      text={bind_text}
       attrs={ATTRS_behaviour_types}
       className={
         'max-h-24 overflow-auto whitespace-pre-wrap rounded bg-muted/50 p-1.5 font-mono text-[10px]'
@@ -16953,9 +17004,9 @@ const Node_behaviour_types_block = memo(function Node_behaviour_types_block() {
 
 /** Node "behaviour-editor" · part studio:code-editor · pages/editor.json */
 const Node_behaviour_editor = memo(function Node_behaviour_editor() {
-  const value = useSelect(store_behaviour, sel_behaviour_draft)
-  const label = (useDerive_behaviour_view() as any)?.['editorLabel']
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_value = useSelect(store_behaviour, sel_behaviour_draft)
+  const bind_label = (useDerive_behaviour_view() as any)?.['editorLabel']
+  const bind_readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_behaviour.setField('draft', detail)
@@ -16966,9 +17017,9 @@ const Node_behaviour_editor = memo(function Node_behaviour_editor() {
   return (
     <Part_studio_code_editor
       testId={'behaviour-code-editor'}
-      value={value}
-      label={label}
-      readOnly={readOnly}
+      value={bind_value}
+      label={bind_label}
+      readOnly={bind_readOnly}
       onChange={onChange}
     />
   )
@@ -16978,12 +17029,12 @@ const ATTRS_behaviour_error = { role: 'alert', 'data-testid': 'behaviour-code-er
 /** Node "behaviour-error" · part shadcn:text · pages/editor.json */
 const Node_behaviour_error = memo(function Node_behaviour_error() {
   const cond_0 = (useDerive_behaviour_view() as any)?.['hasError']
-  const text = (useDerive_behaviour_view() as any)?.['errorText']
+  const bind_text = (useDerive_behaviour_view() as any)?.['errorText']
   if (!cond_0) return null
   return (
     <Part_shadcn_text
       variant={'inherit'}
-      text={text}
+      text={bind_text}
       attrs={ATTRS_behaviour_error}
       className={'text-[11px] text-destructive'}
     />
@@ -17000,7 +17051,7 @@ const Node_behaviour_save = memo(function Node_behaviour_save() {
       mountedRef.current = false
     }
   }, [])
-  const disabled = (useDerive_behaviour_view() as any)?.['saveDisabled']
+  const bind_disabled = (useDerive_behaviour_view() as any)?.['saveDisabled']
   const genRef_press = useRef(0)
   const onPress = useCallback(async (_detail?: unknown) => {
     const __gen = ++genRef_press.current
@@ -17017,7 +17068,7 @@ const Node_behaviour_save = memo(function Node_behaviour_save() {
       size={'xs'}
       testId={'behaviour-code-save'}
       label={t('studio:behaviourSave')}
-      disabled={disabled}
+      disabled={bind_disabled}
       onPress={onPress}
     />
   )
@@ -17089,11 +17140,11 @@ const Node_fragment_editor_title = memo(function Node_fragment_editor_title() {
 
 /** Node "fragment-editor-label" · part shadcn:text · pages/editor.json */
 const Node_fragment_editor_label = memo(function Node_fragment_editor_label() {
-  const text = (useDerive_fragments_view() as any)?.['label']
+  const bind_text = (useDerive_fragments_view() as any)?.['label']
   return (
     <Part_shadcn_text
       variant={'inherit'}
-      text={text}
+      text={bind_text}
       className={'min-w-0 flex-1 truncate text-xs'}
     />
   )
@@ -17101,11 +17152,11 @@ const Node_fragment_editor_label = memo(function Node_fragment_editor_label() {
 
 /** Node "fragment-editor-id" · part shadcn:text · pages/editor.json */
 const Node_fragment_editor_id = memo(function Node_fragment_editor_id() {
-  const text = (useDerive_fragments_view() as any)?.['fragmentId']
+  const bind_text = (useDerive_fragments_view() as any)?.['fragmentId']
   return (
     <Part_shadcn_text
       variant={'inherit'}
-      text={text}
+      text={bind_text}
       className={'shrink-0 font-mono text-[10px] text-muted-foreground'}
     />
   )
@@ -17198,7 +17249,7 @@ const Node_fragment_param_remove = memo(function Node_fragment_param_remove(node
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const attr_aria_label = (item as any)?.['removeLabel']
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const genRef_press = useRef(0)
@@ -17221,7 +17272,7 @@ const Node_fragment_param_remove = memo(function Node_fragment_param_remove(node
       size={'xs'}
       testId={'fragment-param-remove'}
       label={t('studio:removeMark')}
-      disabled={disabled}
+      disabled={bind_disabled}
       attrs={attrs}
       onPress={onPress}
     />
@@ -17299,9 +17350,9 @@ const Node_fragment_param_add_option = memo(function Node_fragment_param_add_opt
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const value = (item as any)?.['value']
-  const text = (item as any)?.['label']
-  return <Part_shadcn_select_item value={value} text={text} className={'text-xs'} />
+  const bind_value = (item as any)?.['value']
+  const bind_text = (item as any)?.['label']
+  return <Part_shadcn_select_item value={bind_value} text={bind_text} className={'text-xs'} />
 })
 
 /** Node "fragment-param-add-options" · part shadcn:select-content · pages/editor.json */
@@ -17329,7 +17380,7 @@ const Node_fragment_param_add = memo(function Node_fragment_param_add() {
       mountedRef.current = false
     }
   }, [])
-  const disabled = (useDerive_fragments_view() as any)?.['addParamDisabled']
+  const bind_disabled = (useDerive_fragments_view() as any)?.['addParamDisabled']
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_change.current
@@ -17342,7 +17393,7 @@ const Node_fragment_param_add = memo(function Node_fragment_param_add() {
     }
   }, [])
   return (
-    <Part_shadcn_select value={''} disabled={disabled} onChange={onChange}>
+    <Part_shadcn_select value={''} disabled={bind_disabled} onChange={onChange}>
       <Node_fragment_param_add_trigger />
       <Node_fragment_param_add_options />
     </Part_shadcn_select>
@@ -17395,9 +17446,9 @@ const Node_create_unit_kind_item = memo(function Node_create_unit_kind_item(node
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const value = (item as any)?.['id']
-  const text = (item as any)?.['label']
-  return <Part_shadcn_select_item value={value} text={text} className={'text-xs'} />
+  const bind_value = (item as any)?.['id']
+  const bind_text = (item as any)?.['label']
+  return <Part_shadcn_select_item value={bind_value} text={bind_text} className={'text-xs'} />
 })
 
 /** Node "create-unit-kind-list" · part shadcn:select-content · pages/editor.json */
@@ -17425,8 +17476,8 @@ const Node_create_unit_kind = memo(function Node_create_unit_kind() {
       mountedRef.current = false
     }
   }, [])
-  const value = useSelect(store_ui, sel_ui_unitDraftKind)
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_value = useSelect(store_ui, sel_ui_unitDraftKind)
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_change.current
@@ -17439,7 +17490,7 @@ const Node_create_unit_kind = memo(function Node_create_unit_kind() {
     }
   }, [])
   return (
-    <Part_shadcn_select value={value} disabled={disabled} onChange={onChange}>
+    <Part_shadcn_select value={bind_value} disabled={bind_disabled} onChange={onChange}>
       <Node_create_unit_kind_trigger />
       <Node_create_unit_kind_list />
     </Part_shadcn_select>
@@ -17456,9 +17507,9 @@ const Node_create_unit_id = memo(function Node_create_unit_id() {
       mountedRef.current = false
     }
   }, [])
-  const value = useSelect(store_ui, sel_ui_unitDraftId)
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_value = useSelect(store_ui, sel_ui_unitDraftId)
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
   const attr_aria_label = t('studio:unitIdPlaceholder')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const genRef_change = useRef(0)
@@ -17476,9 +17527,9 @@ const Node_create_unit_id = memo(function Node_create_unit_id() {
     <Part_shadcn_input
       placeholder={t('studio:unitIdPlaceholder')}
       testId={'create-unit-id'}
-      value={value}
-      disabled={disabled}
-      readOnly={readOnly}
+      value={bind_value}
+      disabled={bind_disabled}
+      readOnly={bind_readOnly}
       attrs={attrs}
       className={'h-8 min-w-0 flex-1 font-mono text-xs'}
       onChange={onChange}
@@ -17499,9 +17550,9 @@ const Node_create_unit_row = memo(function Node_create_unit_row() {
 /** Node "create-unit-source" · part shadcn:textarea · pages/editor.json */
 const Node_create_unit_source = memo(function Node_create_unit_source() {
   const t = useT(i18n)
-  const value = useSelect(store_ui, sel_ui_unitDraftSource)
-  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_value = useSelect(store_ui, sel_ui_unitDraftSource)
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
   const attr_aria_label = t('studio:unitSourceAria')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const onChange = useCallback(async (detail?: unknown) => {
@@ -17515,9 +17566,9 @@ const Node_create_unit_source = memo(function Node_create_unit_source() {
     <Part_shadcn_textarea
       rows={4}
       testId={'create-unit-source'}
-      value={value}
-      disabled={disabled}
-      readOnly={readOnly}
+      value={bind_value}
+      disabled={bind_disabled}
+      readOnly={bind_readOnly}
       attrs={attrs}
       className={
         'w-full min-w-0 rounded border border-border bg-background p-2 font-mono text-[11px] text-foreground'
@@ -17537,8 +17588,8 @@ const Node_create_unit_submit = memo(function Node_create_unit_submit() {
       mountedRef.current = false
     }
   }, [])
-  const disabled = (useDerive_unit_draft_view() as any)?.['unitCreateDisabled']
-  const title = (useDerive_unit_draft_view() as any)?.['unitCreateTitle']
+  const bind_disabled = (useDerive_unit_draft_view() as any)?.['unitCreateDisabled']
+  const bind_title = (useDerive_unit_draft_view() as any)?.['unitCreateTitle']
   const genRef_press = useRef(0)
   const onPress = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_press.current
@@ -17556,8 +17607,8 @@ const Node_create_unit_submit = memo(function Node_create_unit_submit() {
       size={'sm'}
       label={t('studio:createUnitBtn')}
       testId={'create-unit-submit'}
-      disabled={disabled}
-      title={title}
+      disabled={bind_disabled}
+      title={bind_title}
       onPress={onPress}
     />
   )
@@ -17603,7 +17654,7 @@ const Node_asset_prop_label = memo(function Node_asset_prop_label() {
 /** Node "asset-prop-input" · part shadcn:input · pages/editor.json */
 const Node_asset_prop_input = memo(function Node_asset_prop_input() {
   const t = useT(i18n)
-  const value = useSelect(store_ui, sel_ui_assetPropName)
+  const bind_value = useSelect(store_ui, sel_ui_assetPropName)
   const attr_aria_label = t('studio:assetPropPlaceholder')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const onChange = useCallback(async (detail?: unknown) => {
@@ -17616,7 +17667,7 @@ const Node_asset_prop_input = memo(function Node_asset_prop_input() {
   return (
     <Part_shadcn_input
       testId={'asset-prop-input'}
-      value={value}
+      value={bind_value}
       attrs={attrs}
       className={'h-8 text-xs text-foreground'}
       onChange={onChange}
@@ -17643,7 +17694,7 @@ const Node_asset_hash_label = memo(function Node_asset_hash_label() {
 /** Node "asset-hash-input" · part shadcn:input · pages/editor.json */
 const Node_asset_hash_input = memo(function Node_asset_hash_input() {
   const t = useT(i18n)
-  const value = useSelect(store_ui, sel_ui_assetHash)
+  const bind_value = useSelect(store_ui, sel_ui_assetHash)
   const attr_aria_label = t('studio:assetHashLabel')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const onChange = useCallback(async (detail?: unknown) => {
@@ -17656,7 +17707,7 @@ const Node_asset_hash_input = memo(function Node_asset_hash_input() {
   return (
     <Part_shadcn_input
       testId={'asset-hash-input'}
-      value={value}
+      value={bind_value}
       attrs={attrs}
       className={'h-8 font-mono text-xs text-foreground'}
       onChange={onChange}
@@ -17822,7 +17873,7 @@ const Node_unit_kind_options = memo(function Node_unit_kind_options() {
 
 /** Node "unit-kind-select" · part shadcn:select · pages/editor.json */
 const Node_unit_kind_select = memo(function Node_unit_kind_select() {
-  const value = (useDerive_unit_config_view() as any)?.['kind']
+  const bind_value = (useDerive_unit_config_view() as any)?.['kind']
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('unitConfigKind', detail)
@@ -17832,7 +17883,7 @@ const Node_unit_kind_select = memo(function Node_unit_kind_select() {
     }
   }, [])
   return (
-    <Part_shadcn_select value={value} onChange={onChange}>
+    <Part_shadcn_select value={bind_value} onChange={onChange}>
       <Node_unit_kind_trigger />
       <Node_unit_kind_options />
     </Part_shadcn_select>
@@ -17841,12 +17892,12 @@ const Node_unit_kind_select = memo(function Node_unit_kind_select() {
 
 /** Node "unit-id-trigger" · part shadcn:select-trigger · pages/editor.json */
 const Node_unit_id_trigger = memo(function Node_unit_id_trigger() {
-  const placeholder = (useDerive_unit_config_view() as any)?.['unitPlaceholder']
+  const bind_placeholder = (useDerive_unit_config_view() as any)?.['unitPlaceholder']
   return (
     <Part_shadcn_select_trigger
       size={'sm'}
       testId={'unit-id-select'}
-      placeholder={placeholder}
+      placeholder={bind_placeholder}
       className={'h-7 flex-1 text-[11px]'}
     />
   )
@@ -17887,8 +17938,8 @@ const Node_unit_id_options = memo(function Node_unit_id_options() {
 
 /** Node "unit-id-select" · part shadcn:select · pages/editor.json */
 const Node_unit_id_select = memo(function Node_unit_id_select() {
-  const value = (useDerive_unit_config_view() as any)?.['unitId']
-  const disabled = (useDerive_unit_config_view() as any)?.['noUnits']
+  const bind_value = (useDerive_unit_config_view() as any)?.['unitId']
+  const bind_disabled = (useDerive_unit_config_view() as any)?.['noUnits']
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('unitConfigId', detail)
@@ -17897,7 +17948,7 @@ const Node_unit_id_select = memo(function Node_unit_id_select() {
     }
   }, [])
   return (
-    <Part_shadcn_select value={value} disabled={disabled} onChange={onChange}>
+    <Part_shadcn_select value={bind_value} disabled={bind_disabled} onChange={onChange}>
       <Node_unit_id_trigger />
       <Node_unit_id_options />
     </Part_shadcn_select>
@@ -17916,8 +17967,10 @@ const Node_unit_config_pickers = memo(function Node_unit_config_pickers() {
 
 /** Node "unit-config-path" · part shadcn:badge · pages/editor.json */
 const Node_unit_config_path = memo(function Node_unit_config_path() {
-  const text = (useDerive_unit_config_view() as any)?.['path']
-  return <Part_shadcn_badge variant={'outline'} text={text} className={'font-mono text-[10px]'} />
+  const bind_text = (useDerive_unit_config_view() as any)?.['path']
+  return (
+    <Part_shadcn_badge variant={'outline'} text={bind_text} className={'font-mono text-[10px]'} />
+  )
 })
 
 /** Node "unit-config-open" · part shadcn:button · pages/editor.json */
@@ -17968,8 +18021,8 @@ const Node_unit_config_head = memo(function Node_unit_config_head() {
 /** Node "unit-config-text" · part shadcn:textarea · pages/editor.json */
 const Node_unit_config_text = memo(function Node_unit_config_text() {
   const t = useT(i18n)
-  const value = (useDerive_unit_config_view() as any)?.['configText']
-  const disabled = (useDerive_unit_config_view() as any)?.['readOnly']
+  const bind_value = (useDerive_unit_config_view() as any)?.['configText']
+  const bind_disabled = (useDerive_unit_config_view() as any)?.['readOnly']
   const attr_aria_label = t('studio:unitConfigText')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const stepVal_0 = (useDerive_unit_config_view() as any)?.['kind']
@@ -17988,8 +18041,8 @@ const Node_unit_config_text = memo(function Node_unit_config_text() {
     <Part_shadcn_textarea
       rows={7}
       testId={'unit-config-editor'}
-      value={value}
-      disabled={disabled}
+      value={bind_value}
+      disabled={bind_disabled}
       attrs={attrs}
       className={'font-mono text-[11px] leading-snug'}
       onChange={onChange}
@@ -17999,11 +18052,11 @@ const Node_unit_config_text = memo(function Node_unit_config_text() {
 
 /** Node "unit-config-status" · part shadcn:text · pages/editor.json */
 const Node_unit_config_status = memo(function Node_unit_config_status() {
-  const text = (useDerive_unit_config_view() as any)?.['statusText']
+  const bind_text = (useDerive_unit_config_view() as any)?.['statusText']
   return (
     <Part_shadcn_text
       variant={'mono'}
-      text={text}
+      text={bind_text}
       className={'truncate text-[10px] text-muted-foreground'}
     />
   )
@@ -18019,8 +18072,8 @@ const Node_unit_config_save = memo(function Node_unit_config_save() {
       mountedRef.current = false
     }
   }, [])
-  const disabled = (useDerive_unit_config_view() as any)?.['saveDisabled']
-  const title = (useDerive_unit_config_view() as any)?.['saveTitle']
+  const bind_disabled = (useDerive_unit_config_view() as any)?.['saveDisabled']
+  const bind_title = (useDerive_unit_config_view() as any)?.['saveTitle']
   const genRef_press = useRef(0)
   const stepVal_0 = (useDerive_unit_config_view() as any)?.['kind']
   const stepVal_1 = (useDerive_unit_config_view() as any)?.['unitId']
@@ -18044,8 +18097,8 @@ const Node_unit_config_save = memo(function Node_unit_config_save() {
       variant={'outline'}
       testId={'unit-config-save'}
       label={t('studio:unitConfigSave')}
-      disabled={disabled}
-      title={title}
+      disabled={bind_disabled}
+      title={bind_title}
       onPress={onPress}
     />
   )
@@ -18077,12 +18130,12 @@ const Node_unit_config_body = memo(function Node_unit_config_body() {
 /** Node "unit-config-empty" · part shadcn:text · pages/editor.json */
 const Node_unit_config_empty = memo(function Node_unit_config_empty() {
   const cond_0 = (useDerive_unit_config_view() as any)?.['hasUnit']
-  const text = (useDerive_unit_config_view() as any)?.['emptyText']
+  const bind_text = (useDerive_unit_config_view() as any)?.['emptyText']
   if (cond_0) return null
   return (
     <Part_shadcn_text
       variant={'inherit'}
-      text={text}
+      text={bind_text}
       className={'text-[11px] text-muted-foreground'}
     />
   )
@@ -18491,7 +18544,7 @@ const Node_new_store_input = memo(function Node_new_store_input() {
       mountedRef.current = false
     }
   }, [])
-  const value = useSelect(store_project, sel_project_newStoreId)
+  const bind_value = useSelect(store_project, sel_project_newStoreId)
   const attr_aria_label = t('studio:newStorePlaceholder')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const onChange = useCallback(async (detail?: unknown) => {
@@ -18515,7 +18568,7 @@ const Node_new_store_input = memo(function Node_new_store_input() {
   return (
     <Part_shadcn_input
       placeholder={t('studio:newStoreExample')}
-      value={value}
+      value={bind_value}
       attrs={attrs}
       className={'h-8 text-xs'}
       onChange={onChange}
@@ -18577,8 +18630,8 @@ const Node_new_store_group = memo(function Node_new_store_group() {
 
 /** Node "store-msg" · part shadcn:text · pages/editor.json */
 const Node_store_msg = memo(function Node_store_msg() {
-  const text = useSelect(store_project, sel_project_storeMsg)
-  return <Part_shadcn_text variant={'mono'} text={text} />
+  const bind_text = useSelect(store_project, sel_project_storeMsg)
+  return <Part_shadcn_text variant={'mono'} text={bind_text} />
 })
 
 /** Node "stores-section" · part shadcn:section · pages/editor.json */
@@ -18615,8 +18668,8 @@ const Node_source_row = memo(function Node_source_row(nodeProps: {
   void item
   void itemIndex
   const hook_ticker = hookFn_live_tick({ ms: 1000 })
-  const tick = hook_ticker?.tick
-  const locale = useSelect(store_ui, sel_ui_locale)
+  const bind_tick = hook_ticker?.tick
+  const bind_locale = useSelect(store_ui, sel_ui_locale)
   const genRef_open = useRef(0)
   const onOpen = useCallback(
     async (detail?: unknown) => {
@@ -18631,7 +18684,14 @@ const Node_source_row = memo(function Node_source_row(nodeProps: {
     },
     [item, itemIndex]
   )
-  return <Part_studio_source_row item={item as any} tick={tick} locale={locale} onOpen={onOpen} />
+  return (
+    <Part_studio_source_row
+      item={item as any}
+      tick={bind_tick}
+      locale={bind_locale}
+      onOpen={onOpen}
+    />
+  )
 })
 
 /** Node "source-list" · part shadcn:stack · pages/editor.json */
@@ -18847,10 +18907,10 @@ const Node_integrations_section_title = memo(function Node_integrations_section_
 const ATTRS_integrations_error_text = { 'data-testid': 'editor-integrations-error' } as const
 /** Node "integrations-error-text" · part shadcn:text · pages/editor.json */
 const Node_integrations_error_text = memo(function Node_integrations_error_text() {
-  const text = (useDerive_integrations_view() as any)?.['integrationsError']
+  const bind_text = (useDerive_integrations_view() as any)?.['integrationsError']
   return (
     <Part_shadcn_text
-      text={text}
+      text={bind_text}
       attrs={ATTRS_integrations_error_text}
       className={'text-xs text-destructive'}
     />
@@ -19105,11 +19165,11 @@ const ATTRS_derived_pkg_block = { 'data-testid': 'editor-derived-package-json' }
 /** Node "derived-pkg-block" · part studio:code-block · pages/editor.json */
 const Node_derived_pkg_block = memo(function Node_derived_pkg_block() {
   const t = useT(i18n)
-  const code = (useDerive_integrations_view() as any)?.['derivedPackageJsonText']
+  const bind_code = (useDerive_integrations_view() as any)?.['derivedPackageJsonText']
   return (
     <Part_studio_code_block
       title={t('studio:derivedPackageJson')}
-      code={code}
+      code={bind_code}
       attrs={ATTRS_derived_pkg_block}
     />
   )
@@ -19148,7 +19208,7 @@ const Node_data_panel = memo(function Node_data_panel() {
 /** Node "graph-toolbar-search" · part shadcn:input · pages/editor.json */
 const Node_graph_toolbar_search = memo(function Node_graph_toolbar_search() {
   const t = useT(i18n)
-  const value = useSelect(store_ui, sel_ui_graphSearch)
+  const bind_value = useSelect(store_ui, sel_ui_graphSearch)
   const attr_aria_label = t('studio:graphSearchAria')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const onChange = useCallback(async (detail?: unknown) => {
@@ -19162,38 +19222,10 @@ const Node_graph_toolbar_search = memo(function Node_graph_toolbar_search() {
     <Part_shadcn_input
       type={'search'}
       placeholder={t('studio:graphSearchPlaceholder')}
-      value={value}
+      value={bind_value}
       attrs={attrs}
       className={'ts-input'}
       onChange={onChange}
-    />
-  )
-})
-
-/** Node "graph-toolbar-kind-label" · part shadcn:text · pages/editor.json */
-const Node_graph_toolbar_kind_label = memo(function Node_graph_toolbar_kind_label(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['label'] as any} />
-})
-
-/** Node "graph-toolbar-kind-count" · part shadcn:text · pages/editor.json */
-const Node_graph_toolbar_kind_count = memo(function Node_graph_toolbar_kind_count(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_text
-      variant={'inherit'}
-      text={(item as any)?.['count'] as any}
-      className={'ts-num ts-faint'}
     />
   )
 })
@@ -19232,13 +19264,11 @@ const Node_graph_toolbar_kind = memo(function Node_graph_toolbar_kind(nodeProps:
   return (
     <Part_shadcn_button
       variant={'ghost'}
+      label={(item as any)?.['buttonLabel'] as any}
       attrs={attrs}
       className={'ts-btn ts-btn-sm'}
       onPress={onPress}
-    >
-      <Node_graph_toolbar_kind_label item={item} itemIndex={itemIndex} />
-      <Node_graph_toolbar_kind_count item={item} itemIndex={itemIndex} />
-    </Part_shadcn_button>
+    />
   )
 })
 
@@ -19262,8 +19292,8 @@ const Node_graph_toolbar_kinds = memo(function Node_graph_toolbar_kinds() {
 
 /** Node "graph-toolbar-count" · part shadcn:text · pages/editor.json */
 const Node_graph_toolbar_count = memo(function Node_graph_toolbar_count() {
-  const text = (useDerive_graph_view() as any)?.['toolbarCountLabel']
-  return <Part_shadcn_text text={text} className={'ts-faint ts-num ml-auto text-[13px]'} />
+  const bind_text = (useDerive_graph_view() as any)?.['toolbarCountLabel']
+  return <Part_shadcn_text text={bind_text} className={'ts-faint ts-num ml-auto text-[13px]'} />
 })
 
 /** Node "graph-toolbar" · part shadcn:stack · pages/editor.json */
@@ -19298,13 +19328,13 @@ const Node_project_graph_map = memo(function Node_project_graph_map() {
       mountedRef.current = false
     }
   }, [])
-  const graph = (useDerive_graph_view() as any)?.['mapGraph']
-  const selection = (useDerive_graph_view() as any)?.['mapSelection']
-  const localGraphDepth = useSelect(store_ui, sel_ui_graphDepth)
-  const searchQuery = useSelect(store_ui, sel_ui_graphSearch)
-  const kindFilters = useSelect(store_ui, sel_ui_graphKinds)
-  const agentTrail = (useDerive_graph_view() as any)?.['mapTrail']
-  const humanFocus = (useDerive_graph_view() as any)?.['mapFocus']
+  const bind_graph = (useDerive_graph_view() as any)?.['mapGraph']
+  const bind_selection = (useDerive_graph_view() as any)?.['mapSelection']
+  const bind_localGraphDepth = useSelect(store_ui, sel_ui_graphDepth)
+  const bind_searchQuery = useSelect(store_ui, sel_ui_graphSearch)
+  const bind_kindFilters = useSelect(store_ui, sel_ui_graphKinds)
+  const bind_agentTrail = (useDerive_graph_view() as any)?.['mapTrail']
+  const bind_humanFocus = (useDerive_graph_view() as any)?.['mapFocus']
   const genRef_select = useRef(0)
   const onSelect = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_select.current
@@ -19339,13 +19369,13 @@ const Node_project_graph_map = memo(function Node_project_graph_map() {
       width={280}
       height={220}
       testId={'editor-graph-map'}
-      graph={graph}
-      selection={selection}
-      localGraphDepth={localGraphDepth}
-      searchQuery={searchQuery}
-      kindFilters={kindFilters}
-      agentTrail={agentTrail}
-      humanFocus={humanFocus}
+      graph={bind_graph}
+      selection={bind_selection}
+      localGraphDepth={bind_localGraphDepth}
+      searchQuery={bind_searchQuery}
+      kindFilters={bind_kindFilters}
+      agentTrail={bind_agentTrail}
+      humanFocus={bind_humanFocus}
       onSelect={onSelect}
       onOpen={onOpen}
       onHover={onHover}
@@ -19355,19 +19385,19 @@ const Node_project_graph_map = memo(function Node_project_graph_map() {
 
 /** Node "graph-inspector-kind" · part shadcn:text · pages/editor.json */
 const Node_graph_inspector_kind = memo(function Node_graph_inspector_kind() {
-  const text = (useDerive_graph_view() as any)?.['inspectorKind']
-  return <Part_shadcn_text variant={'inherit'} text={text} className={'ts-tag w-max'} />
+  const bind_text = (useDerive_graph_view() as any)?.['inspectorKind']
+  return <Part_shadcn_text variant={'inherit'} text={bind_text} className={'ts-tag w-max'} />
 })
 
 /** Node "graph-inspector-title" · part shadcn:heading · pages/editor.json */
 const Node_graph_inspector_title = memo(function Node_graph_inspector_title() {
   const cond_0 = (useDerive_graph_view() as any)?.['inspectorTitleMono']
-  const text = (useDerive_graph_view() as any)?.['inspectorTitle']
+  const bind_text = (useDerive_graph_view() as any)?.['inspectorTitle']
   if (cond_0) return null
   return (
     <Part_shadcn_heading
       level={'3'}
-      text={text}
+      text={bind_text}
       className={'m-0 text-[16px] font-semibold truncate'}
     />
   )
@@ -19376,12 +19406,12 @@ const Node_graph_inspector_title = memo(function Node_graph_inspector_title() {
 /** Node "graph-inspector-title-mono" · part shadcn:heading · pages/editor.json */
 const Node_graph_inspector_title_mono = memo(function Node_graph_inspector_title_mono() {
   const cond_0 = (useDerive_graph_view() as any)?.['inspectorTitleMono']
-  const text = (useDerive_graph_view() as any)?.['inspectorTitle']
+  const bind_text = (useDerive_graph_view() as any)?.['inspectorTitle']
   if (!cond_0) return null
   return (
     <Part_shadcn_heading
       level={'3'}
-      text={text}
+      text={bind_text}
       className={'m-0 text-[16px] font-semibold truncate ts-mono'}
     />
   )
@@ -19409,8 +19439,10 @@ const Node_graph_inspector_head = memo(function Node_graph_inspector_head() {
 
 /** Node "graph-inspector-address" · part shadcn:text · pages/editor.json */
 const Node_graph_inspector_address = memo(function Node_graph_inspector_address() {
-  const text = (useDerive_graph_view() as any)?.['inspectorAddress']
-  return <Part_shadcn_text variant={'inherit'} text={text} className={'ts-mono truncate flex-1'} />
+  const bind_text = (useDerive_graph_view() as any)?.['inspectorAddress']
+  return (
+    <Part_shadcn_text variant={'inherit'} text={bind_text} className={'ts-mono truncate flex-1'} />
+  )
 })
 
 /** Node "graph-inspector-copy" · part shadcn:button · pages/editor.json */
@@ -19461,10 +19493,14 @@ const Node_graph_inspector_address_row = memo(function Node_graph_inspector_addr
 /** Node "graph-inspector-location" · part shadcn:text · pages/editor.json */
 const Node_graph_inspector_location = memo(function Node_graph_inspector_location() {
   const cond_0 = (useDerive_graph_view() as any)?.['inspectorLocation']
-  const text = (useDerive_graph_view() as any)?.['inspectorLocation']
+  const bind_text = (useDerive_graph_view() as any)?.['inspectorLocation']
   if (!cond_0) return null
   return (
-    <Part_shadcn_text variant={'inherit'} text={text} className={'ts-mono truncate ts-muted'} />
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={bind_text}
+      className={'ts-mono truncate ts-muted'}
+    />
   )
 })
 
@@ -19558,9 +19594,9 @@ const Node_graph_inspector_depth_segment = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const value = (item as any)?.['id']
-    const text = (item as any)?.['label']
-    return <Part_shadcn_segment value={value} text={text} />
+    const bind_value = (item as any)?.['id']
+    const bind_text = (item as any)?.['label']
+    return <Part_shadcn_segment value={bind_value} text={bind_text} />
   }
 )
 
@@ -19574,7 +19610,7 @@ const Node_graph_inspector_depth = memo(function Node_graph_inspector_depth() {
       mountedRef.current = false
     }
   }, [])
-  const value = (useDerive_graph_view() as any)?.['depthStr']
+  const bind_value = (useDerive_graph_view() as any)?.['depthStr']
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_change.current
@@ -19588,7 +19624,11 @@ const Node_graph_inspector_depth = memo(function Node_graph_inspector_depth() {
   }, [])
   const tplRows = (useDerive_graph_view() as any)?.['depthOptions']
   return (
-    <Part_shadcn_segmented ariaLabel={t('studio:graphDepth')} value={value} onChange={onChange}>
+    <Part_shadcn_segmented
+      ariaLabel={t('studio:graphDepth')}
+      value={bind_value}
+      onChange={onChange}
+    >
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
         <Node_graph_inspector_depth_segment
           key={String((item as any)?.['id'] ?? itemIndex)}
@@ -19618,68 +19658,9 @@ const Node_graph_inspector_incoming_label = memo(function Node_graph_inspector_i
   )
 })
 
-/** Node "graph-inspector-incoming-item-mono" · part shadcn:text · pages/editor.json */
+/** Node "graph-inspector-incoming-item-mono" · part shadcn:button · pages/editor.json */
 const Node_graph_inspector_incoming_item_mono = memo(
   function Node_graph_inspector_incoming_item_mono(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    if (!(item as any)?.['mono']) return null
-    return (
-      <Part_shadcn_text
-        variant={'inherit'}
-        text={(item as any)?.['label'] as any}
-        className={'ts-mono truncate'}
-      />
-    )
-  }
-)
-
-/** Node "graph-inspector-incoming-item-label" · part shadcn:text · pages/editor.json */
-const Node_graph_inspector_incoming_item_label = memo(
-  function Node_graph_inspector_incoming_item_label(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    if ((item as any)?.['mono']) return null
-    return (
-      <Part_shadcn_text
-        variant={'inherit'}
-        text={(item as any)?.['label'] as any}
-        className={'truncate'}
-      />
-    )
-  }
-)
-
-/** Node "graph-inspector-incoming-item-edge" · part shadcn:text · pages/editor.json */
-const Node_graph_inspector_incoming_item_edge = memo(
-  function Node_graph_inspector_incoming_item_edge(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_text
-        variant={'inherit'}
-        text={(item as any)?.['edgeKind'] as any}
-        className={'ts-menu-end ts-mono'}
-      />
-    )
-  }
-)
-
-/** Node "graph-inspector-incoming-item" · part shadcn:button · pages/editor.json */
-const Node_graph_inspector_incoming_item = memo(
-  function Node_graph_inspector_incoming_item(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -19707,16 +19688,98 @@ const Node_graph_inspector_incoming_item = memo(
       },
       [item, itemIndex]
     )
+    if (!(item as any)?.['mono']) return null
     return (
       <Part_shadcn_button
         variant={'ghost'}
-        className={'ts-menu-item justify-start font-normal'}
+        label={(item as any)?.['label'] as any}
+        className={'ts-mono h-auto min-w-0 flex-1 justify-start truncate p-0 font-normal'}
         onPress={onPress}
+      />
+    )
+  }
+)
+
+/** Node "graph-inspector-incoming-item-label" · part shadcn:button · pages/editor.json */
+const Node_graph_inspector_incoming_item_label = memo(
+  function Node_graph_inspector_incoming_item_label(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const genRef_press = useRef(0)
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_graph_select({ id: (item as any)?.['id'] })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    if ((item as any)?.['mono']) return null
+    return (
+      <Part_shadcn_button
+        variant={'ghost'}
+        label={(item as any)?.['label'] as any}
+        className={'h-auto min-w-0 flex-1 justify-start truncate p-0 font-normal'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/** Node "graph-inspector-incoming-item-edge" · part shadcn:text · pages/editor.json */
+const Node_graph_inspector_incoming_item_edge = memo(
+  function Node_graph_inspector_incoming_item_edge(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['edgeKind'] as any}
+        className={'ts-menu-end ts-mono'}
+      />
+    )
+  }
+)
+
+/** Node "graph-inspector-incoming-item" · part shadcn:stack · pages/editor.json */
+const Node_graph_inspector_incoming_item = memo(
+  function Node_graph_inspector_incoming_item(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_stack
+        direction={'row'}
+        align={'center'}
+        className={'ts-menu-item justify-start font-normal'}
       >
         <Node_graph_inspector_incoming_item_mono item={item} itemIndex={itemIndex} />
         <Node_graph_inspector_incoming_item_label item={item} itemIndex={itemIndex} />
         <Node_graph_inspector_incoming_item_edge item={item} itemIndex={itemIndex} />
-      </Part_shadcn_button>
+      </Part_shadcn_stack>
     )
   }
 )
@@ -19757,68 +19820,9 @@ const Node_graph_inspector_outgoing_label = memo(function Node_graph_inspector_o
   )
 })
 
-/** Node "graph-inspector-outgoing-item-mono" · part shadcn:text · pages/editor.json */
+/** Node "graph-inspector-outgoing-item-mono" · part shadcn:button · pages/editor.json */
 const Node_graph_inspector_outgoing_item_mono = memo(
   function Node_graph_inspector_outgoing_item_mono(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    if (!(item as any)?.['mono']) return null
-    return (
-      <Part_shadcn_text
-        variant={'inherit'}
-        text={(item as any)?.['label'] as any}
-        className={'ts-mono truncate'}
-      />
-    )
-  }
-)
-
-/** Node "graph-inspector-outgoing-item-label" · part shadcn:text · pages/editor.json */
-const Node_graph_inspector_outgoing_item_label = memo(
-  function Node_graph_inspector_outgoing_item_label(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    if ((item as any)?.['mono']) return null
-    return (
-      <Part_shadcn_text
-        variant={'inherit'}
-        text={(item as any)?.['label'] as any}
-        className={'truncate'}
-      />
-    )
-  }
-)
-
-/** Node "graph-inspector-outgoing-item-edge" · part shadcn:text · pages/editor.json */
-const Node_graph_inspector_outgoing_item_edge = memo(
-  function Node_graph_inspector_outgoing_item_edge(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_text
-        variant={'inherit'}
-        text={(item as any)?.['edgeKind'] as any}
-        className={'ts-menu-end ts-mono'}
-      />
-    )
-  }
-)
-
-/** Node "graph-inspector-outgoing-item" · part shadcn:button · pages/editor.json */
-const Node_graph_inspector_outgoing_item = memo(
-  function Node_graph_inspector_outgoing_item(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -19846,16 +19850,98 @@ const Node_graph_inspector_outgoing_item = memo(
       },
       [item, itemIndex]
     )
+    if (!(item as any)?.['mono']) return null
     return (
       <Part_shadcn_button
         variant={'ghost'}
-        className={'ts-menu-item justify-start font-normal'}
+        label={(item as any)?.['label'] as any}
+        className={'ts-mono h-auto min-w-0 flex-1 justify-start truncate p-0 font-normal'}
         onPress={onPress}
+      />
+    )
+  }
+)
+
+/** Node "graph-inspector-outgoing-item-label" · part shadcn:button · pages/editor.json */
+const Node_graph_inspector_outgoing_item_label = memo(
+  function Node_graph_inspector_outgoing_item_label(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const genRef_press = useRef(0)
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_graph_select({ id: (item as any)?.['id'] })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    if ((item as any)?.['mono']) return null
+    return (
+      <Part_shadcn_button
+        variant={'ghost'}
+        label={(item as any)?.['label'] as any}
+        className={'h-auto min-w-0 flex-1 justify-start truncate p-0 font-normal'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/** Node "graph-inspector-outgoing-item-edge" · part shadcn:text · pages/editor.json */
+const Node_graph_inspector_outgoing_item_edge = memo(
+  function Node_graph_inspector_outgoing_item_edge(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['edgeKind'] as any}
+        className={'ts-menu-end ts-mono'}
+      />
+    )
+  }
+)
+
+/** Node "graph-inspector-outgoing-item" · part shadcn:stack · pages/editor.json */
+const Node_graph_inspector_outgoing_item = memo(
+  function Node_graph_inspector_outgoing_item(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_stack
+        direction={'row'}
+        align={'center'}
+        className={'ts-menu-item justify-start font-normal'}
       >
         <Node_graph_inspector_outgoing_item_mono item={item} itemIndex={itemIndex} />
         <Node_graph_inspector_outgoing_item_label item={item} itemIndex={itemIndex} />
         <Node_graph_inspector_outgoing_item_edge item={item} itemIndex={itemIndex} />
-      </Part_shadcn_button>
+      </Part_shadcn_stack>
     )
   }
 )
@@ -19896,68 +19982,9 @@ const Node_graph_inspector_used_by_label = memo(function Node_graph_inspector_us
   )
 })
 
-/** Node "graph-inspector-used-by-item-mono" · part shadcn:text · pages/editor.json */
+/** Node "graph-inspector-used-by-item-mono" · part shadcn:button · pages/editor.json */
 const Node_graph_inspector_used_by_item_mono = memo(
   function Node_graph_inspector_used_by_item_mono(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    if (!(item as any)?.['mono']) return null
-    return (
-      <Part_shadcn_text
-        variant={'inherit'}
-        text={(item as any)?.['label'] as any}
-        className={'ts-mono truncate'}
-      />
-    )
-  }
-)
-
-/** Node "graph-inspector-used-by-item-label" · part shadcn:text · pages/editor.json */
-const Node_graph_inspector_used_by_item_label = memo(
-  function Node_graph_inspector_used_by_item_label(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    if ((item as any)?.['mono']) return null
-    return (
-      <Part_shadcn_text
-        variant={'inherit'}
-        text={(item as any)?.['label'] as any}
-        className={'truncate'}
-      />
-    )
-  }
-)
-
-/** Node "graph-inspector-used-by-item-edge" · part shadcn:text · pages/editor.json */
-const Node_graph_inspector_used_by_item_edge = memo(
-  function Node_graph_inspector_used_by_item_edge(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_text
-        variant={'inherit'}
-        text={(item as any)?.['edgeKind'] as any}
-        className={'ts-menu-end ts-mono'}
-      />
-    )
-  }
-)
-
-/** Node "graph-inspector-used-by-item" · part shadcn:button · pages/editor.json */
-const Node_graph_inspector_used_by_item = memo(
-  function Node_graph_inspector_used_by_item(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -19985,16 +20012,98 @@ const Node_graph_inspector_used_by_item = memo(
       },
       [item, itemIndex]
     )
+    if (!(item as any)?.['mono']) return null
     return (
       <Part_shadcn_button
         variant={'ghost'}
-        className={'ts-menu-item justify-start font-normal'}
+        label={(item as any)?.['label'] as any}
+        className={'ts-mono h-auto min-w-0 flex-1 justify-start truncate p-0 font-normal'}
         onPress={onPress}
+      />
+    )
+  }
+)
+
+/** Node "graph-inspector-used-by-item-label" · part shadcn:button · pages/editor.json */
+const Node_graph_inspector_used_by_item_label = memo(
+  function Node_graph_inspector_used_by_item_label(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const genRef_press = useRef(0)
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_graph_select({ id: (item as any)?.['id'] })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    if ((item as any)?.['mono']) return null
+    return (
+      <Part_shadcn_button
+        variant={'ghost'}
+        label={(item as any)?.['label'] as any}
+        className={'h-auto min-w-0 flex-1 justify-start truncate p-0 font-normal'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/** Node "graph-inspector-used-by-item-edge" · part shadcn:text · pages/editor.json */
+const Node_graph_inspector_used_by_item_edge = memo(
+  function Node_graph_inspector_used_by_item_edge(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['edgeKind'] as any}
+        className={'ts-menu-end ts-mono'}
+      />
+    )
+  }
+)
+
+/** Node "graph-inspector-used-by-item" · part shadcn:stack · pages/editor.json */
+const Node_graph_inspector_used_by_item = memo(
+  function Node_graph_inspector_used_by_item(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_stack
+        direction={'row'}
+        align={'center'}
+        className={'ts-menu-item justify-start font-normal'}
       >
         <Node_graph_inspector_used_by_item_mono item={item} itemIndex={itemIndex} />
         <Node_graph_inspector_used_by_item_label item={item} itemIndex={itemIndex} />
         <Node_graph_inspector_used_by_item_edge item={item} itemIndex={itemIndex} />
-      </Part_shadcn_button>
+      </Part_shadcn_stack>
     )
   }
 )
@@ -20137,7 +20246,7 @@ const Node_agent_map_point = memo(function Node_agent_map_point() {
       mountedRef.current = false
     }
   }, [])
-  const disabled = (useDerive_graph_view() as any)?.['mapPointDisabled']
+  const bind_disabled = (useDerive_graph_view() as any)?.['mapPointDisabled']
   const genRef_press = useRef(0)
   const stepVal_0 = (useDerive_graph_view() as any)?.['mapSelection']
   const onPress = useCallback(
@@ -20159,7 +20268,7 @@ const Node_agent_map_point = memo(function Node_agent_map_point() {
       variant={'default'}
       testId={'graph-point-agent'}
       label={t('studio:graphPointAgent')}
-      disabled={disabled}
+      disabled={bind_disabled}
       onPress={onPress}
     />
   )
@@ -20213,12 +20322,12 @@ const ATTRS_agent_map_focus = { 'data-testid': 'graph-focus-badge' } as const
 /** Node "agent-map-focus" · part shadcn:text · pages/editor.json */
 const Node_agent_map_focus = memo(function Node_agent_map_focus() {
   const cond_0 = (useDerive_agent_map_view() as any)?.['hasFocus']
-  const text = (useDerive_agent_map_view() as any)?.['focusText']
+  const bind_text = (useDerive_agent_map_view() as any)?.['focusText']
   if (!cond_0) return null
   return (
     <Part_shadcn_text
       variant={'inherit'}
-      text={text}
+      text={bind_text}
       attrs={ATTRS_agent_map_focus}
       className={
         'rounded border border-primary/40 bg-primary/10 px-2 py-1 font-mono text-[11px] text-foreground'
@@ -20423,7 +20532,7 @@ const Node_graph_target_select = memo(function Node_graph_target_select() {
       mountedRef.current = false
     }
   }, [])
-  const value = (useDerive_graph_view() as any)?.['selectedValue']
+  const bind_value = (useDerive_graph_view() as any)?.['selectedValue']
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_change.current
@@ -20436,7 +20545,7 @@ const Node_graph_target_select = memo(function Node_graph_target_select() {
     }
   }, [])
   return (
-    <Part_shadcn_select value={value} onChange={onChange}>
+    <Part_shadcn_select value={bind_value} onChange={onChange}>
       <Node_graph_target_select_trigger />
       <Node_graph_target_select_content />
     </Part_shadcn_select>
@@ -20446,8 +20555,8 @@ const Node_graph_target_select = memo(function Node_graph_target_select() {
 /** Node "graph-output" · part studio:code-block · pages/editor.json */
 const Node_graph_output = memo(function Node_graph_output() {
   const t = useT(i18n)
-  const code = (useDerive_graph_view() as any)?.['outputText']
-  return <Part_studio_code_block title={t('studio:graphInspect')} code={code} />
+  const bind_code = (useDerive_graph_view() as any)?.['outputText']
+  return <Part_studio_code_block title={t('studio:graphInspect')} code={bind_code} />
 })
 
 const ATTRS_graph_panel = { 'data-testid': 'graph-panel' } as const

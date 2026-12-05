@@ -3,7 +3,8 @@
  * hover-card, text, badge and link-button parts around the `studio:drag-source` and
  * `studio:part-preview` leaves. The search text, filter and closed scopes live in the UI store;
  * favourites and recently dragged parts live in the persisted palette store. The palette view turns
- * them into one flat list of scope, group, part and empty rows that a template renders.
+ * them into one flat list of scope, group, part and empty rows that a template renders. A part
+ * chip's drag source is a leaf showing the part label, in the code font for an untitled part.
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
@@ -162,7 +163,7 @@ const ORDER_CARD_ROW = {
   kind: 'item',
   id: 'order-card',
   label: 'Order card',
-  labelVariant: 'inherit',
+  mono: false,
   hasBadge: true,
   badgeText: 'Container',
   favourite: false,
@@ -220,7 +221,7 @@ describe('palette view rows', () => {
       expect.objectContaining({
         id: 'raw-widget',
         label: 'raw-widget',
-        labelVariant: 'mono',
+        mono: true,
         badgeText: 'Free',
         hasDescription: false,
         isContainer: false
@@ -471,11 +472,22 @@ describe('palette page', () => {
                   'w-full',
                   [
                     [
-                      'palette-item-drag',
-                      'studio:drag-source',
-                      'flex w-full cursor-grab items-center justify-between gap-1 rounded-md border border-border bg-card px-2 py-1 text-xs transition-colors hover:border-primary/60 hover:bg-accent active:cursor-grabbing',
+                      'palette-item-chip',
+                      'shadcn:stack',
+                      'flex w-full items-center justify-between gap-1 rounded-md border border-border bg-card px-2 py-1 text-xs transition-colors hover:border-primary/60 hover:bg-accent',
                       [
-                        ['palette-item-label', 'shadcn:text', 'truncate font-medium', []],
+                        [
+                          'palette-item-drag',
+                          'studio:drag-source',
+                          'min-w-0 flex-1 cursor-grab truncate font-medium active:cursor-grabbing',
+                          []
+                        ],
+                        [
+                          'palette-item-drag-mono',
+                          'studio:drag-source',
+                          'min-w-0 flex-1 cursor-grab truncate font-medium active:cursor-grabbing font-mono text-muted-foreground',
+                          []
+                        ],
                         [
                           'palette-item-actions',
                           'shadcn:stack',
@@ -693,11 +705,11 @@ describe('palette page', () => {
 
   it('wire a part chip to drag the part, star it and open its material page', () => {
     /** Chip nodes. */
-    const [card, trigger, drag, label, actions, badge, star, material] = [
+    const [card, trigger, drag, mono, actions, badge, star, material] = [
       'palette-item-row',
       'palette-item-trigger',
       'palette-item-drag',
-      'palette-item-label',
+      'palette-item-drag-mono',
       'palette-item-actions',
       'palette-item-badge',
       'palette-item-favourite',
@@ -706,8 +718,8 @@ describe('palette page', () => {
     expect([
       card?.props,
       trigger?.props,
-      [drag?.data, drag?.props, drag?.on],
-      label?.props,
+      [drag?.when, drag?.data, drag?.props, drag?.on],
+      [mono?.when, mono?.data, mono?.props, mono?.on],
       actions?.props,
       [badge?.when, badge?.props],
       [star?.aria, star?.data, star?.props, star?.on],
@@ -716,8 +728,9 @@ describe('palette page', () => {
       { openDelay: 200, closeDelay: 100 },
       undefined,
       [
+        { $not: item('mono') },
         { 'palette-part': item('id') },
-        { payload: item('id') },
+        { payload: item('id'), label: item('label') },
         {
           dragStart: {
             steps: [
@@ -728,7 +741,20 @@ describe('palette page', () => {
           dragEnd: { steps: [{ set: { store: 'draft', select: 'dragPart' }, value: null }] }
         }
       ],
-      { variant: item('labelVariant'), text: item('label') },
+      [
+        item('mono'),
+        { 'palette-part': item('id') },
+        { payload: item('id'), label: item('label') },
+        {
+          dragStart: {
+            steps: [
+              { set: { store: 'draft', select: 'dragPart' }, value: { $event: true } },
+              { effect: 'record-palette-drag', args: { id: { $event: true } } }
+            ]
+          },
+          dragEnd: { steps: [{ set: { store: 'draft', select: 'dragPart' }, value: null }] }
+        }
+      ],
       { direction: 'row', gap: '1', align: 'center' },
       [item('hasBadge'), { variant: 'secondary', text: item('badgeText') }],
       [

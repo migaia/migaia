@@ -35,8 +35,8 @@ const sel_session_authSubmitting = (s: IState_session) => s.authSubmitting
  */
 const Node_forgot_reset__layout_auth_stage__auth_stage_orbital = memo(
   function Node_forgot_reset__layout_auth_stage__auth_stage_orbital() {
-    const pointerX = useSelect(store_ui, sel_ui_pointerX)
-    const pointerY = useSelect(store_ui, sel_ui_pointerY)
+    const bind_pointerX = useSelect(store_ui, sel_ui_pointerX)
+    const bind_pointerY = useSelect(store_ui, sel_ui_pointerY)
     return (
       <Part_graphics_orbital_field
         starCount={1600}
@@ -46,8 +46,8 @@ const Node_forgot_reset__layout_auth_stage__auth_stage_orbital = memo(
         focusOffsetX={0}
         focusOffsetY={0}
         testId={'auth-orbital-field'}
-        pointerX={pointerX}
-        pointerY={pointerY}
+        pointerX={bind_pointerX}
+        pointerY={bind_pointerY}
         className={'absolute inset-0 w-full h-full'}
       />
     )
@@ -145,8 +145,8 @@ const Node_forgot_alert_lead = memo(function Node_forgot_alert_lead() {
 
 /** Node "forgot-alert-message" · part shadcn:text · pages/forgot-reset.json */
 const Node_forgot_alert_message = memo(function Node_forgot_alert_message() {
-  const text = (useDerive_shell_view() as any)?.['errorMessage']
-  return <Part_shadcn_text variant={'inherit'} text={text} />
+  const bind_text = (useDerive_shell_view() as any)?.['errorMessage']
+  return <Part_shadcn_text variant={'inherit'} text={bind_text} />
 })
 
 const ATTRS_forgot_alert = { role: 'alert', 'aria-live': 'assertive' } as const
@@ -171,7 +171,7 @@ const Node_forgot_alert = memo(function Node_forgot_alert() {
 /** Node "forgot-email" · part console-auth-field · pages/forgot-reset.json */
 const Node_forgot_email = memo(function Node_forgot_email() {
   const t = useT(i18n)
-  const value = useSelect(store_session, sel_session_loginEmail)
+  const bind_value = useSelect(store_session, sel_session_loginEmail)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_session.setField('loginEmail', detail)
@@ -187,7 +187,7 @@ const Node_forgot_email = memo(function Node_forgot_email() {
       autoComplete={'email'}
       label={t('console:auth.emailLabel')}
       placeholder={t('console:auth.emailPlaceholder')}
-      value={value}
+      value={bind_value}
       className={'auth-veil-field'}
       onChange={onChange}
     />
@@ -197,7 +197,7 @@ const Node_forgot_email = memo(function Node_forgot_email() {
 /** Node "forgot-token" · part console-auth-field · pages/forgot-reset.json */
 const Node_forgot_token = memo(function Node_forgot_token() {
   const t = useT(i18n)
-  const value = useSelect(store_session, sel_session_resetToken)
+  const bind_value = useSelect(store_session, sel_session_resetToken)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_session.setField('resetToken', detail)
@@ -211,7 +211,7 @@ const Node_forgot_token = memo(function Node_forgot_token() {
       tabIndex={0}
       label={t('console:auth.resetTokenLabel')}
       placeholder={t('console:auth.resetTokenPlaceholder')}
-      value={value}
+      value={bind_value}
       className={'auth-veil-field'}
       onChange={onChange}
     />
@@ -221,7 +221,7 @@ const Node_forgot_token = memo(function Node_forgot_token() {
 /** Node "forgot-new-password" · part console-auth-field · pages/forgot-reset.json */
 const Node_forgot_new_password = memo(function Node_forgot_new_password() {
   const t = useT(i18n)
-  const value = useSelect(store_session, sel_session_resetPassword)
+  const bind_value = useSelect(store_session, sel_session_resetPassword)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_session.setField('resetPassword', detail)
@@ -237,7 +237,7 @@ const Node_forgot_new_password = memo(function Node_forgot_new_password() {
       autoComplete={'new-password'}
       label={t('console:auth.newPasswordLabel')}
       placeholder={t('console:auth.newPasswordPlaceholder')}
-      value={value}
+      value={bind_value}
       className={'auth-veil-field'}
       onChange={onChange}
     />
@@ -247,8 +247,8 @@ const Node_forgot_new_password = memo(function Node_forgot_new_password() {
 /** Node "forgot-submit-btn" · part console-action-btn · pages/forgot-reset.json */
 const Node_forgot_submit_btn = memo(function Node_forgot_submit_btn() {
   const t = useT(i18n)
-  const disabled = useSelect(store_session, sel_session_authSubmitting)
-  const ariaBusy = useSelect(store_session, sel_session_authSubmitting)
+  const bind_disabled = useSelect(store_session, sel_session_authSubmitting)
+  const bind_ariaBusy = useSelect(store_session, sel_session_authSubmitting)
   return (
     <Part_console_action_btn
       label={t('console:auth.resetBtn')}
@@ -256,8 +256,8 @@ const Node_forgot_submit_btn = memo(function Node_forgot_submit_btn() {
       variant={'primary'}
       type={'submit'}
       tabIndex={0}
-      disabled={disabled}
-      ariaBusy={ariaBusy}
+      disabled={bind_disabled}
+      ariaBusy={bind_ariaBusy}
       className={'w-full justify-center auth-veil-submit'}
     />
   )

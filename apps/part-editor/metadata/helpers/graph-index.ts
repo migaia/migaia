@@ -61,11 +61,14 @@ export function buildGraphNodeIndex(
   const activeKindSet = new Set(graphKinds)
   const toolbarKinds: IKindChip[] = []
   for (const [kind, count] of kindCounts) {
+    /** Localized kind name. */
+    const label = localizeGraphKind(kind, locale)
     toolbarKinds.push({
       id: kind,
-      label: localizeGraphKind(kind, locale),
+      label,
       count,
-      active: activeKindSet.has(kind)
+      active: activeKindSet.has(kind),
+      buttonLabel: `${label} ${count}`
     })
   }
   return { nodeByKey, displayByKey, mapNodes, targets, toolbarKinds }

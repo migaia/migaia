@@ -39,8 +39,8 @@ const sel_session_authSubmitting = (s: IState_session) => s.authSubmitting
  */
 const Node_signup__layout_auth_stage__auth_stage_orbital = memo(
   function Node_signup__layout_auth_stage__auth_stage_orbital() {
-    const pointerX = useSelect(store_ui, sel_ui_pointerX)
-    const pointerY = useSelect(store_ui, sel_ui_pointerY)
+    const bind_pointerX = useSelect(store_ui, sel_ui_pointerX)
+    const bind_pointerY = useSelect(store_ui, sel_ui_pointerY)
     return (
       <Part_graphics_orbital_field
         starCount={1600}
@@ -50,8 +50,8 @@ const Node_signup__layout_auth_stage__auth_stage_orbital = memo(
         focusOffsetX={0}
         focusOffsetY={0}
         testId={'auth-orbital-field'}
-        pointerX={pointerX}
-        pointerY={pointerY}
+        pointerX={bind_pointerX}
+        pointerY={bind_pointerY}
         className={'absolute inset-0 w-full h-full'}
       />
     )
@@ -146,8 +146,8 @@ const Node_signup_alert_lead = memo(function Node_signup_alert_lead() {
 
 /** Node "signup-alert-message" · part shadcn:text · pages/signup.json */
 const Node_signup_alert_message = memo(function Node_signup_alert_message() {
-  const text = (useDerive_shell_view() as any)?.['errorMessage']
-  return <Part_shadcn_text variant={'inherit'} text={text} />
+  const bind_text = (useDerive_shell_view() as any)?.['errorMessage']
+  return <Part_shadcn_text variant={'inherit'} text={bind_text} />
 })
 
 const ATTRS_signup_alert = { role: 'alert', 'aria-live': 'assertive' } as const
@@ -172,8 +172,8 @@ const Node_signup_alert = memo(function Node_signup_alert() {
 /** Node "signup-email" · part console-auth-field · pages/signup.json */
 const Node_signup_email = memo(function Node_signup_email() {
   const t = useT(i18n)
-  const value = useSelect(store_session, sel_session_signupEmail)
-  const error = useSelect(store_session, sel_session_signupEmailError)
+  const bind_value = useSelect(store_session, sel_session_signupEmail)
+  const bind_error = useSelect(store_session, sel_session_signupEmailError)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_session.setField('signupEmail', detail)
@@ -192,8 +192,8 @@ const Node_signup_email = memo(function Node_signup_email() {
       autoFocus={true}
       label={t('console:auth.emailLabel')}
       placeholder={t('console:auth.emailPlaceholder')}
-      value={value}
-      error={error}
+      value={bind_value}
+      error={bind_error}
       className={'auth-veil-field'}
       onChange={onChange}
     />
@@ -203,7 +203,7 @@ const Node_signup_email = memo(function Node_signup_email() {
 /** Node "signup-display-name" · part console-auth-field · pages/signup.json */
 const Node_signup_display_name = memo(function Node_signup_display_name() {
   const t = useT(i18n)
-  const value = useSelect(store_session, sel_session_signupName)
+  const bind_value = useSelect(store_session, sel_session_signupName)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_session.setField('signupName', detail)
@@ -218,7 +218,7 @@ const Node_signup_display_name = memo(function Node_signup_display_name() {
       autoComplete={'name'}
       label={t('console:auth.displayNameLabel')}
       placeholder={t('console:auth.displayNamePlaceholder')}
-      value={value}
+      value={bind_value}
       className={'auth-veil-field'}
       onChange={onChange}
     />
@@ -228,8 +228,8 @@ const Node_signup_display_name = memo(function Node_signup_display_name() {
 /** Node "signup-org-name" · part console-auth-field · pages/signup.json */
 const Node_signup_org_name = memo(function Node_signup_org_name() {
   const t = useT(i18n)
-  const value = useSelect(store_session, sel_session_signupOrgName)
-  const error = useSelect(store_session, sel_session_signupOrgNameError)
+  const bind_value = useSelect(store_session, sel_session_signupOrgName)
+  const bind_error = useSelect(store_session, sel_session_signupOrgNameError)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_session.setField('signupOrgName', detail)
@@ -246,8 +246,8 @@ const Node_signup_org_name = memo(function Node_signup_org_name() {
       required={true}
       label={t('console:auth.orgNameLabel')}
       placeholder={t('console:auth.orgNamePlaceholder')}
-      value={value}
-      error={error}
+      value={bind_value}
+      error={bind_error}
       className={'auth-veil-field'}
       onChange={onChange}
     />
@@ -257,8 +257,8 @@ const Node_signup_org_name = memo(function Node_signup_org_name() {
 /** Node "signup-password" · part console-auth-field · pages/signup.json */
 const Node_signup_password = memo(function Node_signup_password() {
   const t = useT(i18n)
-  const value = useSelect(store_session, sel_session_signupPassword)
-  const error = useSelect(store_session, sel_session_signupPasswordError)
+  const bind_value = useSelect(store_session, sel_session_signupPassword)
+  const bind_error = useSelect(store_session, sel_session_signupPasswordError)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_session.setField('signupPassword', detail)
@@ -276,8 +276,8 @@ const Node_signup_password = memo(function Node_signup_password() {
       required={true}
       label={t('console:auth.passwordLabel')}
       placeholder={t('console:auth.passwordPlaceholder')}
-      value={value}
-      error={error}
+      value={bind_value}
+      error={bind_error}
       className={'auth-veil-field'}
       onChange={onChange}
     />
@@ -287,8 +287,8 @@ const Node_signup_password = memo(function Node_signup_password() {
 /** Node "signup-submit-btn" · part console-action-btn · pages/signup.json */
 const Node_signup_submit_btn = memo(function Node_signup_submit_btn() {
   const t = useT(i18n)
-  const disabled = useSelect(store_session, sel_session_authSubmitting)
-  const ariaBusy = useSelect(store_session, sel_session_authSubmitting)
+  const bind_disabled = useSelect(store_session, sel_session_authSubmitting)
+  const bind_ariaBusy = useSelect(store_session, sel_session_authSubmitting)
   return (
     <Part_console_action_btn
       label={t('console:auth.signupBtn')}
@@ -297,8 +297,8 @@ const Node_signup_submit_btn = memo(function Node_signup_submit_btn() {
       type={'submit'}
       tabIndex={0}
       testId={'signup-submit'}
-      disabled={disabled}
-      ariaBusy={ariaBusy}
+      disabled={bind_disabled}
+      ariaBusy={bind_ariaBusy}
       className={'w-full justify-center auth-veil-submit'}
     />
   )

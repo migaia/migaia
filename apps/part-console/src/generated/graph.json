@@ -4755,7 +4755,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/button/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/button/index.tsx",
-        "line": 87,
+        "line": 94,
         "column": 8
       },
       "origin": "plugin",
@@ -4763,6 +4763,10 @@
       "material": "ShadcnButton",
       "propSpec": {
         "label": "string",
+        "icon": {
+          "type": "string",
+          "options": ["search", "chevrons", "close", "undo", "redo"]
+        },
         "variant": {
           "type": "string",
           "options": ["default", "outline", "secondary", "ghost", "destructive", "link"],
@@ -5958,7 +5962,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/icon/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/icon/index.tsx",
-        "line": 53,
+        "line": 40,
         "column": 8
       },
       "origin": "plugin",
@@ -7834,7 +7838,7 @@
       "path": "packages/part-plugin-studio/src/parts/drag-source/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/drag-source/index.tsx",
-        "line": 96,
+        "line": 104,
         "column": 8
       },
       "origin": "plugin",
@@ -7842,6 +7846,7 @@
       "material": "StudioDragSource",
       "propSpec": {
         "payload": "string",
+        "label": "string",
         "className": "string",
         "testId": "string",
         "dragType": "string",

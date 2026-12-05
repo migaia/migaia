@@ -41,6 +41,8 @@ export type IKindChip = {
   readonly label: string
   readonly count: number
   readonly active: boolean
+  /** Text the chip's button shows: the kind name, then how many nodes have it. */
+  readonly buttonLabel: string
 }
 
 /** Fixed depth options for Obsidian-like local graph depth (`1 | 2 | 3`). */

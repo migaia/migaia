@@ -27,10 +27,10 @@ import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 /** Node "tenant-eyebrow" · part shadcn:text · pages/tenants.json */
 const Node_tenant_eyebrow = memo(function Node_tenant_eyebrow() {
-  const text = (useDerive_shell_view() as any)?.['tenantMeta']
+  const bind_text = (useDerive_shell_view() as any)?.['tenantMeta']
   return (
     <Part_shadcn_text
-      text={text}
+      text={bind_text}
       className={'text-xs font-medium uppercase tracking-wider text-[var(--text-3)]'}
     />
   )
@@ -38,8 +38,10 @@ const Node_tenant_eyebrow = memo(function Node_tenant_eyebrow() {
 
 /** Node "tenant-title" · part shadcn:text · pages/tenants.json */
 const Node_tenant_title = memo(function Node_tenant_title() {
-  const text = (useDerive_shell_view() as any)?.['tenantName']
-  return <Part_shadcn_text variant={'title'} size={'3xl'} text={text} className={'leading-tight'} />
+  const bind_text = (useDerive_shell_view() as any)?.['tenantName']
+  return (
+    <Part_shadcn_text variant={'title'} size={'3xl'} text={bind_text} className={'leading-tight'} />
+  )
 })
 
 /** Node "tenant-subtitle" · part shadcn:text · pages/tenants.json */
@@ -64,7 +66,7 @@ const Node_tenant_create_ws_btn = memo(function Node_tenant_create_ws_btn() {
     }
   }, [])
   const cond_0 = (useDerive_home_view() as any)?.['canWrite']
-  const variant = (useDerive_home_view() as any)?.['workspaceHeadVariant']
+  const bind_variant = (useDerive_home_view() as any)?.['workspaceHeadVariant']
   const genRef_press = useRef(0)
   const store_forms = useStore_forms()
   const onPress = useCallback(
@@ -87,7 +89,7 @@ const Node_tenant_create_ws_btn = memo(function Node_tenant_create_ws_btn() {
       tabIndex={0}
       ariaLabel={t('console:workspace.createBtn')}
       testId={'tenant-home-primary-btn'}
-      variant={variant}
+      variant={bind_variant}
       onPress={onPress}
     />
   )
@@ -258,7 +260,7 @@ const Node_tenant_ws_row = memo(function Node_tenant_ws_row(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const label = (item as any)?.['title']
+  const bind_label = (item as any)?.['title']
   const genRef_press = useRef(0)
   const onPress = useCallback(
     async (_detail?: unknown) => {
@@ -277,7 +279,7 @@ const Node_tenant_ws_row = memo(function Node_tenant_ws_row(nodeProps: {
     <Part_console_action_btn
       variant={'ghost'}
       tabIndex={0}
-      label={label}
+      label={bind_label}
       className={'console-directory-row'}
       onPress={onPress}
     />

@@ -319,7 +319,7 @@ const Node_presets_create_dialog_header = memo(function Node_presets_create_dial
 const Node_preset_name_field = memo(function Node_preset_name_field() {
   const t = useT(i18n)
   const store_forms = useStore_forms()
-  const value = useSelect(store_forms, sel_forms_presetName)
+  const bind_value = useSelect(store_forms, sel_forms_presetName)
   const onChange = useCallback(
     async (detail?: unknown) => {
       try {
@@ -335,7 +335,7 @@ const Node_preset_name_field = memo(function Node_preset_name_field() {
       fieldId={'preset-name'}
       label={t('console:presets.nameLabel')}
       placeholder={t('console:presets.nameExample')}
-      value={value}
+      value={bind_value}
       onChange={onChange}
     />
   )
@@ -345,7 +345,7 @@ const Node_preset_name_field = memo(function Node_preset_name_field() {
 const Node_preset_id_field = memo(function Node_preset_id_field() {
   const t = useT(i18n)
   const store_forms = useStore_forms()
-  const value = useSelect(store_forms, sel_forms_presetId)
+  const bind_value = useSelect(store_forms, sel_forms_presetId)
   const onChange = useCallback(
     async (detail?: unknown) => {
       try {
@@ -361,7 +361,7 @@ const Node_preset_id_field = memo(function Node_preset_id_field() {
       fieldId={'preset-id'}
       label={t('console:presets.idLabel')}
       placeholder={t('console:presets.idExample')}
-      value={value}
+      value={bind_value}
       onChange={onChange}
     />
   )
@@ -443,7 +443,7 @@ const Node_presets_create_dialog = memo(function Node_presets_create_dialog() {
     }
   }, [])
   const cond_0 = useSelect(store_ui, sel_ui_createPresetOpen)
-  const open = useSelect(store_ui, sel_ui_createPresetOpen)
+  const bind_open = useSelect(store_ui, sel_ui_createPresetOpen)
   const genRef_openChange = useRef(0)
   const onOpenChange = useCallback(async (_detail?: unknown) => {
     const __gen = ++genRef_openChange.current
@@ -457,7 +457,7 @@ const Node_presets_create_dialog = memo(function Node_presets_create_dialog() {
   }, [])
   if (!cond_0) return null
   return (
-    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+    <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
       <Node_presets_create_dialog_content />
     </Part_shadcn_dialog>
   )

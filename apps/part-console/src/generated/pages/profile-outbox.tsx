@@ -132,8 +132,8 @@ const Node_profile_shell__shell_rail_tree_brand = memo(
  */
 const Node_profile_shell__shell_rail_tree_avatar_letter = memo(
   function Node_profile_shell__shell_rail_tree_avatar_letter() {
-    const text = (useDerive_shell_nav_view() as any)?.['railTenantAvatar']
-    return <Part_shadcn_text variant={'inherit'} text={text} />
+    const bind_text = (useDerive_shell_nav_view() as any)?.['railTenantAvatar']
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
   }
 )
 
@@ -151,16 +151,18 @@ const Node_profile_shell__shell_rail_tree_avatar = memo(
 /** Node "profile-shell__shell-rail-tree-tenant-name" · part shadcn:text · pages/profile-outbox.json */
 const Node_profile_shell__shell_rail_tree_tenant_name = memo(
   function Node_profile_shell__shell_rail_tree_tenant_name() {
-    const text = (useDerive_shell_nav_view() as any)?.['workspaceSwitcherTitle']
-    return <Part_shadcn_text variant={'inherit'} text={text} className={'truncate font-medium'} />
+    const bind_text = (useDerive_shell_nav_view() as any)?.['workspaceSwitcherTitle']
+    return (
+      <Part_shadcn_text variant={'inherit'} text={bind_text} className={'truncate font-medium'} />
+    )
   }
 )
 
 /** Node "profile-shell__shell-rail-tree-tenant-meta" · part shadcn:text · pages/profile-outbox.json */
 const Node_profile_shell__shell_rail_tree_tenant_meta = memo(
   function Node_profile_shell__shell_rail_tree_tenant_meta() {
-    const text = (useDerive_shell_nav_view() as any)?.['workspaceSwitcherMeta']
-    return <Part_shadcn_text variant={'inherit'} text={text} className={'ts-meta-sub'} />
+    const bind_text = (useDerive_shell_nav_view() as any)?.['workspaceSwitcherMeta']
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} className={'ts-meta-sub'} />
   }
 )
 
@@ -265,8 +267,8 @@ const Node_profile_shell__shell_rail_up_btn = memo(
       }
     }, [])
     const cond_0 = (useDerive_shell_nav_view() as any)?.['hasUpLink']
-    const label = (useDerive_shell_nav_view() as any)?.['upLinkLabel']
-    const ariaLabel = (useDerive_shell_nav_view() as any)?.['upLinkLabel']
+    const bind_label = (useDerive_shell_nav_view() as any)?.['upLinkLabel']
+    const bind_ariaLabel = (useDerive_shell_nav_view() as any)?.['upLinkLabel']
     const genRef_press = useRef(0)
     const stepVal_0 = (useDerive_shell_nav_view() as any)?.['upLinkHref']
     const onPress = useCallback(
@@ -288,8 +290,8 @@ const Node_profile_shell__shell_rail_up_btn = memo(
         variant={'ghost'}
         size={'sm'}
         testId={'rail-up-link'}
-        label={label}
-        ariaLabel={ariaLabel}
+        label={bind_label}
+        ariaLabel={bind_ariaLabel}
         className={'v2-rail-up px-3 justify-start'}
         onPress={onPress}
       />
@@ -300,10 +302,10 @@ const Node_profile_shell__shell_rail_up_btn = memo(
 /** Node "profile-shell__shell-scope-level-badge" · part shadcn:text · pages/profile-outbox.json */
 const Node_profile_shell__shell_scope_level_badge = memo(
   function Node_profile_shell__shell_scope_level_badge() {
-    const text = (useDerive_shell_nav_view() as any)?.['scopeLevelLabel']
+    const bind_text = (useDerive_shell_nav_view() as any)?.['scopeLevelLabel']
     return (
       <Part_shadcn_text
-        text={text}
+        text={bind_text}
         className={'v2-scope-lvl px-3 text-xs font-medium text-[var(--text-3)]'}
       />
     )
@@ -329,8 +331,8 @@ const Node_profile_shell__shell_scoped_primary_item = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const label = (item as any)?.['label']
-    const ariaLabel = (item as any)?.['label']
+    const bind_label = (item as any)?.['label']
+    const bind_ariaLabel = (item as any)?.['label']
     const genRef_press = useRef(0)
     const onPress = useCallback(
       async (_detail?: unknown) => {
@@ -349,8 +351,8 @@ const Node_profile_shell__shell_scoped_primary_item = memo(
       <Part_console_action_btn
         variant={'ghost'}
         size={'sm'}
-        label={label}
-        ariaLabel={ariaLabel}
+        label={bind_label}
+        ariaLabel={bind_ariaLabel}
         className={'v2-rail-nav-btn px-3 justify-start'}
         onPress={onPress}
       />
@@ -387,10 +389,10 @@ const Node_profile_shell__shell_scoped_primary_nav = memo(
 /** Node "profile-shell__shell-scoped-secondary-title" · part shadcn:text · pages/profile-outbox.json */
 const Node_profile_shell__shell_scoped_secondary_title = memo(
   function Node_profile_shell__shell_scoped_secondary_title() {
-    const text = (useDerive_shell_nav_view() as any)?.['secondarySectionTitle']
+    const bind_text = (useDerive_shell_nav_view() as any)?.['secondarySectionTitle']
     return (
       <Part_shadcn_text
-        text={text}
+        text={bind_text}
         className={'v2-rail-sec px-3 text-xs font-medium text-[var(--text-3)]'}
       />
     )
@@ -416,8 +418,8 @@ const Node_profile_shell__shell_scoped_secondary_item = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const label = (item as any)?.['label']
-    const ariaLabel = (item as any)?.['label']
+    const bind_label = (item as any)?.['label']
+    const bind_ariaLabel = (item as any)?.['label']
     const genRef_press = useRef(0)
     const onPress = useCallback(
       async (_detail?: unknown) => {
@@ -436,8 +438,8 @@ const Node_profile_shell__shell_scoped_secondary_item = memo(
       <Part_console_action_btn
         variant={'ghost'}
         size={'sm'}
-        label={label}
-        ariaLabel={ariaLabel}
+        label={bind_label}
+        ariaLabel={bind_ariaLabel}
         className={'v2-rail-nav-btn px-3 justify-start'}
         onPress={onPress}
       />
@@ -480,10 +482,10 @@ const Node_profile_shell__shell_scoped_secondary_wrap = memo(
 /** Node "profile-shell__shell-domain-nav-title" · part shadcn:text · pages/profile-outbox.json */
 const Node_profile_shell__shell_domain_nav_title = memo(
   function Node_profile_shell__shell_domain_nav_title() {
-    const text = (useDerive_shell_nav_view() as any)?.['secondarySectionTitle']
+    const bind_text = (useDerive_shell_nav_view() as any)?.['secondarySectionTitle']
     return (
       <Part_shadcn_text
-        text={text}
+        text={bind_text}
         className={'rail-domain-sec px-3 text-xs font-medium text-[var(--text-3)]'}
       />
     )
@@ -506,8 +508,8 @@ const Node_profile_shell__shell_domain_nav_item = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const label = (item as any)?.['label']
-    const ariaLabel = (item as any)?.['label']
+    const bind_label = (item as any)?.['label']
+    const bind_ariaLabel = (item as any)?.['label']
     const genRef_press = useRef(0)
     const onPress = useCallback(
       async (_detail?: unknown) => {
@@ -527,8 +529,8 @@ const Node_profile_shell__shell_domain_nav_item = memo(
       <Part_console_action_btn
         variant={'ghost'}
         tabIndex={0}
-        label={label}
-        ariaLabel={ariaLabel}
+        label={bind_label}
+        ariaLabel={bind_ariaLabel}
         className={'rail-domain-item px-3 justify-start'}
         onPress={onPress}
       />
@@ -552,8 +554,8 @@ const Node_profile_shell__shell_domain_subitem = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const label = (item as any)?.['label']
-    const ariaLabel = (item as any)?.['label']
+    const bind_label = (item as any)?.['label']
+    const bind_ariaLabel = (item as any)?.['label']
     const genRef_press = useRef(0)
     const onPress = useCallback(
       async (_detail?: unknown) => {
@@ -576,8 +578,8 @@ const Node_profile_shell__shell_domain_subitem = memo(
       <Part_console_action_btn
         variant={'ghost'}
         tabIndex={0}
-        label={label}
-        ariaLabel={ariaLabel}
+        label={bind_label}
+        ariaLabel={bind_ariaLabel}
         className={'rail-domain-subitem pl-6 pr-3 justify-start'}
         onPress={onPress}
       />
@@ -625,10 +627,10 @@ const Node_profile_shell__shell_domain_nav_wrap = memo(
 /** Node "profile-shell__shell-scoped-footer-title" · part shadcn:text · pages/profile-outbox.json */
 const Node_profile_shell__shell_scoped_footer_title = memo(
   function Node_profile_shell__shell_scoped_footer_title() {
-    const text = (useDerive_shell_nav_view() as any)?.['footerSectionTitle']
+    const bind_text = (useDerive_shell_nav_view() as any)?.['footerSectionTitle']
     return (
       <Part_shadcn_text
-        text={text}
+        text={bind_text}
         className={'rail-domain-sec px-3 text-xs font-medium text-[var(--text-3)]'}
       />
     )
@@ -654,8 +656,8 @@ const Node_profile_shell__shell_scoped_footer_item = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const label = (item as any)?.['label']
-    const ariaLabel = (item as any)?.['label']
+    const bind_label = (item as any)?.['label']
+    const bind_ariaLabel = (item as any)?.['label']
     const genRef_press = useRef(0)
     const onPress = useCallback(
       async (_detail?: unknown) => {
@@ -674,8 +676,8 @@ const Node_profile_shell__shell_scoped_footer_item = memo(
       <Part_console_action_btn
         variant={'ghost'}
         size={'sm'}
-        label={label}
-        ariaLabel={ariaLabel}
+        label={bind_label}
+        ariaLabel={bind_ariaLabel}
         className={'v2-rail-nav-btn px-3 justify-start'}
         onPress={onPress}
       />
@@ -756,7 +758,7 @@ const Node_profile_shell__shell_tenant_item = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const label = (item as any)?.['name']
+    const bind_label = (item as any)?.['name']
     const genRef_press = useRef(0)
     const onPress = useCallback(
       async (detail?: unknown) => {
@@ -777,7 +779,7 @@ const Node_profile_shell__shell_tenant_item = memo(
       <Part_console_action_btn
         variant={'ghost'}
         tabIndex={0}
-        label={label}
+        label={bind_label}
         className={'console-menu-item'}
         onPress={onPress}
       />
@@ -882,7 +884,7 @@ const Node_profile_shell__shell_tenant_page_item = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const label = (item as any)?.['label']
+    const bind_label = (item as any)?.['label']
     const genRef_press = useRef(0)
     const onPress = useCallback(
       async (detail?: unknown) => {
@@ -903,7 +905,7 @@ const Node_profile_shell__shell_tenant_page_item = memo(
       <Part_console_action_btn
         variant={'ghost'}
         tabIndex={0}
-        label={label}
+        label={bind_label}
         className={'console-menu-item'}
         onPress={onPress}
       />
@@ -962,8 +964,8 @@ const Node_profile_shell__shell_tenant_menu_row = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const label = (item as any)?.['menuLabel']
-    const ariaLabel = (item as any)?.['name']
+    const bind_label = (item as any)?.['menuLabel']
+    const bind_ariaLabel = (item as any)?.['name']
     const genRef_press = useRef(0)
     const onPress = useCallback(
       async (detail?: unknown) => {
@@ -984,8 +986,8 @@ const Node_profile_shell__shell_tenant_menu_row = memo(
       <Part_console_action_btn
         variant={'ghost'}
         size={'sm'}
-        label={label}
-        ariaLabel={ariaLabel}
+        label={bind_label}
+        ariaLabel={bind_ariaLabel}
         className={'v2-rail-nav-btn'}
         onPress={onPress}
       />
@@ -1317,7 +1319,7 @@ const Node_profile_shell__shell_avatar_btn = memo(function Node_profile_shell__s
       mountedRef.current = false
     }
   }, [])
-  const label = (useDerive_shell_view() as any)?.['userInitial']
+  const bind_label = (useDerive_shell_view() as any)?.['userInitial']
   const genRef_press = useRef(0)
   const onPress = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_press.current
@@ -1336,7 +1338,7 @@ const Node_profile_shell__shell_avatar_btn = memo(function Node_profile_shell__s
       tabIndex={0}
       ariaLabel={t('console:user.menu')}
       testId={'user-menu-trigger'}
-      label={label}
+      label={bind_label}
       className={'console-avatar-btn'}
       onPress={onPress}
     />
@@ -1346,16 +1348,16 @@ const Node_profile_shell__shell_avatar_btn = memo(function Node_profile_shell__s
 /** Node "profile-shell__shell-avatar-user-name" · part shadcn:text · pages/profile-outbox.json */
 const Node_profile_shell__shell_avatar_user_name = memo(
   function Node_profile_shell__shell_avatar_user_name() {
-    const text = (useDerive_shell_view() as any)?.['userName']
-    return <Part_shadcn_text variant={'label'} size={'sm'} text={text} />
+    const bind_text = (useDerive_shell_view() as any)?.['userName']
+    return <Part_shadcn_text variant={'label'} size={'sm'} text={bind_text} />
   }
 )
 
 /** Node "profile-shell__shell-avatar-user-email" · part shadcn:text · pages/profile-outbox.json */
 const Node_profile_shell__shell_avatar_user_email = memo(
   function Node_profile_shell__shell_avatar_user_email() {
-    const text = (useDerive_shell_view() as any)?.['userEmail']
-    return <Part_shadcn_text variant={'muted'} size={'xs'} text={text} />
+    const bind_text = (useDerive_shell_view() as any)?.['userEmail']
+    return <Part_shadcn_text variant={'muted'} size={'xs'} text={bind_text} />
   }
 )
 
@@ -1398,10 +1400,10 @@ const Node_profile_shell__shell_avatar_theme_seg_segment = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const value = (item as any)?.['id']
-    const text = (item as any)?.['label']
-    const disabled = (item as any)?.['disabled']
-    return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+    const bind_value = (item as any)?.['id']
+    const bind_text = (item as any)?.['label']
+    const bind_disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
   }
 )
 
@@ -1416,7 +1418,7 @@ const Node_profile_shell__shell_avatar_theme_seg = memo(
         mountedRef.current = false
       }
     }, [])
-    const value = useSelect(store_session, sel_session_theme)
+    const bind_value = useSelect(store_session, sel_session_theme)
     const genRef_change = useRef(0)
     const onChange = useCallback(async (detail?: unknown) => {
       const __gen = ++genRef_change.current
@@ -1430,7 +1432,11 @@ const Node_profile_shell__shell_avatar_theme_seg = memo(
     }, [])
     const tplRows = (useDerive_shell_view() as any)?.['themeOptions']
     return (
-      <Part_shadcn_segmented ariaLabel={t('console:user.theme')} value={value} onChange={onChange}>
+      <Part_shadcn_segmented
+        ariaLabel={t('console:user.theme')}
+        value={bind_value}
+        onChange={onChange}
+      >
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
           <Node_profile_shell__shell_avatar_theme_seg_segment
             key={String((item as any)?.['id'] ?? itemIndex)}
@@ -1481,10 +1487,10 @@ const Node_profile_shell__shell_avatar_locale_seg_segment = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const value = (item as any)?.['id']
-    const text = (item as any)?.['label']
-    const disabled = (item as any)?.['disabled']
-    return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+    const bind_value = (item as any)?.['id']
+    const bind_text = (item as any)?.['label']
+    const bind_disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
   }
 )
 
@@ -1499,7 +1505,7 @@ const Node_profile_shell__shell_avatar_locale_seg = memo(
         mountedRef.current = false
       }
     }, [])
-    const value = useSelect(store_session, sel_session_locale)
+    const bind_value = useSelect(store_session, sel_session_locale)
     const genRef_change = useRef(0)
     const onChange = useCallback(async (detail?: unknown) => {
       const __gen = ++genRef_change.current
@@ -1513,7 +1519,11 @@ const Node_profile_shell__shell_avatar_locale_seg = memo(
     }, [])
     const tplRows = (useDerive_shell_view() as any)?.['localeOptions']
     return (
-      <Part_shadcn_segmented ariaLabel={t('console:user.locale')} value={value} onChange={onChange}>
+      <Part_shadcn_segmented
+        ariaLabel={t('console:user.locale')}
+        value={bind_value}
+        onChange={onChange}
+      >
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
           <Node_profile_shell__shell_avatar_locale_seg_segment
             key={String((item as any)?.['id'] ?? itemIndex)}
@@ -1877,8 +1887,8 @@ const Node_profile_shell__shell_error_alert_lead = memo(
 /** Node "profile-shell__shell-error-alert-message" · part shadcn:text · pages/profile-outbox.json */
 const Node_profile_shell__shell_error_alert_message = memo(
   function Node_profile_shell__shell_error_alert_message() {
-    const text = (useDerive_shell_view() as any)?.['errorMessage']
-    return <Part_shadcn_text variant={'inherit'} text={text} />
+    const bind_text = (useDerive_shell_view() as any)?.['errorMessage']
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
   }
 )
 
@@ -1970,7 +1980,7 @@ const Node_profile_pat_section_intro = memo(function Node_profile_pat_section_in
 const Node_profile_pat_name = memo(function Node_profile_pat_name() {
   const t = useT(i18n)
   const store_forms = useStore_forms()
-  const value = useSelect(store_forms, sel_forms_tokenName)
+  const bind_value = useSelect(store_forms, sel_forms_tokenName)
   const onChange = useCallback(
     async (detail?: unknown) => {
       try {
@@ -1986,7 +1996,7 @@ const Node_profile_pat_name = memo(function Node_profile_pat_name() {
       fieldId={'profile-pat-name'}
       label={t('console:profile.tokenNameLabel')}
       placeholder={t('console:profile.tokenNameExample')}
-      value={value}
+      value={bind_value}
       onChange={onChange}
     />
   )
@@ -2592,7 +2602,7 @@ const Node_profile_shell__shell_palette_dialog_header = memo(
 const Node_profile_shell__shell_palette_input = memo(
   function Node_profile_shell__shell_palette_input() {
     const t = useT(i18n)
-    const value = useSelect(store_ui, sel_ui_paletteQuery)
+    const bind_value = useSelect(store_ui, sel_ui_paletteQuery)
     const onChange = useCallback(async (detail?: unknown) => {
       try {
         store_ui.setField('paletteQuery', detail)
@@ -2605,7 +2615,7 @@ const Node_profile_shell__shell_palette_input = memo(
         fieldId={'palette-search'}
         label={t('console:nav.commandShort')}
         placeholder={t('console:nav.commandPlaceholder')}
-        value={value}
+        value={bind_value}
         onChange={onChange}
       />
     )
@@ -2628,7 +2638,7 @@ const Node_profile_shell__shell_palette_row = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const label = (item as any)?.['label']
+    const bind_label = (item as any)?.['label']
     const genRef_press = useRef(0)
     const onPress = useCallback(
       async (_detail?: unknown) => {
@@ -2643,7 +2653,7 @@ const Node_profile_shell__shell_palette_row = memo(
       },
       [item, itemIndex]
     )
-    return <Part_console_action_btn variant={'ghost'} label={label} onPress={onPress} />
+    return <Part_console_action_btn variant={'ghost'} label={bind_label} onPress={onPress} />
   }
 )
 
@@ -2709,7 +2719,7 @@ const Node_profile_shell__shell_palette_dialog = memo(
       }
     }, [])
     const cond_0 = useSelect(store_ui, sel_ui_paletteOpen)
-    const open = useSelect(store_ui, sel_ui_paletteOpen)
+    const bind_open = useSelect(store_ui, sel_ui_paletteOpen)
     const genRef_openChange = useRef(0)
     const onOpenChange = useCallback(async (detail?: unknown) => {
       const __gen = ++genRef_openChange.current
@@ -2723,7 +2733,7 @@ const Node_profile_shell__shell_palette_dialog = memo(
     }, [])
     if (!cond_0) return null
     return (
-      <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+      <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
         <Node_profile_shell__shell_palette_dialog_content />
       </Part_shadcn_dialog>
     )
@@ -2779,8 +2789,8 @@ const Node_profile_shell__shell_create_ws_name = memo(
       }
     }, [])
     const store_forms = useStore_forms()
-    const value = useSelect(store_forms, sel_forms_newWorkspaceTitle)
-    const error = useSelect(store_ui, sel_ui_dialogNameError)
+    const bind_value = useSelect(store_forms, sel_forms_newWorkspaceTitle)
+    const bind_error = useSelect(store_ui, sel_ui_dialogNameError)
     const genRef_change = useRef(0)
     const onChange = useCallback(
       async (detail?: unknown) => {
@@ -2801,8 +2811,8 @@ const Node_profile_shell__shell_create_ws_name = memo(
         autoFocus={true}
         label={t('console:dialog.workspaceNameLabel')}
         placeholder={t('console:dialog.workspaceNameExample')}
-        value={value}
-        error={error}
+        value={bind_value}
+        error={bind_error}
         onChange={onChange}
       />
     )
@@ -2850,8 +2860,8 @@ const Node_profile_shell__shell_create_ws_slug = memo(
     const t = useT(i18n)
     const cond_0 = useSelect(store_ui, sel_ui_advancedSlugOpen)
     const store_forms = useStore_forms()
-    const value = useSelect(store_forms, sel_forms_newWorkspaceId)
-    const error = useSelect(store_ui, sel_ui_dialogSlugError)
+    const bind_value = useSelect(store_forms, sel_forms_newWorkspaceId)
+    const bind_error = useSelect(store_ui, sel_ui_dialogSlugError)
     const onChange = useCallback(
       async (detail?: unknown) => {
         try {
@@ -2869,8 +2879,8 @@ const Node_profile_shell__shell_create_ws_slug = memo(
         fieldId={'create-ws-slug'}
         label={t('console:dialog.workspaceSlugLabel')}
         placeholder={t('console:dialog.workspaceSlugExample')}
-        value={value}
-        error={error}
+        value={bind_value}
+        error={bind_error}
         onChange={onChange}
       />
     )
@@ -2978,7 +2988,7 @@ const Node_profile_shell__shell_create_ws_dialog = memo(
       }
     }, [])
     const cond_0 = useSelect(store_ui, sel_ui_createWsOpen)
-    const open = useSelect(store_ui, sel_ui_createWsOpen)
+    const bind_open = useSelect(store_ui, sel_ui_createWsOpen)
     const genRef_openChange = useRef(0)
     const onOpenChange = useCallback(async (_detail?: unknown) => {
       const __gen = ++genRef_openChange.current
@@ -2992,7 +3002,7 @@ const Node_profile_shell__shell_create_ws_dialog = memo(
     }, [])
     if (!cond_0) return null
     return (
-      <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+      <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
         <Node_profile_shell__shell_create_ws_dialog_content />
       </Part_shadcn_dialog>
     )
@@ -3044,8 +3054,8 @@ const Node_profile_shell__shell_create_tenant_dialog__create_tenant_name = memo(
   function Node_profile_shell__shell_create_tenant_dialog__create_tenant_name() {
     const t = useT(i18n)
     const store_forms = useStore_forms()
-    const value = useSelect(store_forms, sel_forms_newTenantName)
-    const error = useSelect(store_ui, sel_ui_dialogNameError)
+    const bind_value = useSelect(store_forms, sel_forms_newTenantName)
+    const bind_error = useSelect(store_ui, sel_ui_dialogNameError)
     const onChange = useCallback(
       async (detail?: unknown) => {
         try {
@@ -3064,8 +3074,8 @@ const Node_profile_shell__shell_create_tenant_dialog__create_tenant_name = memo(
         required={true}
         label={t('console:tenant.nameLabel')}
         placeholder={t('console:tenant.namePlaceholder')}
-        value={value}
-        error={error}
+        value={bind_value}
+        error={bind_error}
         onChange={onChange}
       />
     )
@@ -3175,7 +3185,7 @@ const Node_profile_shell__shell_create_tenant_dialog = memo(
       }
     }, [])
     const cond_0 = useSelect(store_ui, sel_ui_createTenantOpen)
-    const open = useSelect(store_ui, sel_ui_createTenantOpen)
+    const bind_open = useSelect(store_ui, sel_ui_createTenantOpen)
     const genRef_openChange = useRef(0)
     const onOpenChange = useCallback(async (_detail?: unknown) => {
       const __gen = ++genRef_openChange.current
@@ -3189,7 +3199,7 @@ const Node_profile_shell__shell_create_tenant_dialog = memo(
     }, [])
     if (!cond_0) return null
     return (
-      <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+      <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
         <Node_profile_shell__shell_create_tenant_dialog__create_tenant_modal_content />
       </Part_shadcn_dialog>
     )

@@ -5,7 +5,8 @@
  * show only while their step's "more" area is open. Each step carries its argument controls, which
  * the step catalog decides. Edits leave as step edits that `patch-node` turns into chain writes
  * against the page as it is when the write runs. A step drag carries `<list key>|<index>` under the
- * step drag type, and a drop moves the step only inside its own list.
+ * step drag type, and a drop moves the step only inside its own list; the drag handle is a leaf
+ * showing the drag mark.
  */
 import { readFileSync } from 'node:fs'
 import { STEP_CATALOG } from '@migaia/part-host'
@@ -761,10 +762,14 @@ describe('event chains page', () => {
         }
       }
     ])
-    expect([handle?.part, handle?.props, handle?.bind]).toEqual([
+    expect([handle?.part, handle?.props, handle?.bind, handle?.children]).toEqual([
       'studio:drag-source',
       { dragType: STEP_DRAG, testId: 'step-drag-handle', payload: { $item: 'dragPayload' } },
-      { disabled: { derive: 'event-chains-view', select: 'readOnly' } }
+      {
+        disabled: { derive: 'event-chains-view', select: 'readOnly' },
+        label: { derive: 'event-chains-view', select: 'dragMark' }
+      },
+      undefined
     ])
   })
 

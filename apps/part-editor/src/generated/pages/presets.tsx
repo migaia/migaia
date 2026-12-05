@@ -107,7 +107,7 @@ const Node_preset_selector = memo(function Node_preset_selector() {
       mountedRef.current = false
     }
   }, [])
-  const value = (useDerive_presets_view() as any)?.['activeId']
+  const bind_value = (useDerive_presets_view() as any)?.['activeId']
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_change.current
@@ -120,7 +120,7 @@ const Node_preset_selector = memo(function Node_preset_selector() {
     }
   }, [])
   return (
-    <Part_shadcn_select value={value} attrs={ATTRS_preset_selector} onChange={onChange}>
+    <Part_shadcn_select value={bind_value} attrs={ATTRS_preset_selector} onChange={onChange}>
       <Node_preset_selector_trigger />
       <Node_preset_selector_content />
     </Part_shadcn_select>
@@ -165,7 +165,7 @@ const Node_preset_name_label = memo(function Node_preset_name_label() {
 /** Node "preset-name-input" · part shadcn:input · pages/presets.json */
 const Node_preset_name_input = memo(function Node_preset_name_input() {
   const t = useT(i18n)
-  const value = (useDerive_presets_view() as any)?.['nameValue']
+  const bind_value = (useDerive_presets_view() as any)?.['nameValue']
   const attr_aria_label = t('studio:presetNameLabel')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const onChange = useCallback(async (detail?: unknown) => {
@@ -178,7 +178,7 @@ const Node_preset_name_input = memo(function Node_preset_name_input() {
   return (
     <Part_shadcn_input
       placeholder={t('studio:presetNameHint')}
-      value={value}
+      value={bind_value}
       attrs={attrs}
       className={'h-8 text-xs'}
       onChange={onChange}
@@ -198,11 +198,11 @@ const Node_preset_name_field = memo(function Node_preset_name_field() {
 
 /** Node "preset-id" · part shadcn:badge · pages/presets.json */
 const Node_preset_id = memo(function Node_preset_id() {
-  const text = (useDerive_presets_view() as any)?.['presetId']
+  const bind_text = (useDerive_presets_view() as any)?.['presetId']
   return (
     <Part_shadcn_badge
       variant={'outline'}
-      text={text}
+      text={bind_text}
       className={'h-8 px-2.5 font-mono text-[11px]'}
     />
   )
@@ -268,8 +268,8 @@ const Node_preset_block_title = memo(function Node_preset_block_title(nodeProps:
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const text = (item as any)?.['title']
-  return <Part_shadcn_card_title text={text} className={'text-xs font-semibold'} />
+  const bind_text = (item as any)?.['title']
+  return <Part_shadcn_card_title text={bind_text} className={'text-xs font-semibold'} />
 })
 
 /** Node "preset-block-file" · part shadcn:badge · pages/presets.json */
@@ -280,8 +280,10 @@ const Node_preset_block_file = memo(function Node_preset_block_file(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const text = (item as any)?.['outputFile']
-  return <Part_shadcn_badge variant={'outline'} text={text} className={'font-mono text-[10px]'} />
+  const bind_text = (item as any)?.['outputFile']
+  return (
+    <Part_shadcn_badge variant={'outline'} text={bind_text} className={'font-mono text-[10px]'} />
+  )
 })
 
 /** Node "preset-block-heading" · part shadcn:stack · pages/presets.json */
@@ -308,8 +310,10 @@ const Node_preset_block_version = memo(function Node_preset_block_version(nodePr
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const text = (item as any)?.['version']
-  return <Part_shadcn_badge variant={'secondary'} text={text} className={'font-mono text-[10px]'} />
+  const bind_text = (item as any)?.['version']
+  return (
+    <Part_shadcn_badge variant={'secondary'} text={bind_text} className={'font-mono text-[10px]'} />
+  )
 })
 
 /** Node "preset-block-header" · part shadcn:card-header · pages/presets.json */
@@ -360,8 +364,8 @@ const Node_preset_block_input = memo(function Node_preset_block_input(nodeProps:
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const value = (item as any)?.['text']
-  const testId = (item as any)?.['inputTestId']
+  const bind_value = (item as any)?.['text']
+  const bind_testId = (item as any)?.['inputTestId']
   const attr_aria_invalid = (item as any)?.['hasError']
   const attr_aria_label = (item as any)?.['title']
   const attrs = useMemo(
@@ -385,8 +389,8 @@ const Node_preset_block_input = memo(function Node_preset_block_input(nodeProps:
   return (
     <Part_shadcn_textarea
       rows={4}
-      value={value}
-      testId={testId}
+      value={bind_value}
+      testId={bind_testId}
       attrs={attrs}
       className={'font-mono text-[11px] leading-snug'}
       onChange={onChange}
@@ -429,7 +433,7 @@ const Node_preset_block_apply = memo(function Node_preset_block_apply(nodeProps:
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const label = (item as any)?.['applyLabel']
+  const bind_label = (item as any)?.['applyLabel']
   const genRef_press = useRef(0)
   const onPress = useCallback(
     async (_detail?: unknown) => {
@@ -447,7 +451,7 @@ const Node_preset_block_apply = memo(function Node_preset_block_apply(nodeProps:
   return (
     <Part_shadcn_button
       variant={'outline'}
-      label={label}
+      label={bind_label}
       className={'rounded-[6px]'}
       onPress={onPress}
     />
@@ -546,8 +550,10 @@ const Node_presets_preview_title = memo(function Node_presets_preview_title() {
 
 /** Node "presets-preview-count" · part shadcn:badge · pages/presets.json */
 const Node_presets_preview_count = memo(function Node_presets_preview_count() {
-  const text = (useDerive_presets_view() as any)?.['fileCountLabel']
-  return <Part_shadcn_badge variant={'secondary'} text={text} className={'font-mono text-[10px]'} />
+  const bind_text = (useDerive_presets_view() as any)?.['fileCountLabel']
+  return (
+    <Part_shadcn_badge variant={'secondary'} text={bind_text} className={'font-mono text-[10px]'} />
+  )
 })
 
 /** Node "presets-preview-heading" · part shadcn:stack · pages/presets.json */
@@ -633,12 +639,12 @@ const Node_presets_preview_head = memo(function Node_presets_preview_head() {
 /** Node "presets-preview-status" · part shadcn:text · pages/presets.json */
 const Node_presets_preview_status = memo(function Node_presets_preview_status() {
   const cond_0 = (useDerive_presets_view() as any)?.['hasStatus']
-  const text = (useDerive_presets_view() as any)?.['status']
+  const bind_text = (useDerive_presets_view() as any)?.['status']
   if (!cond_0) return null
   return (
     <Part_shadcn_text
       variant={'inherit'}
-      text={text}
+      text={bind_text}
       className={'rounded bg-muted px-2.5 py-1.5 font-mono text-[11px] text-muted-foreground'}
     />
   )
@@ -691,11 +697,11 @@ const Node_presets_preview_files = memo(function Node_presets_preview_files() {
 
 /** Node "presets-preview-path" · part shadcn:text · pages/presets.json */
 const Node_presets_preview_path = memo(function Node_presets_preview_path() {
-  const text = (useDerive_presets_view() as any)?.['currentFile.path']
+  const bind_text = (useDerive_presets_view() as any)?.['currentFile.path']
   return (
     <Part_shadcn_text
       variant={'inherit'}
-      text={text}
+      text={bind_text}
       className={'font-mono font-medium text-foreground'}
     />
   )
@@ -703,8 +709,10 @@ const Node_presets_preview_path = memo(function Node_presets_preview_path() {
 
 /** Node "presets-preview-block" · part shadcn:badge · pages/presets.json */
 const Node_presets_preview_block = memo(function Node_presets_preview_block() {
-  const text = (useDerive_presets_view() as any)?.['currentFile.blockLabel']
-  return <Part_shadcn_badge variant={'outline'} text={text} className={'font-mono text-[10px]'} />
+  const bind_text = (useDerive_presets_view() as any)?.['currentFile.blockLabel']
+  return (
+    <Part_shadcn_badge variant={'outline'} text={bind_text} className={'font-mono text-[10px]'} />
+  )
 })
 
 /** Node "presets-preview-current-head" · part shadcn:stack · pages/presets.json */
@@ -721,12 +729,12 @@ const Node_presets_preview_current_head = memo(function Node_presets_preview_cur
 
 /** Node "presets-preview-content" · part shadcn:text · pages/presets.json */
 const Node_presets_preview_content = memo(function Node_presets_preview_content() {
-  const text = (useDerive_presets_view() as any)?.['currentFile.content']
+  const bind_text = (useDerive_presets_view() as any)?.['currentFile.content']
   return (
     <Part_shadcn_text
       variant={'inherit'}
       testId={'preset-file-content'}
-      text={text}
+      text={bind_text}
       className={
         'block max-h-[420px] flex-1 overflow-auto whitespace-pre rounded-md border border-border bg-muted/50 p-3 font-mono text-[11px] leading-relaxed'
       }

@@ -55,8 +55,8 @@ const sel_ui_createProjOpen = (s: IState_ui) => s.createProjOpen
 
 /** Node "workspace-head-title" · part shadcn:heading · pages/workspace.json */
 const Node_workspace_head_title = memo(function Node_workspace_head_title() {
-  const text = (useDerive_workspace_view() as any)?.['workspaceTitle']
-  return <Part_shadcn_heading level={'1'} text={text} />
+  const bind_text = (useDerive_workspace_view() as any)?.['workspaceTitle']
+  return <Part_shadcn_heading level={'1'} text={bind_text} />
 })
 
 /** Node "workspace-head-subtitle" · part shadcn:text · pages/workspace.json */
@@ -86,7 +86,7 @@ const Node_workspace_create_proj_btn = memo(function Node_workspace_create_proj_
     }
   }, [])
   const cond_0 = (useDerive_workspace_view() as any)?.['canWrite']
-  const variant = (useDerive_workspace_view() as any)?.['projectHeadVariant']
+  const bind_variant = (useDerive_workspace_view() as any)?.['projectHeadVariant']
   const genRef_press = useRef(0)
   const store_forms = useStore_forms()
   const onPress = useCallback(
@@ -107,7 +107,7 @@ const Node_workspace_create_proj_btn = memo(function Node_workspace_create_proj_
     <Part_console_action_btn
       label={t('console:project.newBtn')}
       testId={'workspace-create-project-btn'}
-      variant={variant}
+      variant={bind_variant}
       onPress={onPress}
     />
   )
@@ -140,9 +140,15 @@ const Node_workspace_project_mini_map = memo(function Node_workspace_project_min
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const seed = (item as any)?.['id']
-  const ariaLabel = (item as any)?.['title']
-  return <Part_console_mini_map seed={seed} ariaLabel={ariaLabel} className={'v2-pcard-mini'} />
+  const bind_seed = (item as any)?.['id']
+  const bind_ariaLabel = (item as any)?.['title']
+  return (
+    <Part_console_mini_map
+      seed={bind_seed}
+      ariaLabel={bind_ariaLabel}
+      className={'v2-pcard-mini'}
+    />
+  )
 })
 
 /** Node "workspace-project-row" · part console-action-btn · pages/workspace.json */
@@ -160,7 +166,7 @@ const Node_workspace_project_row = memo(function Node_workspace_project_row(node
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const label = (item as any)?.['title']
+  const bind_label = (item as any)?.['title']
   const genRef_press = useRef(0)
   const onPress = useCallback(
     async (_detail?: unknown) => {
@@ -175,7 +181,7 @@ const Node_workspace_project_row = memo(function Node_workspace_project_row(node
     },
     [item, itemIndex]
   )
-  return <Part_console_action_btn variant={'ghost'} label={label} onPress={onPress} />
+  return <Part_console_action_btn variant={'ghost'} label={bind_label} onPress={onPress} />
 })
 
 /** Node "workspace-project-slug" · part shadcn:text · pages/workspace.json */
@@ -186,8 +192,8 @@ const Node_workspace_project_slug = memo(function Node_workspace_project_slug(no
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const text = (item as any)?.['slug']
-  return <Part_shadcn_text text={text} className={'ts-mono'} />
+  const bind_text = (item as any)?.['slug']
+  return <Part_shadcn_text text={bind_text} className={'ts-mono'} />
 })
 
 /** Node "workspace-project-status" · part status-pill · pages/workspace.json */
@@ -198,9 +204,9 @@ const Node_workspace_project_status = memo(function Node_workspace_project_statu
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const label = (item as any)?.['statusLabel']
-  const tone = (item as any)?.['statusTone']
-  return <Part_status_pill label={label} tone={tone} />
+  const bind_label = (item as any)?.['statusLabel']
+  const bind_tone = (item as any)?.['statusTone']
+  return <Part_status_pill label={bind_label} tone={bind_tone} />
 })
 
 /** Node "workspace-open-editor-btn" · part console-action-btn · pages/workspace.json */
@@ -307,7 +313,7 @@ const Node_workspace_empty_create_btn = memo(function Node_workspace_empty_creat
     }
   }, [])
   const cond_0 = (useDerive_workspace_view() as any)?.['canWrite']
-  const variant = (useDerive_workspace_view() as any)?.['projectEmptyVariant']
+  const bind_variant = (useDerive_workspace_view() as any)?.['projectEmptyVariant']
   const genRef_press = useRef(0)
   const store_forms = useStore_forms()
   const onPress = useCallback(
@@ -327,7 +333,7 @@ const Node_workspace_empty_create_btn = memo(function Node_workspace_empty_creat
   return (
     <Part_console_action_btn
       label={t('console:project.newBtn')}
-      variant={variant}
+      variant={bind_variant}
       onPress={onPress}
     />
   )
@@ -720,8 +726,8 @@ const Node_create_proj_name = memo(function Node_create_proj_name() {
     }
   }, [])
   const store_forms = useStore_forms()
-  const value = useSelect(store_forms, sel_forms_newProjectTitle)
-  const error = useSelect(store_ui, sel_ui_dialogNameError)
+  const bind_value = useSelect(store_forms, sel_forms_newProjectTitle)
+  const bind_error = useSelect(store_ui, sel_ui_dialogNameError)
   const genRef_change = useRef(0)
   const onChange = useCallback(
     async (detail?: unknown) => {
@@ -741,8 +747,8 @@ const Node_create_proj_name = memo(function Node_create_proj_name() {
       fieldId={'create-proj-name'}
       label={t('console:project.nameLabel')}
       placeholder={t('console:dialog.projectNameExample')}
-      value={value}
-      error={error}
+      value={bind_value}
+      error={bind_error}
       onChange={onChange}
     />
   )
@@ -752,8 +758,8 @@ const Node_create_proj_name = memo(function Node_create_proj_name() {
 const Node_create_proj_slug = memo(function Node_create_proj_slug() {
   const t = useT(i18n)
   const store_forms = useStore_forms()
-  const value = useSelect(store_forms, sel_forms_newProjectId)
-  const error = useSelect(store_ui, sel_ui_dialogSlugError)
+  const bind_value = useSelect(store_forms, sel_forms_newProjectId)
+  const bind_error = useSelect(store_ui, sel_ui_dialogSlugError)
   const onChange = useCallback(
     async (detail?: unknown) => {
       try {
@@ -770,8 +776,8 @@ const Node_create_proj_slug = memo(function Node_create_proj_slug() {
       fieldId={'create-proj-slug'}
       label={t('console:project.slugLabel')}
       placeholder={t('console:dialog.projectSlugExample')}
-      value={value}
-      error={error}
+      value={bind_value}
+      error={bind_error}
       onChange={onChange}
     />
   )
@@ -781,7 +787,7 @@ const Node_create_proj_slug = memo(function Node_create_proj_slug() {
 const Node_create_proj_scope = memo(function Node_create_proj_scope() {
   const t = useT(i18n)
   const store_forms = useStore_forms()
-  const value = useSelect(store_forms, sel_forms_newProjectScope)
+  const bind_value = useSelect(store_forms, sel_forms_newProjectScope)
   const onChange = useCallback(
     async (detail?: unknown) => {
       try {
@@ -797,7 +803,7 @@ const Node_create_proj_scope = memo(function Node_create_proj_scope() {
       fieldId={'create-proj-scope'}
       label={t('console:project.scopeLabel')}
       placeholder={t('console:project.scopePlaceholder')}
-      value={value}
+      value={bind_value}
       onChange={onChange}
     />
   )
@@ -875,7 +881,7 @@ const Node_create_proj_preset_grid_card = memo(
 
 /** Node "create-proj-preset-grid" · part shadcn:radio-group · pages/workspace.json */
 const Node_create_proj_preset_grid = memo(function Node_create_proj_preset_grid() {
-  const value = (useDerive_workspace_wizard_view() as any)?.['selectedPreset']
+  const bind_value = (useDerive_workspace_wizard_view() as any)?.['selectedPreset']
   const store_forms = useStore_forms()
   const onChange = useCallback(
     async (detail?: unknown) => {
@@ -891,7 +897,7 @@ const Node_create_proj_preset_grid = memo(function Node_create_proj_preset_grid(
   return (
     <Part_shadcn_radio_group
       orientation={'horizontal'}
-      value={value}
+      value={bind_value}
       className={'ts-presets'}
       onChange={onChange}
     >
@@ -915,10 +921,10 @@ const Node_create_proj_pkg_kind_segment = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const value = (item as any)?.['id']
-    const text = (item as any)?.['label']
-    const disabled = (item as any)?.['disabled']
-    return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+    const bind_value = (item as any)?.['id']
+    const bind_text = (item as any)?.['label']
+    const bind_disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
   }
 )
 
@@ -926,7 +932,7 @@ const Node_create_proj_pkg_kind_segment = memo(
 const Node_create_proj_pkg_kind = memo(function Node_create_proj_pkg_kind() {
   const t = useT(i18n)
   const store_forms = useStore_forms()
-  const value = useSelect(store_forms, sel_forms_newProjectKind)
+  const bind_value = useSelect(store_forms, sel_forms_newProjectKind)
   const onChange = useCallback(
     async (detail?: unknown) => {
       try {
@@ -941,7 +947,7 @@ const Node_create_proj_pkg_kind = memo(function Node_create_proj_pkg_kind() {
   return (
     <Part_shadcn_segmented
       ariaLabel={t('console:project.kindLabel')}
-      value={value}
+      value={bind_value}
       onChange={onChange}
     >
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
@@ -977,10 +983,10 @@ const Node_create_proj_theme_mode_segment = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const value = (item as any)?.['id']
-    const text = (item as any)?.['label']
-    const disabled = (item as any)?.['disabled']
-    return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+    const bind_value = (item as any)?.['id']
+    const bind_text = (item as any)?.['label']
+    const bind_disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
   }
 )
 
@@ -988,7 +994,7 @@ const Node_create_proj_theme_mode_segment = memo(
 const Node_create_proj_theme_mode = memo(function Node_create_proj_theme_mode() {
   const t = useT(i18n)
   const store_forms = useStore_forms()
-  const value = useSelect(store_forms, sel_forms_newProjectThemeMode)
+  const bind_value = useSelect(store_forms, sel_forms_newProjectThemeMode)
   const onChange = useCallback(
     async (detail?: unknown) => {
       try {
@@ -1003,7 +1009,7 @@ const Node_create_proj_theme_mode = memo(function Node_create_proj_theme_mode() 
   return (
     <Part_shadcn_segmented
       ariaLabel={t('console:project.themeModeLabel')}
-      value={value}
+      value={bind_value}
       onChange={onChange}
     >
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
@@ -1062,10 +1068,10 @@ const Node_create_proj_manifest_label = memo(function Node_create_proj_manifest_
 const ATTRS_create_proj_manifest_preview = { 'data-testid': 'derived-manifest-preview' } as const
 /** Node "create-proj-manifest-preview" · part shadcn:text · pages/workspace.json */
 const Node_create_proj_manifest_preview = memo(function Node_create_proj_manifest_preview() {
-  const text = (useDerive_workspace_wizard_view() as any)?.['derivedManifestPreview']
+  const bind_text = (useDerive_workspace_wizard_view() as any)?.['derivedManifestPreview']
   return (
     <Part_shadcn_text
-      text={text}
+      text={bind_text}
       attrs={ATTRS_create_proj_manifest_preview}
       className={
         'block whitespace-pre-wrap max-h-[200px] overflow-y-auto font-mono text-xs p-3 rounded border border-[var(--line-soft)] bg-[var(--bg)]'
@@ -1083,10 +1089,10 @@ const Node_create_proj_entry_css_segment = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const value = (item as any)?.['id']
-    const text = (item as any)?.['label']
-    const disabled = (item as any)?.['disabled']
-    return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+    const bind_value = (item as any)?.['id']
+    const bind_text = (item as any)?.['label']
+    const bind_disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
   }
 )
 
@@ -1094,7 +1100,7 @@ const Node_create_proj_entry_css_segment = memo(
 const Node_create_proj_entry_css = memo(function Node_create_proj_entry_css() {
   const t = useT(i18n)
   const store_forms = useStore_forms()
-  const value = useSelect(store_forms, sel_forms_newProjectEntryCss)
+  const bind_value = useSelect(store_forms, sel_forms_newProjectEntryCss)
   const onChange = useCallback(
     async (detail?: unknown) => {
       try {
@@ -1109,7 +1115,7 @@ const Node_create_proj_entry_css = memo(function Node_create_proj_entry_css() {
   return (
     <Part_shadcn_segmented
       ariaLabel={t('console:project.entryCssLabel')}
-      value={value}
+      value={bind_value}
       onChange={onChange}
     >
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
@@ -1127,7 +1133,7 @@ const Node_create_proj_entry_css = memo(function Node_create_proj_entry_css() {
 const Node_create_proj_repo = memo(function Node_create_proj_repo() {
   const t = useT(i18n)
   const store_forms = useStore_forms()
-  const value = useSelect(store_forms, sel_forms_newProjectRepoUrl)
+  const bind_value = useSelect(store_forms, sel_forms_newProjectRepoUrl)
   const onChange = useCallback(
     async (detail?: unknown) => {
       try {
@@ -1143,7 +1149,7 @@ const Node_create_proj_repo = memo(function Node_create_proj_repo() {
       fieldId={'create-proj-repo'}
       label={t('console:project.repoLabel')}
       placeholder={t('console:project.repoPlaceholder')}
-      value={value}
+      value={bind_value}
       onChange={onChange}
     />
   )
@@ -1153,7 +1159,7 @@ const Node_create_proj_repo = memo(function Node_create_proj_repo() {
 const Node_create_proj_custom_script = memo(function Node_create_proj_custom_script() {
   const t = useT(i18n)
   const store_forms = useStore_forms()
-  const value = useSelect(store_forms, sel_forms_newProjectCustomScript)
+  const bind_value = useSelect(store_forms, sel_forms_newProjectCustomScript)
   const onChange = useCallback(
     async (detail?: unknown) => {
       try {
@@ -1169,7 +1175,7 @@ const Node_create_proj_custom_script = memo(function Node_create_proj_custom_scr
       fieldId={'create-proj-custom-script'}
       label={t('console:project.customScriptLabel')}
       placeholder={t('console:project.customScriptPlaceholder')}
-      value={value}
+      value={bind_value}
       onChange={onChange}
     />
   )
@@ -1297,7 +1303,7 @@ const Node_workspace_create_proj_dialog = memo(function Node_workspace_create_pr
     }
   }, [])
   const cond_0 = useSelect(store_ui, sel_ui_createProjOpen)
-  const open = useSelect(store_ui, sel_ui_createProjOpen)
+  const bind_open = useSelect(store_ui, sel_ui_createProjOpen)
   const genRef_openChange = useRef(0)
   const onOpenChange = useCallback(async (_detail?: unknown) => {
     const __gen = ++genRef_openChange.current
@@ -1311,7 +1317,7 @@ const Node_workspace_create_proj_dialog = memo(function Node_workspace_create_pr
   }, [])
   if (!cond_0) return null
   return (
-    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+    <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
       <Node_workspace_create_proj_dialog_content />
     </Part_shadcn_dialog>
   )

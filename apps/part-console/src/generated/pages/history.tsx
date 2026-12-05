@@ -171,7 +171,7 @@ const Node_history_save_dialog_header = memo(function Node_history_save_dialog_h
 /** Node "history-version-field" · part console-auth-field · pages/history.json */
 const Node_history_version_field = memo(function Node_history_version_field() {
   const t = useT(i18n)
-  const value = useSelect(store_ui, sel_ui_versionNameDraft)
+  const bind_value = useSelect(store_ui, sel_ui_versionNameDraft)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('versionNameDraft', detail)
@@ -184,7 +184,7 @@ const Node_history_version_field = memo(function Node_history_version_field() {
       fieldId={'history-version-name'}
       label={t('console:history.versionNameLabel')}
       placeholder={t('console:history.versionNameExample')}
-      value={value}
+      value={bind_value}
       onChange={onChange}
     />
   )
@@ -220,7 +220,7 @@ const Node_history_save_dialog = memo(function Node_history_save_dialog() {
     }
   }, [])
   const cond_0 = useSelect(store_ui, sel_ui_saveVersionOpen)
-  const open = useSelect(store_ui, sel_ui_saveVersionOpen)
+  const bind_open = useSelect(store_ui, sel_ui_saveVersionOpen)
   const genRef_openChange = useRef(0)
   const onOpenChange = useCallback(async (_detail?: unknown) => {
     const __gen = ++genRef_openChange.current
@@ -234,7 +234,7 @@ const Node_history_save_dialog = memo(function Node_history_save_dialog() {
   }, [])
   if (!cond_0) return null
   return (
-    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+    <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
       <Node_history_save_dialog_content />
     </Part_shadcn_dialog>
   )
@@ -321,7 +321,7 @@ const Node_history_restore_dialog_content = memo(function Node_history_restore_d
 /** Node "history-restore-dialog" · part shadcn:dialog · pages/history.json */
 const Node_history_restore_dialog = memo(function Node_history_restore_dialog() {
   const cond_0 = useSelect(store_ui, sel_ui_restoreVersionId)
-  const open = (useDerive_history_view() as any)?.['restoreOpen']
+  const bind_open = (useDerive_history_view() as any)?.['restoreOpen']
   const onOpenChange = useCallback(async (_detail?: unknown) => {
     try {
       store_ui.setField('restoreVersionId', '')
@@ -331,7 +331,7 @@ const Node_history_restore_dialog = memo(function Node_history_restore_dialog() 
   }, [])
   if (!cond_0) return null
   return (
-    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+    <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
       <Node_history_restore_dialog_content />
     </Part_shadcn_dialog>
   )

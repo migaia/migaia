@@ -70,14 +70,14 @@ const sel_ui_syncConflictOpen = (s: IState_ui) => s.syncConflictOpen
 
 /** Node "project-head-title" · part shadcn:heading · pages/workspaces-projects.json */
 const Node_project_head_title = memo(function Node_project_head_title() {
-  const text = (useDerive_project_view() as any)?.['projectTitle']
-  return <Part_shadcn_heading level={'1'} text={text} />
+  const bind_text = (useDerive_project_view() as any)?.['projectTitle']
+  return <Part_shadcn_heading level={'1'} text={bind_text} />
 })
 
 /** Node "project-head-subtitle" · part shadcn:text · pages/workspaces-projects.json */
 const Node_project_head_subtitle = memo(function Node_project_head_subtitle() {
-  const text = (useDerive_project_view() as any)?.['graphCountLabel']
-  return <Part_shadcn_text text={text} className={'ts-page-sub'} />
+  const bind_text = (useDerive_project_view() as any)?.['graphCountLabel']
+  return <Part_shadcn_text text={bind_text} className={'ts-page-sub'} />
 })
 
 /** Node "project-head-text" · part shadcn:stack · pages/workspaces-projects.json */
@@ -94,10 +94,16 @@ const ATTRS_project_local_running_chip = { 'data-testid': 'project-local-running
 /** Node "project-local-running-chip" · part status-pill · pages/workspaces-projects.json */
 const Node_project_local_running_chip = memo(function Node_project_local_running_chip() {
   const cond_0 = (useDerive_project_view() as any)?.['hasLocalDevSession']
-  const label = (useDerive_project_view() as any)?.['localRunningLabel']
-  const tone = (useDerive_project_view() as any)?.['localStatusTone']
+  const bind_label = (useDerive_project_view() as any)?.['localRunningLabel']
+  const bind_tone = (useDerive_project_view() as any)?.['localStatusTone']
   if (!cond_0) return null
-  return <Part_status_pill label={label} tone={tone} attrs={ATTRS_project_local_running_chip} />
+  return (
+    <Part_status_pill
+      label={bind_label}
+      tone={bind_tone}
+      attrs={ATTRS_project_local_running_chip}
+    />
+  )
 })
 
 /** Node "project-copy-btn" · part console-action-btn · pages/workspaces-projects.json */
@@ -110,7 +116,7 @@ const Node_project_copy_btn = memo(function Node_project_copy_btn() {
       mountedRef.current = false
     }
   }, [])
-  const variant = (useDerive_project_view() as any)?.['copyActionVariant']
+  const bind_variant = (useDerive_project_view() as any)?.['copyActionVariant']
   const genRef_press = useRef(0)
   const store_forms = useStore_forms()
   const onPress = useCallback(
@@ -130,7 +136,7 @@ const Node_project_copy_btn = memo(function Node_project_copy_btn() {
     <Part_console_action_btn
       label={t('console:project.copyBtn')}
       testId={'project-copy-toggle-btn'}
-      variant={variant}
+      variant={bind_variant}
       onPress={onPress}
     />
   )
@@ -179,8 +185,8 @@ const Node_project_link_local_btn = memo(function Node_project_link_local_btn() 
       mountedRef.current = false
     }
   }, [])
-  const disabled = (useDerive_project_view() as any)?.['isReadOnlyDemo']
-  const title = (useDerive_project_view() as any)?.['linkLocalDisabledTitle']
+  const bind_disabled = (useDerive_project_view() as any)?.['isReadOnlyDemo']
+  const bind_title = (useDerive_project_view() as any)?.['linkLocalDisabledTitle']
   const genRef_press = useRef(0)
   const onPress = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_press.current
@@ -197,8 +203,8 @@ const Node_project_link_local_btn = memo(function Node_project_link_local_btn() 
       label={t('console:project.linkLocalBtn')}
       variant={'ghost'}
       testId={'project-link-local-btn'}
-      disabled={disabled}
-      title={title}
+      disabled={bind_disabled}
+      title={bind_title}
       onPress={onPress}
     />
   )
@@ -241,7 +247,7 @@ const Node_project_build_btn = memo(function Node_project_build_btn() {
 const Node_project_open_dev_app = memo(function Node_project_open_dev_app() {
   const t = useT(i18n)
   const cond_0 = (useDerive_project_view() as any)?.['hasDevApp']
-  const href = (useDerive_project_view() as any)?.['devAppHref']
+  const bind_href = (useDerive_project_view() as any)?.['devAppHref']
   if (!cond_0) return null
   return (
     <Part_console_action_btn
@@ -249,7 +255,7 @@ const Node_project_open_dev_app = memo(function Node_project_open_dev_app() {
       variant={'default'}
       target={'_blank'}
       testId={'open-dev-app-link'}
-      href={href}
+      href={bind_href}
     />
   )
 })
@@ -347,7 +353,7 @@ const Node_project_head = memo(function Node_project_head() {
 /** Node "project-graph-toolbar-search" · part shadcn:input · pages/workspaces-projects.json */
 const Node_project_graph_toolbar_search = memo(function Node_project_graph_toolbar_search() {
   const t = useT(i18n)
-  const value = useSelect(store_ui, sel_ui_mapSearch)
+  const bind_value = useSelect(store_ui, sel_ui_mapSearch)
   const attr_aria_label = t('console:map.searchPlaceholder')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const onChange = useCallback(async (detail?: unknown) => {
@@ -361,7 +367,7 @@ const Node_project_graph_toolbar_search = memo(function Node_project_graph_toolb
     <Part_shadcn_input
       type={'search'}
       placeholder={t('console:map.searchPlaceholder')}
-      value={value}
+      value={bind_value}
       attrs={attrs}
       className={'ts-input'}
       onChange={onChange}
@@ -392,9 +398,9 @@ const Node_project_map_kind_checkbox = memo(function Node_project_map_kind_check
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const label = (item as any)?.['label']
-  const ariaLabel = (item as any)?.['label']
-  const variant = (item as any)?.['variant']
+  const bind_label = (item as any)?.['label']
+  const bind_ariaLabel = (item as any)?.['label']
+  const bind_variant = (item as any)?.['variant']
   const onPress = useCallback(
     async (_detail?: unknown) => {
       try {
@@ -408,9 +414,9 @@ const Node_project_map_kind_checkbox = memo(function Node_project_map_kind_check
   return (
     <Part_console_action_btn
       size={'sm'}
-      label={label}
-      ariaLabel={ariaLabel}
-      variant={variant}
+      label={bind_label}
+      ariaLabel={bind_ariaLabel}
+      variant={bind_variant}
       className={'v2-rail-nav-btn'}
       onPress={onPress}
     />
@@ -436,8 +442,8 @@ const Node_project_map_kind_list = memo(function Node_project_map_kind_list() {
 
 /** Node "project-map-unused-toggle" · part console-action-btn · pages/workspaces-projects.json */
 const Node_project_map_unused_toggle = memo(function Node_project_map_unused_toggle() {
-  const label = (useDerive_project_map_view() as any)?.['unusedToggleLabel']
-  const ariaLabel = (useDerive_project_map_view() as any)?.['unusedToggleLabel']
+  const bind_label = (useDerive_project_map_view() as any)?.['unusedToggleLabel']
+  const bind_ariaLabel = (useDerive_project_map_view() as any)?.['unusedToggleLabel']
   const stepVal_0 = (useDerive_project_map_view() as any)?.['nextShowUnused']
   const onPress = useCallback(
     async (_detail?: unknown) => {
@@ -454,8 +460,8 @@ const Node_project_map_unused_toggle = memo(function Node_project_map_unused_tog
       variant={'ghost'}
       size={'sm'}
       testId={'map-unused-toggle'}
-      label={label}
-      ariaLabel={ariaLabel}
+      label={bind_label}
+      ariaLabel={bind_ariaLabel}
       className={'v2-rail-nav-btn'}
       onPress={onPress}
     />
@@ -471,17 +477,17 @@ const Node_project_map_view_mode_segment = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const value = (item as any)?.['id']
-    const text = (item as any)?.['label']
-    const disabled = (item as any)?.['disabled']
-    return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+    const bind_value = (item as any)?.['id']
+    const bind_text = (item as any)?.['label']
+    const bind_disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
   }
 )
 
 /** Node "project-map-view-mode" · part shadcn:segmented · pages/workspaces-projects.json */
 const Node_project_map_view_mode = memo(function Node_project_map_view_mode() {
   const t = useT(i18n)
-  const value = useSelect(store_ui, sel_ui_mapViewMode)
+  const bind_value = useSelect(store_ui, sel_ui_mapViewMode)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('mapViewMode', detail)
@@ -493,7 +499,7 @@ const Node_project_map_view_mode = memo(function Node_project_map_view_mode() {
   return (
     <Part_shadcn_segmented
       ariaLabel={t('console:nav.projectMap')}
-      value={value}
+      value={bind_value}
       onChange={onChange}
     >
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
@@ -522,10 +528,10 @@ const Node_project_map_depth_control_segment = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const value = (item as any)?.['id']
-    const text = (item as any)?.['label']
-    const disabled = (item as any)?.['disabled']
-    return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+    const bind_value = (item as any)?.['id']
+    const bind_text = (item as any)?.['label']
+    const bind_disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
   }
 )
 
@@ -539,7 +545,7 @@ const Node_project_map_depth_control = memo(function Node_project_map_depth_cont
       mountedRef.current = false
     }
   }, [])
-  const value = (useDerive_project_map_view() as any)?.['inspectorDepth']
+  const bind_value = (useDerive_project_map_view() as any)?.['inspectorDepth']
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_change.current
@@ -555,7 +561,7 @@ const Node_project_map_depth_control = memo(function Node_project_map_depth_cont
   return (
     <Part_shadcn_segmented
       ariaLabel={t('console:map.localGraphLabel')}
-      value={value}
+      value={bind_value}
       onChange={onChange}
     >
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
@@ -659,11 +665,11 @@ const Node_project_graph_map_3d = memo(function Node_project_graph_map_3d() {
       mountedRef.current = false
     }
   }, [])
-  const graph = (useDerive_project_map_view() as any)?.['graph']
-  const selection = (useDerive_project_map_view() as any)?.['selectedNodeId']
-  const localGraphDepth = (useDerive_project_map_view() as any)?.['localGraphDepth']
-  const searchQuery = useSelect(store_ui, sel_ui_mapSearch)
-  const kindFilters = (useDerive_project_map_view() as any)?.['kindFilters']
+  const bind_graph = (useDerive_project_map_view() as any)?.['graph']
+  const bind_selection = (useDerive_project_map_view() as any)?.['selectedNodeId']
+  const bind_localGraphDepth = (useDerive_project_map_view() as any)?.['localGraphDepth']
+  const bind_searchQuery = useSelect(store_ui, sel_ui_mapSearch)
+  const bind_kindFilters = (useDerive_project_map_view() as any)?.['kindFilters']
   const genRef_select = useRef(0)
   const onSelect = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_select.current
@@ -687,11 +693,11 @@ const Node_project_graph_map_3d = memo(function Node_project_graph_map_3d() {
       height={460}
       testId={'project-graph-map-3d'}
       ariaLabel={t('console:map.graphAria')}
-      graph={graph}
-      selection={selection}
-      localGraphDepth={localGraphDepth}
-      searchQuery={searchQuery}
-      kindFilters={kindFilters}
+      graph={bind_graph}
+      selection={bind_selection}
+      localGraphDepth={bind_localGraphDepth}
+      searchQuery={bind_searchQuery}
+      kindFilters={bind_kindFilters}
       onSelect={onSelect}
       onHover={onHover}
     >
@@ -703,9 +709,13 @@ const Node_project_graph_map_3d = memo(function Node_project_graph_map_3d() {
 const ATTRS_project_map_stats_footer = { 'data-testid': 'project-map-stats' } as const
 /** Node "project-map-stats-footer" · part shadcn:text · pages/workspaces-projects.json */
 const Node_project_map_stats_footer = memo(function Node_project_map_stats_footer() {
-  const text = (useDerive_project_map_view() as any)?.['mapStatsLabel']
+  const bind_text = (useDerive_project_map_view() as any)?.['mapStatsLabel']
   return (
-    <Part_shadcn_text text={text} attrs={ATTRS_project_map_stats_footer} className={'ts-mono'} />
+    <Part_shadcn_text
+      text={bind_text}
+      attrs={ATTRS_project_map_stats_footer}
+      className={'ts-mono'}
+    />
   )
 })
 
@@ -725,19 +735,19 @@ const Node_project_graph_3d_panel = memo(function Node_project_graph_3d_panel() 
 
 /** Node "project-graph-inspector-kind" · part shadcn:text · pages/workspaces-projects.json */
 const Node_project_graph_inspector_kind = memo(function Node_project_graph_inspector_kind() {
-  const text = (useDerive_project_map_view() as any)?.['inspectorKindLabel']
-  return <Part_shadcn_text variant={'inherit'} text={text} className={'ts-tag w-max'} />
+  const bind_text = (useDerive_project_map_view() as any)?.['inspectorKindLabel']
+  return <Part_shadcn_text variant={'inherit'} text={bind_text} className={'ts-tag w-max'} />
 })
 
 /** Node "project-graph-inspector-title" · part shadcn:heading · pages/workspaces-projects.json */
 const Node_project_graph_inspector_title = memo(function Node_project_graph_inspector_title() {
   const cond_0 = (useDerive_project_map_view() as any)?.['inspectorTitleMono']
-  const text = (useDerive_project_map_view() as any)?.['inspectorTitle']
+  const bind_text = (useDerive_project_map_view() as any)?.['inspectorTitle']
   if (cond_0) return null
   return (
     <Part_shadcn_heading
       level={'3'}
-      text={text}
+      text={bind_text}
       className={'m-0 text-[16px] font-semibold truncate'}
     />
   )
@@ -747,12 +757,12 @@ const Node_project_graph_inspector_title = memo(function Node_project_graph_insp
 const Node_project_graph_inspector_title_mono = memo(
   function Node_project_graph_inspector_title_mono() {
     const cond_0 = (useDerive_project_map_view() as any)?.['inspectorTitleMono']
-    const text = (useDerive_project_map_view() as any)?.['inspectorTitle']
+    const bind_text = (useDerive_project_map_view() as any)?.['inspectorTitle']
     if (!cond_0) return null
     return (
       <Part_shadcn_heading
         level={'3'}
-        text={text}
+        text={bind_text}
         className={'m-0 text-[16px] font-semibold truncate ts-mono'}
       />
     )
@@ -826,8 +836,10 @@ const Node_project_graph_inspector_head = memo(function Node_project_graph_inspe
 
 /** Node "project-graph-inspector-address" · part shadcn:text · pages/workspaces-projects.json */
 const Node_project_graph_inspector_address = memo(function Node_project_graph_inspector_address() {
-  const text = (useDerive_project_map_view() as any)?.['inspectorAddress']
-  return <Part_shadcn_text variant={'inherit'} text={text} className={'ts-mono truncate flex-1'} />
+  const bind_text = (useDerive_project_map_view() as any)?.['inspectorAddress']
+  return (
+    <Part_shadcn_text variant={'inherit'} text={bind_text} className={'ts-mono truncate flex-1'} />
+  )
 })
 
 /** Node "project-graph-inspector-copy" · part shadcn:button · pages/workspaces-projects.json */
@@ -881,10 +893,14 @@ const Node_project_graph_inspector_address_row = memo(
 const Node_project_graph_inspector_location = memo(
   function Node_project_graph_inspector_location() {
     const cond_0 = (useDerive_project_map_view() as any)?.['inspectorLocation']
-    const text = (useDerive_project_map_view() as any)?.['inspectorLocation']
+    const bind_text = (useDerive_project_map_view() as any)?.['inspectorLocation']
     if (!cond_0) return null
     return (
-      <Part_shadcn_text variant={'inherit'} text={text} className={'ts-mono truncate ts-muted'} />
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={bind_text}
+        className={'ts-mono truncate ts-muted'}
+      />
     )
   }
 )
@@ -893,9 +909,11 @@ const Node_project_graph_inspector_location = memo(
 const Node_project_graph_inspector_description = memo(
   function Node_project_graph_inspector_description() {
     const cond_0 = (useDerive_project_map_view() as any)?.['inspectorDescription']
-    const text = (useDerive_project_map_view() as any)?.['inspectorDescription']
+    const bind_text = (useDerive_project_map_view() as any)?.['inspectorDescription']
     if (!cond_0) return null
-    return <Part_shadcn_text variant={'inherit'} text={text} className={'text-[13px] ts-muted'} />
+    return (
+      <Part_shadcn_text variant={'inherit'} text={bind_text} className={'text-[13px] ts-muted'} />
+    )
   }
 )
 
@@ -1008,9 +1026,9 @@ const Node_project_graph_inspector_depth_segment = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const value = (item as any)?.['id']
-    const text = (item as any)?.['label']
-    return <Part_shadcn_segment value={value} text={text} />
+    const bind_value = (item as any)?.['id']
+    const bind_text = (item as any)?.['label']
+    return <Part_shadcn_segment value={bind_value} text={bind_text} />
   }
 )
 
@@ -1024,7 +1042,7 @@ const Node_project_graph_inspector_depth = memo(function Node_project_graph_insp
       mountedRef.current = false
     }
   }, [])
-  const value = (useDerive_project_map_view() as any)?.['inspectorDepth']
+  const bind_value = (useDerive_project_map_view() as any)?.['inspectorDepth']
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_change.current
@@ -1040,7 +1058,7 @@ const Node_project_graph_inspector_depth = memo(function Node_project_graph_insp
   return (
     <Part_shadcn_segmented
       ariaLabel={t('console:map.localGraphLabel')}
-      value={value}
+      value={bind_value}
       onChange={onChange}
     >
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
@@ -1732,10 +1750,10 @@ const Node_copy_proj_org_picker_segment = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const value = (item as any)?.['id']
-    const text = (item as any)?.['label']
-    const disabled = (item as any)?.['disabled']
-    return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+    const bind_value = (item as any)?.['id']
+    const bind_text = (item as any)?.['label']
+    const bind_disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
   }
 )
 
@@ -1751,7 +1769,7 @@ const Node_copy_proj_org_picker = memo(function Node_copy_proj_org_picker() {
     }
   }, [])
   const store_forms = useStore_forms()
-  const value = useSelect(store_forms, sel_forms_copyTargetTenant)
+  const bind_value = useSelect(store_forms, sel_forms_copyTargetTenant)
   const genRef_change = useRef(0)
   const onChange = useCallback(
     async (detail?: unknown) => {
@@ -1771,7 +1789,7 @@ const Node_copy_proj_org_picker = memo(function Node_copy_proj_org_picker() {
   return (
     <Part_shadcn_segmented
       ariaLabel={t('console:project.copyTargetOrgLabel')}
-      value={value}
+      value={bind_value}
       attrs={ATTRS_copy_proj_org_picker}
       onChange={onChange}
     >
@@ -1805,17 +1823,17 @@ const Node_copy_proj_ws_picker_segment = memo(function Node_copy_proj_ws_picker_
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const value = (item as any)?.['id']
-  const text = (item as any)?.['label']
-  const disabled = (item as any)?.['disabled']
-  return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+  const bind_value = (item as any)?.['id']
+  const bind_text = (item as any)?.['label']
+  const bind_disabled = (item as any)?.['disabled']
+  return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
 })
 
 /** Node "copy-proj-ws-picker" · part shadcn:segmented · pages/workspaces-projects.json */
 const Node_copy_proj_ws_picker = memo(function Node_copy_proj_ws_picker() {
   const t = useT(i18n)
   const store_forms = useStore_forms()
-  const value = useSelect(store_forms, sel_forms_copyTargetWorkspace)
+  const bind_value = useSelect(store_forms, sel_forms_copyTargetWorkspace)
   const onChange = useCallback(
     async (detail?: unknown) => {
       try {
@@ -1830,7 +1848,7 @@ const Node_copy_proj_ws_picker = memo(function Node_copy_proj_ws_picker() {
   return (
     <Part_shadcn_segmented
       ariaLabel={t('console:project.copyTargetWsLabel')}
-      value={value}
+      value={bind_value}
       onChange={onChange}
     >
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
@@ -1855,8 +1873,8 @@ const Node_copy_proj_title = memo(function Node_copy_proj_title() {
     }
   }, [])
   const store_forms = useStore_forms()
-  const value = useSelect(store_forms, sel_forms_copyTargetTitle)
-  const error = useSelect(store_ui, sel_ui_dialogNameError)
+  const bind_value = useSelect(store_forms, sel_forms_copyTargetTitle)
+  const bind_error = useSelect(store_ui, sel_ui_dialogNameError)
   const genRef_change = useRef(0)
   const onChange = useCallback(
     async (detail?: unknown) => {
@@ -1876,8 +1894,8 @@ const Node_copy_proj_title = memo(function Node_copy_proj_title() {
       fieldId={'copy-proj-title'}
       label={t('console:project.copyTitleLabel')}
       placeholder={t('console:dialog.copyTitleExample')}
-      value={value}
-      error={error}
+      value={bind_value}
+      error={bind_error}
       onChange={onChange}
     />
   )
@@ -1887,8 +1905,8 @@ const Node_copy_proj_title = memo(function Node_copy_proj_title() {
 const Node_copy_proj_slug = memo(function Node_copy_proj_slug() {
   const t = useT(i18n)
   const store_forms = useStore_forms()
-  const value = useSelect(store_forms, sel_forms_copyTargetProject)
-  const error = useSelect(store_ui, sel_ui_dialogSlugError)
+  const bind_value = useSelect(store_forms, sel_forms_copyTargetProject)
+  const bind_error = useSelect(store_ui, sel_ui_dialogSlugError)
   const onChange = useCallback(
     async (detail?: unknown) => {
       try {
@@ -1905,8 +1923,8 @@ const Node_copy_proj_slug = memo(function Node_copy_proj_slug() {
       fieldId={'copy-proj-slug'}
       label={t('console:project.copySlugLabel')}
       placeholder={t('console:dialog.copySlugExample')}
-      value={value}
-      error={error}
+      value={bind_value}
+      error={bind_error}
       onChange={onChange}
     />
   )
@@ -1996,7 +2014,7 @@ const Node_project_copy_dialog = memo(function Node_project_copy_dialog() {
     }
   }, [])
   const cond_0 = useSelect(store_ui, sel_ui_copyProjOpen)
-  const open = useSelect(store_ui, sel_ui_copyProjOpen)
+  const bind_open = useSelect(store_ui, sel_ui_copyProjOpen)
   const genRef_openChange = useRef(0)
   const onOpenChange = useCallback(async (_detail?: unknown) => {
     const __gen = ++genRef_openChange.current
@@ -2010,7 +2028,7 @@ const Node_project_copy_dialog = memo(function Node_project_copy_dialog() {
   }, [])
   if (!cond_0) return null
   return (
-    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+    <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
       <Node_project_copy_dialog_content />
     </Part_shadcn_dialog>
   )
@@ -2054,7 +2072,7 @@ const Node_project_link_local_dialog_header = memo(
 /** Node "project-link-dir-field" · part console-auth-field · pages/workspaces-projects.json */
 const Node_project_link_dir_field = memo(function Node_project_link_dir_field() {
   const t = useT(i18n)
-  const value = useSelect(store_ui, sel_ui_linkLocalDir)
+  const bind_value = useSelect(store_ui, sel_ui_linkLocalDir)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('linkLocalDir', detail)
@@ -2067,7 +2085,7 @@ const Node_project_link_dir_field = memo(function Node_project_link_dir_field() 
       fieldId={'project-link-dir'}
       label={t('console:project.linkDirLabel')}
       placeholder={t('console:project.linkDirPlaceholder')}
-      value={value}
+      value={bind_value}
       onChange={onChange}
     />
   )
@@ -2076,7 +2094,7 @@ const Node_project_link_dir_field = memo(function Node_project_link_dir_field() 
 /** Node "project-link-meta-field" · part console-auth-field · pages/workspaces-projects.json */
 const Node_project_link_meta_field = memo(function Node_project_link_meta_field() {
   const t = useT(i18n)
-  const value = useSelect(store_ui, sel_ui_linkLocalMetaDir)
+  const bind_value = useSelect(store_ui, sel_ui_linkLocalMetaDir)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('linkLocalMetaDir', detail)
@@ -2089,7 +2107,7 @@ const Node_project_link_meta_field = memo(function Node_project_link_meta_field(
       fieldId={'project-link-meta'}
       label={t('console:project.linkMetaLabel')}
       placeholder={t('console:project.linkMetaPlaceholder')}
-      value={value}
+      value={bind_value}
       onChange={onChange}
     />
   )
@@ -2104,17 +2122,17 @@ const Node_project_link_format_picker_segment = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const value = (item as any)?.['id']
-    const text = (item as any)?.['label']
-    const disabled = (item as any)?.['disabled']
-    return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+    const bind_value = (item as any)?.['id']
+    const bind_text = (item as any)?.['label']
+    const bind_disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
   }
 )
 
 /** Node "project-link-format-picker" · part shadcn:segmented · pages/workspaces-projects.json */
 const Node_project_link_format_picker = memo(function Node_project_link_format_picker() {
   const t = useT(i18n)
-  const value = useSelect(store_ui, sel_ui_linkLocalFormat)
+  const bind_value = useSelect(store_ui, sel_ui_linkLocalFormat)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('linkLocalFormat', detail)
@@ -2126,7 +2144,7 @@ const Node_project_link_format_picker = memo(function Node_project_link_format_p
   return (
     <Part_shadcn_segmented
       ariaLabel={t('console:project.linkConfigLabel')}
-      value={value}
+      value={bind_value}
       onChange={onChange}
     >
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
@@ -2154,10 +2172,10 @@ const Node_project_link_cmd_label = memo(function Node_project_link_cmd_label() 
 const ATTRS_project_link_cmd_preview = { 'data-testid': 'project-link-cmd-preview' } as const
 /** Node "project-link-cmd-preview" · part shadcn:text · pages/workspaces-projects.json */
 const Node_project_link_cmd_preview = memo(function Node_project_link_cmd_preview() {
-  const text = (useDerive_project_dialogs_view() as any)?.['linkCommandText']
+  const bind_text = (useDerive_project_dialogs_view() as any)?.['linkCommandText']
   return (
     <Part_shadcn_text
-      text={text}
+      text={bind_text}
       attrs={ATTRS_project_link_cmd_preview}
       className={
         'block whitespace-pre-wrap break-all font-mono text-xs leading-[1.6] p-3 rounded-[var(--r-ctl)] border border-[var(--line-soft)] bg-[var(--bg)]'
@@ -2180,10 +2198,10 @@ const Node_project_link_config_label = memo(function Node_project_link_config_la
 const ATTRS_project_link_config_preview = { 'data-testid': 'project-link-config-preview' } as const
 /** Node "project-link-config-preview" · part shadcn:text · pages/workspaces-projects.json */
 const Node_project_link_config_preview = memo(function Node_project_link_config_preview() {
-  const text = (useDerive_project_dialogs_view() as any)?.['linkConfigPreview']
+  const bind_text = (useDerive_project_dialogs_view() as any)?.['linkConfigPreview']
   return (
     <Part_shadcn_text
-      text={text}
+      text={bind_text}
       attrs={ATTRS_project_link_config_preview}
       className={
         'block whitespace-pre-wrap max-h-[220px] overflow-y-auto font-mono text-xs leading-[1.6] p-3 rounded-[var(--r-ctl)] border border-[var(--line-soft)] bg-[var(--bg)]'
@@ -2317,7 +2335,7 @@ const Node_project_link_local_dialog = memo(function Node_project_link_local_dia
     }
   }, [])
   const cond_0 = useSelect(store_ui, sel_ui_linkLocalOpen)
-  const open = useSelect(store_ui, sel_ui_linkLocalOpen)
+  const bind_open = useSelect(store_ui, sel_ui_linkLocalOpen)
   const genRef_openChange = useRef(0)
   const onOpenChange = useCallback(async (_detail?: unknown) => {
     const __gen = ++genRef_openChange.current
@@ -2331,7 +2349,7 @@ const Node_project_link_local_dialog = memo(function Node_project_link_local_dia
   }, [])
   if (!cond_0) return null
   return (
-    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+    <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
       <Node_project_link_local_dialog_content />
     </Part_shadcn_dialog>
   )
@@ -2377,9 +2395,9 @@ const Node_project_sync_conflict_dialog_header = memo(
 /** Node "sync-conflict-locked-note" · part shadcn:text · pages/workspaces-projects.json */
 const Node_sync_conflict_locked_note = memo(function Node_sync_conflict_locked_note() {
   const cond_0 = (useDerive_project_dialogs_view() as any)?.['hasLockedSyncVersions']
-  const text = (useDerive_project_dialogs_view() as any)?.['syncLockedSummary']
+  const bind_text = (useDerive_project_dialogs_view() as any)?.['syncLockedSummary']
   if (!cond_0) return null
-  return <Part_shadcn_text text={text} className={'ts-mono'} />
+  return <Part_shadcn_text text={bind_text} className={'ts-mono'} />
 })
 
 /** Node "sync-conflict-path" · part shadcn:text · pages/workspaces-projects.json */
@@ -2390,8 +2408,8 @@ const Node_sync_conflict_path = memo(function Node_sync_conflict_path(nodeProps:
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const text = (item as any)?.['path']
-  return <Part_shadcn_text text={text} className={'ts-mono'} />
+  const bind_text = (item as any)?.['path']
+  return <Part_shadcn_text text={bind_text} className={'ts-mono'} />
 })
 
 /** Node "sync-conflict-accept-btn" · part console-action-btn · pages/workspaces-projects.json */
@@ -2410,7 +2428,7 @@ const Node_sync_conflict_accept_btn = memo(function Node_sync_conflict_accept_bt
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const variant = (item as any)?.['acceptVariant']
+  const bind_variant = (item as any)?.['acceptVariant']
   const genRef_press = useRef(0)
   const onPress = useCallback(
     async (_detail?: unknown) => {
@@ -2429,7 +2447,7 @@ const Node_sync_conflict_accept_btn = memo(function Node_sync_conflict_accept_bt
     <Part_console_action_btn
       label={t('console:sync.acceptBtn')}
       size={'sm'}
-      variant={variant}
+      variant={bind_variant}
       onPress={onPress}
     />
   )
@@ -2451,7 +2469,7 @@ const Node_sync_conflict_skip_btn = memo(function Node_sync_conflict_skip_btn(no
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const variant = (item as any)?.['skipVariant']
+  const bind_variant = (item as any)?.['skipVariant']
   const genRef_press = useRef(0)
   const onPress = useCallback(
     async (_detail?: unknown) => {
@@ -2470,7 +2488,7 @@ const Node_sync_conflict_skip_btn = memo(function Node_sync_conflict_skip_btn(no
     <Part_console_action_btn
       label={t('console:sync.skipBtn')}
       size={'sm'}
-      variant={variant}
+      variant={bind_variant}
       onPress={onPress}
     />
   )
@@ -2639,7 +2657,7 @@ const Node_project_sync_conflict_dialog = memo(function Node_project_sync_confli
     }
   }, [])
   const cond_0 = useSelect(store_ui, sel_ui_syncConflictOpen)
-  const open = useSelect(store_ui, sel_ui_syncConflictOpen)
+  const bind_open = useSelect(store_ui, sel_ui_syncConflictOpen)
   const genRef_openChange = useRef(0)
   const onOpenChange = useCallback(async (_detail?: unknown) => {
     const __gen = ++genRef_openChange.current
@@ -2653,7 +2671,7 @@ const Node_project_sync_conflict_dialog = memo(function Node_project_sync_confli
   }, [])
   if (!cond_0) return null
   return (
-    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+    <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
       <Node_project_sync_conflict_dialog_content />
     </Part_shadcn_dialog>
   )

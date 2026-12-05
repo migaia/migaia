@@ -1,7 +1,8 @@
 /**
  * The Graph tab toolbar is composed in `pages/editor.json`: a `ts-toolbar` row with a search input,
- * a row of kind filter buttons from a template, and the node and edge count. The graph view says
- * whether any kind chip exists, so an empty chip row is not drawn.
+ * a row of kind filter buttons from a template, and the node and edge count. Each kind button is a
+ * leaf showing the kind name and its node count as one label. The graph view says whether any kind
+ * chip exists, so an empty chip row is not drawn.
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
@@ -79,6 +80,12 @@ describe('graph toolbar', () => {
       computeGraphView(graphStores(undefined)).hasToolbarKinds,
       computeGraphView(graphStores(state)).hasToolbarKinds
     ]).toEqual([false, true])
+    expect(
+      computeGraphView(graphStores(state)).toolbarKinds.map((chip) => [
+        chip.count,
+        chip.buttonLabel
+      ])
+    ).toEqual([[1, `${computeGraphView(graphStores(state)).toolbarKinds[0]?.label} 1`]])
   })
 
   it('compose the toolbar from an input, templated kind buttons and a count', () => {
@@ -93,7 +100,7 @@ describe('graph toolbar', () => {
       [search?.part, search?.className, search?.aria, search?.props, search?.bind, search?.on],
       [chips?.when, chips?.template, chips?.className],
       [chip?.part, chip?.className, chip?.aria, chip?.on],
-      chip?.children?.map((child) => [child.part, child.className, child.props]),
+      [chip?.props, chip?.children],
       [count?.part, count?.className, count?.bind]
     ]).toEqual([
       ['shadcn:stack', 'ts-toolbar'],
@@ -124,10 +131,7 @@ describe('graph toolbar', () => {
           }
         }
       ],
-      [
-        ['shadcn:text', undefined, { variant: 'inherit', text: { $item: 'label' } }],
-        ['shadcn:text', 'ts-num ts-faint', { variant: 'inherit', text: { $item: 'count' } }]
-      ],
+      [{ variant: 'ghost', label: { $item: 'buttonLabel' } }, undefined],
       [
         'shadcn:text',
         'ts-faint ts-num ml-auto text-[13px]',

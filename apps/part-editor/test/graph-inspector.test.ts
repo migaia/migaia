@@ -194,11 +194,19 @@ describe('graph inspector', () => {
                 undefined,
                 [
                   [
-                    'shadcn:button',
+                    'shadcn:stack',
                     'ts-menu-item justify-start font-normal',
                     [
-                      ['shadcn:text', 'ts-mono truncate', []],
-                      ['shadcn:text', 'truncate', []],
+                      [
+                        'shadcn:button',
+                        'ts-mono h-auto min-w-0 flex-1 justify-start truncate p-0 font-normal',
+                        []
+                      ],
+                      [
+                        'shadcn:button',
+                        'h-auto min-w-0 flex-1 justify-start truncate p-0 font-normal',
+                        []
+                      ],
                       ['shadcn:text', 'ts-menu-end ts-mono', []]
                     ]
                   ]
@@ -281,14 +289,13 @@ describe('graph inspector', () => {
     ].map(([name]) => {
       /** Relation group section. */
       const group = findNode(EDITOR_PAGE, `graph-inspector-${name}`)
-      /** Templated relation button. */
+      /** Templated relation row. */
       const item = group?.children?.[1]?.children?.[0]
       return [
         group?.when,
         group?.children?.[1]?.template,
         item?.props,
-        item?.on,
-        item?.children?.map((child) => [child.when, child.props])
+        item?.children?.map((child) => [child.part, child.when, child.props, child.on])
       ]
     })
     expect(groups).toEqual(
@@ -299,16 +306,29 @@ describe('graph inspector', () => {
       ].map(([flag, rows]) => [
         view(flag!),
         { rows: view(rows!), itemKey: 'key' },
-        { variant: 'ghost' },
-        {
-          press: {
-            steps: [{ effect: 'graph-select', args: { id: { $item: 'id' } } }]
-          }
-        },
+        { direction: 'row', align: 'center' },
         [
-          [{ $item: 'mono' }, { variant: 'inherit', text: { $item: 'label' } }],
-          [{ $not: { $item: 'mono' } }, { variant: 'inherit', text: { $item: 'label' } }],
-          [undefined, { variant: 'inherit', text: { $item: 'edgeKind' } }]
+          [
+            'shadcn:button',
+            { $item: 'mono' },
+            { variant: 'ghost', label: { $item: 'label' } },
+            {
+              press: {
+                steps: [{ effect: 'graph-select', args: { id: { $item: 'id' } } }]
+              }
+            }
+          ],
+          [
+            'shadcn:button',
+            { $not: { $item: 'mono' } },
+            { variant: 'ghost', label: { $item: 'label' } },
+            {
+              press: {
+                steps: [{ effect: 'graph-select', args: { id: { $item: 'id' } } }]
+              }
+            }
+          ],
+          ['shadcn:text', undefined, { variant: 'inherit', text: { $item: 'edgeKind' } }, undefined]
         ]
       ])
     )

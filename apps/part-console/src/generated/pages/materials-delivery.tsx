@@ -117,17 +117,17 @@ const Node_materials_scope_filter_segment = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const value = (item as any)?.['id']
-    const text = (item as any)?.['label']
-    const disabled = (item as any)?.['disabled']
-    return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+    const bind_value = (item as any)?.['id']
+    const bind_text = (item as any)?.['label']
+    const bind_disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
   }
 )
 
 /** Node "materials-scope-filter" · part shadcn:segmented · pages/materials-delivery.json */
 const Node_materials_scope_filter = memo(function Node_materials_scope_filter() {
   const t = useT(i18n)
-  const value = useSelect(store_ui, sel_ui_scopeFilter)
+  const bind_value = useSelect(store_ui, sel_ui_scopeFilter)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('scopeFilter', detail)
@@ -139,7 +139,7 @@ const Node_materials_scope_filter = memo(function Node_materials_scope_filter() 
   return (
     <Part_shadcn_segmented
       ariaLabel={t('console:materials.colScope')}
-      value={value}
+      value={bind_value}
       className={'gov-seg-compact'}
       onChange={onChange}
     >

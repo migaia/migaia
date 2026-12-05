@@ -123,7 +123,7 @@ const Node_members_head = memo(function Node_members_head() {
 /** Node "members-search" · part console-auth-field · pages/members.json */
 const Node_members_search = memo(function Node_members_search() {
   const t = useT(i18n)
-  const value = useSelect(store_ui, sel_ui_searchQuery)
+  const bind_value = useSelect(store_ui, sel_ui_searchQuery)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('searchQuery', detail)
@@ -136,7 +136,7 @@ const Node_members_search = memo(function Node_members_search() {
       fieldId={'members-search-input'}
       type={'search'}
       placeholder={t('console:nav.commandPlaceholder')}
-      value={value}
+      value={bind_value}
       onChange={onChange}
     />
   )
@@ -150,16 +150,16 @@ const Node_members_role_filter_segment = memo(function Node_members_role_filter_
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const value = (item as any)?.['id']
-  const text = (item as any)?.['label']
-  const disabled = (item as any)?.['disabled']
-  return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+  const bind_value = (item as any)?.['id']
+  const bind_text = (item as any)?.['label']
+  const bind_disabled = (item as any)?.['disabled']
+  return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
 })
 
 /** Node "members-role-filter" · part shadcn:segmented · pages/members.json */
 const Node_members_role_filter = memo(function Node_members_role_filter() {
   const t = useT(i18n)
-  const value = useSelect(store_ui, sel_ui_roleFilter)
+  const bind_value = useSelect(store_ui, sel_ui_roleFilter)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('roleFilter', detail)
@@ -171,7 +171,7 @@ const Node_members_role_filter = memo(function Node_members_role_filter() {
   return (
     <Part_shadcn_segmented
       ariaLabel={t('console:members.colRole')}
-      value={value}
+      value={bind_value}
       onChange={onChange}
     >
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
@@ -209,8 +209,8 @@ const Node_member_row_summary = memo(function Node_member_row_summary(nodeProps:
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const text = (item as any)?.['summary']
-  return <Part_shadcn_text text={text} className={'member-row-summary'} />
+  const bind_text = (item as any)?.['summary']
+  return <Part_shadcn_text text={bind_text} className={'member-row-summary'} />
 })
 
 /** Node "member-edit-role-btn" · part console-action-btn · pages/members.json */
@@ -470,8 +470,8 @@ const Node_members_role_dialog_header = memo(function Node_members_role_dialog_h
 
 /** Node "members-role-target" · part shadcn:text · pages/members.json */
 const Node_members_role_target = memo(function Node_members_role_target() {
-  const text = useSelect(store_ui, sel_ui_selectedMemberName)
-  return <Part_shadcn_text text={text} />
+  const bind_text = useSelect(store_ui, sel_ui_selectedMemberName)
+  return <Part_shadcn_text text={bind_text} />
 })
 
 /** Node "members-role-picker-segment" · part shadcn:segment · pages/members.json */
@@ -482,16 +482,16 @@ const Node_members_role_picker_segment = memo(function Node_members_role_picker_
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const value = (item as any)?.['id']
-  const text = (item as any)?.['label']
-  const disabled = (item as any)?.['disabled']
-  return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+  const bind_value = (item as any)?.['id']
+  const bind_text = (item as any)?.['label']
+  const bind_disabled = (item as any)?.['disabled']
+  return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
 })
 
 /** Node "members-role-picker" · part shadcn:segmented · pages/members.json */
 const Node_members_role_picker = memo(function Node_members_role_picker() {
   const t = useT(i18n)
-  const value = useSelect(store_ui, sel_ui_selectedMemberRole)
+  const bind_value = useSelect(store_ui, sel_ui_selectedMemberRole)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('selectedMemberRole', detail)
@@ -503,7 +503,7 @@ const Node_members_role_picker = memo(function Node_members_role_picker() {
   return (
     <Part_shadcn_segmented
       ariaLabel={t('console:members.colRole')}
-      value={value}
+      value={bind_value}
       onChange={onChange}
     >
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
@@ -590,7 +590,7 @@ const Node_members_role_dialog = memo(function Node_members_role_dialog() {
     }
   }, [])
   const cond_0 = useSelect(store_ui, sel_ui_editRoleOpen)
-  const open = useSelect(store_ui, sel_ui_editRoleOpen)
+  const bind_open = useSelect(store_ui, sel_ui_editRoleOpen)
   const genRef_openChange = useRef(0)
   const onOpenChange = useCallback(async (_detail?: unknown) => {
     const __gen = ++genRef_openChange.current
@@ -604,7 +604,7 @@ const Node_members_role_dialog = memo(function Node_members_role_dialog() {
   }, [])
   if (!cond_0) return null
   return (
-    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+    <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
       <Node_members_role_dialog_content />
     </Part_shadcn_dialog>
   )
@@ -636,14 +636,14 @@ const Node_members_grant_dialog_header = memo(function Node_members_grant_dialog
 
 /** Node "members-grant-target" · part shadcn:text · pages/members.json */
 const Node_members_grant_target = memo(function Node_members_grant_target() {
-  const text = useSelect(store_ui, sel_ui_selectedMemberName)
-  return <Part_shadcn_text text={text} />
+  const bind_text = useSelect(store_ui, sel_ui_selectedMemberName)
+  return <Part_shadcn_text text={bind_text} />
 })
 
 /** Node "members-grant-ws-field" · part console-auth-field · pages/members.json */
 const Node_members_grant_ws_field = memo(function Node_members_grant_ws_field() {
   const t = useT(i18n)
-  const value = useSelect(store_ui, sel_ui_grantWorkspaceId)
+  const bind_value = useSelect(store_ui, sel_ui_grantWorkspaceId)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('grantWorkspaceId', detail)
@@ -656,7 +656,7 @@ const Node_members_grant_ws_field = memo(function Node_members_grant_ws_field() 
       fieldId={'member-grant-ws-input'}
       label={t('console:member.workspaceIdLabel')}
       placeholder={t('console:member.workspaceIdPlaceholder')}
-      value={value}
+      value={bind_value}
       onChange={onChange}
     />
   )
@@ -671,17 +671,17 @@ const Node_members_grant_access_picker_segment = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const value = (item as any)?.['id']
-    const text = (item as any)?.['label']
-    const disabled = (item as any)?.['disabled']
-    return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+    const bind_value = (item as any)?.['id']
+    const bind_text = (item as any)?.['label']
+    const bind_disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
   }
 )
 
 /** Node "members-grant-access-picker" · part shadcn:segmented · pages/members.json */
 const Node_members_grant_access_picker = memo(function Node_members_grant_access_picker() {
   const t = useT(i18n)
-  const value = useSelect(store_ui, sel_ui_grantAccess)
+  const bind_value = useSelect(store_ui, sel_ui_grantAccess)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('grantAccess', detail)
@@ -693,7 +693,7 @@ const Node_members_grant_access_picker = memo(function Node_members_grant_access
   return (
     <Part_shadcn_segmented
       ariaLabel={t('console:member.accessLabel')}
-      value={value}
+      value={bind_value}
       onChange={onChange}
     >
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
@@ -824,7 +824,7 @@ const Node_members_grant_dialog = memo(function Node_members_grant_dialog() {
     }
   }, [])
   const cond_0 = useSelect(store_ui, sel_ui_editGrantOpen)
-  const open = useSelect(store_ui, sel_ui_editGrantOpen)
+  const bind_open = useSelect(store_ui, sel_ui_editGrantOpen)
   const genRef_openChange = useRef(0)
   const onOpenChange = useCallback(async (_detail?: unknown) => {
     const __gen = ++genRef_openChange.current
@@ -838,7 +838,7 @@ const Node_members_grant_dialog = memo(function Node_members_grant_dialog() {
   }, [])
   if (!cond_0) return null
   return (
-    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+    <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
       <Node_members_grant_dialog_content />
     </Part_shadcn_dialog>
   )
@@ -872,7 +872,7 @@ const Node_members_invite_dialog_header = memo(function Node_members_invite_dial
 const Node_invite_email_field = memo(function Node_invite_email_field() {
   const t = useT(i18n)
   const store_forms = useStore_forms()
-  const value = useSelect(store_forms, sel_forms_inviteEmail)
+  const bind_value = useSelect(store_forms, sel_forms_inviteEmail)
   const onChange = useCallback(
     async (detail?: unknown) => {
       try {
@@ -889,7 +889,7 @@ const Node_invite_email_field = memo(function Node_invite_email_field() {
       type={'email'}
       label={t('console:members.emailLabel')}
       placeholder={t('console:members.emailExample')}
-      value={value}
+      value={bind_value}
       onChange={onChange}
     />
   )
@@ -970,7 +970,7 @@ const Node_members_invite_dialog = memo(function Node_members_invite_dialog() {
     }
   }, [])
   const cond_0 = useSelect(store_ui, sel_ui_inviteMemberOpen)
-  const open = useSelect(store_ui, sel_ui_inviteMemberOpen)
+  const bind_open = useSelect(store_ui, sel_ui_inviteMemberOpen)
   const genRef_openChange = useRef(0)
   const onOpenChange = useCallback(async (_detail?: unknown) => {
     const __gen = ++genRef_openChange.current
@@ -984,7 +984,7 @@ const Node_members_invite_dialog = memo(function Node_members_invite_dialog() {
   }, [])
   if (!cond_0) return null
   return (
-    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+    <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
       <Node_members_invite_dialog_content />
     </Part_shadcn_dialog>
   )

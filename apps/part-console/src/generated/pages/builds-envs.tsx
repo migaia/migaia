@@ -100,7 +100,7 @@ const Node_builds_promote_btn = memo(function Node_builds_promote_btn() {
     }
   }, [])
   const cond_0 = (useDerive_project_view() as any)?.['canWrite']
-  const disabled = (useDerive_builds_audit_view() as any)?.['noSucceededBuild']
+  const bind_disabled = (useDerive_builds_audit_view() as any)?.['noSucceededBuild']
   const genRef_press = useRef(0)
   const store_forms = useStore_forms()
   const onPress = useCallback(
@@ -122,7 +122,7 @@ const Node_builds_promote_btn = memo(function Node_builds_promote_btn() {
       label={t('console:delivery.promoteProdBtn')}
       variant={'default'}
       testId={'builds-promote-btn'}
-      disabled={disabled}
+      disabled={bind_disabled}
       onPress={onPress}
     />
   )
@@ -132,7 +132,7 @@ const Node_builds_promote_btn = memo(function Node_builds_promote_btn() {
 const Node_builds_open_staged_link = memo(function Node_builds_open_staged_link() {
   const t = useT(i18n)
   const cond_0 = (useDerive_builds_audit_view() as any)?.['hasStagedApp']
-  const href = (useDerive_builds_audit_view() as any)?.['stagedAppHref']
+  const bind_href = (useDerive_builds_audit_view() as any)?.['stagedAppHref']
   if (!cond_0) return null
   return (
     <Part_console_action_btn
@@ -140,7 +140,7 @@ const Node_builds_open_staged_link = memo(function Node_builds_open_staged_link(
       variant={'ghost'}
       target={'_blank'}
       testId={'builds-open-staged-link'}
-      href={href}
+      href={bind_href}
     />
   )
 })
@@ -156,7 +156,7 @@ const Node_builds_rollback_btn = memo(function Node_builds_rollback_btn() {
     }
   }, [])
   const cond_0 = (useDerive_project_view() as any)?.['canWrite']
-  const disabled = (useDerive_builds_audit_view() as any)?.['noSucceededBuild']
+  const bind_disabled = (useDerive_builds_audit_view() as any)?.['noSucceededBuild']
   const genRef_press = useRef(0)
   const store_forms = useStore_forms()
   const onPress = useCallback(
@@ -178,7 +178,7 @@ const Node_builds_rollback_btn = memo(function Node_builds_rollback_btn() {
       label={t('console:builds.rollbackShort')}
       variant={'ghost'}
       testId={'builds-rollback-btn'}
-      disabled={disabled}
+      disabled={bind_disabled}
       onPress={onPress}
     />
   )
@@ -599,8 +599,8 @@ const Node_builds_empty = memo(function Node_builds_empty() {
 
 /** Node "builds-log-dialog-title" · part shadcn:dialog-title · pages/builds-envs.json */
 const Node_builds_log_dialog_title = memo(function Node_builds_log_dialog_title() {
-  const text = useSelect(store_ui, sel_ui_buildLogTitle)
-  return <Part_shadcn_dialog_title text={text} />
+  const bind_text = useSelect(store_ui, sel_ui_buildLogTitle)
+  return <Part_shadcn_dialog_title text={bind_text} />
 })
 
 /** Node "builds-log-dialog-description" · part shadcn:dialog-description · pages/builds-envs.json */
@@ -622,10 +622,10 @@ const Node_builds_log_dialog_header = memo(function Node_builds_log_dialog_heade
 const ATTRS_builds_log_body = { 'data-testid': 'build-log-text' } as const
 /** Node "builds-log-body" · part shadcn:text · pages/builds-envs.json */
 const Node_builds_log_body = memo(function Node_builds_log_body() {
-  const text = useSelect(store_ui, sel_ui_buildLogText)
+  const bind_text = useSelect(store_ui, sel_ui_buildLogText)
   return (
     <Part_shadcn_text
-      text={text}
+      text={bind_text}
       attrs={ATTRS_builds_log_body}
       className={
         'block whitespace-pre-wrap font-mono text-xs leading-[1.6] max-h-[60vh] overflow-y-auto p-3 rounded-[6px] bg-muted/40'
@@ -664,7 +664,7 @@ const Node_builds_log_dialog = memo(function Node_builds_log_dialog() {
     }
   }, [])
   const cond_0 = useSelect(store_ui, sel_ui_buildLogOpen)
-  const open = useSelect(store_ui, sel_ui_buildLogOpen)
+  const bind_open = useSelect(store_ui, sel_ui_buildLogOpen)
   const genRef_openChange = useRef(0)
   const onOpenChange = useCallback(async (_detail?: unknown) => {
     const __gen = ++genRef_openChange.current
@@ -678,7 +678,7 @@ const Node_builds_log_dialog = memo(function Node_builds_log_dialog() {
   }, [])
   if (!cond_0) return null
   return (
-    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+    <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
       <Node_builds_log_dialog_content />
     </Part_shadcn_dialog>
   )
@@ -781,7 +781,7 @@ const Node_builds_rollback_dialog = memo(function Node_builds_rollback_dialog() 
     }
   }, [])
   const cond_0 = useSelect(store_ui, sel_ui_rollbackConfirmOpen)
-  const open = useSelect(store_ui, sel_ui_rollbackConfirmOpen)
+  const bind_open = useSelect(store_ui, sel_ui_rollbackConfirmOpen)
   const genRef_openChange = useRef(0)
   const onOpenChange = useCallback(async (_detail?: unknown) => {
     const __gen = ++genRef_openChange.current
@@ -795,7 +795,7 @@ const Node_builds_rollback_dialog = memo(function Node_builds_rollback_dialog() 
   }, [])
   if (!cond_0) return null
   return (
-    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+    <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
       <Node_builds_rollback_dialog_content />
     </Part_shadcn_dialog>
   )

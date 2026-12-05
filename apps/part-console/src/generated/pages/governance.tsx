@@ -135,14 +135,14 @@ const Node_governance_head = memo(function Node_governance_head() {
 
 /** Node "governance-scope-badge" · part shadcn:text · pages/governance.json */
 const Node_governance_scope_badge = memo(function Node_governance_scope_badge() {
-  const text = (useDerive_governance_view() as any)?.['scopeBadgeLabel']
-  return <Part_shadcn_text text={text} className={'v2-scope-lvl'} />
+  const bind_text = (useDerive_governance_view() as any)?.['scopeBadgeLabel']
+  return <Part_shadcn_text text={bind_text} className={'v2-scope-lvl'} />
 })
 
 /** Node "governance-search" · part console-auth-field · pages/governance.json */
 const Node_governance_search = memo(function Node_governance_search() {
   const t = useT(i18n)
-  const value = useSelect(store_ui, sel_ui_assetSearch)
+  const bind_value = useSelect(store_ui, sel_ui_assetSearch)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('assetSearch', detail)
@@ -155,7 +155,7 @@ const Node_governance_search = memo(function Node_governance_search() {
       fieldId={'governance-search-input'}
       type={'search'}
       placeholder={t('console:gov.searchPlaceholder')}
-      value={value}
+      value={bind_value}
       className={'gov-search-field'}
       onChange={onChange}
     />
@@ -187,17 +187,17 @@ const Node_governance_kind_picker_segment = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const value = (item as any)?.['id']
-    const text = (item as any)?.['label']
-    const disabled = (item as any)?.['disabled']
-    return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+    const bind_value = (item as any)?.['id']
+    const bind_text = (item as any)?.['label']
+    const bind_disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
   }
 )
 
 /** Node "governance-kind-picker" · part shadcn:segmented · pages/governance.json */
 const Node_governance_kind_picker = memo(function Node_governance_kind_picker() {
   const t = useT(i18n)
-  const value = useSelect(store_ui, sel_ui_assetKindFilter)
+  const bind_value = useSelect(store_ui, sel_ui_assetKindFilter)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('assetKindFilter', detail)
@@ -209,7 +209,7 @@ const Node_governance_kind_picker = memo(function Node_governance_kind_picker() 
   return (
     <Part_shadcn_segmented
       ariaLabel={t('console:common.kind')}
-      value={value}
+      value={bind_value}
       className={'gov-kind-strip'}
       onChange={onChange}
     >
@@ -232,12 +232,12 @@ const Node_governance_asset_name = memo(function Node_governance_asset_name(node
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const text = (item as any)?.['name']
-  const variant = (item as any)?.['nameVariant']
+  const bind_text = (item as any)?.['name']
+  const bind_variant = (item as any)?.['nameVariant']
   return (
     <Part_shadcn_text
-      text={text}
-      variant={variant}
+      text={bind_text}
+      variant={bind_variant}
       className={'gov-ledger-name font-semibold text-sm'}
     />
   )
@@ -251,10 +251,10 @@ const Node_governance_asset_id = memo(function Node_governance_asset_id(nodeProp
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const text = (item as any)?.['id']
+  const bind_text = (item as any)?.['id']
   return (
     <Part_shadcn_text
-      text={text}
+      text={bind_text}
       className={'gov-ledger-id text-xs text-[var(--text-3)] font-mono'}
     />
   )
@@ -284,8 +284,8 @@ const Node_governance_asset_kind = memo(function Node_governance_asset_kind(node
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const text = (item as any)?.['kindLabel']
-  return <Part_shadcn_text text={text} className={'gov-kind-badge'} />
+  const bind_text = (item as any)?.['kindLabel']
+  return <Part_shadcn_text text={bind_text} className={'gov-kind-badge'} />
 })
 
 /** Node "governance-asset-provenance" · part shadcn:text · pages/governance.json */
@@ -296,8 +296,8 @@ const Node_governance_asset_provenance = memo(function Node_governance_asset_pro
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const text = (item as any)?.['provenance']
-  return <Part_shadcn_text text={text} className={'gov-provenance-text'} />
+  const bind_text = (item as any)?.['provenance']
+  return <Part_shadcn_text text={bind_text} className={'gov-provenance-text'} />
 })
 
 /** Node "governance-asset-version" · part shadcn:text · pages/governance.json */
@@ -308,8 +308,8 @@ const Node_governance_asset_version = memo(function Node_governance_asset_versio
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const text = (item as any)?.['versionText']
-  return <Part_shadcn_text text={text} className={'gov-version-text'} />
+  const bind_text = (item as any)?.['versionText']
+  return <Part_shadcn_text text={bind_text} className={'gov-version-text'} />
 })
 
 /** Node "governance-preview-btn" · part console-action-btn · pages/governance.json */
@@ -647,17 +647,17 @@ const Node_gov_detail_tab_picker_segment = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const value = (item as any)?.['id']
-    const text = (item as any)?.['label']
-    const disabled = (item as any)?.['disabled']
-    return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+    const bind_value = (item as any)?.['id']
+    const bind_text = (item as any)?.['label']
+    const bind_disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
   }
 )
 
 /** Node "gov-detail-tab-picker" · part shadcn:segmented · pages/governance.json */
 const Node_gov_detail_tab_picker = memo(function Node_gov_detail_tab_picker() {
   const t = useT(i18n)
-  const value = useSelect(store_ui, sel_ui_govDetailTab)
+  const bind_value = useSelect(store_ui, sel_ui_govDetailTab)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('govDetailTab', detail)
@@ -669,7 +669,7 @@ const Node_gov_detail_tab_picker = memo(function Node_gov_detail_tab_picker() {
   return (
     <Part_shadcn_segmented
       ariaLabel={t('console:gov.tabStructured')}
-      value={value}
+      value={bind_value}
       onChange={onChange}
     >
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
@@ -896,8 +896,8 @@ const Node_gov_structured_theme_wrap = memo(function Node_gov_structured_theme_w
 /** Node "gov-draft-name" · part console-auth-field · pages/governance.json */
 const Node_gov_draft_name = memo(function Node_gov_draft_name() {
   const t = useT(i18n)
-  const value = useSelect(store_ui, sel_ui_govDraftName)
-  const error = useSelect(store_ui, sel_ui_dialogNameError)
+  const bind_value = useSelect(store_ui, sel_ui_govDraftName)
+  const bind_error = useSelect(store_ui, sel_ui_dialogNameError)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('govDraftName', detail)
@@ -911,8 +911,8 @@ const Node_gov_draft_name = memo(function Node_gov_draft_name() {
       autoFocus={true}
       required={true}
       label={t('console:gov.fieldName')}
-      value={value}
-      error={error}
+      value={bind_value}
+      error={bind_error}
       onChange={onChange}
     />
   )
@@ -921,7 +921,7 @@ const Node_gov_draft_name = memo(function Node_gov_draft_name() {
 /** Node "gov-draft-id" · part console-auth-field · pages/governance.json */
 const Node_gov_draft_id = memo(function Node_gov_draft_id() {
   const t = useT(i18n)
-  const value = useSelect(store_ui, sel_ui_govDraftId)
+  const bind_value = useSelect(store_ui, sel_ui_govDraftId)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('govDraftId', detail)
@@ -934,7 +934,7 @@ const Node_gov_draft_id = memo(function Node_gov_draft_id() {
       fieldId={'gov-draft-id'}
       label={t('console:gov.fieldId')}
       placeholder={t('console:gov.fieldIdPlaceholder')}
-      value={value}
+      value={bind_value}
       onChange={onChange}
     />
   )
@@ -943,7 +943,7 @@ const Node_gov_draft_id = memo(function Node_gov_draft_id() {
 /** Node "gov-draft-version" · part console-auth-field · pages/governance.json */
 const Node_gov_draft_version = memo(function Node_gov_draft_version() {
   const t = useT(i18n)
-  const value = useSelect(store_ui, sel_ui_govDraftVersion)
+  const bind_value = useSelect(store_ui, sel_ui_govDraftVersion)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('govDraftVersion', detail)
@@ -956,7 +956,7 @@ const Node_gov_draft_version = memo(function Node_gov_draft_version() {
       fieldId={'gov-draft-version'}
       label={t('console:gov.fieldVersion')}
       placeholder={'1.0.0'}
-      value={value}
+      value={bind_value}
       onChange={onChange}
     />
   )
@@ -966,8 +966,8 @@ const Node_gov_draft_version = memo(function Node_gov_draft_version() {
 const Node_gov_draft_spec = memo(function Node_gov_draft_spec() {
   const t = useT(i18n)
   const cond_0 = (useDerive_governance_editor_view() as any)?.['isSourceTab']
-  const value = useSelect(store_ui, sel_ui_govDraftSpec)
-  const error = useSelect(store_ui, sel_ui_dialogSlugError)
+  const bind_value = useSelect(store_ui, sel_ui_govDraftSpec)
+  const bind_error = useSelect(store_ui, sel_ui_dialogSlugError)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('govDraftSpec', detail)
@@ -982,8 +982,8 @@ const Node_gov_draft_spec = memo(function Node_gov_draft_spec() {
       fieldId={'gov-draft-spec'}
       rows={10}
       label={t('console:gov.fieldSpec')}
-      value={value}
-      error={error}
+      value={bind_value}
+      error={bind_error}
       onChange={onChange}
     />
   )
@@ -1066,7 +1066,7 @@ const Node_governance_editor_dialog = memo(function Node_governance_editor_dialo
     }
   }, [])
   const cond_0 = useSelect(store_ui, sel_ui_govEditorOpen)
-  const open = useSelect(store_ui, sel_ui_govEditorOpen)
+  const bind_open = useSelect(store_ui, sel_ui_govEditorOpen)
   const genRef_openChange = useRef(0)
   const onOpenChange = useCallback(async (_detail?: unknown) => {
     const __gen = ++genRef_openChange.current
@@ -1080,7 +1080,7 @@ const Node_governance_editor_dialog = memo(function Node_governance_editor_dialo
   }, [])
   if (!cond_0) return null
   return (
-    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+    <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
       <Node_governance_editor_dialog_content />
     </Part_shadcn_dialog>
   )
@@ -1117,23 +1117,23 @@ const Node_governance_preview_dialog_header = memo(
 
 /** Node "gov-preview-name" · part shadcn:text · pages/governance.json */
 const Node_gov_preview_name = memo(function Node_gov_preview_name() {
-  const text = useSelect(store_ui, sel_ui_govActiveAssetName)
-  return <Part_shadcn_text text={text} className={'gov-ledger-name'} />
+  const bind_text = useSelect(store_ui, sel_ui_govActiveAssetName)
+  return <Part_shadcn_text text={bind_text} className={'gov-ledger-name'} />
 })
 
 /** Node "gov-preview-meta" · part shadcn:text · pages/governance.json */
 const Node_gov_preview_meta = memo(function Node_gov_preview_meta() {
-  const text = useSelect(store_ui, sel_ui_govActiveAssetMeta)
-  return <Part_shadcn_text text={text} className={'gov-ledger-id'} />
+  const bind_text = useSelect(store_ui, sel_ui_govActiveAssetMeta)
+  return <Part_shadcn_text text={bind_text} className={'gov-ledger-id'} />
 })
 
 const ATTRS_gov_preview_spec = { 'data-testid': 'gov-preview-spec' } as const
 /** Node "gov-preview-spec" · part shadcn:text · pages/governance.json */
 const Node_gov_preview_spec = memo(function Node_gov_preview_spec() {
-  const text = useSelect(store_ui, sel_ui_govActiveAssetSpec)
+  const bind_text = useSelect(store_ui, sel_ui_govActiveAssetSpec)
   return (
     <Part_shadcn_text
-      text={text}
+      text={bind_text}
       attrs={ATTRS_gov_preview_spec}
       className={'manifest-preview-code'}
     />
@@ -1173,7 +1173,7 @@ const Node_governance_preview_dialog = memo(function Node_governance_preview_dia
     }
   }, [])
   const cond_0 = useSelect(store_ui, sel_ui_govPreviewOpen)
-  const open = useSelect(store_ui, sel_ui_govPreviewOpen)
+  const bind_open = useSelect(store_ui, sel_ui_govPreviewOpen)
   const genRef_openChange = useRef(0)
   const onOpenChange = useCallback(async (_detail?: unknown) => {
     const __gen = ++genRef_openChange.current
@@ -1187,7 +1187,7 @@ const Node_governance_preview_dialog = memo(function Node_governance_preview_dia
   }, [])
   if (!cond_0) return null
   return (
-    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+    <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
       <Node_governance_preview_dialog_content />
     </Part_shadcn_dialog>
   )
@@ -1222,8 +1222,8 @@ const Node_governance_ship_dialog_header = memo(function Node_governance_ship_di
 
 /** Node "gov-ship-target" · part shadcn:text · pages/governance.json */
 const Node_gov_ship_target = memo(function Node_gov_ship_target() {
-  const text = useSelect(store_ui, sel_ui_govActiveAssetName)
-  return <Part_shadcn_text text={text} className={'gov-ledger-name'} />
+  const bind_text = useSelect(store_ui, sel_ui_govActiveAssetName)
+  return <Part_shadcn_text text={bind_text} className={'gov-ledger-name'} />
 })
 
 /** Node "gov-ship-bump-picker-segment" · part shadcn:segment · pages/governance.json */
@@ -1235,17 +1235,17 @@ const Node_gov_ship_bump_picker_segment = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const value = (item as any)?.['id']
-    const text = (item as any)?.['label']
-    const disabled = (item as any)?.['disabled']
-    return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+    const bind_value = (item as any)?.['id']
+    const bind_text = (item as any)?.['label']
+    const bind_disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
   }
 )
 
 /** Node "gov-ship-bump-picker" · part shadcn:segmented · pages/governance.json */
 const Node_gov_ship_bump_picker = memo(function Node_gov_ship_bump_picker() {
   const t = useT(i18n)
-  const value = useSelect(store_ui, sel_ui_govShipBump)
+  const bind_value = useSelect(store_ui, sel_ui_govShipBump)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('govShipBump', detail)
@@ -1257,7 +1257,7 @@ const Node_gov_ship_bump_picker = memo(function Node_gov_ship_bump_picker() {
   return (
     <Part_shadcn_segmented
       ariaLabel={t('console:gov.shipBumpLabel')}
-      value={value}
+      value={bind_value}
       onChange={onChange}
     >
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
@@ -1280,17 +1280,17 @@ const Node_gov_ship_channel_picker_segment = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const value = (item as any)?.['id']
-    const text = (item as any)?.['label']
-    const disabled = (item as any)?.['disabled']
-    return <Part_shadcn_segment value={value} text={text} disabled={disabled} />
+    const bind_value = (item as any)?.['id']
+    const bind_text = (item as any)?.['label']
+    const bind_disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
   }
 )
 
 /** Node "gov-ship-channel-picker" · part shadcn:segmented · pages/governance.json */
 const Node_gov_ship_channel_picker = memo(function Node_gov_ship_channel_picker() {
   const t = useT(i18n)
-  const value = useSelect(store_ui, sel_ui_govShipChannel)
+  const bind_value = useSelect(store_ui, sel_ui_govShipChannel)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('govShipChannel', detail)
@@ -1302,7 +1302,7 @@ const Node_gov_ship_channel_picker = memo(function Node_gov_ship_channel_picker(
   return (
     <Part_shadcn_segmented
       ariaLabel={t('console:gov.shipChannelLabel')}
-      value={value}
+      value={bind_value}
       onChange={onChange}
     >
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
@@ -1362,7 +1362,7 @@ const Node_gov_ship_form = memo(function Node_gov_ship_form() {
 /** Node "gov-ship-changelog-field" · part console-auth-field · pages/governance.json */
 const Node_gov_ship_changelog_field = memo(function Node_gov_ship_changelog_field() {
   const t = useT(i18n)
-  const value = useSelect(store_ui, sel_ui_govShipChangelog)
+  const bind_value = useSelect(store_ui, sel_ui_govShipChangelog)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('govShipChangelog', detail)
@@ -1375,7 +1375,7 @@ const Node_gov_ship_changelog_field = memo(function Node_gov_ship_changelog_fiel
       fieldId={'gov-ship-changelog'}
       label={t('console:gov.shipChangelogLabel')}
       placeholder={t('console:gov.shipChangelogPlaceholder')}
-      value={value}
+      value={bind_value}
       onChange={onChange}
     />
   )
@@ -1392,10 +1392,10 @@ const Node_gov_ship_diff_title = memo(function Node_gov_ship_diff_title() {
 const ATTRS_gov_ship_diff_preview = { 'data-testid': 'gov-ship-diff' } as const
 /** Node "gov-ship-diff-preview" · part shadcn:text · pages/governance.json */
 const Node_gov_ship_diff_preview = memo(function Node_gov_ship_diff_preview() {
-  const text = (useDerive_governance_editor_view() as any)?.['shipDiffPreview']
+  const bind_text = (useDerive_governance_editor_view() as any)?.['shipDiffPreview']
   return (
     <Part_shadcn_text
-      text={text}
+      text={bind_text}
       attrs={ATTRS_gov_ship_diff_preview}
       className={'manifest-preview-code'}
     />
@@ -1416,9 +1416,13 @@ const Node_gov_ship_upgrade_title = memo(function Node_gov_ship_upgrade_title() 
 const ATTRS_gov_ship_upgrade_summary = { 'data-testid': 'gov-ship-upgrade' } as const
 /** Node "gov-ship-upgrade-summary" · part shadcn:text · pages/governance.json */
 const Node_gov_ship_upgrade_summary = memo(function Node_gov_ship_upgrade_summary() {
-  const text = (useDerive_governance_editor_view() as any)?.['shipUpgradeSummary']
+  const bind_text = (useDerive_governance_editor_view() as any)?.['shipUpgradeSummary']
   return (
-    <Part_shadcn_text text={text} attrs={ATTRS_gov_ship_upgrade_summary} className={'ts-mono'} />
+    <Part_shadcn_text
+      text={bind_text}
+      attrs={ATTRS_gov_ship_upgrade_summary}
+      className={'ts-mono'}
+    />
   )
 })
 
@@ -1456,7 +1460,7 @@ const Node_governance_ship_dialog = memo(function Node_governance_ship_dialog() 
     }
   }, [])
   const cond_0 = useSelect(store_ui, sel_ui_govShipOpen)
-  const open = useSelect(store_ui, sel_ui_govShipOpen)
+  const bind_open = useSelect(store_ui, sel_ui_govShipOpen)
   const genRef_openChange = useRef(0)
   const onOpenChange = useCallback(async (_detail?: unknown) => {
     const __gen = ++genRef_openChange.current
@@ -1470,7 +1474,7 @@ const Node_governance_ship_dialog = memo(function Node_governance_ship_dialog() 
   }, [])
   if (!cond_0) return null
   return (
-    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+    <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
       <Node_governance_ship_dialog_content />
     </Part_shadcn_dialog>
   )

@@ -70,7 +70,7 @@ function itemRow(item: IPaletteItem, context: IRowContext): IPaletteRow {
     kind: 'item',
     id: item.id,
     label,
-    labelVariant: item.hasTitle ? 'inherit' : 'mono',
+    mono: item.hasTitle !== true,
     hasBadge: badge !== '',
     badgeText: badge,
     favourite,

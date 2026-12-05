@@ -1058,7 +1058,7 @@
                       {
                         "id": "bar-undo-button",
                         "part": "shadcn:button",
-                        "className": "size-8 rounded-[6px]",
+                        "className": "size-8 rounded-[6px] [&_svg]:size-3.5",
                         "aria": {
                           "label": {
                             "$t": "studio:undo"
@@ -1066,7 +1066,8 @@
                         },
                         "props": {
                           "size": "icon",
-                          "variant": "outline"
+                          "variant": "outline",
+                          "icon": "undo"
                         },
                         "bind": {
                           "disabled": {
@@ -1076,17 +1077,7 @@
                         },
                         "on": {
                           "press": "undo"
-                        },
-                        "children": [
-                          {
-                            "id": "bar-undo-icon",
-                            "part": "shadcn:icon",
-                            "className": "size-3.5",
-                            "props": {
-                              "name": "undo"
-                            }
-                          }
-                        ]
+                        }
                       }
                     ]
                   },
@@ -1175,7 +1166,7 @@
                       {
                         "id": "bar-redo-button",
                         "part": "shadcn:button",
-                        "className": "size-8 rounded-[6px]",
+                        "className": "size-8 rounded-[6px] [&_svg]:size-3.5",
                         "aria": {
                           "label": {
                             "$t": "studio:redo"
@@ -1183,7 +1174,8 @@
                         },
                         "props": {
                           "size": "icon",
-                          "variant": "outline"
+                          "variant": "outline",
+                          "icon": "redo"
                         },
                         "bind": {
                           "disabled": {
@@ -1193,17 +1185,7 @@
                         },
                         "on": {
                           "press": "redo"
-                        },
-                        "children": [
-                          {
-                            "id": "bar-redo-icon",
-                            "part": "shadcn:icon",
-                            "className": "size-3.5",
-                            "props": {
-                              "name": "redo"
-                            }
-                          }
-                        ]
+                        }
                       }
                     ]
                   },
@@ -1456,26 +1438,12 @@
                                   "variant": "outline",
                                   "testId": "editor-problems-btn"
                                 },
-                                "children": [
-                                  {
-                                    "id": "bar-problems-dot",
-                                    "part": "shadcn:stack",
-                                    "className": "size-1.5 rounded-full bg-destructive"
-                                  },
-                                  {
-                                    "id": "bar-problems-count",
-                                    "part": "shadcn:text",
-                                    "props": {
-                                      "variant": "inherit"
-                                    },
-                                    "bind": {
-                                      "text": {
-                                        "derive": "editor-bar-view",
-                                        "select": "problemCount"
-                                      }
-                                    }
+                                "bind": {
+                                  "label": {
+                                    "derive": "editor-bar-view",
+                                    "select": "problemCount"
                                   }
-                                ]
+                                }
                               }
                             ]
                           },
@@ -3981,64 +3949,124 @@
                                             "className": "w-full",
                                             "children": [
                                               {
-                                                "id": "palette-item-drag",
-                                                "part": "studio:drag-source",
-                                                "className": "flex w-full cursor-grab items-center justify-between gap-1 rounded-md border border-border bg-card px-2 py-1 text-xs transition-colors hover:border-primary/60 hover:bg-accent active:cursor-grabbing",
-                                                "data": {
-                                                  "palette-part": {
-                                                    "$item": "id"
-                                                  }
-                                                },
+                                                "id": "palette-item-chip",
+                                                "part": "shadcn:stack",
+                                                "className": "flex w-full items-center justify-between gap-1 rounded-md border border-border bg-card px-2 py-1 text-xs transition-colors hover:border-primary/60 hover:bg-accent",
                                                 "props": {
-                                                  "payload": {
-                                                    "$item": "id"
-                                                  }
-                                                },
-                                                "on": {
-                                                  "dragStart": {
-                                                    "steps": [
-                                                      {
-                                                        "set": {
-                                                          "store": "draft",
-                                                          "select": "dragPart"
-                                                        },
-                                                        "value": {
-                                                          "$event": true
-                                                        }
-                                                      },
-                                                      {
-                                                        "effect": "record-palette-drag",
-                                                        "args": {
-                                                          "id": {
-                                                            "$event": true
-                                                          }
-                                                        }
-                                                      }
-                                                    ]
-                                                  },
-                                                  "dragEnd": {
-                                                    "steps": [
-                                                      {
-                                                        "set": {
-                                                          "store": "draft",
-                                                          "select": "dragPart"
-                                                        },
-                                                        "value": null
-                                                      }
-                                                    ]
-                                                  }
+                                                  "direction": "row",
+                                                  "align": "center",
+                                                  "justify": "between"
                                                 },
                                                 "children": [
                                                   {
-                                                    "id": "palette-item-label",
-                                                    "part": "shadcn:text",
-                                                    "className": "truncate font-medium",
+                                                    "id": "palette-item-drag",
+                                                    "part": "studio:drag-source",
+                                                    "className": "min-w-0 flex-1 cursor-grab truncate font-medium active:cursor-grabbing",
+                                                    "when": {
+                                                      "$not": {
+                                                        "$item": "mono"
+                                                      }
+                                                    },
+                                                    "data": {
+                                                      "palette-part": {
+                                                        "$item": "id"
+                                                      }
+                                                    },
                                                     "props": {
-                                                      "variant": {
-                                                        "$item": "labelVariant"
+                                                      "payload": {
+                                                        "$item": "id"
                                                       },
-                                                      "text": {
+                                                      "label": {
                                                         "$item": "label"
+                                                      }
+                                                    },
+                                                    "on": {
+                                                      "dragStart": {
+                                                        "steps": [
+                                                          {
+                                                            "set": {
+                                                              "store": "draft",
+                                                              "select": "dragPart"
+                                                            },
+                                                            "value": {
+                                                              "$event": true
+                                                            }
+                                                          },
+                                                          {
+                                                            "effect": "record-palette-drag",
+                                                            "args": {
+                                                              "id": {
+                                                                "$event": true
+                                                              }
+                                                            }
+                                                          }
+                                                        ]
+                                                      },
+                                                      "dragEnd": {
+                                                        "steps": [
+                                                          {
+                                                            "set": {
+                                                              "store": "draft",
+                                                              "select": "dragPart"
+                                                            },
+                                                            "value": null
+                                                          }
+                                                        ]
+                                                      }
+                                                    }
+                                                  },
+                                                  {
+                                                    "id": "palette-item-drag-mono",
+                                                    "part": "studio:drag-source",
+                                                    "className": "min-w-0 flex-1 cursor-grab truncate font-medium active:cursor-grabbing font-mono text-muted-foreground",
+                                                    "when": {
+                                                      "$item": "mono"
+                                                    },
+                                                    "data": {
+                                                      "palette-part": {
+                                                        "$item": "id"
+                                                      }
+                                                    },
+                                                    "props": {
+                                                      "payload": {
+                                                        "$item": "id"
+                                                      },
+                                                      "label": {
+                                                        "$item": "label"
+                                                      }
+                                                    },
+                                                    "on": {
+                                                      "dragStart": {
+                                                        "steps": [
+                                                          {
+                                                            "set": {
+                                                              "store": "draft",
+                                                              "select": "dragPart"
+                                                            },
+                                                            "value": {
+                                                              "$event": true
+                                                            }
+                                                          },
+                                                          {
+                                                            "effect": "record-palette-drag",
+                                                            "args": {
+                                                              "id": {
+                                                                "$event": true
+                                                              }
+                                                            }
+                                                          }
+                                                        ]
+                                                      },
+                                                      "dragEnd": {
+                                                        "steps": [
+                                                          {
+                                                            "set": {
+                                                              "store": "draft",
+                                                              "select": "dragPart"
+                                                            },
+                                                            "value": null
+                                                          }
+                                                        ]
                                                       }
                                                     }
                                                   },
@@ -10163,23 +10191,12 @@
                                                                       "disabled": {
                                                                         "derive": "event-chains-view",
                                                                         "select": "readOnly"
+                                                                      },
+                                                                      "label": {
+                                                                        "derive": "event-chains-view",
+                                                                        "select": "dragMark"
                                                                       }
-                                                                    },
-                                                                    "children": [
-                                                                      {
-                                                                        "id": "event-step-handle-mark",
-                                                                        "part": "shadcn:text",
-                                                                        "props": {
-                                                                          "variant": "inherit"
-                                                                        },
-                                                                        "bind": {
-                                                                          "text": {
-                                                                            "derive": "event-chains-view",
-                                                                            "select": "dragMark"
-                                                                          }
-                                                                        }
-                                                                      }
-                                                                    ]
+                                                                    }
                                                                   },
                                                                   {
                                                                     "id": "event-step-list-label",
@@ -17753,7 +17770,10 @@
                                   }
                                 },
                                 "props": {
-                                  "variant": "ghost"
+                                  "variant": "ghost",
+                                  "label": {
+                                    "$item": "buttonLabel"
+                                  }
                                 },
                                 "on": {
                                   "press": {
@@ -17768,30 +17788,7 @@
                                       }
                                     ]
                                   }
-                                },
-                                "children": [
-                                  {
-                                    "id": "graph-toolbar-kind-label",
-                                    "part": "shadcn:text",
-                                    "props": {
-                                      "variant": "inherit",
-                                      "text": {
-                                        "$item": "label"
-                                      }
-                                    }
-                                  },
-                                  {
-                                    "id": "graph-toolbar-kind-count",
-                                    "part": "shadcn:text",
-                                    "className": "ts-num ts-faint",
-                                    "props": {
-                                      "variant": "inherit",
-                                      "text": {
-                                        "$item": "count"
-                                      }
-                                    }
-                                  }
-                                ]
+                                }
                               }
                             ]
                           },
@@ -18213,53 +18210,68 @@
                                 "children": [
                                   {
                                     "id": "graph-inspector-incoming-item",
-                                    "part": "shadcn:button",
+                                    "part": "shadcn:stack",
                                     "className": "ts-menu-item justify-start font-normal",
                                     "props": {
-                                      "variant": "ghost"
-                                    },
-                                    "on": {
-                                      "press": {
-                                        "steps": [
-                                          {
-                                            "effect": "graph-select",
-                                            "args": {
-                                              "id": {
-                                                "$item": "id"
-                                              }
-                                            }
-                                          }
-                                        ]
-                                      }
+                                      "direction": "row",
+                                      "align": "center"
                                     },
                                     "children": [
                                       {
                                         "id": "graph-inspector-incoming-item-mono",
-                                        "part": "shadcn:text",
-                                        "className": "ts-mono truncate",
+                                        "part": "shadcn:button",
+                                        "className": "ts-mono h-auto min-w-0 flex-1 justify-start truncate p-0 font-normal",
                                         "when": {
                                           "$item": "mono"
                                         },
                                         "props": {
-                                          "variant": "inherit",
-                                          "text": {
+                                          "variant": "ghost",
+                                          "label": {
                                             "$item": "label"
+                                          }
+                                        },
+                                        "on": {
+                                          "press": {
+                                            "steps": [
+                                              {
+                                                "effect": "graph-select",
+                                                "args": {
+                                                  "id": {
+                                                    "$item": "id"
+                                                  }
+                                                }
+                                              }
+                                            ]
                                           }
                                         }
                                       },
                                       {
                                         "id": "graph-inspector-incoming-item-label",
-                                        "part": "shadcn:text",
-                                        "className": "truncate",
+                                        "part": "shadcn:button",
+                                        "className": "h-auto min-w-0 flex-1 justify-start truncate p-0 font-normal",
                                         "when": {
                                           "$not": {
                                             "$item": "mono"
                                           }
                                         },
                                         "props": {
-                                          "variant": "inherit",
-                                          "text": {
+                                          "variant": "ghost",
+                                          "label": {
                                             "$item": "label"
+                                          }
+                                        },
+                                        "on": {
+                                          "press": {
+                                            "steps": [
+                                              {
+                                                "effect": "graph-select",
+                                                "args": {
+                                                  "id": {
+                                                    "$item": "id"
+                                                  }
+                                                }
+                                              }
+                                            ]
                                           }
                                         }
                                       },
@@ -18318,53 +18330,68 @@
                                 "children": [
                                   {
                                     "id": "graph-inspector-outgoing-item",
-                                    "part": "shadcn:button",
+                                    "part": "shadcn:stack",
                                     "className": "ts-menu-item justify-start font-normal",
                                     "props": {
-                                      "variant": "ghost"
-                                    },
-                                    "on": {
-                                      "press": {
-                                        "steps": [
-                                          {
-                                            "effect": "graph-select",
-                                            "args": {
-                                              "id": {
-                                                "$item": "id"
-                                              }
-                                            }
-                                          }
-                                        ]
-                                      }
+                                      "direction": "row",
+                                      "align": "center"
                                     },
                                     "children": [
                                       {
                                         "id": "graph-inspector-outgoing-item-mono",
-                                        "part": "shadcn:text",
-                                        "className": "ts-mono truncate",
+                                        "part": "shadcn:button",
+                                        "className": "ts-mono h-auto min-w-0 flex-1 justify-start truncate p-0 font-normal",
                                         "when": {
                                           "$item": "mono"
                                         },
                                         "props": {
-                                          "variant": "inherit",
-                                          "text": {
+                                          "variant": "ghost",
+                                          "label": {
                                             "$item": "label"
+                                          }
+                                        },
+                                        "on": {
+                                          "press": {
+                                            "steps": [
+                                              {
+                                                "effect": "graph-select",
+                                                "args": {
+                                                  "id": {
+                                                    "$item": "id"
+                                                  }
+                                                }
+                                              }
+                                            ]
                                           }
                                         }
                                       },
                                       {
                                         "id": "graph-inspector-outgoing-item-label",
-                                        "part": "shadcn:text",
-                                        "className": "truncate",
+                                        "part": "shadcn:button",
+                                        "className": "h-auto min-w-0 flex-1 justify-start truncate p-0 font-normal",
                                         "when": {
                                           "$not": {
                                             "$item": "mono"
                                           }
                                         },
                                         "props": {
-                                          "variant": "inherit",
-                                          "text": {
+                                          "variant": "ghost",
+                                          "label": {
                                             "$item": "label"
+                                          }
+                                        },
+                                        "on": {
+                                          "press": {
+                                            "steps": [
+                                              {
+                                                "effect": "graph-select",
+                                                "args": {
+                                                  "id": {
+                                                    "$item": "id"
+                                                  }
+                                                }
+                                              }
+                                            ]
                                           }
                                         }
                                       },
@@ -18423,53 +18450,68 @@
                                 "children": [
                                   {
                                     "id": "graph-inspector-used-by-item",
-                                    "part": "shadcn:button",
+                                    "part": "shadcn:stack",
                                     "className": "ts-menu-item justify-start font-normal",
                                     "props": {
-                                      "variant": "ghost"
-                                    },
-                                    "on": {
-                                      "press": {
-                                        "steps": [
-                                          {
-                                            "effect": "graph-select",
-                                            "args": {
-                                              "id": {
-                                                "$item": "id"
-                                              }
-                                            }
-                                          }
-                                        ]
-                                      }
+                                      "direction": "row",
+                                      "align": "center"
                                     },
                                     "children": [
                                       {
                                         "id": "graph-inspector-used-by-item-mono",
-                                        "part": "shadcn:text",
-                                        "className": "ts-mono truncate",
+                                        "part": "shadcn:button",
+                                        "className": "ts-mono h-auto min-w-0 flex-1 justify-start truncate p-0 font-normal",
                                         "when": {
                                           "$item": "mono"
                                         },
                                         "props": {
-                                          "variant": "inherit",
-                                          "text": {
+                                          "variant": "ghost",
+                                          "label": {
                                             "$item": "label"
+                                          }
+                                        },
+                                        "on": {
+                                          "press": {
+                                            "steps": [
+                                              {
+                                                "effect": "graph-select",
+                                                "args": {
+                                                  "id": {
+                                                    "$item": "id"
+                                                  }
+                                                }
+                                              }
+                                            ]
                                           }
                                         }
                                       },
                                       {
                                         "id": "graph-inspector-used-by-item-label",
-                                        "part": "shadcn:text",
-                                        "className": "truncate",
+                                        "part": "shadcn:button",
+                                        "className": "h-auto min-w-0 flex-1 justify-start truncate p-0 font-normal",
                                         "when": {
                                           "$not": {
                                             "$item": "mono"
                                           }
                                         },
                                         "props": {
-                                          "variant": "inherit",
-                                          "text": {
+                                          "variant": "ghost",
+                                          "label": {
                                             "$item": "label"
+                                          }
+                                        },
+                                        "on": {
+                                          "press": {
+                                            "steps": [
+                                              {
+                                                "effect": "graph-select",
+                                                "args": {
+                                                  "id": {
+                                                    "$item": "id"
+                                                  }
+                                                }
+                                              }
+                                            ]
                                           }
                                         }
                                       },

@@ -45,8 +45,8 @@ const sel_ui_createTenantOpen = (s: IState_ui) => s.createTenantOpen
  */
 const Node_select_tenant__layout_auth_stage__auth_stage_orbital = memo(
   function Node_select_tenant__layout_auth_stage__auth_stage_orbital() {
-    const pointerX = useSelect(store_ui, sel_ui_pointerX)
-    const pointerY = useSelect(store_ui, sel_ui_pointerY)
+    const bind_pointerX = useSelect(store_ui, sel_ui_pointerX)
+    const bind_pointerY = useSelect(store_ui, sel_ui_pointerY)
     return (
       <Part_graphics_orbital_field
         starCount={1600}
@@ -56,8 +56,8 @@ const Node_select_tenant__layout_auth_stage__auth_stage_orbital = memo(
         focusOffsetX={0}
         focusOffsetY={0}
         testId={'auth-orbital-field'}
-        pointerX={pointerX}
-        pointerY={pointerY}
+        pointerX={bind_pointerX}
+        pointerY={bind_pointerY}
         className={'absolute inset-0 w-full h-full'}
       />
     )
@@ -127,7 +127,7 @@ const Node_select_tenant_subtitle = memo(function Node_select_tenant_subtitle() 
 /** Node "select-tenant-search" · part console-auth-field · pages/select-tenant.json */
 const Node_select_tenant_search = memo(function Node_select_tenant_search() {
   const t = useT(i18n)
-  const value = useSelect(store_ui, sel_ui_tenantQuery)
+  const bind_value = useSelect(store_ui, sel_ui_tenantQuery)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('tenantQuery', detail)
@@ -142,7 +142,7 @@ const Node_select_tenant_search = memo(function Node_select_tenant_search() {
       tabIndex={0}
       autoFocus={true}
       placeholder={t('console:tenant.searchPlaceholder')}
-      value={value}
+      value={bind_value}
       className={'auth-veil-field select-tenant-search'}
       onChange={onChange}
     />
@@ -164,8 +164,8 @@ const Node_select_tenant_row = memo(function Node_select_tenant_row(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const label = (item as any)?.['displayLabel']
-  const ariaLabel = (item as any)?.['displayLabel']
+  const bind_label = (item as any)?.['displayLabel']
+  const bind_ariaLabel = (item as any)?.['displayLabel']
   const genRef_press = useRef(0)
   const onPress = useCallback(
     async (_detail?: unknown) => {
@@ -184,8 +184,8 @@ const Node_select_tenant_row = memo(function Node_select_tenant_row(nodeProps: {
     <Part_console_action_btn
       variant={'ghost'}
       tabIndex={0}
-      label={label}
-      ariaLabel={ariaLabel}
+      label={bind_label}
+      ariaLabel={bind_ariaLabel}
       className={'select-tenant-row'}
       onPress={onPress}
     />
@@ -352,8 +352,8 @@ const Node_select_tenant_create_dialog__create_tenant_name = memo(
   function Node_select_tenant_create_dialog__create_tenant_name() {
     const t = useT(i18n)
     const store_forms = useStore_forms()
-    const value = useSelect(store_forms, sel_forms_newTenantName)
-    const error = useSelect(store_ui, sel_ui_dialogNameError)
+    const bind_value = useSelect(store_forms, sel_forms_newTenantName)
+    const bind_error = useSelect(store_ui, sel_ui_dialogNameError)
     const onChange = useCallback(
       async (detail?: unknown) => {
         try {
@@ -372,8 +372,8 @@ const Node_select_tenant_create_dialog__create_tenant_name = memo(
         required={true}
         label={t('console:tenant.nameLabel')}
         placeholder={t('console:tenant.namePlaceholder')}
-        value={value}
-        error={error}
+        value={bind_value}
+        error={bind_error}
         onChange={onChange}
       />
     )
@@ -482,7 +482,7 @@ const Node_select_tenant_create_dialog = memo(function Node_select_tenant_create
     }
   }, [])
   const cond_0 = useSelect(store_ui, sel_ui_createTenantOpen)
-  const open = useSelect(store_ui, sel_ui_createTenantOpen)
+  const bind_open = useSelect(store_ui, sel_ui_createTenantOpen)
   const genRef_openChange = useRef(0)
   const onOpenChange = useCallback(async (_detail?: unknown) => {
     const __gen = ++genRef_openChange.current
@@ -496,7 +496,7 @@ const Node_select_tenant_create_dialog = memo(function Node_select_tenant_create
   }, [])
   if (!cond_0) return null
   return (
-    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+    <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
       <Node_select_tenant_create_dialog__create_tenant_modal_content />
     </Part_shadcn_dialog>
   )

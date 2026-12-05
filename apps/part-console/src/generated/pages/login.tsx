@@ -44,8 +44,8 @@ const sel_session_authSubmitting = (s: IState_session) => s.authSubmitting
  */
 const Node_login__layout_auth_stage__auth_stage_orbital = memo(
   function Node_login__layout_auth_stage__auth_stage_orbital() {
-    const pointerX = useSelect(store_ui, sel_ui_pointerX)
-    const pointerY = useSelect(store_ui, sel_ui_pointerY)
+    const bind_pointerX = useSelect(store_ui, sel_ui_pointerX)
+    const bind_pointerY = useSelect(store_ui, sel_ui_pointerY)
     return (
       <Part_graphics_orbital_field
         starCount={1600}
@@ -55,8 +55,8 @@ const Node_login__layout_auth_stage__auth_stage_orbital = memo(
         focusOffsetX={0}
         focusOffsetY={0}
         testId={'auth-orbital-field'}
-        pointerX={pointerX}
-        pointerY={pointerY}
+        pointerX={bind_pointerX}
+        pointerY={bind_pointerY}
         className={'absolute inset-0 w-full h-full'}
       />
     )
@@ -148,8 +148,8 @@ const Node_login_alert_lead = memo(function Node_login_alert_lead() {
 
 /** Node "login-alert-message" · part shadcn:text · pages/login.json */
 const Node_login_alert_message = memo(function Node_login_alert_message() {
-  const text = (useDerive_shell_view() as any)?.['errorMessage']
-  return <Part_shadcn_text variant={'inherit'} text={text} />
+  const bind_text = (useDerive_shell_view() as any)?.['errorMessage']
+  return <Part_shadcn_text variant={'inherit'} text={bind_text} />
 })
 
 const ATTRS_login_alert = { role: 'alert' } as const
@@ -187,8 +187,8 @@ const Node_login_alert_wrap = memo(function Node_login_alert_wrap() {
 /** Node "login-email" · part console-auth-field · pages/login.json */
 const Node_login_email = memo(function Node_login_email() {
   const t = useT(i18n)
-  const value = useSelect(store_session, sel_session_loginEmail)
-  const error = useSelect(store_session, sel_session_loginEmailError)
+  const bind_value = useSelect(store_session, sel_session_loginEmail)
+  const bind_error = useSelect(store_session, sel_session_loginEmailError)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_session.setField('loginEmail', detail)
@@ -207,8 +207,8 @@ const Node_login_email = memo(function Node_login_email() {
       autoFocus={true}
       label={t('console:auth.emailLabel')}
       placeholder={t('console:auth.emailPlaceholder')}
-      value={value}
-      error={error}
+      value={bind_value}
+      error={bind_error}
       className={'auth-veil-field'}
       onChange={onChange}
     />
@@ -218,8 +218,8 @@ const Node_login_email = memo(function Node_login_email() {
 /** Node "login-password" · part console-auth-field · pages/login.json */
 const Node_login_password = memo(function Node_login_password() {
   const t = useT(i18n)
-  const value = useSelect(store_session, sel_session_loginPassword)
-  const error = useSelect(store_session, sel_session_loginPasswordError)
+  const bind_value = useSelect(store_session, sel_session_loginPassword)
+  const bind_error = useSelect(store_session, sel_session_loginPasswordError)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_session.setField('loginPassword', detail)
@@ -237,8 +237,8 @@ const Node_login_password = memo(function Node_login_password() {
       required={true}
       label={t('console:auth.passwordLabel')}
       placeholder={t('console:auth.passwordPlaceholder')}
-      value={value}
-      error={error}
+      value={bind_value}
+      error={bind_error}
       className={'auth-veil-field'}
       onChange={onChange}
     />
@@ -248,8 +248,8 @@ const Node_login_password = memo(function Node_login_password() {
 /** Node "login-submit-btn" · part console-action-btn · pages/login.json */
 const Node_login_submit_btn = memo(function Node_login_submit_btn() {
   const t = useT(i18n)
-  const disabled = useSelect(store_session, sel_session_authSubmitting)
-  const ariaBusy = useSelect(store_session, sel_session_authSubmitting)
+  const bind_disabled = useSelect(store_session, sel_session_authSubmitting)
+  const bind_ariaBusy = useSelect(store_session, sel_session_authSubmitting)
   return (
     <Part_console_action_btn
       label={t('console:auth.loginBtn')}
@@ -258,8 +258,8 @@ const Node_login_submit_btn = memo(function Node_login_submit_btn() {
       type={'submit'}
       tabIndex={0}
       testId={'login-submit'}
-      disabled={disabled}
-      ariaBusy={ariaBusy}
+      disabled={bind_disabled}
+      ariaBusy={bind_ariaBusy}
       className={'w-full justify-center auth-veil-submit'}
     />
   )

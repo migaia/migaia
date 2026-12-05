@@ -90,7 +90,7 @@ const Node_settings_basic_section_intro = memo(function Node_settings_basic_sect
 /** Node "settings-tenant-name" · part console-auth-field · pages/tenant-settings.json */
 const Node_settings_tenant_name = memo(function Node_settings_tenant_name() {
   const t = useT(i18n)
-  const value = (useDerive_home_view() as any)?.['effectiveTenantName']
+  const bind_value = (useDerive_home_view() as any)?.['effectiveTenantName']
   const store_forms = useStore_forms()
   const onChange = useCallback(
     async (detail?: unknown) => {
@@ -107,7 +107,7 @@ const Node_settings_tenant_name = memo(function Node_settings_tenant_name() {
       fieldId={'settings-tenant-name'}
       label={t('console:settings.tenantNameLabel')}
       placeholder={t('console:settings.tenantNameExample')}
-      value={value}
+      value={bind_value}
       onChange={onChange}
     />
   )
@@ -206,7 +206,7 @@ const Node_settings_team_section_intro = memo(function Node_settings_team_sectio
 const Node_settings_new_team_name = memo(function Node_settings_new_team_name() {
   const t = useT(i18n)
   const store_forms = useStore_forms()
-  const value = useSelect(store_forms, sel_forms_newTenantName)
+  const bind_value = useSelect(store_forms, sel_forms_newTenantName)
   const onChange = useCallback(
     async (detail?: unknown) => {
       try {
@@ -222,7 +222,7 @@ const Node_settings_new_team_name = memo(function Node_settings_new_team_name() 
       fieldId={'settings-new-team-name'}
       label={t('console:settings.newTeamLabel')}
       placeholder={t('console:settings.newTeamExample')}
-      value={value}
+      value={bind_value}
       onChange={onChange}
     />
   )
@@ -466,7 +466,7 @@ const Node_settings_danger_dialog = memo(function Node_settings_danger_dialog() 
     }
   }, [])
   const cond_0 = useSelect(store_ui, sel_ui_dangerConfirmOpen)
-  const open = useSelect(store_ui, sel_ui_dangerConfirmOpen)
+  const bind_open = useSelect(store_ui, sel_ui_dangerConfirmOpen)
   const genRef_openChange = useRef(0)
   const onOpenChange = useCallback(async (_detail?: unknown) => {
     const __gen = ++genRef_openChange.current
@@ -480,7 +480,7 @@ const Node_settings_danger_dialog = memo(function Node_settings_danger_dialog() 
   }, [])
   if (!cond_0) return null
   return (
-    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+    <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
       <Node_settings_danger_dialog_content />
     </Part_shadcn_dialog>
   )

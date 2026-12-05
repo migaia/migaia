@@ -149,7 +149,7 @@ const Node_assets_upload_dialog_header = memo(function Node_assets_upload_dialog
 /** Node "assets-file-field" · part console-auth-field · pages/assets.json */
 const Node_assets_file_field = memo(function Node_assets_file_field() {
   const t = useT(i18n)
-  const value = useSelect(store_ui, sel_ui_assetNameDraft)
+  const bind_value = useSelect(store_ui, sel_ui_assetNameDraft)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('assetNameDraft', detail)
@@ -162,7 +162,7 @@ const Node_assets_file_field = memo(function Node_assets_file_field() {
       fieldId={'assets-file-name'}
       label={t('console:assets.fileNameLabel')}
       placeholder={t('console:assets.fileNameExample')}
-      value={value}
+      value={bind_value}
       onChange={onChange}
     />
   )
@@ -197,7 +197,7 @@ const Node_assets_upload_dialog = memo(function Node_assets_upload_dialog() {
     }
   }, [])
   const cond_0 = useSelect(store_ui, sel_ui_uploadAssetOpen)
-  const open = useSelect(store_ui, sel_ui_uploadAssetOpen)
+  const bind_open = useSelect(store_ui, sel_ui_uploadAssetOpen)
   const genRef_openChange = useRef(0)
   const onOpenChange = useCallback(async (_detail?: unknown) => {
     const __gen = ++genRef_openChange.current
@@ -211,7 +211,7 @@ const Node_assets_upload_dialog = memo(function Node_assets_upload_dialog() {
   }, [])
   if (!cond_0) return null
   return (
-    <Part_shadcn_dialog open={open} onOpenChange={onOpenChange}>
+    <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
       <Node_assets_upload_dialog_content />
     </Part_shadcn_dialog>
   )
