@@ -323,4 +323,59 @@ describe('step texts queued behind a pending commit', () => {
       { zh: '确认筛选', en: 'Confirm filter' }
     ])
   })
+
+  it('keeps a text committed before a step move when the same field is committed after it', async () => {
+    /** Edit requests in the order the fake server received them. */
+    const calls: IEditCall[] = []
+    /** Two dialog steps; the move swaps them. */
+    const page = pageWith({ steps: [{ dialog: 'confirm' }, { dialog: 'confirm' }] })
+    const ctx = fakeContext(page, calls)
+    /** First edit, held by the server until released. */
+    const held = new PendingEdit({
+      ok: true,
+      messageKey: 'orders.go.on.press.message',
+      previousValues: {}
+    })
+    Object.assign(ctx.resources['dev-server'], {
+      runEditCommand: (req: IEditCall) => {
+        calls.push(req)
+        return calls.length === 1
+          ? held.promise
+          : { ok: true, messageKey: 'orders.go.on.press.title', previousValues: {} }
+      },
+      writePage: async () => ({ ok: true })
+    })
+    /** Title field of the second step, before and after the move. */
+    const title = { kind: 'step', name: 'title', event: 'press', path: ['steps', 1] } as const
+    /** Commit the server is still running. */
+    const message = executeI18nTextCommit(ctx as never, {
+      ...title,
+      name: 'message',
+      zh: '甲',
+      en: 'A'
+    })
+    /** Title typed into the second step before the move. */
+    const before = executeI18nTextCommit(ctx as never, { ...title, zh: '第二', en: 'Second' })
+    /** Move of the second step to the front. */
+    const move = patchNode({
+      ...ctx,
+      detail: {
+        op: 'event-step-move',
+        event: 'press',
+        path: ['steps'],
+        from: 1,
+        to: 0,
+        immediate: true
+      }
+    } as never)
+    /** Title typed into the step that is second after the move. */
+    const after = executeI18nTextCommit(ctx as never, { ...title, zh: '第一', en: 'First' })
+    held.release()
+    await Promise.all([message, before, move, after])
+    expect(calls.map((call) => call.payload.values)).toEqual([
+      { zh: '甲', en: 'A' },
+      { zh: '第二', en: 'Second' },
+      { zh: '第一', en: 'First' }
+    ])
+  })
 })
