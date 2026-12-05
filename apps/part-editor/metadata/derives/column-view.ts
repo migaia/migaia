@@ -97,6 +97,8 @@ function columnRow(column: IColumn, index: number, context: IRowContext) {
     templateId: column.template?.id ?? '',
     isCustom: column.format === 'custom',
     isButton: column.format === 'button',
+    // A button column and a custom cell (a row action cell) both read the label and action.
+    showAction: column.format === 'button' || column.format === 'custom',
     label: column.label ?? '',
     action: column.action ?? '',
     defaultCell: column.cell ?? context.defaultCell,

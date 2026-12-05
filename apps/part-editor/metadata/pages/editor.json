@@ -9651,7 +9651,7 @@
                                                             "id": "column-button",
                                                             "part": "shadcn:stack",
                                                             "when": {
-                                                              "$item": "isButton"
+                                                              "$item": "showAction"
                                                             },
                                                             "props": {
                                                               "direction": "row",

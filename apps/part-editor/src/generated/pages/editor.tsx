@@ -10648,7 +10648,7 @@ const Node_column_button = memo(function Node_column_button(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  if (!(item as any)?.['isButton']) return null
+  if (!(item as any)?.['showAction']) return null
   return (
     <Part_shadcn_stack direction={'row'} gap={'1'}>
       <Node_column_label_input item={item} itemIndex={itemIndex} />

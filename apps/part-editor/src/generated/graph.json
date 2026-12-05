@@ -181,7 +181,7 @@
       "path": "derives/column-view.ts",
       "loc": {
         "file": "apps/part-editor/metadata/derives/column-view.ts",
-        "line": 121,
+        "line": 123,
         "column": 8
       },
       "origin": "project",
