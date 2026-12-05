@@ -7841,29 +7841,6 @@
       }
     },
     {
-      "key": "part:studio:layout-editor",
-      "kind": "part",
-      "id": "studio:layout-editor",
-      "path": "packages/part-plugin-studio/src/parts/layout-editor/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-studio/src/parts/layout-editor/index.tsx",
-        "line": 278,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "studio",
-      "material": "StudioLayoutEditor",
-      "propSpec": {
-        "nodeId": "string",
-        "isContainer": "boolean",
-        "deviceWidth": "string",
-        "layoutView": "object",
-        "spacingTokens": "array",
-        "locale": "string",
-        "readOnly": "boolean"
-      }
-    },
-    {
       "key": "part:studio:code-block",
       "kind": "part",
       "id": "studio:code-block",

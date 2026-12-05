@@ -1,5 +1,5 @@
 /**
- * Applies a Layout or Responsive Visibility edit (`studio:layout-editor`) to the selected node:
+ * Applies a layout or visibility field edit of the inspector layout editor to the selected node:
  * writes Tailwind utilities to `node.className` at `desktop` (base) or `node.responsive[bp]` at
  * `tablet` / `mobile`, persisted through `POST /__part/edit` (`set-layer`) as 1 undoable step.
  */
@@ -10,9 +10,9 @@ import {
   applyBaseLayoutClassName,
   applyResponsiveLayoutPatch,
   extractThemeSpacingTokens,
-  updateNodeById,
-  type ILayoutPatch
+  updateNodeById
 } from '../helpers/e4-ops.ts'
+import { layoutFieldPatch, type ILayoutFieldEdit } from '../helpers/layout-field-patch.ts'
 import { locate } from '../helpers/tree.ts'
 import type { IDraftState } from '../stores/draft.ts'
 import type { IProjectState } from '../stores/project.ts'
@@ -27,9 +27,13 @@ export default defineEffect({
   result: 'studio-result'
 })
 
-/** Persists a base or per-breakpoint layout edit through `POST /__part/edit` (`set-layer`). */
+/**
+ * Persists layout field edit `detail` (`{ field, value }`) at the base or the active breakpoint
+ * through `POST /__part/edit` (`set-layer`).
+ */
 export async function applyLayout(ctx: IProjectEffectContext<'apply-layout'>): Promise<void> {
-  const patch = ctx.detail as ILayoutPatch | undefined
+  /** Layout patch of the field edit. */
+  const patch = layoutFieldPatch(ctx.detail as ILayoutFieldEdit | undefined)
   if (!patch) return
   const draft = ctx.stores.draft.get() as IDraftState
   const project = ctx.stores.project.get() as IProjectState

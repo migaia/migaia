@@ -3197,40 +3197,715 @@
                     "children": [
                       {
                         "id": "layout-editor",
-                        "part": "studio:layout-editor",
-                        "bind": {
-                          "nodeId": {
-                            "store": "draft",
-                            "select": "selected"
-                          },
-                          "isContainer": {
-                            "derive": "selection-depth",
-                            "select": "isContainer"
-                          },
-                          "deviceWidth": {
-                            "store": "ui",
-                            "select": "deviceWidth"
-                          },
-                          "layoutView": {
-                            "derive": "selection-depth",
-                            "select": "layoutView"
-                          },
-                          "spacingTokens": {
-                            "derive": "selection-depth",
-                            "select": "spacingTokens"
-                          },
-                          "locale": {
-                            "store": "ui",
-                            "select": "locale"
-                          },
-                          "readOnly": {
-                            "derive": "toolbar-view",
-                            "select": "readOnly"
-                          }
+                        "part": "shadcn:stack",
+                        "when": {
+                          "derive": "layout-editor-view",
+                          "select": "visible"
                         },
-                        "on": {
-                          "layoutPatch": "apply-layout"
-                        }
+                        "className": "min-w-0",
+                        "props": {
+                          "gap": "2"
+                        },
+                        "children": [
+                          {
+                            "id": "layout-breakpoint-row",
+                            "part": "shadcn:stack",
+                            "className": "rounded border border-border bg-muted/40 px-2 py-1",
+                            "props": {
+                              "direction": "row",
+                              "align": "center",
+                              "justify": "between",
+                              "gap": "2"
+                            },
+                            "children": [
+                              {
+                                "id": "layout-breakpoint",
+                                "part": "shadcn:text",
+                                "className": "truncate text-[11px] font-medium text-foreground",
+                                "props": {
+                                  "variant": "inherit",
+                                  "testId": "responsive-breakpoint"
+                                },
+                                "bind": {
+                                  "text": {
+                                    "derive": "layout-editor-view",
+                                    "select": "breakpointLabel"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "layout-hidden",
+                                "part": "shadcn:button",
+                                "className": "h-6 shrink-0 px-2 text-[10px]",
+                                "aria": {
+                                  "pressed": {
+                                    "derive": "layout-editor-view",
+                                    "select": "hidden"
+                                  }
+                                },
+                                "props": {
+                                  "size": "xs",
+                                  "testId": "responsive-hidden"
+                                },
+                                "bind": {
+                                  "disabled": {
+                                    "derive": "layout-editor-view",
+                                    "select": "readOnly"
+                                  },
+                                  "variant": {
+                                    "derive": "layout-editor-view",
+                                    "select": "hiddenVariant"
+                                  },
+                                  "label": {
+                                    "derive": "layout-editor-view",
+                                    "select": "hiddenLabel"
+                                  }
+                                },
+                                "on": {
+                                  "press": {
+                                    "steps": [
+                                      {
+                                        "effect": "apply-layout",
+                                        "args": {
+                                          "field": "hidden",
+                                          "value": {
+                                            "derive": "layout-editor-view",
+                                            "select": "nextHidden"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "layout-container",
+                            "part": "shadcn:stack",
+                            "when": {
+                              "derive": "layout-editor-view",
+                              "select": "isContainer"
+                            },
+                            "className": "min-w-0",
+                            "props": {
+                              "gap": "2"
+                            },
+                            "children": [
+                              {
+                                "id": "layout-direction",
+                                "part": "shadcn:stack",
+                                "props": {
+                                  "gap": "1"
+                                },
+                                "children": [
+                                  {
+                                    "id": "layout-direction-label",
+                                    "part": "shadcn:text",
+                                    "className": "text-[10px] text-muted-foreground",
+                                    "props": {
+                                      "variant": "inherit",
+                                      "text": {
+                                        "$t": "studio:layoutDirection"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "layout-directions",
+                                    "part": "shadcn:stack",
+                                    "className": "grid grid-cols-2 gap-1",
+                                    "template": {
+                                      "rows": {
+                                        "derive": "layout-editor-view",
+                                        "select": "directions"
+                                      },
+                                      "itemKey": "key"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "layout-directions-button",
+                                        "part": "shadcn:button",
+                                        "className": "h-7 px-1.5 text-[11px]",
+                                        "props": {
+                                          "size": "sm",
+                                          "testId": {
+                                            "$item": "testId"
+                                          },
+                                          "variant": {
+                                            "$item": "variant"
+                                          },
+                                          "label": {
+                                            "$item": "label"
+                                          }
+                                        },
+                                        "bind": {
+                                          "disabled": {
+                                            "derive": "layout-editor-view",
+                                            "select": "readOnly"
+                                          }
+                                        },
+                                        "on": {
+                                          "press": {
+                                            "steps": [
+                                              {
+                                                "effect": "apply-layout",
+                                                "args": {
+                                                  "field": {
+                                                    "$item": "field"
+                                                  },
+                                                  "value": {
+                                                    "$item": "value"
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "layout-flex",
+                                "part": "shadcn:stack",
+                                "className": "grid min-w-0 grid-cols-2 gap-1.5",
+                                "template": {
+                                  "rows": {
+                                    "derive": "layout-editor-view",
+                                    "select": "flexSelects"
+                                  },
+                                  "itemKey": "key"
+                                },
+                                "children": [
+                                  {
+                                    "id": "layout-flex-field",
+                                    "part": "shadcn:stack",
+                                    "props": {
+                                      "gap": "1"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "layout-flex-field-label",
+                                        "part": "shadcn:text",
+                                        "className": "text-[10px] text-muted-foreground",
+                                        "props": {
+                                          "variant": "inherit",
+                                          "text": {
+                                            "$item": "label"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "id": "layout-flex-select",
+                                        "part": "shadcn:select",
+                                        "props": {
+                                          "value": {
+                                            "$item": "value"
+                                          }
+                                        },
+                                        "bind": {
+                                          "disabled": {
+                                            "derive": "layout-editor-view",
+                                            "select": "readOnly"
+                                          }
+                                        },
+                                        "on": {
+                                          "change": {
+                                            "steps": [
+                                              {
+                                                "effect": "apply-layout",
+                                                "args": {
+                                                  "field": {
+                                                    "$item": "field"
+                                                  },
+                                                  "value": {
+                                                    "$event": true
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        },
+                                        "children": [
+                                          {
+                                            "id": "layout-flex-trigger",
+                                            "part": "shadcn:select-trigger",
+                                            "className": "h-7 min-w-0 text-xs",
+                                            "aria": {
+                                              "label": {
+                                                "$item": "label"
+                                              }
+                                            },
+                                            "props": {
+                                              "size": "sm",
+                                              "testId": {
+                                                "$item": "testId"
+                                              },
+                                              "placeholder": {
+                                                "$item": "placeholder"
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "id": "layout-flex-options",
+                                            "part": "shadcn:select-content",
+                                            "template": {
+                                              "rows": {
+                                                "$item": "choices"
+                                              },
+                                              "itemKey": "value"
+                                            },
+                                            "children": [
+                                              {
+                                                "id": "layout-flex-option",
+                                                "part": "shadcn:select-item",
+                                                "className": "text-xs",
+                                                "props": {
+                                                  "value": {
+                                                    "$item": "value"
+                                                  },
+                                                  "text": {
+                                                    "$item": "label"
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "layout-align",
+                                "part": "shadcn:stack",
+                                "props": {
+                                  "gap": "1"
+                                },
+                                "children": [
+                                  {
+                                    "id": "layout-align-label",
+                                    "part": "shadcn:text",
+                                    "className": "text-[10px] text-muted-foreground",
+                                    "props": {
+                                      "variant": "inherit",
+                                      "text": {
+                                        "$t": "studio:layoutAlign"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "layout-aligns",
+                                    "part": "shadcn:stack",
+                                    "className": "grid grid-cols-2 gap-1",
+                                    "template": {
+                                      "rows": {
+                                        "derive": "layout-editor-view",
+                                        "select": "aligns"
+                                      },
+                                      "itemKey": "key"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "layout-aligns-button",
+                                        "part": "shadcn:button",
+                                        "className": "h-7 px-1.5 text-[11px]",
+                                        "props": {
+                                          "size": "sm",
+                                          "testId": {
+                                            "$item": "testId"
+                                          },
+                                          "variant": {
+                                            "$item": "variant"
+                                          },
+                                          "label": {
+                                            "$item": "label"
+                                          }
+                                        },
+                                        "bind": {
+                                          "disabled": {
+                                            "derive": "layout-editor-view",
+                                            "select": "readOnly"
+                                          }
+                                        },
+                                        "on": {
+                                          "press": {
+                                            "steps": [
+                                              {
+                                                "effect": "apply-layout",
+                                                "args": {
+                                                  "field": {
+                                                    "$item": "field"
+                                                  },
+                                                  "value": {
+                                                    "$item": "value"
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "layout-grid",
+                                "part": "shadcn:stack",
+                                "className": "grid min-w-0 grid-cols-2 gap-1.5",
+                                "template": {
+                                  "rows": {
+                                    "derive": "layout-editor-view",
+                                    "select": "gridSelects"
+                                  },
+                                  "itemKey": "key"
+                                },
+                                "children": [
+                                  {
+                                    "id": "layout-grid-field",
+                                    "part": "shadcn:stack",
+                                    "props": {
+                                      "gap": "1"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "layout-grid-field-label",
+                                        "part": "shadcn:text",
+                                        "className": "text-[10px] text-muted-foreground",
+                                        "props": {
+                                          "variant": "inherit",
+                                          "text": {
+                                            "$item": "label"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "id": "layout-grid-select",
+                                        "part": "shadcn:select",
+                                        "props": {
+                                          "value": {
+                                            "$item": "value"
+                                          }
+                                        },
+                                        "bind": {
+                                          "disabled": {
+                                            "derive": "layout-editor-view",
+                                            "select": "readOnly"
+                                          }
+                                        },
+                                        "on": {
+                                          "change": {
+                                            "steps": [
+                                              {
+                                                "effect": "apply-layout",
+                                                "args": {
+                                                  "field": {
+                                                    "$item": "field"
+                                                  },
+                                                  "value": {
+                                                    "$event": true
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        },
+                                        "children": [
+                                          {
+                                            "id": "layout-grid-trigger",
+                                            "part": "shadcn:select-trigger",
+                                            "className": "h-7 min-w-0 text-xs",
+                                            "aria": {
+                                              "label": {
+                                                "$item": "label"
+                                              }
+                                            },
+                                            "props": {
+                                              "size": "sm",
+                                              "testId": {
+                                                "$item": "testId"
+                                              },
+                                              "placeholder": {
+                                                "$item": "placeholder"
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "id": "layout-grid-options",
+                                            "part": "shadcn:select-content",
+                                            "template": {
+                                              "rows": {
+                                                "$item": "choices"
+                                              },
+                                              "itemKey": "value"
+                                            },
+                                            "children": [
+                                              {
+                                                "id": "layout-grid-option",
+                                                "part": "shadcn:select-item",
+                                                "className": "text-xs",
+                                                "props": {
+                                                  "value": {
+                                                    "$item": "value"
+                                                  },
+                                                  "text": {
+                                                    "$item": "label"
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "id": "layout-hint",
+                            "part": "shadcn:text",
+                            "when": {
+                              "derive": "layout-editor-view",
+                              "select": "showHint"
+                            },
+                            "className": "text-[11px] text-muted-foreground",
+                            "props": {
+                              "variant": "inherit",
+                              "text": {
+                                "$t": "studio:layoutNonContainerHint"
+                              }
+                            }
+                          },
+                          {
+                            "id": "layout-box",
+                            "part": "shadcn:stack",
+                            "className": "grid min-w-0 grid-cols-2 gap-1.5 border-t border-border/70 pt-2",
+                            "template": {
+                              "rows": {
+                                "derive": "layout-editor-view",
+                                "select": "boxSelects"
+                              },
+                              "itemKey": "key"
+                            },
+                            "children": [
+                              {
+                                "id": "layout-box-field",
+                                "part": "shadcn:stack",
+                                "props": {
+                                  "gap": "1"
+                                },
+                                "children": [
+                                  {
+                                    "id": "layout-box-field-label",
+                                    "part": "shadcn:text",
+                                    "className": "text-[10px] text-muted-foreground",
+                                    "props": {
+                                      "variant": "inherit",
+                                      "text": {
+                                        "$item": "label"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "layout-box-select",
+                                    "part": "shadcn:select",
+                                    "props": {
+                                      "value": {
+                                        "$item": "value"
+                                      }
+                                    },
+                                    "bind": {
+                                      "disabled": {
+                                        "derive": "layout-editor-view",
+                                        "select": "readOnly"
+                                      }
+                                    },
+                                    "on": {
+                                      "change": {
+                                        "steps": [
+                                          {
+                                            "effect": "apply-layout",
+                                            "args": {
+                                              "field": {
+                                                "$item": "field"
+                                              },
+                                              "value": {
+                                                "$event": true
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "layout-box-trigger",
+                                        "part": "shadcn:select-trigger",
+                                        "className": "h-7 min-w-0 text-xs",
+                                        "aria": {
+                                          "label": {
+                                            "$item": "label"
+                                          }
+                                        },
+                                        "props": {
+                                          "size": "sm",
+                                          "testId": {
+                                            "$item": "testId"
+                                          },
+                                          "placeholder": {
+                                            "$item": "placeholder"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "id": "layout-box-options",
+                                        "part": "shadcn:select-content",
+                                        "template": {
+                                          "rows": {
+                                            "$item": "choices"
+                                          },
+                                          "itemKey": "value"
+                                        },
+                                        "children": [
+                                          {
+                                            "id": "layout-box-option",
+                                            "part": "shadcn:select-item",
+                                            "className": "text-xs",
+                                            "props": {
+                                              "value": {
+                                                "$item": "value"
+                                              },
+                                              "text": {
+                                                "$item": "label"
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "id": "layout-span",
+                            "part": "shadcn:stack",
+                            "className": "grid min-w-0 grid-cols-2 gap-1.5",
+                            "template": {
+                              "rows": {
+                                "derive": "layout-editor-view",
+                                "select": "spanSelects"
+                              },
+                              "itemKey": "key"
+                            },
+                            "children": [
+                              {
+                                "id": "layout-span-field",
+                                "part": "shadcn:stack",
+                                "props": {
+                                  "gap": "1"
+                                },
+                                "children": [
+                                  {
+                                    "id": "layout-span-field-label",
+                                    "part": "shadcn:text",
+                                    "className": "text-[10px] text-muted-foreground",
+                                    "props": {
+                                      "variant": "inherit",
+                                      "text": {
+                                        "$item": "label"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "layout-span-select",
+                                    "part": "shadcn:select",
+                                    "props": {
+                                      "value": {
+                                        "$item": "value"
+                                      }
+                                    },
+                                    "bind": {
+                                      "disabled": {
+                                        "derive": "layout-editor-view",
+                                        "select": "readOnly"
+                                      }
+                                    },
+                                    "on": {
+                                      "change": {
+                                        "steps": [
+                                          {
+                                            "effect": "apply-layout",
+                                            "args": {
+                                              "field": {
+                                                "$item": "field"
+                                              },
+                                              "value": {
+                                                "$event": true
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "layout-span-trigger",
+                                        "part": "shadcn:select-trigger",
+                                        "className": "h-7 min-w-0 text-xs",
+                                        "aria": {
+                                          "label": {
+                                            "$item": "label"
+                                          }
+                                        },
+                                        "props": {
+                                          "size": "sm",
+                                          "testId": {
+                                            "$item": "testId"
+                                          },
+                                          "placeholder": {
+                                            "$item": "placeholder"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "id": "layout-span-options",
+                                        "part": "shadcn:select-content",
+                                        "template": {
+                                          "rows": {
+                                            "$item": "choices"
+                                          },
+                                          "itemKey": "value"
+                                        },
+                                        "children": [
+                                          {
+                                            "id": "layout-span-option",
+                                            "part": "shadcn:select-item",
+                                            "className": "text-xs",
+                                            "props": {
+                                              "value": {
+                                                "$item": "value"
+                                              },
+                                              "text": {
+                                                "$item": "label"
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
                       },
                       {
                         "id": "free-box-row",

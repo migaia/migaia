@@ -38,6 +38,7 @@ export type IProjectDeriveId =
   | 'state-view'
   | 'unit-draft-view'
   | 'graph-view'
+  | 'layout-editor-view'
   | 'toolbar-view'
   | 'dataset-view'
 export type IProjectResourceId = 'dev-server'
@@ -260,7 +261,6 @@ export type IProjectPartId =
   | 'studio:a11y-editor'
   | 'studio:event-add'
   | 'studio:audit-table'
-  | 'studio:layout-editor'
   | 'studio:code-block'
   | 'studio:theme-token-editor'
   | 'studio:editor-bar'
@@ -453,6 +453,7 @@ export type IProjectUnitExports = {
   readonly 'derive:state-view': 'computeStateView'
   readonly 'derive:unit-draft-view': 'computeUnitDraftView'
   readonly 'derive:graph-view': 'computeGraphView'
+  readonly 'derive:layout-editor-view': 'computeLayoutEditorView'
   readonly 'derive:toolbar-view': 'computeToolbarView'
   readonly 'derive:dataset-view': 'computeDatasetView'
   readonly 'resource:dev-server':
@@ -648,6 +649,7 @@ export type IProjectUnitExports = {
     | 'LITERAL'
     | 'STYLE_ADD_OPTIONS'
     | 'UNSET'
+  readonly 'helper:layout-selects': 'layoutSelects'
   readonly 'helper:structure-request': 'applyLocalFallback' | 'buildEditRequest'
   readonly 'helper:json-object': 'readJsonObject'
   readonly 'helper:graph-index': 'buildGraphNodeIndex'
@@ -655,6 +657,7 @@ export type IProjectUnitExports = {
   readonly 'helper:surface-tokens': 'SURFACE_STEPS' | 'surfaceStep' | 'withSurfaceStep'
   readonly 'helper:class-name-patch': 'applyPatchOrClassName'
   readonly 'helper:palette-filter': 'matchesPalette'
+  readonly 'helper:layout-field-patch': 'LAYOUT_UNSET' | 'layoutFieldPatch'
   readonly 'helper:column-cell-props': 'readCellProps' | 'cellPropsText'
   readonly 'helper:page-title': 'resolvePageTitle' | 'resolveTextValues'
   readonly 'helper:boot': 'detectInitialLocale' | 'detectInitialThemeMode'
@@ -672,6 +675,12 @@ export type IProjectUnitExports = {
     | 'routeDraftAfterWrite'
   readonly 'helper:step-unit-list': 'isUnitKind' | 'addChoices' | 'unitChips'
   readonly 'helper:palette-category': 'resolvePaletteCategory'
+  readonly 'helper:layout-choices':
+    | 'layoutButtons'
+    | 'wrapChoices'
+    | 'justifyChoices'
+    | 'spacingChoices'
+    | 'countChoices'
   readonly 'helper:tree':
     | 'ARIA_KEYS'
     | 'BASELINE'
@@ -869,7 +878,6 @@ export type IProjectUnitExports = {
   readonly 'part:studio:a11y-editor': 'StudioA11yEditor'
   readonly 'part:studio:event-add': 'eventLabel' | 'StudioEventAdd'
   readonly 'part:studio:audit-table': 'WorkbenchAuditTable'
-  readonly 'part:studio:layout-editor': 'StudioLayoutEditor'
   readonly 'part:studio:code-block': 'StudioCodeBlock'
   readonly 'part:studio:theme-token-editor': 'ThemeTokenEditor'
   readonly 'part:studio:editor-bar': 'StudioEditorBar'
@@ -1597,7 +1605,6 @@ export type IProjectDeriveDepsMap = {
   readonly 'selection-depth': {
     readonly draft: IProjectStoreState_draft
     readonly project: IProjectStoreState_project
-    readonly ui: IProjectStoreState_ui
   }
   readonly 'prop-field-view': {
     readonly draft: IProjectStoreState_draft
@@ -1668,6 +1675,11 @@ export type IProjectDeriveDepsMap = {
   readonly 'graph-view': {
     readonly project: IProjectStoreState_project
     readonly draft: IProjectStoreState_draft
+    readonly ui: IProjectStoreState_ui
+  }
+  readonly 'layout-editor-view': {
+    readonly draft: IProjectStoreState_draft
+    readonly project: IProjectStoreState_project
     readonly ui: IProjectStoreState_ui
   }
   readonly 'toolbar-view': {

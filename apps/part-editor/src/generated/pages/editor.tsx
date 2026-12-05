@@ -45,7 +45,7 @@ import {
   run_fragment_param_draft,
   run_set_fragment_param,
   useDerive_fragment_param_view,
-  useDerive_selection_depth,
+  useDerive_layout_editor_view,
   run_apply_layout,
   useDerive_column_view,
   useDerive_event_chains_view,
@@ -55,6 +55,7 @@ import {
   useDerive_surface_view,
   useDerive_state_view,
   run_apply_state,
+  useDerive_selection_depth,
   run_apply_i18n_text,
   useDerive_dataset_view,
   useDerive_boundary_view,
@@ -142,7 +143,6 @@ import { ShadcnSelectContent as Part_shadcn_select_content } from '@migaia/part-
 import { ShadcnSelect as Part_shadcn_select } from '@migaia/part-plugin-shadcn/parts/select'
 import { ShadcnSwitch as Part_shadcn_switch } from '@migaia/part-plugin-shadcn/parts/switch'
 import { StudioInspectorSection as Part_studio_inspector_section } from '@migaia/part-plugin-studio/parts/inspector-section'
-import { StudioLayoutEditor as Part_studio_layout_editor } from '@migaia/part-plugin-studio/parts/layout-editor'
 import { StudioFreeBoxRow as Part_studio_free_box_row } from '@migaia/part-plugin-studio/parts/free-box-row'
 import { StudioColumnHeader as Part_studio_column_header } from '@migaia/part-plugin-studio/parts/column-header'
 import { ShadcnCheckbox as Part_shadcn_checkbox } from '@migaia/part-plugin-shadcn/parts/checkbox'
@@ -3584,8 +3584,21 @@ const Node_section_content = memo(function Node_section_content() {
   )
 })
 
-/** Node "layout-editor" · part studio:layout-editor · pages/editor.json */
-const Node_layout_editor = memo(function Node_layout_editor() {
+/** Node "layout-breakpoint" · part shadcn:text · pages/editor.json */
+const Node_layout_breakpoint = memo(function Node_layout_breakpoint() {
+  const text = (useDerive_layout_editor_view() as any)?.['breakpointLabel']
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      testId={'responsive-breakpoint'}
+      text={text}
+      className={'truncate text-[11px] font-medium text-foreground'}
+    />
+  )
+})
+
+/** Node "layout-hidden" · part shadcn:button · pages/editor.json */
+const Node_layout_hidden = memo(function Node_layout_hidden() {
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -3593,35 +3606,864 @@ const Node_layout_editor = memo(function Node_layout_editor() {
       mountedRef.current = false
     }
   }, [])
-  const nodeId = useSelect(store_draft, sel_draft_selected)
-  const isContainer = (useDerive_selection_depth() as any)?.['isContainer']
-  const deviceWidth = useSelect(store_ui, sel_ui_deviceWidth)
-  const layoutView = (useDerive_selection_depth() as any)?.['layoutView']
-  const spacingTokens = (useDerive_selection_depth() as any)?.['spacingTokens']
-  const locale = useSelect(store_ui, sel_ui_locale)
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
-  const genRef_layoutPatch = useRef(0)
-  const onLayoutPatch = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_layoutPatch.current
-    try {
-      await run_apply_layout(detail)
-      if (!mountedRef.current || genRef_layoutPatch.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_layoutPatch.current !== __gen) return
-      reportAppError(__unhandled, i18n)
+  const disabled = (useDerive_layout_editor_view() as any)?.['readOnly']
+  const variant = (useDerive_layout_editor_view() as any)?.['hiddenVariant']
+  const label = (useDerive_layout_editor_view() as any)?.['hiddenLabel']
+  const attr_aria_pressed = (useDerive_layout_editor_view() as any)?.['hidden']
+  const attrs = useMemo(() => ({ 'aria-pressed': attr_aria_pressed }), [attr_aria_pressed])
+  const genRef_press = useRef(0)
+  const stepVal_0 = (useDerive_layout_editor_view() as any)?.['nextHidden']
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_apply_layout({ field: 'hidden', value: stepVal_0 })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0]
+  )
+  return (
+    <Part_shadcn_button
+      size={'xs'}
+      testId={'responsive-hidden'}
+      disabled={disabled}
+      variant={variant}
+      label={label}
+      attrs={attrs}
+      className={'h-6 shrink-0 px-2 text-[10px]'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "layout-breakpoint-row" · part shadcn:stack · pages/editor.json */
+const Node_layout_breakpoint_row = memo(function Node_layout_breakpoint_row() {
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      align={'center'}
+      justify={'between'}
+      gap={'2'}
+      className={'rounded border border-border bg-muted/40 px-2 py-1'}
+    >
+      <Node_layout_breakpoint />
+      <Node_layout_hidden />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "layout-direction-label" · part shadcn:text · pages/editor.json */
+const Node_layout_direction_label = memo(function Node_layout_direction_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:layoutDirection')}
+      className={'text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "layout-directions-button" · part shadcn:button · pages/editor.json */
+const Node_layout_directions_button = memo(function Node_layout_directions_button(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
     }
   }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_layout_editor_view() as any)?.['readOnly']
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_apply_layout({ field: (item as any)?.['field'], value: (item as any)?.['value'] })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
   return (
-    <Part_studio_layout_editor
-      nodeId={nodeId}
-      isContainer={isContainer}
-      deviceWidth={deviceWidth}
-      layoutView={layoutView}
-      spacingTokens={spacingTokens}
-      locale={locale}
-      readOnly={readOnly}
-      onLayoutPatch={onLayoutPatch}
+    <Part_shadcn_button
+      size={'sm'}
+      testId={(item as any)?.['testId'] as any}
+      variant={(item as any)?.['variant'] as any}
+      label={(item as any)?.['label'] as any}
+      disabled={disabled}
+      className={'h-7 px-1.5 text-[11px]'}
+      onPress={onPress}
     />
+  )
+})
+
+/** Node "layout-directions" · part shadcn:stack · pages/editor.json */
+const Node_layout_directions = memo(function Node_layout_directions() {
+  const tplRows = (useDerive_layout_editor_view() as any)?.['directions']
+  return (
+    <Part_shadcn_stack className={'grid grid-cols-2 gap-1'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_layout_directions_button
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "layout-direction" · part shadcn:stack · pages/editor.json */
+const Node_layout_direction = memo(function Node_layout_direction() {
+  return (
+    <Part_shadcn_stack gap={'1'}>
+      <Node_layout_direction_label />
+      <Node_layout_directions />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "layout-flex-field-label" · part shadcn:text · pages/editor.json */
+const Node_layout_flex_field_label = memo(function Node_layout_flex_field_label(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['label'] as any}
+      className={'text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "layout-flex-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_layout_flex_trigger = memo(function Node_layout_flex_trigger(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const attr_aria_label = (item as any)?.['label']
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  return (
+    <Part_shadcn_select_trigger
+      size={'sm'}
+      testId={(item as any)?.['testId'] as any}
+      placeholder={(item as any)?.['placeholder'] as any}
+      attrs={attrs}
+      className={'h-7 min-w-0 text-xs'}
+    />
+  )
+})
+
+/** Node "layout-flex-option" · part shadcn:select-item · pages/editor.json */
+const Node_layout_flex_option = memo(function Node_layout_flex_option(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+      className={'text-xs'}
+    />
+  )
+})
+
+/** Node "layout-flex-options" · part shadcn:select-content · pages/editor.json */
+const Node_layout_flex_options = memo(function Node_layout_flex_options(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const tplRows = (item as any)?.['choices']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_layout_flex_option
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "layout-flex-select" · part shadcn:select · pages/editor.json */
+const Node_layout_flex_select = memo(function Node_layout_flex_select(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_layout_editor_view() as any)?.['readOnly']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_apply_layout({ field: (item as any)?.['field'], value: detail })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_select
+      value={(item as any)?.['value'] as any}
+      disabled={disabled}
+      onChange={onChange}
+    >
+      <Node_layout_flex_trigger item={item} itemIndex={itemIndex} />
+      <Node_layout_flex_options item={item} itemIndex={itemIndex} />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "layout-flex-field" · part shadcn:stack · pages/editor.json */
+const Node_layout_flex_field = memo(function Node_layout_flex_field(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack gap={'1'}>
+      <Node_layout_flex_field_label item={item} itemIndex={itemIndex} />
+      <Node_layout_flex_select item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "layout-flex" · part shadcn:stack · pages/editor.json */
+const Node_layout_flex = memo(function Node_layout_flex() {
+  const tplRows = (useDerive_layout_editor_view() as any)?.['flexSelects']
+  return (
+    <Part_shadcn_stack className={'grid min-w-0 grid-cols-2 gap-1.5'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_layout_flex_field
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "layout-align-label" · part shadcn:text · pages/editor.json */
+const Node_layout_align_label = memo(function Node_layout_align_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:layoutAlign')}
+      className={'text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "layout-aligns-button" · part shadcn:button · pages/editor.json */
+const Node_layout_aligns_button = memo(function Node_layout_aligns_button(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_layout_editor_view() as any)?.['readOnly']
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_apply_layout({ field: (item as any)?.['field'], value: (item as any)?.['value'] })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_button
+      size={'sm'}
+      testId={(item as any)?.['testId'] as any}
+      variant={(item as any)?.['variant'] as any}
+      label={(item as any)?.['label'] as any}
+      disabled={disabled}
+      className={'h-7 px-1.5 text-[11px]'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "layout-aligns" · part shadcn:stack · pages/editor.json */
+const Node_layout_aligns = memo(function Node_layout_aligns() {
+  const tplRows = (useDerive_layout_editor_view() as any)?.['aligns']
+  return (
+    <Part_shadcn_stack className={'grid grid-cols-2 gap-1'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_layout_aligns_button
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "layout-align" · part shadcn:stack · pages/editor.json */
+const Node_layout_align = memo(function Node_layout_align() {
+  return (
+    <Part_shadcn_stack gap={'1'}>
+      <Node_layout_align_label />
+      <Node_layout_aligns />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "layout-grid-field-label" · part shadcn:text · pages/editor.json */
+const Node_layout_grid_field_label = memo(function Node_layout_grid_field_label(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['label'] as any}
+      className={'text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "layout-grid-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_layout_grid_trigger = memo(function Node_layout_grid_trigger(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const attr_aria_label = (item as any)?.['label']
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  return (
+    <Part_shadcn_select_trigger
+      size={'sm'}
+      testId={(item as any)?.['testId'] as any}
+      placeholder={(item as any)?.['placeholder'] as any}
+      attrs={attrs}
+      className={'h-7 min-w-0 text-xs'}
+    />
+  )
+})
+
+/** Node "layout-grid-option" · part shadcn:select-item · pages/editor.json */
+const Node_layout_grid_option = memo(function Node_layout_grid_option(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+      className={'text-xs'}
+    />
+  )
+})
+
+/** Node "layout-grid-options" · part shadcn:select-content · pages/editor.json */
+const Node_layout_grid_options = memo(function Node_layout_grid_options(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const tplRows = (item as any)?.['choices']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_layout_grid_option
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "layout-grid-select" · part shadcn:select · pages/editor.json */
+const Node_layout_grid_select = memo(function Node_layout_grid_select(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_layout_editor_view() as any)?.['readOnly']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_apply_layout({ field: (item as any)?.['field'], value: detail })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_select
+      value={(item as any)?.['value'] as any}
+      disabled={disabled}
+      onChange={onChange}
+    >
+      <Node_layout_grid_trigger item={item} itemIndex={itemIndex} />
+      <Node_layout_grid_options item={item} itemIndex={itemIndex} />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "layout-grid-field" · part shadcn:stack · pages/editor.json */
+const Node_layout_grid_field = memo(function Node_layout_grid_field(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack gap={'1'}>
+      <Node_layout_grid_field_label item={item} itemIndex={itemIndex} />
+      <Node_layout_grid_select item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "layout-grid" · part shadcn:stack · pages/editor.json */
+const Node_layout_grid = memo(function Node_layout_grid() {
+  const tplRows = (useDerive_layout_editor_view() as any)?.['gridSelects']
+  return (
+    <Part_shadcn_stack className={'grid min-w-0 grid-cols-2 gap-1.5'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_layout_grid_field
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "layout-container" · part shadcn:stack · pages/editor.json */
+const Node_layout_container = memo(function Node_layout_container() {
+  const cond_0 = (useDerive_layout_editor_view() as any)?.['isContainer']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack gap={'2'} className={'min-w-0'}>
+      <Node_layout_direction />
+      <Node_layout_flex />
+      <Node_layout_align />
+      <Node_layout_grid />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "layout-hint" · part shadcn:text · pages/editor.json */
+const Node_layout_hint = memo(function Node_layout_hint() {
+  const t = useT(i18n)
+  const cond_0 = (useDerive_layout_editor_view() as any)?.['showHint']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:layoutNonContainerHint')}
+      className={'text-[11px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "layout-box-field-label" · part shadcn:text · pages/editor.json */
+const Node_layout_box_field_label = memo(function Node_layout_box_field_label(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['label'] as any}
+      className={'text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "layout-box-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_layout_box_trigger = memo(function Node_layout_box_trigger(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const attr_aria_label = (item as any)?.['label']
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  return (
+    <Part_shadcn_select_trigger
+      size={'sm'}
+      testId={(item as any)?.['testId'] as any}
+      placeholder={(item as any)?.['placeholder'] as any}
+      attrs={attrs}
+      className={'h-7 min-w-0 text-xs'}
+    />
+  )
+})
+
+/** Node "layout-box-option" · part shadcn:select-item · pages/editor.json */
+const Node_layout_box_option = memo(function Node_layout_box_option(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+      className={'text-xs'}
+    />
+  )
+})
+
+/** Node "layout-box-options" · part shadcn:select-content · pages/editor.json */
+const Node_layout_box_options = memo(function Node_layout_box_options(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const tplRows = (item as any)?.['choices']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_layout_box_option
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "layout-box-select" · part shadcn:select · pages/editor.json */
+const Node_layout_box_select = memo(function Node_layout_box_select(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_layout_editor_view() as any)?.['readOnly']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_apply_layout({ field: (item as any)?.['field'], value: detail })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_select
+      value={(item as any)?.['value'] as any}
+      disabled={disabled}
+      onChange={onChange}
+    >
+      <Node_layout_box_trigger item={item} itemIndex={itemIndex} />
+      <Node_layout_box_options item={item} itemIndex={itemIndex} />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "layout-box-field" · part shadcn:stack · pages/editor.json */
+const Node_layout_box_field = memo(function Node_layout_box_field(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack gap={'1'}>
+      <Node_layout_box_field_label item={item} itemIndex={itemIndex} />
+      <Node_layout_box_select item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "layout-box" · part shadcn:stack · pages/editor.json */
+const Node_layout_box = memo(function Node_layout_box() {
+  const tplRows = (useDerive_layout_editor_view() as any)?.['boxSelects']
+  return (
+    <Part_shadcn_stack
+      className={'grid min-w-0 grid-cols-2 gap-1.5 border-t border-border/70 pt-2'}
+    >
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_layout_box_field
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "layout-span-field-label" · part shadcn:text · pages/editor.json */
+const Node_layout_span_field_label = memo(function Node_layout_span_field_label(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['label'] as any}
+      className={'text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "layout-span-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_layout_span_trigger = memo(function Node_layout_span_trigger(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const attr_aria_label = (item as any)?.['label']
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  return (
+    <Part_shadcn_select_trigger
+      size={'sm'}
+      testId={(item as any)?.['testId'] as any}
+      placeholder={(item as any)?.['placeholder'] as any}
+      attrs={attrs}
+      className={'h-7 min-w-0 text-xs'}
+    />
+  )
+})
+
+/** Node "layout-span-option" · part shadcn:select-item · pages/editor.json */
+const Node_layout_span_option = memo(function Node_layout_span_option(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+      className={'text-xs'}
+    />
+  )
+})
+
+/** Node "layout-span-options" · part shadcn:select-content · pages/editor.json */
+const Node_layout_span_options = memo(function Node_layout_span_options(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const tplRows = (item as any)?.['choices']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_layout_span_option
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "layout-span-select" · part shadcn:select · pages/editor.json */
+const Node_layout_span_select = memo(function Node_layout_span_select(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const disabled = (useDerive_layout_editor_view() as any)?.['readOnly']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_apply_layout({ field: (item as any)?.['field'], value: detail })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_select
+      value={(item as any)?.['value'] as any}
+      disabled={disabled}
+      onChange={onChange}
+    >
+      <Node_layout_span_trigger item={item} itemIndex={itemIndex} />
+      <Node_layout_span_options item={item} itemIndex={itemIndex} />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "layout-span-field" · part shadcn:stack · pages/editor.json */
+const Node_layout_span_field = memo(function Node_layout_span_field(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack gap={'1'}>
+      <Node_layout_span_field_label item={item} itemIndex={itemIndex} />
+      <Node_layout_span_select item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "layout-span" · part shadcn:stack · pages/editor.json */
+const Node_layout_span = memo(function Node_layout_span() {
+  const tplRows = (useDerive_layout_editor_view() as any)?.['spanSelects']
+  return (
+    <Part_shadcn_stack className={'grid min-w-0 grid-cols-2 gap-1.5'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_layout_span_field
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "layout-editor" · part shadcn:stack · pages/editor.json */
+const Node_layout_editor = memo(function Node_layout_editor() {
+  const cond_0 = (useDerive_layout_editor_view() as any)?.['visible']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack gap={'2'} className={'min-w-0'}>
+      <Node_layout_breakpoint_row />
+      <Node_layout_container />
+      <Node_layout_hint />
+      <Node_layout_box />
+      <Node_layout_span />
+    </Part_shadcn_stack>
   )
 })
 

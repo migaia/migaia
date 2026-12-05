@@ -1,70 +1,29 @@
 /**
- * Selection depth projection for E4 Phase 1 inspector controls: computes theme spacing tokens,
- * active-breakpoint layout view, bilingual `aria-label` values, and read-only implicit ARIA role
- * for the selected node.
+ * Selection depth projection for the inspector accessibility controls: the bilingual `aria-label`
+ * values and the read-only implicit ARIA role of the selected node.
  */
 import { defineDerive } from '@migaia/part-host'
-import {
-  extractThemeSpacingTokens,
-  readNodeLayoutView,
-  resolveDerivedAriaRole,
-  resolveI18nField,
-  type ILayoutView,
-  type ISpacingTokenOption
-} from '../helpers/e4-ops.ts'
-import { holdsOnlySlots } from '../helpers/layout-page.ts'
+import { resolveDerivedAriaRole, resolveI18nField } from '../helpers/e4-ops.ts'
 import { buildPartLookup, locate, lookupPart } from '../helpers/tree.ts'
 import type { IPage, IState } from '../types.ts'
 
-/** Empty layout view returned when no node is selected. */
-const EMPTY_LAYOUT: ILayoutView = {
-  display: 'flex',
-  direction: 'column',
-  wrap: 'nowrap',
-  gap: '',
-  align: '',
-  justify: '',
-  columns: '',
-  colSpan: '',
-  rowSpan: '',
-  padding: '',
-  margin: '',
-  hidden: false
-}
+/** Accessibility fields of no node. */
+const EMPTY_DEPTH = { ariaLabelZh: '', ariaLabelEn: '', ariaLabelKey: '', derivedRole: '' } as const
 
-/** Projects layout, responsive, and accessibility inspector state for the active node. */
+/** Projects the accessibility inspector state of the active node. */
 export function computeSelectionDepth(stores: {
   readonly draft: { readonly page: IPage | undefined; readonly selected: string | undefined }
   readonly project: { readonly state: IState | undefined }
-  readonly ui: { readonly deviceWidth: 'desktop' | 'tablet' | 'mobile' }
 }) {
   const { page, selected } = stores.draft
   const state = stores.project.state
-  const deviceWidth = stores.ui.deviceWidth ?? 'desktop'
-  const spacingTokens: readonly ISpacingTokenOption[] = extractThemeSpacingTokens(state?.units)
   if (!page || !state || !selected) {
-    return {
-      spacingTokens,
-      layoutView: EMPTY_LAYOUT,
-      isContainer: false,
-      ariaLabelZh: '',
-      ariaLabelEn: '',
-      ariaLabelKey: '',
-      derivedRole: ''
-    }
+    return EMPTY_DEPTH
   }
 
   const located = locate(page.root, selected)
   if (!located) {
-    return {
-      spacingTokens,
-      layoutView: EMPTY_LAYOUT,
-      isContainer: false,
-      ariaLabelZh: '',
-      ariaLabelEn: '',
-      ariaLabelKey: '',
-      derivedRole: ''
-    }
+    return EMPTY_DEPTH
   }
 
   const node = located.node
@@ -74,9 +33,6 @@ export function computeSelectionDepth(stores: {
   const ariaLabel = resolveI18nField(state.units, node.aria?.label)
 
   return {
-    spacingTokens,
-    layoutView: readNodeLayoutView(node, deviceWidth),
-    isContainer: partConfig?.container === true && !holdsOnlySlots(node),
     ariaLabelZh: ariaLabel.zh,
     ariaLabelEn: ariaLabel.en,
     ariaLabelKey: ariaLabel.refKey,
@@ -85,6 +41,6 @@ export function computeSelectionDepth(stores: {
 }
 
 export default defineDerive({
-  reads: ['draft.page', 'draft.selected', 'project.state', 'ui.deviceWidth'],
+  reads: ['draft.page', 'draft.selected', 'project.state'],
   compute: 'computeSelectionDepth'
 })

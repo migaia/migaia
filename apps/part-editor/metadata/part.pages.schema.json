@@ -150,6 +150,7 @@
                 "state-view",
                 "unit-draft-view",
                 "graph-view",
+                "layout-editor-view",
                 "toolbar-view",
                 "dataset-view"
               ]
@@ -567,8 +568,6 @@
             "event-add",
             "studio:audit-table",
             "audit-table",
-            "studio:layout-editor",
-            "layout-editor",
             "studio:code-block",
             "code-block",
             "studio:theme-token-editor",
