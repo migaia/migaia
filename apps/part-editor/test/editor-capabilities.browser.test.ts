@@ -399,7 +399,6 @@ describe('Addendum 29 Item 17: Real-stack Editor capabilities + visible preview 
     await page.keyboard.press('Escape')
     await menu.waitFor({ state: 'hidden', timeout: 5_000 })
 
-
     // 5. Typed binding picker: bind the card title text (`hero-1-title.text`) to `orders-state.total`
     // and assert `3` renders in the card in preview DOM.
     await page.locator('[data-outline-node="hero-1-title"]').click()

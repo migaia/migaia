@@ -1,7 +1,7 @@
 /**
  * Inspector prop rows projection: one row per editable prop of the selected node with its label,
- * the label of its binding and the control its type needs, the bilingual text typed into a text prop, and
- * the read-only lock.
+ * the label of its binding and the control its type needs, the bilingual text typed into a text
+ * prop, and the read-only lock.
  */
 import {
   bindingSourceLabel,

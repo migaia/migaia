@@ -84,9 +84,7 @@ export const SECTIONS: readonly ISectionSpec[] = [
     testId: 'inspector-template',
     title: 'templateTitle',
     hasApply: true,
-    fields: [
-      { field: 'tplRowSubscribe', control: 'switch', label: 'tplRowSubscribe' }
-    ]
+    fields: [{ field: 'tplRowSubscribe', control: 'switch', label: 'tplRowSubscribe' }]
   }
 ]
 

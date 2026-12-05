@@ -100,7 +100,10 @@ async function pick(combobox: Locator, option: RegExp): Promise<void> {
  * production build without `data-address` marks, so the button is found by its accessible name.
  */
 async function undo(page: Page): Promise<void> {
-  await page.getByRole('button', { name: /^(撤销|Undo)$/ }).first().click()
+  await page
+    .getByRole('button', { name: /^(撤销|Undo)$/ })
+    .first()
+    .click()
   await page.waitForTimeout(800)
 }
 

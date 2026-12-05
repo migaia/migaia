@@ -1,8 +1,7 @@
 /**
- * Rows of the binding picker: the host's typed source tree flattened into rows, filtered
- * by the search text and the picker mode, with each kept row's ancestors kept too. Every row knows
- * the binding it writes, whether it can fill the prop and, for a list source, its default item
- * key.
+ * Rows of the binding picker: the host's typed source tree flattened into rows, filtered by the
+ * search text and the picker mode, with each kept row's ancestors kept too. Every row knows the
+ * binding it writes, whether it can fill the prop and, for a list source, its default item key.
  */
 import { defineHelper, type IBindingSourceEntry, type IBindingSourceGroup } from '@migaia/part-host'
 import type { IBindingPickerMode } from '../stores/ui.ts'

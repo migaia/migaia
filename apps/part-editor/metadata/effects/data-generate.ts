@@ -1,6 +1,6 @@
 /**
- * Runs the data section builders on the selected node through the host's edit commands, as one
- * undo step each: columns from the bound source (`columns-from-source`), a form from a model
+ * Runs the data section builders on the selected node through the host's edit commands, as one undo
+ * step each: columns from the bound source (`columns-from-source`), a form from a model
  * (`generate-form`, which then selects the new form), and the empty state of a list template (a
  * text node after the list, shown while the source is empty, its text a new message).
  */
@@ -63,7 +63,11 @@ function requestsOf(page: IPage, nodeId: string, action: IDataAction): IEditRequ
   return [
     {
       command: 'add-node',
-      payload: { page: page.id, afterNodeId: nodeId, node: { id, part: EMPTY_TEXT_PART, when: action.when } }
+      payload: {
+        page: page.id,
+        afterNodeId: nodeId,
+        node: { id, part: EMPTY_TEXT_PART, when: action.when }
+      }
     },
     {
       command: 'set-i18n-text',
@@ -78,7 +82,11 @@ function requestsOf(page: IPage, nodeId: string, action: IDataAction): IEditRequ
 }
 
 /** Records the write status of the builder in the UI. */
-function writeStatus(ctx: IProjectEffectContext<'data-generate'>, ok: boolean | undefined, error?: string) {
+function writeStatus(
+  ctx: IProjectEffectContext<'data-generate'>,
+  ok: boolean | undefined,
+  error?: string
+) {
   ctx.stores.ui.update((u) => ({
     ...u,
     ...(ok === undefined ? { pendingWriteAt: performance.now() } : {}),
