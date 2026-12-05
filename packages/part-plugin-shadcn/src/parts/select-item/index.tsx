@@ -2,9 +2,11 @@
  * Shadcn select option part (`shadcn:select-item`): one option of the enclosing `shadcn:select`.
  * Choosing it makes its non-empty `value` the select value.
  */
+import { useContext } from 'react'
 import { SelectItem } from '../../ui/select.tsx'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
+import { chosenLabel, SelectState } from '../../select-state.ts'
 
 /** Props accepted by `ShadcnSelectItem`. */
 type IShadcnSelectItemProps = {
@@ -53,18 +55,29 @@ export default definePart({
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
 
-/** Radix select item showing `text`. */
+/**
+ * Radix select item showing `text` while the list is open. When chosen, it also writes `text` into
+ * the trigger; while the list is closed that is all it renders.
+ */
 export function ShadcnSelectItem(props: IShadcnSelectItemProps) {
+  /** State of the enclosing select. */
+  const state = useContext(SelectState)
+  /** Chosen text for the trigger, or null. */
+  const label = chosenLabel(state, props.value ?? '', props.text)
+  if (!state.open) return label
   return (
-    <SelectItem
-      value={props.value ?? ''}
-      disabled={props.disabled}
-      className={props.className}
-      style={props.style}
-      {...(props.attrs as object)}
-      {...testIdAttr(props.testId)}
-    >
-      {props.text}
-    </SelectItem>
+    <>
+      {label}
+      <SelectItem
+        value={props.value ?? ''}
+        disabled={props.disabled}
+        className={props.className}
+        style={props.style}
+        {...(props.attrs as object)}
+        {...testIdAttr(props.testId)}
+      >
+        {props.text}
+      </SelectItem>
+    </>
   )
 }

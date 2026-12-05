@@ -63,7 +63,6 @@ export default definePart({
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
 
-/** Radix Collapsible root holding the composed trigger and content. */
 /** Collapsible root: owns the open state and shares it with its trigger and content. */
 export function ShadcnCollapsible(props: IShadcnCollapsibleProps) {
   /** Open state used when the page does not control `open`. */

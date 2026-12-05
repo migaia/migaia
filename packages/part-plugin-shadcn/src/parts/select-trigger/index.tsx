@@ -8,6 +8,7 @@ import { SelectTrigger, SelectValue } from '../../ui/select.tsx'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
 import { SelectRootAttrs } from '../../select-attrs.ts'
+import { SelectState } from '../../select-state.ts'
 
 /** Props accepted by `ShadcnSelectTrigger`. */
 type IShadcnSelectTriggerProps = {
@@ -56,10 +57,16 @@ export default definePart({
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
 
-/** Radix select trigger with the root attributes first and its own on top. */
+/**
+ * Radix select trigger with the root attributes first and its own on top. While a value is chosen
+ * it holds an empty label element that the chosen option fills; otherwise it shows the
+ * placeholder.
+ */
 export function ShadcnSelectTrigger(props: IShadcnSelectTriggerProps) {
   /** Attributes of the enclosing select node. */
   const rootAttrs = useContext(SelectRootAttrs)
+  /** State of the enclosing select; the chosen option writes its text into the label element. */
+  const state = useContext(SelectState)
   return (
     <SelectTrigger
       size={props.size ?? 'default'}
@@ -70,7 +77,9 @@ export function ShadcnSelectTrigger(props: IShadcnSelectTriggerProps) {
       {...testIdAttr(props.testId)}
       {...(props.id === undefined ? undefined : { id: props.id })}
     >
-      <SelectValue placeholder={props.placeholder} />
+      <SelectValue placeholder={props.placeholder}>
+        <span ref={state.setLabelNode} />
+      </SelectValue>
     </SelectTrigger>
   )
 }

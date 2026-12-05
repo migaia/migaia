@@ -4,11 +4,12 @@
  * `shadcn:select-item` per option (usually through a template), inside it. An empty value shows the
  * trigger placeholder.
  */
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Select } from '../../ui/select.tsx'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import type { IShadcnPartInput } from '../../helpers.ts'
 import { SelectRootAttrs } from '../../select-attrs.ts'
+import { SelectState, type ISelectState } from '../../select-state.ts'
 
 /** Props accepted by `ShadcnSelect`. */
 type IShadcnSelectProps = {
@@ -19,7 +20,11 @@ type IShadcnSelectProps = {
 } & IRootProps
 
 export default definePart({
-  escape: { reason: 'wraps Radix Select', kind: 'third-party' },
+  escape: {
+    reason: 'wraps Radix Select and mounts its option list only while open',
+    kind: 'third-party',
+    transient: ['open', 'labelNode']
+  },
   library: 'shadcn',
   component: 'ShadcnSelect',
   container: true,
@@ -39,17 +44,30 @@ export default definePart({
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
 
-/** Radix select that reports the chosen value on `change` and hands its attributes to the trigger. */
+/**
+ * Radix select that reports the chosen value on `change` and hands its attributes to the trigger.
+ * It owns the open state, so the content part builds the option list only while it is open.
+ */
 export function ShadcnSelect(props: IShadcnSelectProps) {
+  /** True while the option list is open. */
+  const [open, setOpen] = useState(false)
+  /** Trigger element showing the chosen option's text. */
+  const [labelNode, setLabelNode] = useState<HTMLElement | null>(null)
+  /** State the trigger, content and options read. */
+  const state: ISelectState = { open, value: props.value ?? '', labelNode, setLabelNode }
   return (
     <SelectRootAttrs.Provider value={(props.attrs as Record<string, unknown> | undefined) ?? {}}>
-      <Select
-        value={props.value ?? ''}
-        disabled={props.disabled}
-        onValueChange={(next) => props.onChange?.(next)}
-      >
-        {props.children}
-      </Select>
+      <SelectState.Provider value={state}>
+        <Select
+          value={state.value}
+          open={open}
+          onOpenChange={setOpen}
+          disabled={props.disabled}
+          onValueChange={(next) => props.onChange?.(next)}
+        >
+          {props.children}
+        </Select>
+      </SelectState.Provider>
     </SelectRootAttrs.Provider>
   )
 }

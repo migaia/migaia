@@ -2,10 +2,11 @@
  * Shadcn select list part (`shadcn:select-content`): the popup list holding the select items
  * metadata composes inside it.
  */
-import type { ReactNode } from 'react'
+import { useContext, type ReactNode } from 'react'
 import { SelectContent } from '../../ui/select.tsx'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
+import { SelectState } from '../../select-state.ts'
 
 /** Props accepted by `ShadcnSelectContent`. */
 type IShadcnSelectContentProps = {
@@ -34,8 +35,14 @@ export default definePart({
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
 
-/** Radix select popup around the items metadata composes. */
+/**
+ * Radix select popup around the items metadata composes. While the select is closed it renders the
+ * items bare, so only the chosen one shows its text in the trigger and no option is built.
+ */
 export function ShadcnSelectContent(props: IShadcnSelectContentProps) {
+  /** State of the enclosing select. */
+  const state = useContext(SelectState)
+  if (!state.open) return <>{props.children}</>
   return (
     <SelectContent
       className={props.className}
