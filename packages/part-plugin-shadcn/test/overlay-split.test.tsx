@@ -50,7 +50,7 @@ import { ShadcnPopoverContent } from '../src/parts/popover-content/index.tsx'
 import { ShadcnPopoverTrigger } from '../src/parts/popover-trigger/index.tsx'
 import popoverPart, { ShadcnPopover } from '../src/parts/popover/index.tsx'
 import { ShadcnSheetContent } from '../src/parts/sheet-content/index.tsx'
-import { ShadcnTooltipContent } from '../src/parts/tooltip-content/index.tsx'
+import tooltipContentPart, { ShadcnTooltipContent } from '../src/parts/tooltip-content/index.tsx'
 import { ShadcnTooltipTrigger } from '../src/parts/tooltip-trigger/index.tsx'
 import tooltipPart, { ShadcnTooltip } from '../src/parts/tooltip/index.tsx'
 
@@ -415,6 +415,25 @@ describe('overlay parts', () => {
       )
     })
     expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  it('shows composed tooltip content in place of its text', () => {
+    mount(
+      h(
+        ShadcnTooltip,
+        { open: true },
+        h(ShadcnTooltipTrigger, null, h('u', null, 'Undo')),
+        h(
+          ShadcnTooltipContent,
+          { text: 'unused' },
+          h('b', { id: 'tip-name' }, 'Undo'),
+          h('kbd', { id: 'tip-keys' }, '⌘Z')
+        )
+      )
+    )
+    expect([find('#tip-name')?.textContent, find('#tip-keys')?.textContent]).toEqual(['Undo', '⌘Z'])
+    expect(testDomWindow.document.body.textContent).not.toContain('unused')
+    expect((tooltipContentPart as { readonly container?: boolean }).container).toBe(true)
   })
 
   it('renders a dropdown item without text as its children only', () => {

@@ -65,8 +65,13 @@ describe('search trigger split', () => {
   it('offers only the glyphs metadata uses', () => {
     expect(iconPart.props.name).toEqual({
       type: 'string',
-      options: ['search', 'chevrons', 'close']
+      options: ['search', 'chevrons', 'close', 'undo', 'redo']
     })
+    expect(
+      ['undo', 'redo'].map((name) =>
+        renderToStaticMarkup(h(ShadcnIcon, { name })).startsWith('<svg')
+      )
+    ).toEqual([true, true])
   })
 
   it('renders composed children after the button label', () => {
