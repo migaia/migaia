@@ -24,14 +24,14 @@
                 "id": "categories-header-title",
                 "part": "shadcn:card-title",
                 "props": {
-                  "text": "Categories, Attributes & Variations"
+                  "text": { "$t": "categories:headerTitle" }
                 }
               },
               {
                 "id": "categories-header-description",
                 "part": "shadcn:card-description",
                 "props": {
-                  "text": "Manage catalog hierarchy (add/rename/move via patch), Valibot category schema, and linked products transfer list."
+                  "text": { "$t": "categories:headerDescription" }
                 }
               }
             ]
@@ -109,7 +109,7 @@
                         "id": "categories-tree-card-title",
                         "part": "shadcn:card-title",
                         "props": {
-                          "text": "Category tree"
+                          "text": { "$t": "categories:treeCardTitle" }
                         }
                       }
                     ]
@@ -132,7 +132,7 @@
                             "id": "cat-draft-input",
                             "part": "shadcn:input",
                             "props": {
-                              "placeholder": "Category name…",
+                              "placeholder": { "$t": "categories:catDraftInputPlaceholder" },
                               "testId": "cat-add-input"
                             },
                             "className": "h-8 flex-1",
@@ -165,7 +165,7 @@
                             "id": "cat-add-child",
                             "part": "shadcn:button",
                             "props": {
-                              "label": "Add child",
+                              "label": { "$t": "categories:catAddChildLabel" },
                               "size": "sm",
                               "testId": "cat-add-btn"
                             },
@@ -186,7 +186,7 @@
                             "id": "cat-rename",
                             "part": "shadcn:button",
                             "props": {
-                              "label": "Rename selected",
+                              "label": { "$t": "categories:catRenameLabel" },
                               "size": "sm",
                               "variant": "outline",
                               "testId": "cat-rename-btn"
@@ -283,7 +283,7 @@
                                     "id": "cat-node-selected",
                                     "part": "shadcn:badge",
                                     "props": {
-                                      "text": "Selected",
+                                      "text": { "$t": "categories:catNodeSelected" },
                                       "variant": "default"
                                     },
                                     "when": {
@@ -305,7 +305,7 @@
                                       "label": "↑",
                                       "variant": "ghost",
                                       "size": "icon-xs",
-                                      "title": "Move up"
+                                      "title": { "$t": "categories:catNodeUpTitle" }
                                     },
                                     "aria": {
                                       "label": "Move up"
@@ -333,7 +333,7 @@
                                       "label": "↓",
                                       "variant": "ghost",
                                       "size": "icon-xs",
-                                      "title": "Move down"
+                                      "title": { "$t": "categories:catNodeDownTitle" }
                                     },
                                     "aria": {
                                       "label": "Move down"
@@ -395,7 +395,7 @@
                         "id": "category-form-title",
                         "part": "shadcn:card-title",
                         "props": {
-                          "text": "Category details"
+                          "text": { "$t": "categories:categoryFormTitle" }
                         }
                       }
                     ]
@@ -433,7 +433,7 @@
                                     "id": "cf-lbl-id",
                                     "part": "shadcn:label",
                                     "props": {
-                                      "text": "Category ID"
+                                      "text": { "$t": "categories:cfLblId" }
                                     },
                                     "bind": {
                                       "htmlFor": {
@@ -493,7 +493,7 @@
                                     "id": "cf-lbl-name",
                                     "part": "shadcn:label",
                                     "props": {
-                                      "text": "Category name"
+                                      "text": { "$t": "categories:cfLblName" }
                                     },
                                     "bind": {
                                       "htmlFor": {
@@ -554,7 +554,7 @@
                                 "id": "cf-lbl-attributesText",
                                 "part": "shadcn:label",
                                 "props": {
-                                  "text": "Attributes (comma-separated)"
+                                  "text": { "$t": "categories:cfLblAttributesText" }
                                 },
                                 "bind": {
                                   "htmlFor": {
@@ -582,7 +582,9 @@
                                 "field": "attributesText",
                                 "part": "shadcn:input",
                                 "props": {
-                                  "placeholder": "Driver Size, ANC Rating",
+                                  "placeholder": {
+                                    "$t": "categories:cfCtlAttributesTextPlaceholder"
+                                  },
                                   "testId": "cat-attrs-input"
                                 }
                               },
@@ -614,7 +616,7 @@
                                 "id": "cf-lbl-variationsText",
                                 "part": "shadcn:label",
                                 "props": {
-                                  "text": "Variation axes (comma-separated)"
+                                  "text": { "$t": "categories:cfLblVariationsText" }
                                 },
                                 "bind": {
                                   "htmlFor": {
@@ -642,7 +644,9 @@
                                 "field": "variationsText",
                                 "part": "shadcn:input",
                                 "props": {
-                                  "placeholder": "Color, Edition",
+                                  "placeholder": {
+                                    "$t": "categories:cfCtlVariationsTextPlaceholder"
+                                  },
                                   "testId": "cat-vars-input"
                                 }
                               },
@@ -702,7 +706,7 @@
                                 "id": "cf-save",
                                 "part": "shadcn:button",
                                 "props": {
-                                  "label": "Save category",
+                                  "label": { "$t": "categories:cfSaveLabel" },
                                   "size": "sm",
                                   "testId": "category-form-submit"
                                 },
@@ -764,7 +768,7 @@
                         "id": "categories-attrs-vars-card-title",
                         "part": "shadcn:card-title",
                         "props": {
-                          "text": "Active Attributes & Variation Axes"
+                          "text": { "$t": "categories:attrsVarsCardTitle" }
                         }
                       }
                     ]
@@ -854,14 +858,14 @@
                         "id": "categories-transfer-card-title",
                         "part": "shadcn:card-title",
                         "props": {
-                          "text": "Linked Products (shadcn:transfer-list Fragment)"
+                          "text": { "$t": "categories:transferCardTitle" }
                         }
                       },
                       {
                         "id": "categories-transfer-card-description",
                         "part": "shadcn:card-description",
                         "props": {
-                          "text": "Assign catalog products to or remove them from the selected category."
+                          "text": { "$t": "categories:transferCardDescription" }
                         }
                       }
                     ]

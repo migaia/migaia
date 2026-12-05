@@ -90,7 +90,7 @@
                         "id": "btn-locale-en",
                         "part": "shadcn:button",
                         "props": {
-                          "label": "EN",
+                          "label": { "$t": "admin:btnLocaleEnLabel" },
                           "variant": "outline",
                           "size": "xs",
                           "testId": "btn-locale-en"
@@ -111,7 +111,7 @@
                         "id": "btn-locale-zh",
                         "part": "shadcn:button",
                         "props": {
-                          "label": "中文",
+                          "label": { "$t": "admin:btnLocaleZhLabel" },
                           "variant": "outline",
                           "size": "xs",
                           "testId": "btn-locale-zh"
@@ -132,7 +132,7 @@
                         "id": "btn-theme-light",
                         "part": "shadcn:button",
                         "props": {
-                          "label": "Light",
+                          "label": { "$t": "admin:btnThemeLightLabel" },
                           "variant": "ghost",
                           "size": "xs",
                           "testId": "btn-theme-light"
@@ -153,7 +153,7 @@
                         "id": "btn-theme-dark",
                         "part": "shadcn:button",
                         "props": {
-                          "label": "Dark",
+                          "label": { "$t": "admin:btnThemeDarkLabel" },
                           "variant": "ghost",
                           "size": "xs",
                           "testId": "btn-theme-dark"
@@ -171,7 +171,7 @@
                         "id": "btn-theme-ocean",
                         "part": "shadcn:button",
                         "props": {
-                          "label": "Ocean",
+                          "label": { "$t": "admin:btnThemeOceanLabel" },
                           "variant": "ghost",
                           "size": "xs",
                           "testId": "btn-theme-ocean"
@@ -209,7 +209,7 @@
                         "id": "btn-cycle-density",
                         "part": "shadcn:button",
                         "props": {
-                          "label": "Density",
+                          "label": { "$t": "admin:btnCycleDensityLabel" },
                           "variant": "outline",
                           "size": "xs",
                           "testId": "btn-cycle-density"
@@ -226,7 +226,7 @@
                         "id": "ctx-operator-currency",
                         "part": "operator-currency-badge",
                         "props": {
-                          "label": "Currency",
+                          "label": { "$t": "admin:currencyLabel" },
                           "testId": "operator-currency-badge",
                           "renderTestId": "operator-currency-renders"
                         },
@@ -238,7 +238,7 @@
                         "id": "ctx-operator-locale",
                         "part": "operator-locale-badge",
                         "props": {
-                          "label": "Locale",
+                          "label": { "$t": "admin:localeLabel" },
                           "testId": "operator-locale-badge",
                           "renderTestId": "operator-locale-renders"
                         },
@@ -250,7 +250,7 @@
                         "id": "ctx-compat-brand",
                         "part": "operator-currency-badge",
                         "props": {
-                          "label": "Brand",
+                          "label": { "$t": "admin:ctxCompatBrandLabel" },
                           "testId": "compat-brand-badge",
                           "renderTestId": "compat-brand-renders"
                         },
@@ -262,7 +262,7 @@
                         "id": "ctx-density-prefs",
                         "part": "operator-currency-badge",
                         "props": {
-                          "label": "Density",
+                          "label": { "$t": "admin:ctxDensityPrefsLabel" },
                           "testId": "density-prefs-badge",
                           "renderTestId": "density-prefs-renders"
                         },
@@ -456,7 +456,7 @@
                     "props": {
                       "regionId": "sidebar",
                       "step": 20,
-                      "label": "Resize navigation sidebar",
+                      "label": { "$t": "admin:sidebarSplitterLabel" },
                       "testId": "admin-splitter"
                     }
                   },

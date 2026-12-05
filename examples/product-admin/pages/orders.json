@@ -26,14 +26,14 @@
                 "id": "orders-toolbar-card-title",
                 "part": "shadcn:card-title",
                 "props": {
-                  "text": "Fulfillment Orders (query-mini · Infinite Scroll · ORDER_LOCKED Catch · Parallel all)"
+                  "text": { "$t": "orders:toolbarCardTitle" }
                 }
               },
               {
                 "id": "orders-toolbar-card-description",
                 "part": "shadcn:card-description",
                 "props": {
-                  "text": "Manage active fulfillment orders with reducer-driven filters, parallel sync, and D12 locked-order recovery."
+                  "text": { "$t": "orders:toolbarCardDescription" }
                 }
               }
             ]
@@ -84,7 +84,7 @@
                         "id": "orders-status-filter-trigger",
                         "part": "shadcn:select-trigger",
                         "props": {
-                          "placeholder": "Status",
+                          "placeholder": { "$t": "orders:statusFilterTriggerPlaceholder" },
                           "size": "sm",
                           "testId": "orders-status-filter"
                         }
@@ -98,7 +98,7 @@
                             "part": "shadcn:select-item",
                             "props": {
                               "value": "all",
-                              "text": "All Statuses"
+                              "text": { "$t": "orders:statusFilterAll" }
                             }
                           },
                           {
@@ -106,7 +106,7 @@
                             "part": "shadcn:select-item",
                             "props": {
                               "value": "pending",
-                              "text": "Pending"
+                              "text": { "$t": "orders:statusFilterPending" }
                             }
                           },
                           {
@@ -114,7 +114,7 @@
                             "part": "shadcn:select-item",
                             "props": {
                               "value": "paid",
-                              "text": "Paid"
+                              "text": { "$t": "orders:statusFilterPaid" }
                             }
                           },
                           {
@@ -122,7 +122,7 @@
                             "part": "shadcn:select-item",
                             "props": {
                               "value": "shipped",
-                              "text": "Shipped"
+                              "text": { "$t": "orders:statusFilterShipped" }
                             }
                           },
                           {
@@ -130,7 +130,7 @@
                             "part": "shadcn:select-item",
                             "props": {
                               "value": "delivered",
-                              "text": "Delivered"
+                              "text": { "$t": "orders:statusFilterDelivered" }
                             }
                           }
                         ]
@@ -141,7 +141,7 @@
                     "id": "orders-search-input",
                     "part": "shadcn:input",
                     "props": {
-                      "placeholder": "Search order # or customer...",
+                      "placeholder": { "$t": "orders:searchInputPlaceholder" },
                       "type": "search",
                       "className": "w-56",
                       "testId": "orders-search-input"
@@ -199,7 +199,7 @@
                     "id": "btn-orders-parallel-sync",
                     "part": "shadcn:button",
                     "props": {
-                      "label": "Sync Orders & Dashboard (all)",
+                      "label": { "$t": "orders:btnOrdersParallelSyncLabel" },
                       "variant": "secondary",
                       "size": "sm",
                       "testId": "btn-orders-parallel-sync"
@@ -228,7 +228,7 @@
                     "id": "btn-advance-locked-order",
                     "part": "shadcn:button",
                     "props": {
-                      "label": "Advance Locked Order",
+                      "label": { "$t": "orders:btnAdvanceLockedOrderLabel" },
                       "variant": "destructive",
                       "size": "sm",
                       "testId": "btn-advance-locked-order"
@@ -331,35 +331,35 @@
                             "id": "oh-number",
                             "part": "shadcn:table-head",
                             "props": {
-                              "text": "Order #"
+                              "text": { "$t": "orders:ohNumber" }
                             }
                           },
                           {
                             "id": "oh-customer",
                             "part": "shadcn:table-head",
                             "props": {
-                              "text": "Customer"
+                              "text": { "$t": "orders:ohCustomer" }
                             }
                           },
                           {
                             "id": "oh-warehouse",
                             "part": "shadcn:table-head",
                             "props": {
-                              "text": "Warehouse"
+                              "text": { "$t": "orders:ohWarehouse" }
                             }
                           },
                           {
                             "id": "oh-status",
                             "part": "shadcn:table-head",
                             "props": {
-                              "text": "Status"
+                              "text": { "$t": "orders:ohStatus" }
                             }
                           },
                           {
                             "id": "oh-total",
                             "part": "shadcn:table-head",
                             "props": {
-                              "text": "Total",
+                              "text": { "$t": "orders:ohTotal" },
                               "align": "right"
                             }
                           },
@@ -367,7 +367,7 @@
                             "id": "oh-items",
                             "part": "shadcn:table-head",
                             "props": {
-                              "text": "Items",
+                              "text": { "$t": "orders:ohItems" },
                               "align": "right"
                             }
                           },
@@ -421,7 +421,7 @@
                                 "id": "order-locked",
                                 "part": "shadcn:badge",
                                 "props": {
-                                  "text": "Locked",
+                                  "text": { "$t": "orders:orderLocked" },
                                   "variant": "destructive"
                                 },
                                 "className": "ml-1.5",
@@ -546,7 +546,7 @@
                                 "id": "order-advance",
                                 "part": "shadcn:button",
                                 "props": {
-                                  "label": "Advance",
+                                  "label": { "$t": "orders:orderAdvanceLabel" },
                                   "variant": "outline",
                                   "size": "xs"
                                 },

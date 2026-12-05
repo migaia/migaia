@@ -25,14 +25,14 @@
                 "id": "products-toolbar-card-title",
                 "part": "shadcn:card-title",
                 "props": {
-                  "text": "Products Catalog"
+                  "text": { "$t": "products:toolbarCardTitle" }
                 }
               },
               {
                 "id": "products-toolbar-card-description",
                 "part": "shadcn:card-description",
                 "props": {
-                  "text": "Filterable TanStack Query catalog with CSV download, Zustand bulk tray, and Jotai-backed D22 New-Product dialogs."
+                  "text": { "$t": "products:toolbarCardDescription" }
                 }
               }
             ]
@@ -134,7 +134,7 @@
                         "part": "router:link",
                         "props": {
                           "to": "/products/prod-1001",
-                          "label": "Flagship: Aurora ANC",
+                          "label": { "$t": "products:flagshipLinkLabel" },
                           "prefetch": "intent",
                           "className": "text-xs font-medium text-primary hover:underline",
                           "testId": "flagship-prefetch-link"
@@ -273,7 +273,7 @@
             "id": "products-export-progress-caption",
             "part": "shadcn:text",
             "props": {
-              "text": "CSV Export Transfer Progress",
+              "text": { "$t": "products:exportProgressCaption" },
               "variant": "muted",
               "size": "xs"
             }
@@ -298,7 +298,7 @@
         "id": "products-export-progress",
         "part": "shadcn:progress",
         "props": {
-          "label": "CSV Export Transfer Progress",
+          "label": { "$t": "products:exportProgressLabel" },
           "max": 100,
           "testId": "products-export-progress"
         },
@@ -321,7 +321,7 @@
                 "id": "products-filters-card-title",
                 "part": "shadcn:card-title",
                 "props": {
-                  "text": "Catalog Filters (8 Dimensions · Auto Page Reset)"
+                  "text": { "$t": "products:filtersCardTitle" }
                 }
               }
             ]
@@ -337,7 +337,7 @@
                 "id": "filter-search",
                 "part": "shadcn:input",
                 "props": {
-                  "placeholder": "Search title / SKU...",
+                  "placeholder": { "$t": "products:filterSearchPlaceholder" },
                   "type": "search",
                   "testId": "filter-search"
                 },
@@ -394,7 +394,7 @@
                     "id": "filter-category-trigger",
                     "part": "shadcn:select-trigger",
                     "props": {
-                      "placeholder": "Category",
+                      "placeholder": { "$t": "products:filterCategoryTriggerPlaceholder" },
                       "size": "sm",
                       "testId": "filter-category"
                     }
@@ -408,7 +408,7 @@
                         "part": "shadcn:select-item",
                         "props": {
                           "value": "all",
-                          "text": "All Categories"
+                          "text": { "$t": "products:filterCategoryAll" }
                         }
                       },
                       {
@@ -416,7 +416,7 @@
                         "part": "shadcn:select-item",
                         "props": {
                           "value": "audio",
-                          "text": "Audio"
+                          "text": { "$t": "products:filterCategoryAudio" }
                         }
                       },
                       {
@@ -424,7 +424,7 @@
                         "part": "shadcn:select-item",
                         "props": {
                           "value": "wearables",
-                          "text": "Wearables"
+                          "text": { "$t": "products:filterCategoryWearables" }
                         }
                       },
                       {
@@ -432,7 +432,7 @@
                         "part": "shadcn:select-item",
                         "props": {
                           "value": "computing",
-                          "text": "Computing"
+                          "text": { "$t": "products:filterCategoryComputing" }
                         }
                       },
                       {
@@ -440,7 +440,7 @@
                         "part": "shadcn:select-item",
                         "props": {
                           "value": "home",
-                          "text": "Smart Home"
+                          "text": { "$t": "products:filterCategoryHome" }
                         }
                       },
                       {
@@ -448,7 +448,7 @@
                         "part": "shadcn:select-item",
                         "props": {
                           "value": "accessories",
-                          "text": "Accessories"
+                          "text": { "$t": "products:filterCategoryAccessories" }
                         }
                       }
                     ]
@@ -485,7 +485,7 @@
                     "id": "filter-promotion-trigger",
                     "part": "shadcn:select-trigger",
                     "props": {
-                      "placeholder": "Promotion",
+                      "placeholder": { "$t": "products:filterPromotionTriggerPlaceholder" },
                       "size": "sm",
                       "testId": "filter-promotion"
                     }
@@ -499,7 +499,7 @@
                         "part": "shadcn:select-item",
                         "props": {
                           "value": "all",
-                          "text": "Promotion: All"
+                          "text": { "$t": "products:filterPromotionAll" }
                         }
                       },
                       {
@@ -507,7 +507,7 @@
                         "part": "shadcn:select-item",
                         "props": {
                           "value": "true",
-                          "text": "On Promotion"
+                          "text": { "$t": "products:filterPromotionTrue" }
                         }
                       },
                       {
@@ -515,7 +515,7 @@
                         "part": "shadcn:select-item",
                         "props": {
                           "value": "false",
-                          "text": "Regular Price"
+                          "text": { "$t": "products:filterPromotionFalse" }
                         }
                       }
                     ]
@@ -552,7 +552,7 @@
                     "id": "filter-gift-trigger",
                     "part": "shadcn:select-trigger",
                     "props": {
-                      "placeholder": "Gift",
+                      "placeholder": { "$t": "products:filterGiftTriggerPlaceholder" },
                       "size": "sm",
                       "testId": "filter-gift"
                     }
@@ -566,7 +566,7 @@
                         "part": "shadcn:select-item",
                         "props": {
                           "value": "all",
-                          "text": "Gift: All"
+                          "text": { "$t": "products:filterGiftAll" }
                         }
                       },
                       {
@@ -574,7 +574,7 @@
                         "part": "shadcn:select-item",
                         "props": {
                           "value": "true",
-                          "text": "Gift Eligible"
+                          "text": { "$t": "products:filterGiftTrue" }
                         }
                       },
                       {
@@ -582,7 +582,7 @@
                         "part": "shadcn:select-item",
                         "props": {
                           "value": "false",
-                          "text": "Non-Gift"
+                          "text": { "$t": "products:filterGiftFalse" }
                         }
                       }
                     ]
@@ -619,7 +619,7 @@
                     "id": "filter-stock-trigger",
                     "part": "shadcn:select-trigger",
                     "props": {
-                      "placeholder": "Stock Status",
+                      "placeholder": { "$t": "products:filterStockTriggerPlaceholder" },
                       "size": "sm",
                       "testId": "filter-stock"
                     }
@@ -633,7 +633,7 @@
                         "part": "shadcn:select-item",
                         "props": {
                           "value": "all",
-                          "text": "Stock: All"
+                          "text": { "$t": "products:filterStockAll" }
                         }
                       },
                       {
@@ -641,7 +641,7 @@
                         "part": "shadcn:select-item",
                         "props": {
                           "value": "in-stock",
-                          "text": "In Stock"
+                          "text": { "$t": "products:filterStockInStock" }
                         }
                       },
                       {
@@ -649,7 +649,7 @@
                         "part": "shadcn:select-item",
                         "props": {
                           "value": "low",
-                          "text": "Low Stock"
+                          "text": { "$t": "products:filterStockLow" }
                         }
                       },
                       {
@@ -657,7 +657,7 @@
                         "part": "shadcn:select-item",
                         "props": {
                           "value": "out",
-                          "text": "Out of Stock"
+                          "text": { "$t": "products:filterStockOut" }
                         }
                       }
                     ]
@@ -668,7 +668,7 @@
                 "id": "filter-min-price",
                 "part": "shadcn:input",
                 "props": {
-                  "placeholder": "Min Price ($)",
+                  "placeholder": { "$t": "products:filterMinPricePlaceholder" },
                   "type": "number",
                   "testId": "filter-min-price"
                 },
@@ -699,7 +699,7 @@
                 "id": "filter-max-price",
                 "part": "shadcn:input",
                 "props": {
-                  "placeholder": "Max Price ($)",
+                  "placeholder": { "$t": "products:filterMaxPricePlaceholder" },
                   "type": "number",
                   "testId": "filter-max-price"
                 },
@@ -756,7 +756,7 @@
                     "id": "filter-listing-time-trigger",
                     "part": "shadcn:select-trigger",
                     "props": {
-                      "placeholder": "Listing Time",
+                      "placeholder": { "$t": "products:filterListingTimeTriggerPlaceholder" },
                       "size": "sm",
                       "testId": "filter-listing-time"
                     }
@@ -770,7 +770,7 @@
                         "part": "shadcn:select-item",
                         "props": {
                           "value": "all",
-                          "text": "Listing: Any Time"
+                          "text": { "$t": "products:filterListingTimeAll" }
                         }
                       },
                       {
@@ -778,7 +778,7 @@
                         "part": "shadcn:select-item",
                         "props": {
                           "value": "2026-06-01",
-                          "text": "Since Jun 2026"
+                          "text": { "$t": "products:filterListingTime20260601" }
                         }
                       },
                       {
@@ -786,7 +786,7 @@
                         "part": "shadcn:select-item",
                         "props": {
                           "value": "2026-09-01",
-                          "text": "Since Sep 2026"
+                          "text": { "$t": "products:filterListingTime20260901" }
                         }
                       }
                     ]
@@ -823,7 +823,7 @@
                     "id": "filter-promo-time-trigger",
                     "part": "shadcn:select-trigger",
                     "props": {
-                      "placeholder": "Promo Time",
+                      "placeholder": { "$t": "products:filterPromoTimeTriggerPlaceholder" },
                       "size": "sm",
                       "testId": "filter-promo-time"
                     }
@@ -837,7 +837,7 @@
                         "part": "shadcn:select-item",
                         "props": {
                           "value": "all",
-                          "text": "Promo Window: Any"
+                          "text": { "$t": "products:filterPromoTimeAll" }
                         }
                       },
                       {
@@ -845,7 +845,7 @@
                         "part": "shadcn:select-item",
                         "props": {
                           "value": "2026-10-01",
-                          "text": "Oct 2026+"
+                          "text": { "$t": "products:filterPromoTime20261001" }
                         }
                       },
                       {
@@ -853,7 +853,7 @@
                         "part": "shadcn:select-item",
                         "props": {
                           "value": "2026-11-01",
-                          "text": "Nov 2026+"
+                          "text": { "$t": "products:filterPromoTime20261101" }
                         }
                       }
                     ]
@@ -899,7 +899,7 @@
                         "id": "filter-banned-trigger",
                         "part": "shadcn:select-trigger",
                         "props": {
-                          "placeholder": "Banned",
+                          "placeholder": { "$t": "products:filterBannedTriggerPlaceholder" },
                           "size": "sm",
                           "testId": "filter-banned"
                         }
@@ -913,7 +913,7 @@
                             "part": "shadcn:select-item",
                             "props": {
                               "value": "all",
-                              "text": "Banned: All"
+                              "text": { "$t": "products:filterBannedAll" }
                             }
                           },
                           {
@@ -921,7 +921,7 @@
                             "part": "shadcn:select-item",
                             "props": {
                               "value": "true",
-                              "text": "Banned Only"
+                              "text": { "$t": "products:filterBannedTrue" }
                             }
                           },
                           {
@@ -929,7 +929,7 @@
                             "part": "shadcn:select-item",
                             "props": {
                               "value": "false",
-                              "text": "Active Only"
+                              "text": { "$t": "products:filterBannedFalse" }
                             }
                           }
                         ]
@@ -940,7 +940,7 @@
                     "id": "btn-reset-filters",
                     "part": "shadcn:button",
                     "props": {
-                      "label": "Reset",
+                      "label": { "$t": "products:btnResetFiltersLabel" },
                       "variant": "ghost",
                       "size": "sm",
                       "testId": "btn-reset-filters"
@@ -985,7 +985,7 @@
                 "id": "bulk-tray-card-title",
                 "part": "shadcn:card-title",
                 "props": {
-                  "text": "Bulk Edit Tray (Zustand Store)"
+                  "text": { "$t": "products:bulkTrayCardTitle" }
                 }
               }
             ]
@@ -1020,7 +1020,7 @@
                         "id": "bulk-tray-progress-caption",
                         "part": "shadcn:text",
                         "props": {
-                          "text": "Selected Products (of 20/page)",
+                          "text": { "$t": "products:bulkTrayProgressCaption" },
                           "variant": "muted",
                           "size": "xs"
                         }
@@ -1045,7 +1045,7 @@
                     "id": "bulk-tray-progress",
                     "part": "shadcn:progress",
                     "props": {
-                      "label": "Selected Products (of 20/page)",
+                      "label": { "$t": "products:bulkTrayProgressLabel" },
                       "max": 20,
                       "testId": "bulk-tray-count"
                     },
@@ -1086,7 +1086,7 @@
                     "id": "btn-bulk-promote",
                     "part": "shadcn:button",
                     "props": {
-                      "label": "Batch Promote Selected",
+                      "label": { "$t": "products:btnBulkPromoteLabel" },
                       "variant": "default",
                       "size": "sm",
                       "testId": "btn-bulk-promote"
@@ -1109,7 +1109,7 @@
                     "id": "btn-bulk-clear",
                     "part": "shadcn:button",
                     "props": {
-                      "label": "Clear Selection",
+                      "label": { "$t": "products:btnBulkClearLabel" },
                       "variant": "outline",
                       "size": "sm",
                       "testId": "btn-bulk-clear"
@@ -1170,28 +1170,28 @@
                             "id": "ph-sku",
                             "part": "shadcn:table-head",
                             "props": {
-                              "text": "SKU"
+                              "text": { "$t": "products:phSku" }
                             }
                           },
                           {
                             "id": "ph-product",
                             "part": "shadcn:table-head",
                             "props": {
-                              "text": "Product"
+                              "text": { "$t": "products:phProduct" }
                             }
                           },
                           {
                             "id": "ph-category",
                             "part": "shadcn:table-head",
                             "props": {
-                              "text": "Category"
+                              "text": { "$t": "products:phCategory" }
                             }
                           },
                           {
                             "id": "ph-price",
                             "part": "shadcn:table-head",
                             "props": {
-                              "text": "Price",
+                              "text": { "$t": "products:phPrice" },
                               "align": "right"
                             }
                           },
@@ -1199,14 +1199,14 @@
                             "id": "ph-stock",
                             "part": "shadcn:table-head",
                             "props": {
-                              "text": "Inventory"
+                              "text": { "$t": "products:phStock" }
                             }
                           },
                           {
                             "id": "ph-flags",
                             "part": "shadcn:table-head",
                             "props": {
-                              "text": "Flags"
+                              "text": { "$t": "products:phFlags" }
                             }
                           }
                         ]
@@ -1300,7 +1300,7 @@
                                         "id": "product-sku-copy",
                                         "part": "shadcn:button",
                                         "props": {
-                                          "label": "Copy",
+                                          "label": { "$t": "products:productSkuCopyLabel" },
                                           "variant": "ghost",
                                           "size": "xs"
                                         },
@@ -1324,7 +1324,7 @@
                                     "id": "product-sku-copy-hint",
                                     "part": "shadcn:tooltip-content",
                                     "props": {
-                                      "text": "Copy SKU code",
+                                      "text": { "$t": "products:productSkuCopyHint" },
                                       "side": "bottom"
                                     }
                                   }
@@ -1438,7 +1438,7 @@
                                 "id": "product-flag-promo",
                                 "part": "shadcn:badge",
                                 "props": {
-                                  "text": "Promo",
+                                  "text": { "$t": "products:productFlagPromo" },
                                   "variant": "default"
                                 },
                                 "when": {
@@ -1449,7 +1449,7 @@
                                 "id": "product-flag-gift",
                                 "part": "shadcn:badge",
                                 "props": {
-                                  "text": "Gift",
+                                  "text": { "$t": "products:productFlagGift" },
                                   "variant": "secondary"
                                 },
                                 "when": {
@@ -1460,7 +1460,7 @@
                                 "id": "product-flag-banned",
                                 "part": "shadcn:badge",
                                 "props": {
-                                  "text": "Banned",
+                                  "text": { "$t": "products:productFlagBanned" },
                                   "variant": "destructive"
                                 },
                                 "when": {
@@ -1505,7 +1505,7 @@
                     "id": "products-empty-title",
                     "part": "shadcn:text",
                     "props": {
-                      "text": "No products match",
+                      "text": { "$t": "products:emptyTitle" },
                       "size": "sm",
                       "className": "font-medium"
                     }
@@ -1514,7 +1514,7 @@
                     "id": "products-empty-description",
                     "part": "shadcn:text",
                     "props": {
-                      "text": "Clear a filter or widen the price range.",
+                      "text": { "$t": "products:emptyDescription" },
                       "variant": "muted",
                       "size": "xs",
                       "className": "max-w-xs"
@@ -1531,7 +1531,7 @@
         "part": "shadcn:pagination",
         "props": {
           "testId": "products-pagination",
-          "ariaLabel": "pagination",
+          "ariaLabel": { "$t": "products:paginationBarAriaLabel" },
           "className": "justify-end"
         },
         "bind": {
@@ -1566,8 +1566,8 @@
             "id": "products-pagination-previous",
             "part": "shadcn:pagination-previous",
             "props": {
-              "text": "Prev",
-              "ariaLabel": "Previous page"
+              "text": { "$t": "products:paginationPrevious" },
+              "ariaLabel": { "$t": "products:paginationPreviousAriaLabel" }
             },
             "bind": {
               "page": {
@@ -1638,7 +1638,7 @@
                   ]
                 },
                 "props": {
-                  "label": "More pages"
+                  "label": { "$t": "products:paginationGapLabel" }
                 }
               }
             ]
@@ -1647,8 +1647,8 @@
             "id": "products-pagination-next",
             "part": "shadcn:pagination-next",
             "props": {
-              "text": "Next",
-              "ariaLabel": "Next page"
+              "text": { "$t": "products:paginationNext" },
+              "ariaLabel": { "$t": "products:paginationNextAriaLabel" }
             },
             "bind": {
               "page": {
@@ -1721,7 +1721,7 @@
                     "id": "products-new-dialog-title",
                     "part": "shadcn:dialog-title",
                     "props": {
-                      "text": "Create new product"
+                      "text": { "$t": "products:newDialogTitle" }
                     }
                   }
                 ]
@@ -1738,7 +1738,7 @@
                     "id": "np-engine-rhf",
                     "part": "shadcn:button",
                     "props": {
-                      "label": "RHF + Zod",
+                      "label": { "$t": "products:npEngineRhfLabel" },
                       "size": "sm",
                       "variant": "outline",
                       "testId": "new-product-engine-rhf"
@@ -1761,7 +1761,7 @@
                     "id": "np-engine-builtin",
                     "part": "shadcn:button",
                     "props": {
-                      "label": "Built-in + Valibot",
+                      "label": { "$t": "products:npEngineBuiltinLabel" },
                       "size": "sm",
                       "variant": "outline",
                       "testId": "new-product-engine-builtin"
@@ -1807,7 +1807,7 @@
                     "id": "np-form-rhf-hint",
                     "part": "shadcn:text",
                     "props": {
-                      "text": "Engine: react-hook-form + Zod (Standard Schema)",
+                      "text": { "$t": "products:npFormRhfHint" },
                       "variant": "muted"
                     }
                   },
@@ -1842,7 +1842,7 @@
                     "id": "np-form-builtin-hint",
                     "part": "shadcn:text",
                     "props": {
-                      "text": "Engine: built-in FormRuntime + Valibot (Standard Schema)",
+                      "text": { "$t": "products:npFormBuiltinHint" },
                       "variant": "muted"
                     }
                   },
@@ -1857,7 +1857,7 @@
                 "id": "products-new-dialog-close",
                 "part": "shadcn:dialog-close",
                 "props": {
-                  "label": "Close"
+                  "label": { "$t": "products:newDialogCloseLabel" }
                 }
               }
             ]

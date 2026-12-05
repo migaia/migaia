@@ -33,14 +33,14 @@
                 "id": "product-detail-header-title",
                 "part": "shadcn:card-title",
                 "props": {
-                  "text": "Product Detail, 3D Preview & Virtualized SKU Matrix"
+                  "text": { "$t": "detail:headerTitle" }
                 }
               },
               {
                 "id": "product-detail-header-description",
                 "part": "shadcn:card-description",
                 "props": {
-                  "text": "Route loader + action + leaveGuard + RHF/Zod SPU form + Three.js boundary + rowSubscribe virtualized SKU table."
+                  "text": { "$t": "detail:headerDescription" }
                 }
               }
             ]
@@ -157,7 +157,7 @@
                     "part": "router:link",
                     "props": {
                       "to": "/products",
-                      "label": "Back to Catalog",
+                      "label": { "$t": "detail:backProductsLabel" },
                       "className": "rounded-md border px-2.5 py-1 text-xs font-medium hover:bg-accent",
                       "testId": "detail-back-products"
                     }
@@ -166,7 +166,7 @@
                     "id": "btn-toggle-conflict",
                     "part": "shadcn:button",
                     "props": {
-                      "label": "Arm SKU_CONFLICT",
+                      "label": { "$t": "detail:btnToggleConflictLabel" },
                       "variant": "outline",
                       "size": "sm",
                       "testId": "btn-toggle-conflict"
@@ -207,10 +207,7 @@
                           },
                           {
                             "transaction": {
-                              "stores": [
-                                "sku-editor",
-                                "admin-ui"
-                              ],
+                              "stores": ["sku-editor", "admin-ui"],
                               "steps": [
                                 {
                                   "set": {
@@ -284,7 +281,7 @@
                     "id": "detail-spu-form-title",
                     "part": "shadcn:card-title",
                     "props": {
-                      "text": "Product details"
+                      "text": { "$t": "detail:spuFormTitle" }
                     }
                   }
                 ]
@@ -322,7 +319,7 @@
                                 "id": "spu-lbl-name",
                                 "part": "shadcn:label",
                                 "props": {
-                                  "text": "Title"
+                                  "text": { "$t": "detail:spuLblName" }
                                 },
                                 "bind": {
                                   "htmlFor": {
@@ -381,7 +378,7 @@
                                 "id": "spu-lbl-sku",
                                 "part": "shadcn:label",
                                 "props": {
-                                  "text": "SPU code"
+                                  "text": { "$t": "detail:spuLblSku" }
                                 },
                                 "bind": {
                                   "htmlFor": {
@@ -441,7 +438,7 @@
                                 "id": "spu-lbl-brand",
                                 "part": "shadcn:label",
                                 "props": {
-                                  "text": "Brand"
+                                  "text": { "$t": "detail:spuLblBrand" }
                                 },
                                 "bind": {
                                   "htmlFor": {
@@ -500,7 +497,7 @@
                                 "id": "spu-lbl-categoryId",
                                 "part": "shadcn:label",
                                 "props": {
-                                  "text": "Category"
+                                  "text": { "$t": "detail:spuLblCategoryId" }
                                 },
                                 "bind": {
                                   "htmlFor": {
@@ -532,7 +529,9 @@
                                     "id": "spu-ctl-categoryId-trigger",
                                     "part": "shadcn:select-trigger",
                                     "props": {
-                                      "placeholder": "Choose a category",
+                                      "placeholder": {
+                                        "$t": "detail:spuCtlCategoryIdTriggerPlaceholder"
+                                      },
                                       "testId": "spu-category-select"
                                     }
                                   },
@@ -602,7 +601,7 @@
                                 "id": "spu-lbl-price",
                                 "part": "shadcn:label",
                                 "props": {
-                                  "text": "Base price"
+                                  "text": { "$t": "detail:spuLblPrice" }
                                 },
                                 "bind": {
                                   "htmlFor": {
@@ -662,7 +661,7 @@
                                 "id": "spu-lbl-stock",
                                 "part": "shadcn:label",
                                 "props": {
-                                  "text": "Warehouse stock"
+                                  "text": { "$t": "detail:spuLblStock" }
                                 },
                                 "bind": {
                                   "htmlFor": {
@@ -722,7 +721,7 @@
                                 "id": "spu-lbl-status",
                                 "part": "shadcn:label",
                                 "props": {
-                                  "text": "Catalog status"
+                                  "text": { "$t": "detail:spuLblStatus" }
                                 },
                                 "bind": {
                                   "htmlFor": {
@@ -766,7 +765,7 @@
                                         "part": "shadcn:select-item",
                                         "props": {
                                           "value": "active",
-                                          "text": "Active"
+                                          "text": { "$t": "detail:spuCtlStatusActive" }
                                         }
                                       },
                                       {
@@ -774,7 +773,7 @@
                                         "part": "shadcn:select-item",
                                         "props": {
                                           "value": "draft",
-                                          "text": "Draft"
+                                          "text": { "$t": "detail:spuCtlStatusDraft" }
                                         }
                                       },
                                       {
@@ -782,7 +781,7 @@
                                         "part": "shadcn:select-item",
                                         "props": {
                                           "value": "archived",
-                                          "text": "Archived"
+                                          "text": { "$t": "detail:spuCtlStatusArchived" }
                                         }
                                       }
                                     ]
@@ -821,7 +820,7 @@
                             "id": "spu-upload-btn",
                             "part": "shadcn:button",
                             "props": {
-                              "label": "Upload hero image",
+                              "label": { "$t": "detail:spuUploadBtnLabel" },
                               "variant": "outline",
                               "size": "sm",
                               "testId": "spu-upload-btn"
@@ -911,7 +910,7 @@
                             "id": "spu-save",
                             "part": "shadcn:button",
                             "props": {
-                              "label": "Save details",
+                              "label": { "$t": "detail:spuSaveLabel" },
                               "size": "sm",
                               "testId": "spu-save-btn"
                             },
@@ -967,7 +966,7 @@
                     "id": "detail-3d-card-title",
                     "part": "shadcn:card-title",
                     "props": {
-                      "text": "3D product preview"
+                      "text": { "$t": "detail:n3dCardTitle" }
                     }
                   }
                 ]
@@ -1018,7 +1017,7 @@
                         "part": "shadcn:toggle-group-item",
                         "props": {
                           "value": "icosahedron",
-                          "text": "Standard edition"
+                          "text": { "$t": "detail:n3dAssetIcosahedron" }
                         }
                       },
                       {
@@ -1026,7 +1025,7 @@
                         "part": "shadcn:toggle-group-item",
                         "props": {
                           "value": "torus",
-                          "text": "Collector edition"
+                          "text": { "$t": "detail:n3dAssetTorus" }
                         }
                       },
                       {
@@ -1034,7 +1033,7 @@
                         "part": "shadcn:toggle-group-item",
                         "props": {
                           "value": "obj-scan",
-                          "text": "Legacy scan (.obj)"
+                          "text": { "$t": "detail:n3dAssetObjScan" }
                         }
                       }
                     ]
@@ -1094,7 +1093,7 @@
                 "id": "detail-variations-bulk-card-title",
                 "part": "shadcn:card-title",
                 "props": {
-                  "text": "Variation Axes (Incremental Cartesian) & Bulk Column Actions"
+                  "text": { "$t": "detail:variationsBulkCardTitle" }
                 }
               }
             ]
@@ -1120,7 +1119,7 @@
                     "id": "btn-add-color",
                     "part": "shadcn:button",
                     "props": {
-                      "label": "+ Add Color: Crimson Matte",
+                      "label": { "$t": "detail:btnAddColorLabel" },
                       "variant": "outline",
                       "size": "sm",
                       "testId": "btn-add-color"
@@ -1144,7 +1143,7 @@
                     "id": "btn-add-edition",
                     "part": "shadcn:button",
                     "props": {
-                      "label": "+ Add Edition: Collector 256GB",
+                      "label": { "$t": "detail:btnAddEditionLabel" },
                       "variant": "outline",
                       "size": "sm",
                       "testId": "btn-add-edition"
@@ -1168,7 +1167,7 @@
                     "id": "btn-add-region",
                     "part": "shadcn:button",
                     "props": {
-                      "label": "+ Add Region: JP Retail",
+                      "label": { "$t": "detail:btnAddRegionLabel" },
                       "variant": "outline",
                       "size": "sm",
                       "testId": "btn-add-region"
@@ -1263,7 +1262,7 @@
                       "select": "showBulkWarehouse"
                     },
                     "props": {
-                      "label": "Set All Warehouse -> Tokyo",
+                      "label": { "$t": "detail:btnBulkWarehouseLabel" },
                       "variant": "outline",
                       "size": "sm",
                       "testId": "btn-bulk-warehouse"
@@ -1286,7 +1285,7 @@
                     "id": "btn-patch-match-pin",
                     "part": "shadcn:button",
                     "props": {
-                      "label": "Pin SKU #2 Top (Patch Match)",
+                      "label": { "$t": "detail:btnPatchMatchPinLabel" },
                       "variant": "ghost",
                       "size": "sm",
                       "testId": "btn-patch-match-pin"
@@ -1331,14 +1330,14 @@
                 "id": "detail-sku-table-card-title",
                 "part": "shadcn:card-title",
                 "props": {
-                  "text": "Editable SKU Table (rowSubscribe + Virtualized 44px Rows)"
+                  "text": { "$t": "detail:skuTableCardTitle" }
                 }
               },
               {
                 "id": "detail-sku-table-card-description",
                 "part": "shadcn:card-description",
                 "props": {
-                  "text": "Editing a single cell re-renders only that row; copy button writes SKU to clipboard."
+                  "text": { "$t": "detail:skuTableCardDescription" }
                 }
               }
             ]
@@ -1363,7 +1362,7 @@
                     "id": "sku-hdr-code",
                     "part": "shadcn:text",
                     "props": {
-                      "text": "SKU / Renders",
+                      "text": { "$t": "detail:skuHdrCode" },
                       "variant": "muted"
                     }
                   },
@@ -1371,7 +1370,7 @@
                     "id": "sku-hdr-variant",
                     "part": "shadcn:text",
                     "props": {
-                      "text": "Variant",
+                      "text": { "$t": "detail:skuHdrVariant" },
                       "variant": "muted"
                     }
                   },
@@ -1379,7 +1378,7 @@
                     "id": "sku-hdr-price",
                     "part": "shadcn:text",
                     "props": {
-                      "text": "Price",
+                      "text": { "$t": "detail:skuHdrPrice" },
                       "variant": "muted"
                     }
                   },
@@ -1387,7 +1386,7 @@
                     "id": "sku-hdr-stock",
                     "part": "shadcn:text",
                     "props": {
-                      "text": "Stock",
+                      "text": { "$t": "detail:skuHdrStock" },
                       "variant": "muted"
                     }
                   },
@@ -1395,7 +1394,7 @@
                     "id": "sku-hdr-wh",
                     "part": "shadcn:text",
                     "props": {
-                      "text": "Warehouse",
+                      "text": { "$t": "detail:skuHdrWh" },
                       "variant": "muted"
                     }
                   },
@@ -1403,7 +1402,7 @@
                     "id": "sku-hdr-date",
                     "part": "shadcn:text",
                     "props": {
-                      "text": "Listing Date",
+                      "text": { "$t": "detail:skuHdrDate" },
                       "variant": "muted"
                     }
                   },
@@ -1411,7 +1410,7 @@
                     "id": "sku-hdr-copy",
                     "part": "shadcn:text",
                     "props": {
-                      "text": "Copy",
+                      "text": { "$t": "detail:skuHdrCopy" },
                       "variant": "muted"
                     }
                   }
@@ -1571,7 +1570,7 @@
                             "part": "shadcn:cell-select-option",
                             "props": {
                               "value": "Shenzhen",
-                              "text": "Shenzhen"
+                              "text": { "$t": "detail:skuWarehouseShenzhen" }
                             }
                           },
                           {
@@ -1579,7 +1578,7 @@
                             "part": "shadcn:cell-select-option",
                             "props": {
                               "value": "Shanghai",
-                              "text": "Shanghai"
+                              "text": { "$t": "detail:skuWarehouseShanghai" }
                             }
                           },
                           {
@@ -1587,7 +1586,7 @@
                             "part": "shadcn:cell-select-option",
                             "props": {
                               "value": "Frankfurt",
-                              "text": "Frankfurt"
+                              "text": { "$t": "detail:skuWarehouseFrankfurt" }
                             }
                           },
                           {
@@ -1595,7 +1594,7 @@
                             "part": "shadcn:cell-select-option",
                             "props": {
                               "value": "Dallas",
-                              "text": "Dallas"
+                              "text": { "$t": "detail:skuWarehouseDallas" }
                             }
                           },
                           {
@@ -1603,7 +1602,7 @@
                             "part": "shadcn:cell-select-option",
                             "props": {
                               "value": "Tokyo",
-                              "text": "Tokyo"
+                              "text": { "$t": "detail:skuWarehouseTokyo" }
                             }
                           }
                         ]
@@ -1631,7 +1630,7 @@
                         "id": "sku-copy",
                         "part": "shadcn:button",
                         "props": {
-                          "label": "Copy",
+                          "label": { "$t": "detail:skuCopyLabel" },
                           "variant": "outline",
                           "size": "xs"
                         },

@@ -528,7 +528,13 @@ export type IProjectUnitExports = {
   readonly 'model:category-action-input': never
   readonly 'model:action-result': never
   readonly 'messages:errors': 'errorMessages'
+  readonly 'messages:detail': 'detailMessages'
   readonly 'messages:admin': 'adminMessages'
+  readonly 'messages:dashboard': 'dashboardMessages'
+  readonly 'messages:products': 'productsMessages'
+  readonly 'messages:orders': 'ordersMessages'
+  readonly 'messages:categories': 'categoriesMessages'
+  readonly 'messages:promotions': 'promotionsMessages'
   readonly 'theme:tianshu': never
   readonly 'part:operator-locale-badge': 'OperatorLocaleBadge'
   readonly 'part:operator-currency-badge': 'OperatorCurrencyBadge'

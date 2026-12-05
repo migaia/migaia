@@ -24,14 +24,14 @@
                 "id": "dashboard-header-title",
                 "part": "shadcn:card-title",
                 "props": {
-                  "text": "Commerce Operations Dashboard"
+                  "text": { "$t": "dashboard:headerTitle" }
                 }
               },
               {
                 "id": "dashboard-header-description",
                 "part": "shadcn:card-description",
                 "props": {
-                  "text": "Live ahooks useRequest analytics wired directly to ECharts, Recharts, Lightweight Charts, and Vega-Lite."
+                  "text": { "$t": "dashboard:headerDescription" }
                 }
               }
             ]
@@ -160,7 +160,7 @@
                       }
                     ],
                     "props": {
-                      "label": "Compact Hook",
+                      "label": { "$t": "dashboard:dashCompactIndicatorLabel" },
                       "disabled": true,
                       "testId": "dash-hook-boolean"
                     },
@@ -175,7 +175,7 @@
                     "id": "btn-dashboard-refresh",
                     "part": "shadcn:button",
                     "props": {
-                      "label": "Refresh Analytics",
+                      "label": { "$t": "dashboard:btnDashboardRefreshLabel" },
                       "variant": "outline",
                       "size": "sm",
                       "testId": "btn-dashboard-refresh"
@@ -218,14 +218,14 @@
                     "id": "card-chart-echarts-title",
                     "part": "shadcn:card-title",
                     "props": {
-                      "text": "Revenue & Orders Trend (ECharts)"
+                      "text": { "$t": "dashboard:cardChartEchartsTitle" }
                     }
                   },
                   {
                     "id": "card-chart-echarts-description",
                     "part": "shadcn:card-description",
                     "props": {
-                      "text": "30-day GMV line and daily order volume bars."
+                      "text": { "$t": "dashboard:cardChartEchartsDescription" }
                     }
                   }
                 ]
@@ -238,7 +238,7 @@
                     "id": "dashboard-echarts",
                     "part": "chart-echarts:chart",
                     "props": {
-                      "title": "Revenue Trend",
+                      "title": { "$t": "dashboard:echartsTitle" },
                       "height": 260,
                       "testId": "dashboard-chart-echarts"
                     },
@@ -265,14 +265,14 @@
                     "id": "card-chart-recharts-title",
                     "part": "shadcn:card-title",
                     "props": {
-                      "text": "Category Revenue Share (Recharts)"
+                      "text": { "$t": "dashboard:cardChartRechartsTitle" }
                     }
                   },
                   {
                     "id": "card-chart-recharts-description",
                     "part": "shadcn:card-description",
                     "props": {
-                      "text": "Revenue breakdown across active catalog departments."
+                      "text": { "$t": "dashboard:cardChartRechartsDescription" }
                     }
                   }
                 ]
@@ -326,14 +326,14 @@
                     "id": "card-chart-lightweight-title",
                     "part": "shadcn:card-title",
                     "props": {
-                      "text": "Flagship SKU Price History OHLC (Lightweight Charts)"
+                      "text": { "$t": "dashboard:cardChartLightweightTitle" }
                     }
                   },
                   {
                     "id": "card-chart-lightweight-description",
                     "part": "shadcn:card-description",
                     "props": {
-                      "text": "Daily open/high/low/close promotional price candles."
+                      "text": { "$t": "dashboard:cardChartLightweightDescription" }
                     }
                   }
                 ]
@@ -372,14 +372,14 @@
                     "id": "card-chart-vega-title",
                     "part": "shadcn:card-title",
                     "props": {
-                      "text": "Warehouse × Week Stock Heatmap (Vega-Lite)"
+                      "text": { "$t": "dashboard:cardChartVegaTitle" }
                     }
                   },
                   {
                     "id": "card-chart-vega-description",
                     "part": "shadcn:card-description",
                     "props": {
-                      "text": "Fulfillment hub capacity utilization over the last 6 weeks."
+                      "text": { "$t": "dashboard:cardChartVegaDescription" }
                     }
                   }
                 ]

@@ -24,14 +24,14 @@
                 "id": "promo-controls-card-title",
                 "part": "shadcn:card-title",
                 "props": {
-                  "text": "Promotion Campaign Designer (store-mini Reducer · TTL-Cached Derive)"
+                  "text": { "$t": "promotions:promoControlsCardTitle" }
                 }
               },
               {
                 "id": "promo-controls-card-description",
                 "part": "shadcn:card-description",
                 "props": {
-                  "text": "Configure live campaign hero banner uniforms, WAAPI/GSAP motion presets, reduced motion, and audience uplift projections."
+                  "text": { "$t": "promotions:promoControlsCardDescription" }
                 }
               }
             ]
@@ -57,7 +57,7 @@
                     "id": "promo-headline-input",
                     "part": "shadcn:input",
                     "props": {
-                      "placeholder": "Campaign headline...",
+                      "placeholder": { "$t": "promotions:promoHeadlineInputPlaceholder" },
                       "className": "w-64",
                       "testId": "promo-headline-input"
                     },
@@ -98,7 +98,7 @@
                         "id": "promo-speed-slider-caption",
                         "part": "shadcn:text",
                         "props": {
-                          "text": "Shader Speed Uniform",
+                          "text": { "$t": "promotions:promoSpeedSliderCaption" },
                           "variant": "muted",
                           "size": "xs"
                         }
@@ -123,7 +123,7 @@
                     "id": "promo-speed-slider",
                     "part": "shadcn:slider",
                     "props": {
-                      "label": "Shader Speed Uniform",
+                      "label": { "$t": "promotions:promoSpeedSliderLabel" },
                       "min": 0.2,
                       "max": 5,
                       "step": 0.2,
@@ -158,7 +158,7 @@
                     "id": "promo-reduced-switch",
                     "part": "shadcn:switch",
                     "props": {
-                      "label": "Reduced Motion",
+                      "label": { "$t": "promotions:promoReducedSwitchLabel" },
                       "testId": "promo-reduced-switch"
                     },
                     "bind": {
@@ -184,7 +184,7 @@
                     "id": "btn-open-storefront",
                     "part": "shadcn:button",
                     "props": {
-                      "label": "Open Storefront Preview",
+                      "label": { "$t": "promotions:btnOpenStorefrontLabel" },
                       "variant": "default",
                       "size": "sm",
                       "testId": "btn-open-storefront"
@@ -218,7 +218,7 @@
                     "id": "btn-preset-pop",
                     "part": "shadcn:button",
                     "props": {
-                      "label": "Preset: Pop",
+                      "label": { "$t": "promotions:btnPresetPopLabel" },
                       "variant": "outline",
                       "size": "sm",
                       "testId": "btn-preset-pop"
@@ -243,7 +243,7 @@
                     "id": "btn-preset-slide",
                     "part": "shadcn:button",
                     "props": {
-                      "label": "Preset: Slide",
+                      "label": { "$t": "promotions:btnPresetSlideLabel" },
                       "variant": "outline",
                       "size": "sm",
                       "testId": "btn-preset-slide"
@@ -268,7 +268,7 @@
                     "id": "btn-preset-fade",
                     "part": "shadcn:button",
                     "props": {
-                      "label": "Preset: Fade",
+                      "label": { "$t": "promotions:btnPresetFadeLabel" },
                       "variant": "outline",
                       "size": "sm",
                       "testId": "btn-preset-fade"
@@ -347,11 +347,7 @@
               "testId": "promo-waapi-card"
             },
             "motion": {
-              "trigger": [
-                "enter",
-                "hover",
-                "press"
-              ],
+              "trigger": ["enter", "hover", "press"],
               "preset": "slideUp",
               "duration": 220
             },
@@ -364,14 +360,14 @@
                     "id": "promo-waapi-graphics-card-title",
                     "part": "shadcn:card-title",
                     "props": {
-                      "text": "WebGL2 Banner Shader & 2D Scene Badge (WAAPI Motion)"
+                      "text": { "$t": "promotions:promoWaapiGraphicsCardTitle" }
                     }
                   },
                   {
                     "id": "promo-waapi-graphics-card-description",
                     "part": "shadcn:card-description",
                     "props": {
-                      "text": "Live u_speed uniform driven by promo-campaign.shaderSpeed."
+                      "text": { "$t": "promotions:promoWaapiGraphicsCardDescription" }
                     }
                   }
                 ]
@@ -425,12 +421,7 @@
             },
             "motion": {
               "engine": "gsap",
-              "trigger": [
-                "enter",
-                "hover",
-                "press",
-                "state"
-              ],
+              "trigger": ["enter", "hover", "press", "state"],
               "preset": "pop",
               "duration": 200,
               "state": {
@@ -447,14 +438,14 @@
                     "id": "promo-gsap-banner-card-title",
                     "part": "shadcn:card-title",
                     "props": {
-                      "text": "Live Campaign Hero Preview (GSAP Motion + React Bits)"
+                      "text": { "$t": "promotions:promoGsapBannerCardTitle" }
                     }
                   },
                   {
                     "id": "promo-gsap-banner-card-description",
                     "part": "shadcn:card-description",
                     "props": {
-                      "text": "Aurora background, shimmer headline, and pointer-tracked spotlight offer card."
+                      "text": { "$t": "promotions:promoGsapBannerCardDescription" }
                     }
                   }
                 ]
@@ -507,8 +498,8 @@
                             "id": "promo-spotlight-offer",
                             "part": "spotlight-card",
                             "props": {
-                              "title": "VIP Early Access · Up to 25% Off",
-                              "subtitle": "Hover to test radial spotlight · click to pulse GSAP state trigger.",
+                              "title": { "$t": "promotions:promoSpotlightOfferTitle" },
+                              "subtitle": { "$t": "promotions:promoSpotlightOfferSubtitle" },
                               "spotlightColor": "rgba(56, 189, 248, 0.28)",
                               "testId": "promo-rb-spotlight"
                             },

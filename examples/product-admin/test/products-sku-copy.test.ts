@@ -40,6 +40,6 @@ describe('products SKU copy button', () => {
     expect(button?.id).toBe('product-sku-copy')
     expect(button?.part).toBe('shadcn:button')
     expect(button?.props?.tooltip).toBeUndefined()
-    expect(tooltip?.children?.[1]?.props?.text).toBe('Copy SKU code')
+    expect(tooltip?.children?.[1]?.props?.text).toEqual({ $t: 'products:productSkuCopyHint' })
   })
 })
