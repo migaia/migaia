@@ -6,7 +6,8 @@
  */
 import { describe, expect, it } from 'vitest'
 import { computeColumnView } from '../metadata/derives/column-view.ts'
-import { editTarget, literalTextValue } from '../metadata/effects/apply-i18n-text.ts'
+import { editTarget } from '../metadata/effects/apply-i18n-text.ts'
+import { literalTextValue } from '../metadata/helpers/nested-text.ts'
 import { normalizePropFieldPatch } from '../metadata/helpers/prop-field-patch.ts'
 import type { IPage, IState } from '../metadata/types.ts'
 
@@ -41,8 +42,11 @@ const PAGE = {
   }
 } as unknown as IPage
 
-/** Column view of the table in `locale`. */
-function columnView(locale: 'en' | 'zh') {
+/** Header typed into no column. */
+const NO_DRAFT = { nodeId: '', index: -1, text: '' }
+
+/** Column view of the table in `locale`, with header `typed` being typed. */
+function columnView(locale: 'en' | 'zh', typed = NO_DRAFT) {
   return computeColumnView({
     draft: { page: PAGE, selected: 'orders-table' },
     project: {
@@ -50,7 +54,7 @@ function columnView(locale: 'en' | 'zh') {
       projects: [{ id: 'p', name: 'P', readOnly: false }] as never,
       state: STATE
     },
-    ui: { locale, columnCellDraft: { nodeId: '', index: -1, text: '' } }
+    ui: { locale, columnCellDraft: NO_DRAFT, columnHeaderDraft: typed }
   })
 }
 
@@ -65,6 +69,19 @@ describe('column header text', () => {
       headerText: 'ID',
       headerPatch: { key: '', zh: 'ID', en: 'ID', locale: 'en' }
     })
+  })
+
+  it('shows the header being typed and marks it changed only when it differs', () => {
+    /** View while column 1 is typed. */
+    const typing = columnView('zh', { nodeId: 'orders-table', index: 1, text: '买家' })
+    expect(typing.rows[1]).toMatchObject({ headerText: '买家', headerChanged: true })
+    expect(typing.rows[0]).toMatchObject({ headerText: 'ID', headerChanged: false })
+    expect(
+      columnView('zh', { nodeId: 'orders-table', index: 1, text: '客户' }).rows[1]
+    ).toMatchObject({ headerText: '客户', headerChanged: false })
+    expect(
+      columnView('zh', { nodeId: 'other-table', index: 1, text: '买家' }).rows[1]
+    ).toMatchObject({ headerText: '客户', headerChanged: false })
   })
 
   it('writes a typed literal header as a column update', () => {

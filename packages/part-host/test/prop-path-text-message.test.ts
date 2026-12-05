@@ -103,6 +103,7 @@ describe('set-i18n-text prop target with a path', () => {
       values: { zh: '金额', en: 'Amount' }
     }) as { messageKey: string; previousTarget?: unknown; previousValues: unknown }
     expect(res.previousTarget).toEqual({ exists: true, value: 'Amount' })
+    expect(res.messageKey).toBe('home.table.columns.1.header')
     expect(columns()[1]).toEqual({ field: 'amount', header: { $t: res.messageKey } })
     expect(columns()[0]).toEqual({ field: 'id', header: { $t: 'orders.colId' } })
     expect(read('messages/common.ts')).toContain('金额')

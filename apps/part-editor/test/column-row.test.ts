@@ -130,7 +130,11 @@ function columnView(
       projects: [{ id: 'p', name: 'P', readOnly: options.readOnly ?? false }] as never,
       state: STATE
     },
-    ui: { locale: options.locale ?? 'en', columnCellDraft: options.draft ?? NO_DRAFT }
+    ui: {
+      locale: options.locale ?? 'en',
+      columnCellDraft: options.draft ?? NO_DRAFT,
+      columnHeaderDraft: NO_DRAFT
+    }
   })
 }
 
@@ -155,6 +159,7 @@ describe('column view', () => {
         header: 'ID',
         headerText: 'ID',
         headerPatch: { key: '', zh: 'ID', en: 'ID', locale: 'en' },
+        headerChanged: false,
         format: 'text',
         align: 'left',
         upDisabled: true,
@@ -418,27 +423,40 @@ describe('column row page', () => {
     )
   })
 
-  it('wire the header input to show the header text and write it as a header edit', () => {
+  it('wire the header input to keep the typed header and write it as a header edit when left', () => {
     /** Header input. */
     const input = findNode(EDITOR_PAGE, 'column-header-input')
+    /** Typed header cleared. */
+    const clear = { set: { store: 'ui', select: 'columnHeaderDraft' }, value: NO_DRAFT }
     expect([input?.props, input?.on]).toEqual([
       { value: item('headerText'), placeholder: { $t: 'studio:columnHeader' } },
       {
         change: {
           steps: [
             {
+              set: { store: 'ui', select: 'columnHeaderDraft' },
+              value: { nodeId: item('nodeId'), index: item('index'), text: { $event: true } }
+            }
+          ]
+        },
+        blur: {
+          steps: [
+            {
+              when: item('headerChanged'),
               effect: 'patch-node',
               args: {
                 op: 'column-header',
                 index: item('index'),
                 header: item('headerPatch'),
-                text: { $event: true }
+                text: item('headerText')
               }
-            }
+            },
+            clear
           ]
         }
       }
     ])
+    expect(uiInitial.columnHeaderDraft).toEqual(NO_DRAFT)
   })
 
   it('wire the move and remove buttons', () => {
