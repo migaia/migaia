@@ -91,7 +91,7 @@ function viewRow(row: IPropFieldRow, locale: 'en' | 'zh', draft: ITextDraft, fix
     textKey,
     hasRef: textKey !== '',
     refText: textKey === '' ? '' : `$t:${textKey}`,
-    selectValue: displayText(row.rawValue ?? row.options?.[0]),
+    selectValue: displayText(row.rawValue),
     selectChoices: (row.options ?? []).map((option) => ({
       value: option,
       label: optionLabel(option, row, locale)
