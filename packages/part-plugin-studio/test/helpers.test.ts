@@ -84,7 +84,7 @@ describe('@migaia/part-plugin-studio extracted editor helpers', () => {
       'zh'
     )
     const zhNode = locate(localizedZh!.page.root, localizedZh!.newId)?.node
-    expect(zhNode?.props).toEqual({ label: '保存', variant: 'default' })
+    expect(zhNode?.props).toEqual({ label: '保存' })
 
     const localizedEn = applyInsertNode(
       page,
