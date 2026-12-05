@@ -169,6 +169,7 @@ describe('column view', () => {
         templateId: '',
         isCustom: false,
         isButton: false,
+        showAction: false,
         label: '',
         action: '',
         defaultCell: 'price-cell',
@@ -185,12 +186,19 @@ describe('column view', () => {
         align: 'right',
         upDisabled: false,
         isCustom: true,
+        showAction: true,
         defaultCell: 'tag-cell',
         cellValue: 'tag-cell',
         cellPropsText: '{"max":240}',
         cellPropsChanged: false
       }),
-      expect.objectContaining({ index: 2, isButton: true, label: 'Open', action: 'open' }),
+      expect.objectContaining({
+        index: 2,
+        isButton: true,
+        showAction: true,
+        label: 'Open',
+        action: 'open'
+      }),
       expect.objectContaining({
         index: 3,
         downDisabled: true,
@@ -545,7 +553,8 @@ describe('column row page', () => {
       ],
       [{ $not: item('hasTemplate') }, { gap: '1.5' }],
       [item('isCustom'), { gap: '1' }],
-      [item('isButton'), { direction: 'row', gap: '1' }]
+      // A custom cell reads the column's label and action too (a row action button cell).
+      [item('showAction'), { direction: 'row', gap: '1' }]
     ])
   })
 
