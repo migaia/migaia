@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { computeColumnView } from '../metadata/derives/column-view.ts'
-import { editTarget } from '../metadata/effects/apply-i18n-text.ts'
+import { editTarget, literalTextValue } from '../metadata/effects/apply-i18n-text.ts'
 import { normalizePropFieldPatch } from '../metadata/helpers/prop-field-patch.ts'
 import type { IPage, IState } from '../metadata/types.ts'
 
@@ -105,5 +105,32 @@ describe('column header text', () => {
       kind: 'prop',
       name: 'text'
     })
+  })
+
+  it('keeps a typed header on an unsaved layout as plain text in the UI locale', () => {
+    /** Header edit of the second column. */
+    const detail = {
+      kind: 'prop',
+      name: 'columns',
+      path: [1, 'header'],
+      key: 'app:colCustomer',
+      zh: '买家',
+      en: 'Customer'
+    } as const
+    expect(literalTextValue(PAGE, 'orders-table', detail, 'zh')).toEqual([
+      { field: 'id', header: 'ID' },
+      { field: 'customer', header: '买家' }
+    ])
+    expect(
+      literalTextValue(PAGE, 'orders-table', { ...detail, path: [7, 'header'] }, 'zh')
+    ).toBeUndefined()
+    expect(
+      literalTextValue(
+        PAGE,
+        'orders-table',
+        { kind: 'aria', name: 'label', zh: '表', en: 'Table' },
+        'zh'
+      )
+    ).toEqual({ zh: '表', en: 'Table' })
   })
 })
