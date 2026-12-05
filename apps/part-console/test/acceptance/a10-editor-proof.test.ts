@@ -43,7 +43,8 @@ type IStateUnit = {
   readonly kind: string
   readonly id: string
   readonly source?: string
-  readonly config?: { readonly catalogs?: Partial<IMessageFixture> }
+  /** For a messages unit, `locales` holds the scanned catalogs by locale. */
+  readonly config?: { readonly locales?: Partial<IMessageFixture> }
 }
 
 /** The part of `/__part/state` the diff reads. */
@@ -105,6 +106,12 @@ afterAll(async () => {
 /** Element with test id `id` in the editor document. */
 function byTestId(id: string): Locator {
   return page.locator(`[data-testid="${id}"]`).first()
+}
+
+/** Shows the right-rail tab labelled `label` (the inspector, the data tab, ...). */
+async function railTab(label: RegExp): Promise<void> {
+  await page.locator('[role="tab"]').filter({ hasText: label }).first().click()
+  await page.waitForTimeout(400)
 }
 
 /** Id of the currently selected node, read from the last canvas breadcrumb. */
@@ -263,9 +270,14 @@ async function deviceWidth(width: string): Promise<void> {
 /** Reads the opened project's scanned state, as the editor itself requests it. */
 async function projectState(): Promise<IProjectState> {
   expect(stateUrl).not.toBe('')
-  const res = await page.request.get(stateUrl)
-  expect(res.status()).toBe(200)
-  return (await res.json()) as IProjectState
+  // Fetched from the editor document so the request carries the editor session like the
+  // editor's own requests do.
+  const answer = await page.evaluate(async (url) => {
+    const res = await fetch(url)
+    return { status: res.status, body: (await res.json()) as unknown }
+  }, stateUrl)
+  expect(answer.status).toBe(200)
+  return answer.body as IProjectState
 }
 
 /** Text of every message key: the project's catalogs, then the reference catalogs. */
@@ -274,7 +286,7 @@ function messageTexts(units: readonly IStateUnit[]): Map<string, { zh?: string; 
   for (const unit of units) {
     if (unit.kind !== 'messages') continue
     for (const locale of ['zh', 'en'] as const) {
-      for (const [key, text] of Object.entries(unit.config?.catalogs?.[locale] ?? {})) {
+      for (const [key, text] of Object.entries(unit.config?.locales?.[locale] ?? {})) {
         for (const name of unit.id === 'common'
           ? [key, `${unit.id}:${key}`]
           : [`${unit.id}:${key}`])
@@ -318,11 +330,7 @@ function pageShape(raw: Record<string, unknown>, texts: Map<string, { zh?: strin
 
 describe('A10 three reference pages built in the editor', () => {
   it('creates the units the pages need with the unit creator', async () => {
-    await page
-      .locator('button, [role="tab"], [role="radio"]')
-      .filter({ hasText: /^(数据|Data)$/ })
-      .first()
-      .click()
+    await railTab(/^(数据|Data)$/)
     const form = byTestId('editor-create-unit-form')
     await form.waitFor({ state: 'visible', timeout: 5_000 })
     for (const unit of UNITS) {
@@ -338,6 +346,7 @@ describe('A10 three reference pages built in the editor', () => {
         )
         .toBe(true)
     }
+    await railTab(/^(属性|Inspect)$/)
   }, 240_000)
 
   it('builds the order list with a filter, pagination and a detail dialog', async () => {
