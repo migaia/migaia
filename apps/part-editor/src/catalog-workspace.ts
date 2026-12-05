@@ -46,6 +46,7 @@ import {
 } from '@migaia/part-host/vite'
 import { reactTarget } from '@migaia/part-plugin-react'
 import { writePreviewRuntimeEntries } from './catalog-workspace-preview.ts'
+import { editBackupPaths, pageSourcePath, UNIT_DIR_BY_KIND } from './edit-backup.ts'
 import { editResponseMeta } from './edit-response.ts'
 import type { CatalogLink, ICatalogAnswer } from './forward.ts'
 import { PREVIEW_PREFIX, PREVIEW_UNAVAILABLE_HTML, ServerText } from './text.ts'
@@ -67,38 +68,12 @@ const STRIPPED_PROXY_HEADERS = new Set([
   'set-cookie'
 ])
 
-/** Canonical project directory for each metadata unit kind supported by `POST /__part/unit`. */
-const UNIT_DIR_BY_KIND: Readonly<Record<string, string>> = {
-  model: 'models',
-  store: 'stores',
-  derive: 'derives',
-  context: 'contexts',
-  resource: 'resources',
-  effect: 'effects',
-  hook: 'hooks',
-  helper: 'helpers',
-  theme: 'themes',
-  layout: 'layouts',
-  errors: 'errors',
-  messages: 'messages'
-}
-
 /** Resolves the canonical project-relative file path for a metadata unit kind and kebab-case id. */
 function unitPathFor(kind: string, id: string): string | null {
   if (kind === 'part') return `parts/${id}/index.tsx`
   /** Plural directory name for `kind`. */
   const dir = UNIT_DIR_BY_KIND[kind]
   return dir === undefined ? null : `${dir}/${id}.ts`
-}
-
-/**
- * Project-relative source file of an editable page id: `pages/<id>.json`, or the layout file of a
- * layout tree addressed as page `layout:<id>`.
- */
-function pageSourcePath(pageId: string): string {
-  return pageId.startsWith(LAYOUT_PAGE_PREFIX)
-    ? `${UNIT_DIR_BY_KIND.layout}/${pageId.slice(LAYOUT_PAGE_PREFIX.length)}.ts`
-    : `pages/${pageId}.json`
 }
 
 /**
@@ -1249,27 +1224,8 @@ export class CatalogWorkspaceManager {
         readonly command: string
         readonly payload: Readonly<Record<string, unknown>>
       }
-      /** Candidate pre-edit page/message files backed up before executing the command. */
-      const backupPaths: string[] = []
-      if (typeof body.payload?.page === 'string') {
-        backupPaths.push(pageSourcePath(body.payload.page))
-      }
-      if (body.command === 'set-i18n-text') {
-        const msgDir = join(slot.projectDir, 'messages')
-        if (existsSync(msgDir)) {
-          for (const entry of readdirSync(msgDir)) {
-            if (entry.endsWith('.ts') || entry.endsWith('.tsx')) {
-              backupPaths.push(`messages/${entry}`)
-            }
-          }
-        }
-        const unitId =
-          typeof body.payload?.unitId === 'string' && body.payload.unitId.trim() !== ''
-            ? body.payload.unitId.trim()
-            : 'common'
-        const candidateMsg = `messages/${unitId}.ts`
-        if (!backupPaths.includes(candidateMsg)) backupPaths.push(candidateMsg)
-      }
+      /** Pre-edit page and message files backed up before executing the command. */
+      const backupPaths = editBackupPaths(slot.projectDir, body.command, body.payload ?? {})
       if (backupPaths.length > 0) backup = snapshotFiles(slot.projectDir, backupPaths)
       try {
         const result = executeEditCommand(
