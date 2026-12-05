@@ -1,4 +1,8 @@
-/** Shadcn tooltip content part (`shadcn:tooltip-content`): the text a tooltip shows. */
+/**
+ * Shadcn tooltip content part (`shadcn:tooltip-content`): what a tooltip shows, either its text or,
+ * when metadata composes children (a name, a shortcut, a hint), those children.
+ */
+import type { ReactNode } from 'react'
 import { TooltipContent } from '../../ui/tooltip.tsx'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
@@ -8,6 +12,7 @@ type IShadcnTooltipContentProps = {
   readonly text?: string
   readonly side?: 'top' | 'right' | 'bottom' | 'left'
   readonly testId?: string
+  readonly children?: ReactNode
 } & IRootProps
 
 export default definePart({
@@ -15,6 +20,7 @@ export default definePart({
   library: 'shadcn',
   component: 'ShadcnTooltipContent',
   marker: 'attrs',
+  container: true,
   props: {
     text: 'string',
     side: { type: 'string', options: ['top', 'right', 'bottom', 'left'] },
@@ -39,7 +45,7 @@ export default definePart({
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
 
-/** The text a tooltip shows. */
+/** The tooltip body: composed children when present, else the text. */
 export function ShadcnTooltipContent(props: IShadcnTooltipContentProps) {
   return (
     <TooltipContent
@@ -49,7 +55,7 @@ export function ShadcnTooltipContent(props: IShadcnTooltipContentProps) {
       {...(props.attrs as object)}
       {...testIdAttr(props.testId)}
     >
-      {props.text}
+      {props.children ?? props.text}
     </TooltipContent>
   )
 }
