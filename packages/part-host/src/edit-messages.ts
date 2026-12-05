@@ -25,14 +25,19 @@ import { openLayoutTreePage, type ILayoutTreeTarget } from './unit-files.ts'
  * Target bound to a `$t` message key: a node prop or ARIA attribute (`nodeId` required), a page
  * text (`kind: 'page'`, no node): its `title` or its `description` meta, or a text argument of an
  * event-chain step (`kind: 'step'`, `nodeId` required): argument `name` of the step reached from
- * `node.on[event]` by `path` (for example `['steps', 0, 'then', 1]`).
+ * `node.on[event]` by `path` (for example `['steps', 0, 'then', 1]`). A prop target with a `path`
+ * addresses a text nested in the prop value instead: `path` walks from `node.props[name]` and its
+ * last element names the text (for example `columns` with `[1, 'header']`).
  */
 export type II18nEditTarget = {
   readonly kind: 'prop' | 'aria' | 'page' | 'step'
   readonly name: string
   /** Event whose chain holds the step (`kind: 'step'` only). */
   readonly event?: string
-  /** Keys and indexes from the event's chain to the step (`kind: 'step'` only). */
+  /**
+   * Keys and indexes from the event's chain to the step (`kind: 'step'`), or from the prop value to
+   * the nested text (`kind: 'prop'`, optional).
+   */
   readonly path?: readonly (string | number)[]
 }
 
@@ -426,6 +431,8 @@ function parseTargetSpec(raw: unknown): II18nEditTarget | undefined {
     )
   }
   if (rec.kind === 'step') return parseStepTarget(rec, rec.name.trim())
+  if (rec.kind === 'prop' && rec.path !== undefined)
+    return parsePropPathTarget(rec, rec.name.trim())
   return { kind: rec.kind, name: rec.name.trim() }
 }
 
@@ -455,6 +462,53 @@ function parseStepTarget(rec: Readonly<Record<string, unknown>>, name: string): 
     )
   }
   return { kind: 'step', name, event: rec.event, path: rec.path as readonly (string | number)[] }
+}
+
+/** Validates the `path` of a prop target that addresses a text nested in the prop value. */
+function parsePropPathTarget(
+  rec: Readonly<Record<string, unknown>>,
+  name: string
+): II18nEditTarget {
+  if (!Array.isArray(rec.path) || rec.path.length === 0 || !rec.path.every(isPathElement)) {
+    throw createHostError(
+      HostErrorCode.EDIT_INVALID_COMMAND,
+      hostErrorText.editInvalidCommand(
+        'set-i18n-text',
+        'a prop target "path" must be a non-empty list of keys and indexes'
+      )
+    )
+  }
+  return { kind: 'prop', name, path: rec.path as readonly (string | number)[] }
+}
+
+/**
+ * Object or array holding the nested text of a prop target with a path, walked from
+ * `node.props[name]` along every path element but the last; throws `EDIT_TARGET_NOT_FOUND` when an
+ * element is missing or the end is not an object or array.
+ */
+function propPathHolder(node: IMutablePageNode, target: II18nEditTarget): Record<string, unknown> {
+  /** Path elements leading to the holder. */
+  const path = target.path ?? []
+  /** Current value along the path. */
+  let current: unknown = node.props?.[target.name]
+  for (let i = 0; i < path.length - 1; i++) {
+    current =
+      current !== null && typeof current === 'object'
+        ? (current as Record<string | number, unknown>)[path[i] as string | number]
+        : undefined
+  }
+  if (current === null || typeof current !== 'object') {
+    throw createHostError(
+      HostErrorCode.EDIT_TARGET_NOT_FOUND,
+      hostErrorText.editTargetNotFound('prop', `${node.id}.props.${target.name}.${path.join('.')}`)
+    )
+  }
+  return current as Record<string, unknown>
+}
+
+/** Key of the nested text in its holder: the last element of a prop target path. */
+function propPathKey(target: II18nEditTarget): string {
+  return String((target.path ?? [])[(target.path ?? []).length - 1])
 }
 
 /**
@@ -556,6 +610,15 @@ function writePageTarget(
 
 /** Reads the current value of `target` (`prop` or `aria`) from `node`. */
 function readNodeTarget(node: IMutablePageNode, target: II18nEditTarget): II18nPreviousTarget {
+  if (target.kind === 'prop' && target.path !== undefined) {
+    /** Object or array holding the nested text. */
+    const holder = propPathHolder(node, target)
+    /** Key of the text in `holder`. */
+    const key = propPathKey(target)
+    return Object.hasOwn(holder, key)
+      ? { exists: true, value: cloneJson(holder[key]) }
+      : { exists: false }
+  }
   /** Container map (`node.props`, `node.aria` or the step) inspected for `target.name`. */
   const bag =
     target.kind === 'step'
@@ -580,6 +643,13 @@ function writeNodeTarget(
     const step = stepHolder(node, target)
     if (next.exists) step[target.name] = cloneJson(next.value)
     else delete step[target.name]
+    return
+  }
+  if (target.kind === 'prop' && target.path !== undefined) {
+    /** Object or array holding the nested text. */
+    const holder = propPathHolder(node, target)
+    if (next.exists) holder[propPathKey(target)] = cloneJson(next.value)
+    else delete holder[propPathKey(target)]
     return
   }
   if (target.kind === 'prop') {
@@ -781,7 +851,9 @@ export function executeSetI18nText(
         ? `${keyScope}.${nodeId}.aria.${target.name}`
         : target.kind === 'step'
           ? `${keyScope}.${nodeId}.on.${target.event ?? ''}.${target.name}`
-          : `${keyScope}.${nodeId}.${target.name}`
+          : target.path !== undefined
+            ? `${keyScope}.${nodeId}.${target.name}.${target.path.join('.')}`
+            : `${keyScope}.${nodeId}.${target.name}`
     leafKey = allocateMessageKey(baseKey, existingCatalogs)
     resolvedKey = unitId === DEFAULT_MESSAGES_UNIT ? leafKey : `${unitId}:${leafKey}`
   }
