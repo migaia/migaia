@@ -167,6 +167,6 @@ export default defineEffect({
   result: 'action-result',
   reads: ['sku-editor', 'admin-ui'],
   writes: ['sku-editor', 'admin-ui'],
-  resources: ['products-api'],
+  resources: [],
   raises: ['SKU_CONFLICT']
 })

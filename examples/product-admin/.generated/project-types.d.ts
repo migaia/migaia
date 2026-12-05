@@ -793,7 +793,7 @@ export type IProjectEffectContextMap = {
       readonly 'sku-editor': IStoreHandle<IProjectStoreState_sku_editor>
       readonly 'admin-ui': IStoreHandle<IProjectStoreState_admin_ui>
     }
-    readonly resources: { readonly 'products-api': IProjectResourceMap['products-api'] }
+    readonly resources: {}
     readonly features?: {}
     readonly raise: IErrorRaiser<'SKU_CONFLICT'>
     readonly signal?: AbortSignal
