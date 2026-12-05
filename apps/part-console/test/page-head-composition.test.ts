@@ -174,7 +174,7 @@ describe('console page heads, empty states and alerts', () => {
     }
   })
 
-  it('compose alerts as a role=alert row of a ts-alert-lead text and a message text', () => {
+  it('compose alerts as a row of a ts-alert-lead text and a message text, announced by tone', () => {
     /** Alerts found in metadata. */
     const alerts = pageHeads('ts-alert')
     expect(alerts.length).toBeGreaterThanOrEqual(6)
@@ -187,7 +187,8 @@ describe('console page heads, empty states and alerts', () => {
       ]).toEqual([
         alert.id,
         'shadcn:stack',
-        'alert',
+        // A neutral note is a polite status; every other tone interrupts as an alert.
+        (alert.className ?? '').includes('ts-alert-info') ? 'status' : 'alert',
         [
           ['shadcn:text', 'ts-alert-lead'],
           ['shadcn:text', undefined]
