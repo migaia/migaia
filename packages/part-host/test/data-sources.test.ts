@@ -11,6 +11,7 @@ import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   bindingAtPath,
+  bindingShape,
   bindingSourceLabel,
   bindingSourceUnits,
   editOptionsFor,
@@ -307,13 +308,91 @@ describe('source fit and labels', () => {
     })
     expect(bindingAtPath({ resource: 'row-api.list' }, 'length')).toEqual({
       resource: 'row-api.list',
-      select: 'length'
+      select: 'data.length'
     })
     expect(bindingAtPath({ derive: 'row-stats', select: 'first' }, 'qty')).toEqual({
       derive: 'row-stats',
       select: 'first.qty'
     })
     expect(bindingAtPath({ $item: 'lines' }, 'length')).toBeUndefined()
+  })
+})
+
+/** Entry of `groups` with canonical label `label`, children included. */
+function entryOf(groups: readonly IBindingSourceGroup[], label: string) {
+  /** Entries still to visit. */
+  const stack = groups.flatMap((g) => g.entries)
+  while (stack.length > 0) {
+    /** Entry being visited. */
+    const entry = stack.pop() as (typeof stack)[number]
+    if (entry.label === label) return entry
+    for (const child of entry.children ?? []) stack.push(child)
+  }
+  return undefined
+}
+
+describe('resource sources read the snapshot data', () => {
+  it('writes the data of an operation and of its fields under the canonical label', async () => {
+    /** Groups of a plain node. */
+    const groups = (await groupsOf('caption')) ?? []
+    expect(entryOf(groups, 'resource:row-api.list')?.binding).toEqual({
+      resource: 'row-api.list',
+      select: 'data'
+    })
+    expect(entryOf(groups, 'resource:row-api.list')?.type).toBe('IRow[]')
+  })
+
+  it('writes the snapshot itself for a prop that takes a resource', async () => {
+    /** Scanned project. */
+    const project = await scanProject(root)
+    /** Groups for the source prop of a data table. */
+    const groups =
+      listBindingSources({
+        units: bindingSourceUnits(project),
+        unitTypes: projectUnitTypes(project),
+        page: project.pages.find((p) => p.id === 'home') as { root: IPageNode },
+        nodeId: 'grid',
+        accepts: 'resource'
+      }) ?? []
+    expect(entryOf(groups, 'resource:row-api.list')?.binding).toEqual({ resource: 'row-api.list' })
+  })
+
+  it('types the data path of a snapshot and leaves its state fields unknown', () => {
+    /** Unit types of the fixture resource. */
+    const unitTypes = {
+      'resource:row-api': {
+        kind: 'object',
+        fields: {
+          list: { kind: 'array', item: { kind: 'object', fields: { qty: { kind: 'number' } } } }
+        }
+      }
+    } as const
+    expect(
+      typeLabel(bindingShape({ unitTypes }, { resource: 'row-api.list', select: 'data' }))
+    ).toBe('{…}[]')
+    expect(typeLabel(bindingShape({ unitTypes }, { resource: 'row-api.list' }))).toBe('{…}[]')
+    expect(
+      typeLabel(bindingShape({ unitTypes }, { resource: 'row-api.list', select: 'data.length' }))
+    ).toBe('number')
+    expect(
+      typeLabel(bindingShape({ unitTypes }, { resource: 'row-api.list', select: 'status' }))
+    ).toBe('unknown')
+  })
+
+  it('labels a data path without the data segment and extends it for a sub-path', () => {
+    expect(bindingSourceLabel({ resource: 'row-api.list', select: 'data' })).toBe(
+      'resource:row-api.list'
+    )
+    expect(bindingSourceLabel({ resource: 'row-api.list', select: 'data.length' })).toBe(
+      'resource:row-api.list.length'
+    )
+    expect(bindingSourceLabel({ resource: 'row-api.list', select: 'status' })).toBe(
+      'resource:row-api.list.status'
+    )
+    expect(bindingAtPath({ resource: 'row-api.list', select: 'data' }, 'length')).toEqual({
+      resource: 'row-api.list',
+      select: 'data.length'
+    })
   })
 })
 
