@@ -88,4 +88,4 @@ export const STACK_ELEMENTS = {
   main: 'main'
 } as const
 
-export type StackElement = keyof typeof STACK_ELEMENTS
+export type IStackElement = keyof typeof STACK_ELEMENTS

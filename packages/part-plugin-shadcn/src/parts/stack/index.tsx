@@ -16,7 +16,7 @@ import {
   type IStackAlign,
   type IStackDirection,
   type IStackJustify,
-  type StackElement
+  type IStackElement
 } from '../../ui/stack-layout.ts'
 
 /** Props accepted by `ShadcnStack`. */
@@ -27,7 +27,7 @@ type IShadcnStackProps = {
   readonly justify?: IStackJustify
   readonly wrap?: boolean
   readonly padding?: string | number
-  readonly element?: StackElement
+  readonly element?: IStackElement
   readonly testId?: string
   readonly onPointerMove?: (detail: {
     readonly pointerX: number
