@@ -1,7 +1,7 @@
 /** Reactive derivation for the Builds & Environments list page. */
 import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
-import { formatRelativeTime } from '../helpers/format.ts'
+import { formatRelativeTime, shortBuildToken } from '../helpers/format.ts'
 import { tConsole } from '../messages/console.ts'
 
 /** Coerces an unknown store field to a readonly record array. */
@@ -14,7 +14,7 @@ function shortBuildId(rawId: unknown, index: number): string {
   if (typeof rawId !== 'string' || rawId.trim() === '') return `#${index + 1}`
   const trimmed = rawId.trim()
   if (/^#?\d+$/.test(trimmed)) return trimmed.startsWith('#') ? trimmed : `#${trimmed}`
-  return trimmed.length > 10 ? `#${trimmed.slice(0, 8)}` : trimmed
+  return trimmed.length > 10 ? shortBuildToken(trimmed) : trimmed
 }
 
 /** Localizes build environment tokens (`dev`/`staging`/`prod`). */

@@ -4,90 +4,81 @@
   "title": {
     "$t": "console:notFound.title"
   },
+  "layout": "auth-stage",
+  "layoutAria": {
+    "label": {
+      "$t": "console:notFound.title"
+    }
+  },
   "root": {
-    "id": "not-found-root",
+    "id": "not-found-card",
     "part": "shadcn:stack",
-    "className": "ts-auth",
+    "className": "relative z-10 w-[min(400px,calc(100vw-32px))] px-6 py-6 bg-[var(--surface)]/85 backdrop-blur-md border border-[var(--line-soft)] rounded-[var(--r-panel)] shadow-xl",
+    "props": {
+      "direction": "column",
+      "gap": "3"
+    },
     "data": {
       "testid": "console-not-found"
     },
     "children": [
       {
-        "id": "not-found-bg",
-        "part": "graphics:noise-field",
-        "className": "ts-auth-bg",
-        "props": {
-          "speed": 0.35,
-          "scale": 1.6,
-          "intensity": 0.25,
-          "height": 900,
-          "testId": "not-found-noise"
-        }
-      },
-      {
-        "id": "not-found-card",
+        "id": "not-found-empty",
         "part": "shadcn:stack",
-        "className": "ts-auth-card auth-veil",
+        "className": "ts-empty",
+        "props": {
+          "gap": "3",
+          "align": "center"
+        },
         "children": [
           {
-            "id": "not-found-empty",
-            "part": "shadcn:stack",
-            "className": "ts-empty",
+            "id": "not-found-empty-title",
+            "part": "shadcn:heading",
             "props": {
-              "gap": "3",
-              "align": "center"
+              "level": "3",
+              "text": {
+                "$t": "console:notFound.title"
+              }
+            }
+          },
+          {
+            "id": "not-found-empty-description",
+            "part": "shadcn:text",
+            "className": "ts-empty-desc",
+            "props": {
+              "text": {
+                "$t": "console:notFound.description"
+              }
+            }
+          },
+          {
+            "id": "not-found-empty-actions",
+            "part": "shadcn:stack",
+            "className": "ts-empty-act",
+            "props": {
+              "direction": "row",
+              "gap": "2"
             },
             "children": [
               {
-                "id": "not-found-empty-title",
-                "part": "shadcn:heading",
+                "id": "not-found-home-btn",
+                "part": "console-action-btn",
                 "props": {
-                  "level": "3",
-                  "text": {
-                    "$t": "console:notFound.title"
-                  }
-                }
-              },
-              {
-                "id": "not-found-empty-description",
-                "part": "shadcn:text",
-                "className": "ts-empty-desc",
-                "props": {
-                  "text": {
-                    "$t": "console:notFound.description"
-                  }
-                }
-              },
-              {
-                "id": "not-found-empty-actions",
-                "part": "shadcn:stack",
-                "className": "ts-empty-act",
-                "props": {
-                  "direction": "row",
-                  "gap": "2"
+                  "label": {
+                    "$t": "console:notFound.homeBtn"
+                  },
+                  "variant": "primary",
+                  "testId": "not-found-home"
                 },
-                "children": [
-                  {
-                    "id": "not-found-home-btn",
-                    "part": "console-action-btn",
-                    "props": {
-                      "label": {
-                        "$t": "console:notFound.homeBtn"
-                      },
-                      "variant": "primary",
-                      "testId": "not-found-home"
-                    },
-                    "on": {
-                      "press": {
-                        "steps": [
-                          {
-                            "effect": "navigate-home"
-                          }
-                        ]
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "navigate-home"
                       }
-                    }
+                    ]
                   }
-                ]
+                }
               }
             ]
           }

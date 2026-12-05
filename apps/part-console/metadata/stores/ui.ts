@@ -26,7 +26,6 @@ export const initialUi = {
   buildLogText: '',
   rollbackConfirmOpen: false,
   saveVersionOpen: false,
-  restoreVersionId: '',
   uploadAssetOpen: false,
   createLibOpen: false,
   inviteMemberOpen: false,

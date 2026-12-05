@@ -491,7 +491,7 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     await page.getByRole('button', { name: '模型' }).click()
     expect(new URL(page.url()).searchParams.get('tab')).toBe('models')
 
-    await page.locator('[data-console-region="rail"]').getByRole('button', { name: /资源/ }).click()
+    await page.locator('[data-console-region="rail"]').getByRole('button', { name: /素材/ }).click()
     await page.locator('[data-testid="console-assets-view"]').waitFor({ state: 'visible' })
 
     /** 10. Unknown route renders styled localized Not-Found page with working home button. */

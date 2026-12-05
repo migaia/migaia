@@ -1,6 +1,6 @@
 /** Thin leaf action button/link (`console-action-btn`): intrinsic button or anchor, zero hooks. */
 import { definePart } from '@migaia/part-host'
-import { buildActionBtnAttrs, type IActionBtnProps } from '../helpers/part-props.ts'
+import { buildActionBtnAttrs, type IActionBtnProps } from '../helpers/action-btn-props.ts'
 
 export default definePart({
   component: 'ConsoleActionBtn',
@@ -21,6 +21,7 @@ export default definePart({
     title: 'string',
     ariaLabel: 'string',
     ariaBusy: 'boolean',
+    ariaPressed: 'boolean',
     tabIndex: 'number',
     testId: 'string'
   },

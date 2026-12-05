@@ -52,10 +52,10 @@ export function buildProjectSummaryInspector(
     location: undefined,
     description: tConsole(locale, 'map.selectNodeHint'),
     contractRows: [
-      { id: 'nodes', label: tConsole(locale, 'common.kind'), value: `${graph.nodes.length}` },
+      { id: 'nodes', label: tConsole(locale, 'map.nodeCount'), value: `${graph.nodes.length}` },
       {
         id: 'edges',
-        label: tConsole(locale, 'map.outgoingLabel'),
+        label: tConsole(locale, 'map.edgeCount'),
         value: `${graph.edges.length}`
       }
     ],

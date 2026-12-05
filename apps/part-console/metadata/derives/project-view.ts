@@ -6,6 +6,7 @@ import { formatMessage } from '@migaia/part-runtime'
 import { filterUnusedParts } from '../helpers/map-filter.ts'
 import { parseProjectGraph } from '../helpers/map-graph.ts'
 import { buildProjectTabs } from '../helpers/project-chrome.ts'
+import { shortBuildToken } from '../helpers/format.ts'
 import { tConsole } from '../messages/console.ts'
 
 /** Terminal failure or in-progress build statuses excluded from live environment badges. */
@@ -24,7 +25,7 @@ function isHealthyBuild(build: Record<string, unknown>): boolean {
 /** Formats a build record id into a short `#xxxxxxxx` display token. */
 function formatShortBuildId(build: Record<string, unknown> | undefined): string {
   return typeof build?.id === 'string' && build.id.length > 10
-    ? `#${build.id.slice(0, 8)}`
+    ? shortBuildToken(build.id)
     : String(build?.id ?? '')
 }
 

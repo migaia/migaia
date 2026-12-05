@@ -10,6 +10,33 @@ const STATUS_KEYS: Readonly<Record<string, IConsoleMessageKey>> = {
   blocked: 'materials.statusBlocked'
 }
 
+/**
+ * Maps each platform integration category to its console label. The keys are the fixed category
+ * union of the part-host integrations registry.
+ */
+const CATEGORY_KEYS: Readonly<Record<string, IConsoleMessageKey>> = {
+  core: 'platform.category.core',
+  toolchain: 'platform.category.toolchain',
+  'ui-kit': 'platform.category.ui-kit',
+  icons: 'platform.category.icons',
+  charts: 'platform.category.charts',
+  'gpu-3d': 'platform.category.gpu-3d',
+  motion: 'platform.category.motion',
+  router: 'platform.category.router',
+  query: 'platform.category.query',
+  form: 'platform.category.form',
+  store: 'platform.category.store',
+  schema: 'platform.category.schema'
+}
+
+/** Localizes a raw integration category, keeping an unknown category as it is. */
+function localizeCategory(raw: unknown, locale: string): string {
+  if (typeof raw !== 'string' || raw.trim() === '') return '—'
+  /** Console label key of the category, when it is a known one. */
+  const known = CATEGORY_KEYS[raw.trim()]
+  return known !== undefined ? tConsole(locale, known) : raw.trim()
+}
+
 /** Localizes a raw platform integration status value (`approved` / `deprecated` / `blocked`). */
 function localizePlatformStatus(raw: unknown, locale: string): string {
   if (typeof raw !== 'string' || raw.trim() === '') return '—'
@@ -44,8 +71,7 @@ export function computePlatformAdminView(stores: {
       typeof item.name === 'string' && item.name.trim() !== ''
         ? item.name.trim()
         : String(item.id ?? '—'),
-    category:
-      typeof item.category === 'string' && item.category.trim() !== '' ? item.category.trim() : '—',
+    category: localizeCategory(item.category, locale),
     version:
       typeof item.version === 'string' && item.version.trim() !== '' ? item.version.trim() : '',
     status: localizePlatformStatus(item.status, locale)

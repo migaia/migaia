@@ -330,7 +330,9 @@ const Node_platform_admin_shell__shell_rail_up_btn = memo(
  */
 const Node_platform_admin_shell__shell_scope_level_badge = memo(
   function Node_platform_admin_shell__shell_scope_level_badge() {
+    const cond_0 = (useDerive_shell_nav_view() as any)?.['scopeLevelLabel']
     const bind_text = (useDerive_shell_nav_view() as any)?.['scopeLevelLabel']
+    if (!cond_0) return null
     return (
       <Part_shadcn_text
         text={bind_text}

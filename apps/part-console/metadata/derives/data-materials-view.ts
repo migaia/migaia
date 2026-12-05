@@ -19,6 +19,17 @@ function materialScopeKey(rawScope: string): IConsoleMessageKey {
   return 'materials.scopeProject'
 }
 
+/**
+ * Describes a material without its own description by how often the project uses it, so the
+ * description column always says something true about the row.
+ */
+function usageText(rawCount: unknown, locale: string): string {
+  /** Use count reported by the catalog; a missing count reads as unused. */
+  const count = typeof rawCount === 'number' && Number.isFinite(rawCount) ? rawCount : 0
+  if (count <= 0) return tConsole(locale, 'materials.unused')
+  return `${tConsole(locale, 'materials.usedByPrefix')}${count}`
+}
+
 /** Computes Materials table rows, columns, scope filter options, and integration cards. */
 export function computeDataMaterialsView(stores: {
   readonly session: Record<string, unknown>
@@ -67,7 +78,7 @@ export function computeDataMaterialsView(stores: {
         nameMono: !resolved.hasTitle,
         kind: rawKind,
         kindLabel,
-        description: cleanDesc || '—',
+        description: cleanDesc || usageText(m.usedByCount, locale),
         scope: rawScope,
         scopeLabel,
         version: typeof m.version === 'string' && m.version.trim() !== '' ? m.version.trim() : '—'

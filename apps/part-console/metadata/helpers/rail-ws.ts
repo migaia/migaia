@@ -52,7 +52,7 @@ export function buildWsRail(a: IRailScopeArgs, tPrefix: string, wPrefix: string)
     primaryNavItems,
     secondarySectionTitle: tConsole(locale, 'nav.wsMaterials'),
     secondaryNavItems: [] as readonly IScopedNavItem[],
-    footerSectionTitle: tConsole(locale, 'nav.scopeWorkspace'),
+    footerSectionTitle: tConsole(locale, 'nav.manage'),
     footerNavItems
   }
 }

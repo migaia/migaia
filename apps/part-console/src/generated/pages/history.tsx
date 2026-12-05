@@ -4,17 +4,15 @@ import { useT, useSelect, useStoreInstance } from '@migaia/part-plugin-react/run
 import {
   i18n,
   useDerive_project_view,
-  store_ui,
   run_open_dialog,
   useStore_forms,
+  store_ui,
   type IState_ui,
   run_close_dialog,
-  run_restore_version,
-  useDerive_history_view,
   createStore_forms,
   StoreContext_forms
 } from '../wiring.ts'
-import { memo, useCallback, useRef, useEffect } from 'react'
+import { memo, useRef, useCallback, useEffect } from 'react'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
 import { reportAppError } from '@migaia/part-runtime/shell'
@@ -29,7 +27,6 @@ import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_ui_versionNameDraft = (s: IState_ui) => s.versionNameDraft
 const sel_ui_saveVersionOpen = (s: IState_ui) => s.saveVersionOpen
-const sel_ui_restoreVersionId = (s: IState_ui) => s.restoreVersionId
 
 /** Node "history-head-title" · part shadcn:heading · pages/history.json */
 const Node_history_head_title = memo(function Node_history_head_title() {
@@ -43,28 +40,6 @@ const Node_history_head_text = memo(function Node_history_head_text() {
     <Part_shadcn_stack gap={'1'}>
       <Node_history_head_title />
     </Part_shadcn_stack>
-  )
-})
-
-/** Node "history-restore-btn" · part console-action-btn · pages/history.json */
-const Node_history_restore_btn = memo(function Node_history_restore_btn() {
-  const t = useT(i18n)
-  const cond_0 = (useDerive_project_view() as any)?.['canWrite']
-  const onPress = useCallback(async (_detail?: unknown) => {
-    try {
-      store_ui.setField('restoreVersionId', 'latest')
-    } catch (__unhandled) {
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  if (!cond_0) return null
-  return (
-    <Part_console_action_btn
-      label={t('console:history.restoreBtn')}
-      variant={'default'}
-      testId={'history-restore-btn'}
-      onPress={onPress}
-    />
   )
 })
 
@@ -108,7 +83,6 @@ const Node_history_save_btn = memo(function Node_history_save_btn() {
 const Node_history_head_actions = memo(function Node_history_head_actions() {
   return (
     <Part_shadcn_stack direction={'row'} gap={'2'} className={'ts-actions'}>
-      <Node_history_restore_btn />
       <Node_history_save_btn />
     </Part_shadcn_stack>
   )
@@ -240,103 +214,6 @@ const Node_history_save_dialog = memo(function Node_history_save_dialog() {
   )
 })
 
-/** Node "history-restore-dialog-title" · part shadcn:dialog-title · pages/history.json */
-const Node_history_restore_dialog_title = memo(function Node_history_restore_dialog_title() {
-  const t = useT(i18n)
-  return <Part_shadcn_dialog_title text={t('console:history.restoreConfirmTitle')} />
-})
-
-/** Node "history-restore-dialog-description" · part shadcn:dialog-description · pages/history.json */
-const Node_history_restore_dialog_description = memo(
-  function Node_history_restore_dialog_description() {
-    const t = useT(i18n)
-    return <Part_shadcn_dialog_description text={t('console:history.restoreConfirmDesc')} />
-  }
-)
-
-/** Node "history-restore-dialog-header" · part shadcn:dialog-header · pages/history.json */
-const Node_history_restore_dialog_header = memo(function Node_history_restore_dialog_header() {
-  return (
-    <Part_shadcn_dialog_header className={'ts-dialog-h'}>
-      <Node_history_restore_dialog_title />
-      <Node_history_restore_dialog_description />
-    </Part_shadcn_dialog_header>
-  )
-})
-
-/** Node "history-restore-confirm-btn" · part console-action-btn · pages/history.json */
-const Node_history_restore_confirm_btn = memo(function Node_history_restore_confirm_btn() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const genRef_press = useRef(0)
-  const onPress = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_press.current
-    try {
-      await run_restore_version(detail)
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-      store_ui.setField('restoreVersionId', '')
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  return (
-    <Part_console_action_btn
-      label={t('console:delivery.confirm')}
-      variant={'danger'}
-      onPress={onPress}
-    />
-  )
-})
-
-/** Node "history-restore-dialog-body" · part shadcn:stack · pages/history.json */
-const Node_history_restore_dialog_body = memo(function Node_history_restore_dialog_body() {
-  return (
-    <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
-      <Node_history_restore_confirm_btn />
-    </Part_shadcn_stack>
-  )
-})
-
-const ATTRS_history_restore_dialog_content = { 'data-testid': 'restore-confirm-dialog' } as const
-/** Node "history-restore-dialog-content" · part shadcn:dialog-content · pages/history.json */
-const Node_history_restore_dialog_content = memo(function Node_history_restore_dialog_content() {
-  return (
-    <Part_shadcn_dialog_content
-      attrs={ATTRS_history_restore_dialog_content}
-      className={'ts-dialog'}
-    >
-      <Node_history_restore_dialog_header />
-      <Node_history_restore_dialog_body />
-    </Part_shadcn_dialog_content>
-  )
-})
-
-/** Node "history-restore-dialog" · part shadcn:dialog · pages/history.json */
-const Node_history_restore_dialog = memo(function Node_history_restore_dialog() {
-  const cond_0 = useSelect(store_ui, sel_ui_restoreVersionId)
-  const bind_open = (useDerive_history_view() as any)?.['restoreOpen']
-  const onOpenChange = useCallback(async (_detail?: unknown) => {
-    try {
-      store_ui.setField('restoreVersionId', '')
-    } catch (__unhandled) {
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
-      <Node_history_restore_dialog_content />
-    </Part_shadcn_dialog>
-  )
-})
-
 const ATTRS_history_content = { 'data-testid': 'console-history-view' } as const
 /** Node "history-content" · part shadcn:stack · pages/history.json */
 const Node_history_content = memo(function Node_history_content() {
@@ -345,7 +222,6 @@ const Node_history_content = memo(function Node_history_content() {
       <Node_history_head />
       <Node_history_empty />
       <Node_history_save_dialog />
-      <Node_history_restore_dialog />
     </Part_shadcn_stack>
   )
 })

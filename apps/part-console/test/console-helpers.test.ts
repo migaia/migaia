@@ -4,14 +4,15 @@
  * - Link Local Folder dialog (supported formats only, signed-in email populated, readable preview);
  * - Project Map inspector contract row & edge kind localization (`path` -> localized label in zh/en);
  * - Materials tokens derive (Chinese message column follows the normalised locale);
- * - History view derive (restore confirmation open only while a version id is pending).
+ * - Build ids (builds made in the same second still get distinct short ids).
  */
 import { describe, expect, it, vi } from 'vitest'
 import { computeHomeView } from '../metadata/derives/home-view.ts'
 import { computeWorkspaceView } from '../metadata/derives/workspace-view.ts'
+import { computeBuildsAuditView } from '../metadata/derives/builds-audit-view.ts'
+import { computeProjectView } from '../metadata/derives/project-view.ts'
 import { buildShellCrumbs } from '../metadata/helpers/shell-crumbs.ts'
 import { runCopyTokenName } from '../metadata/effects/copy-token-name.ts'
-import { computeHistoryView } from '../metadata/derives/history-view.ts'
 import { computeMaterialsIntegrationsView } from '../metadata/derives/materials-integrations-view.ts'
 import { computeProjectMapView } from '../metadata/derives/project-map-view.ts'
 import { computeShellNavView } from '../metadata/derives/shell-nav-view.ts'
@@ -178,12 +179,6 @@ describe('console metadata helper and derive regressions', () => {
     }
   }, 30_000)
 
-  it('opens the restore confirmation only while a version id is pending', () => {
-    expect(
-      ['', 'latest'].map((id) => computeHistoryView({ ui: { restoreVersionId: id } }).restoreOpen)
-    ).toEqual([false, true])
-  })
-
   it('reports activity presence and keeps zero stat values visible as text', () => {
     /** Home view over an empty catalog. */
     const empty = computeHomeView({ session: {}, ui: {}, catalog: {}, forms: {} })
@@ -306,5 +301,20 @@ describe('console metadata helper and derive regressions', () => {
       view.railTenantAvatar,
       view.railTenantAvatar === view.workspaceSwitcherTitle.trim().slice(0, 1)
     ]).toEqual([false, view.workspaceSwitcherTitle.trim().slice(0, 1) || 'T', true])
+  })
+
+  it('tells apart builds made in the same second by their short ids', () => {
+    /** Two catalog builds whose ids share the epoch-ms prefix and differ only in the random tail. */
+    const builds = [
+      { id: 'b-1764950400123-1a2b3c4d', status: 'succeeded' },
+      { id: 'b-1764950400123-9f8e7d6c', status: 'succeeded' }
+    ]
+    /** Builds table rows for those builds. */
+    const rows = computeBuildsAuditView({ session: {}, ui: {}, catalog: { builds } }).buildRows
+    expect(rows.map((r) => r.shortId)).toEqual(['#1a2b3c4d', '#9f8e7d6c'])
+    /** Project home over the same builds; its latest build label must name the newest one. */
+    const home = computeProjectView({ session: {}, catalog: { builds } })
+    expect(JSON.stringify(home)).toMatch(/#(1a2b3c4d|9f8e7d6c)/)
+    expect(JSON.stringify(home)).not.toContain('#b-176495')
   })
 })

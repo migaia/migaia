@@ -137,7 +137,6 @@ export function computeGovernanceView(stores: {
   return {
     canWrite,
     targetScope,
-    scopeBadgeLabel: govScopeLabel(locale, targetScope),
     activeDomain,
     domainOptions: ASSET_DOMAINS.map((d) => ({ id: d, label: domainLabels[d] })),
     kindOptions: [

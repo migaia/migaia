@@ -44,7 +44,6 @@ import { computeProjectView as compute_project_view } from '../../metadata/deriv
 import { computeProjectMapView as compute_project_map_view } from '../../metadata/derives/project-map-view.ts'
 import { computeProjectDialogsView as compute_project_dialogs_view } from '../../metadata/derives/project-dialogs-view.ts'
 import { computePresetsAuditView as compute_presets_audit_view } from '../../metadata/derives/presets-audit-view.ts'
-import { computeHistoryView as compute_history_view } from '../../metadata/derives/history-view.ts'
 import { computeBuildsAuditView as compute_builds_audit_view } from '../../metadata/derives/builds-audit-view.ts'
 import { computeDataView as compute_data_view } from '../../metadata/derives/data-view.ts'
 import { computePlatformAdminView as compute_platform_admin_view } from '../../metadata/derives/platform-admin-view.ts'
@@ -87,7 +86,6 @@ import { runSetSyncDecision as effect_set_sync_decision } from '../../metadata/e
 import { runConfirmSyncGovernance as effect_confirm_sync_governance } from '../../metadata/effects/confirm-sync-governance.ts'
 import { runCreatePreset as effect_create_preset } from '../../metadata/effects/create-preset.ts'
 import { runAuthAcceptInvite as effect_auth_accept_invite } from '../../metadata/effects/auth-accept-invite.ts'
-import { runRestoreVersion as effect_restore_version } from '../../metadata/effects/restore-version.ts'
 import { runPromoteEnv as effect_promote_env } from '../../metadata/effects/promote-env.ts'
 import { runOpenBuildLog as effect_open_build_log } from '../../metadata/effects/open-build-log.ts'
 import { runRollbackEnv as effect_rollback_env } from '../../metadata/effects/rollback-env.ts'
@@ -447,17 +445,6 @@ export function useDerive_presets_audit_view(params?: Readonly<Record<string, un
             params
           ),
     [read_session, read_ui, read_catalog, params]
-  )
-}
-const sharedDerive_history_view = new SharedDeriveResult()
-export function useDerive_history_view(params?: Readonly<Record<string, unknown>>) {
-  const read_ui = useSelect(store_ui, selectIdentity)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_history_view.read([read_ui], { ui: read_ui }, compute_history_view as any)
-        : (compute_history_view as any)({ ui: read_ui }, params),
-    [read_ui, params]
   )
 }
 const sharedDerive_builds_audit_view = new SharedDeriveResult()
@@ -1206,15 +1193,6 @@ export const run_auth_accept_invite = (detail?: unknown, signal?: AbortSignal) =
     detail: detail as never,
     stores: { session: store_session },
     resources: { catalog: resource_catalog } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_restore_version = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_restore_version({
-    detail: detail as never,
-    stores: { session: store_session },
-    resources: {} as never,
     raise: raiseAppError,
     signal
   })

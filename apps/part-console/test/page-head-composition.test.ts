@@ -275,7 +275,7 @@ describe('console page heads, empty states and alerts', () => {
   it('compose dialogs from shadcn dialog parts with a ts-dialog header, a description and a body', () => {
     /** Dialogs found in metadata. */
     const dialogs = nodesOfPart('shadcn:dialog')
-    expect(dialogs.length).toBeGreaterThanOrEqual(20)
+    expect(dialogs.length).toBeGreaterThanOrEqual(19)
     for (const dialog of dialogs) {
       /** Dialog panel. */
       const content = dialog.children?.[0]

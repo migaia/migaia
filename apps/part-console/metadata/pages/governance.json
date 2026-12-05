@@ -105,20 +105,9 @@
         },
         "children": [
           {
-            "id": "governance-scope-badge",
-            "part": "shadcn:text",
-            "className": "v2-scope-lvl",
-            "bind": {
-              "text": {
-                "derive": "governance-view",
-                "select": "scopeBadgeLabel"
-              }
-            }
-          },
-          {
             "id": "governance-search",
             "part": "console-auth-field",
-            "className": "gov-search-field",
+            "className": "gov-search-field w-[min(420px,100%)] [&_input]:w-full",
             "props": {
               "fieldId": "governance-search-input",
               "type": "search",

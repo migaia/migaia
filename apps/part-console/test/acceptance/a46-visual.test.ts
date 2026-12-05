@@ -80,25 +80,35 @@ describe('A46 console visual review', () => {
     expect(broken).toEqual([])
   })
 
-  it('disables promote, rollback and restore while nothing exists to act on', async () => {
+  it('offers no promote, rollback or restore that would act on nothing', async () => {
     await visit(`${project}/builds`)
     await expect
       .poll(() => page.locator('[data-testid="builds-promote-btn"]').isDisabled())
       .toBe(true)
     expect(await page.locator('[data-testid="builds-rollback-btn"]').isDisabled()).toBe(true)
     await visit(`${project}/history`)
-    expect(await page.locator('[data-testid="history-restore-btn"]').isDisabled()).toBe(true)
+    await page.locator('[data-node="history-empty"]').first().waitFor({ state: 'visible' })
+    // The page lists no saved version, so it offers nothing to restore.
+    expect(await page.locator('[data-testid="history-restore-btn"]').count()).toBe(0)
   })
 
   it('shows the selected data tab and lists only that tab’s kind', async () => {
     await visit(`${project}/data`)
-    const tab = page.locator('[data-node="data-tab-resources-btn"]').first()
+    const tab = page.locator('[data-node="data-tab-resources-btn"] button').first()
     expect(await tab.getAttribute('aria-pressed')).toBe('true')
+    expect(
+      await page
+        .locator('[data-node="data-tab-models-btn"] button')
+        .first()
+        .getAttribute('aria-pressed')
+    ).toBe('false')
+    // The tab lists data sources, stores and their logic, so its label names state too.
+    expect((await tab.innerText()).trim()).toBe('资源与状态')
     const kinds = await page
       .locator('[data-node="data-resources-table"] tbody td:nth-child(2)')
       .allInnerTexts()
     expect(kinds.length).toBeGreaterThan(0)
-    expect(new Set(kinds.map((k) => k.trim()))).toEqual(new Set(['数据源']))
+    for (const kind of kinds) expect(['数据源', '状态仓库', '操作逻辑']).toContain(kind.trim())
   })
 
   it('names project assets 素材 in the zh side nav', async () => {
@@ -146,9 +156,13 @@ describe('A46 console visual review', () => {
 
   it('translates the platform integration categories in zh', async () => {
     await visit('/platform')
-    const categories = await page.locator('table tbody td:nth-child(2)').allInnerTexts()
+    const categories = await page
+      .locator('[data-node="platform-integrations-table"] tbody td:nth-child(2)')
+      .allInnerTexts()
     expect(categories.length).toBeGreaterThan(0)
     for (const category of categories) expect(category, category).toMatch(HAN)
+    // The platform page has no organization links, so the side nav names no organization group.
+    expect((await exactTexts('组织')).filter((at) => at.x < 256)).toEqual([])
   })
 })
 

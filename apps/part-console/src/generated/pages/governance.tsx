@@ -133,12 +133,6 @@ const Node_governance_head = memo(function Node_governance_head() {
   )
 })
 
-/** Node "governance-scope-badge" · part shadcn:text · pages/governance.json */
-const Node_governance_scope_badge = memo(function Node_governance_scope_badge() {
-  const bind_text = (useDerive_governance_view() as any)?.['scopeBadgeLabel']
-  return <Part_shadcn_text text={bind_text} className={'v2-scope-lvl'} />
-})
-
 /** Node "governance-search" · part console-auth-field · pages/governance.json */
 const Node_governance_search = memo(function Node_governance_search() {
   const t = useT(i18n)
@@ -156,7 +150,7 @@ const Node_governance_search = memo(function Node_governance_search() {
       type={'search'}
       placeholder={t('console:gov.searchPlaceholder')}
       value={bind_value}
-      className={'gov-search-field'}
+      className={'gov-search-field w-[min(420px,100%)] [&_input]:w-full'}
       onChange={onChange}
     />
   )
@@ -172,7 +166,6 @@ const Node_governance_scope_bar = memo(function Node_governance_scope_bar() {
       gap={'3'}
       className={'gov-toolbar'}
     >
-      <Node_governance_scope_badge />
       <Node_governance_search />
     </Part_shadcn_stack>
   )

@@ -28,7 +28,10 @@ export type IRailScopeArgs = {
   readonly locale: string
 }
 
-/** Builds Org-level scoped rail model (`概览 / 成员 / 预设`, Org materials, Audit/Settings). */
+/**
+ * Builds Org-level scoped rail model (`概览 / 成员 / 预设`, Org materials, Audit/Settings). Outside an
+ * org path (`tPrefix` empty) it has no links, so it names no scope level either.
+ */
 export function buildOrgRail(a: IRailScopeArgs, tPrefix: string) {
   const { locale, currentPath, isReadOnlyDemo } = a
   const nav = (id: string, label: string, sub: string): IScopedNavItem => ({
@@ -56,7 +59,7 @@ export function buildOrgRail(a: IRailScopeArgs, tPrefix: string) {
         ]
   return {
     scopeLevel: 'org' as const,
-    scopeLevelLabel: tConsole(locale, 'nav.scopeOrg'),
+    scopeLevelLabel: tPrefix === '' ? '' : tConsole(locale, 'nav.scopeOrg'),
     upLinkLabel: '',
     upLinkHref: '',
     hasUpLink: false,
@@ -65,7 +68,7 @@ export function buildOrgRail(a: IRailScopeArgs, tPrefix: string) {
     primaryNavItems,
     secondarySectionTitle: tConsole(locale, 'nav.orgMaterials'),
     secondaryNavItems: [] as readonly IScopedNavItem[],
-    footerSectionTitle: tConsole(locale, 'nav.scopeOrg'),
+    footerSectionTitle: tConsole(locale, 'nav.manage'),
     footerNavItems
   }
 }

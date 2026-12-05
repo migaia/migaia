@@ -1,4 +1,4 @@
-/** Pure `Intl` date, relative-time, number, and byte formatters (`<= 65` lines). */
+/** Pure `Intl` date, relative-time, number, and byte formatters, plus the short build id token. */
 import { defineHelper, normalizeUiLocale } from '@migaia/part-host'
 import {
   formatDateTime as runtimeFormatDateTime,
@@ -44,6 +44,15 @@ export function formatRelativeTime(
   const diffSec = Math.abs(Math.round((date.getTime() - Date.now()) / 1000))
   if (diffSec < 45) return { relative: tConsole(locale, 'time.justNow'), absolute }
   return { relative: runtimeFormatRelativeTime(date, bcp47Locale(locale)), absolute }
+}
+
+/**
+ * Shortens a long build id to `#` plus its last 8 characters. Catalog build ids are `b-<epoch
+ * ms>-<random>`, so the leading characters repeat across builds made close together and only the
+ * random tail tells them apart.
+ */
+export function shortBuildToken(id: string): string {
+  return `#${id.slice(-8)}`
 }
 
 /** Formats an integer or decimal count via `@migaia/part-runtime` `formatNumber`. */

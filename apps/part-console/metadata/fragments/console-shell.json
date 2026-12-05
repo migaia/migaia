@@ -234,6 +234,10 @@
             "id": "shell-scope-level-badge",
             "part": "shadcn:text",
             "className": "v2-scope-lvl px-3 text-xs font-medium text-[var(--text-3)]",
+            "when": {
+              "derive": "shell-nav-view",
+              "select": "scopeLevelLabel"
+            },
             "bind": {
               "text": {
                 "derive": "shell-nav-view",

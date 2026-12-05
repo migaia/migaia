@@ -742,18 +742,6 @@ describe('console inventory audit (C-01..C-18 + D-01..D-08 across dark/light x z
     }
     await page.keyboard.press('Escape')
 
-    await spaNavigate(page, `${personalTenantPath}/w/acme/p/product-admin/history`)
-    await page.locator('[data-testid="history-restore-btn"]').first().click()
-    await page.locator('[data-testid="restore-confirm-dialog"]').waitFor({ state: 'visible' })
-    for (const locale of ['zh', 'en'] as const) {
-      await setLocale(page, locale)
-      for (const theme of ['dark', 'light'] as const) {
-        await setTheme(page, theme)
-        await capture(page, `report-26-inv-dialog-restore-${theme}-${locale}.png`)
-      }
-    }
-    await page.keyboard.press('Escape')
-
     /** 6. D-06 Command Palette & D-07 User Menu Popover. */
     await page.keyboard.press('Control+k')
     await page.locator('[data-testid="command-palette"]').waitFor({ state: 'visible' })

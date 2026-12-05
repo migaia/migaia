@@ -53,7 +53,6 @@
               "label": {
                 "$t": "console:data.tabResources"
               },
-              "variant": "default",
               "size": "sm"
             },
             "on": {
@@ -67,6 +66,16 @@
                   }
                 ]
               }
+            },
+            "bind": {
+              "ariaPressed": {
+                "derive": "data-view",
+                "select": "isResourcesTab"
+              },
+              "variant": {
+                "derive": "data-view",
+                "select": "resourcesTabVariant"
+              }
             }
           },
           {
@@ -76,7 +85,6 @@
               "label": {
                 "$t": "console:data.tabModels"
               },
-              "variant": "default",
               "size": "sm"
             },
             "on": {
@@ -89,6 +97,16 @@
                     }
                   }
                 ]
+              }
+            },
+            "bind": {
+              "ariaPressed": {
+                "derive": "data-view",
+                "select": "isModelsTab"
+              },
+              "variant": {
+                "derive": "data-view",
+                "select": "modelsTabVariant"
               }
             }
           }
