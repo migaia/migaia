@@ -170,7 +170,7 @@ class WorkspaceDepResolver {
   readonly #devtoolsNoop: boolean
   /** Canonical `@migaia/part-plugin-shadcn/src/theme.css` path. */
   readonly #shadcnThemeCss: string
-  /** Canonical browser-safe `@migaia/part-host/dist/define.js` path. */
+  /** `@migaia/part-host` browser export (`dist/browser.js`), the module a browser build picks. */
   readonly #hostBrowserJs: string
   /** Canonical `@migaia/part-plugin-dom/dist/index.js` path. */
   readonly #domPluginJs: string
@@ -211,7 +211,7 @@ class WorkspaceDepResolver {
       'src',
       'theme.css'
     )
-    this.#hostBrowserJs = join(WORKSPACE_ROOT_DIR, 'packages', 'part-host', 'dist', 'define.js')
+    this.#hostBrowserJs = join(WORKSPACE_ROOT_DIR, 'packages', 'part-host', 'dist', 'browser.js')
     this.#domPluginJs = join(WORKSPACE_ROOT_DIR, 'packages', 'part-plugin-dom', 'dist', 'index.js')
     this.#runtimeJs = join(WORKSPACE_ROOT_DIR, 'packages', 'part-runtime', 'dist', 'index.js')
     this.#reactAnchor = packageJsonOf(
