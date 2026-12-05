@@ -97,6 +97,49 @@ describe('prepareSandboxDependencies', () => {
     }
   })
 
+  it('serves the changed sources of a platform package that has no build output', () => {
+    const cacheDir = mkdtempSync(join(tmpdir(), 'part-sandbox-cache-test-'))
+    const localRoot = mkdtempSync(join(tmpdir(), 'part-sandbox-local-'))
+    const projA = mkdtempSync(join(tmpdir(), 'part-sandbox-proj-a-'))
+    const projB = mkdtempSync(join(tmpdir(), 'part-sandbox-proj-b-'))
+    temps.push(cacheDir, localRoot, projA, projB)
+    /** Source folder of a package that ships its sources unbuilt. */
+    const src = join(localRoot, 'fake-cli', 'src')
+    mkdirSync(src, { recursive: true })
+    writeFileSync(
+      join(localRoot, 'fake-cli', 'package.json'),
+      JSON.stringify({ name: '@migaia/fake-cli', version: '0.0.1' })
+    )
+    writeFileSync(join(src, 'cli.ts'), 'export const edition = 1\n')
+    /** Project manifest depending only on the source-only package. */
+    const pkgJson = JSON.stringify({
+      name: '@acme/sandbox-sources',
+      version: '0.1.0',
+      dependencies: { '@migaia/fake-cli': '0.0.1' }
+    })
+    writeFileSync(join(projA, 'package.json'), pkgJson)
+    writeFileSync(join(projB, 'package.json'), pkgJson)
+
+    const prevCache = process.env.PART_BUILD_DEPS_CACHE_DIR
+    const prevLocal = process.env.PART_BUILD_LOCAL_PACKAGES_DIR
+    process.env.PART_BUILD_DEPS_CACHE_DIR = cacheDir
+    process.env.PART_BUILD_LOCAL_PACKAGES_DIR = localRoot
+    try {
+      prepareSandboxDependencies(projA).cleanup()
+      writeFileSync(join(src, 'cli.ts'), 'export const edition = 22\n')
+      const second = prepareSandboxDependencies(projB)
+      expect(readFileSync(join(projB, 'node_modules/@migaia/fake-cli/src/cli.ts'), 'utf8')).toBe(
+        'export const edition = 22\n'
+      )
+      second.cleanup()
+    } finally {
+      if (prevCache === undefined) delete process.env.PART_BUILD_DEPS_CACHE_DIR
+      else process.env.PART_BUILD_DEPS_CACHE_DIR = prevCache
+      if (prevLocal === undefined) delete process.env.PART_BUILD_LOCAL_PACKAGES_DIR
+      else process.env.PART_BUILD_LOCAL_PACKAGES_DIR = prevLocal
+    }
+  })
+
   it('serves the rebuilt platform package after its build output changes', () => {
     const cacheDir = mkdtempSync(join(tmpdir(), 'part-sandbox-cache-test-'))
     const localRoot = mkdtempSync(join(tmpdir(), 'part-sandbox-local-'))
