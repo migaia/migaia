@@ -40,12 +40,28 @@ function createProject(): {
   /** Project root. */
   const root = join(ws, 'projects', 'acme', 'demo')
   mkdirSync(join(root, 'pages'), { recursive: true })
+  mkdirSync(join(root, 'parts', 'box'), { recursive: true })
+  writeFileSync(
+    join(root, 'parts', 'box', 'index.tsx'),
+    [
+      `import { definePart } from '@migaia/part-host'`,
+      `export default definePart({ component: 'Box', props: { title: 'string' } })`,
+      `export function Box(props: { readonly title?: string }) {`,
+      `  return <div>{props.title}</div>`,
+      `}`,
+      ''
+    ].join('\n')
+  )
   writeFileSync(join(root, 'part.project.json'), JSON.stringify({ org: 'acme', project: 'demo' }))
   /** Page metadata file. */
   const page = join(root, 'pages', 'home.json')
   writeFileSync(
     page,
-    JSON.stringify({ id: 'home', route: '/', root: { id: 'box', part: 'html:div' } })
+    JSON.stringify({
+      id: 'home',
+      route: '/',
+      root: { id: 'box', part: 'box', props: { title: 'Home' } }
+    })
   )
   return { projectsRoot: join(ws, 'projects'), page, outDir: join(ws, '.generated') }
 }
@@ -102,7 +118,11 @@ describe('codegen hot update push', () => {
     plugin!.configureServer!(server as never)
     writeFileSync(
       page,
-      JSON.stringify({ id: 'home', route: '/', root: { id: 'box2', part: 'html:div' } })
+      JSON.stringify({
+        id: 'home',
+        route: '/',
+        root: { id: 'box', part: 'box', props: { title: 'Edited' } }
+      })
     )
     await refreshSlot!()
     expect(server.reloaded.some((file) => file.endsWith('home.tsx'))).toBe(true)
