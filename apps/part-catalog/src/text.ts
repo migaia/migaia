@@ -287,6 +287,13 @@ export const ProjectFile = {
   projectJson: 'part.project.json'
 } as const
 
+/**
+ * Input digest a platform package's build writes into its `dist/` (the repository dist stamp). A
+ * rebuild with changed sources changes it, so build sandboxes key their cached copy of the package
+ * on it.
+ */
+export const DIST_INPUT_DIGEST_FILE = '.input-digest.json'
+
 /** Storage key builders; one place owns the key layout of the catalog database. */
 export const StoreKey = {
   /** Identity keys under `id/`. */

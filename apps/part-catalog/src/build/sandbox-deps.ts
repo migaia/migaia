@@ -22,6 +22,7 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { DIST_INPUT_DIGEST_FILE } from '../text.ts'
 
 /** Result returned by `prepareSandboxDependencies`. */
 export type ISandboxDepsHandle = {
@@ -51,14 +52,40 @@ const DEFAULT_LOCAL_PACKAGES_ROOT = resolve(
   'packages'
 )
 
-/** Computes a short deterministic SHA-256 hash of a project's declared dependency maps. */
-function hashDeclaredDeps(pkg: IProjectPackageJson): string {
+/** Local platform packages a sandbox copies, and the external packages it installs. */
+type ICollectedDeps = {
+  readonly externalDeps: Record<string, string>
+  readonly localPlatformPkgs: readonly { readonly name: string; readonly dir: string }[]
+}
+
+/**
+ * Build identity of a local platform package: its dist input digest, else its manifest. A rebuild
+ * from changed sources changes it.
+ */
+function localBuildIdentity(dir: string): string {
+  /** Dist stamp written by the package build. */
+  const stamp = join(dir, 'dist', DIST_INPUT_DIGEST_FILE)
+  return readFileSync(existsSync(stamp) ? stamp : join(dir, 'package.json'), 'utf8')
+}
+
+/**
+ * Computes a short deterministic SHA-256 hash of a project's declared dependency maps and of the
+ * build identity of every local platform package the sandbox copies, so a rebuilt package gets a
+ * fresh cache entry instead of the first copy.
+ */
+function hashDeclaredDeps(pkg: IProjectPackageJson, collected: ICollectedDeps): string {
+  /** Build identity per local package, in walk order. */
+  const localBuilds: Record<string, string> = {}
+  for (const local of collected.localPlatformPkgs) {
+    localBuilds[local.name] = localBuildIdentity(local.dir)
+  }
   const normalized = {
-    schema: 'sandbox-deps-v2',
+    schema: 'sandbox-deps-v3',
     dependencies: pkg.dependencies ?? {},
     devDependencies: pkg.devDependencies ?? {},
     peerDependencies: pkg.peerDependencies ?? {},
-    overrides: pkg.overrides ?? {}
+    overrides: pkg.overrides ?? {},
+    localBuilds
   }
   return createHash('sha256').update(JSON.stringify(normalized)).digest('hex').slice(0, 24)
 }
@@ -94,10 +121,7 @@ function materializeLocalPackage(pkgName: string, sourceDir: string, nodeModules
  * Walks declared dependencies (including transitive runtime dependencies of local `@migaia/*`
  * packages) into external npm specs and local `@migaia/*` packages in O(V+E).
  */
-function collectTransitiveDeps(allDeclared: Readonly<Record<string, string>>): {
-  readonly externalDeps: Record<string, string>
-  readonly localPlatformPkgs: readonly { readonly name: string; readonly dir: string }[]
-} {
+function collectTransitiveDeps(allDeclared: Readonly<Record<string, string>>): ICollectedDeps {
   const externalDeps: Record<string, string> = {}
   const localPlatformPkgs: Array<{ readonly name: string; readonly dir: string }> = []
   const visitedLocal = new Set<string>()
@@ -136,10 +160,10 @@ function collectTransitiveDeps(allDeclared: Readonly<Record<string, string>>): {
  */
 function installIntoStaging(
   stagingDir: string,
-  allDeclared: Readonly<Record<string, string>>,
+  collected: ICollectedDeps,
   overrides: Readonly<Record<string, string>>
 ): void {
-  const { externalDeps, localPlatformPkgs } = collectTransitiveDeps(allDeclared)
+  const { externalDeps, localPlatformPkgs } = collected
 
   const stagingNodeModules = join(stagingDir, 'node_modules')
   mkdirSync(stagingNodeModules, { recursive: true })
@@ -206,7 +230,9 @@ export function prepareSandboxDependencies(workDir: string): ISandboxDepsHandle 
   const packageCount = Object.keys(allDeclared).length
   if (packageCount === 0) return noop
 
-  const depsHash = hashDeclaredDeps(pkg)
+  /** External and local packages the sandbox needs, walked once for the key and the install. */
+  const collected = collectTransitiveDeps(allDeclared)
+  const depsHash = hashDeclaredDeps(pkg, collected)
   const cacheRoot = process.env.PART_BUILD_DEPS_CACHE_DIR ?? join(tmpdir(), 'part-build-deps-cache')
   mkdirSync(cacheRoot, { recursive: true })
 
@@ -218,7 +244,7 @@ export function prepareSandboxDependencies(workDir: string): ISandboxDepsHandle 
     const stagingDir = join(cacheRoot, `.staging-${depsHash}-${process.pid}-${Date.now()}`)
     mkdirSync(stagingDir, { recursive: true })
     try {
-      installIntoStaging(stagingDir, allDeclared, pkg.overrides ?? {})
+      installIntoStaging(stagingDir, collected, pkg.overrides ?? {})
       if (!existsSync(cachedEntryDir)) {
         try {
           renameSync(stagingDir, cachedEntryDir)
