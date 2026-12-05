@@ -19,6 +19,7 @@ import {
   type IPageEmitCtx
 } from '../layer-emitter.ts'
 import { bindingExpr } from './bindings.ts'
+import { projectHasI18n } from './events-values.ts'
 import { FORM_SCOPE_RUNTIME, scopeRuntimeOf } from './form-scope-emit.ts'
 
 /** Emits the built-in `useFormModel` controller and returns the expression published to the scope. */
@@ -42,6 +43,11 @@ function emitBuiltinController(
     `formId: ${JSON.stringify(node.id)}`,
     'registerOnMount: true'
   ]
+  // With message catalogs the app's i18n runtime puts the rule messages in the page language.
+  if (projectHasI18n(ctx.project)) {
+    ctx.imports.add(wiringSpec, 'i18n')
+    extras.push('i18n')
+  }
   if (node.form?.dependencies !== undefined)
     extras.push(`dependencies: ${JSON.stringify(node.form.dependencies)}`)
   if (node.form?.leavePrompt !== undefined)

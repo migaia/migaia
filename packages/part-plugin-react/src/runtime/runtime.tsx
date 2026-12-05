@@ -24,6 +24,7 @@ import {
   type DeriveCache,
   type IAsyncDeriveSnapshot,
   type IExternalStore,
+  type IFieldRuleText,
   type IFormRuntimeOptions,
   type IFormSnapshot,
   type ISnapshot,
@@ -259,6 +260,29 @@ export type IUseFormModelResult<T extends Readonly<Record<string, unknown>>> = I
   readonly reset: (nextInitial?: Partial<T>) => void
 }
 
+/** Subscription of a hook given no i18n runtime: nothing changes, so nothing is ever notified. */
+function subscribeNothing(): () => void {
+  return noUnsubscribe
+}
+
+/** Unsubscribe of `subscribeNothing`. */
+function noUnsubscribe(): void {}
+
+/** Revision of a hook given no i18n runtime. */
+function noVersion(): number {
+  return 0
+}
+
+/**
+ * Rule message language of `i18n` at revision `_version` (a new object per revision, so the form
+ * rewrites its errors after a locale switch or a catalog load): its locale, and labels shown
+ * through its catalogs.
+ */
+function i18nRuleText(i18n: I18nRuntime | undefined, _version: number): IFieldRuleText | undefined {
+  if (i18n === undefined) return undefined
+  return { locale: i18n.getLocale(), label: (label: string) => i18n.t(label) }
+}
+
 /**
  * React hook owning a `FormRuntime` for a `defineModel` schema, with optional dirty-state
  * `beforeunload` leave prompt.
@@ -266,10 +290,30 @@ export type IUseFormModelResult<T extends Readonly<Record<string, unknown>>> = I
 export function useFormModel<T extends Readonly<Record<string, unknown>> = Record<string, unknown>>(
   modelId: string,
   config: IModelConfig,
-  options?: IFormRuntimeOptions<T> & { readonly leavePrompt?: boolean | string }
+  options?: IFormRuntimeOptions<T> & {
+    readonly leavePrompt?: boolean | string
+    /** App i18n runtime; built-in rule messages then follow its locale and catalogs. */
+    readonly i18n?: I18nRuntime
+  }
 ): IUseFormModelResult<T> {
+  /** App i18n runtime the rule messages follow, if any. */
+  const i18n = options?.i18n
+  /** Locale and catalog revision of `i18n`; 0 without one. */
+  const version = useSyncExternalStore(
+    i18n?.subscribe ?? subscribeNothing,
+    i18n?.getVersion ?? noVersion,
+    i18n?.getVersion ?? noVersion
+  )
+  /** Rule message language at that revision. */
+  const ruleText = useMemo(() => i18nRuleText(i18n, version), [i18n, version])
   /** Stable `FormRuntime` instance for the lifetime of the component mount. */
-  const runtime = useStoreInstance(() => new FormRuntime<T>(modelId, config, options))
+  const runtime = useStoreInstance(
+    () =>
+      new FormRuntime<T>(modelId, config, { ...options, ruleText: ruleText ?? options?.ruleText })
+  )
+  useEffect(() => {
+    if (ruleText !== undefined) runtime.setRuleText(ruleText)
+  }, [runtime, ruleText])
   /** Current reactive form snapshot. */
   const snapshot = useSyncExternalStore(runtime.subscribe, runtime.getSnapshot)
   /** Optional leave-prompt message or enable flag. */
