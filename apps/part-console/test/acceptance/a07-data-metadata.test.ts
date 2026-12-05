@@ -347,7 +347,7 @@ describe('A07 form from a model', () => {
       const run = edit('generate-form', payload)
       expect(run.status, JSON.stringify(payload)).not.toBe(0)
       expect(run.out, JSON.stringify(payload)).toMatch(/EDIT_INVALID_COMMAND|EDIT_TARGET_NOT_FOUND/)
-      expect(run.out, JSON.stringify(payload)).toContain('"nope"')
+      expect(run.out, JSON.stringify(payload)).toMatch(/\\"nope\\"/)
     }
     expect(read('pages/create-order.json')).toBe(before)
   })
