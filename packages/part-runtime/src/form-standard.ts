@@ -47,10 +47,10 @@ export type IFormFieldSnapshot<V = unknown> = {
   readonly aria: IFieldAriaProps
 }
 
-/** Options for constructing a `FormRuntime` instance. */
 /**
- * Language of the built-in field rule messages: the page locale (`zh-CN`, `en`, ...) and how a
- * field label is shown, so a label that is a message key appears as its text in that locale.
+ * Language of the field messages: the page locale (`zh-CN`, `en`, ...) for the built-in rule texts,
+ * and `label`, how a field label or a declared field message is shown, so one that is a message key
+ * appears as its text in that locale.
  */
 export type IFieldRuleText = {
   readonly locale: string
@@ -60,6 +60,7 @@ export type IFieldRuleText = {
 /** Built-in rule messages of one language (`formRuleText.en` or `formRuleText.zh`). */
 export type IFormRuleTable = (typeof formRuleText)[keyof typeof formRuleText]
 
+/** Options for constructing a `FormRuntime` instance. */
 export type IFormRuntimeOptions<T extends Readonly<Record<string, unknown>>> = {
   /** Language of the built-in rule messages; English with labels as written when absent. */
   readonly ruleText?: IFieldRuleText
@@ -315,6 +316,11 @@ function ruleTable(text: IFieldRuleText | undefined): IFormRuleTable {
     : formRuleText.en
 }
 
+/** `value` (a label or a message, possibly a message key) as the page shows it in `text`'s language. */
+function shownText(text: IFieldRuleText | undefined, value: string): string {
+  return text === undefined ? value : text.label(value)
+}
+
 /**
  * Validates one field value against its declarative `IModelFieldSpec` rules and optional custom
  * validator. A broken rule without its own `message` is described in the language of `text`, with
@@ -332,24 +338,24 @@ export function validateModelField(
   /** Rule messages in the form's language. */
   const rules = ruleTable(text)
   /** Label as the page shows it. */
-  const label = text === undefined ? (spec.label ?? name) : text.label(spec.label ?? name)
-  if (spec.required === true && isEmptyValue(value)) return spec.message ?? rules.required(label)
+  const label = shownText(text, spec.label ?? name)
+  /** Message the field declares for any broken rule, as the page shows it. */
+  const declared = spec.message === undefined ? undefined : shownText(text, spec.message)
+  if (spec.required === true && isEmptyValue(value)) return declared ?? rules.required(label)
   if (typeof value === 'string' && value.length > 0) {
     if (spec.minLength !== undefined && value.length < spec.minLength) {
-      return spec.message ?? rules.minLength(label, spec.minLength)
+      return declared ?? rules.minLength(label, spec.minLength)
     }
     if (spec.maxLength !== undefined && value.length > spec.maxLength) {
-      return spec.message ?? rules.maxLength(label, spec.maxLength)
+      return declared ?? rules.maxLength(label, spec.maxLength)
     }
     if (spec.pattern !== undefined && !new RegExp(spec.pattern).test(value)) {
-      return spec.message ?? rules.pattern(label)
+      return declared ?? rules.pattern(label)
     }
   }
   if (typeof value === 'number' && !Number.isNaN(value)) {
-    if (spec.min !== undefined && value < spec.min)
-      return spec.message ?? rules.min(label, spec.min)
-    if (spec.max !== undefined && value > spec.max)
-      return spec.message ?? rules.max(label, spec.max)
+    if (spec.min !== undefined && value < spec.min) return declared ?? rules.min(label, spec.min)
+    if (spec.max !== undefined && value > spec.max) return declared ?? rules.max(label, spec.max)
   }
   if (customValidator !== undefined) return customValidator(value, allValues)
   return undefined
