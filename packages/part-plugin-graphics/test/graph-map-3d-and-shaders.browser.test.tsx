@@ -368,18 +368,18 @@ describe('Addendum 16 graphics:graph-map-3d and 8 extended shader materials in C
     expect(ctrlWheel.defaultPrevented).toBe(true)
     expect(Number(host.dataset.graph3dDist)).toBeLessThan(Number(distBefore))
 
-    // Reset button restores default camera distance (220).
+    // Reset button restores the framed camera distance the map opened with.
     host.querySelector<HTMLButtonElement>('[data-testid="graph3d-reset"]')!.click()
-    expect(host.dataset.graph3dDist).toBe('220')
+    expect(host.dataset.graph3dDist).toBe(distBefore)
 
     // Metadata controls: the glyph is shown, the label names the button, a click zooms.
     const zoomIn = host.querySelector<HTMLButtonElement>('[data-testid="graph3d-zoom-in"]')!
     expect(zoomIn.textContent).toBe('+')
     expect(zoomIn.getAttribute('aria-label')).toBe('放大')
     zoomIn.click()
-    expect(Number(host.dataset.graph3dDist)).toBeLessThan(220)
+    expect(Number(host.dataset.graph3dDist)).toBeLessThan(Number(distBefore))
     host.querySelector<HTMLButtonElement>('[data-testid="graph3d-zoom-out"]')!.click()
-    expect(host.dataset.graph3dDist).toBe('220')
+    expect(host.dataset.graph3dDist).toBe(distBefore)
 
     // 2,000-node layout separation & content-hash caching.
     const kinds = ['page', 'part', 'store', 'derive', 'effect', 'resource'] as const

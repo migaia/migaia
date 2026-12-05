@@ -4,6 +4,7 @@
  * / zoom / fly-to, Obsidian-like hover & neighbour highlighting, and live CSS token reactivity.
  */
 import * as THREE from 'three'
+import { fitGraph3dFrame, GRAPH3D_MAX_DIST } from './frame.ts'
 import { frames, prefersReducedMotion } from '../../scheduler.ts'
 import {
   resolveTokenPalette,
@@ -320,7 +321,7 @@ export class GraphMap3dController {
   /** Adjusts camera orbit distance by `delta` and repaints. */
   zoomBy(delta: number): void {
     if (this.#disposed) return
-    this.#dist = Math.max(45, Math.min(520, this.#dist + delta))
+    this.#dist = Math.max(45, Math.min(GRAPH3D_MAX_DIST, this.#dist + delta))
     this.#goalDist = this.#dist
     this.#syncCamera()
     this.#renderOnce()
@@ -341,16 +342,8 @@ export class GraphMap3dController {
       this.#params.kindFilters,
       this.#params.searchQuery
     )
-    if (prefersReducedMotion()) {
-      this.#target = [0, 0, 0]
-      this.#dist = 220
-      this.#stopAnimation()
-    } else {
-      this.#target = [0, 0, 0]
-      this.#dist = 220
-      this.#stopAnimation()
-    }
-    this.#syncCamera()
+    this.#stopAnimation()
+    this.#frameVisible(false)
     this.#rebuildGeometry()
     this.#renderOnce()
   }
@@ -376,7 +369,7 @@ export class GraphMap3dController {
       })
     )
     this.#rebuildGeometry()
-    this.#syncCamera()
+    this.#frameVisible(false)
     this.#renderOnce()
     return () => this.dispose()
   }
@@ -387,6 +380,11 @@ export class GraphMap3dController {
     const graphChanged = next.graph !== this.#params.graph
     const sizeChanged = next.width !== this.#params.width || next.height !== this.#params.height
     const prevSel = this.#selectedId
+    /** Whether a prop that decides which nodes show changed, so the view must be framed again. */
+    const filterChanged =
+      next.localGraphDepth !== this.#params.localGraphDepth ||
+      next.kindFilters !== this.#params.kindFilters ||
+      next.searchQuery !== this.#params.searchQuery
     this.#params = next
     if (next.selection !== undefined) this.#selectedId = next.selection
     if (graphChanged) {
@@ -404,6 +402,7 @@ export class GraphMap3dController {
             this.#params.searchQuery
           )
           this.#rebuildGeometry()
+          this.#frameVisible(true)
           this.#renderOnce()
         })
       }
@@ -416,9 +415,7 @@ export class GraphMap3dController {
       next.searchQuery
     )
     if (sizeChanged) this.#syncSize()
-    if (this.#selectedId !== prevSel && this.#selectedId !== undefined) {
-      this.#flyToNode(this.#selectedId)
-    }
+    if (graphChanged || filterChanged || this.#selectedId !== prevSel) this.#frameVisible(true)
     this.#palette = resolveTokenPalette(this.#host)
     this.#rebuildGeometry()
     this.#renderOnce()
@@ -610,7 +607,7 @@ export class GraphMap3dController {
       this.#params.kindFilters,
       this.#params.searchQuery
     )
-    this.#flyToNode(hit.id)
+    this.#frameVisible(true)
     this.#params.onSelect?.(detailOf(hit))
     this.#params.onOpen?.(detailOf(hit))
     this.#rebuildGeometry()
@@ -626,7 +623,7 @@ export class GraphMap3dController {
     const focused = active === this.#canvas || active === this.#host
     if (!focused && !ev.ctrlKey && !ev.metaKey) return
     ev.preventDefault()
-    this.#dist = Math.max(45, Math.min(520, this.#dist + ev.deltaY * 0.25))
+    this.#dist = Math.max(45, Math.min(GRAPH3D_MAX_DIST, this.#dist + ev.deltaY * 0.25))
     this.#goalDist = this.#dist
     this.#syncCamera()
     this.#renderOnce()
@@ -698,13 +695,37 @@ export class GraphMap3dController {
     const idx = this.#layout.indexById.get(nodeId)
     if (idx === undefined) return
     const node = this.#layout.nodes[idx]
-    this.#goalTarget = [node.x, node.y, node.z]
-    this.#goalDist = 115
-    if (prefersReducedMotion()) {
-      this.#target = [node.x, node.y, node.z]
-      this.#dist = 115
+    this.#flyTo([node.x, node.y, node.z], 115, true)
+  }
+
+  /**
+   * Frames the visible nodes: looks at the selection when a local graph is shown (otherwise at the
+   * middle of what shows) and backs off until every visible node fits the view.
+   */
+  #frameVisible(animate: boolean): void {
+    /** Frame for the current visibility and view size, using the camera's 45° vertical field. */
+    const frame = fitGraph3dFrame(
+      this.#layout,
+      this.#visibility.visibleNodeIds,
+      this.#effectiveDepth() !== undefined ? this.#selectedId : undefined,
+      45,
+      Math.max(1, this.#params.width) / Math.max(1, this.#params.height)
+    )
+    this.#flyTo(frame.target, frame.dist, animate)
+  }
+
+  /**
+   * Moves the camera to look at `target` from `dist`: smoothly through the shared scheduler, or at
+   * once when `animate` is false or the user prefers reduced motion.
+   */
+  #flyTo(target: [number, number, number], dist: number, animate: boolean): void {
+    this.#goalTarget = [target[0], target[1], target[2]]
+    this.#goalDist = dist
+    if (!animate || prefersReducedMotion()) {
+      this.#stopAnimation()
+      this.#target = [target[0], target[1], target[2]]
+      this.#dist = dist
       this.#syncCamera()
-      this.#host.dataset.graph3dAnimating = 'false'
       return
     }
     this.#host.dataset.graph3dAnimating = 'true'
