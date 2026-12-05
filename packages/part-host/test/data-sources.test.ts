@@ -332,14 +332,29 @@ function entryOf(groups: readonly IBindingSourceGroup[], label: string) {
 }
 
 describe('resource sources read the snapshot data', () => {
-  it('writes the data of an operation and of its fields under the canonical label', async () => {
+  it('lists an operation as the bare binding when no prop type is given', async () => {
     /** Groups of a plain node. */
     const groups = (await groupsOf('caption')) ?? []
+    expect(entryOf(groups, 'resource:row-api.list')?.binding).toEqual({ resource: 'row-api.list' })
+    expect(entryOf(groups, 'resource:row-api.list')?.type).toBe('IRow[]')
+  })
+
+  it('writes the data of an operation for a prop that takes a value', async () => {
+    /** Scanned project. */
+    const project = await scanProject(root)
+    /** Groups for a list prop. */
+    const groups =
+      listBindingSources({
+        units: bindingSourceUnits(project),
+        unitTypes: projectUnitTypes(project),
+        page: project.pages.find((p) => p.id === 'home') as { root: IPageNode },
+        nodeId: 'caption',
+        accepts: 'array'
+      }) ?? []
     expect(entryOf(groups, 'resource:row-api.list')?.binding).toEqual({
       resource: 'row-api.list',
       select: 'data'
     })
-    expect(entryOf(groups, 'resource:row-api.list')?.type).toBe('IRow[]')
   })
 
   it('writes the snapshot itself for a prop that takes a resource', async () => {
