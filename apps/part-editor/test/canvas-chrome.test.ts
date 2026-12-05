@@ -149,7 +149,7 @@ describe('canvas view', () => {
     /** Desktop view. */
     const desktop = canvasView(undefined)
     expect([desktop.deviceKey, desktop.frameLabel]).toEqual(['desktop', '/orders · 1280px'])
-    expect(desktop.frameClass).toContain('w-full')
+    expect(desktop.frameClass).toContain('w-[1280px]')
     /** Phone view. */
     const phone = canvasView(undefined, { ui: { deviceWidth: 'mobile' } })
     expect([phone.deviceKey, phone.frameLabel]).toEqual(['mobile', '/orders · 390px'])

@@ -4553,7 +4553,7 @@
             "className": "relative min-h-0 flex-1 overflow-auto",
             "props": {
               "direction": "row",
-              "justify": "center",
+              "justify": "start",
               "align": "stretch",
               "gap": "0",
               "padding": "3"

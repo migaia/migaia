@@ -10,7 +10,7 @@ const RULER_TICKS = [0, 160, 320, 480, 640, 800, 960, 1120] as const
 
 /** Viewport width in pixels and the frame width class of each device preset. */
 const DEVICE_FRAMES = {
-  desktop: { px: 1280, width: 'w-full max-w-full' },
+  desktop: { px: 1280, width: 'w-[1280px] max-w-[1280px]' },
   tablet: { px: 768, width: 'w-[768px] max-w-[768px]' },
   mobile: { px: 390, width: 'w-[390px] max-w-[390px]' }
 } as const
@@ -20,7 +20,7 @@ type IDeviceKey = keyof typeof DEVICE_FRAMES
 
 /** Classes every device frame shares; the width class is added per preset. */
 const FRAME_CLASS =
-  'relative flex min-h-0 shrink-0 flex-col overflow-hidden rounded-lg border border-border bg-background shadow-sm'
+  'relative mx-auto flex min-h-0 shrink-0 flex-col overflow-hidden rounded-lg border border-border bg-background shadow-sm'
 
 /** Rows of the ruler strip, one per tick. */
 export function rulerRows() {

@@ -5899,7 +5899,7 @@ const Node_canvas_frame_stage = memo(function Node_canvas_frame_stage() {
   return (
     <Part_shadcn_stack
       direction={'row'}
-      justify={'center'}
+      justify={'start'}
       align={'stretch'}
       gap={'0'}
       padding={'3'}
