@@ -6,13 +6,17 @@
 import { expect } from 'vitest'
 import type { BrowserContext, Frame, Page } from 'playwright'
 
-/** Copies the Demo Orders App into the user's own workspace with the dialog defaults. */
+/**
+ * Copies Demo project `projectId` (the Orders App by default) into the user's own workspace with
+ * the dialog defaults.
+ */
 export async function copyDemoProject(
   page: Page,
   consoleUrl: string,
-  demo: string
+  demo: string,
+  projectId = 'orders-app'
 ): Promise<string> {
-  await page.goto(`${consoleUrl}/t/${demo}/w/acme/p/orders-app`, { waitUntil: 'networkidle' })
+  await page.goto(`${consoleUrl}/t/${demo}/w/acme/p/${projectId}`, { waitUntil: 'networkidle' })
   await page
     .getByRole('button', { name: /复制项目|Copy project/ })
     .first()
@@ -23,7 +27,7 @@ export async function copyDemoProject(
     .getByRole('button', { name: /确认复制|Copy/ })
     .last()
     .click()
-  await page.waitForURL((u) => /\/p\/orders-app-copy/.test(u.pathname), { timeout: 30_000 })
+  await page.waitForURL((u) => u.pathname.includes(`/p/${projectId}-copy`), { timeout: 30_000 })
   await page.waitForLoadState('networkidle')
   return new URL(page.url()).pathname
 }
