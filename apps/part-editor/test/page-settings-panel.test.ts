@@ -503,23 +503,7 @@ describe('page settings page', () => {
 
   it('wire each bilingual page text to keep typed text and write it on blur or Enter', () => {
     expect(
-      TEXTS.map(([name, prefix, label]) => {
-        /** Commit steps of this text. */
-        const commit = {
-          steps: [
-            {
-              when: view(`${prefix}Changed`),
-              effect: 'apply-page-settings',
-              args: {
-                op: 'text',
-                name,
-                zh: view(`${prefix}Zh`),
-                en: view(`${prefix}En`),
-                draft: true
-              }
-            }
-          ]
-        }
+      TEXTS.map(([name]) => {
         return [
           findNode(EDITOR_PAGE, `page-${name}-label`)?.props,
           findNode(EDITOR_PAGE, `page-${name}-pair`)?.props,

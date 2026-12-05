@@ -3,11 +3,7 @@
  * UI store, keyed by node, parameter and field, until the field is left.
  */
 import { defineHelper } from '@migaia/part-host'
-import {
-  FRAGMENT_TEXT_PARAM,
-  paramValueOf,
-  type IFragmentParamRow
-} from '@migaia/part-plugin-studio'
+import { FRAGMENT_TEXT_PARAM, type IFragmentParamRow } from '@migaia/part-plugin-studio'
 
 /** Field of a parameter that holds a draft: the zh or en text, or the single value field. */
 export type IFragmentParamField = 'zh' | 'en' | 'value'

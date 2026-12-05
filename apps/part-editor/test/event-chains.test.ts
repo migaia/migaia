@@ -107,6 +107,7 @@ const CHAIN = {
   steps: [
     { set: { store: 'filters', select: 'status' }, value: 'paid' },
     { all: [{ effect: 'load' }] },
+    // oxlint-disable-next-line unicorn/no-thenable -- `then` is the dialog step's confirm branch in the metadata schema, not a promise
     { dialog: 'confirm', title: 'Confirm', then: [{ effect: 'save' }] }
   ]
 }
@@ -561,6 +562,7 @@ describe('step edits', () => {
       CHAIN as never,
       IDS
     ) as { readonly chain: typeof CHAIN }
+    // oxlint-disable-next-line unicorn/no-thenable -- `then` is the dialog step's confirm branch in the metadata schema, not a promise
     expect(next.chain.steps[2]).toEqual({ dialog: 'confirm', title: 'Confirm', then: [] })
   })
 
@@ -674,7 +676,9 @@ describe('step edit writes', () => {
     await patchNode(ctx as never)
     expect(
       written.map(
-        (page) => (page.root.children?.[0]?.on?.press as { readonly steps: unknown[] }).steps[0]
+        (page) =>
+          (page.root.children?.[0]?.on?.press as { readonly steps: unknown[] } | undefined)
+            ?.steps[0]
       )
     ).toEqual([{ set: { store: 'filters', select: 'status' }, value: 'open' }])
     expect(ctx.stores.ui.get().stepInputDraft).toEqual(uiInitial.stepInputDraft)
