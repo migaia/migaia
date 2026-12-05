@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { computeColumnView } from '../metadata/derives/column-view.ts'
-import { editTarget } from '../metadata/effects/apply-i18n-text.ts'
+import { editTarget } from '../metadata/helpers/text-target.ts'
 import { literalTextValue } from '../metadata/helpers/nested-text.ts'
 import { normalizePropFieldPatch } from '../metadata/helpers/prop-field-patch.ts'
 import { initial as uiInitial } from '../metadata/stores/ui.ts'

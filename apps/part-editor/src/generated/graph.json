@@ -695,7 +695,7 @@
       "path": "effects/apply-i18n-text.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/apply-i18n-text.ts",
-        "line": 196,
+        "line": 186,
         "column": 8
       },
       "origin": "project",
@@ -1874,6 +1874,18 @@
       "origin": "project"
     },
     {
+      "key": "helper:text-target",
+      "kind": "helper",
+      "id": "text-target",
+      "path": "helpers/text-target.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/helpers/text-target.ts",
+        "line": 29,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
       "key": "helper:theme-tokens",
       "kind": "helper",
       "id": "theme-tokens",
@@ -1916,7 +1928,7 @@
       "path": "helpers/draft-write-order.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/draft-write-order.ts",
-        "line": 31,
+        "line": 55,
         "column": 16
       },
       "origin": "project"
@@ -24513,6 +24525,11 @@
     {
       "from": "effect:apply-i18n-text",
       "to": "helper:stored-text",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:apply-i18n-text",
+      "to": "helper:text-target",
       "type": "uses-helper"
     },
     {

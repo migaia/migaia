@@ -12,6 +12,7 @@ import { isUnsavedLayoutPage, refreshedPage } from '../helpers/layout-page.ts'
 import { literalTextValue } from '../helpers/nested-text.ts'
 import { pageWithStepText } from '../helpers/step-text.ts'
 import { draftWithStoredText, holdsUnstoredEdits } from '../helpers/stored-text.ts'
+import { editTarget, textCommitKey } from '../helpers/text-target.ts'
 import type { IEditCommandHttpResult } from '../resources/dev-server.ts'
 import type { IDraftState, II18nUndoMeta } from '../stores/draft.ts'
 import type { IProjectState } from '../stores/project.ts'
@@ -34,9 +35,6 @@ export type II18nTextDetail = {
   readonly en: string
 }
 
-/** `set-i18n-text` target of a node text edit. */
-export type II18nEditTarget = Pick<II18nTextDetail, 'kind' | 'name' | 'event' | 'path'>
-
 /** Shared context shape required to execute `set-i18n-text` and refresh project state. */
 type II18nExecContext = Pick<IProjectEffectContext<'apply-i18n-text'>, 'stores' | 'resources'>
 
@@ -47,18 +45,6 @@ export default defineEffect({
   input: 'studio-action',
   result: 'studio-result'
 })
-
-/**
- * `set-i18n-text` target of `detail`: the prop or aria name, a prop text nested in the prop value
- * with its path (a column header), or a step text with its event and path.
- */
-export function editTarget(detail: II18nTextDetail): II18nEditTarget {
-  if (detail.kind === 'step')
-    return { kind: 'step', name: detail.name, event: detail.event, path: detail.path }
-  if (detail.kind === 'prop' && detail.path !== undefined)
-    return { kind: 'prop', name: detail.name, path: detail.path }
-  return { kind: detail.kind, name: detail.name }
-}
 
 /**
  * Stores a text edited on an unsaved layout in the draft. The layout file does not exist yet, so
@@ -97,13 +83,17 @@ function keepLiteralText(
 
 /**
  * Executes `set-i18n-text` through `POST /__part/edit`, records undo metadata, and refreshes state.
- * Runs in the draft write order, after the writes queued before it.
+ * Runs in the draft write order, after the writes queued before it. A commit of the same text that
+ * is queued after it while it waits replaces it, because that commit carries both texts as they are
+ * now.
  */
 export function executeI18nTextCommit(
   ctx: II18nExecContext,
   detail: II18nTextDetail
 ): Promise<void> {
-  return draftWriteOrder.run(() => commitI18nText(ctx, detail))
+  /** Key of the edited text, read from the draft as it is when the commit is queued. */
+  const key = textCommitKey(ctx.stores.draft.get() as IDraftState, detail)
+  return draftWriteOrder.runNewest(key, () => commitI18nText(ctx, detail))
 }
 
 /** Sends one text edit and reads the edited page back into the draft. */
