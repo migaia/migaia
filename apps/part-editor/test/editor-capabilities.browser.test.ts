@@ -7,8 +7,8 @@
  * 1. Layout editor: responsive flex layout visibly updates computed `display: flex` in preview DOM.
  * 2. Typed binding picker: binding `hero-1.title` to `orders-state.total` visibly renders `3` in
  *    preview DOM.
- * 3. List & form builders: mapping model columns on `orders-table` visibly updates `<th>` headers in
- *    preview DOM.
+ * 3. List & form builders: covered on a data table and a model form by the A07 acceptance file; the
+ *    starter's composed table has no column list to write.
  * 4. Page settings: editing route & title visibly reflects in canvas address bar & page switcher.
  * 5. Overlays: toggling overlay preview open/close updates button state cleanly.
  * 6. States: setting `disabled` state class visibly updates `[data-part-address="hero-1"]` class &
@@ -399,29 +399,16 @@ describe('Addendum 29 Item 17: Real-stack Editor capabilities + visible preview 
     await page.keyboard.press('Escape')
     await menu.waitFor({ state: 'hidden', timeout: 5_000 })
 
-    // 4. List & form builders: map model columns on `orders-table` and assert `<th>` headers update in preview DOM.
-    await page.locator('[data-outline-node="orders-table"]').click()
-    await expressive.getByRole('button', { name: /映射列|Cols/ }).click()
-    await waitForPreviewDom(page, async (f) =>
-      f.evaluate(() => {
-        const headers = Array.from(document.querySelectorAll('table th')).map((th) =>
-          (th.textContent ?? '').trim()
-        )
-        return headers.length === 2 && headers[0] === 'ID' && (headers[1]?.length ?? 0) > 0
-      })
-    )
-    await page.locator('[data-outline-node="hero-1"]').click()
-    await expressive.getByRole('button', { name: /生成表单|Form/ }).click()
 
     // 5. Typed binding picker: bind the card title text (`hero-1-title.text`) to `orders-state.total`
     // and assert `3` renders in the card in preview DOM.
     await page.locator('[data-outline-node="hero-1-title"]').click()
-    const propRowSelect = page
-      .locator('label[for="prop-input-text"]')
-      .locator('..')
-      .getByRole('combobox')
-    await propRowSelect.click()
-    await page.getByRole('option', { name: /orders-state\.total/ }).click()
+    await page.getByTestId('prop-bind-text').click()
+    await page.getByTestId('binding-search').fill('total')
+    await page
+      .getByTestId('binding-picker')
+      .locator('[data-testid="binding-leaf"][data-binding="store:orders-state.total"]')
+      .click()
     await waitForPreviewDom(page, async (f) =>
       f.evaluate(() => {
         const el = document.querySelector('[data-node="hero-1"]')

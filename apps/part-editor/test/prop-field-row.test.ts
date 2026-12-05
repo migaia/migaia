@@ -6,7 +6,7 @@
  * number into node patches.
  */
 import { readFileSync } from 'node:fs'
-import { bindingText, humanPropLabel } from '@migaia/part-plugin-studio'
+import { humanPropLabel } from '@migaia/part-plugin-studio'
 import { describe, expect, it } from 'vitest'
 import { computePropFieldView } from '../metadata/derives/prop-field-view.ts'
 import { computeSelection } from '../metadata/derives/selection.ts'
@@ -162,17 +162,13 @@ describe('prop field view', () => {
     expect(uiInitial.propTextDraft).toEqual(NO_DRAFT)
   })
 
-  it('lists one row per editable prop with its label, input id and binding choices', () => {
+  it('lists one row per editable prop with its label, input id and binding button', () => {
     /** View of the title text. */
     const view = fieldView('title')
     expect([
       view.rows.map((row) => [row.key, row.name, row.label, row.inputId, row.nodeId]),
-      view.rows.map((row) => [row.showBind, row.boundKey]),
-      rowOf(view, 'text')?.bindChoices[0],
-      rowOf(view, 'text')?.bindChoices.some(
-        (c) =>
-          c.value === TOTAL_KEY && c.label === bindingText({ store: 'orders', select: 'total' })
-      ),
+      view.rows.map((row) => [row.showBind, row.bindTestId, row.bindLabel]),
+      rowOf(view, 'text') !== undefined && 'bindChoices' in (rowOf(view, 'text') as object),
       view.readOnly
     ]).toEqual([
       ['text', 'variant', 'wrap', 'lines', 'tone', 'meta'].map((name) => [
@@ -183,15 +179,14 @@ describe('prop field view', () => {
         'title'
       ]),
       [
-        [true, '__literal__'],
-        [true, '__literal__'],
-        [true, '__literal__'],
-        [true, '__literal__'],
-        [true, TOTAL_KEY],
-        [true, '__literal__']
+        [true, 'prop-bind-text', 'Fixed value'],
+        [true, 'prop-bind-variant', 'Fixed value'],
+        [true, 'prop-bind-wrap', 'Fixed value'],
+        [true, 'prop-bind-lines', 'Fixed value'],
+        [true, 'prop-bind-tone', 'store:orders.total'],
+        [true, 'prop-bind-meta', 'Fixed value']
       ],
-      { value: '__literal__', label: 'Fixed value' },
-      true,
+      false,
       false
     ])
   })
@@ -453,23 +448,10 @@ describe('prop field page', () => {
               ],
               ['prop-field-item', 'shadcn:badge', 'shrink-0 font-mono text-[10px]', []],
               [
-                'prop-field-bind',
-                'shadcn:select',
-                undefined,
-                [
-                  [
-                    'prop-field-bind-trigger',
-                    'shadcn:select-trigger',
-                    'h-8 w-32 shrink-0 text-xs',
-                    []
-                  ],
-                  [
-                    'prop-field-bind-options',
-                    'shadcn:select-content',
-                    undefined,
-                    [['prop-field-bind-option', 'shadcn:select-item', 'font-mono text-xs', []]]
-                  ]
-                ]
+                'prop-bind-button',
+                'shadcn:button',
+                'h-7 max-w-40 shrink-0 truncate px-2 font-mono text-[11px]',
+                []
               ]
             ]
           ],
@@ -515,47 +497,41 @@ describe('prop field page', () => {
     ])
   })
 
-  it('wire the label, the template badge and the binding select', () => {
+  it('wire the label, the template badge and the binding picker button', () => {
     /** Head nodes. */
-    const [head, label, badge, bind, trigger, options, option] = [
+    const [head, label, badge, bind] = [
       'prop-field-head',
       'prop-field-label',
       'prop-field-item',
-      'prop-field-bind',
-      'prop-field-bind-trigger',
-      'prop-field-bind-options',
-      'prop-field-bind-option'
+      'prop-bind-button'
     ].map((id) => findNode(EDITOR_PAGE, id))
     expect([
       head?.props,
       label?.props,
       [badge?.when, badge?.props],
-      [bind?.when, bind?.props, bind?.bind, bind?.on],
-      [trigger?.aria, trigger?.props],
-      options?.template,
-      option?.props
+      [bind?.when, bind?.props, bind?.data, bind?.aria, bind?.on],
+      findNode(EDITOR_PAGE, 'prop-field-bind')
     ]).toEqual([
       { direction: 'row', align: 'center', justify: 'between', gap: '2' },
       { htmlFor: item('inputId'), text: item('label') },
       [item('isItem'), { variant: 'secondary', text: item('itemText') }],
       [
         item('showBind'),
-        { value: item('boundKey') },
-        { disabled: READ_ONLY },
+        { size: 'sm', variant: 'outline', label: item('bindLabel') },
+        { testid: item('bindTestId') },
+        { label: item('label') },
         {
-          change: {
+          press: {
             steps: [
               {
-                effect: 'patch-node',
-                args: { op: 'bind-key', name: item('name'), key: { $event: true } }
+                effect: 'binding-picker',
+                args: { op: 'open', mode: 'prop', prop: item('name') }
               }
             ]
           }
         }
       ],
-      [{ label: item('label') }, { size: 'default' }],
-      { rows: item('bindChoices'), itemKey: 'value' },
-      { value: item('value'), text: item('label') }
+      undefined
     ])
   })
 

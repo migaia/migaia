@@ -191,16 +191,14 @@ describe('layer extras view', () => {
       formLeavePrompt: false,
       whenStore: 'derive:flags',
       whenField: 'show',
-      tplStore: 'orders',
-      tplField: 'rows',
-      tplItemKey: 'no',
       tplRowSubscribe: true
     })
+    expect(valuesOf(extrasView())).not.toHaveProperty('tplStore')
+    expect(valuesOf(extrasView())).not.toHaveProperty('tplItemKey')
     expect(valuesOf(extrasView({ selected: 'other' }))).toMatchObject({
       motionPreset: 'none',
       motionDuration: '180',
       formEngine: 'rhf',
-      tplItemKey: 'id',
       tplRowSubscribe: false
     })
   })
@@ -375,14 +373,19 @@ describe('layer extras patches', () => {
     expect(extrasPatch('when', fieldsWith({ whenField: '' }), LIST).value).toBeUndefined()
   })
 
-  it('keep the virtual list settings and default the item key', () => {
-    expect(extrasPatch('template', fieldsWith({ tplItemKey: ' ' }), LIST).value).toEqual({
+  it('set only the row subscription, keeping the source, item key and virtual settings', () => {
+    expect(extrasPatch('template', fieldsWith({ tplRowSubscribe: false }), LIST).value).toEqual({
       rows: { store: 'orders', select: 'rows' },
-      itemKey: 'id',
-      rowSubscribe: true,
+      itemKey: 'no',
+      rowSubscribe: false,
       virtual: { itemHeight: 32 }
     })
-    expect(extrasPatch('template', fieldsWith({ tplStore: '' }), LIST).value).toBeUndefined()
+    expect(
+      extrasPatch('template', fieldsWith({ tplStore: '', tplItemKey: 'x' }), LIST).value
+    ).toMatchObject({ rows: { store: 'orders', select: 'rows' }, itemKey: 'no' })
+    expect(
+      extrasPatch('template', fieldsWith(), { id: 'plain', part: 'shadcn:stack' } as INode).value
+    ).toBeUndefined()
   })
 
   it('apply a section through patch-node from the draft of the selected node', async () => {
