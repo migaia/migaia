@@ -2,11 +2,8 @@
  * Named slots in the studio: tree walks (locate, id collection) reach slot nodes, so new ids never
  * collide with them; removing a slot node empties the slot; canvas breadcrumbs pass the owner.
  */
-import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
-import { TooltipProvider } from '@migaia/part-plugin-shadcn/ui/tooltip'
 import { describe, expect, it } from 'vitest'
-import { applyRemoveNode, collectIds, locate, StudioCanvas } from '../src/runtime-entry.ts'
+import { applyRemoveNode, collectIds, locate } from '../src/runtime-entry.ts'
 import type { INode, IPage, IUnit } from '../src/studio-helpers/types.ts'
 
 /** Dialog part declaring a trigger slot. */
@@ -59,28 +56,5 @@ describe('removing a slot node', () => {
     expect(dialog?.slots).toBeUndefined()
     expect(dialog?.children?.map((c) => c.id)).toEqual(['confirm-body'])
     expect(collectIds(res?.page.root ?? PAGE.root).has('open-confirm')).toBe(false)
-  })
-})
-
-describe('canvas breadcrumbs of a slot node', () => {
-  it('ends at the selected slot node, through its owner', () => {
-    const html = renderToStaticMarkup(
-      createElement(
-        TooltipProvider,
-        null,
-        createElement(StudioCanvas, {
-          src: '/__preview/',
-          page: PAGE,
-          selected: 'open-confirm',
-          units: [DIALOG_UNIT, BUTTON_UNIT],
-          locale: 'en'
-        })
-      )
-    )
-    /** Markup after the breadcrumb bar starts. */
-    const crumbs = html.slice(html.indexOf('data-testid="canvas-breadcrumbs"'))
-    /** Button labels of the breadcrumb bar, in order. */
-    const ids = [...crumbs.matchAll(/<button[^>]*>([^<]*)<\/button>/g)].map((m) => m[1])
-    expect(ids.slice(0, 3)).toEqual(['layout', 'confirm', 'open-confirm'])
   })
 })

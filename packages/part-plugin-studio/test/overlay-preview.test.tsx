@@ -1,12 +1,10 @@
 /**
- * Overlay preview on the canvas: the selection toolbar shows a pressed-state toggle
- * (`data-action="overlay-preview"`) only for an overlay part, which declares an `open` prop and an
- * `openChange` event. Pressing it posts the open-state message to the preview frame; pressing
- * again, selecting another node, or the preview reporting the overlay closed (Escape) ends the
- * preview. Nothing is written to the page.
+ * Overlay preview on the canvas frame: the frame posts the open-state message for the overlay id it
+ * is given and the closing message when that id is cleared. Selecting another node, or the preview
+ * reporting the overlay closed (Escape), asks for the preview to end through `overlayClosed`.
+ * Nothing is written to the page.
  */
 import { act, createElement, createRef } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it } from 'vitest'
 import { TooltipProvider } from '@migaia/part-plugin-shadcn/ui/tooltip'
 import { mounted, mountWindow, unmountWindow, type IWindow } from './jsdom-window.ts'
@@ -66,15 +64,22 @@ function overlayStub() {
   }
 }
 
-/** Canvas props selecting `selected`, with `overlay`. */
-function canvasProps(selected: string, overlay?: ReturnType<typeof overlayStub>) {
+/** Canvas props selecting `selected` with overlay `open` previewed, with `overlay`. */
+function canvasProps(
+  selected: string,
+  open: string,
+  overlay: ReturnType<typeof overlayStub>,
+  closed: string[] = []
+) {
   return {
     src: '/__preview/',
     page: PAGE,
     selected,
+    overlayPreview: open,
     units: [DIALOG_UNIT, BUTTON_UNIT],
     locale: 'zh' as const,
-    overlay
+    overlay,
+    onOverlayClosed: () => closed.push(selected)
   }
 }
 
@@ -83,11 +88,22 @@ function canvas(props: Record<string, unknown>) {
   return createElement(TooltipProvider, null, createElement(StudioCanvas, props))
 }
 
-/** The overlay-preview toggle in `win`, or null. */
-function toggleOf(win: IWindow): HTMLButtonElement | null {
-  return win.document.querySelector(
-    '[data-testid="canvas-selection-toolbar"] [data-action="overlay-preview"]'
-  )
+/** Mounts the canvas in `win` and returns the messages it posts into the preview frame. */
+async function mountCanvas(
+  win: IWindow,
+  props: Record<string, unknown>,
+  overlay: ReturnType<typeof overlayStub>
+) {
+  const { createRoot } = await import('react-dom/client')
+  mounted.root = createRoot(win.document.getElementById('root') as HTMLElement)
+  act(() => mounted.root?.render(canvas({ ...props, overlayPreview: '' })))
+  /** Messages posted into the preview frame. */
+  const posted: unknown[] = []
+  /** Preview frame window. */
+  const frameWin = overlay.iframeRef.current?.contentWindow as Window
+  frameWin.postMessage = (message: unknown) => posted.push(message)
+  act(() => mounted.root?.render(canvas(props)))
+  return { posted, frameWin }
 }
 
 describe('overlay part detection and message', () => {
@@ -100,81 +116,48 @@ describe('overlay part detection and message', () => {
   })
 })
 
-describe('canvas overlay-preview toggle', () => {
-  it('shows an unpressed toggle only when an overlay is selected', () => {
-    /** Canvas markup with the dialog selected. */
-    const dialogHtml = renderToStaticMarkup(canvas(canvasProps('confirm')))
-    expect(dialogHtml).toMatch(
-      /data-action="overlay-preview"[^>]*aria-pressed="false"|aria-pressed="false"[^>]*data-action="overlay-preview"/
-    )
-    /** Canvas markup with the button selected. */
-    const buttonHtml = renderToStaticMarkup(canvas(canvasProps('reload')))
-    expect(buttonHtml).not.toContain('data-action="overlay-preview"')
-  })
-
-  it('opens and closes the overlay in the preview frame without writing', async () => {
+describe('canvas overlay preview', () => {
+  it('opens the overlay it is given and closes it when cleared, without writing', async () => {
     const win = mountWindow()
-    const { createRoot } = await import('react-dom/client')
     /** Overlay stub the canvas renders the iframe into. */
     const overlay = overlayStub()
     /** Structure actions emitted (must stay empty: the preview writes nothing). */
     const actions: unknown[] = []
-    mounted.root = createRoot(win.document.getElementById('root') as HTMLElement)
-    act(() =>
-      mounted.root?.render(
-        canvas({
-          ...canvasProps('confirm', overlay),
-          onStructureAction: (a: unknown) => actions.push(a)
-        })
-      )
-    )
-    /** Messages posted into the preview frame. */
-    const posted: unknown[] = []
-    /** Preview frame window. */
-    const frameWin = overlay.iframeRef.current?.contentWindow as Window
-    frameWin.postMessage = (message: unknown) => posted.push(message)
-
-    act(() => toggleOf(win)?.click())
+    /** Props previewing the dialog open. */
+    const props = {
+      ...canvasProps('confirm', 'confirm', overlay),
+      onStructureAction: (a: unknown) => actions.push(a)
+    }
+    const { posted } = await mountCanvas(win, props, overlay)
     expect(posted).toContainEqual(overlayPreviewMessage('confirm', true))
-    expect(toggleOf(win)?.getAttribute('aria-pressed')).toBe('true')
-
-    act(() => toggleOf(win)?.click())
+    act(() => mounted.root?.render(canvas({ ...props, overlayPreview: '' })))
     expect(posted.at(-1)).toEqual(overlayPreviewMessage('confirm', false))
-    expect(toggleOf(win)?.getAttribute('aria-pressed')).toBe('false')
     expect(actions).toEqual([])
   })
 
-  it('closes the preview when another node is selected', async () => {
+  it('asks to end the preview when another node is selected', async () => {
     const win = mountWindow()
-    const { createRoot } = await import('react-dom/client')
     /** Overlay stub the canvas renders the iframe into. */
     const overlay = overlayStub()
-    mounted.root = createRoot(win.document.getElementById('root') as HTMLElement)
-    act(() => mounted.root?.render(canvas(canvasProps('confirm', overlay))))
-    /** Messages posted into the preview frame. */
-    const posted: unknown[] = []
-    /** Preview frame window. */
-    const frameWin = overlay.iframeRef.current?.contentWindow as Window
-    frameWin.postMessage = (message: unknown) => posted.push(message)
-    act(() => toggleOf(win)?.click())
-    act(() => mounted.root?.render(canvas(canvasProps('reload', overlay))))
-    expect(posted).toContainEqual(overlayPreviewMessage('confirm', false))
-    // Selecting the dialog again starts unpressed.
-    act(() => mounted.root?.render(canvas(canvasProps('confirm', overlay))))
-    expect(toggleOf(win)?.getAttribute('aria-pressed')).toBe('false')
+    /** Selections that asked for the preview to end. */
+    const closed: string[] = []
+    await mountCanvas(win, canvasProps('confirm', 'confirm', overlay, closed), overlay)
+    expect(closed).toEqual([])
+    act(() => mounted.root?.render(canvas(canvasProps('reload', 'confirm', overlay, closed))))
+    expect(closed).toEqual(['reload'])
   })
 
-  it('unpresses when the preview reports the overlay closed', async () => {
+  it('asks to end the preview when the preview reports the overlay closed', async () => {
     const win = mountWindow()
-    const { createRoot } = await import('react-dom/client')
     /** Overlay stub the canvas renders the iframe into. */
     const overlay = overlayStub()
-    mounted.root = createRoot(win.document.getElementById('root') as HTMLElement)
-    act(() => mounted.root?.render(canvas(canvasProps('confirm', overlay))))
-    /** Preview frame window. */
-    const frameWin = overlay.iframeRef.current?.contentWindow as Window
-    frameWin.postMessage = () => undefined
-    act(() => toggleOf(win)?.click())
+    /** Selections that asked for the preview to end. */
+    const closed: string[] = []
+    const { frameWin } = await mountCanvas(
+      win,
+      canvasProps('confirm', 'confirm', overlay, closed),
+      overlay
+    )
     act(() => {
       win.dispatchEvent(
         new win.MessageEvent('message', {
@@ -183,6 +166,6 @@ describe('canvas overlay-preview toggle', () => {
         })
       )
     })
-    expect(toggleOf(win)?.getAttribute('aria-pressed')).toBe('false')
+    expect(closed).toEqual(['confirm'])
   })
 })

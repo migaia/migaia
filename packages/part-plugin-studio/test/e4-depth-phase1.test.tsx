@@ -3,7 +3,6 @@
  * coverage, token-based layout and responsive overrides, capability-driven interaction states, and
  * bilingual message resolution.
  */
-import { TooltipProvider } from '@migaia/part-plugin-shadcn/ui/tooltip'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
@@ -17,7 +16,6 @@ import {
   resolveI18nField,
   resolveSupportedStates,
   StudioA11yEditor,
-  StudioCanvas,
   StudioInspectorSection,
   type INode,
   type IPage,
@@ -172,36 +170,7 @@ describe('Studio E4 Phase 1 workbench depth controls', () => {
     expect(literalField.en).toBe('Save')
   })
 
-  it('renders required E4 Phase 1 test ids across canvas toolbar and inspector controls', () => {
-    const page: IPage = {
-      id: 'orders',
-      root: {
-        id: 'layout',
-        part: 'shadcn:stack',
-        children: [
-          { id: 'filter', part: 'shadcn:button' },
-          { id: 'reload', part: 'shadcn:button' }
-        ]
-      }
-    }
-    const canvasHtml = renderToStaticMarkup(
-      createElement(
-        TooltipProvider,
-        null,
-        createElement(StudioCanvas, {
-          src: '/__preview/',
-          page,
-          selected: 'reload',
-          units: [STACK_UNIT, BUTTON_UNIT],
-          locale: 'zh'
-        })
-      )
-    )
-    expect(canvasHtml).toContain('data-testid="canvas-selection-toolbar"')
-    for (const action of ['move-up', 'move-down', 'duplicate', 'wrap-fragment', 'delete']) {
-      expect(canvasHtml).toContain(`data-action="${action}"`)
-    }
-
+  it('renders required E4 Phase 1 test ids across inspector controls', () => {
     const sectionHtml = renderToStaticMarkup(
       createElement(StudioInspectorSection, {
         sectionId: 'layout',
