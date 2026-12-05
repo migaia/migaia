@@ -1,0 +1,142 @@
+/**
+ * Real Chromium checks of how the 3D graph map frames its nodes: it fits the cell it is laid out
+ * in, keeps the user's zoom across a re-render that changes nothing, and flies to a node selected
+ * from outside while the whole graph shows.
+ */
+import { act, createElement, type ReactElement } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { afterEach, describe, expect, it } from 'vitest'
+import { GraphicsGraphMap3d, type IGraph3dData } from '../src/index.ts'
+
+/** Active Chromium mount handle cleaned up in `afterEach`. */
+type IMountHandle = {
+  readonly container: HTMLDivElement
+  readonly root: Root
+}
+
+/** Active mounts for deterministic cleanup. */
+const mounts: IMountHandle[] = []
+
+/** A graph 600 units wide, so its frame stands farther back than the closest view. */
+const WIDE_GRAPH: IGraph3dData = {
+  nodes: [
+    { id: 'page:mid', kind: 'page', label: 'Mid', x: 0, y: 0, z: 0 },
+    { id: 'store:east', kind: 'store', label: 'East', x: 300, y: 0, z: 0 },
+    { id: 'store:west', kind: 'store', label: 'West', x: -300, y: 0, z: 0 }
+  ],
+  edges: [
+    { from: 'page:mid', to: 'store:east', kind: 'reads' },
+    { from: 'page:mid', to: 'store:west', kind: 'reads' }
+  ]
+}
+
+/** Mounts a React tree into `document.body` inside `act`. */
+function mountNode(element: ReactElement): IMountHandle {
+  ;(globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true
+  /** Container the tree renders into. */
+  const container = document.createElement('div')
+  document.body.appendChild(container)
+  /** React root of the mount. */
+  const root = createRoot(container)
+  act(() => {
+    root.render(element)
+  })
+  /** Handle kept for cleanup. */
+  const handle: IMountHandle = { container, root }
+  mounts.push(handle)
+  return handle
+}
+
+/** Resolves after `ms` milliseconds. */
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+/** Camera distance the map host with test id `testId` reports. */
+function distOf(mount: IMountHandle, testId: string): number {
+  return Number(
+    mount.container.querySelector<HTMLElement>(`[data-testid="${testId}"]`)!.dataset.graph3dDist
+  )
+}
+
+afterEach(() => {
+  while (mounts.length > 0) {
+    /** Mount to tear down. */
+    const m = mounts.pop()!
+    act(() => {
+      m.root.unmount()
+    })
+    m.container.remove()
+  }
+})
+
+describe('3D graph map framing in Chromium', () => {
+  it('fits the cell the map is laid out in, not its fallback size', () => {
+    /** The same graph in a tall cell without a size prop, and in a wide one. */
+    const mount = mountNode(
+      createElement(
+        'div',
+        null,
+        createElement(
+          'div',
+          { style: { width: '240px', height: '480px' } },
+          createElement(GraphicsGraphMap3d, { graph: WIDE_GRAPH, testId: 'map-tall' })
+        ),
+        createElement(GraphicsGraphMap3d, {
+          graph: WIDE_GRAPH,
+          width: 480,
+          height: 240,
+          testId: 'map-wide'
+        })
+      )
+    )
+    // A 600-unit-wide graph needs more distance to fit a 240-wide cell than a 480-wide one.
+    expect(distOf(mount, 'map-tall')).toBeGreaterThan(distOf(mount, 'map-wide'))
+  })
+
+  it('keeps the zoom across a re-render with the same filters', async () => {
+    /** Map element with a freshly built, equal filter list on every render. */
+    const element = (): ReactElement =>
+      createElement(GraphicsGraphMap3d, {
+        graph: WIDE_GRAPH,
+        width: 520,
+        height: 360,
+        kindFilters: ['page', 'store'],
+        testId: 'map-zoom'
+      })
+    const mount = mountNode(element())
+    /** Distance of the opening frame. */
+    const framed = distOf(mount, 'map-zoom')
+    mount.container
+      .querySelector('[data-testid="map-zoom"] canvas')!
+      .dispatchEvent(
+        new WheelEvent('wheel', { deltaY: -400, ctrlKey: true, bubbles: true, cancelable: true })
+      )
+    /** Distance after the user zoomed in. */
+    const zoomed = distOf(mount, 'map-zoom')
+    expect(zoomed).toBeLessThan(framed)
+    act(() => {
+      mount.root.render(element())
+    })
+    await wait(600)
+    expect(distOf(mount, 'map-zoom')).toBe(zoomed)
+  })
+
+  it('flies to a node selected from outside while the whole graph shows', async () => {
+    /** Map element showing the whole graph with `selection` selected. */
+    const element = (selection?: string): ReactElement =>
+      createElement(GraphicsGraphMap3d, {
+        graph: WIDE_GRAPH,
+        width: 520,
+        height: 360,
+        selection,
+        testId: 'map-fly'
+      })
+    const mount = mountNode(element())
+    expect(distOf(mount, 'map-fly')).toBeGreaterThan(115)
+    act(() => {
+      mount.root.render(element('store:east'))
+    })
+    await expect.poll(() => distOf(mount, 'map-fly'), { timeout: 4000 }).toBe(115)
+  })
+})
