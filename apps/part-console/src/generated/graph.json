@@ -2202,7 +2202,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/select-trigger/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/select-trigger/index.tsx",
-        "line": 60,
+        "line": 65,
         "column": 8
       },
       "origin": "plugin",
@@ -3474,7 +3474,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/select-content/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/select-content/index.tsx",
-        "line": 38,
+        "line": 42,
         "column": 8
       },
       "origin": "plugin",
@@ -5002,7 +5002,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/collapsible/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/collapsible/index.tsx",
-        "line": 68,
+        "line": 67,
         "column": 8
       },
       "origin": "plugin",
@@ -5804,7 +5804,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/select/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/select/index.tsx",
-        "line": 43,
+        "line": 51,
         "column": 8
       },
       "origin": "plugin",
@@ -6133,7 +6133,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/select-item/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/select-item/index.tsx",
-        "line": 57,
+        "line": 62,
         "column": 8
       },
       "origin": "plugin",
