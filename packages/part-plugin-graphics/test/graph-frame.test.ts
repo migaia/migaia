@@ -5,7 +5,7 @@
  * edge.
  */
 import { describe, expect, it } from 'vitest'
-import { fitGraph3dFrame } from '../src/engines/graph-map-3d/frame.ts'
+import { fitGraph3dFrame, graph3dLabelLeft } from '../src/engines/graph-map-3d/frame.ts'
 import type { IGraph3dLayout, IGraph3dLayoutNode } from '../src/engines/graph-map-3d/types.ts'
 
 /** Builds a layout node at `(x, y, z)` with a radius of 4. */
@@ -61,5 +61,17 @@ describe('3D graph map framing', () => {
       target: [0, 0, 0],
       dist: 220
     })
+  })
+
+  it('keeps a node label inside the view instead of cutting it at the right edge', () => {
+    // Room on the right: the label starts just right of the node.
+    expect(graph3dLabelLeft(40, 100, 280)).toBe(47)
+    // No room on the right: the label ends just left of the node.
+    expect(graph3dLabelLeft(200, 160, 280)).toBe(33)
+    // No room on either side of a centred node: the label is pulled back inside the view.
+    /** Left edge of a 160-wide label for a node in the middle of a 280-wide view. */
+    const left = graph3dLabelLeft(140, 160, 280)
+    expect(left).toBeGreaterThanOrEqual(4)
+    expect(left + 160).toBeLessThanOrEqual(276)
   })
 })
