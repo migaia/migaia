@@ -29,17 +29,31 @@ async function openOrg(): Promise<Org> {
   const org = await Org.open()
   opened.push(org)
   await org.project('ui-lib')
-  await org.h.request('PUT', `/t/${org.tenant}/w/shop/p/ui-lib/tree`, {
-    base: 0,
-    changes: [{ path: 'parts/price-tag.tsx', content: 'export const PriceTag = 1\n' }]
-  })
-  await org.h.request('PUT', `/t/${org.tenant}/w/shop/p/site/tree`, {
-    base: 0,
-    changes: [
-      { path: 'part.libs.lock.json', content: LOCK },
-      { path: 'pages/home.json', content: '{"id":"home"}' }
-    ]
-  })
+  /** Tree push of the library project. */
+  const pushedLibrary = await org.h.request(
+    'PUT',
+    `/t/${org.tenant}/w/shop/p/ui-lib/tree`,
+    {
+      base: 0,
+      changes: [{ path: 'parts/price-tag.tsx', content: 'export const PriceTag = 1\n' }]
+    },
+    { session: org.owner.session }
+  )
+  expect(pushedLibrary.status).toBe(200)
+  /** Tree push of the site, whose lock names the library. */
+  const pushedSite = await org.h.request(
+    'PUT',
+    `/t/${org.tenant}/w/shop/p/site/tree`,
+    {
+      base: 0,
+      changes: [
+        { path: 'part.libs.lock.json', content: LOCK },
+        { path: 'pages/home.json', content: '{"id":"home"}' }
+      ]
+    },
+    { session: org.owner.session }
+  )
+  expect(pushedSite.status).toBe(200)
   return org
 }
 
