@@ -3,7 +3,8 @@
  * undo can replay. An unsaved layout has no catalog yet and a step text is a string or a message
  * reference, so it keeps the text in the editor's language as a plain string. A step moved while a
  * step text is still being written waits for it and moves the step on the page the server returned,
- * so the text is kept and lands on the step it was typed into.
+ * so the text is kept and lands on the step it was typed into. An edit made on the node while a
+ * text is written stays on the page the text commit reads back, and that page is written again.
  */
 import { describe, expect, it } from 'vitest'
 import { executeI18nTextCommit } from '../metadata/effects/apply-i18n-text.ts'
@@ -212,5 +213,67 @@ describe('step move after a step text', () => {
     expect(written.map((page) => page.root.children?.[0]?.on?.press)).toEqual([
       { steps: [{ dialog: 'confirm', title }, set] }
     ])
+  })
+})
+
+describe('node edit while a text commit is pending', () => {
+  it('keeps the edit made meanwhile and writes the page that holds both', async () => {
+    /** Button label as the server stores it once the text edit has run. */
+    const label = { $t: 'orders.go.label' }
+    /** Binding of `disabled` made while the text is written. */
+    const binding = { derive: 'paged-orders', select: 'isFirst' }
+    /** Page with the button before and after the server stored the text. */
+    const [before, after] = [{ label: 'Button' }, { label }].map(
+      (props) =>
+        ({
+          id: 'orders',
+          root: {
+            id: 'root',
+            part: 'shadcn:stack',
+            children: [{ id: 'go', part: 'shadcn:button', props }]
+          }
+        }) as unknown as IPage
+    )
+    /** Text edit the fake server holds until released. */
+    const edit = new PendingEdit({ ok: true, messageKey: label.$t, previousValues: {} })
+    /** Pages the fake dev server was asked to write. */
+    const written: IPage[] = []
+    const ctx = fakeContext(before!, [])
+    Object.assign(ctx.resources['dev-server'], {
+      runEditCommand: () => edit.promise,
+      getState: async () => ({
+        units: [],
+        pages: [edit.released ? after : before],
+        storeShapes: {}
+      }),
+      writePage: async (args: { readonly page: IPage }) => {
+        written.push(args.page)
+        return { ok: true }
+      }
+    })
+    /** Text commit still waiting for the server. */
+    const text = executeI18nTextCommit(ctx as never, {
+      kind: 'prop',
+      name: 'label',
+      zh: '上一页',
+      en: 'Previous'
+    })
+    await patchNode({
+      ...ctx,
+      detail: { op: 'bind', name: 'disabled', binding, immediate: true }
+    } as never)
+    edit.release()
+    await text
+    /** Button as the edits leave it. */
+    const button = {
+      id: 'go',
+      part: 'shadcn:button',
+      props: { label },
+      bind: { disabled: binding }
+    }
+    expect((ctx.stores.draft.get() as unknown as IDraftState).page?.root.children?.[0]).toEqual(
+      button
+    )
+    expect(written.at(-1)?.root.children?.[0]).toEqual(button)
   })
 })
