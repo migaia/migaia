@@ -236,7 +236,8 @@ const ZH_ALLOWED_BRAND_NAMES: ReadonlySet<string> = new Set([
   'agent',
   'demo',
   'acme',
-  'tianshu'
+  'tianshu',
+  'tanstack'
 ])
 
 /**
