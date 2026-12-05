@@ -236,9 +236,16 @@ const DEV_BROWSER_CONDITIONS = ['module', 'browser', 'development', 'import'] as
  *    `builtin:vite-resolve`): falls back to workspace package anchors ONLY when Vite's native
  *    resolver could not locate a bare third-party dependency from a temporary staging directory.
  */
-export function createWorkspaceResolvePlugins(projectDir: string): readonly Record<string, unknown>[] {
-  /** Ordered package.json anchors for resolving bare packages from temp build dirs. */
-  const anchorPaths: string[] = [join(projectDir, 'package.json')]
+export function createWorkspaceResolvePlugins(
+  projectDir: string
+): readonly Record<string, unknown>[] {
+  /**
+   * Ordered package.json anchors for resolving bare packages from temp build dirs. Workspace
+   * packages come first: `@migaia/*` plugins resolve from the workspace, so a runtime library their
+   * generated code imports must be their copy, not a project's own installed one (two copies split
+   * React contexts such as the query client). The project anchor still serves its own packages.
+   */
+  const anchorPaths: string[] = []
   const packagesDir = join(WORKSPACE_ROOT, 'packages')
   if (existsSync(packagesDir)) {
     for (const entry of readdirSync(packagesDir, { withFileTypes: true })) {
@@ -247,7 +254,7 @@ export function createWorkspaceResolvePlugins(projectDir: string): readonly Reco
       if (existsSync(pkgJson)) anchorPaths.push(pkgJson)
     }
   }
-  anchorPaths.push(join(WORKSPACE_ROOT, 'package.json'))
+  anchorPaths.push(join(projectDir, 'package.json'), join(WORKSPACE_ROOT, 'package.json'))
   const existingAnchors = anchorPaths.filter((p) => existsSync(p))
   const domDist = join(WORKSPACE_ROOT, 'packages/part-plugin-dom/dist/index.js')
   const runtimeDist = join(WORKSPACE_ROOT, 'packages/part-runtime/dist/index.js')
