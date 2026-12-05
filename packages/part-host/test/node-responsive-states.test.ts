@@ -185,6 +185,36 @@ export default defineTheme({
     expect(readFileSync(join(outDir, 'app.tsx'), 'utf8')).not.toContain('node-styles.css')
   })
 
+  it('keeps the dev app module unchanged when the first state style appears', async () => {
+    const root = createTempProject()
+    /** Page file edited between the two generations. */
+    const pageFile = join(root, 'pages', 'plain.json')
+    writeFileSync(
+      pageFile,
+      JSON.stringify({ id: 'plain', route: '/', root: { id: 'plain-box', part: 'box' } }),
+      'utf8'
+    )
+    const outDir = join(root, '.generated')
+    const before = await scanProject(root)
+    generate(before, buildGraph(before), { outDir, dev: true }, STUB_TARGET)
+    writeFileSync(
+      pageFile,
+      JSON.stringify({
+        id: 'plain',
+        route: '/',
+        root: { id: 'plain-box', part: 'box', states: { hover: { style: { opacity: '0.5' } } } }
+      }),
+      'utf8'
+    )
+    const after = await scanProject(root)
+    /** Files the second generation rewrote. */
+    const written = generate(after, buildGraph(after), { outDir, dev: true }, STUB_TARGET)
+    // The app module exports the route table, which cannot hot-update: rewriting it reloads the
+    // preview. Only the stylesheet may change.
+    expect(written).toEqual([join(outDir, 'node-styles.css')])
+    expect(readFileSync(join(outDir, 'node-styles.css'), 'utf8')).toContain(':hover')
+  })
+
   it('expands and compiles Tailwind classes declared in node.responsive and node.states layers', async () => {
     const root = createTempProject()
     writeFileSync(
