@@ -95,12 +95,12 @@ async function pick(combobox: Locator, option: RegExp): Promise<void> {
   await combobox.page().locator('[role="option"]').filter({ hasText: option }).first().click()
 }
 
-/** Presses the editor's undo button and waits for the edit to settle. */
+/**
+ * Presses the editor's undo button and waits for the edit to settle. The shipped editor is a
+ * production build without `data-address` marks, so the button is found by its accessible name.
+ */
 async function undo(page: Page): Promise<void> {
-  await page
-    .locator('[data-address$="/bar-undo-button"] button, button[data-address$="/bar-undo-button"]')
-    .first()
-    .click()
+  await page.getByRole('button', { name: /^(撤销|Undo)$/ }).first().click()
   await page.waitForTimeout(800)
 }
 
