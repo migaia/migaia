@@ -184,12 +184,15 @@ async function runOne(
   return { project: scanned, graph, written }
 }
 
-/** Invalidates written generated files in Vite's `moduleGraph` with an HMR timestamp. */
+/**
+ * Invalidates written generated files in Vite's `moduleGraph` with an HMR timestamp and returns the
+ * modules it invalidated. A graph without per-file lookup is invalidated whole and returns none.
+ */
 function invalidateWrittenModules(
   server: IViteDevServerLike | undefined,
   writtenFiles: readonly string[]
-): void {
-  if (server === undefined || writtenFiles.length === 0) return
+): unknown[] {
+  if (server === undefined || writtenFiles.length === 0) return []
   const graph = server.moduleGraph
   if (
     typeof graph.getModulesByFile === 'function' &&
@@ -198,6 +201,8 @@ function invalidateWrittenModules(
     /** Shared seen set and timestamp so imported generated modules receive `?t=` cache-busting. */
     const seen = new Set<unknown>()
     const timestamp = Date.now()
+    /** Modules of the written files, in write order. */
+    const invalidated: unknown[] = []
     for (const file of writtenFiles) {
       // Vite keys modules by real path; an output dir under a symlink (macOS `/var` temp dirs)
       // would otherwise miss here and leave the stale transform cached for the next reload.
@@ -205,11 +210,26 @@ function invalidateWrittenModules(
       if (mods === undefined) continue
       for (const mod of mods) {
         graph.invalidateModule(mod, seen, timestamp, true)
+        invalidated.push(mod)
       }
     }
-    return
+    return invalidated
   }
   graph.invalidateAll()
+  return []
+}
+
+/**
+ * Pushes the hot update of each rewritten module to the connected clients. The file watcher would
+ * also report the writes, but its event can arrive late or be lost under load, leaving the preview
+ * on the old page; a second update for the same write only re-renders once more.
+ */
+async function pushWrittenModules(
+  server: IViteDevServerLike | undefined,
+  modules: readonly unknown[]
+): Promise<void> {
+  if (server?.reloadModule === undefined) return
+  for (const mod of modules) await server.reloadModule(mod)
 }
 
 /** Real path of a file that was just written, or the path itself when it cannot be resolved. */
@@ -359,7 +379,7 @@ class PartCodegenHost {
         this.#options.target,
         server === undefined ? undefined : serverPluginLoader(server)
       )
-      invalidateWrittenModules(server, slot.last.written)
+      await pushWrittenModules(server, invalidateWrittenModules(server, slot.last.written))
       slot.lastError =
         slot.last.graph.problems.length > 0 ? slot.last.graph.problems.join('\n') : undefined
       /**

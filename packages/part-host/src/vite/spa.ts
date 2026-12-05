@@ -25,6 +25,8 @@ export type IViteDevServerLike = {
   readonly ws?: {
     send(payload: unknown): void
   }
+  /** Sends the hot update of one module graph entry to the connected clients. */
+  reloadModule?(mod: unknown): Promise<void>
   ssrLoadModule(url: string): Promise<Record<string, unknown>>
   transformIndexHtml(url: string, html: string): Promise<string>
 }
