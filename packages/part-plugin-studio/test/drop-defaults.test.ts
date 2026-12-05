@@ -1,8 +1,8 @@
 /**
- * A part dropped on the canvas starts with its declared defaults and the text of its first example
- * (in the UI locale), so it shows content. It does not inherit the rest of the example: test ids,
- * classes, icons, sizes, heading levels, sample rows or currency are preview material, never page
- * metadata.
+ * A part dropped on the canvas starts with its declared defaults and the first text of its first
+ * example (in the UI locale), so it shows content. It does not inherit the rest of the example:
+ * further texts (a tooltip title), test ids, classes, icons, sizes, heading levels, sample rows or
+ * currency are preview material, never page metadata. A container starts without a children list.
  */
 import { describe, expect, it } from 'vitest'
 import { applyInsertNode } from '../src/helpers/draft-ops.ts'
@@ -60,11 +60,18 @@ describe('props of a dropped part', () => {
               label: 'string',
               icon: { type: 'string', options: ['undo'] },
               size: 'string',
-              disabled: 'boolean'
+              disabled: 'boolean',
+              title: 'string'
             },
             editor: {
               examples: [
-                { label: { zh: '保存', en: 'Save' }, icon: 'undo', size: 'sm', disabled: false }
+                {
+                  label: { zh: '保存', en: 'Save' },
+                  icon: 'undo',
+                  size: 'sm',
+                  disabled: false,
+                  title: { zh: '保存更改', en: 'Save changes' }
+                }
               ]
             }
           }
@@ -101,14 +108,37 @@ describe('props of a dropped part', () => {
     ).toEqual({ caption: '' })
   })
 
-  it('adds no props for a part whose example has no text', () => {
+  it('adds no props and no children list for a container whose example has no text', () => {
+    /** Dialog dropped into the page. */
+    const inserted = applyInsertNode(
+      PAGE,
+      {
+        kind: 'part',
+        id: 'shadcn:dialog',
+        path: 'parts/dialog/index.tsx',
+        config: {
+          container: true,
+          props: { open: 'boolean', defaultOpen: 'boolean' },
+          editor: { examples: [{ defaultOpen: false }] }
+        }
+      } as IUnit,
+      'home-root',
+      undefined,
+      'zh'
+    )
+    expect(locate(inserted!.page.root, inserted!.newId)?.node).toEqual({
+      id: inserted!.newId,
+      part: 'shadcn:dialog'
+    })
+  })
+
+  it('adds no props for a leaf whose example has no text', () => {
     expect(
       droppedProps({
         kind: 'part',
         id: 'shadcn:dialog',
         path: 'parts/dialog/index.tsx',
         config: {
-          container: true,
           props: { open: 'boolean', defaultOpen: 'boolean' },
           editor: { examples: [{ defaultOpen: false }] }
         }
