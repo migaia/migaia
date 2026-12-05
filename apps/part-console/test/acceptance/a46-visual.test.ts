@@ -1,0 +1,171 @@
+/**
+ * A46 visual review — the defects found in the 1440×900 zh/en screenshots of the console and the
+ * editor, each pinned by a check a person would make on the screen: a card that fits, buttons that
+ * cannot act on nothing, labels that say what they show, and zh screens without English labels. A
+ * user copies the Demo's product admin into a fresh workspace, so every list starts empty except
+ * the copy.
+ */
+import type { BrowserContext, Page } from 'playwright'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import {
+  createWorkspace,
+  demoOrgId,
+  HAN,
+  openContext,
+  signUp,
+  startStack,
+  type IStack,
+  type IUser
+} from './harness.ts'
+import { copyDemoProject, openEditor, previewFrame } from './flows.ts'
+
+let stack: IStack
+let context: BrowserContext
+let page: Page
+let user: IUser
+/** Console path of the user's copy of the Demo product admin. */
+let project = ''
+
+beforeAll(async () => {
+  stack = await startStack()
+  context = await openContext(stack, { locale: 'zh', theme: 'dark' })
+  page = await context.newPage()
+  user = await signUp(page, stack.consoleUrl, 'a46')
+  await createWorkspace(page, 'shop')
+  const demo = await demoOrgId(page)
+  project = await copyDemoProject(page, stack.consoleUrl, demo, 'product-admin')
+}, 240_000)
+
+afterAll(async () => {
+  await stack?.stop()
+})
+
+/** Opens console path `path` and waits until its data settled. */
+async function visit(path: string): Promise<void> {
+  await page.goto(`${stack.consoleUrl}${path}`, { waitUntil: 'networkidle' })
+  await page.waitForTimeout(800)
+}
+
+/** Texts of the visible elements whose own text is exactly `text`, with their left edge. */
+async function exactTexts(text: string): Promise<{ x: number; y: number }[]> {
+  return page.evaluate((wanted) => {
+    /** Matches found so far. */
+    const found: { x: number; y: number }[] = []
+    for (const el of document.querySelectorAll<HTMLElement>('body *')) {
+      if (el.children.length > 0 || el.textContent?.trim() !== wanted) continue
+      const box = el.getBoundingClientRect()
+      if (box.width > 0 && box.height > 0) found.push({ x: box.x, y: box.y })
+    }
+    return found
+  }, text)
+}
+
+describe('A46 console visual review', () => {
+  it('centres a compact 404 card instead of a full-height column', async () => {
+    await visit('/no-such-page')
+    const card = page.locator('[data-node="not-found-card"]').first()
+    const box = await card.boundingBox()
+    expect(box).not.toBeNull()
+    expect(box!.height).toBeLessThan(420)
+    expect(Math.abs(box!.x + box!.width / 2 - 720)).toBeLessThan(40)
+  })
+
+  it('loads every gallery image', async () => {
+    await visit('/dev/gallery')
+    const broken = await page.evaluate(() =>
+      [...document.images]
+        .filter((img) => !img.complete || img.naturalWidth === 0)
+        .map((img) => img.currentSrc || img.src)
+    )
+    expect(broken).toEqual([])
+  })
+
+  it('disables promote, rollback and restore while nothing exists to act on', async () => {
+    await visit(`${project}/builds`)
+    await expect
+      .poll(() => page.locator('[data-testid="builds-promote-btn"]').isDisabled())
+      .toBe(true)
+    expect(await page.locator('[data-testid="builds-rollback-btn"]').isDisabled()).toBe(true)
+    await visit(`${project}/history`)
+    expect(await page.locator('[data-testid="history-restore-btn"]').isDisabled()).toBe(true)
+  })
+
+  it('shows the selected data tab and lists only that tab’s kind', async () => {
+    await visit(`${project}/data`)
+    const tab = page.locator('[data-node="data-tab-resources-btn"]').first()
+    expect(await tab.getAttribute('aria-pressed')).toBe('true')
+    const kinds = await page
+      .locator('[data-node="data-resources-table"] tbody td:nth-child(2)')
+      .allInnerTexts()
+    expect(kinds.length).toBeGreaterThan(0)
+    expect(new Set(kinds.map((k) => k.trim()))).toEqual(new Set(['数据源']))
+  })
+
+  it('names project assets 素材 in the zh side nav', async () => {
+    await visit(project)
+    const nav = await exactTexts('素材')
+    expect(nav.filter((at) => at.x < 256)).toHaveLength(1)
+  })
+
+  it('labels the project map count as items, not as a kind', async () => {
+    await visit(project)
+    const kindValues = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('body *')]
+        .filter((el) => el.children.length === 0 && el.textContent?.trim() === '类型')
+        .map((el) => el.nextElementSibling?.textContent?.trim() ?? '')
+    )
+    for (const value of kindValues) expect(value, value).not.toMatch(/^\d+$/)
+  })
+
+  it('describes every project material', async () => {
+    await visit(`${project}/materials`)
+    const rows = page.locator('table tbody tr')
+    await expect.poll(() => rows.count()).toBeGreaterThan(0)
+    const descriptions = await rows.locator('td:nth-child(4)').allInnerTexts()
+    expect(descriptions.filter((d) => d.trim() === '—' || d.trim() === '')).toEqual([])
+  })
+
+  it('shows the org material center without a stray scope label or a cut placeholder', async () => {
+    await visit(`/t/${user.orgId}/governance`)
+    expect((await exactTexts('组织')).filter((at) => at.x < 256)).toHaveLength(1)
+    expect((await exactTexts('组织')).filter((at) => at.x > 256 && at.y > 60)).toEqual([])
+    const clipped = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLInputElement>('main input[placeholder]')]
+        .filter((input) => {
+          const style = getComputedStyle(input)
+          const ctx = document.createElement('canvas').getContext('2d')!
+          ctx.font = style.font
+          const room =
+            input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+          return ctx.measureText(input.placeholder).width > room
+        })
+        .map((input) => input.placeholder)
+    )
+    expect(clipped).toEqual([])
+  })
+
+  it('translates the platform integration categories in zh', async () => {
+    await visit('/platform')
+    const categories = await page.locator('table tbody td:nth-child(2)').allInnerTexts()
+    expect(categories.length).toBeGreaterThan(0)
+    for (const category of categories) expect(category, category).toMatch(HAN)
+  })
+})
+
+describe('A46 editor visual review', () => {
+  it('keeps the data tab free of raw address dumps and the zh preview free of English labels', async () => {
+    await openEditor(page, stack.consoleUrl, project)
+    await page.getByRole('tab', { name: '数据' }).first().click()
+    await page.waitForTimeout(800)
+    const dumps = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('body *')]
+        .filter((el) => el.children.length === 0)
+        .map((el) => (el.textContent ?? '').split('node:').length - 1)
+        .filter((count) => count > 10)
+    )
+    expect(dumps).toEqual([])
+    const text = await previewFrame(page).locator('body').innerText()
+    expect(text).not.toMatch(/\b(Created|Download|Today|Velocity|Carts|View ID|FLAGSHIP|Theme)\b/)
+    expect(text).not.toMatch(/^(Home|Orders)$/m)
+  })
+})
