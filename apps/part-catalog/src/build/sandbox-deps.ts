@@ -12,6 +12,7 @@ import {
   cpSync,
   existsSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   renameSync,
   rmSync,
@@ -20,7 +21,7 @@ import {
   writeFileSync
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DIST_INPUT_DIGEST_FILE } from '../text.ts'
 
@@ -59,13 +60,35 @@ type ICollectedDeps = {
 }
 
 /**
- * Build identity of a local platform package: its dist input digest, else its manifest. A rebuild
- * from changed sources changes it.
+ * Order-independent digest of every file under `dir`: the XOR of one SHA-256 per file over its
+ * relative path and content, so the walk order of the file system does not matter and no sort is
+ * needed. Empty when `dir` is missing.
+ */
+function treeDigest(dir: string): string {
+  if (!existsSync(dir)) return ''
+  /** XOR accumulator of the per-file digests. */
+  const acc = Buffer.alloc(32)
+  for (const entry of readdirSync(dir, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile()) continue
+    /** Absolute path of the file. */
+    const file = join(entry.parentPath, entry.name)
+    /** Digest of this file's path and content. */
+    const one = createHash('sha256').update(relative(dir, file)).update(readFileSync(file)).digest()
+    for (let i = 0; i < 32; i += 1) acc[i] = (acc[i] ?? 0) ^ (one[i] ?? 0)
+  }
+  return acc.toString('hex')
+}
+
+/**
+ * Build identity of a local platform package: its dist input digest, which a rebuild from changed
+ * sources changes. A package without build output (it ships its sources) is identified by its
+ * manifest and a digest of its `src` tree, so a source edit reaches the sandbox too.
  */
 function localBuildIdentity(dir: string): string {
   /** Dist stamp written by the package build. */
   const stamp = join(dir, 'dist', DIST_INPUT_DIGEST_FILE)
-  return readFileSync(existsSync(stamp) ? stamp : join(dir, 'package.json'), 'utf8')
+  if (existsSync(stamp)) return readFileSync(stamp, 'utf8')
+  return `${readFileSync(join(dir, 'package.json'), 'utf8')}\n${treeDigest(join(dir, 'src'))}`
 }
 
 /**
