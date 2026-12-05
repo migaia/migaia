@@ -253,7 +253,11 @@ describe('EditorServer catalog Vite HMR proxy and rollback', () => {
     const stateRes = await fetch(`${origin}/__part/state`, { headers: { cookie } })
     const stateBody = (await stateRes.json()) as {
       readonly pages: readonly { readonly root: { readonly props?: { readonly title?: string } } }[]
+      readonly routers?: readonly string[]
     }
     expect(stateBody.pages[0]?.root.props?.title).toBe('Hot Updated Title')
+    // The catalog state reports router engines like the local dev state; this project's plugins
+    // register none, so the editor offers no router switch.
+    expect(stateBody.routers).toEqual([])
   }, 30_000)
 })
