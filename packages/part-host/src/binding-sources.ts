@@ -6,10 +6,11 @@
  * its canonical label (`store:orders.loading`). Runtime-neutral: it reads unit configs and the type
  * shapes the scanner already found, never files.
  */
-import type { ILocalizedText, IPropSpec } from './define.ts'
+import type { IPropSpec } from './define.ts'
 import type { IBinding, IPageNode } from './scan-types.ts'
 import {
   arrayItemShape,
+  propBaseType,
   shapeAtPath,
   shapeFillsProp,
   typeLabel,
@@ -42,8 +43,11 @@ export const BindingSourceKind = {
 
 export type BindingSourceKind = keyof typeof BindingSourceKind
 
+/** Group title in each UI locale. */
+export type IBindingSourceTitle = { readonly zh: string; readonly en: string }
+
 /** Localized group titles shown by the picker and printed by the CLI. */
-export const BINDING_SOURCE_TITLES: Readonly<Record<BindingSourceKind, ILocalizedText>> = {
+export const BINDING_SOURCE_TITLES: Readonly<Record<BindingSourceKind, IBindingSourceTitle>> = {
   store: { zh: '状态仓库', en: 'Stores' },
   derive: { zh: '派生数据', en: 'Derives' },
   resource: { zh: '资源接口', en: 'Resources' },
@@ -82,7 +86,7 @@ type IDraftEntry = {
 /** One group of sources of one kind. */
 export type IBindingSourceGroup = {
   readonly kind: BindingSourceKind
-  readonly title: ILocalizedText
+  readonly title: IBindingSourceTitle
   readonly entries: readonly IBindingSourceEntry[]
 }
 
@@ -199,6 +203,34 @@ export function nodeScope(root: IPageNode, nodeId: string): INodeScope | undefin
   return undefined
 }
 
+/**
+ * Snapshot field of a resource binding that holds the operation result. A resource binding reads
+ * the request snapshot at run time (`status`, `data`, `error`, `progress`), so its result is read
+ * as `select: 'data…'`; the other fields describe the request, not the result.
+ */
+const RESOURCE_DATA = 'data'
+
+/** Prop type that takes a whole resource snapshot (a table's `source`). */
+const RESOURCE_PROP = 'resource'
+
+/** Resource id, operation and snapshot path of a resource binding (`res.op` tail, then select). */
+function splitResource(binding: { readonly resource: string; readonly select?: string }) {
+  /** `res.op[.path]` segments. */
+  const [res = '', op = '', ...rest] = binding.resource.split('.')
+  /** Path below the snapshot. */
+  const path = [...rest, ...(binding.select ? [binding.select] : [])].join('.')
+  return { res, op, path }
+}
+
+/**
+ * Path below the operation result of snapshot path `path`: empty for the snapshot or its `data`,
+ * the rest after `data.`, undefined for a request field such as `status`.
+ */
+function resultPath(path: string): string | undefined {
+  if (path === '' || path === RESOURCE_DATA) return ''
+  return path.startsWith(`${RESOURCE_DATA}.`) ? path.slice(RESOURCE_DATA.length + 1) : undefined
+}
+
 /** Shape of the unit `<kind>:<id>`, or `unknown`. */
 function unitShape(input: Pick<IBindingSourceInput, 'unitTypes'>, kind: string, id: string) {
   return input.unitTypes[`${kind}:${id}`] ?? UNKNOWN_SHAPE
@@ -214,11 +246,11 @@ export function bindingShape(
   if ('derive' in binding)
     return shapeAtPath(unitShape(input, 'derive', binding.derive), binding.select ?? '')
   if ('resource' in binding) {
-    /** `res.op[.path]` segments. */
-    const [res = '', op = '', ...rest] = binding.resource.split('.')
-    /** Field path below the operation result. */
-    const path = [...rest, ...(binding.select === undefined ? [] : [binding.select])].join('.')
-    return shapeAtPath(shapeAtPath(unitShape(input, 'resource', res), op), path)
+    const { res, op, path } = splitResource(binding)
+    /** Path below the operation result; undefined for a request field. */
+    const below = resultPath(path)
+    if (below === undefined) return UNKNOWN_SHAPE
+    return shapeAtPath(shapeAtPath(unitShape(input, 'resource', res), op), below)
   }
   return UNKNOWN_SHAPE
 }
@@ -312,8 +344,14 @@ function deriveEntries(input: IBindingSourceInput): IDraftEntry[] {
   return out
 }
 
-/** Resource entries: one heading per resource, each operation's result below. */
+/**
+ * Resource entries: one heading per resource, each operation's result below. An operation and its
+ * fields write the snapshot's `data` path, so they read the result; for a prop that takes a
+ * resource the operation writes the snapshot itself.
+ */
 function resourceEntries(input: IBindingSourceInput): IDraftEntry[] {
+  /** True when the prop being bound takes a whole snapshot. */
+  const wantsSnapshot = input.accepts !== undefined && propBaseType(input.accepts) === RESOURCE_PROP
   /** Entries in unit order. */
   const out: IDraftEntry[] = []
   for (const unit of input.units) {
@@ -333,8 +371,8 @@ function resourceEntries(input: IBindingSourceInput): IDraftEntry[] {
         sourceEntry(
           `resource:${resource}`,
           shapeAtPath(shape, op),
-          { resource },
-          (select) => ({ resource, select }),
+          wantsSnapshot ? { resource } : { resource, select: RESOURCE_DATA },
+          (select) => ({ resource, select: `${RESOURCE_DATA}.${select}` }),
           ''
         )
       )
@@ -511,7 +549,10 @@ function withPath(id: string, path: string | undefined): string {
 export function bindingSourceLabel(binding: IBinding): string {
   if ('store' in binding) return `store:${withPath(binding.store, binding.select)}`
   if ('derive' in binding) return `derive:${withPath(binding.derive, binding.select)}`
-  if ('resource' in binding) return `resource:${withPath(binding.resource, binding.select)}`
+  if ('resource' in binding) {
+    const { res, op, path } = splitResource(binding)
+    return `resource:${withPath(`${res}.${op}`, resultPath(path) ?? path)}`
+  }
   if ('context' in binding) return `context:${binding.context}.${binding.field}`
   if ('$field' in binding) return `$field:${withPath(binding.$field, binding.select)}`
   if ('$form' in binding) return `$form:${binding.$form}`
@@ -528,6 +569,11 @@ export function bindingSourceLabel(binding: IBinding): string {
  */
 export function bindingAtPath(binding: IBinding, path: string): IBinding | undefined {
   if ('store' in binding) return { ...binding, select: withPath(binding.select, path) }
+  if ('resource' in binding && binding.select === undefined)
+    return {
+      ...binding,
+      select: splitResource(binding).path === '' ? `${RESOURCE_DATA}.${path}` : path
+    }
   if ('derive' in binding || 'resource' in binding)
     return {
       ...binding,

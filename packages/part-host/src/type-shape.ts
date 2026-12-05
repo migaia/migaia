@@ -68,7 +68,7 @@ export function isScalarShape(shape: ITypeShape): boolean {
 }
 
 /** Declared base type of a prop spec (`string`, `array`, `enum`, ...). */
-function propBaseType(spec: IPropSpec): string {
+export function propBaseType(spec: IPropSpec): string {
   return typeof spec === 'string' ? spec : spec.type
 }
 
