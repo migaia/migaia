@@ -10,6 +10,8 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
+  bindingAtPath,
+  bindingSourceLabel,
   bindingSourceUnits,
   editOptionsFor,
   executeEditCommand,
@@ -258,6 +260,60 @@ describe('source scope', () => {
     expect(typesOf(inside)['$route:rowId']).toBe('string')
     expect(((await groupsOf('caption')) ?? []).map((g) => g.kind)).not.toContain('item')
     expect(await groupsOf('missing')).toBeUndefined()
+  })
+})
+
+describe('source fit and labels', () => {
+  it('marks entries that cannot fill the prop the picker writes', async () => {
+    /** Scanned project. */
+    const project = await scanProject(root)
+    /** Groups for a string prop. */
+    const groups =
+      listBindingSources({
+        units: bindingSourceUnits(project),
+        unitTypes: projectUnitTypes(project),
+        page: project.pages.find((p) => p.id === 'home') as { root: IPageNode },
+        nodeId: 'caption',
+        accepts: 'string'
+      }) ?? []
+    /** Fit of each bindable entry by label. */
+    const fits: Record<string, boolean | undefined> = {}
+    /** Entries still to visit. */
+    const stack = groups.flatMap((g) => g.entries)
+    while (stack.length > 0) {
+      /** Entry being visited. */
+      const entry = stack.pop() as (typeof stack)[number]
+      fits[entry.label] = entry.fits
+      for (const child of entry.children ?? []) stack.push(child)
+    }
+    expect(fits['store:prefs.theme']).toBe(true)
+    expect(fits['store:prefs.size']).toBe(true)
+    expect(fits['store:rows.busy']).toBe(false)
+    expect(fits['store:rows.items']).toBe(false)
+    expect(fits['store:rows']).toBeUndefined()
+  })
+
+  it('labels a binding canonically and reads a sub-path of a source', () => {
+    expect(bindingSourceLabel({ derive: 'row-stats', select: 'count' })).toBe(
+      'derive:row-stats.count'
+    )
+    expect(bindingSourceLabel({ resource: 'row-api.list' })).toBe('resource:row-api.list')
+    expect(bindingSourceLabel({ $field: 'qty', select: 'error' })).toBe('$field:qty.error')
+    expect(bindingSourceLabel({ $t: 'draft.name' })).toBe('$t:draft.name')
+    expect(bindingSourceLabel({ context: 'shop', field: 'currency' })).toBe('context:shop.currency')
+    expect(bindingAtPath({ store: 'rows', select: 'items' }, 'length')).toEqual({
+      store: 'rows',
+      select: 'items.length'
+    })
+    expect(bindingAtPath({ resource: 'row-api.list' }, 'length')).toEqual({
+      resource: 'row-api.list',
+      select: 'length'
+    })
+    expect(bindingAtPath({ derive: 'row-stats', select: 'first' }, 'qty')).toEqual({
+      derive: 'row-stats',
+      select: 'first.qty'
+    })
+    expect(bindingAtPath({ $item: 'lines' }, 'length')).toBeUndefined()
   })
 })
 
