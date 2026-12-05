@@ -1928,7 +1928,7 @@
       "path": "helpers/draft-write-order.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/draft-write-order.ts",
-        "line": 55,
+        "line": 70,
         "column": 16
       },
       "origin": "project"

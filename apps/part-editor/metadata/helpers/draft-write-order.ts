@@ -5,8 +5,10 @@
  * typed into, because it runs before the move changes the step's index.
  *
  * A write queued with a key is skipped when a newer write with the same key is queued before it
- * starts: a text field committed again while it waits then sends only its newest text, and a move
- * dropped after it waits for one server edit instead of one per commit.
+ * starts and no plain write was queued between them: a text field committed again while it waits
+ * then sends only its newest text, and a move dropped after it waits for one server edit instead of
+ * one per commit. A plain write (a move, a node edit) is a barrier, because it can change what a
+ * key's step path names.
  */
 import { defineHelper } from '@migaia/part-host'
 
@@ -21,9 +23,20 @@ class DraftWriteOrder {
   #tail: Promise<unknown> = Promise.resolve()
   /** Newest queued ticket of each key; a task whose ticket is no longer here was superseded. */
   readonly #newest = new Map<string, symbol>()
+  /** Count of plain writes queued so far; keyed tasks only supersede tasks of the same count. */
+  #barriers = 0
 
-  /** Runs `task` after every task queued before it; resolves or rejects with the task. */
+  /**
+   * Runs `task` after every task queued before it; resolves or rejects with the task. Keyed tasks
+   * queued before it are never superseded by keyed tasks queued after it.
+   */
   run<T>(task: () => Promise<T>): Promise<T> {
+    this.#barriers += 1
+    return this.#enqueue(task)
+  }
+
+  /** Appends `task` to the queue. */
+  #enqueue<T>(task: () => Promise<T>): Promise<T> {
     /** Result of `task`, started once the queue reaches it. */
     const result = this.#tail.then(task)
     this.#tail = result.then(settled, settled)
@@ -31,14 +44,16 @@ class DraftWriteOrder {
   }
 
   /**
-   * Runs `task` like `run`, unless a newer task with the same `key` is queued before it starts; a
-   * superseded task resolves `undefined` without running.
+   * Queues `task` without a barrier and runs it, unless a newer task with the same `key` is queued
+   * before it starts with no plain write between them; a superseded task resolves `undefined`.
    */
   runNewest<T>(key: string, task: () => Promise<T>): Promise<T | undefined> {
-    /** Ticket that marks this task as the newest of `key`. */
+    /** `key` within the writes queued since the last plain write. */
+    const scoped = JSON.stringify([this.#barriers, key])
+    /** Ticket that marks this task as the newest of `scoped`. */
     const ticket = Symbol(key)
-    this.#newest.set(key, ticket)
-    return this.run(() => this.#runIfNewest(key, ticket, task))
+    this.#newest.set(scoped, ticket)
+    return this.#enqueue(() => this.#runIfNewest(scoped, ticket, task))
   }
 
   /** Runs `task` when `ticket` is still the newest of `key`, and clears the key as it starts. */
