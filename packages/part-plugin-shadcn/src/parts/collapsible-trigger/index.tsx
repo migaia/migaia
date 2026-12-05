@@ -3,9 +3,10 @@
  * and closes the enclosing `shadcn:collapsible`; its chevron turns while open.
  */
 import { ChevronDown } from 'lucide-react'
-import * as CollapsiblePrimitive from '@radix-ui/react-collapsible'
+import { useContext } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
+import { CollapsibleContext, collapsibleDataState } from '../../ui/collapsible-state.ts'
 
 /** Props accepted by `ShadcnCollapsibleTrigger`. */
 type IShadcnCollapsibleTriggerProps = {
@@ -14,7 +15,7 @@ type IShadcnCollapsibleTriggerProps = {
 } & IRootProps
 
 export default definePart({
-  escape: { reason: 'wraps the Radix Collapsible trigger', kind: 'third-party' },
+  escape: { reason: 'one button driven by the enclosing collapsible state', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnCollapsibleTrigger',
   props: { text: 'string', className: 'string', testId: 'string' },
@@ -38,9 +39,17 @@ export default definePart({
 
 /** Full-width toggle showing `text` and a chevron. */
 export function ShadcnCollapsibleTrigger(props: IShadcnCollapsibleTriggerProps) {
+  /** State of the enclosing collapsible. */
+  const state = useContext(CollapsibleContext)
   return (
-    <CollapsiblePrimitive.Trigger
+    <button
+      type="button"
       data-slot="collapsible-trigger"
+      data-state={collapsibleDataState(state.open)}
+      aria-expanded={state.open}
+      aria-controls={state.contentId}
+      disabled={state.disabled}
+      onClick={state.toggle}
       className={`flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-sm font-medium hover:bg-accent [&[data-state=open]>svg]:rotate-180 ${props.className ?? ''}`}
       style={props.style}
       {...(props.attrs as object)}
@@ -48,6 +57,6 @@ export function ShadcnCollapsibleTrigger(props: IShadcnCollapsibleTriggerProps) 
     >
       {props.text}
       <ChevronDown aria-hidden className="size-4 shrink-0 transition-transform duration-150" />
-    </CollapsiblePrimitive.Trigger>
+    </button>
   )
 }

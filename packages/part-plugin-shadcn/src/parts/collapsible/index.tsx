@@ -1,12 +1,18 @@
 /**
- * Shadcn collapsible part (`shadcn:collapsible`) backed by Radix Collapsible. Metadata composes a
- * `shadcn:collapsible-trigger` and a `shadcn:collapsible-content` inside it; the trigger toggles
- * the content and the root reports the new state on `openChange`.
+ * Shadcn collapsible part (`shadcn:collapsible`). Metadata composes a `shadcn:collapsible-trigger`
+ * and a `shadcn:collapsible-content` inside it; the trigger toggles the content and the root
+ * reports the new state on `openChange`.
  */
-import type { ReactNode } from 'react'
-import * as CollapsiblePrimitive from '@radix-ui/react-collapsible'
+import { useId, useState, type ReactNode } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
+import {
+  CollapsibleContext,
+  collapsibleDataState,
+  updateCollapsibleOpen,
+  type ICollapsibleControl,
+  type ICollapsibleState
+} from '../../ui/collapsible-state.ts'
 
 /** Props accepted by `ShadcnCollapsible`. */
 type IShadcnCollapsibleProps = {
@@ -19,7 +25,11 @@ type IShadcnCollapsibleProps = {
 } & IRootProps
 
 export default definePart({
-  escape: { reason: 'wraps Radix Collapsible', kind: 'third-party' },
+  escape: {
+    reason: 'owns the open state its trigger and content share, with no layout measurement',
+    kind: 'ui-state',
+    transient: ['internalOpen']
+  },
   library: 'shadcn',
   component: 'ShadcnCollapsible',
   container: true,
@@ -54,20 +64,40 @@ export default definePart({
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
 
 /** Radix Collapsible root holding the composed trigger and content. */
+/** Collapsible root: owns the open state and shares it with its trigger and content. */
 export function ShadcnCollapsible(props: IShadcnCollapsibleProps) {
+  /** Open state used when the page does not control `open`. */
+  const [internalOpen, setInternalOpen] = useState(props.defaultOpen === true)
+  /** Id of the content region. */
+  const contentId = useId()
+  /** Shown open state. */
+  const open = props.open ?? internalOpen
+  /** How open-state changes are applied and reported. */
+  const control: ICollapsibleControl = {
+    isControlled: props.open !== undefined,
+    setInternalOpen,
+    onOpenChange: props.onOpenChange
+  }
+  /** State the trigger and content read. */
+  const state: ICollapsibleState = {
+    open,
+    disabled: props.disabled === true,
+    contentId,
+    toggle: () => updateCollapsibleOpen(!open, control)
+  }
   return (
-    <CollapsiblePrimitive.Root
-      data-slot="collapsible"
-      open={props.open}
-      defaultOpen={props.defaultOpen}
-      disabled={props.disabled}
-      onOpenChange={(next) => props.onOpenChange?.(next)}
-      className={props.className}
-      style={props.style}
-      {...(props.attrs as object)}
-      {...testIdAttr(props.testId)}
-    >
-      {props.children}
-    </CollapsiblePrimitive.Root>
+    <CollapsibleContext.Provider value={state}>
+      <div
+        data-slot="collapsible"
+        data-state={collapsibleDataState(open)}
+        data-disabled={state.disabled ? '' : undefined}
+        className={props.className}
+        style={props.style}
+        {...(props.attrs as object)}
+        {...testIdAttr(props.testId)}
+      >
+        {props.children}
+      </div>
+    </CollapsibleContext.Provider>
   )
 }

@@ -2,10 +2,10 @@
  * Shadcn collapsible content part (`shadcn:collapsible-content`): the body of the enclosing
  * `shadcn:collapsible`, mounted only while it is open.
  */
-import type { ReactNode } from 'react'
-import * as CollapsiblePrimitive from '@radix-ui/react-collapsible'
+import { useContext, type ReactNode } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
+import { CollapsibleContext } from '../../ui/collapsible-state.ts'
 
 /** Props accepted by `ShadcnCollapsibleContent`. */
 type IShadcnCollapsibleContentProps = {
@@ -14,7 +14,7 @@ type IShadcnCollapsibleContentProps = {
 } & IRootProps
 
 export default definePart({
-  escape: { reason: 'wraps the Radix Collapsible content', kind: 'third-party' },
+  escape: { reason: 'one region shown while the enclosing collapsible is open', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnCollapsibleContent',
   container: true,
@@ -31,17 +31,22 @@ export default definePart({
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
 
-/** Radix content region holding the composed body. */
+/** Content region holding the composed body; mounted only while the collapsible is open. */
 export function ShadcnCollapsibleContent(props: IShadcnCollapsibleContentProps) {
+  /** State of the enclosing collapsible. */
+  const state = useContext(CollapsibleContext)
+  if (!state.open) return null
   return (
-    <CollapsiblePrimitive.Content
+    <div
+      id={state.contentId}
       data-slot="collapsible-content"
+      data-state="open"
       className={`overflow-hidden ${props.className ?? ''}`}
       style={props.style}
       {...(props.attrs as object)}
       {...testIdAttr(props.testId)}
     >
       {props.children}
-    </CollapsiblePrimitive.Content>
+    </div>
   )
 }

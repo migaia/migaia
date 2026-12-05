@@ -3652,7 +3652,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/collapsible-trigger/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/collapsible-trigger/index.tsx",
-        "line": 40,
+        "line": 41,
         "column": 8
       },
       "origin": "plugin",
@@ -5002,7 +5002,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/collapsible/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/collapsible/index.tsx",
-        "line": 57,
+        "line": 68,
         "column": 8
       },
       "origin": "plugin",
