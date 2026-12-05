@@ -7,6 +7,19 @@ export type IEnvironment = (typeof ENVIRONMENTS)[number]
 /** Write requests allowed per credential per minute. */
 export const WRITE_LIMIT_PER_MINUTE = 60
 
+/**
+ * Source tree pushes allowed per credential per minute. The editor saves every edit as one push,
+ * and building a page saves several edits a second in bursts, so pushes get a budget of their own,
+ * counted apart from the general write budget.
+ */
+export const TREE_PUSH_LIMIT_PER_MINUTE = 300
+
+/**
+ * Prefix of the limiter key that counts a credential's tree pushes, so they do not share the
+ * general write budget of the same credential. Used only by the tree push route.
+ */
+export const TREE_PUSH_BUDGET_PREFIX = 'tree-push:'
+
 /** Encodes one variable key segment so a value containing `/` never reaches another prefix. */
 function seg(value: string): string {
   return encodeURIComponent(value)

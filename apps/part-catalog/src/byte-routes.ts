@@ -38,7 +38,14 @@ import { ProjectTreeStore } from './project-tree/index.ts'
 import type { IProjectRecord } from './records.ts'
 import type { ScopeQueue } from './scope-queue.ts'
 import type { CatalogStore, ICatalogKv } from './store.ts'
-import { ByteHeader, StoreKey, WRITE_LIMIT_PER_MINUTE, type IEnvironment } from './text.ts'
+import {
+  ByteHeader,
+  StoreKey,
+  TREE_PUSH_BUDGET_PREFIX,
+  TREE_PUSH_LIMIT_PER_MINUTE,
+  WRITE_LIMIT_PER_MINUTE,
+  type IEnvironment
+} from './text.ts'
 import type { WriteLimiter } from './tokens.ts'
 
 /** Collaborators of the project byte routes. */
@@ -164,6 +171,21 @@ export class ProjectBytes {
       !this.#options.limiter.admit(
         context.principal.credentialHash,
         WRITE_LIMIT_PER_MINUTE,
+        this.#options.clock()
+      )
+    )
+      throw new CatalogFailure(Code.rateLimited)
+  }
+
+  /** Enforces the per-credential tree push budget, counted apart from other writes. */
+  #admitTreePush(context: IByteContext): void {
+    /** Credential of the request; requests without one are not counted. */
+    const credential = context.principal.credentialHash
+    if (
+      credential !== undefined &&
+      !this.#options.limiter.admit(
+        `${TREE_PUSH_BUDGET_PREFIX}${credential}`,
+        TREE_PUSH_LIMIT_PER_MINUTE,
         this.#options.clock()
       )
     )
@@ -337,7 +359,7 @@ export class ProjectBytes {
 
   /** `PUT …/tree`: optimistic source tree push with `409 PROJECT_REVISION_CONFLICT` and audit. */
   async #treePush(context: IByteContext): Promise<Response> {
-    this.#admitWrite(context)
+    this.#admitTreePush(context)
     /** Validated push payload. */
     const parsed = parseTreePushBody(await readJsonObject(context.request))
     /** Project reference and key prefix. */
