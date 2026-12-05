@@ -56,3 +56,17 @@ describe('field rule messages', () => {
     expect(form.getSnapshot().errors.customer).toBe('Customer is required')
   })
 })
+
+describe('declared field messages', () => {
+  it('shows a declared message key as its text in the given locale', () => {
+    /** Field whose pattern rule declares its own message key. */
+    const code = { type: 'string', pattern: '^ORD-', message: 'order.codePattern' } as const
+    /** Rule text resolving the message key in Chinese. */
+    const zh = {
+      locale: 'zh',
+      label: (text: string) => (text === 'order.codePattern' ? '单号以 ORD- 开头' : text)
+    }
+    expect(validateModelField('code', code, 'X-1', {}, undefined, zh)).toBe('单号以 ORD- 开头')
+    expect(validateModelField('code', code, 'X-1', {})).toBe('order.codePattern')
+  })
+})
