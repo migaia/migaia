@@ -559,6 +559,7 @@ export type IProjectUnitExports = {
     | 'holdsOnlySlots'
   readonly 'helper:designer-region-view': 'inspectorView'
   readonly 'helper:step-edit-ops': 'isStepEdit'
+  readonly 'helper:nested-entry': 'withStoredEntry'
   readonly 'helper:nested-text': 'literalTextValue'
   readonly 'helper:step-values': 'ARG_NONE' | 'argValue' | 'looseJsonText' | 'keepStepType'
   readonly 'helper:binding-picker': 'pickerGroups'

@@ -1740,6 +1740,18 @@
       "origin": "project"
     },
     {
+      "key": "helper:nested-entry",
+      "kind": "helper",
+      "id": "nested-entry",
+      "path": "helpers/nested-entry.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/helpers/nested-entry.ts",
+        "line": 42,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
       "key": "helper:nested-text",
       "kind": "helper",
       "id": "nested-text",
@@ -2106,7 +2118,7 @@
       "path": "helpers/stored-text.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/stored-text.ts",
-        "line": 86,
+        "line": 104,
         "column": 16
       },
       "origin": "project"
@@ -25598,6 +25610,11 @@
     {
       "from": "helper:stored-text",
       "to": "helper:e4-ops",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:stored-text",
+      "to": "helper:nested-entry",
       "type": "uses-helper"
     },
     {
