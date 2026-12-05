@@ -10,6 +10,7 @@ import { checkProject } from '../check.ts'
 import { createStore, rewriteConfig } from '../config-rewrite.ts'
 import { executeEditCommand } from '../edit-commands.ts'
 import { editOptionsFor } from '../edit-slots.ts'
+import { projectUnitTypes } from '../unit-types.ts'
 import { createHostError, HostErrorCode } from '../error-code.ts'
 import type { IGenerateTarget } from '../emit/kit.ts'
 import { generate } from '../generate.ts'
@@ -533,7 +534,8 @@ class PartCodegenHost {
       parts,
       units,
       fragments,
-      storeShapes: project ? Object.fromEntries(project.storeShapes) : {}
+      storeShapes: project ? Object.fromEntries(project.storeShapes) : {},
+      unitTypes: project ? projectUnitTypes(project) : {}
     }
   }
 

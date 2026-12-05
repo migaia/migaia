@@ -30,6 +30,7 @@ import {
   LAYOUT_PAGE_PREFIX,
   literal,
   openLayoutTreePage,
+  projectUnitTypes,
   rewriteConfig,
   unitSourceAnswer,
   unitSourceUrl,
@@ -796,7 +797,8 @@ export class CatalogWorkspaceManager {
       parts,
       units,
       fragments,
-      storeShapes: project ? Object.fromEntries(project.storeShapes) : {}
+      storeShapes: project ? Object.fromEntries(project.storeShapes) : {},
+      unitTypes: project ? projectUnitTypes(project) : {}
     }
   }
 

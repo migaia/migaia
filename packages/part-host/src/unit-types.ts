@@ -436,10 +436,19 @@ export class UnitTypeReader {
 const TYPED_KINDS = new Set(['store', 'derive', 'resource', 'model'])
 
 /**
+ * Shapes already read per scanned project. A rescan makes a new project object, so the cache never
+ * serves shapes of an older scan; `/__part/state` answers after every edit read it for free.
+ */
+const unitTypesByProject = new WeakMap<object, Record<string, ITypeShape>>()
+
+/**
  * Type shapes of every store, derive, resource and model unit of `project`, keyed `<kind>:<id>`.
- * Parses each unit file and each imported type file once per call.
+ * Parses each unit file and each imported type file once per scanned project.
  */
 export function projectUnitTypes(project: Pick<IProject, 'units'>): Record<string, ITypeShape> {
+  /** Shapes read for this scan before. */
+  const cached = unitTypesByProject.get(project)
+  if (cached !== undefined) return cached
   /** Reader shared by all units, so shared type files parse once. */
   const reader = new UnitTypeReader()
   /** Shapes by unit key. */
@@ -450,6 +459,7 @@ export function projectUnitTypes(project: Pick<IProject, 'units'>): Record<strin
     const shape = reader.readUnit(unit)
     if (shape !== undefined) out[key] = shape
   }
+  unitTypesByProject.set(project, out)
   return out
 }
 

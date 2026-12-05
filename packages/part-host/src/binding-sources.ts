@@ -6,11 +6,12 @@
  * its canonical label (`store:orders.loading`). Runtime-neutral: it reads unit configs and the type
  * shapes the scanner already found, never files.
  */
-import type { ILocalizedText } from './define.ts'
+import type { ILocalizedText, IPropSpec } from './define.ts'
 import type { IBinding, IPageNode } from './scan-types.ts'
 import {
   arrayItemShape,
   shapeAtPath,
+  shapeFillsProp,
   typeLabel,
   UNKNOWN_SHAPE,
   type ITypeShape
@@ -63,6 +64,19 @@ export type IBindingSourceEntry = {
   /** Type label (`string`, `IOrder[]`, ...). */
   readonly type: string
   readonly children?: readonly IBindingSourceEntry[]
+  /**
+   * Whether the value can fill the prop named in `IBindingSourceInput.accepts`; set only on
+   * bindable entries and only when `accepts` is given.
+   */
+  readonly fits?: boolean
+}
+
+/** Entry while the tree is built: the shape stays until `finishEntry` turns it into a label. */
+type IDraftEntry = {
+  readonly binding: IBinding | null
+  readonly label: string
+  readonly shape: ITypeShape
+  readonly children?: readonly IDraftEntry[]
 }
 
 /** One group of sources of one kind. */
@@ -87,7 +101,12 @@ export type IBindingSourceInput = {
   readonly page: { readonly route?: string; readonly root: IPageNode }
   readonly nodeId: string
   readonly assets?: readonly { readonly hash: string }[]
+  /** Declared type of the prop the picker writes; bindable entries then carry `fits`. */
+  readonly accepts?: IPropSpec
 }
+
+/** Shape of every message, route param and asset value. */
+const STRING_SHAPE: ITypeShape = { kind: 'string' }
 
 /** Form-state keys of `$form` with their shapes. */
 const FORM_STATE: Readonly<Record<string, ITypeShape>> = {
@@ -216,7 +235,7 @@ function fieldEntries(
   shape: ITypeShape,
   bindingAt: IBindingAt,
   path: string
-): readonly IBindingSourceEntry[] | undefined {
+): readonly IDraftEntry[] | undefined {
   if (shape.kind === 'object') {
     return Object.entries(shape.fields).map(([field, fieldShape]) => {
       /** Field path from the source root. */
@@ -245,16 +264,16 @@ function sourceEntry(
   binding: IBinding | null,
   bindingAt: IBindingAt,
   path: string
-): IBindingSourceEntry {
+): IDraftEntry {
   /** Child entries. */
   const children = fieldEntries(label, shape, bindingAt, path)
-  return { binding, label, type: typeLabel(shape), ...(children === undefined ? {} : { children }) }
+  return { binding, label, shape, ...(children === undefined ? {} : { children }) }
 }
 
 /** Store entries: one heading per store, its fields below. */
-function storeEntries(input: IBindingSourceInput): IBindingSourceEntry[] {
+function storeEntries(input: IBindingSourceInput): IDraftEntry[] {
   /** Entries in unit order. */
-  const out: IBindingSourceEntry[] = []
+  const out: IDraftEntry[] = []
   for (const unit of input.units) {
     if (unit.kind !== 'store') continue
     /** Store id the field bindings read. */
@@ -273,9 +292,9 @@ function storeEntries(input: IBindingSourceInput): IBindingSourceEntry[] {
 }
 
 /** Derive entries: the whole value of each derive, its fields below. */
-function deriveEntries(input: IBindingSourceInput): IBindingSourceEntry[] {
+function deriveEntries(input: IBindingSourceInput): IDraftEntry[] {
   /** Entries in unit order. */
-  const out: IBindingSourceEntry[] = []
+  const out: IDraftEntry[] = []
   for (const unit of input.units) {
     if (unit.kind !== 'derive') continue
     /** Derive id the bindings read. */
@@ -294,9 +313,9 @@ function deriveEntries(input: IBindingSourceInput): IBindingSourceEntry[] {
 }
 
 /** Resource entries: one heading per resource, each operation's result below. */
-function resourceEntries(input: IBindingSourceInput): IBindingSourceEntry[] {
+function resourceEntries(input: IBindingSourceInput): IDraftEntry[] {
   /** Entries in unit order. */
-  const out: IBindingSourceEntry[] = []
+  const out: IDraftEntry[] = []
   for (const unit of input.units) {
     if (unit.kind !== 'resource') continue
     /** Shape with one field per operation. */
@@ -306,7 +325,7 @@ function resourceEntries(input: IBindingSourceInput): IBindingSourceEntry[] {
       ((unit.config ?? {}) as { operations?: Record<string, unknown> }).operations ?? {}
     )
     /** One entry per operation. */
-    const children: IBindingSourceEntry[] = []
+    const children: IDraftEntry[] = []
     for (const op of ops) {
       /** `res.op` reference the bindings read. */
       const resource = `${unit.id}.${op}`
@@ -320,17 +339,17 @@ function resourceEntries(input: IBindingSourceInput): IBindingSourceEntry[] {
         )
       )
     }
-    out.push({ binding: null, label: `resource:${unit.id}`, type: typeLabel(shape), children })
+    out.push({ binding: null, label: `resource:${unit.id}`, shape, children })
   }
   return out
 }
 
 /** Context entries for the contexts enclosing the node, typed by the store paths they map. */
-function contextEntries(input: IBindingSourceInput, scope: INodeScope): IBindingSourceEntry[] {
+function contextEntries(input: IBindingSourceInput, scope: INodeScope): IDraftEntry[] {
   /** Contexts in scope. */
   const inScope = new Set(scope.contexts)
   /** Entries in unit order. */
-  const out: IBindingSourceEntry[] = []
+  const out: IDraftEntry[] = []
   for (const unit of input.units) {
     if (unit.kind !== 'context' || !inScope.has(unit.id)) continue
     /** Field to store path map. */
@@ -338,11 +357,11 @@ function contextEntries(input: IBindingSourceInput, scope: INodeScope): IBinding
     out.push({
       binding: null,
       label: `context:${unit.id}`,
-      type: typeLabel({ kind: 'object', fields: {} }),
+      shape: { kind: 'object', fields: {} },
       children: Object.entries(fields).map(([field, source]) => ({
         binding: { context: unit.id, field },
         label: `context:${unit.id}.${field}`,
-        type: typeLabel(bindingShape(input, source))
+        shape: bindingShape(input, source)
       }))
     })
   }
@@ -354,26 +373,26 @@ function flatEntries(
   prefix: string,
   fields: Readonly<Record<string, ITypeShape>>,
   bind: (name: string) => IBinding
-): IBindingSourceEntry[] {
+): IDraftEntry[] {
   return Object.entries(fields).map(([name, shape]) => ({
     binding: bind(name),
     label: `${prefix}${name}`,
-    type: typeLabel(shape)
+    shape
   }))
 }
 
 /** Field entries of the enclosing form's model, each with its handles below. */
-function fieldHandleEntries(input: IBindingSourceInput, model: string): IBindingSourceEntry[] {
+function fieldHandleEntries(input: IBindingSourceInput, model: string): IDraftEntry[] {
   /** Model shape. */
   const shape = unitShape(input, 'model', model)
   if (shape.kind !== 'object') return []
   /** Entries in field order. */
-  const out: IBindingSourceEntry[] = []
+  const out: IDraftEntry[] = []
   for (const [field, fieldShape] of Object.entries(shape.fields)) {
     out.push({
       binding: { $field: field },
       label: `$field:${field}`,
-      type: typeLabel(fieldShape),
+      shape: fieldShape,
       children: flatEntries(`$field:${field}.`, FIELD_HANDLES, (select) => ({
         $field: field,
         select
@@ -387,9 +406,9 @@ function fieldHandleEntries(input: IBindingSourceInput, model: string): IBinding
  * Message entries: every key of every messages unit (default namespace without prefix), read from
  * the unit's extracted `locales` table (the shape `/__part/state` and `bindingSourceUnits` give).
  */
-function messageEntries(input: IBindingSourceInput): IBindingSourceEntry[] {
+function messageEntries(input: IBindingSourceInput): IDraftEntry[] {
   /** Entries in unit and key order. */
-  const out: IBindingSourceEntry[] = []
+  const out: IDraftEntry[] = []
   for (const unit of input.units) {
     if (unit.kind !== 'messages') continue
     /** Catalogs by locale. */
@@ -398,17 +417,21 @@ function messageEntries(input: IBindingSourceInput): IBindingSourceEntry[] {
     /** Namespace prefix of the keys. */
     const prefix = unit.id === DEFAULT_MESSAGES ? '' : `${unit.id}:`
     for (const key of Object.keys(Object.values(catalogs)[0] ?? {}))
-      out.push({ binding: { $t: `${prefix}${key}` }, label: `$t:${prefix}${key}`, type: 'string' })
+      out.push({
+        binding: { $t: `${prefix}${key}` },
+        label: `$t:${prefix}${key}`,
+        shape: STRING_SHAPE
+      })
   }
   return out
 }
 
 /** Route param entries of `route`. */
-function routeEntries(route: string | undefined): IBindingSourceEntry[] {
+function routeEntries(route: string | undefined): IDraftEntry[] {
   return [...(route ?? '').matchAll(ROUTE_PARAM)].map((match) => ({
     binding: { $route: match[1] as string },
     label: `$route:${match[1]}`,
-    type: 'string'
+    shape: STRING_SHAPE
   }))
 }
 
@@ -430,7 +453,7 @@ export function listBindingSources(
   const scope = nodeScope(input.page.root, input.nodeId)
   if (scope === undefined) return undefined
   /** Entries of each kind. */
-  const byKind: Readonly<Record<BindingSourceKind, readonly IBindingSourceEntry[]>> = {
+  const byKind: Readonly<Record<BindingSourceKind, readonly IDraftEntry[]>> = {
     store: storeEntries(input),
     derive: deriveEntries(input),
     resource: resourceEntries(input),
@@ -444,11 +467,71 @@ export function listBindingSources(
     asset: (input.assets ?? []).map((asset) => ({
       binding: { $asset: asset.hash },
       label: `$asset:${asset.hash}`,
-      type: 'string'
+      shape: STRING_SHAPE
     }))
   }
   // Fixed bound: the ten source kinds of `BindingSourceKind`.
   return (Object.keys(BindingSourceKind) as BindingSourceKind[])
     .filter((kind) => byKind[kind].length > 0)
-    .map((kind) => ({ kind, title: BINDING_SOURCE_TITLES[kind], entries: byKind[kind] }))
+    .map((kind) => ({
+      kind,
+      title: BINDING_SOURCE_TITLES[kind],
+      entries: byKind[kind].map((entry) => finishEntry(entry, input.accepts))
+    }))
+}
+
+/**
+ * Public entry of a draft: its type label, its children finished the same way, and `fits` on a
+ * bindable entry when the picker names the prop type it writes. Recursion depth is the depth of the
+ * typed tree, which the alias guard of the type reader keeps finite.
+ */
+function finishEntry(entry: IDraftEntry, accepts: IPropSpec | undefined): IBindingSourceEntry {
+  return {
+    binding: entry.binding,
+    label: entry.label,
+    type: typeLabel(entry.shape),
+    ...(entry.children === undefined
+      ? {}
+      : { children: entry.children.map((child) => finishEntry(child, accepts)) }),
+    ...(accepts === undefined || entry.binding === null
+      ? {}
+      : { fits: shapeFillsProp(entry.shape, accepts) })
+  }
+}
+
+/** `<id>` plus `.<path>` when the path is set. */
+function withPath(id: string, path: string | undefined): string {
+  return path === undefined || path === '' ? id : `${id}.${path}`
+}
+
+/**
+ * Canonical label of `binding` (`store:orders.loading`, `$field:amount.error`), the text the picker
+ * shows on the prop's button; the JSON text for binding kinds without one.
+ */
+export function bindingSourceLabel(binding: IBinding): string {
+  if ('store' in binding) return `store:${withPath(binding.store, binding.select)}`
+  if ('derive' in binding) return `derive:${withPath(binding.derive, binding.select)}`
+  if ('resource' in binding) return `resource:${withPath(binding.resource, binding.select)}`
+  if ('context' in binding) return `context:${binding.context}.${binding.field}`
+  if ('$field' in binding) return `$field:${withPath(binding.$field, binding.select)}`
+  if ('$form' in binding) return `$form:${binding.$form}`
+  if ('$item' in binding) return `$item:${String(binding.$item)}`
+  if ('$route' in binding) return `$route:${String(binding.$route)}`
+  if ('$t' in binding) return `$t:${binding.$t}`
+  if ('$asset' in binding) return `$asset:${binding.$asset}`
+  return JSON.stringify(binding)
+}
+
+/**
+ * Binding reading field path `path` below what `binding` reads (`items` → `items.length`), for a
+ * store, derive or resource source; undefined for other kinds, whose values have no sub-path.
+ */
+export function bindingAtPath(binding: IBinding, path: string): IBinding | undefined {
+  if ('store' in binding) return { ...binding, select: withPath(binding.select, path) }
+  if ('derive' in binding || 'resource' in binding)
+    return {
+      ...binding,
+      select: binding.select === undefined ? path : withPath(binding.select, path)
+    }
+  return undefined
 }
