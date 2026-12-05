@@ -251,7 +251,7 @@ export const hostErrorText = {
   },
   /** Reported when a hand-written part has no valid `escape` declaration. */
   partEscapeMissing(partId: string, problem: string): string {
-    return `part "${partId}" ${problem}; declare escape: { reason, kind } with kind dom-measure, third-party, native-render or primitive, or express it in metadata`
+    return `part "${partId}" ${problem}; declare escape: { reason, kind } with kind dom-measure, third-party, native-render, ui-state or primitive, or express it in metadata`
   },
   /** Reported when a part imports or renders another part. */
   partComposesPart(partId: string, other: string): string {

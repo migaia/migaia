@@ -2,7 +2,7 @@
  * `partom check --strict` treats every hand-written part as an escape leaf:
  *
  * - The part declares `escape: { reason, kind }`, kind one of `dom-measure`, `third-party`,
- *   `native-render`, `primitive`.
+ *   `native-render`, `ui-state`, `primitive`.
  * - It composes no other part, maps no data list to JSX (except `native-render`), keeps no business
  *   state (only names listed in `escape.transient`), runs no side effect, stays within 150 lines
  *   per folder and 80 lines per function, and renders no literal text.
@@ -145,6 +145,25 @@ describe('strict escape leaves', () => {
       form: 'template'
     })
     expect(codes(await findingsOf(root, 'rows'))).not.toContain('PART_MAPS_LIST')
+  })
+
+  it('accepts a ui-state part keeping its transient open state', async () => {
+    /** Body toggling an open flag. */
+    const body = [
+      '  const [open, setOpen] = useState(false)',
+      '  return <button aria-expanded={open} onClick={() => setOpen(!open)} />'
+    ].join('\n')
+    /** Escape of a part owning UI state. */
+    const escape = "escape: { reason: 'r', kind: 'ui-state', transient: ['open'] }"
+    const root = makeProject({
+      [`${KIT}/parts/toggle/index.tsx`]: partSource(
+        'Toggle',
+        `props: {}, events: [], examples: [{}], ${escape}`,
+        body,
+        "import { useState } from 'react'\n"
+      )
+    })
+    expect(await findingsOf(root, 'toggle')).toEqual([])
   })
 
   it('reports state not listed in escape.transient as PART_BUSINESS_STATE', async () => {

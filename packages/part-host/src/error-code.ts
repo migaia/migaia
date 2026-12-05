@@ -179,9 +179,9 @@ export const HostErrorCode = {
   PART_FETCHES: 'PART_FETCHES',
   /**
    * Strict: a part with a hand-written component has no `escape: { reason, kind }`, an empty
-   * reason, or a kind other than `dom-measure`, `third-party`, `native-render` or `primitive`.
-   * Hand-written parts are allowed only as escape leaves; the author declares why metadata cannot
-   * express it.
+   * reason, or a kind other than `dom-measure`, `third-party`, `native-render`, `ui-state` or
+   * `primitive`. Hand-written parts are allowed only as escape leaves; the author declares why
+   * metadata cannot express it.
    */
   PART_ESCAPE_MISSING: 'PART_ESCAPE_MISSING',
   /**

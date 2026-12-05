@@ -462,12 +462,15 @@ export type IThemeConfig = {
  * - `third-party`: wraps a third-party runtime control (code editor, chart, Radix primitive);
  * - `native-render`: renders what nodes cannot express (canvas, WebGL, virtual scroller); the only
  *   kind allowed to map a list to JSX;
+ * - `ui-state`: owns transient interaction state (a disclosure's open state) that its sub-parts share
+ *   through context, without a third-party control;
  * - `primitive`: one intrinsic element as its root, with no state and no list.
  */
 export const PartEscapeKind = {
   'dom-measure': 'dom-measure',
   'third-party': 'third-party',
   'native-render': 'native-render',
+  'ui-state': 'ui-state',
   primitive: 'primitive'
 } as const
 
