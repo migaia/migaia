@@ -6,12 +6,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { TooltipProvider } from '@migaia/part-plugin-shadcn/ui/tooltip'
 import { describe, expect, it } from 'vitest'
-import {
-  applyRemoveNode,
-  collectIds,
-  locate,
-  StudioCanvas
-} from '../src/runtime-entry.ts'
+import { applyRemoveNode, collectIds, locate, StudioCanvas } from '../src/runtime-entry.ts'
 import type { INode, IPage, IUnit } from '../src/studio-helpers/types.ts'
 
 /** Dialog part declaring a trigger slot. */

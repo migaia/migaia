@@ -1,7 +1,7 @@
 /**
- * Unit regression tests for ordered inspector sections, canvas toolbar
- * actions, top-bar tooltip coverage, token-based layout and responsive overrides, capability-driven
- * interaction states, and bilingual message resolution.
+ * Unit regression tests for ordered inspector sections, canvas toolbar actions, top-bar tooltip
+ * coverage, token-based layout and responsive overrides, capability-driven interaction states, and
+ * bilingual message resolution.
  */
 import { TooltipProvider } from '@migaia/part-plugin-shadcn/ui/tooltip'
 import { createElement } from 'react'
@@ -19,7 +19,6 @@ import {
   StudioA11yEditor,
   StudioCanvas,
   StudioInspectorSection,
-  StudioLayoutEditor,
   type INode,
   type IPage,
   type IUnit
@@ -228,22 +227,6 @@ describe('Studio E4 Phase 1 workbench depth controls', () => {
     )
     expect(sectionHtml).toContain('data-testid="inspector-section-layout"')
     expect(sectionHtml).toContain('data-testid="section-title"')
-
-    const layoutHtml = renderToStaticMarkup(
-      createElement(StudioLayoutEditor, {
-        nodeId: 'stack-1',
-        isContainer: true,
-        deviceWidth: 'mobile',
-        spacingTokens: extractThemeSpacingTokens([THEME_UNIT]),
-        locale: 'zh'
-      })
-    )
-    expect(layoutHtml).toContain('data-testid="responsive-breakpoint"')
-    expect(layoutHtml).toContain('data-testid="responsive-hidden"')
-    expect(layoutHtml).toContain('data-testid="layout-direction-row"')
-    expect(layoutHtml).toContain('data-testid="layout-direction-column"')
-    expect(layoutHtml).toContain('data-testid="layout-gap"')
-    expect(layoutHtml).toContain('data-testid="layout-align-center"')
 
     const a11yHtml = renderToStaticMarkup(
       createElement(StudioA11yEditor, {
