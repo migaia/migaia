@@ -145,6 +145,14 @@ function detailOf(node: IGraph3dLayoutNode | undefined): IGraph3dEventDetail {
   return { id: node.id, kind: node.kind, label: node.label, address: node.address }
 }
 
+/** Whether two kind filter lists name the same kinds in the same order, in O(n). */
+function sameKinds(a: readonly string[] | undefined, b: readonly string[] | undefined): boolean {
+  if (a === b) return true
+  if (a === undefined || b === undefined || a.length !== b.length) return false
+  for (let i = 0; i < a.length; i += 1) if (a[i] !== b[i]) return false
+  return true
+}
+
 /** Maximum top-degree background labels considered per frame (O(V) bounded selection). */
 const MAX_TOP_DEGREE_LABELS = 10
 
@@ -383,7 +391,7 @@ export class GraphMap3dController {
     /** Whether a prop that decides which nodes show changed, so the view must be framed again. */
     const filterChanged =
       next.localGraphDepth !== this.#params.localGraphDepth ||
-      next.kindFilters !== this.#params.kindFilters ||
+      !sameKinds(next.kindFilters, this.#params.kindFilters) ||
       next.searchQuery !== this.#params.searchQuery
     this.#params = next
     if (next.selection !== undefined) this.#selectedId = next.selection
@@ -415,7 +423,18 @@ export class GraphMap3dController {
       next.searchQuery
     )
     if (sizeChanged) this.#syncSize()
-    if (graphChanged || filterChanged || this.#selectedId !== prevSel) this.#frameVisible(true)
+    /** Whether the selection moved to another node. */
+    const selectionChanged = this.#selectedId !== prevSel
+    if (
+      selectionChanged &&
+      this.#selectedId !== undefined &&
+      this.#effectiveDepth() === undefined
+    ) {
+      // The whole graph shows, so the selection changes no visibility: move in on the node.
+      this.#flyToNode(this.#selectedId)
+    } else if (graphChanged || filterChanged || selectionChanged) {
+      this.#frameVisible(true)
+    }
     this.#palette = resolveTokenPalette(this.#host)
     this.#rebuildGeometry()
     this.#renderOnce()
@@ -703,13 +722,15 @@ export class GraphMap3dController {
    * middle of what shows) and backs off until every visible node fits the view.
    */
   #frameVisible(animate: boolean): void {
+    /** Size of the cell the map fills. */
+    const size = this.#measuredSize()
     /** Frame for the current visibility and view size, using the camera's 45° vertical field. */
     const frame = fitGraph3dFrame(
       this.#layout,
       this.#visibility.visibleNodeIds,
       this.#effectiveDepth() !== undefined ? this.#selectedId : undefined,
       45,
-      Math.max(1, this.#params.width) / Math.max(1, this.#params.height)
+      size.width / size.height
     )
     this.#flyTo(frame.target, frame.dist, animate)
   }
