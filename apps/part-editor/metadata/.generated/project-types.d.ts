@@ -29,6 +29,7 @@ export type IProjectDeriveId =
   | 'surface-view'
   | 'palette'
   | 'event-chains-view'
+  | 'editor-bar-view'
   | 'code-view'
   | 'model-generator-view'
   | 'integrations-view'
@@ -74,6 +75,7 @@ export type IProjectEffectId =
   | 'save-behaviour-code'
   | 'sign-out'
   | 'load-studio'
+  | 'toggle-add-page'
   | 'fragment-param-draft'
   | 'apply-layout'
   | 'insert-node'
@@ -83,6 +85,7 @@ export type IProjectEffectId =
   | 'graph-depth-change'
   | 'structure-op'
   | 'designer-write'
+  | 'edit-add-page'
   | 'set-fragment-param'
   | 'save-store'
   | 'apply-preset-block'
@@ -263,7 +266,6 @@ export type IProjectPartId =
   | 'studio:audit-table'
   | 'studio:code-block'
   | 'studio:theme-token-editor'
-  | 'studio:editor-bar'
   | 'studio:shell'
   | 'studio:agent-map-bridge'
   | 'studio:toolbar'
@@ -444,6 +446,7 @@ export type IProjectUnitExports = {
   readonly 'derive:surface-view': 'computeSurfaceView'
   readonly 'derive:palette': 'computePalette'
   readonly 'derive:event-chains-view': 'computeEventChainsView'
+  readonly 'derive:editor-bar-view': 'computeEditorBarView'
   readonly 'derive:code-view': 'computeCodeView'
   readonly 'derive:model-generator-view': 'computeModelGeneratorView'
   readonly 'derive:integrations-view': 'computeIntegrationsView'
@@ -502,6 +505,7 @@ export type IProjectUnitExports = {
   readonly 'effect:save-behaviour-code': 'saveBehaviourCode'
   readonly 'effect:sign-out': 'signOut'
   readonly 'effect:load-studio': 'loadStudio'
+  readonly 'effect:toggle-add-page': 'toggleAddPage'
   readonly 'effect:fragment-param-draft': 'fragmentParamDraft'
   readonly 'effect:apply-layout': 'applyLayout'
   readonly 'effect:insert-node': 'insertNode'
@@ -511,6 +515,7 @@ export type IProjectUnitExports = {
   readonly 'effect:graph-depth-change': 'graphDepthChange'
   readonly 'effect:structure-op': 'structureOp'
   readonly 'effect:designer-write': 'designerWrite'
+  readonly 'effect:edit-add-page': 'editAddPage'
   readonly 'effect:set-fragment-param': 'setFragmentParam'
   readonly 'effect:save-store': 'saveStore'
   readonly 'effect:apply-preset-block': 'applyPresetBlock'
@@ -555,6 +560,7 @@ export type IProjectUnitExports = {
     | 'holdsOnlySlots'
   readonly 'helper:step-edit-ops': 'isStepEdit'
   readonly 'helper:step-values': 'ARG_NONE' | 'argValue' | 'looseJsonText' | 'keepStepType'
+  readonly 'helper:bar-segment-specs': 'MODE_SEGMENTS' | 'SNAP_SEGMENTS' | 'WIDTH_SEGMENTS'
   readonly 'helper:draft-ops':
     | 'addChainModifier'
     | 'appendChainStep'
@@ -611,6 +617,7 @@ export type IProjectUnitExports = {
     | 'measureNodeRect'
     | 'nearestContainer'
     | 'snapWithGuides'
+  readonly 'helper:bar-status': 'barProblems' | 'barSync'
   readonly 'helper:fragment-param-commit': 'fragmentParamCommit' | 'withoutParamDrafts'
   readonly 'helper:outline-menu': 'menuItems'
   readonly 'helper:palette-classify': 'classifyPartOrigin' | 'buildMaterialUrl'
@@ -637,6 +644,13 @@ export type IProjectUnitExports = {
     | 'IKindChip'
     | 'IMapEdge'
     | 'IMapNode'
+  readonly 'helper:add-page-draft':
+    | 'PAGE_ID_PATTERN'
+    | 'AddPageField'
+    | 'nextPageId'
+    | 'routeOf'
+    | 'editedDraft'
+    | 'submittedRoute'
   readonly 'helper:extras-section-specs': 'SECTIONS'
   readonly 'helper:step-arg-items': 'argItem'
   readonly 'helper:step-text': 'pageWithStepText'
@@ -656,6 +670,7 @@ export type IProjectUnitExports = {
   readonly 'helper:session': 'probeLocalDevHealth' | 'loadTicketSession'
   readonly 'helper:surface-tokens': 'SURFACE_STEPS' | 'surfaceStep' | 'withSurfaceStep'
   readonly 'helper:class-name-patch': 'applyPatchOrClassName'
+  readonly 'helper:bar-segments': 'barSegments'
   readonly 'helper:palette-filter': 'matchesPalette'
   readonly 'helper:layout-field-patch': 'LAYOUT_UNSET' | 'layoutFieldPatch'
   readonly 'helper:column-cell-props': 'readCellProps' | 'cellPropsText'
@@ -880,7 +895,6 @@ export type IProjectUnitExports = {
   readonly 'part:studio:audit-table': 'WorkbenchAuditTable'
   readonly 'part:studio:code-block': 'StudioCodeBlock'
   readonly 'part:studio:theme-token-editor': 'ThemeTokenEditor'
-  readonly 'part:studio:editor-bar': 'StudioEditorBar'
   readonly 'part:studio:shell': 'shellShortcutOf' | 'StudioShell'
   readonly 'part:studio:agent-map-bridge': 'AgentMapBridge'
   readonly 'part:studio:toolbar': 'StudioToolbar'
@@ -1249,6 +1263,17 @@ export type IProjectEffectContextMap = {
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
   }
+  readonly 'toggle-add-page': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: {
+      readonly project: IStoreHandle<IProjectStoreState_project>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+    }
+    readonly resources: {}
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
   readonly 'fragment-param-draft': {
     readonly detail: IProjectModel_studio_action
     readonly stores: {
@@ -1340,6 +1365,14 @@ export type IProjectEffectContextMap = {
       readonly ui: IStoreHandle<IProjectStoreState_ui>
     }
     readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
+  readonly 'edit-add-page': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: { readonly ui: IStoreHandle<IProjectStoreState_ui> }
+    readonly resources: {}
     readonly features?: {}
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
@@ -1527,9 +1560,9 @@ export type IProjectEffectContextMap = {
   readonly 'create-page': {
     readonly detail: IProjectModel_studio_action
     readonly stores: {
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
       readonly draft: IStoreHandle<IProjectStoreState_draft>
       readonly project: IStoreHandle<IProjectStoreState_project>
-      readonly ui: IStoreHandle<IProjectStoreState_ui>
     }
     readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
     readonly features?: {}
@@ -1636,6 +1669,11 @@ export type IProjectDeriveDepsMap = {
     readonly ui: IProjectStoreState_ui
   }
   readonly 'event-chains-view': {
+    readonly draft: IProjectStoreState_draft
+    readonly project: IProjectStoreState_project
+    readonly ui: IProjectStoreState_ui
+  }
+  readonly 'editor-bar-view': {
     readonly draft: IProjectStoreState_draft
     readonly project: IProjectStoreState_project
     readonly ui: IProjectStoreState_ui

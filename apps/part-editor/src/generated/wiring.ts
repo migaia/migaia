@@ -29,6 +29,7 @@ import {
 import { computePresetsView as compute_presets_view } from '../../metadata/derives/presets-view.ts'
 import { useSelect } from '@migaia/part-plugin-react/runtime'
 import { useMemo } from 'react'
+import { computeEditorBarView as compute_editor_bar_view } from '../../metadata/derives/editor-bar-view.ts'
 import { computeToolbarView as compute_toolbar_view } from '../../metadata/derives/toolbar-view.ts'
 import { computeOutlineView as compute_outline_view } from '../../metadata/derives/outline-view.ts'
 import { computeFragmentSaveView as compute_fragment_save_view } from '../../metadata/derives/fragment-save-view.ts'
@@ -67,13 +68,15 @@ import { undoDraft as effect_undo } from '../../metadata/effects/undo.ts'
 import { redoDraft as effect_redo } from '../../metadata/effects/redo.ts'
 import { selectNode as effect_select_node } from '../../metadata/effects/select-node.ts'
 import { switchTarget as effect_switch_target } from '../../metadata/effects/switch-target.ts'
-import { signOut as effect_sign_out } from '../../metadata/effects/sign-out.ts'
+import { switchPage as effect_switch_page } from '../../metadata/effects/switch-page.ts'
+import { toggleAddPage as effect_toggle_add_page } from '../../metadata/effects/toggle-add-page.ts'
+import { editAddPage as effect_edit_add_page } from '../../metadata/effects/edit-add-page.ts'
+import { createPage as effect_create_page } from '../../metadata/effects/create-page.ts'
 import { reloadFrame as effect_reload_frame } from '../../metadata/effects/reload-frame.ts'
+import { publishBuild as effect_publish_build } from '../../metadata/effects/publish-build.ts'
 import { setTheme as effect_set_theme } from '../../metadata/effects/set-theme.ts'
 import { setLocale as effect_set_locale } from '../../metadata/effects/set-locale.ts'
-import { switchPage as effect_switch_page } from '../../metadata/effects/switch-page.ts'
-import { createPage as effect_create_page } from '../../metadata/effects/create-page.ts'
-import { publishBuild as effect_publish_build } from '../../metadata/effects/publish-build.ts'
+import { signOut as effect_sign_out } from '../../metadata/effects/sign-out.ts'
 import { insertNode as effect_insert_node } from '../../metadata/effects/insert-node.ts'
 import { structureOp as effect_structure_op } from '../../metadata/effects/structure-op.ts'
 import { removeNode as effect_remove_node } from '../../metadata/effects/remove-node.ts'
@@ -175,7 +178,13 @@ const sel_draft_future = (s: IState_draft) => s.future
 const sel_project_projectId = (s: IState_project) => s.projectId
 const sel_project_projects = (s: IState_project) => s.projects
 const sel_project_state = (s: IState_project) => s.state
+const sel_ui_selectMode = (s: IState_ui) => s.selectMode
+const sel_ui_showGrid = (s: IState_ui) => s.showGrid
+const sel_ui_deviceWidth = (s: IState_ui) => s.deviceWidth
 const sel_ui_writeStatus = (s: IState_ui) => s.writeStatus
+const sel_ui_userName = (s: IState_ui) => s.userName
+const sel_ui_userEmail = (s: IState_ui) => s.userEmail
+const sel_ui_addPage = (s: IState_ui) => s.addPage
 const sel_draft_selected = (s: IState_draft) => s.selected
 const sel_draft_hovered = (s: IState_draft) => s.hovered
 const sel_draft_multiSelectMode = (s: IState_draft) => s.multiSelectMode
@@ -185,7 +194,6 @@ const sel_designer_layoutId = (s: IState_designer) => s.layoutId
 const sel_designer_nameZh = (s: IState_designer) => s.nameZh
 const sel_designer_nameEn = (s: IState_designer) => s.nameEn
 const sel_project_codeData = (s: IState_project) => s.codeData
-const sel_ui_deviceWidth = (s: IState_ui) => s.deviceWidth
 const sel_fragment_id = (s: IState_fragment) => s.id
 const sel_ui_paletteQuery = (s: IState_ui) => s.paletteQuery
 const sel_ui_paletteFilter = (s: IState_ui) => s.paletteFilter
@@ -240,6 +248,82 @@ export function useDerive_presets_view(params?: Readonly<Record<string, unknown>
             params
           ),
     [read_presets, read_ui_locale, params]
+  )
+}
+export function useDerive_editor_bar_view(params?: Readonly<Record<string, unknown>>) {
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_draft_past = useSelect(store_draft, sel_draft_past)
+  const read_draft_future = useSelect(store_draft, sel_draft_future)
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_selectMode = useSelect(store_ui, sel_ui_selectMode)
+  const read_ui_showGrid = useSelect(store_ui, sel_ui_showGrid)
+  const read_ui_deviceWidth = useSelect(store_ui, sel_ui_deviceWidth)
+  const read_ui_writeStatus = useSelect(store_ui, sel_ui_writeStatus)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_userName = useSelect(store_ui, sel_ui_userName)
+  const read_ui_userEmail = useSelect(store_ui, sel_ui_userEmail)
+  const read_ui_addPage = useSelect(store_ui, sel_ui_addPage)
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_editor_bar_view as any)({
+            draft: { page: read_draft_page, past: read_draft_past, future: read_draft_future },
+            project: {
+              projectId: read_project_projectId,
+              projects: read_project_projects,
+              state: read_project_state
+            },
+            ui: {
+              selectMode: read_ui_selectMode,
+              showGrid: read_ui_showGrid,
+              deviceWidth: read_ui_deviceWidth,
+              writeStatus: read_ui_writeStatus,
+              locale: read_ui_locale,
+              userName: read_ui_userName,
+              userEmail: read_ui_userEmail,
+              addPage: read_ui_addPage
+            }
+          })
+        : (compute_editor_bar_view as any)(
+            {
+              draft: { page: read_draft_page, past: read_draft_past, future: read_draft_future },
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: {
+                selectMode: read_ui_selectMode,
+                showGrid: read_ui_showGrid,
+                deviceWidth: read_ui_deviceWidth,
+                writeStatus: read_ui_writeStatus,
+                locale: read_ui_locale,
+                userName: read_ui_userName,
+                userEmail: read_ui_userEmail,
+                addPage: read_ui_addPage
+              }
+            },
+            params
+          ),
+    [
+      read_draft_page,
+      read_draft_past,
+      read_draft_future,
+      read_project_projectId,
+      read_project_projects,
+      read_project_state,
+      read_ui_selectMode,
+      read_ui_showGrid,
+      read_ui_deviceWidth,
+      read_ui_writeStatus,
+      read_ui_locale,
+      read_ui_userName,
+      read_ui_userEmail,
+      read_ui_addPage,
+      params
+    ]
   )
 }
 export function useDerive_toolbar_view(params?: Readonly<Record<string, unknown>>) {
@@ -1496,8 +1580,26 @@ export const run_switch_target = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
-export const run_sign_out = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_sign_out({
+export const run_switch_page = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_switch_page({
+    detail: detail as never,
+    stores: { draft: store_draft, project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_toggle_add_page = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_toggle_add_page({
+    detail: detail as never,
+    stores: { project: store_project, ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_edit_add_page = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_edit_add_page({
     detail: detail as never,
     stores: { ui: store_ui },
     resources: {} as never,
@@ -1505,8 +1607,26 @@ export const run_sign_out = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
+export const run_create_page = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_create_page({
+    detail: detail as never,
+    stores: { ui: store_ui, draft: store_draft, project: store_project },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
 export const run_reload_frame = (detail?: unknown, signal?: AbortSignal) => {
   return effect_reload_frame({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_publish_build = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_publish_build({
     detail: detail as never,
     stores: { ui: store_ui },
     resources: {} as never,
@@ -1532,26 +1652,8 @@ export const run_set_locale = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
-export const run_switch_page = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_switch_page({
-    detail: detail as never,
-    stores: { draft: store_draft, project: store_project, ui: store_ui },
-    resources: { 'dev-server': resource_dev_server } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_create_page = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_create_page({
-    detail: detail as never,
-    stores: { draft: store_draft, project: store_project, ui: store_ui },
-    resources: { 'dev-server': resource_dev_server } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_publish_build = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_publish_build({
+export const run_sign_out = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_sign_out({
     detail: detail as never,
     stores: { ui: store_ui },
     resources: {} as never,

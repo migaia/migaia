@@ -5826,7 +5826,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/stack/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/stack/index.tsx",
-        "line": 83,
+        "line": 90,
         "column": 8
       },
       "origin": "plugin",
@@ -5853,6 +5853,10 @@
         "padding": {
           "type": "string",
           "options": ["0", "1", "2", "3", "4", "6"]
+        },
+        "element": {
+          "type": "string",
+          "options": ["div", "header", "nav", "section", "footer", "aside", "main"]
         },
         "className": "string",
         "testId": "string"
@@ -5954,7 +5958,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/icon/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/icon/index.tsx",
-        "line": 51,
+        "line": 53,
         "column": 8
       },
       "origin": "plugin",
@@ -5963,7 +5967,7 @@
       "propSpec": {
         "name": {
           "type": "string",
-          "options": ["search", "chevrons", "close"]
+          "options": ["search", "chevrons", "close", "undo", "redo"]
         },
         "className": "string",
         "testId": "string"
@@ -6438,7 +6442,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/tooltip-content/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tooltip-content/index.tsx",
-        "line": 43,
+        "line": 49,
         "column": 8
       },
       "origin": "plugin",
@@ -7875,46 +7879,6 @@
       "propSpec": {
         "theme": "string",
         "readOnly": "boolean"
-      }
-    },
-    {
-      "key": "part:studio:editor-bar",
-      "kind": "part",
-      "id": "studio:editor-bar",
-      "path": "packages/part-plugin-studio/src/parts/editor-bar/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-studio/src/parts/editor-bar/index.tsx",
-        "line": 159,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "studio",
-      "material": "StudioEditorBar",
-      "propSpec": {
-        "projectId": "string",
-        "projectTitle": "string",
-        "pageId": "string",
-        "pageTitle": "string",
-        "pageOptions": "array",
-        "readOnly": "boolean",
-        "projectOptions": "array",
-        "selectMode": "boolean",
-        "showGrid": "boolean",
-        "deviceWidth": "string",
-        "undoDisabled": "boolean",
-        "redoDisabled": "boolean",
-        "openUrl": "string",
-        "themeMode": "string",
-        "themeOptions": "array",
-        "locale": "string",
-        "statusPhase": "string",
-        "statusDetail": "string",
-        "lastWriteMs": "number",
-        "paintMs": "number",
-        "errorText": "string",
-        "problems": "array",
-        "userName": "string",
-        "userEmail": "string"
       }
     },
     {

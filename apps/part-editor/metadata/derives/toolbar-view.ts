@@ -1,6 +1,6 @@
 /**
  * Toolbar view projection: computes open-project options, preview/open URLs, localized tab labels,
- * undo/redo enablement, active page label, and write/paint status.
+ * undo/redo enablement, active page label, scan errors and write phase.
  */
 import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
 import { partApiUrl } from '../helpers/api-origin.ts'
@@ -87,9 +87,6 @@ export function computeToolbarView(stores: {
     { value: 'dark', label: catalog.themeDark },
     { value: 'light', label: catalog.themeLight }
   ]
-  const ws = ui.writeStatus
-  /** Error detail displayed only when a write/publish error occurs (never raw ms timings). */
-  const statusDetail = ws.phase === 'error' ? (ws.error ?? catalog.statusError) : ''
   /** Project units used to resolve `{ $t }` page titles. */
   const stateUnits = project.state?.units ?? []
   /** Select options for all pages in the active project (`data-testid="page-switch"`). */
@@ -103,11 +100,6 @@ export function computeToolbarView(stores: {
     stateUnits,
     locale
   )
-  const problems = (project.state?.error ?? '')
-    .split('\n')
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0)
-    .map((message) => ({ message }))
   const pageRoute = (draft.page as { readonly route?: string } | undefined)?.route ?? '/'
   const modelIds = stateUnits.filter((u) => u.kind === 'model').map((u) => u.id)
 
@@ -129,11 +121,7 @@ export function computeToolbarView(stores: {
     tabItems,
     themeOptions,
     errorText: project.state?.error ?? '',
-    problems,
-    statusPhase: ws.phase,
-    statusDetail,
-    lastWriteMs: ws.lastWriteMs,
-    paintMs: ws.paintMs
+    statusPhase: ui.writeStatus.phase
   }
 }
 

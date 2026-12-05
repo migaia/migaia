@@ -1,39 +1,63 @@
-/** Creates a new page (`POST /__part/page`) and switches the active editor draft to it. */
-import { defineEffect } from '@migaia/part-host'
+/**
+ * Creates the page drafted in the top bar's add-page form (`POST /__part/page`) and switches the
+ * active editor draft to it. An id that is not kebab case keeps the form open with its error.
+ */
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
+import { PAGE_ID_PATTERN, submittedRoute } from '../helpers/add-page-draft.ts'
+import { isProjectReadOnly } from '../helpers/project-access.ts'
+import { studioMessages } from '../messages/studio.ts'
 import type { IProjectState } from '../stores/project.ts'
+import type { IUiState } from '../stores/ui.ts'
 import type { IState } from '../types.ts'
 
 export default defineEffect({
   run: 'createPage',
+  reads: ['ui'],
   writes: ['draft', 'project', 'ui'],
   resources: ['dev-server'],
   input: 'studio-action',
   result: 'studio-result'
 })
 
-/** Creates a validated kebab-case page from the inline add-page request and refreshes project state. */
+/** Creates the drafted kebab-case page, closes the form and refreshes project state. */
 export async function createPage(ctx: IProjectEffectContext<'create-page'>): Promise<void> {
-  const detail = ctx.detail as
-    | { readonly pageId?: string; readonly route?: string; readonly title?: string }
-    | undefined
+  /** Opened project. */
   const project = ctx.stores.project.get() as IProjectState
-  if (project.state?.readOnly === true) return
-  const rawId = detail?.pageId?.trim() ?? ''
-  if (!rawId || !/^[a-z][a-z0-9-]*$/.test(rawId)) return
+  if (isProjectReadOnly(project)) return
+  /** UI state holding the form draft and the locale. */
+  const ui = ctx.stores.ui.get() as unknown as IUiState
+  /** Drafted page id without surrounding spaces. */
+  const rawId = ui.addPage.pageId.trim()
+  if (!PAGE_ID_PATTERN.test(rawId)) {
+    /** Hint in the UI language. */
+    const error = studioMessages[normalizeUiLocale(ui.locale)].addPageIdHint
+    ctx.stores.ui.update((u) => ({
+      ...u,
+      addPage: { ...(u as unknown as IUiState).addPage, error }
+    }))
+    return
+  }
+  ctx.stores.ui.update((u) => ({
+    ...u,
+    addPage: { ...(u as unknown as IUiState).addPage, open: false, error: '' }
+  }))
+  /** Server answer to the creation request. */
   const res = (await ctx.resources['dev-server'].createPage({
     project: project.projectId,
     id: rawId,
-    route: detail?.route?.trim() || `/${rawId}`,
-    title: detail?.title?.trim() || rawId
+    route: submittedRoute(ui.addPage, rawId),
+    title: ui.addPage.title.trim() || rawId
   } as never)) as { readonly ok: boolean; readonly id?: string; readonly error?: string }
   if (!res.ok) {
     ctx.stores.ui.update((u) => ({ ...u, writeStatus: { phase: 'error', error: res.error } }))
     return
   }
+  /** Project state rescanned with the new page. */
   const nextState = (await ctx.resources['dev-server'].getState({
     project: project.projectId
   })) as IState
+  /** The created page, else the project's first page. */
   const created = nextState.pages.find((p) => p.id === (res.id ?? rawId)) ?? nextState.pages[0]
   ctx.stores.project.update((s) => ({ ...s, state: nextState }))
   if (created) {

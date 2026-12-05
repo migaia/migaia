@@ -70,6 +70,18 @@ export type IStepInputDraft = {
   readonly text: string
 }
 
+/**
+ * Inline add-page form of the top bar: whether it is open, the page id, route and title typed into
+ * it, and the error shown for an id that is not kebab case.
+ */
+export type IAddPageDraft = {
+  readonly open: boolean
+  readonly pageId: string
+  readonly route: string
+  readonly title: string
+  readonly error: string
+}
+
 /** Layer extras fields typed for node `nodeId`; shown over its stored values while it is selected. */
 export type IExtrasDraft = {
   readonly nodeId: string
@@ -193,6 +205,8 @@ export type IUiState = {
   readonly stepInputDraft: IStepInputDraft
   /** Layer extras fields typed for the selected node. */
   readonly extrasDraft: IExtrasDraft
+  /** Add-page form of the top bar; closed and empty until the add-page button opens it. */
+  readonly addPage: IAddPageDraft
 }
 
 /** Initial state of the UI store. */
@@ -248,7 +262,8 @@ export const initial: IUiState = {
   stepPalette: null,
   stepTextDraft: { nodeId: '', name: '', zh: '', en: '', committed: false },
   stepInputDraft: { owner: '', name: '', text: '' },
-  extrasDraft: { nodeId: '', fields: {} }
+  extrasDraft: { nodeId: '', fields: {} },
+  addPage: { open: false, pageId: '', route: '', title: '', error: '' }
 }
 
 export default defineStore({
