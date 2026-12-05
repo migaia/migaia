@@ -230,6 +230,25 @@ describe('unit types', () => {
   })
 })
 
+describe('unit types of broken sources', () => {
+  it('reads an alias imported in a circle as unknown', async () => {
+    put('loop-a.ts', `import type { ILoop } from './loop-b.ts'\nexport type { ILoop }\n`)
+    put('loop-b.ts', `import type { ILoop } from './loop-a.ts'\nexport type { ILoop }\n`)
+    put(
+      'stores/looped.ts',
+      `import { defineStore } from '@migaia/part-host'
+import type { ILoop } from '../loop-a.ts'
+export default defineStore({ initial: 'initial' })
+export const initial: { value: ILoop } = { value: 0 as never }
+`
+    )
+    expect(projectUnitTypes(await scanProject(root))['store:looped']).toEqual({
+      kind: 'object',
+      fields: { value: { kind: 'unknown' } }
+    })
+  })
+})
+
 describe('source scope', () => {
   it('adds route params and template items only inside their scope', async () => {
     /** Groups inside the template. */
