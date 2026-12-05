@@ -277,3 +277,50 @@ describe('node edit while a text commit is pending', () => {
     expect(written.at(-1)?.root.children?.[0]).toEqual(button)
   })
 })
+
+describe('step texts queued behind a pending commit', () => {
+  it('sends only the newest text of a step field that was committed twice meanwhile', async () => {
+    /** Edit requests in the order the fake server received them. */
+    const calls: IEditCall[] = []
+    const ctx = fakeContext(pageWith({ steps: [{ dialog: 'confirm' }] }), calls)
+    /** First edit, held by the server until released. */
+    const held = new PendingEdit({
+      ok: true,
+      messageKey: 'orders.go.on.press.message',
+      previousValues: {}
+    })
+    Object.assign(ctx.resources['dev-server'], {
+      runEditCommand: (req: IEditCall) => {
+        calls.push(req)
+        return calls.length === 1
+          ? held.promise
+          : { ok: true, messageKey: 'orders.go.on.press.title', previousValues: {} }
+      }
+    })
+    /** Target of the step title field. */
+    const title = { kind: 'step', name: 'title', event: 'press', path: ['steps', 0] } as const
+    /** Message commit the server is still running. */
+    const message = executeI18nTextCommit(ctx as never, {
+      kind: 'step',
+      name: 'message',
+      event: 'press',
+      path: ['steps', 0],
+      zh: '只看已支付订单？',
+      en: ''
+    })
+    /** Title commit made when the zh field lost focus. */
+    const first = executeI18nTextCommit(ctx as never, { ...title, zh: '确认筛选', en: '' })
+    /** Title commit made when the en field lost focus; it carries both texts. */
+    const second = executeI18nTextCommit(ctx as never, {
+      ...title,
+      zh: '确认筛选',
+      en: 'Confirm filter'
+    })
+    held.release()
+    await Promise.all([message, first, second])
+    expect(calls.map((call) => call.payload.values)).toEqual([
+      { zh: '只看已支付订单？', en: '' },
+      { zh: '确认筛选', en: 'Confirm filter' }
+    ])
+  })
+})
