@@ -232,9 +232,15 @@ describe('A05 editor', () => {
     const page = await signedInPage('zh')
     await openEditor(page, stack.consoleUrl, copyPath)
     const frame = previewFrame(page)
+    // The desktop frame is 1280 pixels wide and may be wider than the canvas, which then scrolls
+    // sideways: bring the frame's right edge, where its scrollbar is, into view first.
+    await page
+      .locator('iframe')
+      .first()
+      .evaluate((el) => el.scrollIntoView({ block: 'nearest', inline: 'end' }))
     const box = await page.locator('iframe').first().boundingBox()
     expect(box).not.toBeNull()
-    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2)
+    await page.mouse.move(box!.x + box!.width - 80, box!.y + box!.height / 2)
     await page.mouse.wheel(0, 500)
     await expect.poll(() => frame.evaluate(() => scrollY), { timeout: 3_000 }).toBeGreaterThan(0)
     const atScrollbar = await page.evaluate(
