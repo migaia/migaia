@@ -3,8 +3,6 @@
  * coverage, token-based layout and responsive overrides, capability-driven interaction states, and
  * bilingual message resolution.
  */
-import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import {
   applyBaseLayoutClassName,
@@ -15,8 +13,6 @@ import {
   resolveDerivedAriaRole,
   resolveI18nField,
   resolveSupportedStates,
-  StudioA11yEditor,
-  StudioInspectorSection,
   type INode,
   type IPage,
   type IUnit
@@ -168,28 +164,5 @@ describe('Studio E4 Phase 1 workbench depth controls', () => {
     expect(literalField.isMessageRef).toBe(false)
     expect(literalField.zh).toBe('Save')
     expect(literalField.en).toBe('Save')
-  })
-
-  it('renders required E4 Phase 1 test ids across inspector controls', () => {
-    const sectionHtml = renderToStaticMarkup(
-      createElement(StudioInspectorSection, {
-        sectionId: 'layout',
-        title: '布局'
-      })
-    )
-    expect(sectionHtml).toContain('data-testid="inspector-section-layout"')
-    expect(sectionHtml).toContain('data-testid="section-title"')
-
-    const a11yHtml = renderToStaticMarkup(
-      createElement(StudioA11yEditor, {
-        nodeId: 'reload',
-        ariaLabelZh: '刷新订单',
-        ariaLabelEn: 'Reload orders',
-        derivedRole: 'button',
-        locale: 'zh'
-      })
-    )
-    expect(a11yHtml).toContain('data-testid="aria-label-zh"')
-    expect(a11yHtml).toContain('data-testid="aria-label-en"')
   })
 })

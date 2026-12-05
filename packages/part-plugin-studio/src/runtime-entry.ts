@@ -108,34 +108,8 @@ export {
   type IPaletteItem,
   type IPaletteScope
 } from './panels/palette.ts'
-export {
-  WorkbenchAuditTable,
-  type IWorkbenchAuditEntry,
-  type IWorkbenchAuditTableProps
-} from './parts/audit-table/index.tsx'
 export { StudioCanvas, type IStudioCanvasProps } from './parts/canvas/index.tsx'
 export { StudioCodeBlock, type IStudioCodeBlockProps } from './parts/code-block/index.tsx'
-export {
-  WorkbenchCommandBar,
-  type IWorkbenchCommandBarProps,
-  type IWorkbenchCommandItem
-} from './parts/command-bar/index.tsx'
-export {
-  WorkbenchLibraryBrowser,
-  type IWorkbenchLibraryBrowserProps,
-  type IWorkbenchMaterialItem
-} from './parts/library-browser/index.tsx'
-export {
-  WorkbenchMemberList,
-  type IWorkbenchMemberItem,
-  type IWorkbenchMemberListProps
-} from './parts/member-list/index.tsx'
-export {
-  WorkbenchReleasePipeline,
-  type IWorkbenchReleaseChannel,
-  type IWorkbenchReleasePipelineProps
-} from './parts/release-pipeline/index.tsx'
-export { StudioStatusBadge, type IStudioStatusBadgeProps } from './parts/status-badge/index.tsx'
 export {
   StudioPreviewSession,
   type IPreviewSyncResult,
@@ -225,7 +199,7 @@ export type {
   IDeriveItem,
   IDropHint,
   IEdge,
-  IFreeBox,
+  IFreeBoxRow,
   IGraphTargetOption,
   IGuide,
   IHighlightRect,
@@ -245,7 +219,6 @@ export type {
   ISourceItem,
   IState,
   IStep,
-  IStoreCardItem,
   IUnit,
   IWritePageResult,
   IWriteStatus
@@ -366,15 +339,6 @@ export {
   resolveSupportedStates
 } from './studio-helpers/state-capabilities.ts'
 export {
-  StudioInspectorSection,
-  type IStudioInspectorSectionProps
-} from './parts/inspector-section/index.tsx'
-export {
-  StudioA11yEditor,
-  type IA11yI18nCommit,
-  type IStudioA11yEditorProps
-} from './parts/a11y-editor/index.tsx'
-export {
   followMove,
   newStep,
   optionLabel,
@@ -410,14 +374,3 @@ export {
   type IFragmentParam,
   type IFragmentParamRow
 } from './studio-helpers/fragments.ts'
-export {
-  StudioFragmentsList,
-  type IStudioFragmentListItem,
-  type IStudioFragmentOpenDetail,
-  type IStudioFragmentsListProps
-} from './parts/fragments-list/index.tsx'
-export {
-  StudioFragmentEditor,
-  type IStudioFragmentEditorProps,
-  type IStudioFragmentParamsChange
-} from './parts/fragment-editor/index.tsx'

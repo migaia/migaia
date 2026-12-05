@@ -1,8 +1,7 @@
 /**
- * Stand-ins the studio canvas shows instead of, or over, the preview frame: the notice of a nested
- * preview, the placeholder while no preview URL is ready, and the snap dot grid.
+ * Stand-ins the studio canvas shows instead of the preview frame: the notice of a nested preview,
+ * and the placeholder while no preview URL is ready.
  */
-import { GRID } from './tree.ts'
 
 /** Shown when the editor itself runs inside a preview, where a nested frame would recurse. */
 export function NestedPreviewNotice(props: { readonly title: string; readonly note: string }) {
@@ -25,19 +24,5 @@ export function PreviewPlaceholder(props: { readonly label: string }) {
         <div className="font-medium text-foreground">{props.label}</div>
       </div>
     </div>
-  )
-}
-
-/** Dot grid at the snap step, drawn over the frame. */
-export function CanvasDotGrid() {
-  return (
-    <div
-      data-testid="editor-dot-grid"
-      style={{
-        backgroundImage: 'radial-gradient(circle, currentColor 1px, transparent 1px)',
-        backgroundSize: `${GRID}px ${GRID}px`
-      }}
-      className="pointer-events-none absolute inset-0 text-border/60 opacity-45"
-    />
   )
 }

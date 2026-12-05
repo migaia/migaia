@@ -61,15 +61,20 @@ function lineCount(text: string): number {
   return count
 }
 
+/** Gutter text: the numbers 1 to `count`, one per line, joined once. */
+function gutterText(count: number): string {
+  /** Line numbers, 1-based. */
+  const numbers: number[] = []
+  for (let n = 1; n <= count; n += 1) numbers.push(n)
+  return numbers.join('\n')
+}
+
 /** Monospace source editor with a line-number gutter. */
 export function StudioCodeEditor(props: IStudioCodeEditorProps): ReactElement {
   /** Text shown. */
   const value = props.value ?? ''
   /** Number of source lines. */
   const count = lineCount(value)
-  /** Gutter line numbers, 1-based. */
-  const lines: number[] = []
-  for (let n = 1; n <= count; n += 1) lines.push(n)
   return (
     <div
       {...(props.attrs as object)}
@@ -78,13 +83,10 @@ export function StudioCodeEditor(props: IStudioCodeEditorProps): ReactElement {
     >
       <div
         aria-hidden="true"
-        className="select-none border-r border-border px-2 py-1.5 text-right text-muted-foreground"
+        data-gutter=""
+        className="select-none whitespace-pre border-r border-border px-2 py-1.5 text-right text-muted-foreground"
       >
-        {lines.map((n) => (
-          <div key={n} data-line={n}>
-            {n}
-          </div>
-        ))}
+        {gutterText(count)}
       </div>
       <textarea
         data-testid={props.testId}

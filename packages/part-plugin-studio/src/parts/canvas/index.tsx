@@ -1,57 +1,73 @@
 /**
  * Studio preview frame (`studio:canvas`): the preview iframe, the measured hover, selection and
- * drop marks over it, the dot grid, and the pointer layer with the node context menu. The rulers,
- * device frame, selection toolbar and breadcrumbs around it are composed by the editor page.
+ * drop marks over it, and the pointer layer that selects, hovers, drops and paints. The rulers,
+ * device frame, dot grid, selection toolbar, breadcrumbs and the right-click structure menu around
+ * it are composed by the editor page.
  */
 import { definePart, normalizeUiLocale, type IRootProps } from '@migaia/part-host'
 import { onPreviewFrameLoad, useCanvasBridge } from '../../studio-helpers/canvas-bridge.ts'
 import { CanvasDropLayer } from '../../studio-helpers/canvas-drop-layer.tsx'
-import { isNestedPreview, isSelfDocumentUrl } from '../../studio-helpers/canvas-frame.ts'
+import { previewFrameMode, PreviewFrameMode } from '../../studio-helpers/canvas-frame.ts'
 import { CanvasHighlights } from '../../studio-helpers/canvas-highlights.tsx'
 import {
-  CanvasDotGrid,
   NestedPreviewNotice,
   PreviewPlaceholder
 } from '../../studio-helpers/canvas-placeholders.tsx'
 import { studioMessages } from '../../studio-helpers/messages.ts'
 import { buildPartLookup } from '../../studio-helpers/tree.ts'
 import type { ICanvasOverlayApi, ICanvasOverlayContext } from '../../studio-helpers/types.ts'
-import type { IStructureAction } from '../../studio-helpers/types-ext.ts'
 
 /** Props accepted by `StudioCanvas`. */
 export type IStudioCanvasProps = {
   readonly src?: string
   readonly frameKey?: number
   readonly selectMode?: boolean
-  readonly showGrid?: boolean
   readonly locale?: 'en' | 'zh'
-  readonly readOnly?: boolean
-  readonly multiSelectMode?: boolean
   readonly previewState?: string
   readonly writePhase?: string
   readonly waitingLabel?: string
   readonly overlay?: ICanvasOverlayApi
   /** Overlay node previewed open in the frame; empty when none is. */
   readonly overlayPreview?: string
-  readonly onStructureAction?: (action: IStructureAction) => void
-  readonly onRemoveNode?: () => void
   /** Reports the open overlay preview ended (closed in the frame, or another node selected). */
   readonly onOverlayClosed?: () => void
 } & ICanvasOverlayContext &
   IRootProps
 
+/** Shared class of the frame body. */
+const BODY_CLASS = 'relative flex min-h-0 flex-1 overflow-hidden'
+
 export default definePart({
-  examples: [{ src: 'canvas', overlayPreview: '' }],
+  escape: {
+    reason:
+      'hosts the live preview iframe, measures its nodes to draw the marks over it, and turns pointer input on the frame into node hits',
+    kind: 'native-render'
+  },
+  examples: [
+    {
+      src: '',
+      frameKey: 0,
+      selectMode: true,
+      locale: 'en',
+      previewState: '',
+      writePhase: 'idle',
+      waitingLabel: 'Waiting for the preview',
+      dragPart: '',
+      selected: 'root',
+      hovered: '',
+      page: { id: 'home', root: { id: 'root', part: 'shadcn:stack' } },
+      units: [],
+      overlay: null,
+      overlayPreview: ''
+    }
+  ],
   library: 'studio',
   component: 'StudioCanvas',
   props: {
     src: 'string',
     frameKey: 'number',
     selectMode: 'boolean',
-    showGrid: 'boolean',
     locale: 'string',
-    readOnly: 'boolean',
-    multiSelectMode: 'boolean',
     previewState: 'string',
     writePhase: 'string',
     waitingLabel: 'string',
@@ -63,47 +79,36 @@ export default definePart({
     overlay: 'object',
     overlayPreview: 'string'
   },
-  events: [
-    'select',
-    'hover',
-    'dropPart',
-    'moveFree',
-    'paint',
-    'structureAction',
-    'removeNode',
-    'overlayClosed'
-  ],
+  events: ['select', 'hover', 'dropPart', 'moveFree', 'paint', 'overlayClosed'],
   eventPayloads: {
     select: 'studio-action',
     hover: 'studio-action',
     dropPart: 'studio-action',
     moveFree: 'studio-action',
     paint: 'studio-action',
-    structureAction: 'studio-action',
-    removeNode: 'studio-action',
     overlayClosed: 'studio-action'
   }
 })
 
-/** Preview frame with its measured marks, dot grid and pointer layer. */
+/** Preview frame with its measured marks and pointer layer. */
 export function StudioCanvas(props: IStudioCanvasProps) {
   useCanvasBridge(props)
   /** UI language of the frame's labels. */
   const locale = normalizeUiLocale(props.locale)
   /** Labels in that language. */
   const msg = studioMessages[locale]
-  /** Shared class of the frame body. */
-  const bodyClass = 'relative flex min-h-0 flex-1 overflow-hidden'
-  if (isNestedPreview()) {
+  /** What the frame shows in this window. */
+  const mode = previewFrameMode(props.src)
+  if (mode === PreviewFrameMode.nested) {
     return (
-      <div {...(props.attrs as object)} style={props.style} className={bodyClass}>
+      <div {...(props.attrs as object)} style={props.style} className={BODY_CLASS}>
         <NestedPreviewNotice title={msg.nestedPreviewTitle} note={msg.nestedPreviewNote} />
       </div>
     )
   }
   return (
-    <div {...(props.attrs as object)} style={props.style} className={bodyClass}>
-      {isSelfDocumentUrl(props.src) ? (
+    <div {...(props.attrs as object)} style={props.style} className={BODY_CLASS}>
+      {mode === PreviewFrameMode.waiting ? (
         <PreviewPlaceholder label={props.waitingLabel ?? ''} />
       ) : (
         <iframe
@@ -116,24 +121,15 @@ export function StudioCanvas(props: IStudioCanvasProps) {
           className="h-full w-full border-0 bg-background"
         />
       )}
-      {props.showGrid ? <CanvasDotGrid /> : null}
       <CanvasHighlights
         overlay={props.overlay}
-        rootId={props.page?.root.id}
         lookup={buildPartLookup(props.units ?? [])}
         locale={locale}
       />
       <CanvasDropLayer
         overlay={props.overlay}
-        page={props.page}
-        selected={props.selected}
-        readOnly={Boolean(props.readOnly)}
-        multiSelectMode={props.multiSelectMode}
-        locale={locale}
         active={Boolean(props.selectMode || props.dragPart)}
         onSelect={props.onSelect}
-        onStructureAction={props.onStructureAction}
-        onRemoveNode={props.onRemoveNode}
       />
     </div>
   )

@@ -84,7 +84,12 @@ class StudioShortcutBinding {
 }
 
 export default definePart({
-  examples: [{ title: 'shell' }],
+  escape: {
+    reason:
+      'provides the Radix tooltip context to the editor and binds the window undo, redo and Escape shortcuts',
+    kind: 'third-party'
+  },
+  examples: [{}],
   library: 'studio',
   component: 'StudioShell',
   container: true,

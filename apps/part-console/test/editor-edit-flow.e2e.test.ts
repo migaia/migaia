@@ -825,9 +825,7 @@ describe('live editor drag, prop, aria, and event-chain edit flow', () => {
       .locator('[data-testid="seg-mode"]')
       .getByRole('button', { name: /^(拖放|Drag)$/ })
       .click()
-    await page
-      .locator('[data-testid="drop-overlay"]')
-      .waitFor({ state: 'detached', timeout: 5_000 })
+    await page.locator('[data-testid="drop-overlay"]').waitFor({ state: 'hidden', timeout: 5_000 })
 
     /** Click the button in the live preview iframe once HMR settles to prove the chain executes. */
     await expect

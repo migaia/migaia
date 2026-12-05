@@ -40,6 +40,19 @@ type IOverlayRenderState = {
 }
 
 /** Stateful canvas overlay controller mediating iframe highlight tracking and pointer interactions. */
+/**
+ * Snapshot without the selection box when the selection is the page root `rootId`: the canvas marks
+ * no root selection. Returns `snapshot` itself when it keeps everything.
+ */
+export function withoutRootSelection(
+  snapshot: IHighlightSnapshot,
+  rootId: string | undefined
+): IHighlightSnapshot {
+  if (rootId === undefined || snapshot.selected?.id !== rootId) return snapshot
+  const { selected: _root, ...rest } = snapshot
+  return rest
+}
+
 class CanvasOverlayController {
   /** State setter pushing overlay snapshots to React. */
   readonly #setState: (next: IOverlayRenderState) => void
@@ -73,7 +86,7 @@ class CanvasOverlayController {
 
   /** Receives updated highlight boxes from `HighlightTracker`. */
   readonly #handleHighlights = (snapshot: IHighlightSnapshot): void => {
-    this.#highlights = snapshot
+    this.#highlights = withoutRootSelection(snapshot, this.#ctx.page?.root.id)
     this.#emitState()
   }
 

@@ -4,7 +4,12 @@ import { TianshuMark } from '@migaia/part-plugin-shadcn/tianshu'
 import { definePart, type IRootProps } from '@migaia/part-host'
 
 export default definePart({
-  examples: [{ title: 'toolbar' }],
+  escape: {
+    reason:
+      'one header element of the editor chrome that carries the brand mark before its children',
+    kind: 'primitive'
+  },
+  examples: [{}],
   library: 'studio',
   component: 'StudioToolbar',
   container: true,

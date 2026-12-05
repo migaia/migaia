@@ -50,8 +50,8 @@ describe('StudioCodeEditor', () => {
         testId="behaviour-code-editor"
       />
     )
-    /** Line numbers in the gutter. */
-    const lines = [...html.matchAll(/data-line="(\d+)"/g)].map((m) => Number(m[1]))
+    /** Line numbers in the gutter, one per text line of its single element. */
+    const lines = (/data-gutter=""[^>]*>([^<]*)</.exec(html)?.[1] ?? '').split('\n').map(Number)
     /** Textarea markup. */
     const area = /<textarea[^>]*>/.exec(html)?.[0] ?? ''
     expect([

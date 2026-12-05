@@ -24,6 +24,25 @@ export function isSelfDocumentUrl(src: string | undefined): boolean {
   }
 }
 
+/**
+ * What the canvas shows for preview URL `src` in the current window: a notice when the editor
+ * itself runs inside a preview, a waiting placeholder when the URL would embed the editor in
+ * itself, else the preview frame.
+ */
+export const PreviewFrameMode = {
+  nested: 'nested',
+  waiting: 'waiting',
+  frame: 'frame'
+} as const
+
+export type PreviewFrameMode = keyof typeof PreviewFrameMode
+
+/** Frame mode of preview URL `src` in the current window. */
+export function previewFrameMode(src: string | undefined): PreviewFrameMode {
+  if (isNestedPreview()) return PreviewFrameMode.nested
+  return isSelfDocumentUrl(src) ? PreviewFrameMode.waiting : PreviewFrameMode.frame
+}
+
 /** Posts the active dev-only interaction preview state into the preview iframe window. */
 export function postPreviewStateToIframe(
   iframe: HTMLIFrameElement | null | undefined,

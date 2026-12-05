@@ -108,9 +108,9 @@ export function StudioLayoutBoard(props: IStudioLayoutBoardProps) {
   const t = studioMessages[normalizeUiLocale(props.locale)]
   return (
     <div
+      data-testid={props.testId}
       {...(props.attrs as object)}
       ref={boardRef}
-      data-testid={props.testId}
       className="relative grid min-h-40 w-full shrink-0 rounded-[6px] bg-muted/30 ring-1 ring-border"
       style={{
         ...props.style,

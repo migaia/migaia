@@ -17,7 +17,20 @@ export type IStudioPartPreviewProps = {
 } & IRootProps
 
 export default definePart({
-  examples: [{ partId: 'shadcn:button', previewUrl: '/__preview/?part-preview=shadcn%3Abutton' }],
+  escape: {
+    reason:
+      'shows the part through the project preview runtime in an iframe, which nodes cannot host',
+    kind: 'native-render'
+  },
+  examples: [
+    {
+      partId: 'shadcn:button',
+      previewUrl: '/__preview/?part-preview=shadcn%3Abutton',
+      locale: 'en',
+      width: 280,
+      height: 160
+    }
+  ],
   library: 'studio',
   component: 'StudioPartPreview',
   props: {

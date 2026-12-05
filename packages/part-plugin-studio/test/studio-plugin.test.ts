@@ -10,8 +10,7 @@ import {
   EditHistory,
   printJson5,
   StudioCanvas,
-  StudioCodeBlock,
-  StudioStatusBadge
+  StudioCodeBlock
 } from '../src/index.ts'
 
 /** Temporary project roots cleaned after each test. */
@@ -40,7 +39,6 @@ describe('@migaia/part-plugin-studio', () => {
     expect(project.units.has('part:studio:canvas')).toBe(true)
     expect(project.units.has('part:studio:drop-target')).toBe(true)
     expect(project.units.has('part:studio:code-block')).toBe(true)
-    expect(project.units.has('part:studio:status-badge')).toBe(true)
 
     expect(renderToStaticMarkup(createElement(StudioCanvas, { src: '/preview' }))).toContain(
       '/preview'
@@ -48,9 +46,6 @@ describe('@migaia/part-plugin-studio', () => {
     expect(
       renderToStaticMarkup(createElement(StudioCodeBlock, { title: 'app.tsx', code: 'export {}' }))
     ).toContain('app.tsx')
-    expect(
-      renderToStaticMarkup(createElement(StudioStatusBadge, { status: 'writing', detail: '12ms' }))
-    ).toContain('writing: 12ms')
   })
 
   it('supports DraftWriter coalescing, EditHistory ring undo/redo, and JSON5 printing', async () => {

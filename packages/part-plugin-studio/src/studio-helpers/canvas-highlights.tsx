@@ -1,6 +1,7 @@
 /**
  * Measured marks the canvas draws over the preview frame: the hovered and selected node boxes with
  * their part labels, the insert handle under the selection, the drop target and the snap guides.
+ * The overlay controller leaves out the selection box of the page root.
  */
 import { humanPartName } from './human-labels.ts'
 import { lookupPart, type IPartLookup } from './tree.ts'
@@ -46,7 +47,6 @@ function highlightLabel(
 /** Props accepted by `CanvasHighlights`. */
 type ICanvasHighlightsProps = {
   readonly overlay: ICanvasOverlayApi | undefined
-  readonly rootId: string | undefined
   readonly lookup: IPartLookup
   readonly locale: 'en' | 'zh'
 }
@@ -68,7 +68,7 @@ export function CanvasHighlights(props: ICanvasHighlightsProps) {
           tagClass="bg-card text-foreground border border-border"
         />
       ) : null}
-      {selected && selected.id !== props.rootId ? (
+      {selected ? (
         <>
           <OverlayBox
             highlightKind="select"

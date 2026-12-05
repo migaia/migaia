@@ -1,10 +1,8 @@
 /**
  * Save as fragment and fragment parameters in the studio: the fragment id is slugged from the
- * English name; saving extracts the selection through `wrap-fragment` mode `extract`; the fragments
- * list and the fragment editor (parameters promoted from the root part's props) render their test
- * ids; an instance's parameter rows list its saved values.
+ * English name; saving extracts the selection through `wrap-fragment` mode `extract`; the root
+ * part's props can be promoted to parameters; an instance's parameter rows list its saved values.
  */
-import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import {
   buildStructureEditRequest,
@@ -15,8 +13,6 @@ import {
   fragmentSlug,
   instanceParamRows,
   nextFragmentDraft,
-  StudioFragmentEditor,
-  StudioFragmentsList,
   type IUnit
 } from '../src/runtime-entry.ts'
 
@@ -148,31 +144,5 @@ describe('fragment parameters', () => {
       { name: 'tone', type: 'string', zh: '', en: '', value: 'muted' }
     ])
     expect(instanceParamRows(undefined, {}, [MESSAGES])).toEqual([])
-  })
-})
-
-describe('fragment parts', () => {
-  it('lists fragments by localized title', () => {
-    const html = renderToStaticMarkup(
-      <StudioFragmentsList locale="zh" fragments={[{ id: 'currency-switch', label: '币种切换' }]} />
-    )
-    expect(html).toContain('data-testid="editor-fragments-list"')
-    expect(html).toContain('币种切换')
-  })
-
-  it('shows each parameter, an add select and a remove button per parameter', () => {
-    const html = renderToStaticMarkup(
-      <StudioFragmentEditor
-        locale="zh"
-        fragmentId="currency-switch"
-        label="币种切换"
-        params={[{ name: 'label', type: 'text' }]}
-        candidates={[{ name: 'variant', type: 'string' }]}
-      />
-    )
-    for (const id of ['fragment-editor', 'fragment-params', 'fragment-param-add'])
-      expect(html, id).toContain(`data-testid="${id}"`)
-    expect(html).toContain('data-param="label"')
-    expect(html).toContain('data-testid="fragment-param-remove"')
   })
 })

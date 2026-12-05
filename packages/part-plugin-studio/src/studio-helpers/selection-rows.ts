@@ -13,7 +13,7 @@ import {
 import type {
   IBinding,
   IBindOption,
-  IFreeBox,
+  IFreeBoxRow,
   ILayerKvRow,
   INode,
   IPage,
@@ -48,7 +48,7 @@ export function emptySelection() {
     isTemplateNode: false,
     ownerTableId: '',
     parentFree: false,
-    freeBox: { x: '', y: '', w: '', h: '' } as IFreeBox,
+    freeBoxRows: [] as IFreeBoxRow[],
     hasProps: false,
     emptyContent: true,
     emptyData: true,
@@ -184,7 +184,10 @@ export function buildPropRows(
   return rows
 }
 
-/** Builds `aria` (excluding `label`, edited via `StudioA11yEditor`) and non-placement `style` rows. */
+/**
+ * Builds `aria` (excluding `label`, edited in the accessibility section) and non-placement `style`
+ * rows.
+ */
 export function buildLayerRows(node: INode): {
   readonly ariaRows: ILayerKvRow[]
   readonly styleRows: ILayerKvRow[]

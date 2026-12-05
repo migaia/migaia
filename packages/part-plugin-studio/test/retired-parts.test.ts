@@ -35,11 +35,39 @@ const RETIRED_STUDIO_PARTS = [
   'layer-extras-section',
   'expressive-inspector',
   'layout-editor',
-  'editor-bar'
+  'editor-bar',
+  'column-header',
+  'derive-row',
+  'free-box-row',
+  'event-add',
+  'layouts-list',
+  'fragments-list',
+  'fragment-editor',
+  'inspector-section',
+  'theme-token-editor',
+  'store-card',
+  'preset-preview',
+  'sidebar',
+  'a11y-editor',
+  'asset-picker'
+] as const
+
+/** Studio parts no editor, console or example metadata composed; deleted rather than kept as leaves. */
+const UNUSED_STUDIO_PARTS = [
+  'audit-table',
+  'command-bar',
+  'library-browser',
+  'member-list',
+  'release-pipeline',
+  'status-badge'
 ] as const
 
 describe('retired studio parts', () => {
   it('keeps no folder for a part composed in metadata', () => {
     expect(RETIRED_STUDIO_PARTS.filter((part) => existsSync(join(PARTS_DIR, part)))).toEqual([])
+  })
+
+  it('keeps no folder for a part no metadata composes', () => {
+    expect(UNUSED_STUDIO_PARTS.filter((part) => existsSync(join(PARTS_DIR, part)))).toEqual([])
   })
 })

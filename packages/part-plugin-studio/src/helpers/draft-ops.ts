@@ -21,10 +21,22 @@ import type {
   IUnit
 } from './types.ts'
 import { applyNodeExtrasPatch } from './structure-ops.ts'
-import { clone, freshId, inferColumns, liveRow, locate } from './tree.ts'
+import { clone, FREE_AXES, freshId, inferColumns, liveRow, locate } from './tree.ts'
 
 /** Sentinel value representing an unset optional Select value. */
 const UNSET_SENTINEL = '__unset__'
+
+/**
+ * Style value stored for `name`: a free placement axis typed as text (a number field emits text) is
+ * stored as a number, as the free layout reads it; other style values stay as written.
+ */
+function freeAxisValue(name: string, value: string | number): string | number {
+  // Bounded: FREE_AXES has 4 entries.
+  if (typeof value !== 'string' || !(FREE_AXES as readonly string[]).includes(name)) return value
+  /** Typed number. */
+  const n = Number(value)
+  return Number.isFinite(n) ? n : value
+}
 
 /**
  * Applies a single column-row mutation (`column-add`, `column-update`, `column-move`,
@@ -122,7 +134,7 @@ export function applyNodePatch(page: IPage, nodeId: string, patch: INodePatch): 
   } else if (patch.op === 'style') {
     node.style = { ...node.style }
     if (patch.value === undefined || patch.value === '') delete node.style[patch.name]
-    else node.style[patch.name] = patch.value
+    else node.style[patch.name] = freeAxisValue(patch.name, patch.value)
     if (Object.keys(node.style).length === 0) delete node.style
   } else if (patch.op === 'context') {
     if (patch.value && patch.value !== UNSET_SENTINEL) node.context = patch.value

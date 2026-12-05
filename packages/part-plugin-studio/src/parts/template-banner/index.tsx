@@ -14,7 +14,12 @@ type ITemplateBannerProps = {
 } & IRootProps
 
 export default definePart({
-  examples: [{ ownerTableId: 'template-banner' }],
+  escape: {
+    reason:
+      'one banner element naming the table whose column template is being edited, with a button back to it',
+    kind: 'primitive'
+  },
+  examples: [{ ownerTableId: 'orders-table', hintLabel: 'Template inside', backLabel: 'Back' }],
   library: 'studio',
   component: 'StudioTemplateBanner',
   props: {
@@ -36,15 +41,14 @@ export function StudioTemplateBanner(props: ITemplateBannerProps) {
       className="flex items-center justify-between gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-1.5 text-xs"
     >
       <span className="text-[11px]">
-        {props.hintLabel ?? 'Template inside'}{' '}
-        <code className="font-mono font-semibold">{props.ownerTableId}</code>
+        {props.hintLabel} <code className="font-mono font-semibold">{props.ownerTableId}</code>
       </span>
       <Button
         variant="outline"
         size="xs"
         onClick={() => props.onSelectNode?.({ id: props.ownerTableId!, scroll: true })}
       >
-        {props.backLabel ?? 'Back'}
+        {props.backLabel}
       </Button>
     </div>
   )

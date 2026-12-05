@@ -134,3 +134,27 @@ describe('@migaia/part-plugin-studio extracted editor helpers', () => {
     expect(files.some((f) => f.path === 'part.config.ts')).toBe(true)
   })
 })
+
+describe('free placement style patch', () => {
+  /** Page whose card sits in a free container. */
+  const page = {
+    id: 'home',
+    root: { id: 'root', part: 'shadcn:stack', children: [{ id: 'card', part: 'shadcn:card' }] }
+  } as unknown as Parameters<typeof applyNodePatch>[0]
+
+  it('stores a typed free axis as a number and clears it when emptied', () => {
+    /** Page after typing 120 into the x field. */
+    const typed = applyNodePatch(page, 'card', { op: 'style', name: 'x', value: '120' })
+    expect(typed?.root.children?.[0]?.style).toEqual({ x: 120 })
+    /** Page after clearing the field. */
+    const cleared = applyNodePatch(typed!, 'card', { op: 'style', name: 'x', value: '' })
+    expect(cleared?.root.children?.[0]?.style).toBeUndefined()
+  })
+
+  it('keeps other style values as written', () => {
+    expect(
+      applyNodePatch(page, 'card', { op: 'style', name: 'opacity', value: '0.5' })?.root
+        .children?.[0]?.style
+    ).toEqual({ opacity: '0.5' })
+  })
+})

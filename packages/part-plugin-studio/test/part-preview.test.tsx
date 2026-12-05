@@ -6,10 +6,8 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { StudioDeriveRow } from '../src/parts/derive-row/index.tsx'
 import partPreviewPart from '../src/parts/part-preview/index.tsx'
 import { StudioSourceRow } from '../src/parts/source-row/index.tsx'
-import { StudioStoreCard } from '../src/parts/store-card/index.tsx'
 import {
   buildContractRows,
   buildPropRows,
@@ -78,67 +76,7 @@ describe('StudioPartPreview and human Inspector labels', () => {
     expect(humanPropLabel('disabled', 'zh')).toBe('禁用')
   })
 
-  it('renders localized material titles in normal text and untitled raw ids in code style', () => {
-    const titledStore = renderToStaticMarkup(
-      createElement(StudioStoreCard, {
-        item: {
-          id: 'filters',
-          title: '订单筛选',
-          path: 'stores/filters.ts',
-          testid: 'store-filters',
-          scope: 'app',
-          persist: undefined,
-          fields: ['status'],
-          config: {}
-        },
-        locale: 'zh'
-      })
-    )
-    expect(titledStore).toContain('订单筛选')
-    expect(titledStore).not.toContain('<code')
-
-    const untitledStore = renderToStaticMarkup(
-      createElement(StudioStoreCard, {
-        item: {
-          id: 'orders-state',
-          path: 'stores/orders-state.ts',
-          testid: 'store-orders-state',
-          scope: 'app',
-          persist: undefined,
-          fields: ['rows'],
-          config: {}
-        },
-        locale: 'zh'
-      })
-    )
-    expect(untitledStore).toContain(
-      '<code class="truncate font-mono font-semibold">orders-state</code>'
-    )
-
-    const titledDerive = renderToStaticMarkup(
-      createElement(StudioDeriveRow, {
-        item: {
-          id: 'visible-orders',
-          title: '可见订单',
-          path: 'derives/visible-orders.ts',
-          reads: ['orders']
-        },
-        locale: 'zh'
-      })
-    )
-    expect(titledDerive).toContain('可见订单')
-    expect(titledDerive).not.toContain('<code')
-
-    const untitledDerive = renderToStaticMarkup(
-      createElement(StudioDeriveRow, {
-        item: { id: 'raw-derive', path: 'derives/raw-derive.ts', reads: [] },
-        locale: 'zh'
-      })
-    )
-    expect(untitledDerive).toContain(
-      '<code class="font-mono text-[11px] font-medium">raw-derive</code>'
-    )
-
+  it('renders an untitled source row id in code style', () => {
     const untitledSource = renderToStaticMarkup(
       createElement(StudioSourceRow, {
         item: {

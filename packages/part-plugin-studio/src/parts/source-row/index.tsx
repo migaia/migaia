@@ -9,7 +9,25 @@ import { studioMessages } from '../../studio-helpers/messages.ts'
 import type { ISourceItem } from '../../studio-helpers/types.ts'
 
 export default definePart({
-  examples: [{ tick: 1 }],
+  escape: {
+    reason:
+      'reads the live status of a resource from the preview frame registry and refetches it there',
+    kind: 'dom-measure'
+  },
+  examples: [
+    {
+      item: {
+        id: 'orders.list',
+        title: 'Orders',
+        resource: 'orders',
+        op: 'list',
+        path: 'resources/orders.ts',
+        testid: 'source-orders.list'
+      },
+      tick: 1,
+      locale: 'en'
+    }
+  ],
   library: 'studio',
   component: 'StudioSourceRow',
   props: {

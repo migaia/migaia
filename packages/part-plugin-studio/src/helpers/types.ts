@@ -419,12 +419,11 @@ export type ILayerKvRow = {
   readonly displayValue: string
 }
 
-/** Derived free-layout coordinate box (`x/y/w/h`). */
-export type IFreeBox = {
-  readonly x: string | number
-  readonly y: string | number
-  readonly w: string | number
-  readonly h: string | number
+/** One free placement field of the selected node: its axis (`x`, `y`, `w` or `h`) and stored value. */
+export type IFreeBoxRow = {
+  readonly axis: string
+  /** Stored value as text; empty when the node has none. */
+  readonly value: string
 }
 
 /** One palette item. */
@@ -439,20 +438,6 @@ export type IPaletteItem = {
   readonly description?: string
   readonly propNames?: readonly string[]
   readonly isContainer?: boolean
-}
-
-/** Store card view model. */
-export type IStoreCardItem = {
-  readonly id: string
-  readonly title?: string
-  readonly path: string
-  readonly testid: string
-  readonly scope: string
-  readonly persist:
-    | { readonly storage: string; readonly key?: string; readonly version?: number }
-    | undefined
-  readonly fields: readonly string[]
-  readonly config: any
 }
 
 /** Resource data-source row view model. */

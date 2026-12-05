@@ -19,7 +19,16 @@ function emitRemove(item: ILayerKvRow, onPatch?: (patch: INodePatch) => void): v
 }
 
 export default definePart({
-  examples: [{ item: {} }],
+  escape: {
+    reason: 'one row element editing a single aria or style entry of the selected node',
+    kind: 'primitive'
+  },
+  examples: [
+    {
+      item: { kind: 'style', key: 'color', label: 'color', isBinding: false, displayValue: 'red' },
+      readOnly: false
+    }
+  ],
   library: 'studio',
   component: 'StudioLayerKvRow',
   props: { item: 'object', readOnly: 'boolean' },
