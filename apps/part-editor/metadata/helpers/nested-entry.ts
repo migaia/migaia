@@ -24,8 +24,9 @@ export function withStoredEntry(
   if (path.length === 0) return undefined
   /** Copy of the draft value, changed only at the path. */
   const value: unknown = structuredClone(current)
-  /** Holder of the entry in the copy, and in the stored value. */
+  /** Holder of the entry in the draft copy, walked down the path. */
   let holder = value
+  /** Holder of the entry in the stored value, walked down the same path. */
   let source = stored
   for (let i = 0; i < path.length - 1; i++) {
     holder = entryOf(holder, path[i] as string | number)

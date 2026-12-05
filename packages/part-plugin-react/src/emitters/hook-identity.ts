@@ -13,6 +13,7 @@ const FNV = { offset: 0x811c9dc5, prime: 0x01000193 } as const
 
 /** FNV-1a hash of `text` in base 36: short, stable across runs and platforms. */
 function fnv1a(text: string): string {
+  /** Hash so far, kept as an unsigned 32-bit integer. */
   let hash = FNV.offset
   for (let i = 0; i < text.length; i++) {
     hash ^= text.charCodeAt(i)

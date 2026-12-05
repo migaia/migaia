@@ -1746,7 +1746,7 @@
       "path": "helpers/nested-entry.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/nested-entry.ts",
-        "line": 42,
+        "line": 43,
         "column": 16
       },
       "origin": "project"
