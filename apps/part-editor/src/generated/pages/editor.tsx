@@ -4984,7 +4984,7 @@ const Node_canvas_tool_button = memo(function Node_canvas_tool_button(nodeProps:
   void item
   void itemIndex
   const attr_aria_label = (item as any)?.['label']
-  const attr_aria_pressed = (item as any)?.['pressed']
+  const attr_aria_pressed = (item as any)?.['ariaPressed']
   const attr_data_action = (item as any)?.['action']
   const attrs = useMemo(
     () => ({

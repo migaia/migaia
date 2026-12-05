@@ -4299,7 +4299,7 @@
                                             "$item": "label"
                                           },
                                           "pressed": {
-                                            "$item": "pressed"
+                                            "$item": "ariaPressed"
                                           }
                                         },
                                         "data": {

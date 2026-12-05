@@ -2243,7 +2243,7 @@
       "path": "helpers/canvas-tools.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/canvas-tools.ts",
-        "line": 66,
+        "line": 67,
         "column": 16
       },
       "origin": "project"

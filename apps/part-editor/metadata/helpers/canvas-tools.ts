@@ -38,6 +38,7 @@ function toolRow(spec: IToolSpec, catalog: ICatalog, reason: string, pressed = f
     reason,
     hasReason: reason !== '',
     pressed,
+    ariaPressed: spec.action === TOOLS.overlay.action ? pressed : undefined,
     variant: pressed ? 'secondary' : 'ghost',
     className: spec.action === TOOLS.remove.action ? `${TOOL_CLASS} ${DESTRUCTIVE}` : TOOL_CLASS
   }
