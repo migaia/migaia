@@ -9,7 +9,7 @@ import {
   mountLightweightController,
   type ICandleBar,
   type LightweightChartController
-} from './controller.ts'
+} from '../../controller.ts'
 
 /** Props accepted by `LightweightChart`. */
 type ILightweightChartProps = {
@@ -19,6 +19,17 @@ type ILightweightChartProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'draws the chart with the Lightweight Charts library', kind: 'third-party' },
+  examples: [
+    {
+      testId: 'lightweight-chart',
+      height: 200,
+      candles: [
+        { time: '2026-01-01', open: 100, high: 108, low: 98, close: 105 },
+        { time: '2026-01-02', open: 105, high: 112, low: 103, close: 110 }
+      ]
+    }
+  ],
   library: 'chart-lightweight',
   component: 'LightweightChart',
   props: {

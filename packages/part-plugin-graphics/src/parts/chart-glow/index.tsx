@@ -46,7 +46,7 @@ export default definePart({
   }
 })
 
-/** Token-bound series highlight overlay used by `part-plugin-chart` adapters. */
+/** Token-bound series highlight overlay that metadata stacks over a chart part. */
 export function GraphicsChartGlow(props: IGraphicsChartGlowProps) {
   return (
     <MaterialSurface

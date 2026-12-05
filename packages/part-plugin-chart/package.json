@@ -30,7 +30,6 @@
   },
   "dependencies": {
     "@migaia/part-host": "workspace:^",
-    "@migaia/part-plugin-graphics": "workspace:^",
     "@migaia/part-runtime": "workspace:^"
   },
   "peerDependencies": {
@@ -52,6 +51,7 @@
     "recharts": { "optional": true }
   },
   "devDependencies": {
+    "@migaia/part-plugin-graphics": "workspace:^",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "echarts": "6.1.0",

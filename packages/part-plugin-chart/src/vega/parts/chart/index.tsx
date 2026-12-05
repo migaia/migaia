@@ -4,7 +4,7 @@
  */
 import { useEffect, useRef } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
-import { mountVegaController } from './controller.ts'
+import { mountVegaController } from '../../controller.ts'
 
 /** Props accepted by `VegaChart`. */
 type IVegaChartProps = {
@@ -14,6 +14,26 @@ type IVegaChartProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'draws the chart with the Vega-Embed library', kind: 'third-party' },
+  examples: [
+    {
+      testId: 'vega-chart',
+      height: 200,
+      spec: {
+        mark: 'bar',
+        data: {
+          values: [
+            { name: 'Jan', value: 42 },
+            { name: 'Feb', value: 68 }
+          ]
+        },
+        encoding: {
+          x: { field: 'name', type: 'nominal' },
+          y: { field: 'value', type: 'quantitative' }
+        }
+      }
+    }
+  ],
   library: 'chart-vega',
   component: 'VegaChart',
   props: {

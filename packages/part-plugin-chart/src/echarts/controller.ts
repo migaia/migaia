@@ -4,7 +4,7 @@
  * events without recreating the chart on option updates.
  */
 import * as echarts from 'echarts'
-import { reportEChartsError } from '../../error-code.ts'
+import { reportEChartsError } from './error-code.ts'
 
 /** Payload emitted by `chart-echarts:chart` on `chartClick`. */
 export type IEChartsClickDetail = {

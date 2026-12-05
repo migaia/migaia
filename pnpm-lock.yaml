@@ -834,13 +834,13 @@ importers:
       '@migaia/part-host':
         specifier: workspace:^
         version: link:../part-host
-      '@migaia/part-plugin-graphics':
-        specifier: workspace:^
-        version: link:../part-plugin-graphics
       '@migaia/part-runtime':
         specifier: workspace:^
         version: link:../part-runtime
     devDependencies:
+      '@migaia/part-plugin-graphics':
+        specifier: workspace:^
+        version: link:../part-plugin-graphics
       '@types/react':
         specifier: ^19.0.0
         version: 19.2.18

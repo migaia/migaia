@@ -4,7 +4,7 @@
  * unmount or spec change.
  */
 import vegaEmbed, { type Result as IVegaEmbedResult, type VisualizationSpec } from 'vega-embed'
-import { reportVegaError } from '../../error-code.ts'
+import { reportVegaError } from './error-code.ts'
 
 /** Default Vega-Lite specification rendered when no explicit `spec` prop is provided. */
 const DEFAULT_VEGA_SPEC: Readonly<Record<string, unknown>> = {

@@ -11,7 +11,7 @@ import {
   type ISeriesApi,
   type Time
 } from 'lightweight-charts'
-import { reportLightweightError } from '../../error-code.ts'
+import { reportLightweightError } from './error-code.ts'
 
 /** One OHLC candlestick bar accepted by `chart-lightweight:chart`. */
 export type ICandleBar = {
