@@ -176,8 +176,11 @@ export type IUiState = {
   readonly paletteFilter: IPaletteFilter
   /** Keys of the palette scopes the user closed; every other scope is open. */
   readonly paletteClosed: readonly string[]
-  /** Ids of the palette parts whose inner parts the user opened; every other parent is closed. */
-  readonly paletteOpenParents: readonly string[]
+  /**
+   * Whether the user opened (true) or closed (false) the inner parts of a palette part, by part id.
+   * A part with no choice is open when it is used on the path to the selected node.
+   */
+  readonly paletteParentChoices: Readonly<Record<string, boolean>>
   /** Cell props typed in a custom column, written when the field is left. */
   readonly columnCellDraft: IColumnCellDraft
   /** Unit kind picked in the Data tab unit config editor. */
@@ -261,7 +264,7 @@ export const initial: IUiState = {
   paletteQuery: '',
   paletteFilter: 'all',
   paletteClosed: [],
-  paletteOpenParents: [],
+  paletteParentChoices: {},
   columnCellDraft: { nodeId: '', index: -1, text: '' },
   unitConfigKind: 'store',
   unitConfigId: '',

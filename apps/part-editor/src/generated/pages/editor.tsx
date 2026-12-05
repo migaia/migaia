@@ -4664,7 +4664,10 @@ const Node_palette_item_subparts = memo(function Node_palette_item_subparts(node
     async (_detail?: unknown) => {
       const __gen = ++genRef_press.current
       try {
-        await run_toggle_palette_parent({ id: (item as any)?.['id'] })
+        await run_toggle_palette_parent({
+          id: (item as any)?.['id'],
+          open: (item as any)?.['subOpen']
+        })
         if (!mountedRef.current || genRef_press.current !== __gen) return
       } catch (__unhandled) {
         if (!mountedRef.current || genRef_press.current !== __gen) return

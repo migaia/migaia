@@ -1,12 +1,14 @@
 /**
  * Palette sub-parts: a part that declares preview parents (`editor.preview.parents`) lives inside
  * its outermost parent, so the palette lists it under that parent's row instead of beside it. The
- * parent row says how many parts it holds and opens or closes them; they start closed. While the
- * user searches or filters, every matching part is listed flat, so a search still finds a sub-part.
- * A sub-part whose parent is not in the palette stays a plain row. A sub-part whose parent is
- * itself a sub-part goes under the outermost listed part, so it is never hidden. Parts nest only
- * inside their own scope: a project part that declares a platform parent stays in the project
- * scope.
+ * parent row says how many parts it holds and opens or closes them. They start closed, except for
+ * the parts used by the selected node and the nodes above it, which start open so the parts that
+ * fit where the user is editing are at hand. Once the user opens or closes a parent, that choice
+ * holds wherever the selection moves. While the user searches or filters, every matching part is
+ * listed flat, so a search still finds a sub-part. A sub-part whose parent is not in the palette
+ * stays a plain row. A sub-part whose parent is itself a sub-part goes under the outermost listed
+ * part, so it is never hidden. Parts nest only inside their own scope: a project part that declares
+ * a platform parent stays in the project scope.
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
@@ -106,16 +108,37 @@ const STATE = {
   ]
 } as unknown as IState
 
-/** Item rows of the view with `query`, `filter` and open parents `open`. */
-function itemRows(query: string, open: readonly string[], filter: 'all' | 'favs' = 'all') {
+/** Page with tabs holding a button, the button inside a stack root. */
+const PAGE = {
+  id: 'home',
+  root: {
+    id: 'root',
+    part: 'shadcn:stack',
+    children: [
+      { id: 'tabs-1', part: 'shadcn:tabs', children: [{ id: 'btn', part: 'shadcn:button' }] }
+    ]
+  }
+}
+
+/**
+ * Item rows of the view with `query`, `filter`, the user's open or closed `choices` and node
+ * `selected` of `PAGE` selected.
+ */
+function itemRows(
+  query: string,
+  choices: Readonly<Record<string, boolean>>,
+  filter: 'all' | 'favs' = 'all',
+  selected?: string
+) {
   return computePaletteView({
     project: { state: STATE },
+    draft: { page: PAGE as never, selected },
     ui: {
       locale: 'en',
       paletteQuery: query,
       paletteFilter: filter,
       paletteClosed: [],
-      paletteOpenParents: open
+      paletteParentChoices: choices
     },
     palette: { ...paletteInitial, favourites: ['shadcn:tabs-trigger'] }
   }).rows.filter((row) => row.kind === 'item')
@@ -123,9 +146,9 @@ function itemRows(query: string, open: readonly string[], filter: 'all' | 'favs'
 
 describe('palette sub-parts', () => {
   it('lists a parent with its part count and keeps its parts closed at first', () => {
-    expect(uiInitial.paletteOpenParents).toEqual([])
+    expect(uiInitial.paletteParentChoices).toEqual({})
     expect(
-      itemRows('', []).map((row) => [row.id, row.nested, row.hasSubParts, row.subLabel])
+      itemRows('', {}).map((row) => [row.id, row.nested, row.hasSubParts, row.subLabel])
     ).toEqual([
       ['shop-tab', false, false, ''],
       ['shadcn:tabs', false, true, '▸ 3'],
@@ -135,7 +158,7 @@ describe('palette sub-parts', () => {
 
   it('lists the parts of an open parent right after it, marked as nested', () => {
     /** Rows with the tabs open. */
-    const rows = itemRows('', ['shadcn:tabs'])
+    const rows = itemRows('', { 'shadcn:tabs': true })
     expect(rows.map((row) => [row.id, row.nested, row.subLabel])).toEqual([
       ['shop-tab', false, ''],
       ['shadcn:tabs', false, '▾ 3'],
@@ -156,9 +179,10 @@ describe('palette sub-parts', () => {
           paletteQuery: '',
           paletteFilter: 'all',
           paletteClosed: [],
-          paletteOpenParents: ['shadcn:tabs']
+          paletteParentChoices: { 'shadcn:tabs': true }
         },
-        palette: paletteInitial
+        palette: paletteInitial,
+        draft: { page: undefined, selected: undefined }
       })
         .rows.filter((row) => row.kind === 'scope' || row.id === 'shop-tab')
         .map((row) => row.key)
@@ -171,31 +195,62 @@ describe('palette sub-parts', () => {
     ])
   })
 
+  it('opens the parts of every part on the path to the selected node, unless the user chose', () => {
+    expect(itemRows('', {}, 'all', 'btn').map((row) => [row.id, row.subLabel])).toEqual([
+      ['shop-tab', ''],
+      ['shadcn:tabs', '▾ 3'],
+      ['shadcn:tabs-list', ''],
+      ['shadcn:tabs-trigger', ''],
+      ['shadcn:tab-badge', ''],
+      ['shadcn:orphan-item', '']
+    ])
+    /** Rows with the user's choice closing the tabs. */
+    const closed = { 'shadcn:tabs': false }
+    expect(itemRows('', closed, 'all', 'btn').map((row) => row.id)).toEqual([
+      'shop-tab',
+      'shadcn:tabs',
+      'shadcn:orphan-item'
+    ])
+    expect(itemRows('', closed, 'all', 'root').map((row) => row.id)).toEqual([
+      'shop-tab',
+      'shadcn:tabs',
+      'shadcn:orphan-item'
+    ])
+    expect(itemRows('', { 'shadcn:tabs': true }, 'all', 'root').map((row) => row.subLabel)).toEqual(
+      ['', '▾ 3', '', '', '', '']
+    )
+    expect(itemRows('', {}, 'all', 'root').map((row) => row.id)).toEqual([
+      'shop-tab',
+      'shadcn:tabs',
+      'shadcn:orphan-item'
+    ])
+  })
+
   it('lists every match flat while searching or filtering', () => {
-    expect(itemRows('tab', []).map((row) => [row.id, row.nested, row.hasSubParts])).toEqual([
+    expect(itemRows('tab', {}).map((row) => [row.id, row.nested, row.hasSubParts])).toEqual([
       ['shop-tab', false, false],
       ['shadcn:tabs', false, false],
       ['shadcn:tabs-list', false, false],
       ['shadcn:tabs-trigger', false, false],
       ['shadcn:tab-badge', false, false]
     ])
-    expect(itemRows('', [], 'favs').map((row) => row.id)).toEqual(['shadcn:tabs-trigger'])
+    expect(itemRows('', {}, 'favs').map((row) => row.id)).toEqual(['shadcn:tabs-trigger'])
   })
 
-  it('opens a closed parent and closes an open one', async () => {
+  it('records closing a shown parent and opening a hidden one', async () => {
     /** Ui store the effect writes. */
     let ui: IUiState = uiInitial
     /** Effect context with only the ui store. */
-    const ctx = (id: unknown) => ({
-      detail: { id },
+    const ctx = (id: unknown, open: unknown) => ({
+      detail: { id, open },
       stores: { ui: { get: () => ui, update: (fn: (s: IUiState) => IUiState) => (ui = fn(ui)) } }
     })
-    await togglePaletteParent(ctx('shadcn:tabs') as never)
-    expect(ui.paletteOpenParents).toEqual(['shadcn:tabs'])
-    await togglePaletteParent(ctx('shadcn:tabs') as never)
-    expect(ui.paletteOpenParents).toEqual([])
-    await togglePaletteParent(ctx(undefined) as never)
-    expect(ui.paletteOpenParents).toEqual([])
+    await togglePaletteParent(ctx('shadcn:tabs', false) as never)
+    expect(ui.paletteParentChoices).toEqual({ 'shadcn:tabs': true })
+    await togglePaletteParent(ctx('shadcn:tabs', true) as never)
+    expect(ui.paletteParentChoices).toEqual({ 'shadcn:tabs': false })
+    await togglePaletteParent(ctx(undefined, true) as never)
+    expect(ui.paletteParentChoices).toEqual({ 'shadcn:tabs': false })
   })
 
   it('composes the open button on a parent chip and indents nested chips', () => {
@@ -206,7 +261,16 @@ describe('palette sub-parts', () => {
       { $item: 'hasSubParts' },
       { label: { $item: 'subAria' } },
       { variant: 'ghost', size: 'xs', label: { $item: 'subLabel' } },
-      { press: { steps: [{ effect: 'toggle-palette-parent', args: { id: { $item: 'id' } } }] } }
+      {
+        press: {
+          steps: [
+            {
+              effect: 'toggle-palette-parent',
+              args: { id: { $item: 'id' }, open: { $item: 'subOpen' } }
+            }
+          ]
+        }
+      }
     ])
     /** Chip holding the drag source and the actions. */
     const chip = findNode(EDITOR_PAGE, 'palette-item-chip')

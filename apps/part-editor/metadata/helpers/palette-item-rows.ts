@@ -85,6 +85,7 @@ export function itemRow(
     isContainer: Boolean(item.isContainer),
     nested,
     hasSubParts: inner > 0,
+    subOpen: inner > 0 && open,
     subLabel: inner > 0 ? `${open ? PALETTE_MARKS.open : PALETTE_MARKS.closed} ${inner}` : '',
     subAria:
       inner > 0

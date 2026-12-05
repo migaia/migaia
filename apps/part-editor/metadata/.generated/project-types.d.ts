@@ -655,7 +655,7 @@ export type IProjectUnitExports = {
     | 'routeOf'
     | 'editedDraft'
     | 'submittedRoute'
-  readonly 'helper:canvas-path': 'breadcrumbRows'
+  readonly 'helper:canvas-path': 'breadcrumbRows' | 'partsOnPath'
   readonly 'helper:extras-section-specs': 'SECTIONS'
   readonly 'helper:step-arg-items': 'argItem'
   readonly 'helper:step-text': 'pageWithStepText'
@@ -1652,6 +1652,7 @@ export type IProjectDeriveDepsMap = {
   readonly 'palette-view': {
     readonly project: IProjectStoreState_project
     readonly ui: IProjectStoreState_ui
+    readonly draft: IProjectStoreState_draft
     readonly palette: IProjectStoreState_palette
   }
   readonly selection: {

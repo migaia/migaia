@@ -2,8 +2,9 @@
  * Parts palette projection: one flat list of scope headers, category headers, part chips and empty
  * notes that the palette row template renders, after the search text, the filter and the closed
  * scopes, plus the filter button styles and labels. A part used inside another listed part is
- * listed under that parent's chip, and only while the user has opened it; while the user searches
- * or filters, every matching part is listed on its own.
+ * listed under that parent's chip while the parent is open: parents used on the path to the
+ * selected node start open, others closed, and the user's own choice for a parent wins. While the
+ * user searches or filters, every matching part is listed on its own.
  */
 import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
 import { matchesPalette } from '../helpers/palette-filter.ts'
@@ -12,12 +13,13 @@ import {
   type IItemRowContext,
   type IPaletteRow
 } from '../helpers/palette-item-rows.ts'
+import { partsOnPath } from '../helpers/canvas-path.ts'
 import { without } from '../helpers/palette-lists.ts'
 import { isNested, nestParts, NO_NESTING, pushItemRows } from '../helpers/palette-nesting.ts'
 import { studioMessages } from '../messages/studio.ts'
 import type { IPaletteState } from '../stores/palette.ts'
 import type { IPaletteFilter } from '../stores/ui.ts'
-import type { IState } from '../types.ts'
+import type { IPage, IState } from '../types.ts'
 import type { IPaletteGroup } from '../types-ext.ts'
 import { computePalette } from './palette.ts'
 
@@ -29,6 +31,21 @@ type IRowContext = IItemRowContext & {
 
 /** One palette scope as `computePalette` lists it. */
 type IPaletteScope = ReturnType<typeof computePalette>['scopes'][number]
+
+/**
+ * Parents whose inner parts are shown: those the user opened in `choices`, and the parts in
+ * `onPath` (used on the path to the selected node) the user did not close. O(path + choices).
+ */
+function openParentsOf(
+  onPath: readonly string[],
+  choices: Readonly<Record<string, boolean>>
+): Set<string> {
+  /** Open parents. */
+  const open = new Set<string>()
+  for (const id of onPath) if (choices[id] !== false) open.add(id)
+  for (const [id, chosen] of Object.entries(choices)) if (chosen) open.add(id)
+  return open
+}
 
 /** Appends the header and parts of `group` that pass the match; returns how many parts passed. */
 function pushGroupRows(
@@ -91,9 +108,10 @@ export function computePaletteView(stores: {
     readonly paletteQuery: string
     readonly paletteFilter: IPaletteFilter
     readonly paletteClosed: readonly string[]
-    readonly paletteOpenParents: readonly string[]
+    readonly paletteParentChoices: Readonly<Record<string, boolean>>
   }
   readonly palette: IPaletteState
+  readonly draft: { readonly page: IPage | undefined; readonly selected: string | undefined }
 }) {
   const locale = normalizeUiLocale(stores.ui.locale)
   /** Lowercase search text. */
@@ -107,7 +125,10 @@ export function computePaletteView(stores: {
     catalog: studioMessages[locale],
     locale,
     closed: stores.ui.paletteClosed,
-    openParents: new Set(stores.ui.paletteOpenParents),
+    openParents: openParentsOf(
+      partsOnPath(stores.draft.page?.root, stores.draft.selected),
+      stores.ui.paletteParentChoices
+    ),
     ...(flat ? NO_NESTING : nestParts(scopes)),
     filter: stores.ui.paletteFilter,
     needle,
@@ -135,7 +156,9 @@ export default defineDerive({
     'ui.paletteQuery',
     'ui.paletteFilter',
     'ui.paletteClosed',
-    'ui.paletteOpenParents',
+    'ui.paletteParentChoices',
+    'draft.page',
+    'draft.selected',
     'palette.favourites',
     'palette.recent'
   ],

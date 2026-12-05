@@ -147,9 +147,10 @@ function paletteView(ui: IPaletteUi = {}, palette: Partial<IPaletteState> = {}) 
       paletteQuery: ui.paletteQuery ?? '',
       paletteFilter: ui.paletteFilter ?? 'all',
       paletteClosed: ui.paletteClosed ?? [],
-      paletteOpenParents: []
+      paletteParentChoices: {}
     },
-    palette: { ...paletteInitial, ...palette }
+    palette: { ...paletteInitial, ...palette },
+    draft: { page: undefined, selected: undefined }
   })
 }
 
@@ -181,6 +182,7 @@ const ORDER_CARD_ROW = {
   nested: false,
   hasSubParts: false,
   subLabel: '',
+  subOpen: false,
   subAria: '',
   previewUrl: '/__preview/?part-preview=order-card&lang=en'
 }

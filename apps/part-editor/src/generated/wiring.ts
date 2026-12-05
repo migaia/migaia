@@ -212,7 +212,7 @@ const sel_fragment_id = (s: IState_fragment) => s.id
 const sel_ui_paletteQuery = (s: IState_ui) => s.paletteQuery
 const sel_ui_paletteFilter = (s: IState_ui) => s.paletteFilter
 const sel_ui_paletteClosed = (s: IState_ui) => s.paletteClosed
-const sel_ui_paletteOpenParents = (s: IState_ui) => s.paletteOpenParents
+const sel_ui_paletteParentChoices = (s: IState_ui) => s.paletteParentChoices
 const sel_palette_favourites = (s: IState_palette) => s.favourites
 const sel_palette_recent = (s: IState_palette) => s.recent
 const sel_ui_overlayPreview = (s: IState_ui) => s.overlayPreview
@@ -657,7 +657,9 @@ export function useDerive_palette_view(params?: Readonly<Record<string, unknown>
   const read_ui_paletteQuery = useSelect(store_ui, sel_ui_paletteQuery)
   const read_ui_paletteFilter = useSelect(store_ui, sel_ui_paletteFilter)
   const read_ui_paletteClosed = useSelect(store_ui, sel_ui_paletteClosed)
-  const read_ui_paletteOpenParents = useSelect(store_ui, sel_ui_paletteOpenParents)
+  const read_ui_paletteParentChoices = useSelect(store_ui, sel_ui_paletteParentChoices)
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
   const read_palette_favourites = useSelect(store_palette, sel_palette_favourites)
   const read_palette_recent = useSelect(store_palette, sel_palette_recent)
   return useMemo(
@@ -670,7 +672,9 @@ export function useDerive_palette_view(params?: Readonly<Record<string, unknown>
               read_ui_paletteQuery,
               read_ui_paletteFilter,
               read_ui_paletteClosed,
-              read_ui_paletteOpenParents,
+              read_ui_paletteParentChoices,
+              read_draft_page,
+              read_draft_selected,
               read_palette_favourites,
               read_palette_recent
             ],
@@ -681,8 +685,9 @@ export function useDerive_palette_view(params?: Readonly<Record<string, unknown>
                 paletteQuery: read_ui_paletteQuery,
                 paletteFilter: read_ui_paletteFilter,
                 paletteClosed: read_ui_paletteClosed,
-                paletteOpenParents: read_ui_paletteOpenParents
+                paletteParentChoices: read_ui_paletteParentChoices
               },
+              draft: { page: read_draft_page, selected: read_draft_selected },
               palette: { favourites: read_palette_favourites, recent: read_palette_recent }
             },
             compute_palette_view as any
@@ -695,8 +700,9 @@ export function useDerive_palette_view(params?: Readonly<Record<string, unknown>
                 paletteQuery: read_ui_paletteQuery,
                 paletteFilter: read_ui_paletteFilter,
                 paletteClosed: read_ui_paletteClosed,
-                paletteOpenParents: read_ui_paletteOpenParents
+                paletteParentChoices: read_ui_paletteParentChoices
               },
+              draft: { page: read_draft_page, selected: read_draft_selected },
               palette: { favourites: read_palette_favourites, recent: read_palette_recent }
             },
             params
@@ -707,7 +713,9 @@ export function useDerive_palette_view(params?: Readonly<Record<string, unknown>
       read_ui_paletteQuery,
       read_ui_paletteFilter,
       read_ui_paletteClosed,
-      read_ui_paletteOpenParents,
+      read_ui_paletteParentChoices,
+      read_draft_page,
+      read_draft_selected,
       read_palette_favourites,
       read_palette_recent,
       params
