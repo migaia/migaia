@@ -2094,7 +2094,7 @@
       "path": "helpers/stored-text.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/stored-text.ts",
-        "line": 60,
+        "line": 86,
         "column": 16
       },
       "origin": "project"
@@ -25558,6 +25558,11 @@
     {
       "from": "helper:stored-text",
       "to": "helper:draft-ops",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:stored-text",
+      "to": "helper:e4-ops",
       "type": "uses-helper"
     },
     {

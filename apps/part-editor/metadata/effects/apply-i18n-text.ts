@@ -11,7 +11,7 @@ import { appendHistoryStep } from '../helpers/e4-ops.ts'
 import { isUnsavedLayoutPage, refreshedPage } from '../helpers/layout-page.ts'
 import { literalTextValue } from '../helpers/nested-text.ts'
 import { pageWithStepText } from '../helpers/step-text.ts'
-import { holdsUnstoredEdits, pageWithStoredText } from '../helpers/stored-text.ts'
+import { draftWithStoredText, holdsUnstoredEdits } from '../helpers/stored-text.ts'
 import type { IEditCommandHttpResult } from '../resources/dev-server.ts'
 import type { IDraftState, II18nUndoMeta } from '../stores/draft.ts'
 import type { IProjectState } from '../stores/project.ts'
@@ -173,11 +173,11 @@ async function commitI18nText(ctx: II18nExecContext, detail: II18nTextDetail): P
       }
     : null
 
-  ctx.stores.draft.update((d) => ({
-    ...d,
-    ...appendHistoryStep(d as unknown as IDraftState, d.page ?? prevPage, undoMeta),
-    page: pageWithStoredText(d.page, storedPage, nodeId, detail)
-  }))
+  /** Text edit as it landed on the server. */
+  const landing = { nodeId, slot: detail, undoMeta }
+  ctx.stores.draft.update(
+    (d) => draftWithStoredText(d as unknown as IDraftState, prevPage, storedPage, landing) as never
+  )
   /** Draft page once the text landed. */
   const landed = (ctx.stores.draft.get() as IDraftState).page
   if (holdsUnstoredEdits(landed, storedPage)) {

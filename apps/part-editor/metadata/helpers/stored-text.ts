@@ -6,7 +6,9 @@
  */
 import { defineHelper } from '@migaia/part-host'
 import { applyNodePatch } from './draft-ops.ts'
+import { appendHistoryStep } from './e4-ops.ts'
 import { locate } from './tree.ts'
+import type { IDraftState, II18nUndoMeta } from '../stores/draft.ts'
 import type { IChain, INode, INodePatch, IPage } from '../types.ts'
 
 /** Slot of a text edit: its kind, prop or aria name, and the event of a step text. */
@@ -55,6 +57,30 @@ export function holdsUnstoredEdits(landed: IPage | undefined, stored: IPage): la
     landed.id === stored.id &&
     JSON.stringify(landed) !== JSON.stringify(stored)
   )
+}
+
+/** Text edit that landed on the server: its node, its slot and the undo record of the edit. */
+export type ILandedText = {
+  readonly nodeId: string
+  readonly slot: IStoredTextSlot
+  readonly undoMeta: II18nUndoMeta | null
+}
+
+/**
+ * Draft `draft` after text edit `landed` was stored: the draft page before it becomes one undo step
+ * (`prevPage` when there is none), and the page takes the stored text slot from `stored`.
+ */
+export function draftWithStoredText(
+  draft: IDraftState,
+  prevPage: IPage,
+  stored: IPage,
+  landed: ILandedText
+): IDraftState {
+  return {
+    ...draft,
+    ...appendHistoryStep(draft, draft.page ?? prevPage, landed.undoMeta),
+    page: pageWithStoredText(draft.page, stored, landed.nodeId, landed.slot)
+  }
 }
 
 export default defineHelper({})

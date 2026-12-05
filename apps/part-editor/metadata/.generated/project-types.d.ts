@@ -631,6 +631,7 @@ export type IProjectUnitExports = {
   readonly 'helper:fragment-param-commit': 'fragmentParamCommit' | 'withoutParamDrafts'
   readonly 'helper:outline-menu': 'menuItems'
   readonly 'helper:palette-classify': 'classifyPartOrigin' | 'buildMaterialUrl'
+  readonly 'helper:stored-text': 'pageWithStoredText' | 'holdsUnstoredEdits' | 'draftWithStoredText'
   readonly 'helper:structure-ops':
     | 'applyBatchNodes'
     | 'applyCopyNode'
