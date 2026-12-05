@@ -34,7 +34,8 @@ const RETIRED_STUDIO_PARTS = [
   'event-step-row',
   'layer-extras-section',
   'expressive-inspector',
-  'layout-editor'
+  'layout-editor',
+  'editor-bar'
 ] as const
 
 describe('retired studio parts', () => {

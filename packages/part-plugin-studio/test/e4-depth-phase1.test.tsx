@@ -23,7 +23,6 @@ import {
   type IPage,
   type IUnit
 } from '../src/runtime-entry.ts'
-import { StudioEditorBar } from '../src/parts/editor-bar/index.tsx'
 
 /** Minimal theme unit exposing `--s*` spacing tokens. */
 const THEME_UNIT: IUnit = {
@@ -173,7 +172,7 @@ describe('Studio E4 Phase 1 workbench depth controls', () => {
     expect(literalField.en).toBe('Save')
   })
 
-  it('renders required E4 Phase 1 test ids across topbar, canvas toolbar, and inspector controls', () => {
+  it('renders required E4 Phase 1 test ids across canvas toolbar and inspector controls', () => {
     const page: IPage = {
       id: 'orders',
       root: {
@@ -185,22 +184,6 @@ describe('Studio E4 Phase 1 workbench depth controls', () => {
         ]
       }
     }
-    const barHtml = renderToStaticMarkup(
-      createElement(
-        TooltipProvider,
-        null,
-        createElement(StudioEditorBar, {
-          locale: 'zh',
-          pageId: 'orders',
-          pageOptions: [{ value: 'orders', label: '订单' }],
-          undoDisabled: true,
-          redoDisabled: true
-        })
-      )
-    )
-    expect(barHtml).toContain('data-testid="editor-topbar"')
-    expect(barHtml).toContain('data-testid="seg-device-width"')
-
     const canvasHtml = renderToStaticMarkup(
       createElement(
         TooltipProvider,

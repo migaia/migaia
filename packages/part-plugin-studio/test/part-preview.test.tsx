@@ -3,12 +3,10 @@
  * `HIDDEN_INSPECTOR_PROPS` filtering (`testId`, `className`, `contentClassName`), and `zh` human
  * part/prop labels.
  */
-import { TooltipProvider } from '@migaia/part-plugin-shadcn/ui/tooltip'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { StudioDeriveRow } from '../src/parts/derive-row/index.tsx'
-import { StudioEditorBar } from '../src/parts/editor-bar/index.tsx'
 import partPreviewPart from '../src/parts/part-preview/index.tsx'
 import { StudioSourceRow } from '../src/parts/source-row/index.tsx'
 import { StudioStoreCard } from '../src/parts/store-card/index.tsx'
@@ -158,7 +156,7 @@ describe('StudioPartPreview and human Inspector labels', () => {
     )
   })
 
-  it('localizes graph kinds, contract rows, page settings, event rows, unit config selectors, and add-page trigger in zh', () => {
+  it('localizes graph kinds, contract rows, page settings, event rows and unit config selectors in zh', () => {
     expect(localizeGraphKind('store', 'zh')).toBe('状态仓库')
     expect(localizeGraphKind('resource-op', 'zh')).toBe('数据操作')
     const contractRows = buildContractRows(
@@ -189,21 +187,5 @@ describe('StudioPartPreview and human Inspector labels', () => {
       label: '类型',
       value: '状态仓库'
     })
-
-    const roBarHtml = renderToStaticMarkup(
-      createElement(
-        TooltipProvider,
-        null,
-        createElement(StudioEditorBar, {
-          locale: 'zh',
-          readOnly: true,
-          pageId: 'orders',
-          pageOptions: [{ value: 'orders', label: '订单' }],
-          onAddPage: () => undefined
-        })
-      )
-    )
-    expect(roBarHtml).toContain('data-testid="editor-add-page-btn"')
-    expect(roBarHtml).toContain('disabled=""')
   })
 })
