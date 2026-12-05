@@ -1,26 +1,11 @@
 /**
  * Named slots in the studio: tree walks (locate, id collection) reach slot nodes, so new ids never
- * collide with them; removing a slot node empties the slot; canvas breadcrumbs pass the owner.
+ * collide with them; removing a slot node empties the slot. The canvas breadcrumbs through slot
+ * owners are covered by the editor canvas view.
  */
 import { describe, expect, it } from 'vitest'
 import { applyRemoveNode, collectIds, locate } from '../src/runtime-entry.ts'
-import type { INode, IPage, IUnit } from '../src/studio-helpers/types.ts'
-
-/** Dialog part declaring a trigger slot. */
-const DIALOG_UNIT: IUnit = {
-  kind: 'part',
-  id: 'shadcn:dialog',
-  path: 'parts/dialog.tsx',
-  config: { props: { open: 'boolean', title: 'string' }, slots: ['trigger'], container: true }
-}
-
-/** Button part. */
-const BUTTON_UNIT: IUnit = {
-  kind: 'part',
-  id: 'shadcn:button',
-  path: 'parts/button.tsx',
-  config: { props: { label: 'string' } }
-}
+import type { INode, IPage } from '../src/studio-helpers/types.ts'
 
 /** Dialog whose trigger slot holds a button, with one content child. */
 const DIALOG: INode = {

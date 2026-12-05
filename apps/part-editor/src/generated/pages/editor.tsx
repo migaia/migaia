@@ -41,6 +41,7 @@ import {
   run_toggle_palette_favourite,
   run_record_palette_drag,
   useDerive_palette,
+  useDerive_canvas_view,
   run_hover_node,
   run_move_free_node,
   run_record_paint,
@@ -193,9 +194,9 @@ const sel_ui_showGrid = (s: IState_ui) => s.showGrid
 const sel_draft_selected = (s: IState_draft) => s.selected
 const sel_draft_hovered = (s: IState_draft) => s.hovered
 const sel_draft_page = (s: IState_draft) => s.page
-const sel_ui_deviceWidth = (s: IState_ui) => s.deviceWidth
 const sel_draft_multiSelectMode = (s: IState_draft) => s.multiSelectMode
 const sel_ui_previewState = (s: IState_ui) => s.previewState
+const sel_ui_overlayPreview = (s: IState_ui) => s.overlayPreview
 const sel_ui_tab = (s: IState_ui) => s.tab
 const sel_ui_resolvedTheme = (s: IState_ui) => s.resolvedTheme
 const sel_ui_datasetDraftKey = (s: IState_ui) => s.datasetDraftKey
@@ -4856,6 +4857,383 @@ const Node_left_rail = memo(function Node_left_rail() {
   )
 })
 
+/** Node "canvas-ruler-tick" · part shadcn:text · pages/editor.json */
+const Node_canvas_ruler_tick = memo(function Node_canvas_ruler_tick(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['text'] as any}
+      className={'shrink-0'}
+    />
+  )
+})
+
+const ATTRS_canvas_rulers = { 'aria-hidden': true } as const
+/** Node "canvas-rulers" · part shadcn:stack · pages/editor.json */
+const Node_canvas_rulers = memo(function Node_canvas_rulers() {
+  const tplRows = (useDerive_canvas_view() as any)?.['rulers']
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      justify={'between'}
+      align={'center'}
+      gap={'0'}
+      testId={'canvas-rulers'}
+      attrs={ATTRS_canvas_rulers}
+      className={
+        'h-5 shrink-0 overflow-hidden border-b border-border/70 bg-sidebar/70 px-6 font-mono text-[9px] text-muted-foreground/75 select-none'
+      }
+    >
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_canvas_ruler_tick
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "canvas-readonly-text" · part shadcn:text · pages/editor.json */
+const Node_canvas_readonly_text = memo(function Node_canvas_readonly_text() {
+  const t = useT(i18n)
+  return <Part_shadcn_text variant={'inherit'} text={t('studio:readOnlyHint')} />
+})
+
+const ATTRS_canvas_readonly = { role: 'status' } as const
+/** Node "canvas-readonly" · part shadcn:stack · pages/editor.json */
+const Node_canvas_readonly = memo(function Node_canvas_readonly() {
+  const cond_0 = (useDerive_canvas_view() as any)?.['readOnly']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      justify={'center'}
+      align={'center'}
+      gap={'2'}
+      testId={'editor-readonly-banner'}
+      attrs={ATTRS_canvas_readonly}
+      className={
+        'shrink-0 border-b border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-800 dark:text-amber-300'
+      }
+    >
+      <Node_canvas_readonly_text />
+    </Part_shadcn_stack>
+  )
+})
+
+const ATTRS_canvas_frame_dot_1 = { 'aria-hidden': true } as const
+/** Node "canvas-frame-dot-1" · part shadcn:stack · pages/editor.json */
+const Node_canvas_frame_dot_1 = memo(function Node_canvas_frame_dot_1() {
+  return (
+    <Part_shadcn_stack
+      attrs={ATTRS_canvas_frame_dot_1}
+      className={'size-2 rounded-full bg-border'}
+    />
+  )
+})
+
+const ATTRS_canvas_frame_dot_2 = { 'aria-hidden': true } as const
+/** Node "canvas-frame-dot-2" · part shadcn:stack · pages/editor.json */
+const Node_canvas_frame_dot_2 = memo(function Node_canvas_frame_dot_2() {
+  return (
+    <Part_shadcn_stack
+      attrs={ATTRS_canvas_frame_dot_2}
+      className={'size-2 rounded-full bg-border'}
+    />
+  )
+})
+
+const ATTRS_canvas_frame_dot_3 = { 'aria-hidden': true } as const
+/** Node "canvas-frame-dot-3" · part shadcn:stack · pages/editor.json */
+const Node_canvas_frame_dot_3 = memo(function Node_canvas_frame_dot_3() {
+  return (
+    <Part_shadcn_stack
+      attrs={ATTRS_canvas_frame_dot_3}
+      className={'size-2 rounded-full bg-border'}
+    />
+  )
+})
+
+/** Node "canvas-frame-label" · part shadcn:text · pages/editor.json */
+const Node_canvas_frame_label = memo(function Node_canvas_frame_label() {
+  const text = (useDerive_canvas_view() as any)?.['frameLabel']
+  return <Part_shadcn_text variant={'inherit'} text={text} className={'ml-2 truncate font-mono'} />
+})
+
+/** Node "canvas-tool-button" · part shadcn:button · pages/editor.json */
+const Node_canvas_tool_button = memo(function Node_canvas_tool_button(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const attr_aria_label = (item as any)?.['label']
+  const attr_aria_pressed = (item as any)?.['pressed']
+  const attr_data_action = (item as any)?.['action']
+  const attrs = useMemo(
+    () => ({
+      'aria-label': attr_aria_label,
+      'aria-pressed': attr_aria_pressed,
+      'data-action': attr_data_action
+    }),
+    [attr_aria_label, attr_aria_pressed, attr_data_action]
+  )
+  const genRef_press = useRef(0)
+  const stepVal_0 = (useDerive_canvas_view() as any)?.['overlayNext']
+  const onPress = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        if ((item as any)?.['action'] === 'move-up') {
+          await run_structure_op({ op: 'move', delta: -1 })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        }
+        if ((item as any)?.['action'] === 'move-down') {
+          await run_structure_op({ op: 'move', delta: 1 })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        }
+        if ((item as any)?.['action'] === 'duplicate') {
+          await run_structure_op({ op: 'copy' })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        }
+        if ((item as any)?.['action'] === 'wrap-fragment') {
+          store_ui.setField('fragmentDraft', { zh: '', en: '', id: '', idEdited: false })
+        }
+        if ((item as any)?.['action'] === 'wrap-fragment') {
+          store_ui.setField('fragmentSaveOpen', true)
+        }
+        if ((item as any)?.['action'] === 'overlay-preview') {
+          store_ui.setField('overlayPreview', stepVal_0)
+        }
+        if ((item as any)?.['action'] === 'delete') {
+          await run_remove_node(detail)
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex, stepVal_0]
+  )
+  return (
+    <Part_shadcn_button
+      size={'sm'}
+      variant={(item as any)?.['variant'] as any}
+      testId={(item as any)?.['testId'] as any}
+      disabled={(item as any)?.['disabled'] as any}
+      label={(item as any)?.['mark'] as any}
+      attrs={attrs}
+      className={(item as any)?.['className'] as any}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "canvas-tool-trigger" · part shadcn:tooltip-trigger · pages/editor.json */
+const Node_canvas_tool_trigger = memo(function Node_canvas_tool_trigger(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_tooltip_trigger>
+      <Node_canvas_tool_button item={item} itemIndex={itemIndex} />
+    </Part_shadcn_tooltip_trigger>
+  )
+})
+
+/** Node "canvas-tool-tip-name" · part shadcn:text · pages/editor.json */
+const Node_canvas_tool_tip_name = memo(function Node_canvas_tool_tip_name(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['label'] as any} />
+})
+
+/** Node "canvas-tool-tip-keys" · part shadcn:kbd · pages/editor.json */
+const Node_canvas_tool_tip_keys = memo(function Node_canvas_tool_tip_keys(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!(item as any)?.['hasKeys']) return null
+  return (
+    <Part_shadcn_kbd
+      keys={(item as any)?.['keys'] as any}
+      className={'rounded bg-background/15 px-1 py-0.5 font-mono text-[10px] leading-none'}
+    />
+  )
+})
+
+/** Node "canvas-tool-tip-head" · part shadcn:stack · pages/editor.json */
+const Node_canvas_tool_tip_head = memo(function Node_canvas_tool_tip_head(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      justify={'between'}
+      gap={'2'}
+      className={'w-full font-medium'}
+    >
+      <Node_canvas_tool_tip_name item={item} itemIndex={itemIndex} />
+      <Node_canvas_tool_tip_keys item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "canvas-tool-tip-desc" · part shadcn:text · pages/editor.json */
+const Node_canvas_tool_tip_desc = memo(function Node_canvas_tool_tip_desc(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['description'] as any}
+      className={'text-[11px] leading-snug opacity-85'}
+    />
+  )
+})
+
+/** Node "canvas-tool-tip-reason" · part shadcn:text · pages/editor.json */
+const Node_canvas_tool_tip_reason = memo(function Node_canvas_tool_tip_reason(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!(item as any)?.['hasReason']) return null
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['reason'] as any}
+      className={'text-[11px] leading-snug text-amber-300'}
+    />
+  )
+})
+
+/** Node "canvas-tool-tip-content" · part shadcn:tooltip-content · pages/editor.json */
+const Node_canvas_tool_tip_content = memo(function Node_canvas_tool_tip_content(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_tooltip_content
+      side={'bottom'}
+      className={'flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left'}
+    >
+      <Node_canvas_tool_tip_head item={item} itemIndex={itemIndex} />
+      <Node_canvas_tool_tip_desc item={item} itemIndex={itemIndex} />
+      <Node_canvas_tool_tip_reason item={item} itemIndex={itemIndex} />
+    </Part_shadcn_tooltip_content>
+  )
+})
+
+/** Node "canvas-tool-tip" · part shadcn:tooltip · pages/editor.json */
+const Node_canvas_tool_tip = memo(function Node_canvas_tool_tip(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_tooltip>
+      <Node_canvas_tool_trigger item={item} itemIndex={itemIndex} />
+      <Node_canvas_tool_tip_content item={item} itemIndex={itemIndex} />
+    </Part_shadcn_tooltip>
+  )
+})
+
+/** Node "canvas-tools" · part shadcn:stack · pages/editor.json */
+const Node_canvas_tools = memo(function Node_canvas_tools() {
+  const tplRows = (useDerive_canvas_view() as any)?.['tools']
+  return (
+    <Part_shadcn_stack direction={'row'} align={'center'} gap={'0'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_canvas_tool_tip
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "canvas-selection-toolbar" · part shadcn:stack · pages/editor.json */
+const Node_canvas_selection_toolbar = memo(function Node_canvas_selection_toolbar() {
+  const cond_0 = (useDerive_canvas_view() as any)?.['hasToolbar']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      align={'center'}
+      gap={'0'}
+      testId={'canvas-selection-toolbar'}
+      className={'relative ml-auto rounded border border-border bg-popover px-0.5'}
+    >
+      <Node_canvas_tools />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "canvas-frame-head" · part shadcn:stack · pages/editor.json */
+const Node_canvas_frame_head = memo(function Node_canvas_frame_head() {
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      align={'center'}
+      gap={'1.5'}
+      className={
+        'h-7 shrink-0 border-b border-border bg-muted/50 px-3 text-[11px] text-muted-foreground'
+      }
+    >
+      <Node_canvas_frame_dot_1 />
+      <Node_canvas_frame_dot_2 />
+      <Node_canvas_frame_dot_3 />
+      <Node_canvas_frame_label />
+      <Node_canvas_selection_toolbar />
+    </Part_shadcn_stack>
+  )
+})
+
 /** Node "canvas-stage" · part studio:canvas · pages/editor.json */
 const Node_canvas_stage = memo(function Node_canvas_stage() {
   const t = useT(i18n)
@@ -4877,12 +5255,12 @@ const Node_canvas_stage = memo(function Node_canvas_stage() {
   const hovered = useSelect(store_draft, sel_draft_hovered)
   const page = useSelect(store_draft, sel_draft_page)
   const units = (useDerive_toolbar_view() as any)?.['units']
-  const deviceWidth = useSelect(store_ui, sel_ui_deviceWidth)
   const multiSelectMode = useSelect(store_draft, sel_draft_multiSelectMode)
   const previewState = useSelect(store_ui, sel_ui_previewState)
   const writePhase = (useDerive_toolbar_view() as any)?.['statusPhase']
   const locale = useSelect(store_ui, sel_ui_locale)
   const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
+  const overlayPreview = useSelect(store_ui, sel_ui_overlayPreview)
   const genRef_select = useRef(0)
   const onSelect = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_select.current
@@ -4960,6 +5338,13 @@ const Node_canvas_stage = memo(function Node_canvas_stage() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  const onOverlayClosed = useCallback(async (_detail?: unknown) => {
+    try {
+      store_ui.setField('overlayPreview', '')
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   return (
     <NodeErrorBoundary fallbackText={'Preview canvas failed to render'}>
       <Part_studio_canvas
@@ -4974,12 +5359,12 @@ const Node_canvas_stage = memo(function Node_canvas_stage() {
         hovered={hovered}
         page={page}
         units={units}
-        deviceWidth={deviceWidth}
         multiSelectMode={multiSelectMode}
         previewState={previewState}
         writePhase={writePhase}
         locale={locale}
         readOnly={readOnly}
+        overlayPreview={overlayPreview}
         onSelect={onSelect}
         onHover={onHover}
         onDropPart={onDropPart}
@@ -4987,8 +5372,176 @@ const Node_canvas_stage = memo(function Node_canvas_stage() {
         onPaint={onPaint}
         onStructureAction={onStructureAction}
         onRemoveNode={onRemoveNode}
+        onOverlayClosed={onOverlayClosed}
       />
     </NodeErrorBoundary>
+  )
+})
+
+/** Node "canvas-device-frame" · part shadcn:stack · pages/editor.json */
+const Node_canvas_device_frame = memo(function Node_canvas_device_frame() {
+  const className = (useDerive_canvas_view() as any)?.['frameClass']
+  const attr_data_device_width = (useDerive_canvas_view() as any)?.['deviceKey']
+  const attrs = useMemo(
+    () => ({ 'data-device-width': attr_data_device_width }),
+    [attr_data_device_width]
+  )
+  return (
+    <Part_shadcn_stack gap={'0'} testId={'canvas-device-frame'} attrs={attrs} className={className}>
+      <Node_canvas_frame_head />
+      <Node_canvas_stage />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "canvas-frame-stage" · part shadcn:stack · pages/editor.json */
+const Node_canvas_frame_stage = memo(function Node_canvas_frame_stage() {
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      justify={'center'}
+      align={'stretch'}
+      gap={'0'}
+      padding={'3'}
+      className={'relative min-h-0 flex-1 overflow-auto'}
+    >
+      <Node_canvas_device_frame />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "canvas-page-crumb" · part shadcn:text · pages/editor.json */
+const Node_canvas_page_crumb = memo(function Node_canvas_page_crumb() {
+  const cond_0 = (useDerive_canvas_view() as any)?.['hasPath']
+  const text = (useDerive_canvas_view() as any)?.['pageCrumb']
+  if (cond_0) return null
+  return <Part_shadcn_text variant={'inherit'} text={text} />
+})
+
+const ATTRS_canvas_crumb_separator = { 'aria-hidden': true } as const
+/** Node "canvas-crumb-separator" · part shadcn:text · pages/editor.json */
+const Node_canvas_crumb_separator = memo(function Node_canvas_crumb_separator(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!(item as any)?.['showSeparator']) return null
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['separator'] as any}
+      attrs={ATTRS_canvas_crumb_separator}
+    />
+  )
+})
+
+/** Node "canvas-crumb-button" · part shadcn:button · pages/editor.json */
+const Node_canvas_crumb_button = memo(function Node_canvas_crumb_button(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_select_node({ id: (item as any)?.['id'], scroll: true })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_button
+      size={'sm'}
+      variant={'ghost'}
+      label={(item as any)?.['id'] as any}
+      className={(item as any)?.['className'] as any}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "canvas-crumb" · part shadcn:stack · pages/editor.json */
+const Node_canvas_crumb = memo(function Node_canvas_crumb(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack direction={'row'} align={'center'} gap={'1'} className={'shrink-0'}>
+      <Node_canvas_crumb_separator item={item} itemIndex={itemIndex} />
+      <Node_canvas_crumb_button item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "canvas-crumbs" · part shadcn:stack · pages/editor.json */
+const Node_canvas_crumbs = memo(function Node_canvas_crumbs() {
+  const cond_0 = (useDerive_canvas_view() as any)?.['hasPath']
+  const tplRows = (useDerive_canvas_view() as any)?.['breadcrumbs']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack direction={'row'} align={'center'} gap={'1'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_canvas_crumb
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "canvas-breadcrumbs" · part shadcn:stack · pages/editor.json */
+const Node_canvas_breadcrumbs = memo(function Node_canvas_breadcrumbs() {
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      align={'center'}
+      gap={'1'}
+      testId={'canvas-breadcrumbs'}
+      className={
+        'h-7 shrink-0 overflow-x-auto border-t border-border bg-sidebar/80 px-3 font-mono text-[11px] text-muted-foreground'
+      }
+    >
+      <Node_canvas_page_crumb />
+      <Node_canvas_crumbs />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "canvas" · part shadcn:stack · pages/editor.json */
+const Node_canvas = memo(function Node_canvas() {
+  return (
+    <Part_shadcn_stack
+      gap={'0'}
+      element={'main'}
+      className={'relative min-h-0 flex-1 overflow-hidden bg-muted/35'}
+    >
+      <Node_canvas_rulers />
+      <Node_canvas_readonly />
+      <Node_canvas_frame_stage />
+      <Node_canvas_breadcrumbs />
+    </Part_shadcn_stack>
   )
 })
 
@@ -16601,7 +17154,7 @@ const Node_studio_root = memo(function Node_studio_root() {
     <Part_studio_shell onUndo={onUndo} onRedo={onRedo} onEscape={onEscape}>
       <Node_toolbar />
       <Node_left_rail />
-      <Node_canvas_stage />
+      <Node_canvas />
       <Node_right_rail />
     </Part_studio_shell>
   )

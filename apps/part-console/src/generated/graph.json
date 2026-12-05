@@ -8023,7 +8023,7 @@
       "path": "packages/part-plugin-studio/src/parts/canvas/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/canvas/index.tsx",
-        "line": 175,
+        "line": 89,
         "column": 8
       },
       "origin": "plugin",
@@ -8034,7 +8034,6 @@
         "frameKey": "number",
         "selectMode": "boolean",
         "showGrid": "boolean",
-        "deviceWidth": "string",
         "locale": "string",
         "readOnly": "boolean",
         "multiSelectMode": "boolean",
@@ -8046,7 +8045,8 @@
         "hovered": "string",
         "page": "object",
         "units": "array",
-        "overlay": "object"
+        "overlay": "object",
+        "overlayPreview": "string"
       }
     },
     {

@@ -11,6 +11,7 @@ export type IProjectStoreId =
   | 'presets'
   | 'ui'
 export type IProjectDeriveId =
+  | 'canvas-view'
   | 'data-view'
   | 'layer-extras-view'
   | 'page-settings-view'
@@ -428,6 +429,7 @@ export type IProjectUnitExports = {
   readonly 'store:palette': 'initial'
   readonly 'store:presets': 'initial'
   readonly 'store:ui': 'initial'
+  readonly 'derive:canvas-view': 'computeCanvasView'
   readonly 'derive:data-view': 'computeDataView'
   readonly 'derive:layer-extras-view': 'computeLayerExtrasView'
   readonly 'derive:page-settings-view': 'computePageSettingsView'
@@ -544,6 +546,7 @@ export type IProjectUnitExports = {
   readonly 'hook:live-tick': 'useLiveTick'
   readonly 'helper:message-catalogs': 'buildMessageCatalogs'
   readonly 'helper:step-edit-ui': 'markDraftCommitted' | 'firstUnitIds' | 'stepEditUi'
+  readonly 'helper:canvas-tool-specs': 'TOOLS'
   readonly 'helper:designer-status': 'writingStatus' | 'writtenStatus'
   readonly 'helper:dataset-keys': 'isDatasetKeyAllowed' | 'datasetRows'
   readonly 'helper:extras-sections': 'extrasSections'
@@ -578,6 +581,7 @@ export type IProjectUnitExports = {
     | 'removeChainStep'
     | 'replaceChainStep'
     | 'updateChainModifierMs'
+  readonly 'helper:canvas-frame': 'rulerRows' | 'deviceFrame'
   readonly 'helper:fragment-param-fields': 'fragmentDraftKey' | 'draftOr' | 'fragmentParamFields'
   readonly 'helper:text-draft': 'draftTextValues' | 'markTextCommitted'
   readonly 'helper:draft-write-order': 'draftWriteOrder'
@@ -651,6 +655,7 @@ export type IProjectUnitExports = {
     | 'routeOf'
     | 'editedDraft'
     | 'submittedRoute'
+  readonly 'helper:canvas-path': 'breadcrumbRows'
   readonly 'helper:extras-section-specs': 'SECTIONS'
   readonly 'helper:step-arg-items': 'argItem'
   readonly 'helper:step-text': 'pageWithStepText'
@@ -689,6 +694,7 @@ export type IProjectUnitExports = {
     | 'normalizePageSettingsChange'
     | 'routeDraftAfterWrite'
   readonly 'helper:step-unit-list': 'isUnitKind' | 'addChoices' | 'unitChips'
+  readonly 'helper:canvas-tools': 'toolRows'
   readonly 'helper:palette-category': 'resolvePaletteCategory'
   readonly 'helper:layout-choices':
     | 'layoutButtons'
@@ -1595,6 +1601,11 @@ export type IProjectEffectContext<Id extends keyof IProjectEffectContextMap> =
   IProjectEffectContextMap[Id]
 
 export type IProjectDeriveDepsMap = {
+  readonly 'canvas-view': {
+    readonly draft: IProjectStoreState_draft
+    readonly project: IProjectStoreState_project
+    readonly ui: IProjectStoreState_ui
+  }
   readonly 'data-view': {
     readonly project: IProjectStoreState_project
     readonly ui: IProjectStoreState_ui

@@ -4098,96 +4098,647 @@
         ]
       },
       {
-        "id": "canvas-stage",
-        "part": "studio:canvas",
+        "id": "canvas",
+        "part": "shadcn:stack",
+        "className": "relative min-h-0 flex-1 overflow-hidden bg-muted/35",
         "props": {
-          "waitingLabel": {
-            "$t": "studio:previewWaiting"
-          }
+          "gap": "0",
+          "element": "main"
         },
-        "boundary": {
-          "fallbackText": "Preview canvas failed to render"
-        },
-        "hooks": [
+        "children": [
           {
-            "use": "canvas-overlay",
-            "as": "overlay"
+            "id": "canvas-rulers",
+            "part": "shadcn:stack",
+            "className": "h-5 shrink-0 overflow-hidden border-b border-border/70 bg-sidebar/70 px-6 font-mono text-[9px] text-muted-foreground/75 select-none",
+            "aria": {
+              "hidden": true
+            },
+            "props": {
+              "direction": "row",
+              "justify": "between",
+              "align": "center",
+              "gap": "0",
+              "testId": "canvas-rulers"
+            },
+            "template": {
+              "rows": {
+                "derive": "canvas-view",
+                "select": "rulers"
+              },
+              "itemKey": "key"
+            },
+            "children": [
+              {
+                "id": "canvas-ruler-tick",
+                "part": "shadcn:text",
+                "className": "shrink-0",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$item": "text"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "canvas-readonly",
+            "part": "shadcn:stack",
+            "className": "shrink-0 border-b border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-800 dark:text-amber-300",
+            "when": {
+              "derive": "canvas-view",
+              "select": "readOnly"
+            },
+            "aria": {
+              "role": "status"
+            },
+            "props": {
+              "direction": "row",
+              "justify": "center",
+              "align": "center",
+              "gap": "2",
+              "testId": "editor-readonly-banner"
+            },
+            "children": [
+              {
+                "id": "canvas-readonly-text",
+                "part": "shadcn:text",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$t": "studio:readOnlyHint"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "canvas-frame-stage",
+            "part": "shadcn:stack",
+            "className": "relative min-h-0 flex-1 overflow-auto",
+            "props": {
+              "direction": "row",
+              "justify": "center",
+              "align": "stretch",
+              "gap": "0",
+              "padding": "3"
+            },
+            "children": [
+              {
+                "id": "canvas-device-frame",
+                "part": "shadcn:stack",
+                "data": {
+                  "device-width": {
+                    "derive": "canvas-view",
+                    "select": "deviceKey"
+                  }
+                },
+                "props": {
+                  "gap": "0",
+                  "testId": "canvas-device-frame"
+                },
+                "bind": {
+                  "className": {
+                    "derive": "canvas-view",
+                    "select": "frameClass"
+                  }
+                },
+                "children": [
+                  {
+                    "id": "canvas-frame-head",
+                    "part": "shadcn:stack",
+                    "className": "h-7 shrink-0 border-b border-border bg-muted/50 px-3 text-[11px] text-muted-foreground",
+                    "props": {
+                      "direction": "row",
+                      "align": "center",
+                      "gap": "1.5"
+                    },
+                    "children": [
+                      {
+                        "id": "canvas-frame-dot-1",
+                        "part": "shadcn:stack",
+                        "className": "size-2 rounded-full bg-border",
+                        "aria": {
+                          "hidden": true
+                        }
+                      },
+                      {
+                        "id": "canvas-frame-dot-2",
+                        "part": "shadcn:stack",
+                        "className": "size-2 rounded-full bg-border",
+                        "aria": {
+                          "hidden": true
+                        }
+                      },
+                      {
+                        "id": "canvas-frame-dot-3",
+                        "part": "shadcn:stack",
+                        "className": "size-2 rounded-full bg-border",
+                        "aria": {
+                          "hidden": true
+                        }
+                      },
+                      {
+                        "id": "canvas-frame-label",
+                        "part": "shadcn:text",
+                        "className": "ml-2 truncate font-mono",
+                        "props": {
+                          "variant": "inherit"
+                        },
+                        "bind": {
+                          "text": {
+                            "derive": "canvas-view",
+                            "select": "frameLabel"
+                          }
+                        }
+                      },
+                      {
+                        "id": "canvas-selection-toolbar",
+                        "part": "shadcn:stack",
+                        "className": "relative ml-auto rounded border border-border bg-popover px-0.5",
+                        "when": {
+                          "derive": "canvas-view",
+                          "select": "hasToolbar"
+                        },
+                        "props": {
+                          "direction": "row",
+                          "align": "center",
+                          "gap": "0",
+                          "testId": "canvas-selection-toolbar"
+                        },
+                        "children": [
+                          {
+                            "id": "canvas-tools",
+                            "part": "shadcn:stack",
+                            "props": {
+                              "direction": "row",
+                              "align": "center",
+                              "gap": "0"
+                            },
+                            "template": {
+                              "rows": {
+                                "derive": "canvas-view",
+                                "select": "tools"
+                              },
+                              "itemKey": "key"
+                            },
+                            "children": [
+                              {
+                                "id": "canvas-tool-tip",
+                                "part": "shadcn:tooltip",
+                                "children": [
+                                  {
+                                    "id": "canvas-tool-trigger",
+                                    "part": "shadcn:tooltip-trigger",
+                                    "children": [
+                                      {
+                                        "id": "canvas-tool-button",
+                                        "part": "shadcn:button",
+                                        "aria": {
+                                          "label": {
+                                            "$item": "label"
+                                          },
+                                          "pressed": {
+                                            "$item": "pressed"
+                                          }
+                                        },
+                                        "data": {
+                                          "action": {
+                                            "$item": "action"
+                                          }
+                                        },
+                                        "props": {
+                                          "size": "sm",
+                                          "variant": {
+                                            "$item": "variant"
+                                          },
+                                          "className": {
+                                            "$item": "className"
+                                          },
+                                          "testId": {
+                                            "$item": "testId"
+                                          },
+                                          "disabled": {
+                                            "$item": "disabled"
+                                          },
+                                          "label": {
+                                            "$item": "mark"
+                                          }
+                                        },
+                                        "on": {
+                                          "press": {
+                                            "steps": [
+                                              {
+                                                "when": {
+                                                  "$eq": [
+                                                    {
+                                                      "$item": "action"
+                                                    },
+                                                    "move-up"
+                                                  ]
+                                                },
+                                                "effect": "structure-op",
+                                                "args": {
+                                                  "op": "move",
+                                                  "delta": -1
+                                                }
+                                              },
+                                              {
+                                                "when": {
+                                                  "$eq": [
+                                                    {
+                                                      "$item": "action"
+                                                    },
+                                                    "move-down"
+                                                  ]
+                                                },
+                                                "effect": "structure-op",
+                                                "args": {
+                                                  "op": "move",
+                                                  "delta": 1
+                                                }
+                                              },
+                                              {
+                                                "when": {
+                                                  "$eq": [
+                                                    {
+                                                      "$item": "action"
+                                                    },
+                                                    "duplicate"
+                                                  ]
+                                                },
+                                                "effect": "structure-op",
+                                                "args": {
+                                                  "op": "copy"
+                                                }
+                                              },
+                                              {
+                                                "when": {
+                                                  "$eq": [
+                                                    {
+                                                      "$item": "action"
+                                                    },
+                                                    "wrap-fragment"
+                                                  ]
+                                                },
+                                                "set": {
+                                                  "store": "ui",
+                                                  "select": "fragmentDraft"
+                                                },
+                                                "value": {
+                                                  "zh": "",
+                                                  "en": "",
+                                                  "id": "",
+                                                  "idEdited": false
+                                                }
+                                              },
+                                              {
+                                                "when": {
+                                                  "$eq": [
+                                                    {
+                                                      "$item": "action"
+                                                    },
+                                                    "wrap-fragment"
+                                                  ]
+                                                },
+                                                "set": {
+                                                  "store": "ui",
+                                                  "select": "fragmentSaveOpen"
+                                                },
+                                                "value": true
+                                              },
+                                              {
+                                                "when": {
+                                                  "$eq": [
+                                                    {
+                                                      "$item": "action"
+                                                    },
+                                                    "overlay-preview"
+                                                  ]
+                                                },
+                                                "set": {
+                                                  "store": "ui",
+                                                  "select": "overlayPreview"
+                                                },
+                                                "value": {
+                                                  "derive": "canvas-view",
+                                                  "select": "overlayNext"
+                                                }
+                                              },
+                                              {
+                                                "when": {
+                                                  "$eq": [
+                                                    {
+                                                      "$item": "action"
+                                                    },
+                                                    "delete"
+                                                  ]
+                                                },
+                                                "effect": "remove-node"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "id": "canvas-tool-tip-content",
+                                    "part": "shadcn:tooltip-content",
+                                    "className": "flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left",
+                                    "props": {
+                                      "side": "bottom"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "canvas-tool-tip-head",
+                                        "part": "shadcn:stack",
+                                        "className": "w-full font-medium",
+                                        "props": {
+                                          "direction": "row",
+                                          "justify": "between",
+                                          "gap": "2"
+                                        },
+                                        "children": [
+                                          {
+                                            "id": "canvas-tool-tip-name",
+                                            "part": "shadcn:text",
+                                            "props": {
+                                              "variant": "inherit",
+                                              "text": {
+                                                "$item": "label"
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "id": "canvas-tool-tip-keys",
+                                            "part": "shadcn:kbd",
+                                            "className": "rounded bg-background/15 px-1 py-0.5 font-mono text-[10px] leading-none",
+                                            "when": {
+                                              "$item": "hasKeys"
+                                            },
+                                            "props": {
+                                              "keys": {
+                                                "$item": "keys"
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "id": "canvas-tool-tip-desc",
+                                        "part": "shadcn:text",
+                                        "className": "text-[11px] leading-snug opacity-85",
+                                        "props": {
+                                          "variant": "inherit",
+                                          "text": {
+                                            "$item": "description"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "id": "canvas-tool-tip-reason",
+                                        "part": "shadcn:text",
+                                        "className": "text-[11px] leading-snug text-amber-300",
+                                        "when": {
+                                          "$item": "hasReason"
+                                        },
+                                        "props": {
+                                          "variant": "inherit",
+                                          "text": {
+                                            "$item": "reason"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "canvas-stage",
+                    "part": "studio:canvas",
+                    "props": {
+                      "waitingLabel": {
+                        "$t": "studio:previewWaiting"
+                      }
+                    },
+                    "boundary": {
+                      "fallbackText": "Preview canvas failed to render"
+                    },
+                    "hooks": [
+                      {
+                        "use": "canvas-overlay",
+                        "as": "overlay"
+                      }
+                    ],
+                    "bind": {
+                      "overlay": {
+                        "hook": "overlay"
+                      },
+                      "src": {
+                        "derive": "toolbar-view",
+                        "select": "previewUrl"
+                      },
+                      "frameKey": {
+                        "store": "ui",
+                        "select": "frameKey"
+                      },
+                      "selectMode": {
+                        "store": "ui",
+                        "select": "selectMode"
+                      },
+                      "showGrid": {
+                        "store": "ui",
+                        "select": "showGrid"
+                      },
+                      "dragPart": {
+                        "store": "draft",
+                        "select": "dragPart"
+                      },
+                      "selected": {
+                        "store": "draft",
+                        "select": "selected"
+                      },
+                      "hovered": {
+                        "store": "draft",
+                        "select": "hovered"
+                      },
+                      "page": {
+                        "store": "draft",
+                        "select": "page"
+                      },
+                      "units": {
+                        "derive": "toolbar-view",
+                        "select": "units"
+                      },
+                      "multiSelectMode": {
+                        "store": "draft",
+                        "select": "multiSelectMode"
+                      },
+                      "previewState": {
+                        "store": "ui",
+                        "select": "previewState"
+                      },
+                      "writePhase": {
+                        "derive": "toolbar-view",
+                        "select": "statusPhase"
+                      },
+                      "locale": {
+                        "store": "ui",
+                        "select": "locale"
+                      },
+                      "readOnly": {
+                        "derive": "toolbar-view",
+                        "select": "readOnly"
+                      },
+                      "overlayPreview": {
+                        "store": "ui",
+                        "select": "overlayPreview"
+                      }
+                    },
+                    "on": {
+                      "select": "select-node",
+                      "hover": "hover-node",
+                      "dropPart": "insert-node",
+                      "moveFree": "move-free-node",
+                      "paint": "record-paint",
+                      "structureAction": "structure-op",
+                      "removeNode": "remove-node",
+                      "overlayClosed": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "overlayPreview"
+                            },
+                            "value": ""
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "canvas-breadcrumbs",
+            "part": "shadcn:stack",
+            "className": "h-7 shrink-0 overflow-x-auto border-t border-border bg-sidebar/80 px-3 font-mono text-[11px] text-muted-foreground",
+            "props": {
+              "direction": "row",
+              "align": "center",
+              "gap": "1",
+              "testId": "canvas-breadcrumbs"
+            },
+            "children": [
+              {
+                "id": "canvas-page-crumb",
+                "part": "shadcn:text",
+                "when": {
+                  "$not": {
+                    "derive": "canvas-view",
+                    "select": "hasPath"
+                  }
+                },
+                "props": {
+                  "variant": "inherit"
+                },
+                "bind": {
+                  "text": {
+                    "derive": "canvas-view",
+                    "select": "pageCrumb"
+                  }
+                }
+              },
+              {
+                "id": "canvas-crumbs",
+                "part": "shadcn:stack",
+                "when": {
+                  "derive": "canvas-view",
+                  "select": "hasPath"
+                },
+                "props": {
+                  "direction": "row",
+                  "align": "center",
+                  "gap": "1"
+                },
+                "template": {
+                  "rows": {
+                    "derive": "canvas-view",
+                    "select": "breadcrumbs"
+                  },
+                  "itemKey": "key"
+                },
+                "children": [
+                  {
+                    "id": "canvas-crumb",
+                    "part": "shadcn:stack",
+                    "className": "shrink-0",
+                    "props": {
+                      "direction": "row",
+                      "align": "center",
+                      "gap": "1"
+                    },
+                    "children": [
+                      {
+                        "id": "canvas-crumb-separator",
+                        "part": "shadcn:text",
+                        "when": {
+                          "$item": "showSeparator"
+                        },
+                        "aria": {
+                          "hidden": true
+                        },
+                        "props": {
+                          "variant": "inherit",
+                          "text": {
+                            "$item": "separator"
+                          }
+                        }
+                      },
+                      {
+                        "id": "canvas-crumb-button",
+                        "part": "shadcn:button",
+                        "props": {
+                          "size": "sm",
+                          "variant": "ghost",
+                          "className": {
+                            "$item": "className"
+                          },
+                          "label": {
+                            "$item": "id"
+                          }
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "select-node",
+                                "args": {
+                                  "id": {
+                                    "$item": "id"
+                                  },
+                                  "scroll": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
-        ],
-        "bind": {
-          "overlay": {
-            "hook": "overlay"
-          },
-          "src": {
-            "derive": "toolbar-view",
-            "select": "previewUrl"
-          },
-          "frameKey": {
-            "store": "ui",
-            "select": "frameKey"
-          },
-          "selectMode": {
-            "store": "ui",
-            "select": "selectMode"
-          },
-          "showGrid": {
-            "store": "ui",
-            "select": "showGrid"
-          },
-          "dragPart": {
-            "store": "draft",
-            "select": "dragPart"
-          },
-          "selected": {
-            "store": "draft",
-            "select": "selected"
-          },
-          "hovered": {
-            "store": "draft",
-            "select": "hovered"
-          },
-          "page": {
-            "store": "draft",
-            "select": "page"
-          },
-          "units": {
-            "derive": "toolbar-view",
-            "select": "units"
-          },
-          "deviceWidth": {
-            "store": "ui",
-            "select": "deviceWidth"
-          },
-          "multiSelectMode": {
-            "store": "draft",
-            "select": "multiSelectMode"
-          },
-          "previewState": {
-            "store": "ui",
-            "select": "previewState"
-          },
-          "writePhase": {
-            "derive": "toolbar-view",
-            "select": "statusPhase"
-          },
-          "locale": {
-            "store": "ui",
-            "select": "locale"
-          },
-          "readOnly": {
-            "derive": "toolbar-view",
-            "select": "readOnly"
-          }
-        },
-        "on": {
-          "select": "select-node",
-          "hover": "hover-node",
-          "dropPart": "insert-node",
-          "moveFree": "move-free-node",
-          "paint": "record-paint",
-          "structureAction": "structure-op",
-          "removeNode": "remove-node"
-        }
+        ]
       },
       {
         "id": "right-rail",

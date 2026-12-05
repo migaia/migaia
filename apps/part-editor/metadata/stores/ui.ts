@@ -193,6 +193,8 @@ export type IUiState = {
   readonly pageTextDraft: ITextDraft
   /** True while the save-as-fragment dialog is open. */
   readonly fragmentSaveOpen: boolean
+  /** Overlay node previewed open in the canvas frame only; empty when none is. Nothing is saved. */
+  readonly overlayPreview: string
   /** Names and id typed into the save-as-fragment dialog. */
   readonly fragmentDraft: IFragmentDraft
   /** Row keys (`<event>:<step path>`) of the steps whose control-flow area is open. */
@@ -257,6 +259,7 @@ export const initial: IUiState = {
   pageRouteDraft: { pageId: '', base: '', text: '' },
   pageTextDraft: { nodeId: '', name: '', zh: '', en: '', committed: false },
   fragmentSaveOpen: false,
+  overlayPreview: '',
   fragmentDraft: { zh: '', en: '', id: '', idEdited: false },
   stepMore: [],
   stepPalette: null,

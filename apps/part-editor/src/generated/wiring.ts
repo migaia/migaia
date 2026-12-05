@@ -37,6 +37,7 @@ import { computeDesignerView as compute_designer_view } from '../../metadata/der
 import { computeFragmentsView as compute_fragments_view } from '../../metadata/derives/fragments-view.ts'
 import { computePaletteView as compute_palette_view } from '../../metadata/derives/palette-view.ts'
 import { computePalette as compute_palette } from '../../metadata/derives/palette.ts'
+import { computeCanvasView as compute_canvas_view } from '../../metadata/derives/canvas-view.ts'
 import { computeSelection as compute_selection } from '../../metadata/derives/selection.ts'
 import { computePropFieldView as compute_prop_field_view } from '../../metadata/derives/prop-field-view.ts'
 import { computeFragmentParamView as compute_fragment_param_view } from '../../metadata/derives/fragment-param-view.ts'
@@ -200,6 +201,7 @@ const sel_ui_paletteFilter = (s: IState_ui) => s.paletteFilter
 const sel_ui_paletteClosed = (s: IState_ui) => s.paletteClosed
 const sel_palette_favourites = (s: IState_palette) => s.favourites
 const sel_palette_recent = (s: IState_palette) => s.recent
+const sel_ui_overlayPreview = (s: IState_ui) => s.overlayPreview
 const sel_ui_addedEvents = (s: IState_ui) => s.addedEvents
 const sel_ui_propTextDraft = (s: IState_ui) => s.propTextDraft
 const sel_ui_fragmentParamDrafts = (s: IState_ui) => s.fragmentParamDrafts
@@ -579,6 +581,60 @@ export function useDerive_palette(params?: Readonly<Record<string, unknown>>) {
             params
           ),
     [read_project_state, read_ui_locale, params]
+  )
+}
+export function useDerive_canvas_view(params?: Readonly<Record<string, unknown>>) {
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_deviceWidth = useSelect(store_ui, sel_ui_deviceWidth)
+  const read_ui_overlayPreview = useSelect(store_ui, sel_ui_overlayPreview)
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_canvas_view as any)({
+            draft: { page: read_draft_page, selected: read_draft_selected },
+            project: {
+              projectId: read_project_projectId,
+              projects: read_project_projects,
+              state: read_project_state
+            },
+            ui: {
+              locale: read_ui_locale,
+              deviceWidth: read_ui_deviceWidth,
+              overlayPreview: read_ui_overlayPreview
+            }
+          })
+        : (compute_canvas_view as any)(
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: {
+                locale: read_ui_locale,
+                deviceWidth: read_ui_deviceWidth,
+                overlayPreview: read_ui_overlayPreview
+              }
+            },
+            params
+          ),
+    [
+      read_draft_page,
+      read_draft_selected,
+      read_project_projectId,
+      read_project_projects,
+      read_project_state,
+      read_ui_locale,
+      read_ui_deviceWidth,
+      read_ui_overlayPreview,
+      params
+    ]
   )
 }
 export function useDerive_selection(params?: Readonly<Record<string, unknown>>) {
