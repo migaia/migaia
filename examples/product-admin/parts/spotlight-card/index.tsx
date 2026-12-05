@@ -1,23 +1,9 @@
 /**
- * Pointer-tracking radial spotlight card component with optional header, children slot, and press
+ * Pointer-tracking radial spotlight card with a title, a subtitle, a children slot and a press
  * event.
  */
-import { definePart } from '@migaia/part-host'
-import {
-  useRef,
-  useState,
-  type CSSProperties,
-  type KeyboardEvent,
-  type PointerEvent,
-  type ReactNode
-} from 'react'
-
-/** Tracked pointer spotlight coordinates and visibility state. */
-type ISpotlightState = {
-  readonly x: number
-  readonly y: number
-  readonly active: boolean
-}
+import { definePart, type IRootProps } from '@migaia/part-host'
+import type { KeyboardEvent, PointerEvent, ReactNode } from 'react'
 
 /** Props accepted by `SpotlightCard`. */
 export type ISpotlightCardProps = {
@@ -27,85 +13,52 @@ export type ISpotlightCardProps = {
   readonly children?: ReactNode
   readonly testId?: string
   readonly onPress?: () => void
-  readonly attrs?: Readonly<Record<string, unknown>>
-  readonly style?: CSSProperties
-  readonly className?: string
+} & IRootProps
+
+/**
+ * Moves the glow to the pointer by writing its card-relative position into the card's own CSS
+ * variables; the glow layer reads them, so no component state is kept.
+ */
+function followPointer(event: PointerEvent<HTMLDivElement>): void {
+  /** Card box for the card-relative pointer offset. */
+  const rect = event.currentTarget.getBoundingClientRect()
+  event.currentTarget.style.setProperty('--spot-x', `${event.clientX - rect.left}px`)
+  event.currentTarget.style.setProperty('--spot-y', `${event.clientY - rect.top}px`)
 }
 
-/** Default translucent cyan-sky radial highlight color. */
-const DEFAULT_SPOTLIGHT_COLOR = 'rgba(56, 189, 248, 0.24)'
-/** Initial hidden spotlight state prior to pointer entry. */
-const INITIAL_SPOTLIGHT: ISpotlightState = { x: 0, y: 0, active: false }
-
-/** Computes pointer coordinates relative to the card bounding rectangle. */
-function measurePointerOffset(
-  el: HTMLDivElement | null,
-  event: PointerEvent<HTMLDivElement>
-): ISpotlightState {
-  if (!el) return INITIAL_SPOTLIGHT
-  /** Card viewport bounding box for local offset calculation. */
-  const rect = el.getBoundingClientRect()
-  return { x: event.clientX - rect.left, y: event.clientY - rect.top, active: true }
+/** Presses the card on Enter or Space, as a native button does. */
+function pressOnKey(event: KeyboardEvent<HTMLDivElement>, onPress?: () => void): void {
+  if (event.key !== 'Enter' && event.key !== ' ') return
+  event.preventDefault()
+  onPress?.()
 }
 
-/** Invokes `onPress` when Enter or Space is activated on an interactive card. */
-function handleCardKeyDown(event: KeyboardEvent<HTMLDivElement>, onPress?: () => void): void {
-  if (!onPress) return
-  if (event.key === 'Enter' || event.key === ' ') {
-    event.preventDefault()
-    onPress()
-  }
-}
-
-/** Interactive glass-surface card whose radial glow follows the user's pointer. */
+/** Glass card whose radial glow follows the pointer while it hovers the card. */
 export function SpotlightCard(props: ISpotlightCardProps) {
-  /** Ref to the card container for local pointer coordinate measurement. */
-  const cardRef = useRef<HTMLDivElement | null>(null)
-  /** Active radial spotlight position and visibility state. */
-  const [spot, setSpot] = useState<ISpotlightState>(INITIAL_SPOTLIGHT)
-
-  /** Resolved radial highlight color. */
-  const color = props.spotlightColor ?? DEFAULT_SPOTLIGHT_COLOR
-  /** True when the card acts as an interactive press target. */
-  const interactive = typeof props.onPress === 'function'
-  /** Optional explicit `data-testid` attribute. */
-  const testAttr = props.testId !== undefined ? { 'data-testid': props.testId } : undefined
-  /** Dynamic radial gradient layer positioned under the active pointer. */
-  const glowStyle: CSSProperties = {
-    background: `radial-gradient(260px circle at ${spot.x}px ${spot.y}px, ${color}, transparent 72%)`,
-    opacity: spot.active ? 1 : 0
-  }
-  /** Base surface classes with optional interactive cursor and user overrides. */
-  const baseClasses = interactive
-    ? 'relative overflow-hidden rounded-2xl border border-white/15 bg-zinc-950/90 p-5 text-zinc-100 shadow-lg backdrop-blur-md transition-colors hover:border-white/25 cursor-pointer'
-    : 'relative overflow-hidden rounded-2xl border border-white/15 bg-zinc-950/90 p-5 text-zinc-100 shadow-lg backdrop-blur-md'
-  /** Combined container class string. */
-  const classes = props.className ? `${baseClasses} ${props.className}` : baseClasses
-
   return (
     <div
-      ref={cardRef}
       {...(props.attrs as object)}
-      {...testAttr}
-      role={interactive ? 'button' : undefined}
-      tabIndex={interactive ? 0 : undefined}
-      onClick={interactive ? () => props.onPress?.() : undefined}
-      onKeyDown={interactive ? (event) => handleCardKeyDown(event, props.onPress) : undefined}
-      onPointerMove={(event) => setSpot(measurePointerOffset(cardRef.current, event))}
-      onPointerLeave={() => setSpot(INITIAL_SPOTLIGHT)}
-      className={classes}
+      data-testid={props.testId}
+      role="button"
+      tabIndex={0}
+      onClick={() => props.onPress?.()}
+      onKeyDown={(event) => pressOnKey(event, props.onPress)}
+      onPointerMove={followPointer}
+      className={`group relative cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-zinc-950/90 p-5 text-zinc-100 shadow-lg backdrop-blur-md transition-colors hover:border-white/25 ${props.className ?? ''}`}
       style={props.style}
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-        style={glowStyle}
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        style={{
+          background: `radial-gradient(260px circle at var(--spot-x, 50%) var(--spot-y, 50%), ${props.spotlightColor ?? 'rgba(56, 189, 248, 0.24)'}, transparent 72%)`
+        }}
       />
       <div className="relative z-10 flex flex-col gap-2">
-        {props.title ? (
-          <h3 className="text-base font-semibold tracking-tight text-white">{props.title}</h3>
-        ) : null}
-        {props.subtitle ? <p className="text-sm text-zinc-400">{props.subtitle}</p> : null}
+        <h3 className="text-base font-semibold tracking-tight text-white empty:hidden">
+          {props.title}
+        </h3>
+        <p className="text-sm text-zinc-400 empty:hidden">{props.subtitle}</p>
         {props.children}
       </div>
     </div>
@@ -113,17 +66,11 @@ export function SpotlightCard(props: ISpotlightCardProps) {
 }
 
 export default definePart({
+  escape: { reason: 'a glow that follows the pointer inside the card box', kind: 'dom-measure' },
   library: 'react-bits',
   component: 'SpotlightCard',
   container: true,
-  props: {
-    title: 'string',
-    subtitle: 'string',
-    spotlightColor: 'string',
-    testId: 'string'
-  },
+  props: { title: 'string', subtitle: 'string', spotlightColor: 'string', testId: 'string' },
   events: ['press'],
-  eventPayloads: {
-    press: { type: 'shape', fields: { id: 'string' } }
-  }
+  eventPayloads: { press: { type: 'shape', fields: { id: 'string' } } }
 })

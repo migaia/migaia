@@ -1,9 +1,7 @@
 /** Animated multi-layer gradient ambient aurora background container component. */
-import { definePart } from '@migaia/part-host'
-import { useEffect, type CSSProperties, type ReactNode } from 'react'
+import { definePart, type IRootProps } from '@migaia/part-host'
+import type { CSSProperties, PropsWithChildren } from 'react'
 
-/** DOM id for the shared aurora keyframes stylesheet injected once per document. */
-const AURORA_STYLE_ID = 'rb-aurora-bg-keyframes'
 /** Keyframes animating the three phase-shifted ambient aurora gradient ribbons. */
 const AURORA_KEYFRAMES = [
   '@keyframes rb-aurora-drift-a{0%,100%{transform:translate3d(-10%,-6%,0) scale(1)}50%{transform:translate3d(12%,8%,0) scale(1.14)}}',
@@ -11,82 +9,57 @@ const AURORA_KEYFRAMES = [
   '@keyframes rb-aurora-drift-c{0%,100%{transform:translate3d(-4%,10%,0) scale(1.02)}50%{transform:translate3d(8%,-8%,0) scale(1.12)}}'
 ].join('\n')
 
+/** The three ribbons: radial wash, keyframes name and cycle factor relative to the base cycle. */
+const RIBBONS = [
+  ['60% 55% at 22% 24%, rgba(16, 185, 129, 0.72)', 'rb-aurora-drift-a', 1],
+  ['58% 58% at 78% 28%, rgba(99, 102, 241, 0.68)', 'rb-aurora-drift-b', 1.25],
+  ['64% 52% at 52% 84%, rgba(56, 189, 248, 0.64)', 'rb-aurora-drift-c', 0.85]
+] as const
+
 /** Props accepted by `AuroraBackground`. */
-export type IAuroraBackgroundProps = {
-  readonly intensity?: number
-  readonly speed?: number
-  readonly children?: ReactNode
-  readonly testId?: string
-  readonly attrs?: Readonly<Record<string, unknown>>
-  readonly style?: CSSProperties
-  readonly className?: string
+export type IAuroraBackgroundProps = PropsWithChildren<
+  { readonly intensity?: number; readonly speed?: number; readonly testId?: string } & IRootProps
+>
+
+/** Clamps `value` into `[min, max]`, or returns `fallback` when it is missing or not finite. */
+function clamp(value: number | undefined, min: number, max: number, fallback: number): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return fallback
+  return Math.min(max, Math.max(min, value))
 }
 
-/** Ensures the aurora `@keyframes` rules are registered once in `document.head`. */
-function ensureAuroraKeyframes(): void {
-  if (typeof document === 'undefined' || document.getElementById(AURORA_STYLE_ID)) return
-  /** Lazily injected `<style>` element defining aurora drift keyframes. */
-  const styleEl = document.createElement('style')
-  styleEl.id = AURORA_STYLE_ID
-  styleEl.textContent = AURORA_KEYFRAMES
-  document.head.appendChild(styleEl)
+/** Style of one ribbon drifting over `cycle` seconds scaled by its factor. */
+function ribbon([wash, name, factor]: (typeof RIBBONS)[number], cycle: number): CSSProperties {
+  return {
+    background: `radial-gradient(${wash}, transparent 72%)`,
+    animation: `${name} ${(cycle * factor).toFixed(2)}s ease-in-out infinite`
+  }
 }
 
-/** Clamps aurora glow intensity into `[0.05, 1]` with a balanced default. */
-function resolveIntensity(intensity: number | undefined): number {
-  if (typeof intensity !== 'number' || !Number.isFinite(intensity)) return 0.55
-  return Math.min(1, Math.max(0.05, intensity))
-}
-
-/** Clamps aurora drift cycle duration in seconds to a smooth positive range. */
-function resolveCycleSeconds(speed: number | undefined): number {
-  if (typeof speed !== 'number' || !Number.isFinite(speed)) return 14
-  return Math.max(1, speed)
-}
-
-/** Renders a dark ambient container illuminated by three smoothly drifting aurora gradient layers. */
+/**
+ * Renders a dark container lit by three drifting aurora ribbons. The keyframes travel as a hoisted,
+ * deduplicated stylesheet, so the part needs no effect to install them.
+ */
 export function AuroraBackground(props: IAuroraBackgroundProps) {
-  useEffect(() => {
-    ensureAuroraKeyframes()
-  }, [])
-
-  /** Normalized opacity level for the ambient glow ribbons. */
-  const opacity = resolveIntensity(props.intensity)
-  /** Base cycle duration in seconds for aurora motion. */
-  const duration = resolveCycleSeconds(props.speed)
-  /** Optional explicit `data-testid` attribute. */
-  const testAttr = props.testId !== undefined ? { 'data-testid': props.testId } : undefined
-  /** Combined wrapper classes for the aurora stage. */
-  const classes = props.className
-    ? `relative overflow-hidden rounded-2xl bg-zinc-950 text-zinc-100 ${props.className}`
-    : 'relative overflow-hidden rounded-2xl bg-zinc-950 text-zinc-100'
-
-  /** First aurora ribbon (emerald-cyan radial wash). */
-  const layerAStyle: CSSProperties = {
-    background: 'radial-gradient(60% 55% at 22% 24%, rgba(16, 185, 129, 0.72), transparent 72%)',
-    animation: `rb-aurora-drift-a ${duration}s ease-in-out infinite`
-  }
-  /** Second aurora ribbon (indigo-violet radial wash). */
-  const layerBStyle: CSSProperties = {
-    background: 'radial-gradient(58% 58% at 78% 28%, rgba(99, 102, 241, 0.68), transparent 72%)',
-    animation: `rb-aurora-drift-b ${(duration * 1.25).toFixed(2)}s ease-in-out infinite`
-  }
-  /** Third aurora ribbon (sky-teal radial wash). */
-  const layerCStyle: CSSProperties = {
-    background: 'radial-gradient(64% 52% at 52% 84%, rgba(56, 189, 248, 0.64), transparent 74%)',
-    animation: `rb-aurora-drift-c ${(duration * 0.85).toFixed(2)}s ease-in-out infinite`
-  }
-
+  /** Base drift cycle in seconds. */
+  const cycle = clamp(props.speed, 1, Number.POSITIVE_INFINITY, 14)
   return (
-    <div {...(props.attrs as object)} {...testAttr} className={classes} style={props.style}>
+    <div
+      {...(props.attrs as object)}
+      data-testid={props.testId}
+      className={`relative overflow-hidden rounded-2xl bg-zinc-950 text-zinc-100 ${props.className ?? ''}`}
+      style={props.style}
+    >
+      <style href="rb-aurora-drift" precedence="default">
+        {AURORA_KEYFRAMES}
+      </style>
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 blur-3xl"
-        style={{ opacity }}
+        style={{ opacity: clamp(props.intensity, 0.05, 1, 0.55) }}
       >
-        <div className="absolute -inset-12" style={layerAStyle} />
-        <div className="absolute -inset-12" style={layerBStyle} />
-        <div className="absolute -inset-12" style={layerCStyle} />
+        <div className="absolute -inset-12" style={ribbon(RIBBONS[0], cycle)} />
+        <div className="absolute -inset-12" style={ribbon(RIBBONS[1], cycle)} />
+        <div className="absolute -inset-12" style={ribbon(RIBBONS[2], cycle)} />
       </div>
       <div className="relative z-10">{props.children}</div>
     </div>
@@ -94,13 +67,10 @@ export function AuroraBackground(props: IAuroraBackgroundProps) {
 }
 
 export default definePart({
+  escape: { reason: 'looping CSS keyframe ribbons', kind: 'native-render' },
   library: 'react-bits',
   component: 'AuroraBackground',
   container: true,
-  props: {
-    intensity: 'number',
-    speed: 'number',
-    testId: 'string'
-  },
+  props: { intensity: 'number', speed: 'number', testId: 'string' },
   events: []
 })

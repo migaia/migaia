@@ -10,6 +10,10 @@ type IOperatorCurrencyBadgeProps = {
 } & IRootProps
 
 export default definePart({
+  escape: {
+    reason: 'counts its own renders, which only a mounted component can observe',
+    kind: 'ui-state'
+  },
   component: 'OperatorCurrencyBadge',
   props: {
     currency: 'string',
