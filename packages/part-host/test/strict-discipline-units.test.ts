@@ -336,6 +336,7 @@ export default definePart({ component: 'Box', props: { title: 'string' }, events
 export const catalogs = {
   zh: {
     cleanOk: '在 Tianshu 中使用 React 与 Agent 编辑 {count} 个 Demo 项目',
+    cleanRouterBrand: '切换到 TanStack 路由',
     badDefine: '通过 definePart 定义组件',
     badTenant: '切换当前租户',
     badGlob: '编辑 config.{ts,json,yaml} 文件',
@@ -348,6 +349,7 @@ export const catalogs = {
   },
   en: {
     cleanOk: 'Edit {count} Demo projects with React and Agent in Tianshu',
+    cleanRouterBrand: 'Switch to TanStack Router',
     badDefine: 'Author components cleanly',
     badTenant: 'Switch current tenant',
     badGlob: 'Zero hand CSS layout',
@@ -397,6 +399,8 @@ export default defineMessages({ catalogs: 'catalogs', defaultLocale: 'zh' })
     expect(msgs.some((m) => m.includes('en.badFn') && m.includes('+ aria'))).toBe(true)
     expect(msgs.some((m) => m.includes('page "home"') && m.includes('semver'))).toBe(true)
     expect(msgs.some((m) => m.includes('cleanOk'))).toBe(false)
+    // A router library's own name is a brand, not jargon.
+    expect(msgs.some((m) => m.includes('cleanRouterBrand'))).toBe(false)
     expect(msgs.some((m) => m.includes('cliHelpCommand'))).toBe(false)
   })
 
