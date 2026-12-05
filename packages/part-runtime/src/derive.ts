@@ -118,6 +118,41 @@ export function evalCachedDerive<D, R>(
   return value
 }
 
+/**
+ * Last result of one synchronous derive, shared by every component that reads it. Readers of the
+ * same store values pass the same inputs, so the derive runs once per input change instead of once
+ * per reading component: a list template whose rows read a derive of the whole list would otherwise
+ * recompute it for every row. Derives are pure functions of their inputs, so a shared result is the
+ * result each reader would compute.
+ */
+export class SharedDeriveResult<R> {
+  /** Inputs of the last computation, compared entry by entry; undefined before the first one. */
+  #inputs: readonly unknown[] | undefined
+  /** Result of the last computation, valid while `#inputs` is set. */
+  #value: R | undefined
+
+  /**
+   * Returns the last result when every entry of `inputs` is `Object.is` the last inputs, else runs
+   * `compute(deps)` and keeps its result with `inputs`. A throwing `compute` keeps no result.
+   */
+  read<D>(inputs: readonly unknown[], deps: D, compute: (deps: D) => R): R {
+    if (this.#inputs !== undefined && sameInputs(this.#inputs, inputs)) return this.#value as R
+    /** Fresh result for the new inputs. */
+    const value = compute(deps)
+    this.#inputs = inputs
+    this.#value = value
+    return value
+  }
+}
+
+/** True when `a` and `b` have the same length and `Object.is`-equal entries. */
+function sameInputs(a: readonly unknown[], b: readonly unknown[]): boolean {
+  if (a.length !== b.length) return false
+  // Bounded: one entry per store field the derive declares in `reads`, fixed when it is generated.
+  for (let i = 0; i < a.length; i++) if (!Object.is(a[i], b[i])) return false
+  return true
+}
+
 /** Creates an unsubscribe handle bound to a listener set without nested closures. */
 function detachDeriveListener(listeners: Set<() => void>, listener: () => void): () => void {
   return () => {

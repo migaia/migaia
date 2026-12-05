@@ -16,6 +16,7 @@ export {
   AsyncDeriveController,
   DEFAULT_DERIVE_CACHE_MAX_ENTRIES,
   DeriveCache,
+  SharedDeriveResult,
   buildDeriveCacheKey,
   evalCachedDerive,
   type IAsyncDeriveContext,

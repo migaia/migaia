@@ -1962,6 +1962,7 @@
         "IncrementalDeriveRunner",
         "PaginationController",
         "ResourceRead",
+        "SharedDeriveResult",
         "Store",
         "addHttpInterceptor",
         "applyStatePatch",
