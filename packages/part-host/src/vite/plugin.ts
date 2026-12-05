@@ -707,7 +707,7 @@ class PartCodegenHost {
           slot.info.root,
           command,
           payload,
-          await editOptionsFor(slot.info.root, payload)
+          await editOptionsFor(slot.info.root, command, payload)
         )
         await this.#runRefreshSlot(slot, server)
         return editRes

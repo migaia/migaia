@@ -440,5 +440,33 @@ export const hostErrorText = {
   /** Graph problem for a binding key the binding kind does not define. */
   bindingKeyUnknown(prop: string, kind: string, key: string): string {
     return `binding "${prop}" has unknown ${kind} binding key "${key}"`
+  },
+  /** Edit detail when `columns-from-source` targets a node with no bound `rows` or `source`. */
+  dataNoRowsSource(nodeId: string): string {
+    return `node "${nodeId}" binds no rows or source`
+  },
+  /**
+   * Edit detail when a data generator needs the item fields of a source the scanner could not type
+   * as a list of objects; names the source so the user can fix its type.
+   */
+  dataItemUnknown(source: string): string {
+    return `the item type of ${source} is unknown; type it as a list of objects`
+  },
+  /** Edit detail when a data generator names a model, effect or other unit the project lacks. */
+  dataUnknownUnit(kind: string, id: string): string {
+    return `unknown ${kind} "${id}"`
+  },
+  /** Edit detail when a data generator runs without the scanned project it reads types from. */
+  dataNeedsProject(): string {
+    return 'needs the scanned project'
   }
+} as const
+
+/**
+ * Default texts of nodes a generator creates. Written once into the messages unit as editable
+ * messages; read by `generate-form`.
+ */
+export const generatedText = {
+  /** Label of the submit button of a generated form, per locale. */
+  submitLabel: { zh: '提交', en: 'Submit' }
 } as const

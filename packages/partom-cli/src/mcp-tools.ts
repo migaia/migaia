@@ -458,7 +458,7 @@ async function runMcpToolCore(
       ...(parsed.nodeId !== undefined ? { nodeId: parsed.nodeId } : {})
     }
     /** Scanned project when the edit fills a slot. */
-    const editOptions = await editOptionsFor(projectRoot, payload)
+    const editOptions = await editOptionsFor(projectRoot, command, payload)
     return dryRun
       ? runDryRunEdit(projectRoot, (tmp) => executeEditCommand(tmp, command, payload, editOptions))
       : executeEditCommand(projectRoot, command, payload, editOptions)

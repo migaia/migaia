@@ -31,7 +31,7 @@ import { DEFAULT_PRESETS_DIR, loadPresetSpec } from '../presets/blocks.ts'
 import { diffPresetAgainstDir } from '../presets/diff.ts'
 import { initProjectFromPreset } from '../presets/init.ts'
 import { generateProjectSkill } from '../skill-gen.ts'
-import { executeCliGraphQuery } from './graph-query.ts'
+import { executeCliGraphQuery, executeSourcesQuery } from './graph-query.ts'
 
 /** Resolves the target project root (`--project` or cwd, plus optional `--studio` subpath). */
 function resolveTargetRoot(args: IArgs): string {
@@ -46,7 +46,10 @@ function resolveTargetRoot(args: IArgs): string {
   return existsSync(studio) ? studio : base
 }
 
-/** Runs `partom graph [overview|node|part|resource|store|context|event|trace|impact] ...`. */
+/**
+ * Runs `partom graph [overview|node|part|resource|store|context|event|trace|impact|steps|sources]
+ * ...`.
+ */
 export async function graphCommand(args: IArgs): Promise<number> {
   /** Target project directory. */
   const root = resolveTargetRoot(args)
@@ -55,7 +58,10 @@ export async function graphCommand(args: IArgs): Promise<number> {
   const graph = buildGraph(project)
   const [, what, ...qArgs] = args.positional
   /** Resolved JSON-serializable query payload (throws coded USAGE_INVALID if invalid/missing). */
-  const result = executeCliGraphQuery(graph, what, qArgs)
+  const result =
+    what === 'sources'
+      ? executeSourcesQuery(project, qArgs)
+      : executeCliGraphQuery(graph, what, qArgs)
   console.log(JSON.stringify(result, null, 2))
   return ExitCode.ok
 }
@@ -187,7 +193,12 @@ export async function editCommand(args: IArgs): Promise<number> {
   /** Parsed edit payload object. */
   const payload = JSON.parse(rawPayload) as Record<string, unknown>
   /** Deterministic edit command result. */
-  const result = executeEditCommand(root, commandName, payload, await editOptionsFor(root, payload))
+  const result = executeEditCommand(
+    root,
+    commandName,
+    payload,
+    await editOptionsFor(root, commandName, payload)
+  )
   console.log(JSON.stringify(result, null, 2))
   return result.ok ? ExitCode.ok : ExitCode.problems
 }

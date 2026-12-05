@@ -5,7 +5,10 @@
  * missing, ambiguous, or unmatched (never returning `undefined`).
  */
 import {
+  bindingSourceUnits,
+  listBindingSources,
   listStepCatalog,
+  projectUnitTypes,
   queryContext,
   queryEvent,
   queryImpact,
@@ -15,7 +18,8 @@ import {
   queryResource,
   queryStore,
   queryTrace,
-  type IGraph
+  type IGraph,
+  type IProject
 } from '@migaia/part-host'
 import { PartCliErrorCode } from '../error-code.ts'
 import { createPartCliError, PartCliText } from '../errors.ts'
@@ -32,7 +36,44 @@ const EXPECTED_SYNTAX: Readonly<Record<string, string>> = {
     'partom graph event <page> <nodeId> <event> (or node:<page>/<nodeId>#on.<event> or unambiguous <nodeId>)',
   trace:
     'partom graph trace <page> <nodeId> <event> (or node:<page>/<nodeId>#on.<event> or unambiguous <nodeId>)',
-  impact: 'partom graph impact <kind:id> (e.g. store:filters, part:data-table, node:orders/table)'
+  impact: 'partom graph impact <kind:id> (e.g. store:filters, part:data-table, node:orders/table)',
+  sources: 'partom graph sources <page> <nodeId>'
+}
+
+/**
+ * Runs `partom graph sources <page> <nodeId>`: the typed sources node `nodeId` of page `page` can
+ * bind to, grouped by kind. Throws a coded `USAGE_INVALID` error when an argument is missing or
+ * names no page or node.
+ */
+export function executeSourcesQuery(project: IProject, qArgs: readonly string[]): unknown {
+  /** Expected syntax shown in errors. */
+  const expected = EXPECTED_SYNTAX.sources as string
+  const [pageId = '', nodeId = ''] = qArgs
+  if (pageId === '' || nodeId === '') {
+    throw createPartCliError(
+      PartCliErrorCode.usageInvalid,
+      PartCliText.graphQueryMissingArgs('sources', expected)
+    )
+  }
+  /** Page holding the node. */
+  const page = project.pages.find((p) => p.id === pageId)
+  /** Source groups, or undefined when the node does not exist. */
+  const groups =
+    page === undefined
+      ? undefined
+      : listBindingSources({
+          units: bindingSourceUnits(project),
+          unitTypes: projectUnitTypes(project),
+          page,
+          nodeId
+        })
+  if (groups === undefined) {
+    throw createPartCliError(
+      PartCliErrorCode.usageInvalid,
+      PartCliText.graphQueryNotFound('sources', `${pageId} ${nodeId}`, expected)
+    )
+  }
+  return { groups }
 }
 
 /** Parsed `(page, nodeId)` node coordinates extracted from a `node:<page>/<id>` graph key. */

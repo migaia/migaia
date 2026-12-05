@@ -1273,7 +1273,7 @@ export class CatalogWorkspaceManager {
           slot.projectDir,
           body.command,
           body.payload,
-          await editOptionsFor(slot.projectDir, body.payload)
+          await editOptionsFor(slot.projectDir, body.command, body.payload)
         ) as unknown as {
           readonly file: string
           readonly files?: readonly string[]

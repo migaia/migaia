@@ -67,7 +67,7 @@ function childAt(index: number): INode {
 
 /** Runs one edit with the options `editOptionsFor` builds for its payload. */
 async function run(command: string, payload: Record<string, unknown>): Promise<unknown> {
-  return executeEditCommand(root, command, payload, await editOptionsFor(root, payload))
+  return executeEditCommand(root, command, payload, await editOptionsFor(root, command, payload))
 }
 
 /** Runs one edit and returns its thrown error, or `undefined` when it succeeded. */

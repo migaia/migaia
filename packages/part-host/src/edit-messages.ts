@@ -45,6 +45,9 @@ export const PAGE_TEXT_TARGETS = {
 /** One page text bindable to a message. */
 export type IPageTextTarget = keyof typeof PAGE_TEXT_TARGETS
 
+/** Messages unit that holds unprefixed `$t` keys and receives new keys by default. */
+const DEFAULT_MESSAGES_UNIT = 'common'
+
 /** Mutable `document.meta` entry of a page, as read from JSON. */
 type IMutableMetaEntry = Record<string, unknown> & { name?: unknown; content?: unknown }
 
@@ -326,8 +329,8 @@ function resolveMessageUnitId(
       if (messageUnitContainsKey(file, existingBareKey)) return unitId
     }
   }
-  if (units.includes('common')) return 'common'
-  return minLexString(units) ?? 'common'
+  if (units.includes(DEFAULT_MESSAGES_UNIT)) return DEFAULT_MESSAGES_UNIT
+  return minLexString(units) ?? DEFAULT_MESSAGES_UNIT
 }
 
 /** Checks whether `leafKey` exists in any locale of `catalogs`. */
@@ -780,7 +783,7 @@ export function executeSetI18nText(
           ? `${keyScope}.${nodeId}.on.${target.event ?? ''}.${target.name}`
           : `${keyScope}.${nodeId}.${target.name}`
     leafKey = allocateMessageKey(baseKey, existingCatalogs)
-    resolvedKey = unitId === 'common' ? leafKey : `${unitId}:${leafKey}`
+    resolvedKey = unitId === DEFAULT_MESSAGES_UNIT ? leafKey : `${unitId}:${leafKey}`
   }
 
   /** Absolute path to the target `messages/<unitId>.ts` file. */
@@ -875,4 +878,61 @@ export function executeSetI18nText(
     previousValues,
     ...(previousTarget === undefined ? {} : { previousTarget })
   }
+}
+
+/** One message a generator adds: the key it would like and its text per locale. */
+export type IGeneratedMessage = {
+  /** Wanted key; a taken key gets a numeric suffix. */
+  readonly baseKey: string
+  /** Text per locale; a locale without its own text takes the `en` text. */
+  readonly text: Readonly<Record<string, string>> & { readonly en: string }
+}
+
+/** Keys and file written by `addGeneratedMessages`. */
+export type IGeneratedMessagesResult = {
+  /** `$t` key of each message, in input order (`<unit>:<key>` outside the default unit). */
+  readonly keys: readonly string[]
+  /** Messages unit file written. */
+  readonly file: string
+}
+
+/**
+ * Adds `messages` as new keys of the default messages unit, in every locale the unit has, with one
+ * file write. Used by generators (table columns, forms) that create texts for the user to edit.
+ * Throws the catalog parse errors of `set-i18n-text` before writing anything.
+ */
+export function addGeneratedMessages(
+  projectRoot: string,
+  messages: readonly IGeneratedMessage[]
+): IGeneratedMessagesResult {
+  /** Unit receiving the messages. */
+  const unitId = resolveMessageUnitId(projectRoot, undefined, undefined)
+  /** Unit file path. */
+  const file = join(projectRoot, 'messages', `${unitId}.ts`)
+  /** Parsed unit, or undefined when it does not exist yet. */
+  const parsed = existsSync(file) ? parseMessageCatalogModule(file) : undefined
+  /** Mutable catalogs updated in place. */
+  const catalogs: Record<string, Record<string, string>> = parsed?.catalogs ?? { en: {}, zh: {} }
+  /** Locales every message is written in. */
+  const locales = Object.keys(catalogs)
+  /** Resolved `$t` keys. */
+  const keys: string[] = []
+  for (const message of messages) {
+    /** Free key for this message. */
+    const leaf = allocateMessageKey(message.baseKey, catalogs)
+    for (const locale of locales)
+      (catalogs[locale] as Record<string, string>)[leaf] = message.text[locale] ?? message.text.en
+    keys.push(unitId === DEFAULT_MESSAGES_UNIT ? leaf : `${unitId}:${leaf}`)
+  }
+  mkdirSync(join(projectRoot, 'messages'), { recursive: true })
+  writeFileSync(
+    file,
+    parsed === undefined
+      ? renderNewMessagesModule(unitId, catalogs)
+      : parsed.source.slice(0, parsed.start) +
+          formatCatalogObject(catalogs) +
+          parsed.source.slice(parsed.end),
+    'utf8'
+  )
+  return { keys, file }
 }

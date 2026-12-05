@@ -4,13 +4,17 @@
  * place a node into a slot need the scanned project for this answer; every other edit runs without
  * scanning.
  */
+import { DATA_EDIT_COMMANDS } from './edit-data.ts'
 import { resolveFragmentUnit } from './fragments.ts'
 import type { IMutablePageNode } from './edit-tree.ts'
 import { resolvePartId, scanProject, type IProject } from './scan.ts'
 
 /** Optional context of one `executeEditCommand` call. */
 export type IEditCommandOptions = {
-  /** Scanned project; required by edits that place a node into a slot (`slot` in the payload). */
+  /**
+   * Scanned project; required by edits that place a node into a slot (`slot` in the payload) and by
+   * the data generators, which read unit types.
+   */
   readonly project?: IProject
 }
 
@@ -39,12 +43,16 @@ function usesSlot(payload: Readonly<Record<string, unknown>>): boolean {
 }
 
 /**
- * Builds the options `executeEditCommand` needs for `payload`: the scanned project when the edit
- * places a node into a slot, nothing otherwise, so plain edits never pay for a scan.
+ * Builds the options `executeEditCommand` needs for `command` with `payload`: the scanned project
+ * when the edit places a node into a slot or is a data generator, nothing otherwise, so plain edits
+ * never pay for a scan.
  */
 export async function editOptionsFor(
   projectRoot: string,
+  command: string,
   payload: Readonly<Record<string, unknown>>
 ): Promise<IEditCommandOptions> {
-  return usesSlot(payload) ? { project: await scanProject(projectRoot) } : {}
+  return usesSlot(payload) || command in DATA_EDIT_COMMANDS
+    ? { project: await scanProject(projectRoot) }
+    : {}
 }

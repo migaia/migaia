@@ -6,6 +6,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { rewriteConfig } from './config-rewrite.ts'
+import { executeColumnsFromSource, executeGenerateForm } from './edit-data.ts'
 import {
   executeSetI18nText,
   type II18nEditTarget,
@@ -57,7 +58,9 @@ export const EDIT_COMMANDS = {
   'batch-nodes': 'batch-nodes',
   'set-unit-config': 'set-unit-config',
   'set-page': 'set-page',
-  'set-unit-source': 'set-unit-source'
+  'set-unit-source': 'set-unit-source',
+  'columns-from-source': 'columns-from-source',
+  'generate-form': 'generate-form'
 } as const
 
 /** Union of all supported edit command names. */
@@ -85,6 +88,8 @@ export type IEditCommandResult = {
    */
   readonly previousValues?: Readonly<Record<string, unknown>>
   readonly previousTarget?: II18nPreviousTarget
+  /** Model fields `generate-form` left out because their type has no single control. */
+  readonly skipped?: readonly string[]
 }
 
 /** Executes `set-unit-config` to update the plain literal config passed to `defineXXX(...)`. */
@@ -176,6 +181,14 @@ export function executeEditCommand(
   if (command === 'set-unit-source') {
     return executeSetUnitSource(projectRoot, payload)
   }
+  if (command === 'columns-from-source')
+    return executeColumnsFromSource(projectRoot, payload, options.project, (next, nextPayload) =>
+      executeEditCommand(projectRoot, next, nextPayload, options)
+    )
+  if (command === 'generate-form')
+    return executeGenerateForm(projectRoot, payload, options.project, (next, nextPayload) =>
+      executeEditCommand(projectRoot, next, nextPayload, options)
+    )
   /** Target page id (`pages/<page>.json`, or `layout:<id>` for a layout tree). */
   const pageId = requireString(payload, 'page', command)
   /** Slot catalog for slot edits. */

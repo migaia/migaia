@@ -42,6 +42,9 @@ export {
 export * from './scan.ts'
 export * from './static-read.ts'
 export * from './step-catalog.ts'
+export * from './binding-sources.ts'
+export { bindingSourceUnits, projectUnitTypes } from './unit-types.ts'
+export * from './type-shape.ts'
 export { hostErrorText } from './text.ts'
 export { generateProjectTypes, unitContextType } from './types-gen.ts'
 export {

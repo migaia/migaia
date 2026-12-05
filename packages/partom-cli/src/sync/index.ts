@@ -621,7 +621,7 @@ export async function saveMetadataEdit(options: {
         root,
         options.command,
         options.payload,
-        await editOptionsFor(root, options.payload)
+        await editOptionsFor(root, options.command, options.payload)
       )
     } catch (error) {
       return {
@@ -668,7 +668,7 @@ export async function saveMetadataEdit(options: {
         stageDir,
         options.command,
         options.payload,
-        await editOptionsFor(stageDir, options.payload)
+        await editOptionsFor(stageDir, options.command, options.payload)
       )
     } catch (error) {
       return {
