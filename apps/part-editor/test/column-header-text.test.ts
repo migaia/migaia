@@ -9,6 +9,7 @@ import { computeColumnView } from '../metadata/derives/column-view.ts'
 import { editTarget } from '../metadata/effects/apply-i18n-text.ts'
 import { literalTextValue } from '../metadata/helpers/nested-text.ts'
 import { normalizePropFieldPatch } from '../metadata/helpers/prop-field-patch.ts'
+import { initial as uiInitial } from '../metadata/stores/ui.ts'
 import type { IPage, IState } from '../metadata/types.ts'
 
 /** Project whose `app` messages unit holds the header text. */
@@ -54,7 +55,12 @@ function columnView(locale: 'en' | 'zh', typed = NO_DRAFT) {
       projects: [{ id: 'p', name: 'P', readOnly: false }] as never,
       state: STATE
     },
-    ui: { locale, columnCellDraft: NO_DRAFT, columnHeaderDraft: typed }
+    ui: {
+      locale,
+      columnCellDraft: NO_DRAFT,
+      columnHeaderDraft: typed,
+      columnLabelDraft: uiInitial.columnLabelDraft
+    }
   })
 }
 

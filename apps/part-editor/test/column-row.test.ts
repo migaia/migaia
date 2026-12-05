@@ -133,7 +133,8 @@ function columnView(
     ui: {
       locale: options.locale ?? 'en',
       columnCellDraft: options.draft ?? NO_DRAFT,
-      columnHeaderDraft: NO_DRAFT
+      columnHeaderDraft: NO_DRAFT,
+      columnLabelDraft: uiInitial.columnLabelDraft
     }
   })
 }
@@ -170,7 +171,10 @@ describe('column view', () => {
         isCustom: false,
         isButton: false,
         showAction: false,
-        label: '',
+        labelZh: '',
+        labelEn: '',
+        labelBase: { zh: '', en: '' },
+        labelChanged: false,
         action: '',
         defaultCell: 'price-cell',
         cellValue: '__unset__',
@@ -196,7 +200,8 @@ describe('column view', () => {
         index: 2,
         isButton: true,
         showAction: true,
-        label: 'Open',
+        labelZh: 'Open',
+        labelEn: 'Open',
         action: 'open'
       }),
       expect.objectContaining({
