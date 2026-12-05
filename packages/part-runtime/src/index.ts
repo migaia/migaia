@@ -68,6 +68,7 @@ export {
   type IFieldValidator,
   type IFormErrorSummary,
   type IFormFieldSnapshot,
+  type IFieldRuleText,
   type IFormRuntimeOptions,
   type IFormSnapshot,
   type IFormValidator,

@@ -77,3 +77,40 @@ export const coreErrorText = {
     return `Dropped ${dropped} error event(s) due to rate limit`
   }
 } as const
+
+/**
+ * Messages of the built-in model field rules, per language. A form shows them when a field breaks
+ * `required`, `minLength`, `maxLength`, `pattern`, `min` or `max` and the field declares no
+ * `message`; `label` is the field label as the page shows it. English is used for any language
+ * without its own table. Read by `validateModelField`.
+ */
+export const formRuleText = {
+  en: {
+    /** Field left empty. */
+    required: (label: string): string => `${label} is required`,
+    /** Text shorter than `minLength`. */
+    minLength: (label: string, n: number): string => `${label} must be at least ${n} characters`,
+    /** Text longer than `maxLength`. */
+    maxLength: (label: string, n: number): string => `${label} must be at most ${n} characters`,
+    /** Text not matching `pattern`. */
+    pattern: (label: string): string => `${label} format is invalid`,
+    /** Number below `min`. */
+    min: (label: string, n: number): string => `${label} must be at least ${n}`,
+    /** Number above `max`. */
+    max: (label: string, n: number): string => `${label} must be at most ${n}`
+  },
+  zh: {
+    /** Field left empty. */
+    required: (label: string): string => `${label}为必填项`,
+    /** Text shorter than `minLength`. */
+    minLength: (label: string, n: number): string => `${label}至少需要${n}个字符`,
+    /** Text longer than `maxLength`. */
+    maxLength: (label: string, n: number): string => `${label}最多${n}个字符`,
+    /** Text not matching `pattern`. */
+    pattern: (label: string): string => `${label}格式不正确`,
+    /** Number below `min`. */
+    min: (label: string, n: number): string => `${label}不能小于${n}`,
+    /** Number above `max`. */
+    max: (label: string, n: number): string => `${label}不能大于${n}`
+  }
+} as const

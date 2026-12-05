@@ -3,6 +3,7 @@
  * (`framework/core/form-standard.ts`). Zero external validation library imports: duck-types the
  * `'~standard'` spec directly.
  */
+import { formRuleText } from './text.ts'
 import type { IModelConfig, IModelFieldSpec } from './types.ts'
 
 /** Custom per-field validator returning an error message string or `undefined` when valid. */
@@ -47,7 +48,21 @@ export type IFormFieldSnapshot<V = unknown> = {
 }
 
 /** Options for constructing a `FormRuntime` instance. */
+/**
+ * Language of the built-in field rule messages: the page locale (`zh-CN`, `en`, ...) and how a
+ * field label is shown, so a label that is a message key appears as its text in that locale.
+ */
+export type IFieldRuleText = {
+  readonly locale: string
+  readonly label: (label: string) => string
+}
+
+/** Built-in rule messages of one language (`formRuleText.en` or `formRuleText.zh`). */
+export type IFormRuleTable = (typeof formRuleText)[keyof typeof formRuleText]
+
 export type IFormRuntimeOptions<T extends Readonly<Record<string, unknown>>> = {
+  /** Language of the built-in rule messages; English with labels as written when absent. */
+  readonly ruleText?: IFieldRuleText
   readonly initialValues?: Partial<T>
   readonly fieldValidators?: Readonly<Record<string, IFieldValidator>>
   readonly fieldFormatters?: Readonly<Record<string, IFieldFormatter>>
@@ -293,35 +308,48 @@ function isEmptyValue(value: unknown): boolean {
   return false
 }
 
+/** Rule message table of `text`'s language; English for a language without its own table. */
+function ruleTable(text: IFieldRuleText | undefined): IFormRuleTable {
+  return text !== undefined && text.locale.toLowerCase().startsWith('zh')
+    ? formRuleText.zh
+    : formRuleText.en
+}
+
 /**
  * Validates one field value against its declarative `IModelFieldSpec` rules and optional custom
- * validator.
+ * validator. A broken rule without its own `message` is described in the language of `text`, with
+ * the label shown through `text.label`; without `text` the message is English with the label as
+ * written.
  */
 export function validateModelField(
   name: string,
   spec: IModelFieldSpec,
   value: unknown,
   allValues: Readonly<Record<string, unknown>>,
-  customValidator?: IFieldValidator
+  customValidator?: IFieldValidator,
+  text?: IFieldRuleText
 ): string | undefined {
-  const label = spec.label ?? name
-  if (spec.required === true && isEmptyValue(value)) return spec.message ?? `${label} is required`
+  /** Rule messages in the form's language. */
+  const rules = ruleTable(text)
+  /** Label as the page shows it. */
+  const label = text === undefined ? (spec.label ?? name) : text.label(spec.label ?? name)
+  if (spec.required === true && isEmptyValue(value)) return spec.message ?? rules.required(label)
   if (typeof value === 'string' && value.length > 0) {
     if (spec.minLength !== undefined && value.length < spec.minLength) {
-      return spec.message ?? `${label} must be at least ${spec.minLength} characters`
+      return spec.message ?? rules.minLength(label, spec.minLength)
     }
     if (spec.maxLength !== undefined && value.length > spec.maxLength) {
-      return spec.message ?? `${label} must be at most ${spec.maxLength} characters`
+      return spec.message ?? rules.maxLength(label, spec.maxLength)
     }
     if (spec.pattern !== undefined && !new RegExp(spec.pattern).test(value)) {
-      return spec.message ?? `${label} format is invalid`
+      return spec.message ?? rules.pattern(label)
     }
   }
   if (typeof value === 'number' && !Number.isNaN(value)) {
     if (spec.min !== undefined && value < spec.min)
-      return spec.message ?? `${label} must be at least ${spec.min}`
+      return spec.message ?? rules.min(label, spec.min)
     if (spec.max !== undefined && value > spec.max)
-      return spec.message ?? `${label} must be at most ${spec.max}`
+      return spec.message ?? rules.max(label, spec.max)
   }
   if (customValidator !== undefined) return customValidator(value, allValues)
   return undefined
@@ -334,7 +362,8 @@ export function collectLocalFormErrors<T extends Readonly<Record<string, unknown
   unregistered: ReadonlySet<string>,
   fieldValidators: Readonly<Record<string, IFieldValidator>>,
   formValidator: IFormValidator | undefined,
-  schema?: IStandardSchemaV1
+  schema?: IStandardSchemaV1,
+  text?: IFieldRuleText
 ): Record<string, string> {
   const errors: Record<string, string> = {}
   for (const [name, spec] of Object.entries(config.fields)) {
@@ -342,7 +371,14 @@ export function collectLocalFormErrors<T extends Readonly<Record<string, unknown
     // With a Standard Schema the schema owns field rules; only custom validators run locally.
     const msg =
       schema === undefined
-        ? validateModelField(name, spec, activeValues[name], activeValues, fieldValidators[name])
+        ? validateModelField(
+            name,
+            spec,
+            activeValues[name],
+            activeValues,
+            fieldValidators[name],
+            text
+          )
         : fieldValidators[name]?.(activeValues[name], activeValues)
     if (msg !== undefined) errors[name] = msg
   }
@@ -367,10 +403,11 @@ export function liveFieldMessage(
   name: string,
   spec: IModelFieldSpec,
   values: Readonly<Record<string, unknown>>,
-  customValidator?: IFieldValidator
+  customValidator?: IFieldValidator,
+  text?: IFieldRuleText
 ): string | undefined {
   if (schema === undefined)
-    return validateModelField(name, spec, values[name], values, customValidator)
+    return validateModelField(name, spec, values[name], values, customValidator, text)
   /** Custom validator result, checked before the schema. */
   const custom = customValidator?.(values[name], values)
   if (custom !== undefined) return custom

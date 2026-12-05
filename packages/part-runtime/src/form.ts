@@ -21,6 +21,7 @@ import {
   type IFieldAriaProps,
   type IFieldFormatter,
   type IFieldParser,
+  type IFieldRuleText,
   type IFieldValidator,
   type IFormErrorSummary,
   type IFormFieldSnapshot,
@@ -54,6 +55,8 @@ export class FormRuntime<T extends Readonly<Record<string, unknown>> = Record<st
   readonly #schema: IStandardSchemaV1 | undefined
   /** Dependent field map: `sourceField -> dependentFields[]` re-validated on change. */
   readonly #dependencies: Readonly<Record<string, readonly string[]>>
+  /** Language of the built-in rule messages; English with labels as written when absent. */
+  #ruleText: IFieldRuleText | undefined
   /** Optional default submit callback. */
   readonly #onSubmit: ((values: T) => void | Promise<void>) | undefined
   /** Baseline initial values used to compute `dirty` and support `reset`. */
@@ -88,6 +91,7 @@ export class FormRuntime<T extends Readonly<Record<string, unknown>> = Record<st
     this.#schema = isStandardSchema(options?.schema) ? options.schema : undefined
     this.#dependencies = options?.dependencies ?? config.dependencies ?? {}
     this.#onSubmit = options?.onSubmit
+    this.#ruleText = options?.ruleText
     this.#initial = buildInitialValues<T>(config, options?.initialValues)
     this.#registerOnMount = options?.registerOnMount === true
     if (this.#registerOnMount)
@@ -276,7 +280,8 @@ export class FormRuntime<T extends Readonly<Record<string, unknown>> = Record<st
           name,
           spec,
           this.#activeValues(nextValues),
-          this.#fieldValidators[name]
+          this.#fieldValidators[name],
+          this.#ruleText
         )
         nextErrors ??= { ...this.#snapshot.errors }
         if (msg === undefined) delete nextErrors[name]
@@ -314,6 +319,43 @@ export class FormRuntime<T extends Readonly<Record<string, unknown>> = Record<st
       }
     }
     this.#commit({ ...this.#snapshot, errors, valid: Object.keys(errors).length === 0 })
+    return errors
+  }
+
+  /**
+   * Switches the language of the built-in rule messages and rewrites the field errors shown now in
+   * it. An error a rule does not produce (a form validator, an async schema) keeps its text.
+   */
+  setRuleText(text: IFieldRuleText | undefined): void {
+    if (text?.locale === this.#ruleText?.locale && text?.label === this.#ruleText?.label) return
+    this.#ruleText = text
+    /** Fields showing an error now. */
+    const shown = Object.keys(this.#snapshot.errors)
+    if (shown.length === 0) return
+    this.#commit({ ...this.#snapshot, errors: this.#relocalizedErrors(shown) }, shown)
+  }
+
+  /** Errors of `fields` written again in the current rule language. */
+  #relocalizedErrors(fields: readonly string[]): Record<string, string> {
+    /** Errors after the rewrite. */
+    const errors = { ...this.#snapshot.errors }
+    /** Values the rules read. */
+    const active = this.#activeValues(this.#snapshot.values)
+    for (const name of fields) {
+      /** Model rules of the field. */
+      const spec = this.#config.fields[name]
+      if (spec === undefined) continue
+      /** Message in the current language, when a rule produces one. */
+      const msg = liveFieldMessage(
+        this.#schema,
+        name,
+        spec,
+        active,
+        this.#fieldValidators[name],
+        this.#ruleText
+      )
+      if (msg !== undefined) errors[name] = msg
+    }
     return errors
   }
 
@@ -442,7 +484,8 @@ export class FormRuntime<T extends Readonly<Record<string, unknown>> = Record<st
       this.#unregistered,
       this.#fieldValidators,
       this.#formValidator,
-      this.#schema
+      this.#schema,
+      this.#ruleText
     )
   }
 
