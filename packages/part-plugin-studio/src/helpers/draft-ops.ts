@@ -20,6 +20,7 @@ import type {
   IStep,
   IUnit
 } from './types.ts'
+import { isEditableTextProp } from '../studio-helpers/i18n-catalog.ts'
 import { applyNodeExtrasPatch } from './structure-ops.ts'
 import { clone, FREE_AXES, freshId, inferColumns, liveRow, locate } from './tree.ts'
 
@@ -169,35 +170,27 @@ export function applyNodePatch(page: IPage, nodeId: string, patch: INodePatch): 
   return next
 }
 
-/** Returns true when `value` is a plain JSON-serializable prop value safe for page metadata. */
-function isSerializablePropValue(value: unknown): boolean {
-  if (value === undefined) return false
-  if (
-    value === null ||
-    typeof value === 'string' ||
-    typeof value === 'number' ||
-    typeof value === 'boolean'
-  ) {
-    return true
+/**
+ * True when example value `value` of prop `key` is human-facing text a dropped node should show: a
+ * text prop by the inspector's rule, read from the declared spec `def` (a type name or a `{ type,
+ * options }` object) or, for an undeclared prop, from the value itself.
+ */
+function isExampleText(key: string, def: unknown, value: unknown): boolean {
+  if (typeof value !== 'string') return false
+  if (typeof def === 'string') return isEditableTextProp(key, def, undefined, value)
+  if (def !== null && typeof def === 'object') {
+    /** Declared prop spec object. */
+    const spec = def as { readonly type?: unknown; readonly options?: readonly string[] }
+    return isEditableTextProp(key, String(spec.type ?? ''), spec.options, value)
   }
-  if (Array.isArray(value)) {
-    for (const item of value) {
-      if (!isSerializablePropValue(item)) return false
-    }
-    return true
-  }
-  if (typeof value === 'object') {
-    for (const entry of Object.values(value as Readonly<Record<string, unknown>>)) {
-      if (entry !== undefined && !isSerializablePropValue(entry)) return false
-    }
-    return true
-  }
-  return false
+  return isEditableTextProp(key, 'string', undefined, value)
 }
 
 /**
  * Resolves initial props for a newly dropped part generically from declared `props[k].default` and
- * the part's first `editor.examples` / `examples` entry in `locale` (zero part-id branching).
+ * the text props of the part's first `editor.examples` / `examples` entry in `locale` (zero part-id
+ * branching). The rest of the example (test ids, classes, icons, sizes, sample data) is preview
+ * material and stays out of page metadata.
  */
 function buildDefaultNodeProps(
   partUnit: IUnit,
@@ -244,12 +237,11 @@ function buildDefaultNodeProps(
   /** Example props resolved into the active locale. */
   const resolvedExample = resolveLocalizedExampleProps(firstExample, locale, messages)
   /** Restrict example keys to declared props when the part declares a non-empty prop schema. */
-  const declaredKeys = declaredProps !== undefined ? Object.keys(declaredProps) : []
-  const enforceDeclared = declaredKeys.length > 0
+  const enforceDeclared = declaredProps !== undefined && Object.keys(declaredProps).length > 0
   for (const [key, value] of Object.entries(resolvedExample)) {
     if (key === 'children' || props[key] !== undefined) continue
     if (enforceDeclared && !(key in declaredProps!)) continue
-    if (!isSerializablePropValue(value)) continue
+    if (!isExampleText(key, declaredProps?.[key], value)) continue
     props[key] = value
   }
   return props
