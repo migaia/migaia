@@ -7,6 +7,7 @@ import { createElement as h } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { ShadcnAspectRatio } from '../src/parts/aspect-ratio/index.tsx'
+import buttonPart, { ShadcnButton } from '../src/parts/button/index.tsx'
 import { ShadcnCellDate } from '../src/parts/cell-date/index.tsx'
 import { ShadcnCheckbox } from '../src/parts/checkbox/index.tsx'
 import { ShadcnFieldError } from '../src/parts/field-error/index.tsx'
@@ -18,6 +19,20 @@ import { ShadcnSeparator } from '../src/parts/separator/index.tsx'
 import { ShadcnTextarea } from '../src/parts/textarea/index.tsx'
 
 describe('display parts', () => {
+  it('show a button icon before its label, picked from the icon names', () => {
+    /** Icon-only button markup. */
+    const html = renderToStaticMarkup(h(ShadcnButton, { icon: 'undo', label: 'Undo' }))
+    expect(html).toMatch(/^<button[^>]*><svg[^>]*data-slot="icon"[^>]*>.*<\/svg>Undo<\/button>$/)
+    expect(renderToStaticMarkup(h(ShadcnButton, { label: 'Save' }))).not.toContain('<svg')
+    expect(
+      (
+        buttonPart as unknown as {
+          readonly props: { readonly icon?: { readonly options?: unknown } }
+        }
+      ).props.icon?.options
+    ).toEqual(['search', 'chevrons', 'close', 'undo', 'redo'])
+  })
+
   it('show the keys of a kbd', () => {
     expect(renderToStaticMarkup(h(ShadcnKbd, { keys: '⌘K', testId: 'k' }))).toMatch(
       /^<kbd data-slot="kbd"[^>]*data-testid="k"[^>]*>⌘K<\/kbd>$/

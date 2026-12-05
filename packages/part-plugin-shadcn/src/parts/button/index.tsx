@@ -1,17 +1,22 @@
 /**
- * Shadcn button part (`shadcn:button`): an action button reporting `press`; composed children such
- * as an icon or a kbd follow its label. A link styled as a button is `shadcn:link-button`, and a
- * hint on hover is a `shadcn:tooltip` composition around it.
+ * Shadcn button part (`shadcn:button`): an action button reporting `press`, showing its `icon`
+ * glyph before its label; composed children such as a kbd follow the label. A button that shows
+ * only an icon and a label owns no nodes, so its address names the button itself. A link styled as
+ * a button is `shadcn:link-button`, and a hint on hover is a `shadcn:tooltip` composition around
+ * it.
  */
 import type { ReactNode } from 'react'
 import { Button } from '../../ui/button.tsx'
 import { definePart, type IRootProps } from '@migaia/part-host'
+import { iconGlyph } from '../../icon-glyphs.ts'
 import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
 import type { IButtonSize, IButtonVariant } from '../../button-options.ts'
 
 /** Props accepted by `ShadcnButton`. */
 type IShadcnButtonProps = {
   readonly label?: string
+  /** Name of the glyph (one of the `shadcn:icon` names) shown before the label. */
+  readonly icon?: string
   readonly variant?: IButtonVariant
   readonly size?: IButtonSize
   readonly disabled?: boolean
@@ -29,6 +34,7 @@ export default definePart({
   marker: 'attrs',
   props: {
     label: 'string',
+    icon: { type: 'string', options: ['search', 'chevrons', 'close', 'undo', 'redo'] },
     variant: {
       type: 'string',
       options: ['default', 'outline', 'secondary', 'ghost', 'destructive', 'link'],
@@ -72,6 +78,7 @@ export default definePart({
     examples: [
       {
         label: { zh: '保存', en: 'Save' },
+        icon: 'undo',
         variant: 'default',
         size: 'default',
         disabled: false,
@@ -83,8 +90,10 @@ export default definePart({
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
 
-/** Shadcn button showing `label`, then its composed children, and reporting `press`. */
+/** Shadcn button showing its icon, `label`, then its composed children, and reporting `press`. */
 export function ShadcnButton(props: IShadcnButtonProps) {
+  /** Glyph shown before the label; renders nothing without an icon. */
+  const Glyph = iconGlyph(props.icon)
   return (
     <Button
       variant={props.variant ?? 'default'}
@@ -97,6 +106,7 @@ export function ShadcnButton(props: IShadcnButtonProps) {
       {...testIdAttr(props.testId)}
       style={props.style}
     >
+      <Glyph data-slot="icon" aria-hidden="true" />
       {props.label}
       {props.children}
     </Button>
