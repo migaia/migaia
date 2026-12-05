@@ -157,6 +157,9 @@ describe('A12 program acceptance on the real stack', () => {
       ;(window as unknown as { __a12: string }).__a12 = 'kept'
     })
 
+    /** Preview texts that already contain the typed search before the badge shows it. */
+    const typedBefore = await frame.locator(`text=${TYPED}`).count()
+
     // A dropped badge, its text bound to the search filter.
     const before = await page.locator('[data-outline-node]').count()
     await page
@@ -173,7 +176,7 @@ describe('A12 program acceptance on the real stack', () => {
     await picker.waitFor({ state: 'hidden', timeout: 5_000 })
     await expect
       .poll(() => frame.locator(`text=${TYPED}`).count(), { timeout: 10_000 })
-      .toBeGreaterThan(1)
+      .toBe(typedBefore + 1)
     expect(await previewState()).toEqual(KEPT)
 
     // An aria name and a hover style on the search field.
