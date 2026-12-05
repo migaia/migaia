@@ -42,6 +42,7 @@ import {
   resolveFragmentUnit
 } from '@migaia/part-host'
 import { planLayoutTree } from './layout-plan.ts'
+import { hookSignature } from './hook-identity.ts'
 import { emitComponentLayoutWrapper, resolvePageLayout } from './layouts.ts'
 import { emitNodeChildren } from './template.ts'
 
@@ -276,7 +277,14 @@ export function emitNode(
       ? '(_nodeProps: Record<string, never>, ref: unknown)'
       : '()'
 
-  let fnExpr = `function Node_${state.name}${paramSig} {\n${state.lines.join('\n')}${state.lines.length > 0 ? '\n' : ''}  return ${rendered}\n}`
+  /** Body of the node component. */
+  const body = `${state.lines.join('\n')}${state.lines.length > 0 ? '\n' : ''}  return ${rendered}\n`
+  /**
+   * Declared name: in dev it carries the hook order, so Fast Refresh mounts a node whose hooks
+   * changed anew instead of running the new hooks over the old state.
+   */
+  const declared = ctx.dev ? `Node_${state.name}_h${hookSignature(body)}` : `Node_${state.name}`
+  let fnExpr = `function ${declared}${paramSig} {\n${body}}`
   if (useForwardRef) {
     ctx.imports.add('react', 'forwardRef')
     fnExpr = `forwardRef(${fnExpr})`
@@ -290,7 +298,8 @@ export function emitNode(
     [
       ...state.hoisted,
       `/** node "${node.id}" · part ${node.part} · ${ctx.page.path} */`,
-      `const Node_${state.name} = ${fnExpr}`
+      `const ${declared} = ${fnExpr}`,
+      ...(declared === `Node_${state.name}` ? [] : [`const Node_${state.name} = ${declared}`])
     ].join('\n')
   )
 }
