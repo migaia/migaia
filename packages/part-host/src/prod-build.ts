@@ -236,7 +236,7 @@ const DEV_BROWSER_CONDITIONS = ['module', 'browser', 'development', 'import'] as
  *    `builtin:vite-resolve`): falls back to workspace package anchors ONLY when Vite's native
  *    resolver could not locate a bare third-party dependency from a temporary staging directory.
  */
-function createWorkspaceResolvePlugins(projectDir: string): readonly Record<string, unknown>[] {
+export function createWorkspaceResolvePlugins(projectDir: string): readonly Record<string, unknown>[] {
   /** Ordered package.json anchors for resolving bare packages from temp build dirs. */
   const anchorPaths: string[] = [join(projectDir, 'package.json')]
   const packagesDir = join(WORKSPACE_ROOT, 'packages')
