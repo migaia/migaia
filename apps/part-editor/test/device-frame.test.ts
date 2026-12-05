@@ -25,3 +25,12 @@ describe('canvas device frame', () => {
     }
   })
 })
+
+describe('canvas device frame placement', () => {
+  it('centers a frame narrower than the canvas by its own margins', () => {
+    // Auto margins center a narrow frame and fall to zero for a wider one, which then starts at
+    // the canvas edge and scrolls; centering by the canvas would push its left part out of reach.
+    for (const device of ['desktop', 'tablet', 'mobile'])
+      expect(deviceFrame(device, PAGE).frameClass.split(' ')).toContain('mx-auto')
+  })
+})
