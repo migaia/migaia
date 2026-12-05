@@ -1,10 +1,10 @@
 /**
- * Drag source leaf (`studio:drag-source`): a draggable element around the nodes metadata composes
- * inside it. Starting a drag writes the payload into the browser drag data under the part drag
- * types, allows a copy, and reports the payload; ending it reports the end. A drag of its own
- * `dragType` writes that type alone and allows a move, so a drop target of parts never reads it; a
- * disabled source does not drag. Writing drag data needs the DOM `DataTransfer`, so the leaf
- * declares an escape.
+ * Drag source leaf (`studio:drag-source`): a draggable element showing its label; it owns no nodes,
+ * so the address of a drag is the drag source itself. Starting a drag writes the payload into the
+ * browser drag data under the part drag types, allows a copy, and reports the payload; ending it
+ * reports the end. A drag of its own `dragType` writes that type alone and allows a move, so a drop
+ * target of parts never reads it; a disabled source does not drag. Writing drag data needs the DOM
+ * `DataTransfer`, so the leaf declares an escape.
  */
 import { createElement, type ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -39,7 +39,7 @@ describe('StudioDragSource', () => {
     const shown = new Set(meta.examples.flatMap((example) => Object.keys(example)))
     expect([
       meta.escape?.kind,
-      meta.container,
+      meta.container === true,
       meta.marker,
       Object.keys(meta.props),
       Object.keys(meta.props).filter((prop) => !shown.has(prop)),
@@ -47,27 +47,24 @@ describe('StudioDragSource', () => {
       meta.eventPayloads
     ]).toEqual([
       'dom-measure',
-      true,
+      false,
       'attrs',
-      ['payload', 'className', 'testId', 'dragType', 'disabled'],
+      ['payload', 'label', 'className', 'testId', 'dragType', 'disabled'],
       [],
       ['dragStart', 'dragEnd'],
       { dragStart: { type: 'string' }, dragEnd: 'studio-action' }
     ])
   })
 
-  it('renders a draggable element with its attrs, class, test id and children', () => {
+  it('renders a draggable element with its attrs, class, test id and label', () => {
     const html = renderToStaticMarkup(
-      createElement(
-        StudioDragSource,
-        {
-          payload: 'shadcn:button',
-          className: 'chip',
-          testId: 'drag',
-          attrs: { 'data-palette-part': 'shadcn:button' }
-        },
-        'Button'
-      )
+      createElement(StudioDragSource, {
+        payload: 'shadcn:button',
+        label: 'Button',
+        className: 'chip',
+        testId: 'drag',
+        attrs: { 'data-palette-part': 'shadcn:button' }
+      })
     )
     expect(html).toBe(
       '<div data-palette-part="shadcn:button" class="chip" draggable="true" data-testid="drag">Button</div>'

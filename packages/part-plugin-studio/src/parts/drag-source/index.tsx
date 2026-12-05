@@ -1,24 +1,24 @@
 /**
- * Drag source leaf (`studio:drag-source`): a draggable element around the nodes metadata composes
- * inside it. Starting a drag writes the payload into the browser drag data under every part drag
- * type the canvas drop target reads, allows a copy, and reports the payload. A source with its own
- * `dragType` writes the payload under that type alone and allows a move, so part drop targets never
- * read it; a disabled source does not drag.
+ * Drag source leaf (`studio:drag-source`): a draggable element showing its label. It owns no nodes,
+ * so an agent addressing a drag edits the source itself. Starting a drag writes the payload into
+ * the browser drag data under every part drag type the canvas drop target reads, allows a copy, and
+ * reports the payload. A source with its own `dragType` writes the payload under that type alone
+ * and allows a move, so part drop targets never read it; a disabled source does not drag.
  */
-import type { ReactNode } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
 
 /** Props accepted by `StudioDragSource`. */
 export type IStudioDragSourceProps = {
   /** Text written into the drag data, usually a part id. */
   readonly payload?: string
+  /** Text shown on the source. */
+  readonly label?: string
   readonly className?: string
   readonly testId?: string
   /** Drag data type of a drag that is not a part drag, such as a step reorder. */
   readonly dragType?: string
   /** True while the element must not drag, such as in a read-only project. */
   readonly disabled?: boolean
-  readonly children?: ReactNode
   /** Called with the payload when a drag starts. */
   readonly onDragStart?: (payload: string) => void
   readonly onDragEnd?: () => void
@@ -49,14 +49,19 @@ export default definePart({
   },
   library: 'studio',
   component: 'StudioDragSource',
-  container: true,
   marker: 'attrs',
   examples: [
-    { payload: 'shadcn:button', className: 'rounded-md border px-2', testId: 'drag' },
+    {
+      payload: 'shadcn:button',
+      label: 'Button',
+      className: 'rounded-md border px-2',
+      testId: 'drag'
+    },
     { payload: 'press:steps|0', dragType: 'application/x-part-step', disabled: false }
   ],
   props: {
     payload: 'string',
+    label: 'string',
     className: 'string',
     testId: 'string',
     dragType: 'string',
@@ -92,7 +97,10 @@ function startDrag(event: IDragStartEvent, props: IStudioDragSourceProps): void 
   props.onDragStart?.(payload)
 }
 
-/** Draggable element that writes `payload` into the drag data and reports drag start and end. */
+/**
+ * Draggable element showing `label` that writes `payload` into the drag data and reports drag start
+ * and end.
+ */
 export function StudioDragSource(props: IStudioDragSourceProps) {
   return (
     <div
@@ -104,7 +112,7 @@ export function StudioDragSource(props: IStudioDragSourceProps) {
       onDragStart={(event: IDragStartEvent) => startDrag(event, props)}
       onDragEnd={() => props.onDragEnd?.()}
     >
-      {props.children}
+      {props.label}
     </div>
   )
 }
