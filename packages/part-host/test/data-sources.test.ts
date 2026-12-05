@@ -371,9 +371,7 @@ describe('resource sources read the snapshot data', () => {
       typeLabel(bindingShape({ unitTypes }, { resource: 'row-api.list', select: 'data' }))
     ).toBe('{…}[]')
     expect(typeLabel(bindingShape({ unitTypes }, { resource: 'row-api.list' }))).toBe('{…}[]')
-    expect(
-      typeLabel(bindingShape({ unitTypes }, { resource: 'row-api.list', select: 'data.length' }))
-    ).toBe('number')
+    expect(typeLabel(bindingShape({ unitTypes }, { resource: 'row-api.list.data' }))).toBe('{…}[]')
     expect(
       typeLabel(bindingShape({ unitTypes }, { resource: 'row-api.list', select: 'status' }))
     ).toBe('unknown')
