@@ -161,9 +161,12 @@ async function setText(name: string, zh: string, en: string): Promise<void> {
   await page.waitForTimeout(600)
 }
 
-/** Picks option `value` of the enum prop `name`. */
-async function setOption(name: string, value: string): Promise<void> {
-  await pick(page.locator(`#prop-input-${name}`).first(), new RegExp(`^${value}$`))
+/** Picks option `value` (its value, or a pattern of its localized label) of the enum prop `name`. */
+async function setOption(name: string, value: string | RegExp): Promise<void> {
+  await pick(
+    page.locator(`#prop-input-${name}`).first(),
+    typeof value === 'string' ? new RegExp(`^${value}$`) : value
+  )
 }
 
 /** Binds prop `name` of the selected node to the picker row `binding` (`derive:x.y`). */
@@ -543,7 +546,7 @@ describe('A10 three reference pages built in the editor', () => {
     const total = await dropPart('value-badge', board)
     await bindProp('value', 'derive:order-stats.total')
     const chart = await dropPart('chart-recharts:chart', board)
-    await setOption('kind', 'bar')
+    await setOption('kind', /^(柱状图|Bar)$/)
     await bindProp('data', 'derive:orders-by-status')
 
     await selectNode(page, board)
