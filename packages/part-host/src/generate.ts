@@ -160,15 +160,17 @@ export function generate(
   /** Emitted virtual file map from the selected target. */
   const files = target.emit(project, graph, options)
   /** Deterministic responsive & state CSS emitted only when at least one node uses those layers. */
-  const nodeStylesCss = emitProjectNodeStylesCss(project)
-  /** Path to the generated responsive/state stylesheet; always present in dev output. */
+  const nodeStylesCss = emitProjectNodeStylesCss(project, options.dev !== false)
+  /** Path to the generated responsive/state stylesheet; always present beside a dev app module. */
   const nodeStylesFile = join(options.outDir, 'node-styles.css')
+  /** Generated app module that imports the stylesheet. */
+  const appFile = join(options.outDir, 'app.tsx')
+  /** Emitted source of the app module, when the target emits one. */
+  const appSource = files.get(appFile)
   // A dev app module always imports the stylesheet, empty or not: the app module exports the route
   // table and cannot hot-update, so adding the import with the first style would reload the preview.
-  if (nodeStylesCss.length > 0 || options.dev === true) {
+  if (nodeStylesCss.length > 0 || (options.dev !== false && appSource !== undefined)) {
     files.set(nodeStylesFile, nodeStylesCss)
-    const appFile = join(options.outDir, 'app.tsx')
-    const appSource = files.get(appFile)
     if (appSource !== undefined && !appSource.includes('./node-styles.css')) {
       files.set(appFile, `import './node-styles.css'\n${appSource}`)
     }
