@@ -44,4 +44,16 @@ describe('bind patch', () => {
     })
     expect(locate(unbound!.root, 'label')?.node).toEqual({ id: 'label', part: 'shadcn:text' })
   })
+
+  it('drops the bind object once a literal replaces its last binding', () => {
+    /** Page after binding the text. */
+    const bound = applyNodePatch(PAGE, 'label', { op: 'bind', name: 'text', binding: BINDING })
+    /** Page after typing a literal text again. */
+    const typed = applyNodePatch(bound!, 'label', { op: 'prop', name: 'text', value: 'Final' })
+    expect(locate(typed!.root, 'label')?.node).toEqual({
+      id: 'label',
+      part: 'shadcn:text',
+      props: { text: 'Final' }
+    })
+  })
 })
