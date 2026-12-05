@@ -1,0 +1,109 @@
+/**
+ * A column header bound to a message (`{ $t }`) shows its text in the UI locale, never the raw
+ * binding object. Typing a new header writes a literal header as before; for a message header it
+ * updates the message in the UI locale, keeps the other locale and the key, and addresses the
+ * header inside the `columns` prop (`[index, 'header']`).
+ */
+import { describe, expect, it } from 'vitest'
+import { computeColumnView } from '../metadata/derives/column-view.ts'
+import { editTarget } from '../metadata/effects/apply-i18n-text.ts'
+import { normalizePropFieldPatch } from '../metadata/helpers/prop-field-patch.ts'
+import type { IPage, IState } from '../metadata/types.ts'
+
+/** Project whose `app` messages unit holds the header text. */
+const STATE = {
+  units: [
+    {
+      kind: 'messages',
+      id: 'app',
+      path: 'messages/app',
+      config: {
+        kind: 'messages',
+        catalogs: { zh: { colCustomer: '客户' }, en: { colCustomer: 'Customer' } }
+      }
+    }
+  ],
+  storeShapes: {}
+} as unknown as IState
+
+/** Page with a table whose second column header is a message. */
+const PAGE = {
+  id: 'orders',
+  root: {
+    id: 'orders-table',
+    part: 'shadcn:data-table',
+    props: {
+      columns: [
+        { field: 'id', header: 'ID' },
+        { field: 'customer', header: { $t: 'app:colCustomer' } }
+      ]
+    }
+  }
+} as unknown as IPage
+
+/** Column view of the table in `locale`. */
+function columnView(locale: 'en' | 'zh') {
+  return computeColumnView({
+    draft: { page: PAGE, selected: 'orders-table' },
+    project: {
+      projectId: 'p',
+      projects: [{ id: 'p', name: 'P', readOnly: false }] as never,
+      state: STATE
+    },
+    ui: { locale, columnCellDraft: { nodeId: '', index: -1, text: '' } }
+  })
+}
+
+describe('column header text', () => {
+  it('shows a message header as its text in the UI locale', () => {
+    expect(columnView('zh').rows[1]).toMatchObject({
+      headerText: '客户',
+      headerPatch: { key: 'app:colCustomer', zh: '客户', en: 'Customer', locale: 'zh' }
+    })
+    expect(columnView('en').rows[1]).toMatchObject({ headerText: 'Customer' })
+    expect(columnView('en').rows[0]).toMatchObject({
+      headerText: 'ID',
+      headerPatch: { key: '', zh: 'ID', en: 'ID', locale: 'en' }
+    })
+  })
+
+  it('writes a typed literal header as a column update', () => {
+    expect(
+      normalizePropFieldPatch({
+        op: 'column-header',
+        index: 0,
+        header: { key: '', zh: 'ID', en: 'ID', locale: 'en' },
+        text: 'No.'
+      })
+    ).toEqual({ op: 'column-update', index: 0, patch: { header: 'No.' } })
+  })
+
+  it('writes a typed message header to the message in the UI locale only', () => {
+    expect(
+      normalizePropFieldPatch({
+        op: 'column-header',
+        index: 1,
+        header: { key: 'app:colCustomer', zh: '客户', en: 'Customer', locale: 'zh' },
+        text: '买家'
+      })
+    ).toEqual({
+      op: 'i18n-text',
+      kind: 'prop',
+      name: 'columns',
+      path: [1, 'header'],
+      key: 'app:colCustomer',
+      zh: '买家',
+      en: 'Customer'
+    })
+  })
+
+  it('sends the header path with a prop text edit', () => {
+    expect(
+      editTarget({ kind: 'prop', name: 'columns', path: [1, 'header'], zh: '甲', en: 'A' })
+    ).toEqual({ kind: 'prop', name: 'columns', path: [1, 'header'] })
+    expect(editTarget({ kind: 'prop', name: 'text', zh: '甲', en: 'A' })).toEqual({
+      kind: 'prop',
+      name: 'text'
+    })
+  })
+})

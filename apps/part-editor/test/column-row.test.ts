@@ -153,6 +153,8 @@ describe('column view', () => {
         index: 0,
         field: 'id',
         header: 'ID',
+        headerText: 'ID',
+        headerPatch: { key: '', zh: 'ID', en: 'ID', locale: 'en' },
         format: 'text',
         align: 'left',
         upDisabled: true,
@@ -394,7 +396,6 @@ describe('column row page', () => {
     expect(
       [
         ['field', 'columnField'],
-        ['header', 'columnHeader'],
         ['label', 'columnLabel'],
         ['action', 'columnAction']
       ].map(([field, text]) => {
@@ -405,7 +406,6 @@ describe('column row page', () => {
     ).toEqual(
       [
         ['field', 'columnField'],
-        ['header', 'columnHeader'],
         ['label', 'columnLabel'],
         ['action', 'columnAction']
       ].map(([field, text]) => [
@@ -416,6 +416,29 @@ describe('column row page', () => {
         text
       ])
     )
+  })
+
+  it('wire the header input to show the header text and write it as a header edit', () => {
+    /** Header input. */
+    const input = findNode(EDITOR_PAGE, 'column-header-input')
+    expect([input?.props, input?.on]).toEqual([
+      { value: item('headerText'), placeholder: { $t: 'studio:columnHeader' } },
+      {
+        change: {
+          steps: [
+            {
+              effect: 'patch-node',
+              args: {
+                op: 'column-header',
+                index: item('index'),
+                header: item('headerPatch'),
+                text: { $event: true }
+              }
+            }
+          ]
+        }
+      }
+    ])
   })
 
   it('wire the move and remove buttons', () => {
