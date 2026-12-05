@@ -88,11 +88,12 @@ import { togglePaletteFavourite as effect_toggle_palette_favourite } from '../..
 import { hoverNode as effect_hover_node } from '../../metadata/effects/hover-node.ts'
 import { moveFreeNode as effect_move_free_node } from '../../metadata/effects/move-free-node.ts'
 import { recordPaint as effect_record_paint } from '../../metadata/effects/record-paint.ts'
-import { designerWrite as effect_designer_write } from '../../metadata/effects/designer-write.ts'
-import { designerSelect as effect_designer_select } from '../../metadata/effects/designer-select.ts'
-import { designerSave as effect_designer_save } from '../../metadata/effects/designer-save.ts'
-import { designerApply as effect_designer_apply } from '../../metadata/effects/designer-apply.ts'
 import { designerClose as effect_designer_close } from '../../metadata/effects/designer-close.ts'
+import { designerField as effect_designer_field } from '../../metadata/effects/designer-field.ts'
+import { designerWrite as effect_designer_write } from '../../metadata/effects/designer-write.ts'
+import { designerSave as effect_designer_save } from '../../metadata/effects/designer-save.ts'
+import { designerSelect as effect_designer_select } from '../../metadata/effects/designer-select.ts'
+import { designerApply as effect_designer_apply } from '../../metadata/effects/designer-apply.ts'
 import { patchNode as effect_patch_node } from '../../metadata/effects/patch-node.ts'
 import { fragmentParamDraft as effect_fragment_param_draft } from '../../metadata/effects/fragment-param-draft.ts'
 import { setFragmentParam as effect_set_fragment_param } from '../../metadata/effects/set-fragment-param.ts'
@@ -194,6 +195,8 @@ const sel_designer_open = (s: IState_designer) => s.open
 const sel_designer_layoutId = (s: IState_designer) => s.layoutId
 const sel_designer_nameZh = (s: IState_designer) => s.nameZh
 const sel_designer_nameEn = (s: IState_designer) => s.nameEn
+const sel_designer_fields = (s: IState_designer) => s.fields
+const sel_designer_removal = (s: IState_designer) => s.removal
 const sel_project_codeData = (s: IState_project) => s.codeData
 const sel_fragment_id = (s: IState_fragment) => s.id
 const sel_ui_paletteQuery = (s: IState_ui) => s.paletteQuery
@@ -448,6 +451,8 @@ export function useDerive_designer_view(params?: Readonly<Record<string, unknown
   const read_designer_layoutId = useSelect(store_designer, sel_designer_layoutId)
   const read_designer_nameZh = useSelect(store_designer, sel_designer_nameZh)
   const read_designer_nameEn = useSelect(store_designer, sel_designer_nameEn)
+  const read_designer_fields = useSelect(store_designer, sel_designer_fields)
+  const read_designer_removal = useSelect(store_designer, sel_designer_removal)
   const read_draft_page = useSelect(store_draft, sel_draft_page)
   const read_draft_selected = useSelect(store_draft, sel_draft_selected)
   const read_project_state = useSelect(store_project, sel_project_state)
@@ -462,7 +467,9 @@ export function useDerive_designer_view(params?: Readonly<Record<string, unknown
               open: read_designer_open,
               layoutId: read_designer_layoutId,
               nameZh: read_designer_nameZh,
-              nameEn: read_designer_nameEn
+              nameEn: read_designer_nameEn,
+              fields: read_designer_fields,
+              removal: read_designer_removal
             },
             draft: { page: read_draft_page, selected: read_draft_selected },
             project: { state: read_project_state, codeData: read_project_codeData },
@@ -474,7 +481,9 @@ export function useDerive_designer_view(params?: Readonly<Record<string, unknown
                 open: read_designer_open,
                 layoutId: read_designer_layoutId,
                 nameZh: read_designer_nameZh,
-                nameEn: read_designer_nameEn
+                nameEn: read_designer_nameEn,
+                fields: read_designer_fields,
+                removal: read_designer_removal
               },
               draft: { page: read_draft_page, selected: read_draft_selected },
               project: { state: read_project_state, codeData: read_project_codeData },
@@ -487,6 +496,8 @@ export function useDerive_designer_view(params?: Readonly<Record<string, unknown
       read_designer_layoutId,
       read_designer_nameZh,
       read_designer_nameEn,
+      read_designer_fields,
+      read_designer_removal,
       read_draft_page,
       read_draft_selected,
       read_project_state,
@@ -1807,20 +1818,29 @@ export const run_record_paint = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
+export const run_designer_close = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_designer_close({
+    detail: detail as never,
+    stores: { project: store_project, designer: store_designer, draft: store_draft },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_designer_field = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_designer_field({
+    detail: detail as never,
+    stores: { designer: store_designer },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
 export const run_designer_write = (detail?: unknown, signal?: AbortSignal) => {
   return effect_designer_write({
     detail: detail as never,
     stores: { draft: store_draft, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_designer_select = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_designer_select({
-    detail: detail as never,
-    stores: { draft: store_draft },
-    resources: {} as never,
     raise: raiseAppError,
     signal
   })
@@ -1834,20 +1854,20 @@ export const run_designer_save = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
+export const run_designer_select = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_designer_select({
+    detail: detail as never,
+    stores: { designer: store_designer, draft: store_draft },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
 export const run_designer_apply = (detail?: unknown, signal?: AbortSignal) => {
   return effect_designer_apply({
     detail: detail as never,
     stores: { designer: store_designer, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_designer_close = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_designer_close({
-    detail: detail as never,
-    stores: { project: store_project, designer: store_designer, draft: store_draft },
-    resources: {} as never,
     raise: raiseAppError,
     signal
   })

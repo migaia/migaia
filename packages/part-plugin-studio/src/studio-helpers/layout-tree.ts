@@ -5,15 +5,15 @@
  * back onto the tree with `applyDesignerTreeAction`, and prepares the tree for saving with
  * `stripLiteralLabels`. Every function returns a new tree; inputs are never mutated.
  */
-import type { ILayoutCell } from '../../canvas/layout-grid.ts'
-import type { INode, IUnit } from '../../helpers/types.ts'
-import { isBilingualLiteral, resolveI18nField } from '../../studio-helpers/i18n-catalog.ts'
+import type { ILayoutCell } from '../canvas/layout-grid.ts'
+import type { INode, IUnit } from '../helpers/types.ts'
+import { isBilingualLiteral, resolveI18nField } from './i18n-catalog.ts'
 import {
   LayoutRegionKind,
   type ILayoutDesignerAction,
   type ILayoutDesignerRegion,
   type ILayoutGapStep
-} from './model.ts'
+} from './layout-model.ts'
 
 /** Slot that receives the page content; the region holding it is the primary region. */
 export const CONTENT_SLOT = 'content'

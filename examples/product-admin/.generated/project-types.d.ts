@@ -372,7 +372,7 @@ export type IProjectStoreState_categories_view = {
   readonly nodes: readonly {
     readonly id: string
     readonly name: string
-    readonly parentId: null
+    readonly parentId: unknown
     readonly attributes: readonly string[]
     readonly variations: readonly string[]
     readonly productIds: readonly unknown[]

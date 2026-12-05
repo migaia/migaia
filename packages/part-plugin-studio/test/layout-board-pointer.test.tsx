@@ -42,6 +42,7 @@ function mountBoard(win: IWindow): unknown[][] {
   act(() =>
     mounted.root?.render(
       createElement(StudioLayoutBoard, {
+        testId: 'layout-board',
         columns: 12,
         gapPx: 0,
         rowHeightPx: 80,
@@ -99,6 +100,20 @@ it('selects a region clicked on the board', () => {
   const events = mountBoard(win)
   act(() => {
     ;(win.document.querySelector('[data-region-id="main"]') as HTMLElement).click()
+  })
+  expect(events).toEqual([['select', { id: 'main' }]])
+})
+
+it('selects a region once when a handle press ends with the click the browser sends after it', () => {
+  const win = mountWindow()
+  /** Events of the board. */
+  const events = mountBoard(win)
+  /** Move handle of the only region. */
+  const handle = win.document.querySelector('[data-testid="region-move"]') as HTMLElement
+  pointer(win, handle, 'pointerdown', 10, 10)
+  pointer(win, handle, 'pointerup', 10, 10)
+  act(() => {
+    handle.click()
   })
   expect(events).toEqual([['select', { id: 'main' }]])
 })

@@ -1,62 +1,37 @@
 /**
  * Layout designer view: the saved custom layouts for the left rail list, and, while the designer is
- * open, the regions, grid settings, spacing steps, saved source and page choices of the layout tree
- * in the draft.
+ * open, the board regions, the grid and name fields, the region inspector of the selected region,
+ * the saved source with the page it is applied to, and the removal confirmation. Closed, the shell
+ * and its side column are `contents`, so the node inspector inside them renders in place.
  */
 import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
-import {
-  designerGrid,
-  designerRegions,
-  extractThemeSpacingTokens,
-  type ILayoutDesignerRegion,
-  type ILayoutGapStep,
-  type ILayoutPageRef
-} from '@migaia/part-plugin-studio'
+import { designerGrid, designerRegions, type ILayoutPageRef } from '@migaia/part-plugin-studio'
+import { planDesignerCommit, type IDesignerCommitInput } from '../helpers/designer-commit.ts'
+import { fieldRows } from '../helpers/designer-fields.ts'
+import { regionTiles, removalTitle } from '../helpers/designer-inspector.ts'
+import { inspectorView } from '../helpers/designer-region-view.ts'
+import { gapSteps, layoutList, NO_PAGE, pageOptions } from '../helpers/designer-sources.ts'
+import { commitStep, withCommits } from '../helpers/designer-steps.ts'
 import { isLayoutPage } from '../helpers/layout-page.ts'
-import { resolvePageTitle } from '../helpers/page-title.ts'
+import { studioMessages } from '../messages/studio.ts'
 import type { IDesignerState } from '../stores/designer.ts'
-import type { IPage, ISelectOption, IState, IUnit } from '../types.ts'
+import type { IPage, IState } from '../types.ts'
 
-/** One saved layout in the left rail list. */
-type ILayoutListItem = { readonly id: string; readonly label: string }
+/** Classes of the open designer shell: a panel over the editor below its top bar. */
+const SHELL_OPEN =
+  'fixed inset-x-3 bottom-3 top-14 z-40 flex min-h-0 flex-row gap-3 rounded-xl border border-border bg-background p-3 shadow-2xl'
 
-/** Localized title of a layout unit, falling back to its id. */
-function layoutTitle(unit: IUnit, locale: 'en' | 'zh'): string {
-  /** Unit title as written (`{ zh, en }`). */
-  const title = (unit.config as { readonly title?: Readonly<Record<string, unknown>> } | undefined)
-    ?.title
-  /** Title in the active locale. */
-  const text = title?.[locale]
-  return typeof text === 'string' && text.trim() !== '' ? text : unit.id
-}
+/** Classes of the open designer's side column holding the region and node inspectors. */
+const ASIDE_OPEN = 'flex w-[340px] shrink-0 flex-col gap-3 overflow-y-auto'
 
-/** Saved layouts that hold a tree, labelled in the active locale. */
-function layoutList(state: IState | undefined, locale: 'en' | 'zh'): ILayoutListItem[] {
-  return (state?.units ?? [])
-    .filter((unit) => unit.kind === 'layout' && (unit.config as { root?: unknown })?.root)
-    .map((unit) => ({ id: unit.id, label: layoutTitle(unit, locale) }))
-}
+/** Test id of the open designer shell. */
+const SHELL_TEST_ID = 'layout-designer'
 
-/** Theme spacing steps the gap snaps to, in px. */
-function gapSteps(state: IState | undefined): ILayoutGapStep[] {
-  return extractThemeSpacingTokens(state?.units).map((option) => ({
-    token: option.token,
-    px: Number.parseFloat(option.px)
-  }))
-}
+/** Classes of the closed shell and side column: no box, so their children render in place. */
+const CLOSED = 'contents'
 
-/** Pages offered by the apply-to-page select, labelled by their localized titles. */
-function pageOptions(state: IState | undefined, locale: 'en' | 'zh'): ISelectOption[] {
-  /** Units used to resolve `{ $t }` titles. */
-  const units = state?.units ?? []
-  return (state?.pages ?? []).map((page) => ({
-    value: page.id,
-    label: resolvePageTitle((page as { readonly title?: unknown }).title, page.id, units, locale)
-  }))
-}
-
-/** Derived layout designer view model. */
-export function computeDesignerView(stores: {
+/** Stores the designer view reads. */
+type IDesignerStores = {
   readonly designer: IDesignerState
   readonly draft: { readonly page: IPage | undefined; readonly selected: string | undefined }
   readonly project: {
@@ -67,48 +42,95 @@ export function computeDesignerView(stores: {
     readonly locale: 'en' | 'zh'
     readonly deviceWidth: 'desktop' | 'tablet' | 'mobile'
   }
-}) {
-  const { designer, draft, project, ui } = stores
+}
+
+/** Regions of the layout tree in the draft, while the designer edits one. */
+function treeRegions(stores: IDesignerStores, tree: IPage | undefined, locale: 'en' | 'zh') {
+  if (tree === undefined) return []
+  return designerRegions(tree.root, {
+    units: stores.project.state?.units,
+    locale,
+    deviceWidth: stores.ui.deviceWidth,
+    layoutId: stores.designer.layoutId,
+    pages: (stores.project.state?.pages ?? []) as readonly ILayoutPageRef[]
+  })
+}
+
+/** Derived layout designer view model. */
+export function computeDesignerView(stores: IDesignerStores) {
+  const { designer, draft, project } = stores
   /** Active UI locale. */
-  const locale = normalizeUiLocale(ui.locale)
+  const locale = normalizeUiLocale(stores.ui.locale)
+  /** Designer texts in that locale. */
+  const catalog = studioMessages[locale]
   /** Theme spacing steps. */
   const steps = gapSteps(project.state)
   /** Layout tree in the draft, while the designer edits one. */
   const tree = designer.open && isLayoutPage(draft.page) ? draft.page : undefined
-  /** Pages as the designer needs them. */
-  const pages = (project.state?.pages ?? []) as readonly ILayoutPageRef[]
-  /** Regions of the layout tree. */
-  const regions: readonly ILayoutDesignerRegion[] =
-    tree === undefined
-      ? []
-      : designerRegions(tree.root, {
-          units: project.state?.units,
-          locale,
-          deviceWidth: ui.deviceWidth,
-          layoutId: designer.layoutId,
-          pages
-        })
+  /** Regions of the layout tree with their board labels. */
+  const regions = regionTiles(catalog, treeRegions(stores, tree, locale))
   /** Grid settings of the layout tree. */
   const grid =
     tree === undefined ? { columns: 12, gapPx: 0, rowHeightPx: 80 } : designerGrid(tree.root, steps)
-  /** Saved layout id, `undefined` until the layout is saved. */
-  const layoutId = designer.layoutId === '' ? undefined : designer.layoutId
-  return {
-    open: tree !== undefined,
-    layoutId,
-    nameZh: designer.nameZh,
-    nameEn: designer.nameEn,
-    columns: grid.columns,
-    gapPx: grid.gapPx,
-    rowHeightPx: grid.rowHeightPx,
+  /** Saved layout id; empty until the layout is saved. */
+  const layoutId = designer.layoutId
+  /** What a commit reads: the designer as shown, with the removal waiting for confirmation. */
+  const input: IDesignerCommitInput = {
+    ...grid,
     gapSteps: steps,
     regions,
     selected: draft.selected ?? '',
-    code: layoutId === undefined ? '' : project.codeData.code,
-    codePath: layoutId === undefined ? '' : (project.codeData.path ?? ''),
-    pages: pageOptions(project.state, locale),
-    appliedPageId:
-      layoutId === undefined ? '' : (pages.find((page) => page.layout === layoutId)?.id ?? ''),
+    names: { zh: designer.nameZh, en: designer.nameEn },
+    removal: designer.removal
+  }
+  /** Confirmed removal, moving the page content to a remaining region. */
+  const confirmed = commitStep(planDesignerCommit(input, 'confirm', ''))
+  /** Page using the saved layout. */
+  const applied = (project.state?.pages ?? []).find(
+    (page) => layoutId !== '' && (page as ILayoutPageRef).layout === layoutId
+  )
+  return {
+    open: tree !== undefined,
+    shellClass: tree === undefined ? CLOSED : SHELL_OPEN,
+    shellTestId: tree === undefined ? undefined : SHELL_TEST_ID,
+    shellLabel: tree === undefined ? '' : catalog.designerTitle,
+    asideClass: tree === undefined ? CLOSED : ASIDE_OPEN,
+    nameZh: designer.nameZh,
+    nameEn: designer.nameEn,
+    ...grid,
+    gapSteps: steps,
+    regions,
+    selected: draft.selected ?? '',
+    fieldRows: withCommits(
+      fieldRows(
+        {
+          nameZh: designer.nameZh,
+          nameEn: designer.nameEn,
+          columns: String(grid.columns),
+          count: String(regions.length),
+          gap: String(grid.gapPx)
+        },
+        catalog,
+        designer.fields
+      ),
+      input,
+      designer.fields
+    ),
+    ...inspectorView(
+      catalog,
+      designer.fields,
+      regions.find((region) => region.id === draft.selected),
+      input
+    ),
+    hasLayout: layoutId !== '',
+    code: layoutId === '' ? '' : project.codeData.code,
+    codePath: layoutId === '' ? '' : (project.codeData.path ?? ''),
+    noPageValue: NO_PAGE,
+    pageOptions: pageOptions(project.state, locale, catalog.layoutApplyNone),
+    applyValue: applied?.id ?? NO_PAGE,
+    removalOpen: designer.removal !== null,
+    removalTitle: removalTitle(catalog, designer.removal),
+    confirmAction: confirmed.commitAction,
     layouts: layoutList(project.state, locale)
   }
 }
@@ -119,6 +141,8 @@ export default defineDerive({
     'designer.layoutId',
     'designer.nameZh',
     'designer.nameEn',
+    'designer.fields',
+    'designer.removal',
     'draft.page',
     'draft.selected',
     'project.state',

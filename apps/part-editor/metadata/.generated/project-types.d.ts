@@ -65,6 +65,7 @@ export type IProjectEffectId =
   | 'designer-select'
   | 'unit-draft-change'
   | 'switch-target'
+  | 'designer-field'
   | 'redo'
   | 'apply-expressive'
   | 'graph-open-editor'
@@ -280,7 +281,7 @@ export type IProjectPartId =
   | 'studio:store-card'
   | 'studio:part-preview'
   | 'studio:column-header'
-  | 'studio:layout-designer'
+  | 'studio:layout-board'
   | 'studio:preset-preview'
   | 'studio:drop-target'
   | 'studio:template-banner'
@@ -359,6 +360,8 @@ export type IProjectStoreState_designer = {
   readonly nameZh: string
   readonly nameEn: string
   readonly returnPageId: string
+  readonly fields: Record<string, unknown>
+  readonly removal: unknown
 }
 export type IProjectStoreState_behaviour = { readonly open: boolean }
 export type IProjectStoreState_palette = {
@@ -496,6 +499,7 @@ export type IProjectUnitExports = {
   readonly 'effect:designer-select': 'designerSelect'
   readonly 'effect:unit-draft-change': 'unitDraftChange'
   readonly 'effect:switch-target': 'switchTarget'
+  readonly 'effect:designer-field': 'designerField'
   readonly 'effect:redo': 'redoDraft'
   readonly 'effect:apply-expressive': 'applyExpressive'
   readonly 'effect:graph-open-editor': 'graphOpenEditor'
@@ -561,8 +565,10 @@ export type IProjectUnitExports = {
     | 'refreshedPage'
     | 'layoutSlotsEdit'
     | 'holdsOnlySlots'
+  readonly 'helper:designer-region-view': 'inspectorView'
   readonly 'helper:step-edit-ops': 'isStepEdit'
   readonly 'helper:step-values': 'ARG_NONE' | 'argValue' | 'looseJsonText' | 'keepStepType'
+  readonly 'helper:designer-sources': 'NO_PAGE' | 'layoutList' | 'gapSteps' | 'pageOptions'
   readonly 'helper:bar-segment-specs': 'MODE_SEGMENTS' | 'SNAP_SEGMENTS' | 'WIDTH_SEGMENTS'
   readonly 'helper:draft-ops':
     | 'addChainModifier'
@@ -611,6 +617,7 @@ export type IProjectUnitExports = {
     | 'PRESET_BLOCK_META'
     | 'renderPresetFilesClient'
   readonly 'helper:graph-relations': 'mapInspectorRelations' | 'formatGraphSummary'
+  readonly 'helper:designer-steps': 'commitStep' | 'withCommits'
   readonly 'helper:step-edit': 'normalizeStepEdit'
   readonly 'helper:unit-kinds': 'UNIT_KINDS' | 'draftTemplateId'
   readonly 'helper:canvas-geometry':
@@ -659,6 +666,13 @@ export type IProjectUnitExports = {
   readonly 'helper:extras-section-specs': 'SECTIONS'
   readonly 'helper:step-arg-items': 'argItem'
   readonly 'helper:step-text': 'pageWithStepText'
+  readonly 'helper:designer-inspector':
+    | 'kindOptions'
+    | 'axisRows'
+    | 'primaryToggle'
+    | 'regionTiles'
+    | 'removalTitle'
+  readonly 'helper:designer-removal': 'countPlan' | 'deletePlan' | 'confirmPlan'
   readonly 'helper:api-origin': 'setPartApiOrigin' | 'partApiUrl'
   readonly 'helper:selection-rows':
     | 'buildLayerRows'
@@ -671,6 +685,7 @@ export type IProjectUnitExports = {
   readonly 'helper:layout-selects': 'layoutSelects'
   readonly 'helper:structure-request': 'applyLocalFallback' | 'buildEditRequest'
   readonly 'helper:json-object': 'readJsonObject'
+  readonly 'helper:designer-commit': 'NO_COMMIT' | 'planDesignerCommit'
   readonly 'helper:graph-index': 'buildGraphNodeIndex'
   readonly 'helper:session': 'probeLocalDevHealth' | 'loadTicketSession'
   readonly 'helper:surface-tokens': 'SURFACE_STEPS' | 'surfaceStep' | 'withSurfaceStep'
@@ -681,6 +696,7 @@ export type IProjectUnitExports = {
   readonly 'helper:column-cell-props': 'readCellProps' | 'cellPropsText'
   readonly 'helper:page-title': 'resolvePageTitle' | 'resolveTextValues'
   readonly 'helper:boot': 'detectInitialLocale' | 'detectInitialThemeMode'
+  readonly 'helper:designer-fields': 'DesignerField' | 'fieldRows' | 'cellTexts'
   readonly 'helper:extras-patch': 'extrasPatch'
   readonly 'helper:step-path':
     | 'valueAt'
@@ -702,6 +718,7 @@ export type IProjectUnitExports = {
     | 'justifyChoices'
     | 'spacingChoices'
     | 'countChoices'
+  readonly 'helper:designer-region-edit': 'wholeOf' | 'regionAction'
   readonly 'helper:tree':
     | 'ARIA_KEYS'
     | 'BASELINE'
@@ -914,12 +931,7 @@ export type IProjectUnitExports = {
   readonly 'part:studio:store-card': 'StudioStoreCard'
   readonly 'part:studio:part-preview': 'StudioPartPreview'
   readonly 'part:studio:column-header': 'StudioColumnHeader'
-  readonly 'part:studio:layout-designer':
-    | 'LayoutRegionKind'
-    | 'ILayoutDesignerAction'
-    | 'ILayoutDesignerRegion'
-    | 'ILayoutGapStep'
-    | 'StudioLayoutDesigner'
+  readonly 'part:studio:layout-board': 'StudioLayoutBoard'
   readonly 'part:studio:preset-preview': 'StudioPresetPreview'
   readonly 'part:studio:drop-target': 'StudioDropTarget'
   readonly 'part:studio:template-banner': 'StudioTemplateBanner'
@@ -1124,7 +1136,10 @@ export type IProjectEffectContextMap = {
   }
   readonly 'designer-select': {
     readonly detail: IProjectModel_studio_action
-    readonly stores: { readonly draft: IStoreHandle<IProjectStoreState_draft> }
+    readonly stores: {
+      readonly designer: IStoreHandle<IProjectStoreState_designer>
+      readonly draft: IStoreHandle<IProjectStoreState_draft>
+    }
     readonly resources: {}
     readonly features?: {}
     readonly raise: IErrorRaiser<string>
@@ -1146,6 +1161,14 @@ export type IProjectEffectContextMap = {
       readonly ui: IStoreHandle<IProjectStoreState_ui>
     }
     readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
+  readonly 'designer-field': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: { readonly designer: IStoreHandle<IProjectStoreState_designer> }
+    readonly resources: {}
     readonly features?: {}
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal

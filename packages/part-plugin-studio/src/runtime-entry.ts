@@ -332,13 +332,18 @@ export {
   type ILayoutDeviceWidth,
   type ILayoutPageRef,
   type ILiteralLabel
-} from './parts/layout-designer/tree.ts'
+} from './studio-helpers/layout-tree.ts'
+export type { ILayoutCell } from './canvas/layout-grid.ts'
 export {
+  changedCells,
+  engineOf,
   LayoutRegionKind,
+  planRegionCount,
+  snapGap,
   type ILayoutDesignerAction,
   type ILayoutDesignerRegion,
   type ILayoutGapStep
-} from './parts/layout-designer/model.ts'
+} from './studio-helpers/layout-model.ts'
 export {
   isBilingualLiteral,
   isEditableTextProp,

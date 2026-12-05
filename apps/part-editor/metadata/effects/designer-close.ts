@@ -23,7 +23,14 @@ export function designerClose(ctx: IProjectEffectContext<'designer-close'>): voi
   const pages = project.state?.pages ?? []
   /** Page to show again. */
   const page = pages.find((p) => p.id === designer.returnPageId) ?? pages[0]
-  ctx.stores.designer.update((s) => ({ ...s, open: false, layoutId: '', returnPageId: '' }))
+  ctx.stores.designer.update((s) => ({
+    ...s,
+    open: false,
+    layoutId: '',
+    returnPageId: '',
+    fields: {},
+    removal: null
+  }))
   ctx.stores.draft.update((d) => ({
     ...d,
     page,

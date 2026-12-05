@@ -6,6 +6,7 @@
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { writingStatus, writtenStatus } from '../helpers/designer-status.ts'
+import { NO_PAGE } from '../helpers/designer-sources.ts'
 import type { IDesignerState } from '../stores/designer.ts'
 import type { IProjectState } from '../stores/project.ts'
 import type { IUiState } from '../stores/ui.ts'
@@ -36,8 +37,10 @@ function withLayout(page: IPageWithLayout, layoutId: string): IPageWithLayout {
 export async function designerApply(ctx: IProjectEffectContext<'designer-apply'>): Promise<void> {
   const designer = ctx.stores.designer.get() as IDesignerState
   const project = ctx.stores.project.get() as IProjectState
-  /** Page that takes the layout; empty for none. */
-  const pageId = (ctx.detail as { readonly pageId?: string } | undefined)?.pageId ?? ''
+  /** Value chosen in the apply-to-page select. */
+  const chosen = (ctx.detail as { readonly pageId?: string } | undefined)?.pageId ?? ''
+  /** Page that takes the layout; empty for none (the select's "none" value). */
+  const pageId = chosen === NO_PAGE ? '' : chosen
   if (designer.layoutId === '' || project.state?.readOnly === true) return
   /** Pages of the project. */
   const pages = (project.state?.pages ?? []) as readonly IPageWithLayout[]

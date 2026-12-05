@@ -58,7 +58,9 @@ export async function openLayoutDesigner(
     layoutId,
     nameZh: names.zh,
     nameEn: names.en,
-    returnPageId: designer.open ? designer.returnPageId : (draft.page?.id ?? '')
+    returnPageId: designer.open ? designer.returnPageId : (draft.page?.id ?? ''),
+    fields: {},
+    removal: null
   }))
   ctx.stores.draft.update((d) => ({
     ...d,

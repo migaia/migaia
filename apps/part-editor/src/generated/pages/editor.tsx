@@ -45,6 +45,12 @@ import {
   run_hover_node,
   run_move_free_node,
   run_record_paint,
+  run_designer_close,
+  run_designer_field,
+  run_designer_write,
+  run_designer_save,
+  run_designer_select,
+  run_designer_apply,
   useDerive_selection,
   useDerive_prop_field_view,
   run_patch_node,
@@ -69,11 +75,6 @@ import {
   run_edit_extras,
   useDerive_model_generator_view,
   run_apply_expressive,
-  run_designer_write,
-  run_designer_select,
-  run_designer_save,
-  run_designer_apply,
-  run_designer_close,
   useDerive_code_view,
   useDerive_page_settings_view,
   run_apply_page_settings,
@@ -149,6 +150,9 @@ import { ShadcnTabsTrigger as Part_shadcn_tabs_trigger } from '@migaia/part-plug
 import { ShadcnTabsList as Part_shadcn_tabs_list } from '@migaia/part-plugin-shadcn/parts/tabs-list'
 import { ShadcnTabs as Part_shadcn_tabs } from '@migaia/part-plugin-shadcn/parts/tabs'
 import { GraphicsTransition as Part_graphics_transition } from '@migaia/part-plugin-graphics/parts/transition'
+import { ShadcnHeading as Part_shadcn_heading } from '@migaia/part-plugin-shadcn/parts/heading'
+import { StudioLayoutBoard as Part_studio_layout_board } from '@migaia/part-plugin-studio/parts/layout-board'
+import { StudioCodeBlock as Part_studio_code_block } from '@migaia/part-plugin-studio/parts/code-block'
 import { StudioTemplateBanner as Part_studio_template_banner } from '@migaia/part-plugin-studio/parts/template-banner'
 import { ShadcnLabel as Part_shadcn_label } from '@migaia/part-plugin-shadcn/parts/label'
 import { ShadcnSwitch as Part_shadcn_switch } from '@migaia/part-plugin-shadcn/parts/switch'
@@ -160,8 +164,12 @@ import { StudioEventAdd as Part_studio_event_add } from '@migaia/part-plugin-stu
 import { StudioLayerKvRow as Part_studio_layer_kv_row } from '@migaia/part-plugin-studio/parts/layer-kv-row'
 import { ThemeTokenEditor as Part_studio_theme_token_editor } from '@migaia/part-plugin-studio/parts/theme-token-editor'
 import { StudioA11yEditor as Part_studio_a11y_editor } from '@migaia/part-plugin-studio/parts/a11y-editor'
-import { StudioLayoutDesigner as Part_studio_layout_designer } from '@migaia/part-plugin-studio/parts/layout-designer'
-import { StudioCodeBlock as Part_studio_code_block } from '@migaia/part-plugin-studio/parts/code-block'
+import { ShadcnAlertDialogTitle as Part_shadcn_alert_dialog_title } from '@migaia/part-plugin-shadcn/parts/alert-dialog-title'
+import { ShadcnAlertDialogDescription as Part_shadcn_alert_dialog_description } from '@migaia/part-plugin-shadcn/parts/alert-dialog-description'
+import { ShadcnAlertDialogCancel as Part_shadcn_alert_dialog_cancel } from '@migaia/part-plugin-shadcn/parts/alert-dialog-cancel'
+import { ShadcnAlertDialogAction as Part_shadcn_alert_dialog_action } from '@migaia/part-plugin-shadcn/parts/alert-dialog-action'
+import { ShadcnAlertDialogContent as Part_shadcn_alert_dialog_content } from '@migaia/part-plugin-shadcn/parts/alert-dialog-content'
+import { ShadcnAlertDialog as Part_shadcn_alert_dialog } from '@migaia/part-plugin-shadcn/parts/alert-dialog'
 import { StudioCodeEditor as Part_studio_code_editor } from '@migaia/part-plugin-studio/parts/code-editor'
 import { StudioFragmentEditor as Part_studio_fragment_editor } from '@migaia/part-plugin-studio/parts/fragment-editor'
 import { ShadcnTextarea as Part_shadcn_textarea } from '@migaia/part-plugin-shadcn/parts/textarea'
@@ -170,7 +178,6 @@ import { StudioStoreCard as Part_studio_store_card } from '@migaia/part-plugin-s
 import { StudioSourceRow as Part_studio_source_row } from '@migaia/part-plugin-studio/parts/source-row'
 import { useLiveTick as hookFn_live_tick } from '../../../metadata/hooks/live-tick.ts'
 import { StudioDeriveRow as Part_studio_derive_row } from '@migaia/part-plugin-studio/parts/derive-row'
-import { ShadcnHeading as Part_shadcn_heading } from '@migaia/part-plugin-shadcn/parts/heading'
 import { GraphicsFocusGlow as Part_graphics_focus_glow } from '@migaia/part-plugin-graphics/parts/focus-glow'
 import { GraphicsGraphMap3d as Part_graphics_graph_map_3d } from '@migaia/part-plugin-graphics/parts/graph-map-3d'
 import { ShadcnSegment as Part_shadcn_segment } from '@migaia/part-plugin-shadcn/parts/segment'
@@ -5606,6 +5613,1302 @@ const Node_panel_transition_fx = memo(function Node_panel_transition_fx() {
       trigger={trigger}
       className={'pointer-events-none h-1 w-full shrink-0'}
     />
+  )
+})
+
+/** Node "designer-title" · part shadcn:heading · pages/editor.json */
+const Node_designer_title = memo(function Node_designer_title() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_heading
+      level={'2'}
+      text={t('studio:designerTitle')}
+      className={'text-sm font-semibold text-foreground'}
+    />
+  )
+})
+
+/** Node "designer-close" · part shadcn:button · pages/editor.json */
+const Node_designer_close = memo(function Node_designer_close() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const genRef_press = useRef(0)
+  const onPress = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_press.current
+    try {
+      await run_designer_close(detail)
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_button
+      size={'sm'}
+      variant={'ghost'}
+      testId={'layout-designer-close'}
+      label={t('studio:designerClose')}
+      className={'h-7 text-[11px]'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "designer-head" · part shadcn:stack · pages/editor.json */
+const Node_designer_head = memo(function Node_designer_head() {
+  return (
+    <Part_shadcn_stack direction={'row'} justify={'between'} gap={'2'}>
+      <Node_designer_title />
+      <Node_designer_close />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "layout-fields-label" · part shadcn:text · pages/editor.json */
+const Node_layout_fields_label = memo(function Node_layout_fields_label(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const text = (item as any)?.['label']
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={text}
+      className={'truncate text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "layout-fields-input" · part shadcn:input · pages/editor.json */
+const Node_layout_fields_input = memo(function Node_layout_fields_input(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const testId = (item as any)?.['testId']
+  const type = (item as any)?.['type']
+  const value = (item as any)?.['value']
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const attr_aria_label = (item as any)?.['label']
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_designer_field({ key: (item as any)?.['key'], text: detail })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_blur = useRef(0)
+  const onBlur = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        if ((item as any)?.['commitKind'] === 'write') {
+          await run_designer_write((item as any)?.['commitAction'])
+          if (!mountedRef.current || genRef_blur.current !== __gen) return
+        }
+        if ((item as any)?.['commitKind'] === 'names') {
+          await run_designer_save({
+            type: 'names',
+            zh: (item as any)?.['commitZh'],
+            en: (item as any)?.['commitEn']
+          })
+          if (!mountedRef.current || genRef_blur.current !== __gen) return
+        }
+        if ((item as any)?.['commitKind'] === 'confirm') {
+          store_designer.setField('removal', (item as any)?.['commitRemoval'])
+        }
+        await run_designer_field({ key: (item as any)?.['key'], text: null })
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_submit = useRef(0)
+  const onSubmit = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_submit.current
+      try {
+        if ((item as any)?.['commitKind'] === 'write') {
+          await run_designer_write((item as any)?.['commitAction'])
+          if (!mountedRef.current || genRef_submit.current !== __gen) return
+        }
+        if ((item as any)?.['commitKind'] === 'names') {
+          await run_designer_save({
+            type: 'names',
+            zh: (item as any)?.['commitZh'],
+            en: (item as any)?.['commitEn']
+          })
+          if (!mountedRef.current || genRef_submit.current !== __gen) return
+        }
+        if ((item as any)?.['commitKind'] === 'confirm') {
+          store_designer.setField('removal', (item as any)?.['commitRemoval'])
+        }
+        await run_designer_field({ key: (item as any)?.['key'], text: null })
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_input
+      testId={testId}
+      type={type}
+      value={value}
+      disabled={disabled}
+      attrs={attrs}
+      className={'h-7 min-w-0 px-2 text-xs'}
+      onChange={onChange}
+      onBlur={onBlur}
+      onSubmit={onSubmit}
+    />
+  )
+})
+
+/** Node "layout-fields-field" · part shadcn:stack · pages/editor.json */
+const Node_layout_fields_field = memo(function Node_layout_fields_field(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack gap={'1'} className={'min-w-0'}>
+      <Node_layout_fields_label item={item} itemIndex={itemIndex} />
+      <Node_layout_fields_input item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "layout-fields" · part shadcn:stack · pages/editor.json */
+const Node_layout_fields = memo(function Node_layout_fields() {
+  const tplRows = (useDerive_designer_view() as any)?.['fieldRows']
+  return (
+    <Part_shadcn_stack className={'grid grid-cols-2 gap-2 lg:grid-cols-5'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_layout_fields_field
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "layout-board" · part studio:layout-board · pages/editor.json */
+const Node_layout_board = memo(function Node_layout_board() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const regions = (useDerive_designer_view() as any)?.['regions']
+  const columns = (useDerive_designer_view() as any)?.['columns']
+  const gapPx = (useDerive_designer_view() as any)?.['gapPx']
+  const rowHeightPx = (useDerive_designer_view() as any)?.['rowHeightPx']
+  const selected = (useDerive_designer_view() as any)?.['selected']
+  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
+  const locale = useSelect(store_ui, sel_ui_locale)
+  const genRef_select = useRef(0)
+  const onSelect = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_select.current
+    try {
+      await run_designer_select(detail)
+      if (!mountedRef.current || genRef_select.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_select.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const genRef_cells = useRef(0)
+  const onCells = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_cells.current
+    try {
+      await run_designer_write(detail)
+      if (!mountedRef.current || genRef_cells.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_cells.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_studio_layout_board
+      testId={'layout-board'}
+      regions={regions}
+      columns={columns}
+      gapPx={gapPx}
+      rowHeightPx={rowHeightPx}
+      selected={selected}
+      readOnly={readOnly}
+      locale={locale}
+      onSelect={onSelect}
+      onCells={onCells}
+    />
+  )
+})
+
+/** Node "layout-save" · part shadcn:button · pages/editor.json */
+const Node_layout_save = memo(function Node_layout_save() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const genRef_press = useRef(0)
+  const onPress = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_press.current
+    try {
+      await run_designer_save({
+        type: 'save',
+        zh: (store_designer.get() as any).nameZh,
+        en: (store_designer.get() as any).nameEn
+      })
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_button
+      size={'sm'}
+      testId={'layout-save'}
+      label={t('studio:layoutSave')}
+      disabled={disabled}
+      className={'h-8 text-xs'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "designer-apply-label" · part shadcn:text · pages/editor.json */
+const Node_designer_apply_label = memo(function Node_designer_apply_label() {
+  const t = useT(i18n)
+  const text = t('studio:layoutApplyPage')
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={text}
+      className={'truncate text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "designer-apply-select-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_designer_apply_select_trigger = memo(function Node_designer_apply_select_trigger() {
+  return (
+    <Part_shadcn_select_trigger
+      size={'sm'}
+      testId={'layout-apply-page'}
+      className={'h-8 text-xs'}
+    />
+  )
+})
+
+/** Node "designer-apply-select-item" · part shadcn:select-item · pages/editor.json */
+const Node_designer_apply_select_item = memo(function Node_designer_apply_select_item(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const value = (item as any)?.['value']
+  const text = (item as any)?.['label']
+  const disabled = (item as any)?.['disabled']
+  return (
+    <Part_shadcn_select_item value={value} text={text} disabled={disabled} className={'text-xs'} />
+  )
+})
+
+/** Node "designer-apply-select-content" · part shadcn:select-content · pages/editor.json */
+const Node_designer_apply_select_content = memo(function Node_designer_apply_select_content() {
+  const tplRows = (useDerive_designer_view() as any)?.['pageOptions']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_designer_apply_select_item
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "designer-apply-select" · part shadcn:select · pages/editor.json */
+const Node_designer_apply_select = memo(function Node_designer_apply_select() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const value = (useDerive_designer_view() as any)?.['applyValue']
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_change.current
+    try {
+      await run_designer_apply({ pageId: detail })
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_select value={value} disabled={disabled} onChange={onChange}>
+      <Node_designer_apply_select_trigger />
+      <Node_designer_apply_select_content />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "designer-apply" · part shadcn:stack · pages/editor.json */
+const Node_designer_apply = memo(function Node_designer_apply() {
+  const cond_0 = (useDerive_designer_view() as any)?.['hasLayout']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack gap={'1'} className={'min-w-48'}>
+      <Node_designer_apply_label />
+      <Node_designer_apply_select />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "designer-save-row" · part shadcn:stack · pages/editor.json */
+const Node_designer_save_row = memo(function Node_designer_save_row() {
+  return (
+    <Part_shadcn_stack direction={'row'} align={'end'} wrap={true} gap={'2'}>
+      <Node_layout_save />
+      <Node_designer_apply />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "designer-code-path" · part shadcn:text · pages/editor.json */
+const Node_designer_code_path = memo(function Node_designer_code_path() {
+  const text = (useDerive_designer_view() as any)?.['codePath']
+  return (
+    <Part_shadcn_text
+      variant={'mono'}
+      testId={'layout-code-path'}
+      text={text}
+      className={'text-[10px]'}
+    />
+  )
+})
+
+/** Node "designer-code-block" · part studio:code-block · pages/editor.json */
+const Node_designer_code_block = memo(function Node_designer_code_block() {
+  const t = useT(i18n)
+  const code = (useDerive_designer_view() as any)?.['code']
+  return (
+    <Part_studio_code_block
+      title={t('studio:layoutCodeTitle')}
+      testId={'layout-code'}
+      code={code}
+    />
+  )
+})
+
+/** Node "designer-code" · part shadcn:stack · pages/editor.json */
+const Node_designer_code = memo(function Node_designer_code() {
+  const cond_0 = (useDerive_designer_view() as any)?.['hasLayout']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack gap={'1'} className={'min-w-0'}>
+      <Node_designer_code_path />
+      <Node_designer_code_block />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "designer-save-panel" · part shadcn:stack · pages/editor.json */
+const Node_designer_save_panel = memo(function Node_designer_save_panel() {
+  return (
+    <Part_shadcn_stack gap={'2'} className={'min-w-0 border-t border-border/60 pt-3'}>
+      <Node_designer_save_row />
+      <Node_designer_code />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "designer-main" · part shadcn:stack · pages/editor.json */
+const Node_designer_main = memo(function Node_designer_main() {
+  const cond_0 = (useDerive_designer_view() as any)?.['open']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack gap={'3'} className={'min-w-0 flex-1 overflow-y-auto pr-1'}>
+      <Node_designer_head />
+      <Node_layout_fields />
+      <Node_layout_board />
+      <Node_designer_save_panel />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "region-inspector-title" · part shadcn:text · pages/editor.json */
+const Node_region_inspector_title = memo(function Node_region_inspector_title() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:regionInspectorTitle')}
+      className={'text-[11px] font-semibold text-foreground'}
+    />
+  )
+})
+
+/** Node "region-none" · part shadcn:text · pages/editor.json */
+const Node_region_none = memo(function Node_region_none() {
+  const t = useT(i18n)
+  const cond_0 = (useDerive_designer_view() as any)?.['hasRegion']
+  if (cond_0) return null
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:regionNone')}
+      className={'text-[11px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "region-cells-label" · part shadcn:text · pages/editor.json */
+const Node_region_cells_label = memo(function Node_region_cells_label(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const text = (item as any)?.['label']
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={text}
+      className={'truncate text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "region-cells-input" · part shadcn:input · pages/editor.json */
+const Node_region_cells_input = memo(function Node_region_cells_input(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const testId = (item as any)?.['testId']
+  const type = (item as any)?.['type']
+  const value = (item as any)?.['value']
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const attr_aria_label = (item as any)?.['label']
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_designer_field({ key: (item as any)?.['key'], text: detail })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_blur = useRef(0)
+  const onBlur = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        if ((item as any)?.['commitKind'] === 'write') {
+          await run_designer_write((item as any)?.['commitAction'])
+          if (!mountedRef.current || genRef_blur.current !== __gen) return
+        }
+        if ((item as any)?.['commitKind'] === 'names') {
+          await run_designer_save({
+            type: 'names',
+            zh: (item as any)?.['commitZh'],
+            en: (item as any)?.['commitEn']
+          })
+          if (!mountedRef.current || genRef_blur.current !== __gen) return
+        }
+        if ((item as any)?.['commitKind'] === 'confirm') {
+          store_designer.setField('removal', (item as any)?.['commitRemoval'])
+        }
+        await run_designer_field({ key: (item as any)?.['key'], text: null })
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_submit = useRef(0)
+  const onSubmit = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_submit.current
+      try {
+        if ((item as any)?.['commitKind'] === 'write') {
+          await run_designer_write((item as any)?.['commitAction'])
+          if (!mountedRef.current || genRef_submit.current !== __gen) return
+        }
+        if ((item as any)?.['commitKind'] === 'names') {
+          await run_designer_save({
+            type: 'names',
+            zh: (item as any)?.['commitZh'],
+            en: (item as any)?.['commitEn']
+          })
+          if (!mountedRef.current || genRef_submit.current !== __gen) return
+        }
+        if ((item as any)?.['commitKind'] === 'confirm') {
+          store_designer.setField('removal', (item as any)?.['commitRemoval'])
+        }
+        await run_designer_field({ key: (item as any)?.['key'], text: null })
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_input
+      testId={testId}
+      type={type}
+      value={value}
+      disabled={disabled}
+      attrs={attrs}
+      className={'h-7 min-w-0 px-2 text-xs'}
+      onChange={onChange}
+      onBlur={onBlur}
+      onSubmit={onSubmit}
+    />
+  )
+})
+
+/** Node "region-cells-field" · part shadcn:stack · pages/editor.json */
+const Node_region_cells_field = memo(function Node_region_cells_field(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack gap={'1'} className={'min-w-0'}>
+      <Node_region_cells_label item={item} itemIndex={itemIndex} />
+      <Node_region_cells_input item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "region-cells" · part shadcn:stack · pages/editor.json */
+const Node_region_cells = memo(function Node_region_cells() {
+  const tplRows = (useDerive_designer_view() as any)?.['cellRows']
+  return (
+    <Part_shadcn_stack className={'grid grid-cols-4 gap-1.5'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_region_cells_field
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "region-id-label" · part shadcn:text · pages/editor.json */
+const Node_region_id_label = memo(function Node_region_id_label(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const text = (item as any)?.['label']
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={text}
+      className={'truncate text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "region-id-input" · part shadcn:input · pages/editor.json */
+const Node_region_id_input = memo(function Node_region_id_input(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const value = (item as any)?.['value']
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const attr_aria_label = (item as any)?.['label']
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_designer_field({ key: (item as any)?.['key'], text: detail })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_blur = useRef(0)
+  const onBlur = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        if ((item as any)?.['commitKind'] === 'write') {
+          await run_designer_write((item as any)?.['commitAction'])
+          if (!mountedRef.current || genRef_blur.current !== __gen) return
+        }
+        if ((item as any)?.['commitKind'] === 'names') {
+          await run_designer_save({
+            type: 'names',
+            zh: (item as any)?.['commitZh'],
+            en: (item as any)?.['commitEn']
+          })
+          if (!mountedRef.current || genRef_blur.current !== __gen) return
+        }
+        if ((item as any)?.['commitKind'] === 'confirm') {
+          store_designer.setField('removal', (item as any)?.['commitRemoval'])
+        }
+        await run_designer_field({ key: (item as any)?.['key'], text: null })
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_submit = useRef(0)
+  const onSubmit = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_submit.current
+      try {
+        if ((item as any)?.['commitKind'] === 'write') {
+          await run_designer_write((item as any)?.['commitAction'])
+          if (!mountedRef.current || genRef_submit.current !== __gen) return
+        }
+        if ((item as any)?.['commitKind'] === 'names') {
+          await run_designer_save({
+            type: 'names',
+            zh: (item as any)?.['commitZh'],
+            en: (item as any)?.['commitEn']
+          })
+          if (!mountedRef.current || genRef_submit.current !== __gen) return
+        }
+        if ((item as any)?.['commitKind'] === 'confirm') {
+          store_designer.setField('removal', (item as any)?.['commitRemoval'])
+        }
+        await run_designer_field({ key: (item as any)?.['key'], text: null })
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_input
+      testId={'region-id'}
+      value={value}
+      disabled={disabled}
+      attrs={attrs}
+      className={'h-7 min-w-0 px-2 text-xs'}
+      onChange={onChange}
+      onBlur={onBlur}
+      onSubmit={onSubmit}
+    />
+  )
+})
+
+/** Node "region-id-field" · part shadcn:stack · pages/editor.json */
+const Node_region_id_field = memo(function Node_region_id_field(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack gap={'1'} className={'min-w-0'}>
+      <Node_region_id_label item={item} itemIndex={itemIndex} />
+      <Node_region_id_input item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "region-id-fields" · part shadcn:stack · pages/editor.json */
+const Node_region_id_fields = memo(function Node_region_id_fields() {
+  const tplRows = (useDerive_designer_view() as any)?.['idRows']
+  return (
+    <Part_shadcn_stack>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_region_id_field
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "region-kind-label" · part shadcn:text · pages/editor.json */
+const Node_region_kind_label = memo(function Node_region_kind_label() {
+  const t = useT(i18n)
+  const text = t('studio:regionKind')
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={text}
+      className={'truncate text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "region-kind-select-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_region_kind_select_trigger = memo(function Node_region_kind_select_trigger() {
+  return <Part_shadcn_select_trigger size={'sm'} testId={'region-kind'} className={'h-7 text-xs'} />
+})
+
+/** Node "region-kind-select-item" · part shadcn:select-item · pages/editor.json */
+const Node_region_kind_select_item = memo(function Node_region_kind_select_item(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const value = (item as any)?.['value']
+  const text = (item as any)?.['label']
+  const disabled = (item as any)?.['disabled']
+  return (
+    <Part_shadcn_select_item value={value} text={text} disabled={disabled} className={'text-xs'} />
+  )
+})
+
+/** Node "region-kind-select-content" · part shadcn:select-content · pages/editor.json */
+const Node_region_kind_select_content = memo(function Node_region_kind_select_content() {
+  const tplRows = (useDerive_designer_view() as any)?.['kindOptions']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_region_kind_select_item
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "region-kind-select" · part shadcn:select · pages/editor.json */
+const Node_region_kind_select = memo(function Node_region_kind_select() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const value = (useDerive_designer_view() as any)?.['kindValue']
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const genRef_change = useRef(0)
+  const stepVal_0 = (useDerive_designer_view() as any)?.['regionId']
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_designer_write({ type: 'kind', id: stepVal_0, kind: detail })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0]
+  )
+  return (
+    <Part_shadcn_select value={value} disabled={disabled} onChange={onChange}>
+      <Node_region_kind_select_trigger />
+      <Node_region_kind_select_content />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "region-kind-field" · part shadcn:stack · pages/editor.json */
+const Node_region_kind_field = memo(function Node_region_kind_field() {
+  return (
+    <Part_shadcn_stack gap={'1'} className={'min-w-0'}>
+      <Node_region_kind_label />
+      <Node_region_kind_select />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "region-primary" · part shadcn:button · pages/editor.json */
+const Node_region_primary = memo(function Node_region_primary() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const label = (useDerive_designer_view() as any)?.['primaryLabel']
+  const variant = (useDerive_designer_view() as any)?.['primaryVariant']
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const attr_aria_pressed = (useDerive_designer_view() as any)?.['primaryPressed']
+  const attrs = useMemo(() => ({ 'aria-pressed': attr_aria_pressed }), [attr_aria_pressed])
+  const genRef_press = useRef(0)
+  const stepVal_0 = (useDerive_designer_view() as any)?.['regionId']
+  const stepCond_1 = (useDerive_designer_view() as any)?.['primaryPressed']
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        if (!stepCond_1) {
+          await run_designer_write({ type: 'primary', id: stepVal_0 })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0, stepCond_1]
+  )
+  return (
+    <Part_shadcn_button
+      size={'sm'}
+      testId={'region-primary'}
+      label={label}
+      variant={variant}
+      disabled={disabled}
+      attrs={attrs}
+      className={'h-7 text-[11px]'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "region-delete" · part shadcn:button · pages/editor.json */
+const Node_region_delete = memo(function Node_region_delete() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const genRef_press = useRef(0)
+  const stepVal_0 = (useDerive_designer_view() as any)?.['deleteAction']
+  const stepCond_1 = (useDerive_designer_view() as any)?.['deleteKind']
+  const stepVal_2 = (useDerive_designer_view() as any)?.['deleteRemoval']
+  const stepCond_3 = (useDerive_designer_view() as any)?.['deleteKind']
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        if (stepCond_1 === 'write') {
+          await run_designer_write(stepVal_0)
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        }
+        if (stepCond_3 === 'confirm') {
+          store_designer.setField('removal', stepVal_2)
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0, stepCond_1, stepVal_2, stepCond_3]
+  )
+  return (
+    <Part_shadcn_button
+      size={'sm'}
+      variant={'outline'}
+      testId={'region-delete'}
+      label={t('studio:regionDelete')}
+      disabled={disabled}
+      className={'h-7 text-[11px] text-destructive'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "region-actions" · part shadcn:stack · pages/editor.json */
+const Node_region_actions = memo(function Node_region_actions() {
+  return (
+    <Part_shadcn_stack direction={'row'} wrap={true} gap={'1.5'}>
+      <Node_region_primary />
+      <Node_region_delete />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "region-scale-label" · part shadcn:text · pages/editor.json */
+const Node_region_scale_label = memo(function Node_region_scale_label() {
+  const t = useT(i18n)
+  const text = t('studio:scaleAxis')
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={text}
+      className={'truncate text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "region-scale-axis" · part shadcn:button · pages/editor.json */
+const Node_region_scale_axis = memo(function Node_region_scale_axis(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const label = (item as any)?.['label']
+  const variant = (item as any)?.['variant']
+  const testId = (item as any)?.['testId']
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const attr_aria_pressed = (item as any)?.['pressed']
+  const attrs = useMemo(() => ({ 'aria-pressed': attr_aria_pressed }), [attr_aria_pressed])
+  const genRef_press = useRef(0)
+  const stepVal_0 = (useDerive_designer_view() as any)?.['regionId']
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_designer_write({ type: 'scale', id: stepVal_0, axis: (item as any)?.['axis'] })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex, stepVal_0]
+  )
+  return (
+    <Part_shadcn_button
+      size={'sm'}
+      label={label}
+      variant={variant}
+      testId={testId}
+      disabled={disabled}
+      attrs={attrs}
+      className={'h-7 flex-1 text-[11px]'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "region-scale-axes" · part shadcn:stack · pages/editor.json */
+const Node_region_scale_axes = memo(function Node_region_scale_axes() {
+  const t = useT(i18n)
+  const attr_aria_label = t('studio:scaleAxis')
+  const attrs = useMemo(() => ({ role: 'group', 'aria-label': attr_aria_label }), [attr_aria_label])
+  const tplRows = (useDerive_designer_view() as any)?.['axisRows']
+  return (
+    <Part_shadcn_stack direction={'row'} gap={'1.5'} attrs={attrs}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_region_scale_axis
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "region-scale-sizes-label" · part shadcn:text · pages/editor.json */
+const Node_region_scale_sizes_label = memo(function Node_region_scale_sizes_label(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const text = (item as any)?.['label']
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={text}
+      className={'truncate text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "region-scale-sizes-input" · part shadcn:input · pages/editor.json */
+const Node_region_scale_sizes_input = memo(function Node_region_scale_sizes_input(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const testId = (item as any)?.['testId']
+  const type = (item as any)?.['type']
+  const value = (item as any)?.['value']
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const attr_aria_label = (item as any)?.['label']
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const genRef_change = useRef(0)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_designer_field({ key: (item as any)?.['key'], text: detail })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_blur = useRef(0)
+  const onBlur = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        if ((item as any)?.['commitKind'] === 'write') {
+          await run_designer_write((item as any)?.['commitAction'])
+          if (!mountedRef.current || genRef_blur.current !== __gen) return
+        }
+        if ((item as any)?.['commitKind'] === 'names') {
+          await run_designer_save({
+            type: 'names',
+            zh: (item as any)?.['commitZh'],
+            en: (item as any)?.['commitEn']
+          })
+          if (!mountedRef.current || genRef_blur.current !== __gen) return
+        }
+        if ((item as any)?.['commitKind'] === 'confirm') {
+          store_designer.setField('removal', (item as any)?.['commitRemoval'])
+        }
+        await run_designer_field({ key: (item as any)?.['key'], text: null })
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_submit = useRef(0)
+  const onSubmit = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_submit.current
+      try {
+        if ((item as any)?.['commitKind'] === 'write') {
+          await run_designer_write((item as any)?.['commitAction'])
+          if (!mountedRef.current || genRef_submit.current !== __gen) return
+        }
+        if ((item as any)?.['commitKind'] === 'names') {
+          await run_designer_save({
+            type: 'names',
+            zh: (item as any)?.['commitZh'],
+            en: (item as any)?.['commitEn']
+          })
+          if (!mountedRef.current || genRef_submit.current !== __gen) return
+        }
+        if ((item as any)?.['commitKind'] === 'confirm') {
+          store_designer.setField('removal', (item as any)?.['commitRemoval'])
+        }
+        await run_designer_field({ key: (item as any)?.['key'], text: null })
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_input
+      testId={testId}
+      type={type}
+      value={value}
+      disabled={disabled}
+      attrs={attrs}
+      className={'h-7 min-w-0 px-2 text-xs'}
+      onChange={onChange}
+      onBlur={onBlur}
+      onSubmit={onSubmit}
+    />
+  )
+})
+
+/** Node "region-scale-sizes-field" · part shadcn:stack · pages/editor.json */
+const Node_region_scale_sizes_field = memo(function Node_region_scale_sizes_field(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack gap={'1'} className={'min-w-0'}>
+      <Node_region_scale_sizes_label item={item} itemIndex={itemIndex} />
+      <Node_region_scale_sizes_input item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "region-scale-sizes" · part shadcn:stack · pages/editor.json */
+const Node_region_scale_sizes = memo(function Node_region_scale_sizes() {
+  const tplRows = (useDerive_designer_view() as any)?.['scaleRows']
+  return (
+    <Part_shadcn_stack className={'grid grid-cols-2 gap-1.5'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_region_scale_sizes_field
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "region-scale" · part shadcn:stack · pages/editor.json */
+const Node_region_scale = memo(function Node_region_scale() {
+  const cond_0 = (useDerive_designer_view() as any)?.['isScale']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack gap={'1.5'} className={'min-w-0 border-t border-border/60 pt-2'}>
+      <Node_region_scale_label />
+      <Node_region_scale_axes />
+      <Node_region_scale_sizes />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "region-fields" · part shadcn:stack · pages/editor.json */
+const Node_region_fields = memo(function Node_region_fields() {
+  const cond_0 = (useDerive_designer_view() as any)?.['hasRegion']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack gap={'2'}>
+      <Node_region_cells />
+      <Node_region_id_fields />
+      <Node_region_kind_field />
+      <Node_region_actions />
+      <Node_region_scale />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "layout-region-inspector" · part shadcn:stack · pages/editor.json */
+const Node_layout_region_inspector = memo(function Node_layout_region_inspector() {
+  const cond_0 = (useDerive_designer_view() as any)?.['open']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack
+      gap={'2'}
+      testId={'layout-region-inspector'}
+      className={'min-w-0 rounded-[6px] border border-border p-2'}
+    >
+      <Node_region_inspector_title />
+      <Node_region_none />
+      <Node_region_fields />
+    </Part_shadcn_stack>
   )
 })
 
@@ -12748,8 +14051,66 @@ const Node_inspect_panel = memo(function Node_inspect_panel() {
   )
 })
 
-/** Node "layout-designer" · part studio:layout-designer · pages/editor.json */
-const Node_layout_designer = memo(function Node_layout_designer() {
+/** Node "designer-aside" · part shadcn:stack · pages/editor.json */
+const Node_designer_aside = memo(function Node_designer_aside() {
+  const className = (useDerive_designer_view() as any)?.['asideClass']
+  return (
+    <Part_shadcn_stack testId={'layout-designer-aside'} className={className}>
+      <Node_layout_region_inspector />
+      <Node_inspect_panel />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "designer-removal-title" · part shadcn:alert-dialog-title · pages/editor.json */
+const Node_designer_removal_title = memo(function Node_designer_removal_title() {
+  const text = (useDerive_designer_view() as any)?.['removalTitle']
+  return <Part_shadcn_alert_dialog_title text={text} />
+})
+
+/** Node "designer-removal-desc" · part shadcn:alert-dialog-description · pages/editor.json */
+const Node_designer_removal_desc = memo(function Node_designer_removal_desc() {
+  const t = useT(i18n)
+  return <Part_shadcn_alert_dialog_description text={t('studio:regionDeleteDesc')} />
+})
+
+/** Node "designer-removal-cancel-button" · part shadcn:button · pages/editor.json */
+const Node_designer_removal_cancel_button = memo(function Node_designer_removal_cancel_button() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_button
+      size={'sm'}
+      variant={'outline'}
+      testId={'layout-removal-cancel'}
+      label={t('studio:dialogCancel')}
+    />
+  )
+})
+
+/** Node "designer-removal-cancel" · part shadcn:alert-dialog-cancel · pages/editor.json */
+const Node_designer_removal_cancel = memo(function Node_designer_removal_cancel() {
+  return (
+    <Part_shadcn_alert_dialog_cancel>
+      <Node_designer_removal_cancel_button />
+    </Part_shadcn_alert_dialog_cancel>
+  )
+})
+
+/** Node "designer-removal-confirm-button" · part shadcn:button · pages/editor.json */
+const Node_designer_removal_confirm_button = memo(function Node_designer_removal_confirm_button() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_button
+      size={'sm'}
+      variant={'destructive'}
+      testId={'layout-removal-confirm'}
+      label={t('studio:regionDeleteMove')}
+    />
+  )
+})
+
+/** Node "designer-removal-confirm" · part shadcn:alert-dialog-action · pages/editor.json */
+const Node_designer_removal_confirm = memo(function Node_designer_removal_confirm() {
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -12757,115 +14118,83 @@ const Node_layout_designer = memo(function Node_layout_designer() {
       mountedRef.current = false
     }
   }, [])
-  const locale = useSelect(store_ui, sel_ui_locale)
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
-  const open = (useDerive_designer_view() as any)?.['open']
-  const layoutId = (useDerive_designer_view() as any)?.['layoutId']
-  const nameZh = (useDerive_designer_view() as any)?.['nameZh']
-  const nameEn = (useDerive_designer_view() as any)?.['nameEn']
-  const columns = (useDerive_designer_view() as any)?.['columns']
-  const gapPx = (useDerive_designer_view() as any)?.['gapPx']
-  const rowHeightPx = (useDerive_designer_view() as any)?.['rowHeightPx']
-  const gapSteps = (useDerive_designer_view() as any)?.['gapSteps']
-  const regions = (useDerive_designer_view() as any)?.['regions']
-  const selected = (useDerive_designer_view() as any)?.['selected']
-  const code = (useDerive_designer_view() as any)?.['code']
-  const codePath = (useDerive_designer_view() as any)?.['codePath']
-  const pages = (useDerive_designer_view() as any)?.['pages']
-  const appliedPageId = (useDerive_designer_view() as any)?.['appliedPageId']
-  const genRef_action = useRef(0)
-  const onAction = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_action.current
+  const genRef_confirm = useRef(0)
+  const stepVal_0 = (useDerive_designer_view() as any)?.['confirmAction']
+  const stepCond_1 = (useDerive_designer_view() as any)?.['confirmAction']
+  const onConfirm = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_confirm.current
+      try {
+        if (stepCond_1 !== null) {
+          await run_designer_write(stepVal_0)
+          if (!mountedRef.current || genRef_confirm.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_confirm.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0, stepCond_1]
+  )
+  return (
+    <Part_shadcn_alert_dialog_action onConfirm={onConfirm}>
+      <Node_designer_removal_confirm_button />
+    </Part_shadcn_alert_dialog_action>
+  )
+})
+
+/** Node "designer-removal-actions" · part shadcn:stack · pages/editor.json */
+const Node_designer_removal_actions = memo(function Node_designer_removal_actions() {
+  return (
+    <Part_shadcn_stack direction={'row'} justify={'end'} gap={'2'}>
+      <Node_designer_removal_cancel />
+      <Node_designer_removal_confirm />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "designer-removal-content" · part shadcn:alert-dialog-content · pages/editor.json */
+const Node_designer_removal_content = memo(function Node_designer_removal_content() {
+  return (
+    <Part_shadcn_alert_dialog_content>
+      <Node_designer_removal_title />
+      <Node_designer_removal_desc />
+      <Node_designer_removal_actions />
+    </Part_shadcn_alert_dialog_content>
+  )
+})
+
+/** Node "designer-removal" · part shadcn:alert-dialog · pages/editor.json */
+const Node_designer_removal = memo(function Node_designer_removal() {
+  const open = (useDerive_designer_view() as any)?.['removalOpen']
+  const onOpenChange = useCallback(async (detail?: unknown) => {
     try {
-      await run_designer_write(detail)
-      if (!mountedRef.current || genRef_action.current !== __gen) return
+      if (!detail) {
+        store_designer.setField('removal', null)
+      }
     } catch (__unhandled) {
-      if (!mountedRef.current || genRef_action.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  const genRef_select = useRef(0)
-  const onSelect = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_select.current
-    try {
-      await run_designer_select(detail)
-      if (!mountedRef.current || genRef_select.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_select.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  const genRef_names = useRef(0)
-  const onNames = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_names.current
-    try {
-      await run_designer_save(detail)
-      if (!mountedRef.current || genRef_names.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_names.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  const genRef_save = useRef(0)
-  const onSave = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_save.current
-    try {
-      await run_designer_save(detail)
-      if (!mountedRef.current || genRef_save.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_save.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  const genRef_apply = useRef(0)
-  const onApply = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_apply.current
-    try {
-      await run_designer_apply(detail)
-      if (!mountedRef.current || genRef_apply.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_apply.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  const genRef_close = useRef(0)
-  const onClose = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_close.current
-    try {
-      await run_designer_close(detail)
-      if (!mountedRef.current || genRef_close.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_close.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
   return (
-    <Part_studio_layout_designer
-      locale={locale}
-      readOnly={readOnly}
-      open={open}
-      layoutId={layoutId}
-      nameZh={nameZh}
-      nameEn={nameEn}
-      columns={columns}
-      gapPx={gapPx}
-      rowHeightPx={rowHeightPx}
-      gapSteps={gapSteps}
-      regions={regions}
-      selected={selected}
-      code={code}
-      codePath={codePath}
-      pages={pages}
-      appliedPageId={appliedPageId}
-      onAction={onAction}
-      onSelect={onSelect}
-      onNames={onNames}
-      onSave={onSave}
-      onApply={onApply}
-      onClose={onClose}
-    >
-      <Node_inspect_panel />
-    </Part_studio_layout_designer>
+    <Part_shadcn_alert_dialog open={open} onOpenChange={onOpenChange}>
+      <Node_designer_removal_content />
+    </Part_shadcn_alert_dialog>
+  )
+})
+
+/** Node "layout-designer" · part shadcn:stack · pages/editor.json */
+const Node_layout_designer = memo(function Node_layout_designer() {
+  const className = (useDerive_designer_view() as any)?.['shellClass']
+  const testId = (useDerive_designer_view() as any)?.['shellTestId']
+  const attr_aria_label = (useDerive_designer_view() as any)?.['shellLabel']
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  return (
+    <Part_shadcn_stack element={'section'} testId={testId} attrs={attrs} className={className}>
+      <Node_designer_main />
+      <Node_designer_aside />
+      <Node_designer_removal />
+    </Part_shadcn_stack>
   )
 })
 

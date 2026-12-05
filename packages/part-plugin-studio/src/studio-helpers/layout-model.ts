@@ -7,7 +7,7 @@ import {
   LayoutGridEngine,
   type ILayoutCell,
   type ILayoutRemoveResult
-} from '../../canvas/layout-grid.ts'
+} from '../canvas/layout-grid.ts'
 
 /** Region kinds offered by the designer; the last two are not supported yet. */
 export const LayoutRegionKind = {
@@ -77,8 +77,11 @@ export type ILayoutDesignerAction =
   | { readonly type: 'apply'; readonly pageId: string }
   | { readonly type: 'close' }
 
+/** A region as the grid engine sees it: its id and cell. */
+export type ICellRegion = { readonly id: string; readonly cell: ILayoutCell }
+
 /** Builds the grid engine over the regions, in creation order. */
-export function engineOf(columns: number, regions: readonly ILayoutDesignerRegion[]) {
+export function engineOf(columns: number, regions: readonly ICellRegion[]) {
   return new LayoutGridEngine({
     columns,
     cells: regions.map((region) => [region.id, region.cell] as const)
@@ -90,7 +93,7 @@ export function engineOf(columns: number, regions: readonly ILayoutDesignerRegio
  * carries every cell the operation (or the engine's own clean-up) changed.
  */
 export function changedCells(
-  regions: readonly ILayoutDesignerRegion[],
+  regions: readonly ICellRegion[],
   engine: LayoutGridEngine
 ): Record<string, ILayoutCell> {
   /** Cells after the operation. */

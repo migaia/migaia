@@ -8152,43 +8152,35 @@
       "propSpec": {}
     },
     {
-      "key": "part:studio:layout-designer",
+      "key": "part:studio:layout-board",
       "kind": "part",
-      "id": "studio:layout-designer",
+      "id": "studio:layout-board",
       "title": {
-        "zh": "布局设计器",
-        "en": "Layout designer"
+        "zh": "布局画板",
+        "en": "Layout board"
       },
       "description": {
-        "zh": "设计自定义网格布局：区块、间距、类型和应用页面",
-        "en": "Designs a custom grid layout: regions, gap, kinds and the page using it"
+        "zh": "拖动或缩放布局区块，松手时吸附到整格",
+        "en": "Moves and resizes layout regions, snapping to whole cells on release"
       },
-      "path": "packages/part-plugin-studio/src/parts/layout-designer/index.tsx",
+      "path": "packages/part-plugin-studio/src/parts/layout-board/index.tsx",
       "loc": {
-        "file": "packages/part-plugin-studio/src/parts/layout-designer/index.tsx",
-        "line": 131,
+        "file": "packages/part-plugin-studio/src/parts/layout-board/index.tsx",
+        "line": 83,
         "column": 8
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioLayoutDesigner",
+      "material": "StudioLayoutBoard",
       "propSpec": {
-        "open": "boolean",
-        "layoutId": "string",
-        "nameZh": "string",
-        "nameEn": "string",
+        "regions": "array",
         "columns": "number",
         "gapPx": "number",
         "rowHeightPx": "number",
-        "gapSteps": "array",
-        "regions": "array",
         "selected": "string",
-        "code": "string",
-        "codePath": "string",
-        "pages": "array",
-        "appliedPageId": "string",
+        "readOnly": "boolean",
         "locale": "string",
-        "readOnly": "boolean"
+        "testId": "string"
       }
     },
     {
