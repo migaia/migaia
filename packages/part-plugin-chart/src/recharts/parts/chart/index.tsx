@@ -1,7 +1,6 @@
 /**
- * Isolated Recharts chart part (`chart-recharts:chart`). Renders real `recharts@3.11.0`
- * (`ResponsiveContainer`, `AreaChart`/`BarChart`/`LineChart`, `XAxis`, `YAxis`, `Tooltip`, and
- * `Area`/`Bar`/`Line`) in its own isolated plugin folder.
+ * Recharts chart part (`chart-recharts:chart`): an area, bar or line chart drawn by `recharts`
+ * inside its own plugin folder.
  */
 import type { ReactElement } from 'react'
 import {
@@ -41,6 +40,16 @@ const DEFAULT_DATA: readonly Record<string, unknown>[] = [
   { name: 'May', value: 76 }
 ]
 
+/** Stroke shared by the line and area series. */
+const STROKE = { type: 'monotone', stroke: '#2563eb', isAnimationActive: false } as const
+
+/** Recharts series element of `kind` drawing the `seriesKey` values. */
+function buildSeries(kind: IRechartsKind, seriesKey: string): ReactElement {
+  if (kind === 'bar') return <Bar dataKey={seriesKey} fill="#2563eb" isAnimationActive={false} />
+  if (kind === 'line') return <Line {...STROKE} dataKey={seriesKey} strokeWidth={2} />
+  return <Area {...STROKE} dataKey={seriesKey} fill="rgba(37, 99, 235, 0.2)" />
+}
+
 /** Builds the concrete Recharts chart element (`AreaChart`, `BarChart`, or `LineChart`). */
 function buildChartElement(
   kind: IRechartsKind,
@@ -48,59 +57,54 @@ function buildChartElement(
   xKey: string,
   seriesKey: string
 ): ReactElement {
-  if (kind === 'bar') {
-    return (
-      <BarChart data={rows}>
-        <CartesianGrid strokeDasharray="3 3" />
-        <XAxis dataKey={xKey} />
-        <YAxis />
-        <Tooltip />
-        <Bar dataKey={seriesKey} fill="#2563eb" isAnimationActive={false} />
-      </BarChart>
-    )
-  }
-  if (kind === 'line') {
-    return (
-      <LineChart data={rows}>
-        <CartesianGrid strokeDasharray="3 3" />
-        <XAxis dataKey={xKey} />
-        <YAxis />
-        <Tooltip />
-        <Line
-          type="monotone"
-          dataKey={seriesKey}
-          stroke="#2563eb"
-          strokeWidth={2}
-          isAnimationActive={false}
-        />
-      </LineChart>
-    )
-  }
+  /** Chart root matching `kind`; every kind shares the grid, axes and tooltip. */
+  const Root = kind === 'bar' ? BarChart : kind === 'line' ? LineChart : AreaChart
   return (
-    <AreaChart data={rows}>
+    <Root data={rows}>
       <CartesianGrid strokeDasharray="3 3" />
       <XAxis dataKey={xKey} />
       <YAxis />
       <Tooltip />
-      <Area
-        type="monotone"
-        dataKey={seriesKey}
-        stroke="#2563eb"
-        fill="rgba(37, 99, 235, 0.2)"
-        isAnimationActive={false}
-      />
-    </AreaChart>
+      {buildSeries(kind, seriesKey)}
+    </Root>
   )
 }
 
 export default definePart({
+  escape: { reason: 'draws the chart with the Recharts library', kind: 'third-party' },
+  examples: [
+    {
+      testId: 'recharts-chart',
+      kind: 'bar',
+      height: 200,
+      xKey: 'name',
+      seriesKey: 'value',
+      data: [
+        { name: 'Jan', value: 42 },
+        { name: 'Feb', value: 68 }
+      ]
+    }
+  ],
   library: 'chart-recharts',
   component: 'RechartsChart',
+  editor: {
+    title: { zh: '图表', en: 'Chart' },
+    description: { zh: '面积图、柱状图或折线图', en: 'Area, bar or line chart' },
+    category: { zh: '数据', en: 'Data' }
+  },
   props: {
     data: 'array',
     seriesKey: 'string',
     xKey: 'string',
-    kind: { type: 'string', options: ['area', 'bar', 'line'] },
+    kind: {
+      type: 'string',
+      options: ['area', 'bar', 'line'],
+      optionLabels: {
+        area: { zh: '面积图', en: 'Area' },
+        bar: { zh: '柱状图', en: 'Bar' },
+        line: { zh: '折线图', en: 'Line' }
+      }
+    },
     height: 'number',
     testId: 'string'
   },
