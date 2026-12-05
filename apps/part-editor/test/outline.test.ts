@@ -92,7 +92,12 @@ const DIALOG: INode = {
 const TABLE = {
   id: 'orders',
   part: 'shadcn:table',
-  props: { columns: [{ key: 'id' }, { key: 'state', template: { id: 'state-cell', part: 'shadcn:button' } }] }
+  props: {
+    columns: [
+      { key: 'id' },
+      { key: 'state', template: { id: 'state-cell', part: 'shadcn:button' } }
+    ]
+  }
 } as unknown as INode
 
 /** Page with a stack root holding a button, the dialog and the table. */
@@ -119,7 +124,11 @@ function outlineView(
       hovered: draft.hovered,
       multiSelectMode: draft.multi ?? false
     },
-    project: { projectId: 'p', projects: [{ id: 'p', name: 'P', readOnly }] as never, state: STATE },
+    project: {
+      projectId: 'p',
+      projects: [{ id: 'p', name: 'P', readOnly }] as never,
+      state: STATE
+    },
     ui: { locale }
   })
 }
@@ -277,12 +286,12 @@ describe('fragment save view', () => {
       { zh: ' 币种切换 ', en: 'Currency switch', id: '', idEdited: false },
       { zh: '币种切换', en: 'Currency switch', id: 'money', idEdited: true }
     ].map((fragmentDraft) => computeFragmentSaveView({ ui: { fragmentDraft } }))
-    expect([named, typed].map((view) => [view.id, view.titleZh, view.titleEn, view.blocked])).toEqual(
-      [
-        ['currency-switch', '币种切换', 'Currency switch', false],
-        ['money', '币种切换', 'Currency switch', false]
-      ]
-    )
+    expect(
+      [named, typed].map((view) => [view.id, view.titleZh, view.titleEn, view.blocked])
+    ).toEqual([
+      ['currency-switch', '币种切换', 'Currency switch', false],
+      ['money', '币种切换', 'Currency switch', false]
+    ])
   })
 
   it('blocks saving until both names are filled and the id is valid', () => {
@@ -338,7 +347,12 @@ describe('outline page', () => {
               'studio:drop-target',
               [],
               [
-                ['outline-slot-indent', 'shadcn:stack', [], [['outline-slot-indent-step', 'shadcn:stack', [], []]]],
+                [
+                  'outline-slot-indent',
+                  'shadcn:stack',
+                  [],
+                  [['outline-slot-indent-step', 'shadcn:stack', [], []]]
+                ],
                 ['outline-slot-text', 'shadcn:text', [], []]
               ]
             ],
@@ -358,7 +372,12 @@ describe('outline page', () => {
                         'shadcn:stack',
                         [],
                         [
-                          ['outline-node-indent', 'shadcn:stack', [], [['outline-node-indent-step', 'shadcn:stack', [], []]]],
+                          [
+                            'outline-node-indent',
+                            'shadcn:stack',
+                            [],
+                            [['outline-node-indent-step', 'shadcn:stack', [], []]]
+                          ],
                           ['outline-node-id', 'shadcn:text', [], []]
                         ]
                       ],
@@ -392,10 +411,7 @@ describe('outline page', () => {
       menu?.when
     ]).toEqual([
       { gap: '0.5' },
-      [
-        { $not: outline('hasRoot') },
-        { variant: 'inherit', text: { $t: 'studio:noNodesLoaded' } }
-      ],
+      [{ $not: outline('hasRoot') }, { variant: 'inherit', text: { $t: 'studio:noNodesLoaded' } }],
       [outline('hasRoot'), { gap: '0.5' }, { rows: outline('rows'), itemKey: 'key' }],
       item('isSlot'),
       { $not: item('isSlot') }
@@ -480,9 +496,11 @@ describe('outline page', () => {
 
   it('wire slot rows to accept drops into their slot', () => {
     /** Slot row and its parts. */
-    const [row, indent, text] = ['outline-slot-row', 'outline-slot-indent', 'outline-slot-text'].map(
-      (id) => findNode(EDITOR_PAGE, id)
-    )
+    const [row, indent, text] = [
+      'outline-slot-row',
+      'outline-slot-indent',
+      'outline-slot-text'
+    ].map((id) => findNode(EDITOR_PAGE, id))
     expect([
       [row?.data, row?.bind, row?.on],
       [indent?.props, indent?.template],
@@ -579,7 +597,11 @@ describe('fragment save dialog page', () => {
         { press: { steps: [close] } }
       ],
       [
-        { size: 'xs', testId: 'fragment-save-confirm', label: { $t: 'studio:fragmentSaveConfirm' } },
+        {
+          size: 'xs',
+          testId: 'fragment-save-confirm',
+          label: { $t: 'studio:fragmentSaveConfirm' }
+        },
         { disabled: fragment('blocked') },
         {
           press: {
@@ -611,8 +633,8 @@ describe('fragment save dialog page', () => {
     expect(
       (['zh', 'en', 'id'] as const).map((field) => {
         /** Field input and label. */
-        const [label, input] = [`fragment-save-${field}-label`, `fragment-save-${field}`].map((id) =>
-          findNode(EDITOR_PAGE, id)
+        const [label, input] = [`fragment-save-${field}-label`, `fragment-save-${field}`].map(
+          (id) => findNode(EDITOR_PAGE, id)
         )
         return [label?.props, input?.aria, input?.props, input?.bind, input?.on]
       })
