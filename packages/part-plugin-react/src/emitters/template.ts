@@ -4,7 +4,7 @@
  * subscriptions (`template.rowSubscribe: true`), and combines cleanly with `<VirtualList>`
  * windowing (`node.template.virtual`).
  */
-import type { IPageNode } from '@migaia/part-host'
+import type { IBinding, IPageNode } from '@migaia/part-host'
 import {
   ensureStoreVar,
   ident,
@@ -17,7 +17,18 @@ import {
   type IPageEmitCtx,
   type IRowSubscribeState
 } from '../layer-emitter.ts'
-import { bindingExpr } from './bindings.ts'
+import { bindingExpr, parseResourceBinding } from './bindings.ts'
+
+/** Field of a resource request snapshot that holds the operation result. */
+const SNAPSHOT_DATA = 'data'
+
+/**
+ * True when `rows` binds a resource operation without a path: its value is the request snapshot,
+ * whose `data` holds the list a template iterates.
+ */
+function readsResourceSnapshot(rows: IBinding): boolean {
+  return 'resource' in rows && parseResourceBinding(rows).fieldPath === undefined
+}
 
 /**
  * Layer emitter binding `node.template.rows` (or keyed `useStoreRowKeys` + memoized `RowItem` when
@@ -76,7 +87,11 @@ export const templateLayerEmitter: ILayerEmitter = {
       return
     }
     state.rowsVar = 'tplRows'
-    state.lines.push(`  const ${state.rowsVar} = ${bindingExpr(ctx, state, tpl.rows)}`)
+    /** Expression of the bound rows value. */
+    const rowsValue = bindingExpr(ctx, state, tpl.rows)
+    state.lines.push(
+      `  const ${state.rowsVar} = ${readsResourceSnapshot(tpl.rows) ? `(${rowsValue})?.${SNAPSHOT_DATA}` : rowsValue}`
+    )
   }
 }
 

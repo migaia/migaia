@@ -346,12 +346,13 @@ function deriveEntries(input: IBindingSourceInput): IDraftEntry[] {
 
 /**
  * Resource entries: one heading per resource, each operation's result below. An operation and its
- * fields write the snapshot's `data` path, so they read the result; for a prop that takes a
- * resource the operation writes the snapshot itself.
+ * fields write the snapshot's `data` path for a prop that takes a value; the listing and a prop
+ * that takes a resource keep the bare operation, which reads the snapshot (a list template iterates
+ * its data).
  */
 function resourceEntries(input: IBindingSourceInput): IDraftEntry[] {
-  /** True when the prop being bound takes a whole snapshot. */
-  const wantsSnapshot = input.accepts !== undefined && propBaseType(input.accepts) === RESOURCE_PROP
+  /** True when no value prop is being bound: the listing, or a prop that takes the snapshot. */
+  const bare = input.accepts === undefined || propBaseType(input.accepts) === RESOURCE_PROP
   /** Entries in unit order. */
   const out: IDraftEntry[] = []
   for (const unit of input.units) {
@@ -371,7 +372,7 @@ function resourceEntries(input: IBindingSourceInput): IDraftEntry[] {
         sourceEntry(
           `resource:${resource}`,
           shapeAtPath(shape, op),
-          wantsSnapshot ? { resource } : { resource, select: RESOURCE_DATA },
+          bare ? { resource } : { resource, select: RESOURCE_DATA },
           (select) => ({ resource, select: `${RESOURCE_DATA}.${select}` }),
           ''
         )
