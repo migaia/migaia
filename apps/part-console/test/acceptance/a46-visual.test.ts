@@ -80,6 +80,24 @@ describe('A46 console visual review', () => {
     expect(broken).toEqual([])
   })
 
+  it('names every gallery material and shows the dev hint as a note, not an error', async () => {
+    await visit('/dev/gallery')
+    const tiles = await page.evaluate(() =>
+      [
+        ...document.querySelectorAll<HTMLElement>('[data-node^="gallery-"][data-node$="-tile"]')
+      ].map((tile) => (tile.innerText ?? '').trim())
+    )
+    // The gallery shows every shader material; each tile carries a zh name under its canvas.
+    expect(tiles.length).toBeGreaterThanOrEqual(19)
+    for (const name of tiles) expect(name, name).toMatch(HAN)
+    /** The hint node; the attributes sit on it or on the element it wraps. */
+    const hint = '[data-node="gallery-alert"]'
+    expect(await page.locator(`${hint}[role="alert"], ${hint} [role="alert"]`).count()).toBe(0)
+    expect(await page.locator(`${hint}.ts-alert-info, ${hint} .ts-alert-info`).count()).toBe(1)
+    const subtitle = await page.locator('[data-node="gallery-head-subtitle"]').first().innerText()
+    expect(subtitle).not.toMatch(/10\s*个/)
+  })
+
   it('offers no promote, rollback or restore that would act on nothing', async () => {
     await visit(`${project}/builds`)
     await expect
