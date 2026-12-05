@@ -360,6 +360,114 @@
                     ]
                   },
                   {
+                    "id": "bar-router-switch",
+                    "part": "shadcn:select",
+                    "when": {
+                      "derive": "project-router-view",
+                      "select": "showRouterSelect"
+                    },
+                    "bind": {
+                      "value": {
+                        "derive": "project-router-view",
+                        "select": "router"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "effect": "switch-router",
+                            "args": {
+                              "router": {
+                                "$event": true
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "bar-router-switch-tip",
+                        "part": "shadcn:tooltip",
+                        "children": [
+                          {
+                            "id": "bar-router-switch-trigger",
+                            "part": "shadcn:tooltip-trigger",
+                            "children": [
+                              {
+                                "id": "bar-router-switch-select-trigger",
+                                "part": "shadcn:select-trigger",
+                                "className": "h-8 rounded-[6px] border-border bg-card px-2 text-xs font-medium text-foreground max-w-[150px]",
+                                "props": {
+                                  "testId": "project-router-select"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "bar-router-switch-tip-content",
+                            "part": "shadcn:tooltip-content",
+                            "className": "flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left",
+                            "props": {
+                              "side": "bottom"
+                            },
+                            "children": [
+                              {
+                                "id": "bar-router-switch-tip-name",
+                                "part": "shadcn:text",
+                                "className": "font-medium",
+                                "props": {
+                                  "variant": "inherit",
+                                  "text": {
+                                    "$t": "studio:switchRouter"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "bar-router-switch-tip-desc",
+                                "part": "shadcn:text",
+                                "className": "text-[11px] leading-snug opacity-85",
+                                "props": {
+                                  "variant": "inherit",
+                                  "text": {
+                                    "$t": "studio:switchRouterDesc"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "bar-router-switch-options",
+                        "part": "shadcn:select-content",
+                        "template": {
+                          "rows": {
+                            "derive": "project-router-view",
+                            "select": "routerOptions"
+                          },
+                          "itemKey": "value"
+                        },
+                        "children": [
+                          {
+                            "id": "bar-router-switch-option",
+                            "part": "shadcn:select-item",
+                            "className": "text-xs",
+                            "props": {
+                              "value": {
+                                "$item": "value"
+                              },
+                              "text": {
+                                "$item": "label"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
                     "id": "bar-add-page",
                     "part": "shadcn:popover",
                     "bind": {

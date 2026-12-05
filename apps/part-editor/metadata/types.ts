@@ -166,6 +166,10 @@ export type IState = {
   readonly unitTypes?: Readonly<Record<string, ITypeShape>>
   /** Scanned fragments of the project and its plugins. */
   readonly fragments?: readonly IStateFragment[]
+  /** Router engine named by the project config; absent when it names none. */
+  readonly router?: string
+  /** Router engines the project's plugins register. */
+  readonly routers?: readonly string[]
 }
 
 /** One scanned fragment as the dev server reports it. */

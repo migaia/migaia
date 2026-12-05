@@ -37,6 +37,7 @@ import { useSelect } from '@migaia/part-plugin-react/runtime'
 import { useMemo } from 'react'
 import { computeEditorBarView as compute_editor_bar_view } from '../../metadata/derives/editor-bar-view.ts'
 import { computeToolbarView as compute_toolbar_view } from '../../metadata/derives/toolbar-view.ts'
+import { computeProjectRouterView as compute_project_router_view } from '../../metadata/derives/project-router-view.ts'
 import { computeOutlineView as compute_outline_view } from '../../metadata/derives/outline-view.ts'
 import { computeFragmentSaveView as compute_fragment_save_view } from '../../metadata/derives/fragment-save-view.ts'
 import { computeDesignerView as compute_designer_view } from '../../metadata/derives/designer-view.ts'
@@ -79,6 +80,7 @@ import { redoDraft as effect_redo } from '../../metadata/effects/redo.ts'
 import { selectNode as effect_select_node } from '../../metadata/effects/select-node.ts'
 import { switchTarget as effect_switch_target } from '../../metadata/effects/switch-target.ts'
 import { switchPage as effect_switch_page } from '../../metadata/effects/switch-page.ts'
+import { switchRouter as effect_switch_router } from '../../metadata/effects/switch-router.ts'
 import { toggleAddPage as effect_toggle_add_page } from '../../metadata/effects/toggle-add-page.ts'
 import { editAddPage as effect_edit_add_page } from '../../metadata/effects/edit-add-page.ts'
 import { createPage as effect_create_page } from '../../metadata/effects/create-page.ts'
@@ -436,6 +438,41 @@ export function useDerive_toolbar_view(params?: Readonly<Record<string, unknown>
       read_ui_locale,
       params
     ]
+  )
+}
+const sharedDerive_project_router_view = new SharedDeriveResult()
+export function useDerive_project_router_view(params?: Readonly<Record<string, unknown>>) {
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_project_router_view.read(
+            [read_project_projectId, read_project_projects, read_project_state, read_ui_locale],
+            {
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: { locale: read_ui_locale }
+            },
+            compute_project_router_view as any
+          )
+        : (compute_project_router_view as any)(
+            {
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: { locale: read_ui_locale }
+            },
+            params
+          ),
+    [read_project_projectId, read_project_projects, read_project_state, read_ui_locale, params]
   )
 }
 const sharedDerive_outline_view = new SharedDeriveResult()
@@ -2208,6 +2245,15 @@ export const run_switch_page = (detail?: unknown, signal?: AbortSignal) => {
   return effect_switch_page({
     detail: detail as never,
     stores: { draft: store_draft, project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_switch_router = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_switch_router({
+    detail: detail as never,
+    stores: { project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
     raise: raiseAppError,
     signal

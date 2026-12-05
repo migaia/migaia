@@ -9,6 +9,8 @@ import {
   useDerive_editor_bar_view,
   run_switch_target,
   run_switch_page,
+  useDerive_project_router_view,
+  run_switch_router,
   run_edit_add_page,
   run_toggle_add_page,
   run_create_page,
@@ -554,6 +556,140 @@ const Node_bar_page_label = memo(function Node_bar_page_label() {
   )
 })
 
+/** Node "bar-router-switch-select-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_bar_router_switch_select_trigger = memo(
+  function Node_bar_router_switch_select_trigger() {
+    return (
+      <Part_shadcn_select_trigger
+        testId={'project-router-select'}
+        className={
+          'h-8 rounded-[6px] border-border bg-card px-2 text-xs font-medium text-foreground max-w-[150px]'
+        }
+      />
+    )
+  }
+)
+
+/** Node "bar-router-switch-trigger" · part shadcn:tooltip-trigger · pages/editor.json */
+const Node_bar_router_switch_trigger = memo(function Node_bar_router_switch_trigger() {
+  return (
+    <Part_shadcn_tooltip_trigger>
+      <Node_bar_router_switch_select_trigger />
+    </Part_shadcn_tooltip_trigger>
+  )
+})
+
+/** Node "bar-router-switch-tip-name" · part shadcn:text · pages/editor.json */
+const Node_bar_router_switch_tip_name = memo(function Node_bar_router_switch_tip_name() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:switchRouter')}
+      className={'font-medium'}
+    />
+  )
+})
+
+/** Node "bar-router-switch-tip-desc" · part shadcn:text · pages/editor.json */
+const Node_bar_router_switch_tip_desc = memo(function Node_bar_router_switch_tip_desc() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:switchRouterDesc')}
+      className={'text-[11px] leading-snug opacity-85'}
+    />
+  )
+})
+
+/** Node "bar-router-switch-tip-content" · part shadcn:tooltip-content · pages/editor.json */
+const Node_bar_router_switch_tip_content = memo(function Node_bar_router_switch_tip_content() {
+  return (
+    <Part_shadcn_tooltip_content
+      side={'bottom'}
+      className={'flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left'}
+    >
+      <Node_bar_router_switch_tip_name />
+      <Node_bar_router_switch_tip_desc />
+    </Part_shadcn_tooltip_content>
+  )
+})
+
+/** Node "bar-router-switch-tip" · part shadcn:tooltip · pages/editor.json */
+const Node_bar_router_switch_tip = memo(function Node_bar_router_switch_tip() {
+  return (
+    <Part_shadcn_tooltip>
+      <Node_bar_router_switch_trigger />
+      <Node_bar_router_switch_tip_content />
+    </Part_shadcn_tooltip>
+  )
+})
+
+/** Node "bar-router-switch-option" · part shadcn:select-item · pages/editor.json */
+const Node_bar_router_switch_option = memo(function Node_bar_router_switch_option(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+      className={'text-xs'}
+    />
+  )
+})
+
+/** Node "bar-router-switch-options" · part shadcn:select-content · pages/editor.json */
+const Node_bar_router_switch_options = memo(function Node_bar_router_switch_options() {
+  const tplRows = (useDerive_project_router_view() as any)?.['routerOptions']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_bar_router_switch_option
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "bar-router-switch" · part shadcn:select · pages/editor.json */
+const Node_bar_router_switch = memo(function Node_bar_router_switch() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const cond_0 = (useDerive_project_router_view() as any)?.['showRouterSelect']
+  const bind_value = (useDerive_project_router_view() as any)?.['router']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_change.current
+    try {
+      await run_switch_router({ router: detail })
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_select value={bind_value} onChange={onChange}>
+      <Node_bar_router_switch_tip />
+      <Node_bar_router_switch_options />
+    </Part_shadcn_select>
+  )
+})
+
 /** Node "bar-add-page-button" · part shadcn:button · pages/editor.json */
 const Node_bar_add_page_button = memo(function Node_bar_add_page_button() {
   const t = useT(i18n)
@@ -1000,6 +1136,7 @@ const Node_bar_page = memo(function Node_bar_page() {
       <Node_bar_page_link />
       <Node_bar_page_switch />
       <Node_bar_page_label />
+      <Node_bar_router_switch />
       <Node_bar_add_page />
     </Part_shadcn_stack>
   )

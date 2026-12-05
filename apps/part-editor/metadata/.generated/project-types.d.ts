@@ -36,6 +36,7 @@ export type IProjectDeriveId =
   | 'event-chains-view'
   | 'editor-bar-view'
   | 'code-view'
+  | 'project-router-view'
   | 'integrations-view'
   | 'presets-view'
   | 'fragments-view'
@@ -62,6 +63,7 @@ export type IProjectEffectId =
   | 'create-unit'
   | 'graph-clear-focus'
   | 'set-graph-query'
+  | 'switch-router'
   | 'add-event'
   | 'apply-page-settings'
   | 'graph-toggle-kind'
@@ -443,6 +445,7 @@ export type IProjectUnitExports = {
   readonly 'derive:event-chains-view': 'computeEventChainsView'
   readonly 'derive:editor-bar-view': 'computeEditorBarView'
   readonly 'derive:code-view': 'computeCodeView'
+  readonly 'derive:project-router-view': 'computeProjectRouterView'
   readonly 'derive:integrations-view': 'computeIntegrationsView'
   readonly 'derive:presets-view': 'computePresetsView'
   readonly 'derive:fragments-view': 'computeFragmentsView'
@@ -482,6 +485,7 @@ export type IProjectUnitExports = {
   readonly 'effect:create-unit': 'createUnit'
   readonly 'effect:graph-clear-focus': 'graphClearFocus'
   readonly 'effect:set-graph-query': 'setGraphQuery'
+  readonly 'effect:switch-router': 'switchRouter'
   readonly 'effect:add-event': 'addEvent'
   readonly 'effect:apply-page-settings': 'applyPageSettings'
   readonly 'effect:graph-toggle-kind': 'graphToggleKind'
@@ -1085,6 +1089,17 @@ export type IProjectEffectContextMap = {
     readonly detail: IProjectModel_studio_action
     readonly stores: { readonly ui: IStoreHandle<IProjectStoreState_ui> }
     readonly resources: {}
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
+  readonly 'switch-router': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: {
+      readonly project: IStoreHandle<IProjectStoreState_project>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+    }
+    readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
     readonly features?: {}
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
@@ -1737,6 +1752,10 @@ export type IProjectDeriveDepsMap = {
     readonly ui: IProjectStoreState_ui
   }
   readonly 'code-view': { readonly project: IProjectStoreState_project }
+  readonly 'project-router-view': {
+    readonly project: IProjectStoreState_project
+    readonly ui: IProjectStoreState_ui
+  }
   readonly 'integrations-view': {
     readonly project: IProjectStoreState_project
     readonly ui: IProjectStoreState_ui
