@@ -92,6 +92,10 @@ const { tree, issues } = await host.blueprint.load(blueprint)
 
 节点的 `agent: { events, describe }` 把列出的事件交给终端用户的 Agent。检查要求 `events` 是不重复的事件名列表，且每个事件在 `on` 里有步骤，`describe` 是文本或 `$t`；不符合时报告 `AGENT_EVENT_INVALID`。每个事件按步骤定级：调用效果或资源、改写 store、提交表单（含分支里的步骤）为 `write`，其余为 `ui`。关系图节点与 `graph_node` 带上这份声明。
 
+## part 主版本与迁移
+
+`definePart` 的 `major`（省略为 1）记录 props 结构的主版本；升主版本时，`migrations` 为每个旧主版本写一步声明式操作（`rename`、`remove`、`default`、`mapValue`、`renameEvent`），不执行项目代码。页面节点的 `partMajor`（省略为 1）记录写它时的主版本：落后报告 `PART_MAJOR_OUTDATED`，超出报告 `PART_MAJOR_UNKNOWN`，定义不合法报告 `PART_MIGRATION_INVALID`。`migrateProject` 把落后的节点逐步改写到当前主版本；只要被改写的节点没通过检查，就不返回任何页面，只返回失败地址。编辑器 `add-node` 插入的节点自动写入当前主版本。命令行用 `partom migrate [--write]`。
+
 ## 切片更新与效果调度
 
 - 平台效果 `state.patch@1`：有序的 `set`、`merge`、`remove`、`insert`、`move` 操作，数组元素按 `match: { key, value }` 定位，整个列表一次事务、只写一次、只通知一次；按旧值算新值用同步推导的保留参数 `previous`。纯函数 `applyStatePatch` 是结构共享的唯一实现。

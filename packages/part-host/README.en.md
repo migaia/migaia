@@ -92,6 +92,10 @@ Catalog change subscription, blueprint unloading, subscription `when`/`args`/`in
 
 A node's `agent: { events, describe }` hands the listed events to end-user agents. The check requires `events` to be a list of distinct event names, each with steps in `on`, and `describe` to be text or `$t`; otherwise it reports `AGENT_EVENT_INVALID`. Each event gets a kind from its steps: `write` when they call an effect or resource, change a store or submit a form (branches included), `ui` otherwise. Graph nodes and `graph_node` carry the declaration.
 
+## Part majors and migration
+
+A part's `major` (1 when left out) records the major of its props structure. When it rises, `migrations` holds one declarative step per older major (`rename`, `remove`, `default`, `mapValue`, `renameEvent`); no project code runs. A page node's `partMajor` (1 when left out) records the major it was written for: a node behind reports `PART_MAJOR_OUTDATED`, one beyond reports `PART_MAJOR_UNKNOWN`, and an invalid definition reports `PART_MIGRATION_INVALID`. `migrateProject` rewrites nodes step by step to the current major; if any rewritten node fails the check it returns no page, only the failing addresses. Nodes inserted with `add-node` record the current major. On the command line, use `partom migrate [--write]`.
+
 ## Slice updates and effect scheduling
 
 - Platform effect `state.patch@1`: ordered `set`, `merge`, `remove`, `insert`, `move` operations, array items located by `match: { key, value }`, the whole list one transaction written and notified once; new values from old ones through a sync derive's reserved argument `previous`. The pure function `applyStatePatch` is the one implementation of structural sharing.

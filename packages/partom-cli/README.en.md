@@ -40,6 +40,10 @@ export default defineProject({
 - `--rendered` mounts blueprints without static errors in a real headless browser: parts claiming a `pattern` go through ui-sdk's `checkPattern`; layered parts are opened and closed with Escape while focus (not on `body`, not in `inert` content) and id references are checked. The browser comes from `--browser`, then `PARTOM_BROWSER`, then local Chrome, then the Chromium installed by `partom browser install`; an explicit path that does not exist fails without fallback, and nothing is downloaded silently.
 - `--json` prints `{ issues, rendered }`; an issue's `cause` keeps only name, message, source and code. With `--blueprints` it also prints `{ id, file, issues }` for each blueprint.
 
+## migrate
+
+`partom migrate [--project <dir>] [--write]` rewrites page nodes written for an older major of their part to its current major (rules in the "Part majors and migration" section of the `@migaia/part-host` README). Without `--write` it only lists the pages and nodes it would rewrite; with `--write` it writes them. When the result fails the check it prints `PART_MIGRATION_FAILED` with the failing addresses, writes no file and exits with 1. Rewritten pages use the editor's layout (JSON with two-space indent); projects that use a formatter should run it afterwards.
+
 ## preview
 
 Starts a read-only server on `127.0.0.1` (the first free port from 4400, or `--port`). The home page lists every blueprint of the config, and `/b/<id>` mounts one with the project's own plugins; given an id or file path, the command also prints that blueprint's URL. File changes re-run the checks, rebuild the page and reload it; the blueprint's doctor issues appear in an overlay at the bottom right, and a blueprint with errors is not mounted. Stop it with Ctrl+C.

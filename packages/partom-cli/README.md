@@ -40,6 +40,10 @@ export default defineProject({
 - `--rendered` 在真实无头浏览器中挂载没有静态错误的蓝图：对声明了 `pattern` 的 part 运行 ui-sdk 的 `checkPattern`，对有层级的 part 打开再按 Esc 关闭，检查焦点没有落到 `body` 或 `inert` 区域、id 引用有效。浏览器依次取 `--browser`、`PARTOM_BROWSER`、本机 Chrome、`partom browser install` 安装的 Chromium；显式路径不存在时直接报错，从不静默下载。
 - `--json` 输出 `{ issues, rendered }`，问题的 `cause` 只保留 name、message、source、code；加 `--blueprints` 时再输出每份蓝图的 `{ id, file, issues }`。
 
+## migrate
+
+`partom migrate [--project <dir>] [--write]` 把按旧主版本写成的页面节点改写到 part 的当前主版本（规则见 `@migaia/part-host` README 的“part 主版本与迁移”）。不带 `--write` 只列出将改写的页面与节点；带 `--write` 写文件。改写结果没通过检查时输出 `PART_MIGRATION_FAILED` 与失败地址，不写任何文件，退出码为 1。改写后的页面按编辑器的写法输出（两空格缩进的 JSON），项目若用格式化工具，写完再格式化一次。
+
 ## preview
 
 在 `127.0.0.1` 起一个只读服务（默认从 4400 端口起找空闲端口，`--port` 指定），首页列出配置里的全部蓝图，`/b/<id>` 用项目自己的插件挂载一份；给出 id 或文件路径时额外打印它的地址。文件变化后自动重新检查、重新打包并刷新页面；蓝图的 doctor 问题显示在页面右下角的浮层里，有 error 时不挂载。按 Ctrl+C 结束。
