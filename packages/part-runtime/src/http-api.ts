@@ -143,8 +143,12 @@ export async function executeInterceptedHttp<T = unknown>(
   url: string,
   options?: IHttpRequestOptions
 ): Promise<IHttpResponse<T>> {
+  /** Request envelope before the interceptors. */
+  const envelope: IHttpInterceptorRequest = { url, options: options ?? {} }
+  // Without request interceptors the transport starts in the same tick, as callers rely on.
   /** Request envelope after every `request` interceptor. */
-  const current = await applyRequestInterceptors({ url, options: options ?? {} })
+  const current =
+    requestInterceptors.length === 0 ? envelope : await applyRequestInterceptors(envelope)
   try {
     /** Raw response returned by the active `http` Feature. */
     let response = await getHttpFeature().request<T>(current.url, current.options)
