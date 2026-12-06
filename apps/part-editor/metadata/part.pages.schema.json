@@ -16,7 +16,24 @@
       "type": "string"
     },
     "title": {
-      "type": "string"
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "required": ["$t"],
+          "properties": {
+            "$t": {
+              "type": "string"
+            },
+            "args": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
     },
     "layout": {
       "type": "string"
