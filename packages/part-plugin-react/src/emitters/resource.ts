@@ -4,6 +4,7 @@
  * and delegates `emit: '<engine>'` resources to plugin `IResourceEmitter`s.
  */
 import {
+  isSendStreamOp,
   isStreamOp,
   parseStoreRead,
   StreamFold,
@@ -23,7 +24,15 @@ import {
 } from '../layer-emitter.ts'
 
 /** Stream settings copied verbatim into the generated `ResourceStream` options, in this order. */
-const STREAM_OPTION_KEYS = ['maxItems', 'parse', 'events', 'invalidatesTags', 'retry'] as const
+const STREAM_OPTION_KEYS = [
+  'maxItems',
+  'parse',
+  'events',
+  'invalidatesTags',
+  'retry',
+  'transport',
+  'protocols'
+] as const
 
 /**
  * Type arguments `<T, P>` of a stream's `ResourceStream`: `P` is the payload alias (or `unknown`,
@@ -44,6 +53,20 @@ function streamOptions(stream: IResourceStreamConfig, fold: string): string {
     if (stream[key] !== undefined) entries.push(`${key}: ${JSON.stringify(stream[key])}`)
   }
   return `{ ${entries.join(', ')} }`
+}
+
+/**
+ * Command object entries that send on the WebSocket streams of `config`: `<op>: async (message) =>
+ * read_<rid>_<op>.send(message)`. SSE streams have none.
+ */
+function sendEntries(config: IResourceConfig, rid: string): string[] {
+  /** Entries in declaration order. */
+  const entries: string[] = []
+  for (const op of Object.keys(config.streams ?? {})) {
+    if (!Object.hasOwn(config.operations, op) || !isSendStreamOp(config, op)) continue
+    entries.push(`${op}: async (message?: unknown) => { read_${rid}_${ident(op)}.send(message) }`)
+  }
+  return entries
 }
 
 /**
@@ -125,6 +148,9 @@ export function emitWiringResources(
         }
       }
       if (!alreadyExported) body.push(`export { resource_${rid} }`)
+      /** Send entries the engine's command object lacks. */
+      const sends = sendEntries(config, rid)
+      if (sends.length > 0) body.push(`Object.assign(resource_${rid}, { ${sends.join(', ')} })`)
       continue
     }
 
@@ -230,6 +256,7 @@ export function emitWiringResources(
         opEntries.push(`setPageSize: (size: number) => { ${pageCtrlVar}.setPageSize(size) }`)
       }
     }
+    opEntries.push(...sendEntries(config, rid))
     body.push(`export const resource_${rid} = { ${opEntries.join(', ')} }`)
   }
 }
