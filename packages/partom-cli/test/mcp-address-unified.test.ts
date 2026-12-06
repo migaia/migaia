@@ -161,7 +161,8 @@ describe('unified MCP address contract & product-admin I/O coverage', () => {
       expect(Object.keys(schema.io.result.properties ?? {}).length).toBeGreaterThan(0)
     }
 
-    // Verify `contract_get` returns non-empty input & output schemas for EVERY resource operation.
+    // Verify `contract_get` returns non-empty input & output schemas for EVERY resource operation;
+    // a stream takes no input, so it names its kind and only its event payload is checked.
     const resources = ['categories-api', 'dashboard-api', 'orders-api', 'products-api']
     for (const id of resources) {
       const schema = (await executeMcpTool(PRODUCT_ADMIN_DIR, 'contract_get', {
@@ -171,6 +172,7 @@ describe('unified MCP address contract & product-admin I/O coverage', () => {
           readonly operations: Record<
             string,
             {
+              readonly opKind: string
               readonly input: { readonly properties?: Record<string, unknown> }
               readonly output: { readonly properties?: Record<string, unknown> }
             }
@@ -179,8 +181,11 @@ describe('unified MCP address contract & product-admin I/O coverage', () => {
       }
       const ops = Object.values(schema.io.operations)
       expect(ops.length).toBeGreaterThan(0)
+      if (id === 'orders-api') expect(schema.io.operations.events?.opKind).toBe('stream')
       for (const op of ops) {
-        expect(Object.keys(op.input.properties ?? {}).length).toBeGreaterThan(0)
+        expect(['read', 'write', 'stream']).toContain(op.opKind)
+        if (op.opKind !== 'stream')
+          expect(Object.keys(op.input.properties ?? {}).length).toBeGreaterThan(0)
         expect(Object.keys(op.output.properties ?? {}).length).toBeGreaterThan(0)
       }
     }

@@ -284,7 +284,8 @@ async function openEditorWithTicket(
     },
     { origin: editorOrigin, t: ticket }
   )
-  await page.goto(`${editorOrigin}${launchedUrl}`, { waitUntil: 'networkidle' })
+  // The Demo preview keeps an order event stream open, so the network never goes idle.
+  await page.goto(`${editorOrigin}${launchedUrl}`, { waitUntil: 'load' })
   return launchedUrl
 }
 
