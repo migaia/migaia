@@ -23,7 +23,9 @@ export const ordersMessages = {
     ohTotal: 'Total',
     ohItems: 'Items',
     orderLocked: 'Locked',
-    orderAdvanceLabel: 'Advance'
+    orderAdvanceLabel: 'Advance',
+    agentAdvanceDescribe: 'Moves this order to its next status',
+    agentSearchDescribe: 'Filters the orders by order number or customer'
   },
   zh: {
     toolbarCardTitle: '履约订单',
@@ -45,7 +47,9 @@ export const ordersMessages = {
     ohTotal: '金额',
     ohItems: '件数',
     orderLocked: '已锁定',
-    orderAdvanceLabel: '推进'
+    orderAdvanceLabel: '推进',
+    agentAdvanceDescribe: '把这笔订单推进到下一个状态',
+    agentSearchDescribe: '按订单号或客户筛选订单'
   }
 } as const
 

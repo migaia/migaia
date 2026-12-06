@@ -31,6 +31,9 @@ export default defineProjectConfig({
     'ui-lib': '../ui-lib'
   },
   router: 'react-router',
+  boot: {
+    hooks: [{ helper: 'agent-bridge', run: 'installAgentBridge' }]
+  },
   http: 'xhr',
   pluginOptions: {
     shell: {

@@ -146,6 +146,10 @@
                       "className": "w-56",
                       "testId": "orders-search-input"
                     },
+                    "agent": {
+                      "events": ["change"],
+                      "describe": { "$t": "orders:agentSearchDescribe" }
+                    },
                     "bind": {
                       "value": {
                         "store": "orders-view",
@@ -566,6 +570,10 @@
                                   "label": {
                                     "$item": "orderNumber"
                                   }
+                                },
+                                "agent": {
+                                  "events": ["press"],
+                                  "describe": { "$t": "orders:agentAdvanceDescribe" }
                                 },
                                 "on": {
                                   "press": {
