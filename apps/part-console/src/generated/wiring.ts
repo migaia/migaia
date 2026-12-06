@@ -1411,7 +1411,7 @@ export const run_gov_preview_ship = (detail?: unknown, signal?: AbortSignal) => 
 export const run_gov_delete_asset = (detail?: unknown, signal?: AbortSignal) => {
   return effect_gov_delete_asset({
     detail: detail as never,
-    stores: { session: store_session, ui: store_ui, catalog: store_catalog },
+    stores: { session: store_session, catalog: store_catalog },
     resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal

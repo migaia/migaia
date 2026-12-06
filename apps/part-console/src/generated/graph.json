@@ -561,7 +561,7 @@
       "path": "effects/gov-preview-ship.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/gov-preview-ship.ts",
-        "line": 74,
+        "line": 75,
         "column": 8
       },
       "origin": "project",
@@ -613,7 +613,7 @@
       "path": "effects/gov-confirm-ship.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/gov-confirm-ship.ts",
-        "line": 31,
+        "line": 32,
         "column": 8
       },
       "origin": "project",
@@ -1042,7 +1042,7 @@
       "path": "effects/gov-delete-asset.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/gov-delete-asset.ts",
-        "line": 30,
+        "line": 31,
         "column": 8
       },
       "origin": "project",
@@ -1185,7 +1185,7 @@
       "path": "effects/gov-open-ship.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/gov-open-ship.ts",
-        "line": 14,
+        "line": 20,
         "column": 8
       },
       "origin": "project",
@@ -1765,6 +1765,18 @@
       "loc": {
         "file": "apps/part-console/metadata/helpers/part-props.ts",
         "line": 47,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "helper:gov-target",
+      "kind": "helper",
+      "id": "gov-target",
+      "path": "helpers/gov-target.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/helpers/gov-target.ts",
+        "line": 25,
         "column": 16
       },
       "origin": "project"
@@ -19452,7 +19464,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 442,
+        "line": 445,
         "column": 23,
         "pointer": "/root/children/3/children/0/children/1/children/3/children/3"
       }
@@ -19464,7 +19476,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 479,
+        "line": 485,
         "column": 7,
         "pointer": "/root/children/4"
       }
@@ -19476,7 +19488,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 492,
+        "line": 498,
         "column": 11,
         "pointer": "/root/children/4/children/0"
       }
@@ -19488,7 +19500,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 502,
+        "line": 508,
         "column": 11,
         "pointer": "/root/children/4/children/1"
       }
@@ -19500,7 +19512,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 514,
+        "line": 520,
         "column": 7,
         "pointer": "/root/children/5"
       }
@@ -19512,7 +19524,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 540,
+        "line": 546,
         "column": 11,
         "pointer": "/root/children/5/children/0"
       }
@@ -19524,7 +19536,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 545,
+        "line": 551,
         "column": 15,
         "pointer": "/root/children/5/children/0/children/0"
       }
@@ -19536,7 +19548,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 550,
+        "line": 556,
         "column": 19,
         "pointer": "/root/children/5/children/0/children/0/children/0"
       }
@@ -19548,7 +19560,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 559,
+        "line": 565,
         "column": 19,
         "pointer": "/root/children/5/children/0/children/0/children/1"
       }
@@ -19560,7 +19572,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 570,
+        "line": 576,
         "column": 15,
         "pointer": "/root/children/5/children/0/children/1"
       }
@@ -19572,7 +19584,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 578,
+        "line": 584,
         "column": 19,
         "pointer": "/root/children/5/children/0/children/1/children/0"
       }
@@ -19584,7 +19596,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 618,
+        "line": 624,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/0/children/0"
       }
@@ -19596,7 +19608,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 635,
+        "line": 641,
         "column": 19,
         "pointer": "/root/children/5/children/0/children/1/children/1"
       }
@@ -19608,7 +19620,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 649,
+        "line": 655,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0"
       }
@@ -19620,7 +19632,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 654,
+        "line": 660,
         "column": 27,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0/children/0"
       }
@@ -19632,7 +19644,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 658,
+        "line": 664,
         "column": 31,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0/children/0/children/0"
       }
@@ -19644,7 +19656,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 662,
+        "line": 668,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0/children/0/children/0/children/0"
       }
@@ -19656,7 +19668,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 671,
+        "line": 677,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0/children/0/children/0/children/1"
       }
@@ -19668,7 +19680,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 680,
+        "line": 686,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0/children/0/children/0/children/2"
       }
@@ -19680,7 +19692,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 693,
+        "line": 699,
         "column": 27,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0/children/1"
       }
@@ -19692,7 +19704,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 704,
+        "line": 710,
         "column": 31,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0/children/1/children/0"
       }
@@ -19704,7 +19716,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 708,
+        "line": 714,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0/children/1/children/0/children/0"
       }
@@ -19716,7 +19728,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 713,
+        "line": 719,
         "column": 39,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0/children/1/children/0/children/0/children/0"
       }
@@ -19728,7 +19740,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 726,
+        "line": 732,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0/children/1/children/0/children/1"
       }
@@ -19740,7 +19752,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 736,
+        "line": 742,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0/children/1/children/0/children/2"
       }
@@ -19752,7 +19764,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 756,
+        "line": 762,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/1"
       }
@@ -19764,7 +19776,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 770,
+        "line": 776,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/2"
       }
@@ -19776,7 +19788,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 789,
+        "line": 795,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/3"
       }
@@ -19788,7 +19800,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 798,
+        "line": 804,
         "column": 27,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/3/children/0"
       }
@@ -19800,7 +19812,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 802,
+        "line": 808,
         "column": 31,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/3/children/0/children/0"
       }
@@ -19812,7 +19824,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 806,
+        "line": 812,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/3/children/0/children/0/children/0"
       }
@@ -19824,7 +19836,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 815,
+        "line": 821,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/3/children/0/children/0/children/1"
       }
@@ -19836,7 +19848,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 824,
+        "line": 830,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/3/children/0/children/0/children/2"
       }
@@ -19848,7 +19860,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 837,
+        "line": 843,
         "column": 27,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/3/children/1"
       }
@@ -19860,7 +19872,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 848,
+        "line": 854,
         "column": 31,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/3/children/1/children/0"
       }
@@ -19872,7 +19884,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 852,
+        "line": 858,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/3/children/1/children/0/children/0"
       }
@@ -19884,7 +19896,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 862,
+        "line": 868,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/3/children/1/children/0/children/1"
       }
@@ -19896,7 +19908,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 872,
+        "line": 878,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/3/children/1/children/0/children/2"
       }
@@ -19908,7 +19920,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 888,
+        "line": 894,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/4"
       }
@@ -19920,7 +19932,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 897,
+        "line": 903,
         "column": 27,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/4/children/0"
       }
@@ -19932,7 +19944,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 901,
+        "line": 907,
         "column": 31,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/4/children/0/children/0"
       }
@@ -19944,7 +19956,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 905,
+        "line": 911,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/4/children/0/children/0/children/0"
       }
@@ -19956,7 +19968,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 914,
+        "line": 920,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/4/children/0/children/0/children/1"
       }
@@ -19968,7 +19980,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 927,
+        "line": 933,
         "column": 27,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/4/children/1"
       }
@@ -19980,7 +19992,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 938,
+        "line": 944,
         "column": 31,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/4/children/1/children/0"
       }
@@ -19992,7 +20004,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 942,
+        "line": 948,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/4/children/1/children/0/children/0"
       }
@@ -20004,7 +20016,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 952,
+        "line": 958,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/4/children/1/children/0/children/1"
       }
@@ -20016,7 +20028,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 968,
+        "line": 974,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/5"
       }
@@ -20028,7 +20040,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 977,
+        "line": 983,
         "column": 27,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/5/children/0"
       }
@@ -20040,7 +20052,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 981,
+        "line": 987,
         "column": 31,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/5/children/0/children/0"
       }
@@ -20052,7 +20064,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 985,
+        "line": 991,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/5/children/0/children/0/children/0"
       }
@@ -20064,7 +20076,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 994,
+        "line": 1000,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/5/children/0/children/0/children/1"
       }
@@ -20076,7 +20088,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1007,
+        "line": 1013,
         "column": 27,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/5/children/1"
       }
@@ -20088,7 +20100,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1018,
+        "line": 1024,
         "column": 31,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/5/children/1/children/0"
       }
@@ -20100,7 +20112,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1022,
+        "line": 1028,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/5/children/1/children/0/children/0"
       }
@@ -20112,7 +20124,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1032,
+        "line": 1038,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/5/children/1/children/0/children/1"
       }
@@ -20124,7 +20136,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1048,
+        "line": 1054,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/6"
       }
@@ -20136,7 +20148,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1061,
+        "line": 1067,
         "column": 19,
         "pointer": "/root/children/5/children/0/children/1/children/2"
       }
@@ -20148,7 +20160,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1075,
+        "line": 1081,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/2/children/0"
       }
@@ -20160,7 +20172,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1112,
+        "line": 1118,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/2/children/1"
       }
@@ -20172,7 +20184,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1146,
+        "line": 1152,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/2/children/2"
       }
@@ -20184,7 +20196,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1178,
+        "line": 1184,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/2/children/3"
       }
@@ -20196,7 +20208,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1225,
+        "line": 1231,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/2/children/4"
       }
@@ -20208,7 +20220,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1245,
+        "line": 1251,
         "column": 7,
         "pointer": "/root/children/6"
       }
@@ -20220,7 +20232,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1271,
+        "line": 1277,
         "column": 11,
         "pointer": "/root/children/6/children/0"
       }
@@ -20232,7 +20244,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1276,
+        "line": 1282,
         "column": 15,
         "pointer": "/root/children/6/children/0/children/0"
       }
@@ -20244,7 +20256,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1281,
+        "line": 1287,
         "column": 19,
         "pointer": "/root/children/6/children/0/children/0/children/0"
       }
@@ -20256,7 +20268,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1290,
+        "line": 1296,
         "column": 19,
         "pointer": "/root/children/6/children/0/children/0/children/1"
       }
@@ -20268,7 +20280,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1301,
+        "line": 1307,
         "column": 15,
         "pointer": "/root/children/6/children/0/children/1"
       }
@@ -20280,7 +20292,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1309,
+        "line": 1315,
         "column": 19,
         "pointer": "/root/children/6/children/0/children/1/children/0"
       }
@@ -20292,7 +20304,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1320,
+        "line": 1326,
         "column": 19,
         "pointer": "/root/children/6/children/0/children/1/children/1"
       }
@@ -20304,7 +20316,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1331,
+        "line": 1337,
         "column": 19,
         "pointer": "/root/children/6/children/0/children/1/children/2"
       }
@@ -20316,7 +20328,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1351,
+        "line": 1357,
         "column": 7,
         "pointer": "/root/children/7"
       }
@@ -20328,7 +20340,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1377,
+        "line": 1383,
         "column": 11,
         "pointer": "/root/children/7/children/0"
       }
@@ -20340,7 +20352,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1382,
+        "line": 1388,
         "column": 15,
         "pointer": "/root/children/7/children/0/children/0"
       }
@@ -20352,7 +20364,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1387,
+        "line": 1393,
         "column": 19,
         "pointer": "/root/children/7/children/0/children/0/children/0"
       }
@@ -20364,7 +20376,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1396,
+        "line": 1402,
         "column": 19,
         "pointer": "/root/children/7/children/0/children/0/children/1"
       }
@@ -20376,7 +20388,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1407,
+        "line": 1413,
         "column": 15,
         "pointer": "/root/children/7/children/0/children/1"
       }
@@ -20388,7 +20400,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1415,
+        "line": 1421,
         "column": 19,
         "pointer": "/root/children/7/children/0/children/1/children/0"
       }
@@ -20400,7 +20412,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1429,
+        "line": 1435,
         "column": 23,
         "pointer": "/root/children/7/children/0/children/1/children/0/children/0"
       }
@@ -20412,7 +20424,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1440,
+        "line": 1446,
         "column": 23,
         "pointer": "/root/children/7/children/0/children/1/children/0/children/1"
       }
@@ -20424,7 +20436,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1480,
+        "line": 1486,
         "column": 27,
         "pointer": "/root/children/7/children/0/children/1/children/0/children/1/children/0"
       }
@@ -20436,7 +20448,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1497,
+        "line": 1503,
         "column": 23,
         "pointer": "/root/children/7/children/0/children/1/children/0/children/2"
       }
@@ -20448,7 +20460,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1537,
+        "line": 1543,
         "column": 27,
         "pointer": "/root/children/7/children/0/children/1/children/0/children/2/children/0"
       }
@@ -20460,7 +20472,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1554,
+        "line": 1560,
         "column": 23,
         "pointer": "/root/children/7/children/0/children/1/children/0/children/3"
       }
@@ -20472,7 +20484,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1588,
+        "line": 1594,
         "column": 23,
         "pointer": "/root/children/7/children/0/children/1/children/0/children/4"
       }
@@ -20484,7 +20496,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1598,
+        "line": 1604,
         "column": 23,
         "pointer": "/root/children/7/children/0/children/1/children/0/children/5"
       }
@@ -20496,7 +20508,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1612,
+        "line": 1618,
         "column": 23,
         "pointer": "/root/children/7/children/0/children/1/children/0/children/6"
       }
@@ -20508,9 +20520,21 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1622,
+        "line": 1628,
         "column": 23,
         "pointer": "/root/children/7/children/0/children/1/children/0/children/7"
+      }
+    },
+    {
+      "key": "node:governance/gov-ship-error",
+      "kind": "node",
+      "id": "governance/gov-ship-error",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 1642,
+        "column": 23,
+        "pointer": "/root/children/7/children/0/children/1/children/0/children/8"
       }
     },
     {
@@ -20520,9 +20544,9 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1636,
+        "line": 1653,
         "column": 23,
-        "pointer": "/root/children/7/children/0/children/1/children/0/children/8"
+        "pointer": "/root/children/7/children/0/children/1/children/0/children/9"
       }
     },
     {
@@ -23886,6 +23910,11 @@
     },
     {
       "from": "effect:gov-preview-ship",
+      "to": "helper:gov-target",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:gov-preview-ship",
       "to": "helper:nav",
       "type": "uses-helper"
     },
@@ -24017,6 +24046,11 @@
     {
       "from": "effect:gov-confirm-ship",
       "to": "helper:preferences",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:gov-confirm-ship",
+      "to": "helper:gov-target",
       "type": "uses-helper"
     },
     {
@@ -24736,11 +24770,6 @@
     },
     {
       "from": "effect:gov-delete-asset",
-      "to": "store:ui",
-      "type": "reads"
-    },
-    {
-      "from": "effect:gov-delete-asset",
       "to": "store:session",
       "type": "writes"
     },
@@ -24757,6 +24786,11 @@
     {
       "from": "effect:gov-delete-asset",
       "to": "helper:preferences",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:gov-delete-asset",
+      "to": "helper:gov-target",
       "type": "uses-helper"
     },
     {
@@ -36671,6 +36705,17 @@
     },
     {
       "from": "node:governance/gov-ship-upgrade-summary",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:governance/gov-ship-error",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/gov-ship-error",
       "to": "store:ui",
       "type": "reads",
       "label": "text"

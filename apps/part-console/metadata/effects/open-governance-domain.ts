@@ -17,10 +17,6 @@ export async function runOpenGovernanceDomain(ctx: ICtx): Promise<void> {
   if (!domain) return
   const s = ctx.stores.session.get()
   const tenant = String(s.activeTenant ?? '')
-  ctx.stores.ui.setField(
-    'assetScope',
-    s.activeProject ? 'project' : s.activeWorkspace ? 'workspace' : 'org'
-  )
   ctx.stores.ui.setField('assetDomain', domain)
   ctx.stores.ui.setField('assetKindFilter', 'all')
   ctx.stores.ui.setField('assetSearch', '')

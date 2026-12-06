@@ -6,6 +6,7 @@
 import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import { type IMutableStore } from '../helpers/action-utils.ts'
+import { govTarget } from '../helpers/gov-target.ts'
 import { readLastTenant } from '../helpers/nav.ts'
 import { localizeCatalogError } from '../helpers/error-messages.ts'
 import { channelSuffix } from '../helpers/gov-labels.ts'
@@ -93,9 +94,7 @@ export async function runGovPreviewShip(ctx: ICtx): Promise<void> {
     payload: {
       id,
       kind,
-      scope: String(u.assetScope ?? 'org'),
-      ...(s.activeWorkspace ? { workspace: String(s.activeWorkspace) } : {}),
-      ...(s.activeProject ? { project: String(s.activeProject) } : {}),
+      ...govTarget(String(u.govActiveAssetScope ?? 'org'), s),
       bump: String(u.govShipBump ?? 'patch'),
       channel,
       changelog: String(u.govShipChangelog ?? '').trim(),

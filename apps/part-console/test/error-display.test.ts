@@ -118,7 +118,7 @@ describe('console error display', () => {
     const session = new FieldStore({ locale: 'zh', activeTenant: 'acme' })
     await runGovDeleteAsset({
       detail: { value: 'theme:brand' },
-      stores: { session, ui: new FieldStore({}), catalog: new FieldStore({}) },
+      stores: { session, catalog: new FieldStore({}) },
       resources: {
         catalog: {
           mutate: async () => ({

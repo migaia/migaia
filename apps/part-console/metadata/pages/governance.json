@@ -429,6 +429,9 @@
                                   },
                                   "role": {
                                     "$item": "versionText"
+                                  },
+                                  "scope": {
+                                    "$item": "definedAt"
                                   }
                                 }
                               },
@@ -461,6 +464,9 @@
                                 "args": {
                                   "value": {
                                     "$item": "key"
+                                  },
+                                  "scope": {
+                                    "$item": "definedAt"
                                   }
                                 }
                               }
@@ -1630,6 +1636,17 @@
                           "text": {
                             "store": "ui",
                             "select": "govShipSummary"
+                          }
+                        }
+                      },
+                      {
+                        "id": "gov-ship-error",
+                        "part": "shadcn:text",
+                        "className": "text-xs text-[var(--danger)]",
+                        "bind": {
+                          "text": {
+                            "store": "ui",
+                            "select": "dialogSlugError"
                           }
                         }
                       },

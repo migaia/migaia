@@ -433,7 +433,8 @@ const Node_governance_ship_btn = memo(function Node_governance_ship_btn(nodeProp
         await run_gov_open_ship({
           value: (item as any)?.['key'],
           name: (item as any)?.['name'],
-          role: (item as any)?.['versionText']
+          role: (item as any)?.['versionText'],
+          scope: (item as any)?.['definedAt']
         })
         if (!mountedRef.current || genRef_press.current !== __gen) return
         await run_gov_preview_ship(detail)
@@ -478,7 +479,10 @@ const Node_governance_delete_btn = memo(function Node_governance_delete_btn(node
     async (_detail?: unknown) => {
       const __gen = ++genRef_press.current
       try {
-        await run_gov_delete_asset({ value: (item as any)?.['key'] })
+        await run_gov_delete_asset({
+          value: (item as any)?.['key'],
+          scope: (item as any)?.['definedAt']
+        })
         if (!mountedRef.current || genRef_press.current !== __gen) return
       } catch (__unhandled) {
         if (!mountedRef.current || genRef_press.current !== __gen) return
@@ -1785,6 +1789,12 @@ const Node_gov_ship_upgrade_summary = memo(function Node_gov_ship_upgrade_summar
   )
 })
 
+/** Node "gov-ship-error" · part shadcn:text · pages/governance.json */
+const Node_gov_ship_error = memo(function Node_gov_ship_error() {
+  const bind_text = useSelect(store_ui, sel_ui_dialogSlugError)
+  return <Part_shadcn_text text={bind_text} className={'text-xs text-[var(--danger)]'} />
+})
+
 /** Node "gov-ship-submit" · part console-action-btn · pages/governance.json */
 const Node_gov_ship_submit = memo(function Node_gov_ship_submit() {
   const t = useT(i18n)
@@ -1828,6 +1838,7 @@ const Node_gov_ship_form = memo(function Node_gov_ship_form() {
       <Node_gov_ship_diff_preview />
       <Node_gov_ship_upgrade_title />
       <Node_gov_ship_upgrade_summary />
+      <Node_gov_ship_error />
       <Node_gov_ship_submit />
     </Part_console_form_box>
   )
