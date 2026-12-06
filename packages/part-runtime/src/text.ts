@@ -64,6 +64,22 @@ export const coreErrorText = {
   streamSendNotOpen: 'the connection is not open',
   /** Reason of `streamSendUnavailable` for a non-string message on a text stream. */
   streamSendNotText: 'a text stream sends only strings',
+  /** Thrown by `PageAgent.act` when no node is mounted at `at` (address, with `#row` in a list). */
+  agentTargetUnknown(at: string): string {
+    return `No agent target is mounted at "${at}"`
+  },
+  /** Thrown by `PageAgent.act` when `event` is not declared for agents on `address`. */
+  agentActionUntrusted(address: string, event: string): string {
+    return `Event "${event}" of "${address}" is not handed to agents`
+  },
+  /** Thrown by `PageAgent` when authorization or a disabled element refuses `event` on `subject`. */
+  agentActionDenied(subject: string, event: string): string {
+    return `Agent may not run "${event}" on "${subject}"`
+  },
+  /** Thrown by `PageAgent.act` when the handler of `event` on `address` threw. */
+  agentActionFailed(address: string, event: string): string {
+    return `Event "${event}" of "${address}" failed`
+  },
   /** Thrown into a stream snapshot after `attempts` consecutive failed connections. */
   streamRetryExhausted(id: string, attempts: number): string {
     return `Stream "${id}" stopped after ${attempts} failed connection attempts`

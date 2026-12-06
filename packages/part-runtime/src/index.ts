@@ -191,6 +191,21 @@ export {
 } from './ws.ts'
 export { WsCloseCode } from './ws-text.ts'
 export {
+  AgentActionKind,
+  AgentRegistry,
+  PageAgent,
+  agentRegistry,
+  type IAgentActRequest,
+  type IAgentAuditRecord,
+  type IAgentEvent,
+  type IAgentRequest,
+  type IAgentSnapshot,
+  type IAgentSnapshotAction,
+  type IAgentSnapshotNode,
+  type IAgentTarget,
+  type IPageAgentOptions
+} from './agent.ts'
+export {
   Store,
   applyStatePatch,
   createExternalStoreHandle,

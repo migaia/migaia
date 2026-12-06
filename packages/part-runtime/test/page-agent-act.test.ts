@@ -197,7 +197,7 @@ describe('PageAgent.act', () => {
       makeAgent(registry, () => true, audit).act({ address: 'node:orders/delete', event: 'press' })
     )
     expect(error?.code).toBe(CoreErrorCode.AGENT_ACTION_FAILED)
-    expect((error?.cause as Error).message).toBe('boom')
+    expect(error?.cause).toEqual(new Error('boom'))
     expect(audit.map((r) => [r.outcome, r.code])).toEqual([
       ['failed', CoreErrorCode.AGENT_ACTION_FAILED]
     ])

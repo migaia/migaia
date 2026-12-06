@@ -71,7 +71,27 @@ export const CoreErrorCode = {
    * `TypeError`; nothing is sent. The caller waits for `connection.state === 'open'` or fixes the
    * message.
    */
-  STREAM_SEND_UNAVAILABLE: 'STREAM_SEND_UNAVAILABLE'
+  STREAM_SEND_UNAVAILABLE: 'STREAM_SEND_UNAVAILABLE',
+  /**
+   * `PageAgent.act` named an address and row with no mounted agent target, including one that
+   * unmounted while `authorize` ran. Nothing runs; the agent takes a new snapshot.
+   */
+  AGENT_TARGET_UNKNOWN: 'AGENT_TARGET_UNKNOWN',
+  /**
+   * `PageAgent.act` named an event the node did not declare in its page `agent.events`. Only
+   * declared events are handed to agents; nothing runs.
+   */
+  AGENT_ACTION_UNTRUSTED: 'AGENT_ACTION_UNTRUSTED',
+  /**
+   * `PageAgent` refused a snapshot or action: the host's `authorize` returned false or threw (its
+   * error is on `cause`), or the target element is disabled. Nothing runs.
+   */
+  AGENT_ACTION_DENIED: 'AGENT_ACTION_DENIED',
+  /**
+   * The event handler run by `PageAgent.act` threw. The original error is on `cause`; the page
+   * handled it as it handles a user's click.
+   */
+  AGENT_ACTION_FAILED: 'AGENT_ACTION_FAILED'
 } as const
 
 /** Union of all core runtime error code strings. */
