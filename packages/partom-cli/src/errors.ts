@@ -14,6 +14,7 @@ export const PartCliText = {
   usage:
     'usage: partom doctor [--project <dir>]\n' +
     '       partom check [--project <dir>]\n' +
+    '       partom migrate [--project <dir>] [--write]\n' +
     '       partom generate|dev|build [--project <dir>] [--out <dir>] [--prod]\n' +
     '       partom graph [overview|node|part|resource|store|context|feature|event|trace|impact] ...\n' +
     '       partom types [--project <dir>] [--out <file>]\n' +

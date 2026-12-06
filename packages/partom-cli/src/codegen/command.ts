@@ -34,7 +34,7 @@ import { generateProjectSkill } from '../skill-gen.ts'
 import { executeCliGraphQuery, executeSourcesQuery } from './graph-query.ts'
 
 /** Resolves the target project root (`--project` or cwd, plus optional `--studio` subpath). */
-function resolveTargetRoot(args: IArgs): string {
+export function resolveTargetRoot(args: IArgs): string {
   /** Base project root. */
   const base = resolve(flag(args, '--project') ?? process.cwd())
   if (!existsSync(base)) {
