@@ -9,7 +9,8 @@ import {
   TS_BROWSER_REQUEST_HEADERS,
   TS_BROWSER_RESPONSE_HEADERS,
   TS_REQUEST_ID_PATTERN,
-  TsHeader
+  TsHeader,
+  readTsFailure
 } from '../src/index.ts'
 
 describe('TS- header list', () => {
@@ -45,6 +46,23 @@ describe('TS- header list', () => {
   it('returns a value it cannot decode unchanged instead of throwing', () => {
     expect(decodeHeaderText('100% done')).toBe('100% done')
     expect(decodeHeaderText('bad %E0%A4 tail')).toBe('bad %E0%A4 tail')
+  })
+
+  it('reads the failure code and the decoded fallback message of a response', () => {
+    expect(
+      readTsFailure(
+        new Headers({
+          [TsHeader.errorCode]: 'BUILD_BUSY',
+          [TsHeader.errorMessage]: '%E7%81%AF%2050%25'
+        })
+      )
+    ).toEqual({ code: 'BUILD_BUSY', message: '灯 50%' })
+    expect(readTsFailure(new Headers({ [TsHeader.errorCode]: 'BUILD_BUSY' }))).toEqual({
+      code: 'BUILD_BUSY',
+      message: ''
+    })
+    expect(readTsFailure(new Headers({ [TsHeader.errorMessage]: 'text' }))).toBeUndefined()
+    expect(readTsFailure(new Headers({ [TsHeader.errorCode]: '' }))).toBeUndefined()
   })
 
   it('accepts request ids of 8 to 64 safe characters only', () => {
