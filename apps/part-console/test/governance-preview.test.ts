@@ -121,6 +121,13 @@ describe('material center preview', () => {
     expect(spec?.className).toContain('whitespace-pre-wrap')
     expect(spec?.className).toContain('font-mono')
   })
+
+  it('renders the ship dialog diff as preformatted monospace text', () => {
+    /** Diff block node of the ship dialog. */
+    const diff = findNode(readPage('governance'), 'gov-ship-diff-preview')
+    expect(diff?.className).toContain('whitespace-pre-wrap')
+    expect(diff?.className).toContain('font-mono')
+  })
 })
 
 describe('project wizard step 3', () => {
