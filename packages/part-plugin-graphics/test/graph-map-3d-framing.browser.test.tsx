@@ -1,7 +1,7 @@
 /**
  * Real Chromium checks of how the 3D graph map frames its nodes: it fits the cell it is laid out
  * in, keeps the user's zoom across a re-render that changes nothing, and flies to a node selected
- * from outside while the whole graph shows, in the same wall time at a low frame rate.
+ * from outside while the whole graph shows, in the same frame time at a low frame rate.
  */
 import { act, createElement, type ReactElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
@@ -59,20 +59,46 @@ function distOf(mount: IMountHandle, testId: string): number {
   )
 }
 
-/** The browser's own `requestAnimationFrame`, restored after a test slows it down. */
+/** The browser's own `requestAnimationFrame`, restored after a test drives frames by hand. */
 const nativeFrame = globalThis.requestAnimationFrame
+/** The browser's own `cancelAnimationFrame`, restored with `nativeFrame`. */
+const nativeCancel = globalThis.cancelAnimationFrame
 
 /**
- * Replaces `requestAnimationFrame` with one that fires every `ms` milliseconds, like a busy
- * machine.
+ * Frames driven by the test: each frame request waits here until `runFrame` hands it a frame time.
+ * Frame times then do not depend on how fast the machine runs the test.
  */
-function slowFrames(ms: number): void {
-  globalThis.requestAnimationFrame = (callback) =>
-    window.setTimeout(() => callback(performance.now()), ms)
+class ManualFrames {
+  /** Callbacks waiting for the next frame, by request id. */
+  readonly #queued = new Map<number, FrameRequestCallback>()
+  /** Last request id handed out. */
+  #lastId = 0
+
+  /** Routes `requestAnimationFrame` and `cancelAnimationFrame` through this queue. */
+  install(): void {
+    globalThis.requestAnimationFrame = (callback) => this.#request(callback)
+    globalThis.cancelAnimationFrame = (id) => this.#queued.delete(id)
+  }
+
+  /** Runs every callback waiting now with frame time `time`, in request order. */
+  runFrame(time: number): void {
+    /** Callbacks due in this frame; requests they make wait for the next one. */
+    const due = [...this.#queued.values()]
+    this.#queued.clear()
+    for (const callback of due) callback(time)
+  }
+
+  /** Queues `callback` and answers its request id. */
+  #request(callback: FrameRequestCallback): number {
+    this.#lastId += 1
+    this.#queued.set(this.#lastId, callback)
+    return this.#lastId
+  }
 }
 
 afterEach(() => {
   globalThis.requestAnimationFrame = nativeFrame
+  globalThis.cancelAnimationFrame = nativeCancel
   while (mounts.length > 0) {
     /** Mount to tear down. */
     const m = mounts.pop()!
@@ -153,8 +179,10 @@ describe('3D graph map framing in Chromium', () => {
     await expect.poll(() => distOf(mount, 'map-fly'), { timeout: 4000 }).toBe(115)
   })
 
-  it('flies to the node within a second at four frames a second', async () => {
-    slowFrames(250)
+  it('flies to the node within a second at four frames a second', () => {
+    /** Frames the test hands out, four a second. */
+    const frames = new ManualFrames()
+    frames.install()
     /** Map element showing the whole graph with `selection` selected. */
     const element = (selection?: string): ReactElement =>
       createElement(GraphicsGraphMap3d, {
@@ -168,7 +196,10 @@ describe('3D graph map framing in Chromium', () => {
     act(() => {
       mount.root.render(element('store:east'))
     })
-    // At 60 frames a second the flight takes under a second; it must not take longer at 4.
-    await expect.poll(() => distOf(mount, 'map-slow'), { timeout: 1500, interval: 50 }).toBe(115)
+    expect(distOf(mount, 'map-slow')).toBeGreaterThan(115)
+    // At 60 frames a second the flight takes under a second; it must not take longer at 4. The
+    // frames run at 0, 250, 500, 750 and 1000 ms of frame time, however slow the machine is.
+    for (let time = 0; time <= 1000; time += 250) frames.runFrame(time)
+    expect(distOf(mount, 'map-slow')).toBe(115)
   })
 })
