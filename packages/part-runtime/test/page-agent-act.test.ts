@@ -203,6 +203,33 @@ describe('PageAgent.act', () => {
     ])
   })
 
+  it('treats a registered node that is not in the document as unknown', async () => {
+    const { registry } = pageRegistry()
+    registry.register({
+      address: 'node:orders/hidden',
+      part: 'shadcn:button',
+      events: { press: { kind: 'write', run: (detail) => void runs.push(detail) } },
+      element: () => document.createElement('button')
+    })
+    registry.register({
+      address: 'node:orders/unrendered',
+      part: 'shadcn:button',
+      events: { press: { kind: 'write', run: (detail) => void runs.push(detail) } },
+      element: () => null
+    })
+    /** Audit records. */
+    const audit: IAgentAuditRecord[] = []
+    /** Agent under test. */
+    const agent = makeAgent(registry, () => true, audit)
+    /** Refusal of the detached node. */
+    const detached = await failure(agent.act({ address: 'node:orders/hidden', event: 'press' }))
+    /** Refusal of the node without an element. */
+    const missing = await failure(agent.act({ address: 'node:orders/unrendered', event: 'press' }))
+    expect(detached?.code).toBe(CoreErrorCode.AGENT_TARGET_UNKNOWN)
+    expect(missing?.code).toBe(CoreErrorCode.AGENT_TARGET_UNKNOWN)
+    expect(runs).toEqual([])
+  })
+
   it('treats a target unmounted during authorization as unknown', async () => {
     const { registry, offAdvance } = pageRegistry()
     /** Audit records. */
