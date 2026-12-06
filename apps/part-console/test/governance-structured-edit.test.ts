@@ -9,12 +9,14 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { runGovEditStructuredText } from '../metadata/effects/gov-edit-structured-text.ts'
+import { govTextPath } from '../metadata/helpers/gov-text-edit.ts'
 
 /** One page node, as far as these checks read it. */
 type INode = {
   readonly id?: string
   readonly part?: string
   readonly props?: Readonly<Record<string, unknown>>
+  readonly when?: unknown
   readonly on?: Readonly<
     Record<string, { readonly steps: readonly Readonly<Record<string, unknown>>[] }>
   >
@@ -132,6 +134,24 @@ describe('structured table cells', () => {
         args: { table, change: { $event: true } }
       })
     }
+  })
+})
+
+describe('contract fields', () => {
+  it('edit a text field in place and show lists and objects as a summary', () => {
+    /** Contract value cell. */
+    const cell = findNode(governancePage(), 'gov-structured-contract-table-c-value')
+    /** Input shown for a text field. */
+    const input = cell?.children?.find((c) => c.part === 'shadcn:cell-input')
+    expect(input?.when).toEqual({ $item: 'isText' })
+    expect(input?.on?.change?.steps[0]).toEqual({
+      effect: 'gov-edit-structured-text',
+      args: { table: 'contract', change: { $event: true } }
+    })
+    /** Summary text shown for other fields. */
+    const summary = cell?.children?.find((c) => c.part === 'shadcn:text')
+    expect(summary?.when).toEqual({ $item: 'isSummary' })
+    expect(govTextPath('contract', 'run', 'value')).toEqual(['run'])
   })
 })
 
