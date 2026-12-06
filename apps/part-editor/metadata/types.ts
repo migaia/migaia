@@ -7,6 +7,7 @@ import type {
   ILocalizedText,
   INodeResponsiveSpec,
   INodeStateSpec,
+  IResourceOpKind,
   ITypeShape,
   NodeStateName
 } from '@migaia/part-host'
@@ -467,6 +468,8 @@ export type ISourceItem = {
   readonly title?: string
   readonly resource: string
   readonly op: string
+  /** Operation kind: `read`, `write` or `stream`; rows show it next to the operation. */
+  readonly opKind?: IResourceOpKind
   readonly path: string
   readonly testid: string
 }

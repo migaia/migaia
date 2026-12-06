@@ -36,6 +36,10 @@ export function computeDataView(stores: {
       })
     } else if (u.kind === 'resource') {
       const display = resolvePartDisplayInfo({ id: u.id, config: u.config }, locale)
+      /** Declared reads for O(1) kind lookups. */
+      const reads = new Set<string>(u.config?.reads ?? [])
+      /** Stream settings by operation. */
+      const streams = (u.config?.streams ?? {}) as Readonly<Record<string, unknown>>
       for (const op of Object.keys(u.config?.operations ?? {})) {
         const key = `${u.id}.${op}`
         sourceItems.push({
@@ -43,6 +47,7 @@ export function computeDataView(stores: {
           ...(display.hasTitle ? { title: display.label } : {}),
           resource: u.id,
           op,
+          opKind: Object.hasOwn(streams, op) ? 'stream' : reads.has(op) ? 'read' : 'write',
           path: u.path,
           testid: `source-${key}`
         })

@@ -39,6 +39,13 @@ export default definePart({
   eventPayloads: { open: 'studio-action' }
 })
 
+/** Message key of each operation kind label. */
+const OP_KIND_LABEL = {
+  read: 'opKindRead',
+  write: 'opKindWrite',
+  stream: 'opKindStream'
+} as const
+
 /** Pure prop-driven resource data-source row. */
 export function StudioSourceRow(
   props: {
@@ -78,6 +85,11 @@ export function StudioSourceRow(
         ) : (
           <code className="truncate font-mono text-[11px]">{item.id}</code>
         )}
+        {item.opKind ? (
+          <span className="shrink-0 text-[10px] text-muted-foreground">
+            {catalog[OP_KIND_LABEL[item.opKind]]}
+          </span>
+        ) : null}
         <Badge
           variant={status === 'ready' ? 'secondary' : 'outline'}
           className="h-4 px-1 font-mono text-[10px]"
