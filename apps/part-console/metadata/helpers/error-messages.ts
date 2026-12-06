@@ -1,7 +1,8 @@
 /**
- * Declared helper unit (`defineHelper`): maps registered catalog and console error codes to
- * localized messages from `messages/console.ts` via `@migaia/part-runtime`'s `resolveErrorMessage`
- * so raw server strings never leak into the UI and zero hardcoded locale tables exist in app code.
+ * Declared helper unit (`defineHelper`): maps registered service and console error codes to
+ * localized messages from `messages/console.ts`. A code without console text shows the service's
+ * fallback message (`TS-Error-Message`, which the catalog resource copies into `error.message`);
+ * only a failure with neither shows the generic text with its code.
  */
 import { defineHelper } from '@migaia/part-host'
 import { formatMessage } from '@migaia/part-runtime'
@@ -44,20 +45,34 @@ const ERROR_CODE_KEYS: Readonly<Record<string, IConsoleMessageKey>> = {
   HTTP_502: 'err.upstreamUnavailable'
 }
 
-/** Returns a localized server error message when `res` failed, or `undefined` when `res` succeeded. */
+/**
+ * Text of a failed `res` in `locale`, or `undefined` when `res` succeeded. Order: console text of
+ * the code; the fallback message of a code the console does not know; console text of the HTTP
+ * status when there is no code; the generic text naming the code.
+ */
 export function localizeCatalogError(
   res: ICatalogErrorEnvelope | undefined,
   locale: string
 ): string | undefined {
   if (res === undefined) return tConsole(locale, 'err.network')
   if (res.ok !== false && res.error === undefined) return undefined
-  const rawCode = String(res.error?.code ?? res.code ?? (res.status ? `HTTP_${res.status}` : ''))
+  /** Code the failure names; empty when it names none. */
+  const code = String(res.error?.code ?? res.code ?? '')
     .trim()
     .toUpperCase()
+  /** Console text key of the code, or of the status when there is no code. */
   const key =
-    ERROR_CODE_KEYS[rawCode] ?? (res.status ? ERROR_CODE_KEYS[`HTTP_${res.status}`] : undefined)
+    code !== ''
+      ? ERROR_CODE_KEYS[code]
+      : res.status
+        ? ERROR_CODE_KEYS[`HTTP_${res.status}`]
+        : undefined
   if (key !== undefined) return tConsole(locale, key)
-  const displayCode = rawCode !== '' ? rawCode : 'UNKNOWN_ERROR'
+  /** Fallback message of the service. */
+  const message = (res.error?.message ?? '').trim()
+  if (code !== '' && message !== '') return message
+  /** Code named by the generic text. */
+  const displayCode = code !== '' ? code : 'UNKNOWN_ERROR'
   return formatMessage(tConsole(locale, 'err.genericWithCode'), { code: displayCode })
 }
 

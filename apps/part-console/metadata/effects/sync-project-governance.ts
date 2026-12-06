@@ -3,6 +3,7 @@ import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import { type IMutableStore } from '../helpers/action-utils.ts'
 import { readLastTenant } from '../helpers/nav.ts'
+import { localizeCatalogError } from '../helpers/error-messages.ts'
 import { tConsole } from '../messages/console.ts'
 
 type ISyncRes = {
@@ -55,10 +56,7 @@ export async function runSyncProjectGovernance(ctx: ICtx): Promise<void> {
     | ISyncRes
     | undefined
   if (dry?.ok === false) {
-    ctx.stores.session.setField(
-      'errorMessage',
-      dry.error?.message ?? 'Failed to sync upstream governance assets'
-    )
+    ctx.stores.session.setField('errorMessage', localizeCatalogError(dry, locale) ?? '')
     return
   }
   const body = dry?.output ?? dry
@@ -80,10 +78,7 @@ export async function runSyncProjectGovernance(ctx: ICtx): Promise<void> {
     | ISyncRes
     | undefined
   if (applied?.ok === false) {
-    ctx.stores.session.setField(
-      'errorMessage',
-      applied.error?.message ?? 'Failed to sync upstream governance assets'
-    )
+    ctx.stores.session.setField('errorMessage', localizeCatalogError(applied, locale) ?? '')
     return
   }
   const ab = applied?.output ?? applied

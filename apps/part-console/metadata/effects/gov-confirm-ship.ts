@@ -3,6 +3,7 @@ import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import { bumpSemver, type IMutableStore } from '../helpers/action-utils.ts'
 import { readLastTenant } from '../helpers/nav.ts'
+import { localizeCatalogError } from '../helpers/error-messages.ts'
 import { tConsole } from '../messages/console.ts'
 
 type ICtx = {
@@ -57,7 +58,8 @@ export async function runGovConfirmShip(ctx: ICtx): Promise<void> {
       }
     | undefined
   if (res?.ok === false) {
-    const msg = res.error?.message ?? 'Failed to ship governance asset'
+    /** Refusal text in the UI locale. */
+    const msg = localizeCatalogError(res, locale) ?? ''
     ctx.stores.ui.setField('dialogSlugError', msg)
     ctx.stores.session.setField('errorMessage', msg)
     return

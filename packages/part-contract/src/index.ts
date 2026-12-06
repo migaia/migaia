@@ -13,10 +13,12 @@ export { createPartContractError, type IPartContractError } from './errors.ts'
 export {
   decodeHeaderText,
   encodeHeaderText,
+  readTsFailure,
   TS_BROWSER_REQUEST_HEADERS,
   TS_BROWSER_RESPONSE_HEADERS,
   TS_REQUEST_ID_PATTERN,
   TsHeader,
+  type ITsFailure,
   type ITsHeaderName
 } from './http-headers.ts'
 export { checkJsonValue, type IJsonMismatch } from './json-check.ts'

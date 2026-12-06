@@ -3,6 +3,7 @@
  * `ui.writeStatus` with live progress, real build result, or localized error feedback from
  * `studioMessages` (zero inline locale ternaries).
  */
+import { readTsFailure } from '@migaia/part-contract'
 import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { studioMessages } from '../messages/studio.ts'
@@ -46,7 +47,13 @@ export async function publishBuild(ctx: IProjectEffectContext<'publish-build'>):
   }
 
   if (!res.ok) {
-    const fallbackDetail = typeof body.error === 'string' ? body.error : (body.error?.message ?? '')
+    /**
+     * Service fallback message: `TS-Error-Message` first, then the body. Shown only when the status
+     * has no editor text.
+     */
+    const fallbackDetail =
+      readTsFailure(res.headers)?.message ||
+      (typeof body.error === 'string' ? body.error : (body.error?.message ?? ''))
     const msg =
       res.status === 403
         ? catalog.publishReadOnlyError

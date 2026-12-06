@@ -3,6 +3,7 @@ import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import { type IMutableStore } from '../helpers/action-utils.ts'
 import { readLastTenant } from '../helpers/nav.ts'
+import { localizeCatalogError } from '../helpers/error-messages.ts'
 import { tConsole } from '../messages/console.ts'
 
 type ICtx = {
@@ -55,10 +56,7 @@ export async function runConfirmSyncGovernance(ctx: ICtx): Promise<void> {
       }
     | undefined
   if (res?.ok === false) {
-    ctx.stores.session.setField(
-      'errorMessage',
-      res.error?.message ?? 'Failed to apply governance sync'
-    )
+    ctx.stores.session.setField('errorMessage', localizeCatalogError(res, locale) ?? '')
     return
   }
   const body = res?.output ?? res

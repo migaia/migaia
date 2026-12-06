@@ -85,6 +85,28 @@ export function encodeHeaderText(text: string): string {
   return text.replace(HEADER_UNSAFE, encodeURIComponent)
 }
 
+/** Failure a response names in its `TS-` headers. */
+export type ITsFailure = {
+  /** `TS-Error-Code`: the code a client matches to its own translated text. */
+  readonly code: string
+  /** Decoded `TS-Error-Message`, shown only when the client has no text for the code; may be empty. */
+  readonly message: string
+}
+
+/**
+ * The failure named by `TS-Error-Code` and `TS-Error-Message` of a response, or undefined when the
+ * response names no code (a success, or an answer that did not come from the service). `headers` is
+ * any `Headers`-like reader, so the package needs no DOM types.
+ */
+export function readTsFailure(headers: {
+  get(name: string): string | null
+}): ITsFailure | undefined {
+  /** Failure code. */
+  const code = headers.get(TsHeader.errorCode) ?? ''
+  if (code === '') return undefined
+  return { code, message: decodeHeaderText(headers.get(TsHeader.errorMessage) ?? '') }
+}
+
 /**
  * Text of a header value written by `encodeHeaderText`. A value that is not valid percent-encoding
  * (another server wrote it) is returned unchanged: the text is a display fallback, so an unreadable

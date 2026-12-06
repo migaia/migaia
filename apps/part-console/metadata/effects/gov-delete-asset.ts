@@ -3,6 +3,7 @@ import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import { type IMutableStore } from '../helpers/action-utils.ts'
 import { readLastTenant } from '../helpers/nav.ts'
+import { localizeCatalogError } from '../helpers/error-messages.ts'
 import { tConsole } from '../messages/console.ts'
 
 type ICtx = {
@@ -46,10 +47,7 @@ export async function runGovDeleteAsset(ctx: ICtx): Promise<void> {
     }
   })) as { readonly ok?: boolean; readonly error?: { readonly message?: string } } | undefined
   if (res?.ok === false) {
-    ctx.stores.session.setField(
-      'errorMessage',
-      res.error?.message ?? 'Failed to delete governance asset'
-    )
+    ctx.stores.session.setField('errorMessage', localizeCatalogError(res, locale) ?? '')
     return
   }
   ctx.stores.catalog.setField(

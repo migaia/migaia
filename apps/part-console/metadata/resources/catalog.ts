@@ -1,3 +1,4 @@
+import { readTsFailure } from '@migaia/part-contract'
 import { defineResource } from '@migaia/part-host'
 import { navigateTo, readLastTenant } from '../helpers/nav.ts'
 
@@ -126,8 +127,10 @@ async function postCommand(
   /** Parsed JSON response body when valid JSON is returned. */
   const parsed = (await res.json().catch(() => undefined)) as Record<string, unknown> | undefined
   if (!res.ok) {
-    /** Structured error object from catalog response or synthesized HTTP status error. */
-    const errObj =
+    /** Failure named by the `TS-` headers; the code and fallback message a frontend reads first. */
+    const named = readTsFailure(res.headers)
+    /** Structured error object from the body, or a synthesized HTTP status error. */
+    const bodyErr =
       parsed !== undefined && typeof parsed.error === 'object' && parsed.error !== null
         ? (parsed.error as Record<string, unknown>)
         : {
@@ -136,6 +139,15 @@ async function postCommand(
               typeof parsed?.message === 'string' && parsed.message !== ''
                 ? parsed.message
                 : res.statusText || `HTTP ${res.status}`
+          }
+    /** Error object with the header code, and the header message when it has one, over the body. */
+    const errObj =
+      named === undefined
+        ? bodyErr
+        : {
+            ...bodyErr,
+            code: named.code,
+            ...(named.message !== '' ? { message: named.message } : {})
           }
     const errCode = typeof errObj.code === 'string' ? errObj.code : `HTTP_${res.status}`
     redirectOnExpiredSession(path, res.status, errCode)
