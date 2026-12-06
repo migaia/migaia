@@ -186,9 +186,9 @@ describe('fetchSse', () => {
     expect(record.opened).toBe(1)
     expect(record.batches).toEqual([[{ type: 'message', data: 'a' }], []])
     expect(record.outcomes).toEqual([{ kind: 'ended' }])
-    /** Init passed to fetch. */
-    const init = (fetchStub.mock.calls[0] as unknown as [string, RequestInit])[1]
-    expect(fetchStub.mock.calls[0]?.[0]).toBe('https://api.test/events')
+    /** URL and init passed to fetch. */
+    const [url, init] = fetchStub.mock.calls[0] as unknown as [string, RequestInit]
+    expect(url).toBe('https://api.test/events')
     expect(new Headers(init.headers).get('last-event-id')).toBe('7')
     expect(new Headers(init.headers).get('accept')).toBe('text/event-stream')
   })

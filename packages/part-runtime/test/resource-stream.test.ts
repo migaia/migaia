@@ -398,6 +398,20 @@ describe('reconnecting', () => {
     off()
   })
 
+  it('ignores retry: 0 so failures still back off from the initial delay', async () => {
+    /** Stream under test. */
+    const stream = makeStream<unknown>({ fold: 'replace' })
+    /** Subscription. */
+    const off = stream.subscribe(() => {})
+    await flush()
+    transport.last.sink.events([], 0)
+    transport.last.sink.finished({ kind: 'ended' })
+    await flush()
+    failRetryable()
+    await expectReconnectAfter(1000)
+    off()
+  })
+
   it('never exhausts on heartbeat-only connections, and grows the wait for empty ones', async () => {
     /** Stream allowing two failures. */
     const stream = makeStream<unknown>({ fold: 'replace', retry: { maxAttempts: 2 } })
