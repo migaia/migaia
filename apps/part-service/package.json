@@ -2,9 +2,17 @@
   "name": "@migaia/part-service",
   "version": "0.0.1",
   "private": true,
-  "description": "Local catalog service for part platforms: project source trees, isolated builds, environments, drafts, presets, libraries and audit.",
+  "description": "Tianshu platform service: identity, project source trees, isolated builds, environments, drafts, presets, libraries, governance and audit over HTTP.",
   "license": "MIT",
   "type": "module",
+  "bin": {
+    "part-service": "./src/main.ts"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "README.en.md"
+  ],
   "scripts": {
     "fmt": "oxfmt src test",
     "typecheck": "bun check -p tsconfig.json",

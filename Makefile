@@ -96,7 +96,8 @@ endef
 	store-ship-cd store-release-plan-check \
 	dependencies-check check-package release-check git-release-check git-publish-check auth-check patch publish \
 	coverage-custody-report ci ci-affected ci-fast ci-conformance ci-website-test ci-website-check fmt-check docs-examples \
-	perf-guard long-test $(FAMILY_CI_TARGETS) $(FAMILY_CI_FAST_TARGETS)
+	perf-guard long-test $(FAMILY_CI_TARGETS) $(FAMILY_CI_FAST_TARGETS) \
+	part-service-pack-check part-service-publish
 
 # Ship has one visible direction: prove the whole plan, prove every package,
 # then enter the irreversible release loop. No package is versioned before all
@@ -170,6 +171,20 @@ $(FAMILY_CI_TARGETS):
 	@CI_ALLOW_MISSING_TOOLCHAINS=$(CI_ALLOW_MISSING_TOOLCHAINS) $(FAMILY_CI_SERVICES_$(@:-ci=)) \
 		node scripts/ci-run.mjs family \
 		--family $(@:-ci=)
+
+# The platform service installs as a package (`part-service` command, run by Bun from source).
+# Its manifest stays private so no workspace command publishes it by accident; these two targets
+# drop the flag for one pack or publish and restore the manifest afterwards, also on failure.
+# The pack check lists the published files and changes nothing; the publish is irreversible.
+PART_SERVICE_RELEASE = cd apps/part-service && cp package.json package.json.release && \
+	trap 'mv package.json.release package.json' EXIT && npm pkg delete private >/dev/null
+
+part-service-pack-check:
+	@$(PART_SERVICE_RELEASE) && pnpm pack --dry-run
+
+part-service-publish:
+	@$(PART_SERVICE_RELEASE) && pnpm publish --access restricted --ignore-scripts --no-git-checks \
+		--registry $(GITHUB_PACKAGES_REGISTRY)
 
 # Fast family CI runs only format, lint and type gates of the same closure, without a build.
 $(FAMILY_CI_FAST_TARGETS):
