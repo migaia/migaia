@@ -156,6 +156,18 @@ describe('Demo back office API', () => {
     expect(((await broken.json()) as { code: string }).code).toBe('BAD_REQUEST')
   })
 
+  it('refuses a JSON body that is not an object with 400', async () => {
+    for (const body of ['null', '[]', '"text"']) {
+      /** Answer to a create with a non-object body. */
+      const res = await demo('/products', { method: 'POST', body })
+      expect(res.status).toBe(400)
+      expect(((await res.json()) as { code: string }).code).toBe('BAD_REQUEST')
+    }
+    /** Answer to a category update with a non-object body. */
+    const put = await demo('/categories', { method: 'PUT', body: 'null' })
+    expect(put.status).toBe(400)
+  })
+
   it('lets a trusted app origin read it from the browser', async () => {
     const res = await demo('/carriers', { headers: { origin: CONSOLE } })
     expect(res.headers.get('access-control-allow-origin')).toBe(CONSOLE)

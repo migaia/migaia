@@ -42,6 +42,11 @@ describe('TS- header list', () => {
     expect(decodeHeaderText(value)).toBe(text)
   })
 
+  it('returns a value it cannot decode unchanged instead of throwing', () => {
+    expect(decodeHeaderText('100% done')).toBe('100% done')
+    expect(decodeHeaderText('bad %E0%A4 tail')).toBe('bad %E0%A4 tail')
+  })
+
   it('accepts request ids of 8 to 64 safe characters only', () => {
     expect(TS_REQUEST_ID_PATTERN.test('trace-01.a_b')).toBe(true)
     expect(TS_REQUEST_ID_PATTERN.test(crypto.randomUUID())).toBe(true)

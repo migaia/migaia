@@ -25,6 +25,7 @@ type IDocument = {
     readonly securitySchemes: Record<string, Record<string, unknown>>
     readonly headers: Record<string, unknown>
     readonly responses: Record<string, { readonly headers: Record<string, unknown> }>
+    readonly schemas: Record<string, { readonly required: readonly string[] }>
   }
 }
 
@@ -154,5 +155,16 @@ describe('GET /openapi.json', () => {
     expect(dev.paths['/demo/admin/products']?.get).toBeDefined()
     expect(dev.paths['/demo/admin/orders/{id}/advance']?.post).toBeDefined()
     expect(dev.paths['/demo/admin/products']?.get?.security).toEqual([])
+  })
+
+  it('describes a Demo failure by its own body, a bare code and message', async () => {
+    const dev = await documentOf(true)
+    expect(dev.paths['/demo/admin/products']?.get?.responses.default).toEqual({
+      $ref: '#/components/responses/DemoFailure'
+    })
+    expect(dev.components.schemas.DemoError?.required).toEqual(['code', 'message'])
+    expect(dev.components.schemas.Error?.required).toEqual(['error'])
+    const plain = await documentOf(false)
+    expect(plain.components.responses.DemoFailure).toBeUndefined()
   })
 })
