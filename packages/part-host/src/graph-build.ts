@@ -786,6 +786,8 @@ export function buildGraph(project: IProject): IGraph {
       }
     }
     if (c.kind === 'resource') {
+      /** Declared reads for O(1) operation kind lookups. */
+      const readOps = new Set(c.reads ?? [])
       for (const [op, fn] of Object.entries(c.operations)) {
         if (!unit.exports.has(fn)) {
           problems.push(
@@ -793,13 +795,21 @@ export function buildGraph(project: IProject): IGraph {
           )
         }
         const opKey = `${fromKey}#${op}`
+        /** Stream settings when the operation is a stream. */
+        const stream =
+          c.streams !== undefined && Object.hasOwn(c.streams, op) ? c.streams[op] : undefined
         nodes.push({
           key: opKey,
           kind: 'resource-op',
           id: `${unit.id}#${op}`,
           path: unit.path,
           material: fn,
-          origin: unit.origin
+          origin: unit.origin,
+          opKind: stream !== undefined ? 'stream' : readOps.has(op) ? 'read' : 'write',
+          ...(stream === undefined ? {} : { fold: stream.fold }),
+          ...(stream?.invalidatesTags === undefined
+            ? {}
+            : { invalidatesTags: stream.invalidatesTags })
         })
         edges.push({ from: fromKey, to: opKey, type: 'has-operation', label: op })
       }

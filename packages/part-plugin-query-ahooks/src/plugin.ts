@@ -9,6 +9,7 @@ import type {
   IResourceReadEmitArgs,
   IResourceWiringCtx
 } from '@migaia/part-host'
+import { isStreamOp } from '@migaia/part-host'
 import { ident, spec } from '@migaia/part-host/emit'
 const RUNTIME_CORE = '@migaia/part-runtime'
 
@@ -65,6 +66,7 @@ function emitAhooksWiring(ctx: IResourceWiringCtx): void {
   /** Property entries assembled into `const resource_<rid> = { ... }` for effects. */
   const opEntries: string[] = []
   for (const [op, fn] of Object.entries(config.operations)) {
+    if (isStreamOp(config, op)) continue
     /** Identifier-safe operation alias. */
     const alias = `op_${rid}_${ident(op)}`
     imports.add(spec(file, unit.file), `${fn} as ${alias}`)

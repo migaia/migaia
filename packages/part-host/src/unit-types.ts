@@ -11,6 +11,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { parseSync } from 'oxc-parser'
 import type { IBindingSourceUnit } from './binding-sources.ts'
+import { StreamFold, type IResourceStreamConfig } from './define.ts'
 import { extractUnitMessageCatalogs } from './messages.ts'
 import type { IProject, IUnit } from './scan-types.ts'
 import { UNKNOWN_SHAPE, type ITypeShape } from './type-shape.ts'
@@ -55,6 +56,9 @@ const COMPARISON_OPERATORS = new Set([
   'in',
   'instanceof'
 ])
+
+/** Type name the runtime gives one delivered stream event; labels `append` data in pickers. */
+const STREAM_EVENT_TYPE = 'IStreamEvent'
 
 /** Generic wrappers whose single type argument is the shape itself. */
 const TRANSPARENT_WRAPPERS = new Set(['Readonly', 'Promise'])
@@ -179,7 +183,8 @@ export class UnitTypeReader {
       return this.#valueShape(unit.file, config.initial)
     if (unit.kind === 'derive' && typeof config.compute === 'string')
       return this.#returnShape(unit.file, config.compute)
-    if (unit.kind === 'resource') return this.#resourceShape(unit.file, config.operations)
+    if (unit.kind === 'resource')
+      return this.#resourceShape(unit.file, config.operations, config.streams)
     return undefined
   }
 
@@ -216,13 +221,47 @@ export class UnitTypeReader {
     return init === undefined ? UNKNOWN_SHAPE : this.#exprShape(init, mod, NO_SCOPE)
   }
 
-  /** Shape of one field per resource operation. */
-  #resourceShape(file: string, operations: unknown): ITypeShape {
+  /**
+   * Shape of one field per resource operation: what a read or write resolves to, or for a stream
+   * the data its fold keeps.
+   */
+  #resourceShape(file: string, operations: unknown, streams: unknown): ITypeShape {
+    /** Stream settings by operation. */
+    const streamOps = (streams ?? {}) as Record<string, IResourceStreamConfig>
     /** Operation shapes by name. */
     const fields: Record<string, ITypeShape> = {}
-    for (const [op, fn] of Object.entries((operations ?? {}) as Record<string, unknown>))
-      fields[op] = typeof fn === 'string' ? this.#returnShape(file, fn) : UNKNOWN_SHAPE
+    for (const [op, fn] of Object.entries((operations ?? {}) as Record<string, unknown>)) {
+      if (Object.hasOwn(streamOps, op)) fields[op] = this.#streamShape(file, streamOps[op])
+      else fields[op] = typeof fn === 'string' ? this.#returnShape(file, fn) : UNKNOWN_SHAPE
+    }
     return { kind: 'object', fields }
+  }
+
+  /**
+   * Data shape of a stream: the payload for `replace`, a list of events for `append`, the fold's
+   * return otherwise. The payload is `string` for text streams and the named type when declared.
+   */
+  #streamShape(file: string, stream: IResourceStreamConfig): ITypeShape {
+    /** Module of the resource. */
+    const mod = this.#module(file)
+    /** Shape of one event's data. */
+    const payload: ITypeShape =
+      stream.parse === 'text'
+        ? { kind: 'string' }
+        : typeof stream.payload === 'string' && mod !== undefined
+          ? this.#aliasShape(stream.payload, mod)
+          : UNKNOWN_SHAPE
+    if (stream.fold === StreamFold.replace) return payload
+    if (stream.fold === StreamFold.append)
+      return {
+        kind: 'array',
+        item: {
+          kind: 'object',
+          name: STREAM_EVENT_TYPE,
+          fields: { type: { kind: 'string' }, id: { kind: 'string' }, data: payload }
+        }
+      }
+    return this.#returnShape(file, stream.fold)
   }
 
   /** Function node behind the exported name `name` (a function declaration or a `const` arrow). */

@@ -236,6 +236,46 @@ export type IResourceOpIo = {
   readonly errors?: readonly string[]
 }
 
+/** Built-in stream folds; any other `fold` value names an exported fold function. */
+export const StreamFold = {
+  /** Data is the latest event's payload. */
+  replace: 'replace',
+  /** Data is the newest `maxItems` events, oldest first. */
+  append: 'append'
+} as const
+
+/** Reconnect settings of a stream operation; each field may be left out. */
+export type IResourceStreamRetry = {
+  /** First wait in milliseconds (runtime default 1000), doubled per consecutive failure. */
+  readonly initialMs?: number
+  /** Longest wait in milliseconds (runtime default 30000). */
+  readonly maxMs?: number
+  /** Consecutive failed connections before the stream stops; unlimited when left out. */
+  readonly maxAttempts?: number
+}
+
+/**
+ * One stream operation: a server-sent event feed folded into a snapshot. The operation's export
+ * builds the request; `fold` is `'replace'`, `'append'` (with required `maxItems`) or the name of a
+ * fold function exported by the same module.
+ */
+export type IResourceStreamConfig = {
+  /** Name of the event data type exported by the module; `unknown` when left out. */
+  readonly payload?: string
+  /** How events become data: `replace`, `append` or an exported fold function name. */
+  readonly fold: string
+  /** Newest events kept by `append`; a positive integer, required for `append`. */
+  readonly maxItems?: number
+  /** `json` (default) parses event data; `text` keeps it as a string. */
+  readonly parse?: 'json' | 'text'
+  /** Event types accepted; only `message` when left out. */
+  readonly events?: readonly string[]
+  /** Tags invalidated when real events arrive and after each reopen. */
+  readonly invalidatesTags?: readonly string[]
+  /** Reconnect settings. */
+  readonly retry?: IResourceStreamRetry
+}
+
 /** Resource config: async read/write operations using the active replaceable `http` Feature. */
 export type IResourceConfig = IMaterialDisplayMeta & {
   readonly kind: 'resource'
@@ -254,6 +294,16 @@ export type IResourceConfig = IMaterialDisplayMeta & {
   readonly emit?: string
   /** Optional pagination settings (`defaultSize`, `resetPageOn` store fields). */
   readonly paginate?: IPaginateConfig
+  /** Stream operations keyed by operation name; they are neither reads nor writes. */
+  readonly streams?: Readonly<Record<string, IResourceStreamConfig>>
+}
+
+/**
+ * True when `op` is declared under `streams`. Type generation, the React target and query engine
+ * plugins use it to keep stream operations out of reads, writes and effect contexts.
+ */
+export function isStreamOp(config: IResourceConfig, op: string): boolean {
+  return config.streams !== undefined && Object.hasOwn(config.streams, op)
 }
 
 /** Effect config: event handler with declared store/resource/feature/error/schedule contracts. */

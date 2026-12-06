@@ -27,8 +27,8 @@ import {
   type IFieldRuleText,
   type IFormRuntimeOptions,
   type IFormSnapshot,
+  type IResourceSource,
   type ISnapshot,
-  type ResourceRead,
   type Store
 } from '@migaia/part-runtime'
 import type { IModelConfig } from '@migaia/part-host'
@@ -69,15 +69,21 @@ export function useStoreInstance<T>(factory: () => T): T {
   return ref.current
 }
 
-/** Subscribes a React component to a full `ResourceRead` snapshot and triggers initial load. */
-export function useResource<T>(read: ResourceRead<T>): ISnapshot<T> {
+/**
+ * Subscribes a React component to a resource snapshot and starts it: a `ResourceRead` loads once, a
+ * `ResourceStream` connects while subscribed.
+ */
+export function useResource<T>(read: IResourceSource<T>): ISnapshot<T> {
   read.ensure()
   return useSyncExternalStore(read.subscribe, read.get)
 }
 
-/** Subscribes a React component to a selected field (such as `progress.upload`) of a `ResourceRead`. */
+/**
+ * Subscribes a React component to a selected field of a resource snapshot (such as
+ * `progress.upload` of a read or `connection.state` of a stream).
+ */
 export function useResourceSelect<T, R>(
-  read: ResourceRead<T>,
+  read: IResourceSource<T>,
   select: (snapshot: ISnapshot<T>) => R
 ): R {
   read.ensure()

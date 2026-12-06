@@ -4,7 +4,7 @@
  * and `IProjectEffectContext<'id'>` with exact declared stores, resources, features, and event
  * detail types so touching undeclared units fails TypeScript typechecking.
  */
-import type { IModelFieldSpec } from './define.ts'
+import { isStreamOp, type IModelFieldSpec } from './define.ts'
 import { parseStoreRead, unitKey, type IProject, type IUnit } from './scan.ts'
 
 /** Renders a string union type literal (`'a' | 'b'` or `never` when empty). */
@@ -179,6 +179,7 @@ export function generateProjectTypes(project: IProject): string {
     if (unit.config.kind === 'resource') {
       const opEntries: string[] = []
       for (const opName of Object.keys(unit.config.operations)) {
+        if (isStreamOp(unit.config, opName)) continue
         const ioSpec = unit.config.io?.[opName]
         const inType = modelTypeRef(project, ioSpec?.input)
         const outType = modelTypeRef(project, ioSpec?.output)

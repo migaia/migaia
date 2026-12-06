@@ -3,6 +3,7 @@
  * (`framework/graph-steps.ts`). Extracted from `graph-build.ts` to keep every module under the 300
  * code-line ceiling.
  */
+import { streamStepProblem } from './check-streams.ts'
 import type { IEdge, IEdgeType } from './graph-types.ts'
 import {
   chainOf,
@@ -208,6 +209,9 @@ export function walkEventSteps(gctx: IGraphStepCtx, steps: readonly IStep[], eve
         'calls',
         `${event} → ${step.resource}`
       )
+      /** Problem when the step calls a stream operation. */
+      const streamProblem = streamStepProblem(project, step.resource)
+      if (streamProblem !== undefined) problems.push(`${where}: ${streamProblem}`)
     } else if ('invalidate' in step) {
       for (const tag of step.invalidate) {
         /** Resources owning this cache tag, if any. */

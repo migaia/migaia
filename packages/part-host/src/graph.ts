@@ -21,5 +21,6 @@ export {
   type IEdge,
   type IEdgeType,
   type IGraph,
-  type IGraphNode
+  type IGraphNode,
+  type IResourceOpKind
 } from './graph-types.ts'

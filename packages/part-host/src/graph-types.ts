@@ -107,7 +107,19 @@ export type IGraphNode = {
   readonly props?: Readonly<Record<string, unknown>>
   /** Base layout layer of a layout region (container and cell keys; layout nodes only). */
   readonly layout?: Readonly<Record<string, unknown>>
+  /** What a resource operation is (resource operation nodes only). */
+  readonly opKind?: IResourceOpKind
+  /** Fold of a stream operation: `replace`, `append` or an exported function name. */
+  readonly fold?: string
+  /** Tags a stream operation invalidates when events arrive. */
+  readonly invalidatesTags?: readonly string[]
 }
+
+/**
+ * Kind of a resource operation: `read` (listed in `reads`), `stream` (listed in `streams`), or
+ * `write` (every other operation).
+ */
+export type IResourceOpKind = 'read' | 'write' | 'stream'
 
 /** The relationship graph and any static metadata problems detected while building it. */
 export type IGraph = {

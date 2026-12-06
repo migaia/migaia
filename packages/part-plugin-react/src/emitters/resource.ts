@@ -3,7 +3,15 @@
  * instances with tag registration, cross-resource tag invalidation, progress-wired write wrappers,
  * and delegates `emit: '<engine>'` resources to plugin `IResourceEmitter`s.
  */
-import { parseStoreRead, type IProject, type IUnit } from '@migaia/part-host'
+import {
+  isStreamOp,
+  parseStoreRead,
+  StreamFold,
+  type IProject,
+  type IResourceConfig,
+  type IResourceStreamConfig,
+  type IUnit
+} from '@migaia/part-host'
 import {
   ident,
   isExternalSourceStore,
@@ -13,6 +21,72 @@ import {
   storeScopeOf,
   type Imports
 } from '../layer-emitter.ts'
+
+/** Stream settings copied verbatim into the generated `ResourceStream` options, in this order. */
+const STREAM_OPTION_KEYS = ['maxItems', 'parse', 'events', 'invalidatesTags', 'retry'] as const
+
+/**
+ * Type arguments `<T, P>` of a stream's `ResourceStream`: `P` is the payload alias (or `unknown`,
+ * or `string` for text); `T` is `P` for `replace`, an event list for `append`, and the fold's
+ * return type otherwise.
+ */
+function streamTypeArgs(stream: IResourceStreamConfig, payload: string, fold: string): string {
+  if (stream.fold === StreamFold.replace) return `${payload}, ${payload}`
+  if (stream.fold === StreamFold.append) return `readonly IStreamEvent<${payload}>[], ${payload}`
+  return `ReturnType<typeof ${fold}>, ${payload}`
+}
+
+/** Options object literal of a stream: the fold first, then the declared settings as JSON. */
+function streamOptions(stream: IResourceStreamConfig, fold: string): string {
+  /** Option entries. */
+  const entries = [`fold: ${fold}`]
+  for (const key of STREAM_OPTION_KEYS) {
+    if (stream[key] !== undefined) entries.push(`${key}: ${JSON.stringify(stream[key])}`)
+  }
+  return `{ ${entries.join(', ')} }`
+}
+
+/**
+ * Emits one `read_<res>_<op>` `ResourceStream` per stream operation of `unit`, whatever engine the
+ * resource uses: bindings read it like a read, and no write or engine call is ever made for it.
+ */
+function emitWiringStreams(
+  unit: IUnit,
+  config: IResourceConfig,
+  rid: string,
+  file: string,
+  imports: Imports,
+  body: string[]
+): void {
+  /** Core runtime import specifier. */
+  const coreRuntime = spec(file, RUNTIME_CORE)
+  /** Resource module specifier. */
+  const source = spec(file, unit.file)
+  for (const [op, stream] of Object.entries(config.streams ?? {})) {
+    if (!Object.hasOwn(config.operations, op)) continue
+    /** Suffix shared by the aliases of this operation. */
+    const suffix = `${rid}_${ident(op)}`
+    imports.add(source, `${config.operations[op]} as op_${suffix}`)
+    imports.add(coreRuntime, 'ResourceStream')
+    /** Payload type expression. */
+    let payload = 'unknown'
+    if (stream.parse === 'text') payload = 'string'
+    else if (stream.payload !== undefined) {
+      payload = `payload_${suffix}`
+      imports.add(source, `type ${stream.payload} as ${payload}`)
+    }
+    /** Fold expression: a built-in name or the imported fold function. */
+    let fold = JSON.stringify(stream.fold)
+    if (stream.fold === StreamFold.append) imports.add(coreRuntime, 'type IStreamEvent')
+    else if (stream.fold !== StreamFold.replace) {
+      fold = `fold_${suffix}`
+      imports.add(source, `${stream.fold} as ${fold}`)
+    }
+    body.push(
+      `export const read_${suffix} = new ResourceStream<${streamTypeArgs(stream, payload, fold)}>(${JSON.stringify(`${unit.id}.${op}`)}, op_${suffix}, ${streamOptions(stream, fold)})`
+    )
+  }
+}
 
 /**
  * Emits resource reads, tag registrations, write wrappers, and plugin resource engines into
@@ -33,6 +107,9 @@ export function emitWiringResources(
     if (u.config.kind !== 'resource') continue
     /** Identifier-safe resource suffix. */
     const rid = ident(u.id)
+    /** Resource config. */
+    const config = u.config
+    emitWiringStreams(u, config, rid, file, imports, body)
     /** Pluggable resource engine emitter when `config.emit` is specified. */
     const pluginEmitter = resourceEmitterOf(project, u.id)
     if (pluginEmitter !== undefined) {
@@ -51,8 +128,8 @@ export function emitWiringResources(
       continue
     }
 
-    /** Set of read operation names on this resource. */
-    const reads = new Set(u.config.reads ?? [])
+    /** Read operations of this resource; streams are never reads. */
+    const reads = new Set((u.config.reads ?? []).filter((op) => !isStreamOp(config, op)))
     /** Invalidation mapping from write op -> local read op names. */
     const invalidates = u.config.invalidates ?? {}
     /** Cache tags attached to read operations for cross-resource invalidation. */
@@ -112,6 +189,7 @@ export function emitWiringResources(
     /** Property entries for the resource command object passed to effects. */
     const opEntries: string[] = []
     for (const [op, fn] of Object.entries(u.config.operations)) {
+      if (isStreamOp(config, op)) continue
       const alias = `op_${rid}_${ident(op)}`
       imports.add(spec(file, u.file), `${fn} as ${alias}`)
       /** Post-write invalidation statements (local reads + cross-resource tags). */

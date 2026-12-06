@@ -210,6 +210,30 @@ export function nodeScope(root: IPageNode, nodeId: string): INodeScope | undefin
  */
 const RESOURCE_DATA = 'data'
 
+/** Request status of a resource snapshot, as its literal union. */
+const SNAPSHOT_STATUS_SHAPE: ITypeShape = { kind: 'union', text: "'loading' | 'ready' | 'error'" }
+
+/** Connection state of a stream snapshot, as its literal union. */
+const CONNECTION_STATE_SHAPE: ITypeShape = {
+  kind: 'union',
+  text: "'connecting' | 'open' | 'reconnecting' | 'closed'"
+}
+
+/**
+ * Snapshot of a stream operation as bindings read it: request status, connection state and the
+ * folded `data`. Stream bindings select into it directly (`status`, `connection.state`, `data…`).
+ */
+function streamSnapshotShape(data: ITypeShape): ITypeShape {
+  return {
+    kind: 'object',
+    fields: {
+      status: SNAPSHOT_STATUS_SHAPE,
+      connection: { kind: 'object', fields: { state: CONNECTION_STATE_SHAPE } },
+      [RESOURCE_DATA]: data
+    }
+  }
+}
+
 /** Prop type that takes a whole resource snapshot (a table's `source`). */
 const RESOURCE_PROP = 'resource'
 
@@ -359,15 +383,32 @@ function resourceEntries(input: IBindingSourceInput): IDraftEntry[] {
     if (unit.kind !== 'resource') continue
     /** Shape with one field per operation. */
     const shape = unitShape(input, 'resource', unit.id)
+    /** Resource config as far as entries read it. */
+    const config = (unit.config ?? {}) as {
+      operations?: Record<string, unknown>
+      streams?: Record<string, unknown>
+    }
     /** Declared operation names. */
-    const ops = Object.keys(
-      ((unit.config ?? {}) as { operations?: Record<string, unknown> }).operations ?? {}
-    )
+    const ops = Object.keys(config.operations ?? {})
+    /** Stream settings by operation. */
+    const streams = config.streams ?? {}
     /** One entry per operation. */
     const children: IDraftEntry[] = []
     for (const op of ops) {
       /** `res.op` reference the bindings read. */
       const resource = `${unit.id}.${op}`
+      if (Object.hasOwn(streams, op)) {
+        children.push(
+          sourceEntry(
+            `resource:${resource}`,
+            streamSnapshotShape(shapeAtPath(shape, op)),
+            bare ? { resource } : { resource, select: RESOURCE_DATA },
+            (select) => ({ resource, select }),
+            ''
+          )
+        )
+        continue
+      }
       children.push(
         sourceEntry(
           `resource:${resource}`,

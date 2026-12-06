@@ -177,8 +177,39 @@ export function queryPart(graph: IGraph, partId: string) {
 }
 
 /**
- * Resource query (`graph resource <id>`): lists every effect calling the resource and every node
- * reading it.
+ * Operations of resource `key` in declaration order: name, node key, kind and material, plus the
+ * fold and invalidated tags of a stream.
+ */
+function resourceOperations(idx: IGraphIndex, key: string) {
+  /** Operation entries. */
+  const operations: {
+    readonly op: string
+    readonly key: string
+    readonly opKind?: string
+    readonly material?: string
+    readonly fold?: string
+    readonly invalidatesTags?: readonly string[]
+  }[] = []
+  for (const e of idx.out.get(key) ?? []) {
+    if (e.type !== 'has-operation') continue
+    /** Operation node. */
+    const n = idx.byKey.get(e.to)
+    if (n === undefined) continue
+    operations.push({
+      op: e.label ?? n.id,
+      key: n.key,
+      ...(n.opKind === undefined ? {} : { opKind: n.opKind }),
+      ...(n.material === undefined ? {} : { material: n.material }),
+      ...(n.fold === undefined ? {} : { fold: n.fold }),
+      ...(n.invalidatesTags === undefined ? {} : { invalidatesTags: n.invalidatesTags })
+    })
+  }
+  return operations
+}
+
+/**
+ * Resource query (`graph resource <id>`): lists the resource's operations, every effect calling it
+ * and every node reading it.
  */
 export function queryResource(graph: IGraph, resourceId: string) {
   const idx = indexGraph(graph)
@@ -204,7 +235,12 @@ export function queryResource(graph: IGraph, resourceId: string) {
       nodes.push({ node: describeNode(idx, e.from), ...(e.label ? { label: e.label } : {}) })
     }
   }
-  return { resource: describeNode(idx, key), effects, nodes }
+  return {
+    resource: describeNode(idx, key),
+    operations: resourceOperations(idx, key),
+    effects,
+    nodes
+  }
 }
 
 /** Answer of a store query: source node metadata, direct and indirect readers, and writers. */

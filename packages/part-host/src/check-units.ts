@@ -13,6 +13,8 @@ import {
   type IErrorCodeOwner
 } from './check-errors.ts'
 import { checkModelSchemaContract } from './check-fragments.ts'
+import { checkResourceStreams } from './check-streams.ts'
+import { isStreamOp } from './define.ts'
 export { checkPageTransactionStores }
 import { HostErrorCode } from './error-code.ts'
 import { toRepoRelativePath, type ILocation } from './loc.ts'
@@ -568,6 +570,7 @@ export function checkUnit(
         message: `[${HostErrorCode.UNKNOWN_PLUGIN_EXTENSION}] ${hostErrorText.unknownPluginExtension('resource emit', unit.config.emit, [...project.pluginRegistry.resourceEmitters.keys()])}`
       })
     }
+    checkResourceStreams(unit, unit.config, findings)
     /** Cached per-store field Sets for O(1) `resetPageOn` field membership checks. */
     const shapeSets = new Map<string, ReadonlySet<string>>()
     for (const entry of unit.config.paginate?.resetPageOn ?? []) {
@@ -874,6 +877,7 @@ export function checkPageRouterExtras(project: IProject, page: IPage, findings: 
       })
     } else if (
       !(op in resUnit.config.operations) ||
+      isStreamOp(resUnit.config, op) ||
       (resUnit.config.reads !== undefined && !resUnit.config.reads.includes(op))
     ) {
       findings.push({

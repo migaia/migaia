@@ -9,6 +9,27 @@
  */
 export const PROJECT_CONFIG_FILE = 'part.config.ts'
 
+/**
+ * Rule details of `STREAM_OP_INVALID`, appended to `hostErrorText.streamOpInvalid`. Agents read
+ * them to fix a resource's `streams` entry or a page that misuses a stream.
+ */
+export const streamRuleText = {
+  /** The `streams` key has no matching entry in `operations`. */
+  notOperation: 'is not declared in operations',
+  /** The operation is listed in `reads` as well as `streams`. */
+  alsoRead: 'cannot also be listed in reads',
+  /** `append` keeps every event unless bounded. */
+  appendUnbounded: 'with fold "append" needs a positive integer maxItems',
+  /** `fold` names something the resource module does not export as a value. */
+  foldMissing(fold: string): string {
+    return `names fold "${fold}", which the resource module does not export`
+  },
+  /** A tag or invalidation map, or a page step, treats the stream as a read or write. */
+  usedIn(field: string): string {
+    return `cannot be used in ${field}`
+  }
+} as const
+
 /** Canonical error and diagnostic text factories owned by `part.host`. */
 export const hostErrorText = {
   /**
@@ -132,6 +153,13 @@ export const hostErrorText = {
    */
   storeSourceInvalid(exportName: string, missing: readonly string[]): string {
     return `store source "${exportName}" must expose getState, setState, and subscribe (missing: ${missing.join(', ')})`
+  },
+  /**
+   * Reported when stream operation `op` of resource `resource` is declared or used wrongly;
+   * `detail` names the rule it breaks.
+   */
+  streamOpInvalid(resource: string, op: string, detail: string): string {
+    return `stream operation "${resource}.${op}" ${detail}`
   },
   /** Reported when a unit makes a runtime import to a local file that is not a declared unit. */
   hiddenRuntimeImport(specifier: string): string {

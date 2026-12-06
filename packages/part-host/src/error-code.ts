@@ -87,6 +87,13 @@ export const HostErrorCode = {
   FILE_TOO_LONG: 'FILE_TOO_LONG',
   /** Function or method exceeds the 150 code-line limit. */
   FUNCTION_TOO_LONG: 'FUNCTION_TOO_LONG',
+  /**
+   * A resource `streams` entry is inconsistent, or a stream operation is used like a read or write:
+   * not an operation, also a read, unknown fold export, `append` without a positive `maxItems`,
+   * used in `tags`/`invalidates`/`invalidatesTags`, or called by a page `resource` step. Fix the
+   * resource or page config.
+   */
+  STREAM_OP_INVALID: 'STREAM_OP_INVALID',
   /** TSX file declares more than one top-level React component. */
   TOO_MANY_COMPONENTS: 'TOO_MANY_COMPONENTS',
   /** Two or more `errors/*.ts` units declared the same application error code. */

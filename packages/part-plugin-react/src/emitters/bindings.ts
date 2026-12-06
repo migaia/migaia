@@ -3,7 +3,7 @@
  * `derive` (with optional params), `context` (default or plugin `emit`), `resource` (built-in or
  * plugin `emit`), `hook`, `$t`, and `$item` using hoisted selectors.
  */
-import { createHostError, HostErrorCode } from '@migaia/part-host'
+import { createHostError, HostErrorCode, isStreamOp } from '@migaia/part-host'
 import { isBinding, isItemRef, type IBinding, type IPageNode } from '@migaia/part-host'
 import { hostErrorText } from '@migaia/part-host'
 import {
@@ -142,7 +142,11 @@ export function bindingExpr(ctx: IPageEmitCtx, state: INodeEmitState, binding: I
     const { res, op, fieldPath } = parseResourceBinding(binding)
     const resUnit = requireUnit(ctx.project, 'resource', res)
     const pluginEmitter = resourceEmitterOf(ctx.project, res)
-    if (pluginEmitter !== undefined && resUnit.config.kind === 'resource') {
+    if (
+      pluginEmitter !== undefined &&
+      resUnit.config.kind === 'resource' &&
+      !isStreamOp(resUnit.config, op)
+    ) {
       return pluginEmitter.emitRead({
         project: ctx.project,
         unit: resUnit,
