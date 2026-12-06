@@ -363,12 +363,30 @@ function singleQuoted(value: string): string {
   return `'${body}'`
 }
 
+/** Matches a key that needs no quotes in an object literal. */
+const IDENTIFIER_KEY = /^[A-Za-z_$][\w$]*$/
+
+/**
+ * `code` with `key: value` added as the last property of `object`: after its last property, or
+ * inside its braces when it has none. The key is bare when it is an identifier, else
+ * single-quoted.
+ */
+function withAddedProperty(code: string, object: any, key: string, value: string): string {
+  /** Property text. */
+  const entry = `${IDENTIFIER_KEY.test(key) ? key : singleQuoted(key)}: ${singleQuoted(value)}`
+  /** Last existing property. */
+  const last = object.properties.at(-1)
+  if (last !== undefined) return `${code.slice(0, last.end)}, ${entry}${code.slice(last.end)}`
+  return `${code.slice(0, object.start)}{ ${entry} }${code.slice(object.end)}`
+}
+
 /**
  * Source of `code` with the text at `path` of its `export default defineXXX({ ... })` config
  * replaced by `value`, written as a single-quoted literal. Every other byte is kept, so comments
- * and layout survive. Throws `PARSE_FAILED` for invalid source, `INVALID_DEFAULT_EXPORT` without a
- * define call, `EDIT_TARGET_NOT_FOUND` when a key of `path` is missing and `EDIT_INVALID_COMMAND`
- * when `path` ends at something other than a plain string.
+ * and layout survive. A missing last key is added to the object that should hold it. Throws
+ * `PARSE_FAILED` for invalid source, `INVALID_DEFAULT_EXPORT` without a define call,
+ * `EDIT_TARGET_NOT_FOUND` when an earlier key of `path` is missing and `EDIT_INVALID_COMMAND` when
+ * `path` ends at something other than a plain string.
  */
 export function setDefineConfigText(
   code: string,
@@ -391,8 +409,13 @@ export function setDefineConfigText(
       hostErrorText.invalidDefaultExport(filename, 'defineXXX')
     )
   }
-  for (const key of path) {
-    node = node?.type === 'ObjectExpression' ? propertyValue(node, key) : undefined
+  for (let i = 0; i < path.length; i += 1) {
+    /** Object holding this key. */
+    const parent = node
+    node = parent?.type === 'ObjectExpression' ? propertyValue(parent, path[i]!) : undefined
+    if (node === undefined && i === path.length - 1 && parent?.type === 'ObjectExpression') {
+      return withAddedProperty(code, parent, path[i]!, value)
+    }
     if (node === undefined) {
       throw createHostError(
         HostErrorCode.EDIT_TARGET_NOT_FOUND,
