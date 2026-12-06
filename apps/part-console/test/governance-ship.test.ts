@@ -95,12 +95,12 @@ class FakeCatalog {
 describe('ship dialog preview', () => {
   it('asks the service for a dry run and shows its version change, diff and consumers', async () => {
     /** Session in Chinese on tenant acme. */
-    const session = new FakeStore({ locale: 'zh', activeTenant: 'acme' })
+    const session = new FakeStore({ locale: 'zh', activeTenant: 'acme', activeWorkspace: 'shop' })
     /** Dialog state for the org model. */
     const ui = new FakeStore({
       govActiveAssetKey: 'model:order-summary',
       govActiveAssetName: 'Order Summary',
-      assetScope: 'org',
+      govActiveAssetScope: 'org',
       govShipBump: 'minor',
       govShipChannel: 'dev',
       govShipChangelog: 'add total'
@@ -132,6 +132,8 @@ describe('ship dialog preview', () => {
       changelog: 'add total',
       dryRun: true
     })
+    // The row is an org asset: the open workspace is not sent.
+    expect(catalog.calls[0]?.payload).not.toHaveProperty('workspace')
     /** Dialog fields after the preview. */
     const state = ui.get()
     expect(state.govShipDiff).toBe('  export default defineModel({\n-   a: 1\n+   a: 2')
@@ -146,7 +148,7 @@ describe('ship dialog preview', () => {
     /** Dialog state. */
     const ui = new FakeStore({
       govActiveAssetKey: 'theme:brand',
-      assetScope: 'org',
+      govActiveAssetScope: 'org',
       govShipBump: 'patch',
       govShipChannel: 'prod'
     })
@@ -179,6 +181,12 @@ describe('ship dialog layout', () => {
   it('previews on open and again on bump or channel change', () => {
     /** Governance page. */
     const page = governancePage()
+    // Ship and delete name the row's own scope.
+    for (const id of ['governance-ship-btn', 'governance-delete-btn']) {
+      expect(findNode(page, id)?.on?.press?.steps[0]?.args).toMatchObject({
+        scope: { $item: 'definedAt' }
+      })
+    }
     expect(effectsOn(findNode(page, 'governance-ship-btn'), 'press')).toEqual([
       'gov-open-ship',
       'gov-preview-ship'
@@ -197,6 +205,10 @@ describe('ship dialog layout', () => {
     expect(findNode(page, 'gov-ship-diff-preview')?.bind?.text).toEqual({
       store: 'ui',
       select: 'govShipDiff'
+    })
+    expect(findNode(page, 'gov-ship-error')?.bind?.text).toEqual({
+      store: 'ui',
+      select: 'dialogSlugError'
     })
     expect(findNode(page, 'gov-ship-upgrade-summary')?.bind?.text).toEqual({
       store: 'ui',
@@ -222,7 +234,7 @@ describe('ship confirm', () => {
     /** Dialog state. */
     const ui = new FakeStore({
       govActiveAssetKey: 'theme:brand',
-      assetScope: 'org',
+      govActiveAssetScope: 'org',
       govShipBump: 'patch',
       govShipChannel: 'prod',
       govShipOpen: true
