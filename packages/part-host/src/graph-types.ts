@@ -109,6 +109,8 @@ export type IGraphNode = {
   readonly layout?: Readonly<Record<string, unknown>>
   /** What a resource operation is (resource operation nodes only). */
   readonly opKind?: IResourceOpKind
+  /** Transport of a stream operation: `sse` or `websocket` (stream operation nodes only). */
+  readonly transport?: 'sse' | 'websocket'
   /** Fold of a stream operation: `replace`, `append` or an exported function name. */
   readonly fold?: string
   /** Tags a stream operation invalidates when events arrive. */

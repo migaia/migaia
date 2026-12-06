@@ -178,7 +178,7 @@ export function queryPart(graph: IGraph, partId: string) {
 
 /**
  * Operations of resource `key` in declaration order: name, node key, kind and material, plus the
- * fold and invalidated tags of a stream.
+ * fold, transport and invalidated tags of a stream.
  */
 function resourceOperations(idx: IGraphIndex, key: string) {
   /** Operation entries. */
@@ -188,6 +188,7 @@ function resourceOperations(idx: IGraphIndex, key: string) {
     readonly opKind?: string
     readonly material?: string
     readonly fold?: string
+    readonly transport?: string
     readonly invalidatesTags?: readonly string[]
   }[] = []
   for (const e of idx.out.get(key) ?? []) {
@@ -201,6 +202,7 @@ function resourceOperations(idx: IGraphIndex, key: string) {
       ...(n.opKind === undefined ? {} : { opKind: n.opKind }),
       ...(n.material === undefined ? {} : { material: n.material }),
       ...(n.fold === undefined ? {} : { fold: n.fold }),
+      ...(n.transport === undefined ? {} : { transport: n.transport }),
       ...(n.invalidatesTags === undefined ? {} : { invalidatesTags: n.invalidatesTags })
     })
   }

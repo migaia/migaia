@@ -245,6 +245,20 @@ export const StreamFold = {
   append: 'append'
 } as const
 
+/**
+ * Transports of a stream operation. `sse` (the default) only receives; `websocket` also sends, so a
+ * WebSocket stream is callable from steps and effects.
+ */
+export const StreamTransport = {
+  /** Server-sent events over HTTP. */
+  sse: 'sse',
+  /** WebSocket; receives and sends messages. */
+  websocket: 'websocket'
+} as const
+
+/** Transport name of a stream operation. */
+export type StreamTransport = keyof typeof StreamTransport
+
 /** Reconnect settings of a stream operation; each field may be left out. */
 export type IResourceStreamRetry = {
   /** First wait in milliseconds (runtime default 1000), doubled per consecutive failure. */
@@ -275,6 +289,15 @@ export type IResourceStreamConfig = {
   readonly invalidatesTags?: readonly string[]
   /** Reconnect settings. */
   readonly retry?: IResourceStreamRetry
+  /** `sse` (default) or `websocket`. */
+  readonly transport?: StreamTransport
+  /** WebSocket sub-protocols; WebSocket streams only. */
+  readonly protocols?: readonly string[]
+  /**
+   * Name of the message type a WebSocket stream sends, exported by the module; `unknown` when left
+   * out.
+   */
+  readonly send?: string
 }
 
 /** Resource config: async read/write operations using the active replaceable `http` Feature. */
@@ -305,6 +328,23 @@ export type IResourceConfig = IMaterialDisplayMeta & {
  */
 export function isStreamOp(config: IResourceConfig, op: string): boolean {
   return config.streams !== undefined && Object.hasOwn(config.streams, op)
+}
+
+/** Transport of stream `stream`, `sse` when left out. */
+export function streamTransportOf(stream: IResourceStreamConfig): StreamTransport {
+  return stream.transport ?? StreamTransport.sse
+}
+
+/**
+ * True when `op` is a WebSocket stream: the only stream operation steps and effects may call, which
+ * sends one message.
+ */
+export function isSendStreamOp(config: IResourceConfig, op: string): boolean {
+  return (
+    isStreamOp(config, op) &&
+    streamTransportOf((config.streams as Record<string, IResourceStreamConfig>)[op]) ===
+      StreamTransport.websocket
+  )
 }
 
 /**

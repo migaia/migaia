@@ -6,7 +6,12 @@
  * - `generatePageJsonSchema`: Per-project JSON Schema (`part.pages.schema.json`) knowing every
  *   registered part id, prop spec, event name, store/derive/resource/context/model/effect address.
  */
-import { resourceOpKind, type IModelFieldSpec, type IPropSpec } from './define.ts'
+import {
+  resourceOpKind,
+  streamTransportOf,
+  type IModelFieldSpec,
+  type IPropSpec
+} from './define.ts'
 import { resolveAddressOrThrow } from './find.ts'
 import type { IGraph } from './graph-types.ts'
 import { unitKey, type IProject } from './scan.ts'
@@ -149,8 +154,12 @@ export function buildUnitContractSchema(
     const readOps = new Set(c.reads ?? [])
     for (const opName of Object.keys(c.operations)) {
       const ioSpec = c.io?.[opName]
+      /** Stream settings when the operation is a stream. */
+      const stream =
+        c.streams !== undefined && Object.hasOwn(c.streams, opName) ? c.streams[opName] : undefined
       ops[opName] = {
         opKind: resourceOpKind(c, opName, readOps),
+        ...(stream === undefined ? {} : { transport: streamTransportOf(stream) }),
         input: ioSpec?.input !== undefined ? modelIdToJsonSchema(project, ioSpec.input) : {},
         output: ioSpec?.output !== undefined ? modelIdToJsonSchema(project, ioSpec.output) : {},
         errors: ioSpec?.errors ?? []

@@ -5,13 +5,23 @@
  * where they are resolved (`graph-steps.ts`, `check-units.ts`).
  */
 import type { IFinding } from './check.ts'
-import { isStreamOp, StreamFold, type IResourceConfig } from './define.ts'
+import {
+  isSendStreamOp,
+  isStreamOp,
+  StreamFold,
+  StreamTransport,
+  type IResourceConfig,
+  type IResourceStreamConfig
+} from './define.ts'
 import { HostErrorCode } from './error-code.ts'
 import { unitKey, type IProject, type IUnit } from './scan.ts'
 import { hostErrorText, streamRuleText } from './text.ts'
 
 /** Built-in fold names; any other `fold` must be a value export of the resource module. */
 const BUILT_IN_FOLDS: ReadonlySet<string> = new Set(Object.values(StreamFold))
+
+/** Valid transport names. */
+const TRANSPORTS: ReadonlySet<string> = new Set(Object.values(StreamTransport))
 
 /** Pushes one `STREAM_OP_INVALID` error for `op` of `unit`. */
 function report(unit: IUnit, op: string, detail: string, findings: IFinding[]): void {
@@ -38,7 +48,37 @@ function checkEntries(unit: IUnit, config: IResourceConfig, findings: IFinding[]
       !(Number.isInteger(stream.maxItems) && (stream.maxItems ?? 0) > 0)
     )
       report(unit, op, streamRuleText.appendUnbounded, findings)
+    checkTransport(unit, op, stream, findings)
   }
+}
+
+/** Checks the transport of one stream and the fields only one transport accepts. */
+function checkTransport(
+  unit: IUnit,
+  op: string,
+  stream: IResourceStreamConfig,
+  findings: IFinding[]
+): void {
+  /** Declared transport; `sse` when left out. */
+  const transport: unknown = stream.transport ?? StreamTransport.sse
+  if (typeof transport !== 'string' || !TRANSPORTS.has(transport)) {
+    report(unit, op, streamRuleText.transportUnknown(String(transport)), findings)
+    return
+  }
+  if (transport === StreamTransport.websocket) {
+    if (stream.events !== undefined) report(unit, op, streamRuleText.eventsOnWebSocket, findings)
+    /** Declared sub-protocols. */
+    const protocols: unknown = stream.protocols
+    if (
+      protocols !== undefined &&
+      !(Array.isArray(protocols) && protocols.every((p) => typeof p === 'string'))
+    )
+      report(unit, op, streamRuleText.protocolsNotStrings, findings)
+    return
+  }
+  if (stream.protocols !== undefined)
+    report(unit, op, streamRuleText.websocketOnly('protocols'), findings)
+  if (stream.send !== undefined) report(unit, op, streamRuleText.websocketOnly('send'), findings)
 }
 
 /** Checks that `map` neither keys by a stream nor, when `values` is set, points at one. */
@@ -72,8 +112,9 @@ export function checkResourceStreams(
 }
 
 /**
- * Problem text when page `resource` step `reference` (`<resource>.<op>`) calls a stream, which has
- * no call form; `undefined` for any other target. Unknown resources are reported elsewhere.
+ * Problem text when page `resource` step `reference` (`<resource>.<op>`) calls an SSE stream, which
+ * has no call form; `undefined` for any other target, a WebSocket stream (the call sends) included.
+ * Unknown resources are reported elsewhere.
  */
 export function streamStepProblem(project: IProject, reference: string): string | undefined {
   /** Separator between resource id and operation. */
@@ -85,6 +126,7 @@ export function streamStepProblem(project: IProject, reference: string): string 
   const op = reference.slice(dot + 1)
   /** Resource config, when the unit exists. */
   const config = project.units.get(unitKey('resource', resId))?.config
-  if (config?.kind !== 'resource' || !isStreamOp(config, op)) return undefined
+  if (config?.kind !== 'resource' || !isStreamOp(config, op) || isSendStreamOp(config, op))
+    return undefined
   return `[${HostErrorCode.STREAM_OP_INVALID}] ${hostErrorText.streamOpInvalid(resId, op, streamRuleText.usedIn('a resource step'))}`
 }

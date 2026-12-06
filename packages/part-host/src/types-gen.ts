@@ -4,7 +4,7 @@
  * and `IProjectEffectContext<'id'>` with exact declared stores, resources, features, and event
  * detail types so touching undeclared units fails TypeScript typechecking.
  */
-import { isStreamOp, type IModelFieldSpec } from './define.ts'
+import { isSendStreamOp, isStreamOp, type IModelFieldSpec } from './define.ts'
 import { parseStoreRead, unitKey, type IProject, type IUnit } from './scan.ts'
 
 /** Renders a string union type literal (`'a' | 'b'` or `never` when empty). */
@@ -56,6 +56,15 @@ function modelTypeRef(project: IProject, modelId: string | undefined): string {
   if (modelId === undefined) return 'unknown'
   if (project.units.has(unitKey('model', modelId))) return `IProjectModel_${tsIdent(modelId)}`
   return 'unknown'
+}
+
+/**
+ * Message type of a WebSocket stream of resource `unit`: the named type imported from the resource
+ * module, relative to the default `.generated/` output folder, or `unknown` when not declared.
+ */
+function sendTypeRef(unit: IUnit, send: string | undefined): string {
+  if (send === undefined) return 'unknown'
+  return `import(${JSON.stringify(`../${unit.path}`)}).${send}`
 }
 
 /**
@@ -179,6 +188,12 @@ export function generateProjectTypes(project: IProject): string {
     if (unit.config.kind === 'resource') {
       const opEntries: string[] = []
       for (const opName of Object.keys(unit.config.operations)) {
+        if (isSendStreamOp(unit.config, opName)) {
+          opEntries.push(
+            `readonly ${JSON.stringify(opName)}: (message: ${sendTypeRef(unit, unit.config.streams?.[opName]?.send)}) => Promise<void>`
+          )
+          continue
+        }
         if (isStreamOp(unit.config, opName)) continue
         const ioSpec = unit.config.io?.[opName]
         const inType = modelTypeRef(project, ioSpec?.input)

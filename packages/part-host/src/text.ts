@@ -24,6 +24,18 @@ export const streamRuleText = {
   foldMissing(fold: string): string {
     return `names fold "${fold}", which the resource module does not export`
   },
+  /** `transport` is neither `sse` nor `websocket`. */
+  transportUnknown(transport: string): string {
+    return `names transport "${transport}"; use "sse" or "websocket"`
+  },
+  /** A WebSocket-only field (`protocols`, `send`) is set on an SSE stream. */
+  websocketOnly(field: string): string {
+    return `sets ${field}, which only a websocket stream accepts`
+  },
+  /** `events` is set on a WebSocket stream, whose messages have no event type. */
+  eventsOnWebSocket: 'sets events, which a websocket stream does not accept',
+  /** `protocols` is not a list of strings. */
+  protocolsNotStrings: 'needs protocols as a list of strings',
   /** A tag or invalidation map, or a page step, treats the stream as a read or write. */
   usedIn(field: string): string {
     return `cannot be used in ${field}`

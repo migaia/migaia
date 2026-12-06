@@ -9,6 +9,7 @@ import {
   extractUnitDescription,
   extractUnitTitle,
   resourceOpKind,
+  streamTransportOf,
   type IColumnTemplateNode
 } from './define.ts'
 import { HostErrorCode } from './error-code.ts'
@@ -811,7 +812,9 @@ export function buildGraph(project: IProject): IGraph {
           material: fn,
           origin: unit.origin,
           opKind: resourceOpKind(c, op, readOps),
-          ...(stream === undefined ? {} : { fold: stream.fold }),
+          ...(stream === undefined
+            ? {}
+            : { fold: stream.fold, transport: streamTransportOf(stream) }),
           ...(stream?.invalidatesTags === undefined
             ? {}
             : { invalidatesTags: stream.invalidatesTags })
