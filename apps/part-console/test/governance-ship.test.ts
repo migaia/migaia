@@ -175,6 +175,39 @@ describe('ship dialog preview', () => {
     expect(String(ui.get().dialogSlugError)).not.toBe('')
     expect(ui.get().govShipDiff).toBe('')
   })
+
+  it('keeps the preview of the latest choice when an older answer arrives last', async () => {
+    /** Session. */
+    const session = new FakeStore({ locale: 'en', activeTenant: 'acme' })
+    /** Dialog state with the first bump. */
+    const ui = new FakeStore({
+      govActiveAssetKey: 'theme:brand',
+      govShipChannel: 'staging',
+      govShipBump: 'patch'
+    })
+    /** Answer release of the slow first preview. */
+    let releaseSlow: (value: unknown) => void = () => undefined
+    /** Catalog: the first preview waits, the second answers at once. */
+    const catalog = {
+      calls: 0,
+      async mutate(): Promise<unknown> {
+        this.calls += 1
+        if (this.calls === 1) {
+          return new Promise((resolve) => {
+            releaseSlow = resolve
+          })
+        }
+        return { asset: { version: '0.2.0' }, fromVersion: '0.1.0', diff: [], consumers: [] }
+      }
+    }
+    /** First preview, still waiting. */
+    const slow = runGovPreviewShip({ stores: { session, ui }, resources: { catalog } })
+    ui.setField('govShipBump', 'minor')
+    await runGovPreviewShip({ stores: { session, ui }, resources: { catalog } })
+    releaseSlow({ asset: { version: '0.1.1' }, fromVersion: '0.1.0', diff: [], consumers: [] })
+    await slow
+    expect(String(ui.get().govShipSummary)).toMatch(/^0\.1\.0 → 0\.2\.0/)
+  })
 })
 
 describe('ship dialog layout', () => {
