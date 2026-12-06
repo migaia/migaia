@@ -1,3 +1,4 @@
+import { DemoAdminApi } from './demo-admin/api.ts'
 import type { ICommandDefinition } from '@migaia/part-contract/commands'
 import { Commands } from '@migaia/part-contract/commands'
 import { AuditTrail } from './audit.ts'
@@ -155,6 +156,15 @@ export class CatalogService {
     misc.bind(lister)
     this.server = new CatalogServer({
       allowOrigins: options.allowOrigins,
+      ...(options.identity.dev
+        ? {
+            demo: {
+              api: new DemoAdminApi(),
+              // The editor preview runs on an app origin, so the apps may read the sample data.
+              origins: [...options.allowOrigins, ...Object.values(options.identity.origins)]
+            }
+          }
+        : {}),
       exits: new CommandExits({
         store: options.store,
         engine: this.engine,

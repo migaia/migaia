@@ -1,7 +1,7 @@
 /**
- * Realistic in-memory e-commerce seed builders (`framework/vite-mock-seed.ts`): Seeds 2,000
- * products, flagship `prod-1001` with 10x10x10 = 1,000 SKUs, hierarchical categories, locked +
- * regular fulfillment orders, shipping carriers, and dashboard analytics time series.
+ * Sample commerce data of the Demo back office API: 2,000 products, flagship `prod-1001` with a
+ * 10x10x10 matrix of 1,000 SKUs, a category tree, 60 orders with one locked, carriers and the
+ * dashboard series. Every value is derived from its index, so each start gives the same data.
  */
 import {
   CATALOG_BRANDS,
@@ -18,7 +18,7 @@ import {
   type IMockOrder,
   type IMockProduct,
   type IMockSku
-} from './vite-mock-types.ts'
+} from './types.ts'
 
 export type { IMockAdminDataset, IMockCarrier, IMockCategory, IMockOrder, IMockProduct, IMockSku }
 
@@ -33,9 +33,13 @@ function buildFlagshipSkus(): readonly IMockSku[] {
   for (let c = 0; c < FLAGSHIP_COLORS.length; c += 1) {
     for (let e = 0; e < FLAGSHIP_EDITIONS.length; e += 1) {
       for (let b = 0; b < FLAGSHIP_BUNDLES.length; b += 1) {
+        /** Unit price. */
         const price = 329 + e * 24 + b * 15 + (c % 3) * 5
+        /** Units in stock. */
         const stock = (seq * 17 + c * 7 + e * 3) % 140
+        /** Weight in grams. */
         const weight = 278 + e * 6 + b * 14
+        /** Volume in cubic centimetres. */
         const volume = 2640 + b * 180 + e * 40
         skus.push({
           skuCode: `AUR-1001-${String(seq).padStart(4, '0')}`,
@@ -186,6 +190,7 @@ function buildProducts(categories: readonly IMockCategory[]): {
   /** Base timestamp for staggered product listings (2025-10-01 UTC). */
   const baseMs = Date.UTC(2025, 9, 1, 8, 0, 0)
 
+  /** Flagship product carrying the 1,000-SKU matrix. */
   const flagship: IMockProduct = {
     id: 'prod-1001',
     sku: 'AUR-1001',
@@ -220,19 +225,33 @@ function buildProducts(categories: readonly IMockCategory[]): {
   catById.get('audio')?.productIds.push(flagship.id)
 
   for (let i = 1; i < 2000; i += 1) {
+    /** Product number. */
     const num = 1001 + i
+    /** Product template. */
     const tpl = CATALOG_TEMPLATES[i % CATALOG_TEMPLATES.length]
+    /** Brand. */
     const brand = CATALOG_BRANDS[(i * 3) % CATALOG_BRANDS.length]
+    /** Series tag. */
     const series = SERIES_TAGS[(i * 7) % SERIES_TAGS.length]
+    /** Record id. */
     const id = `prod-${num}`
+    /** SKU code. */
     const sku = `${brand.slice(0, 3).toUpperCase()}-${num}`
+    /** Whether on promotion. */
     const promotion = i % 4 === 0
+    /** Whether a gift item. */
     const gift = i % 9 === 0
+    /** Whether banned from sale. */
     const banned = i % 37 === 0
+    /** Unit price. */
     const price = Math.round(tpl.basePrice * (0.8 + ((i * 13) % 45) / 100) * 100) / 100
+    /** Units in stock. */
     const stock = banned ? 0 : (i * 29) % 320
+    /** Listing time. */
     const listingIso = new Date(baseMs + i * 14_400_000).toISOString()
+    /** Promotion start, or null without one. */
     const promoIso = promotion ? new Date(baseMs + (i + 40) * 14_400_000).toISOString() : null
+    /** Generated product. */
     const product: IMockProduct = {
       id,
       sku,
@@ -291,8 +310,11 @@ function buildProducts(categories: readonly IMockCategory[]): {
 
 /** Builds realistic orders, carriers, and dashboard analytics time series. */
 export function createMockAdminDataset(): IMockAdminDataset {
+  /** Category rows. */
   const categories = buildInitialCategories()
+  /** Products and their id index. */
   const { products, productsById } = buildProducts(categories)
+  /** Shipping carriers. */
   const carriers: readonly IMockCarrier[] = [
     {
       id: 'dhl-express',
@@ -350,8 +372,11 @@ export function createMockAdminDataset(): IMockAdminDataset {
     }
   ]
 
+  /** Orders. */
   const orders: IMockOrder[] = []
+  /** Orders by id. */
   const ordersById = new Map<string, IMockOrder>()
+  /** Order statuses cycled across the generated orders. */
   const statuses: readonly IMockOrder['status'][] = [
     'pending',
     'paid',
@@ -359,6 +384,7 @@ export function createMockAdminDataset(): IMockAdminDataset {
     'shipped',
     'delivered'
   ]
+  /** Order that refuses to advance. */
   const lockedOrder: IMockOrder = {
     id: 'ord-lock-1',
     orderNumber: 'ORD-2026-9001',
@@ -377,9 +403,13 @@ export function createMockAdminDataset(): IMockAdminDataset {
   ordersById.set(lockedOrder.id, lockedOrder)
 
   for (let i = 1; i < 60; i += 1) {
+    /** Customer name and email. */
     const cust = MOCK_CUSTOMERS[i % MOCK_CUSTOMERS.length]
+    /** Record id. */
     const id = `ord-${1000 + i}`
+    /** Creation time. */
     const createdMs = Date.UTC(2026, 10, 1, 9, 0, 0) + i * 28_800_000
+    /** Generated order. */
     const order: IMockOrder = {
       id,
       orderNumber: `ORD-2026-${9001 + i}`,
@@ -398,12 +428,14 @@ export function createMockAdminDataset(): IMockAdminDataset {
     ordersById.set(id, order)
   }
 
+  /** Daily revenue series of 30 days. */
   const revenueTrend: {
     readonly date: string
     readonly revenue: number
     readonly orders: number
     readonly conversionRate: number
   }[] = []
+  /** Daily price candles of 30 days. */
   const priceHistory: {
     readonly time: string
     readonly open: number
@@ -412,9 +444,12 @@ export function createMockAdminDataset(): IMockAdminDataset {
     readonly close: number
     readonly volume: number
   }[] = []
+  /** Closing price of the previous day. */
   let prevClose = 338
   for (let d = 0; d < 30; d += 1) {
+    /** Day as `YYYY-MM-DD`. */
     const dayIso = new Date(Date.UTC(2026, 9, 27 + d)).toISOString().slice(0, 10)
+    /** Revenue of the day. */
     const rev = 42500 + ((d * 4871) % 28000) + d * 620
     revenueTrend.push({
       date: dayIso,
@@ -422,14 +457,19 @@ export function createMockAdminDataset(): IMockAdminDataset {
       orders: Math.round(rev / 268),
       conversionRate: Math.round((2.9 + ((d * 7) % 14) / 10) * 100) / 100
     })
+    /** Opening price. */
     const open = prevClose
+    /** Closing price. */
     const close = Math.max(299, Math.min(395, open + (((d * 13) % 15) - 6)))
+    /** Highest price. */
     const high = Math.max(open, close) + 4 + (d % 5)
+    /** Lowest price. */
     const low = Math.min(open, close) - 3 - (d % 4)
     prevClose = close
     priceHistory.push({ time: dayIso, open, high, low, close, volume: 180 + ((d * 53) % 240) })
   }
 
+  /** Revenue share by top-level category. */
   const categoryShare = [
     { category: 'Electronics', revenue: 942800, share: 0.48, units: 2840 },
     { category: 'Apparel', revenue: 431200, share: 0.22, units: 1960 },
@@ -437,6 +477,7 @@ export function createMockAdminDataset(): IMockAdminDataset {
     { category: 'Accessories', revenue: 235400, share: 0.12, units: 1580 }
   ]
 
+  /** Weekly utilization by warehouse. */
   const warehouseHeatmap: {
     readonly warehouse: string
     readonly week: string
@@ -445,6 +486,7 @@ export function createMockAdminDataset(): IMockAdminDataset {
   }[] = []
   for (let w = 0; w < WAREHOUSES.length; w += 1) {
     for (let wk = 1; wk <= 8; wk += 1) {
+      /** Utilization percent. */
       const util = 48 + ((w * 11 + wk * 9) % 46)
       warehouseHeatmap.push({
         warehouse: WAREHOUSES[w],

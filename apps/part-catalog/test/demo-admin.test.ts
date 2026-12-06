@@ -50,7 +50,7 @@ describe('Demo back office API', () => {
   })
 
   it('filters products by search text and status', async () => {
-    const res = await demo('/products?q=aurora%20studio&status=active')
+    const res = await demo('/products?q=aur-1001&status=active')
     const body = (await res.json()) as { items: { id: string }[]; page: { total: number } }
     expect(body.page.total).toBe(1)
     expect(body.items[0]!.id).toBe('prod-1001')
@@ -89,7 +89,7 @@ describe('Demo back office API', () => {
   })
 
   it('exports the filtered products as CSV', async () => {
-    const res = await demo('/products/export.csv?q=aurora%20studio')
+    const res = await demo('/products/export.csv?q=aur-1001')
     expect(res.status).toBe(200)
     expect(res.headers.get('content-type')).toBe('text/csv; charset=utf-8')
     const lines = (await res.text()).trim().split('\n')
