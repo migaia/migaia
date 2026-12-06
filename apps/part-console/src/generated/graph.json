@@ -328,7 +328,7 @@
       "path": "resources/catalog.ts",
       "loc": {
         "file": "apps/part-console/metadata/resources/catalog.ts",
-        "line": 466,
+        "line": 478,
         "column": 16
       },
       "origin": "project"
@@ -600,7 +600,7 @@
       "path": "effects/gov-confirm-ship.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/gov-confirm-ship.ts",
-        "line": 29,
+        "line": 30,
         "column": 8
       },
       "origin": "project",
@@ -678,7 +678,7 @@
       "path": "effects/gov-save-asset.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/gov-save-asset.ts",
-        "line": 32,
+        "line": 33,
         "column": 8
       },
       "origin": "project",
@@ -821,7 +821,7 @@
       "path": "effects/sync-project-governance.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/sync-project-governance.ts",
-        "line": 46,
+        "line": 47,
         "column": 8
       },
       "origin": "project",
@@ -1029,7 +1029,7 @@
       "path": "effects/gov-delete-asset.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/gov-delete-asset.ts",
-        "line": 29,
+        "line": 30,
         "column": 8
       },
       "origin": "project",
@@ -1224,7 +1224,7 @@
       "path": "effects/confirm-sync-governance.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/confirm-sync-governance.ts",
-        "line": 33,
+        "line": 34,
         "column": 8
       },
       "origin": "project",
@@ -1498,7 +1498,7 @@
       "path": "helpers/error-messages.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/error-messages.ts",
-        "line": 64,
+        "line": 80,
         "column": 16
       },
       "origin": "project"
@@ -23565,6 +23565,11 @@
       "type": "uses-helper"
     },
     {
+      "from": "effect:gov-confirm-ship",
+      "to": "helper:error-messages",
+      "type": "uses-helper"
+    },
+    {
       "from": "effect:open-palette",
       "to": "store:ui",
       "type": "writes"
@@ -23697,6 +23702,11 @@
     {
       "from": "effect:gov-save-asset",
       "to": "helper:nav",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:gov-save-asset",
+      "to": "helper:error-messages",
       "type": "uses-helper"
     },
     {
@@ -23920,6 +23930,11 @@
       "type": "uses-helper"
     },
     {
+      "from": "effect:sync-project-governance",
+      "to": "helper:error-messages",
+      "type": "uses-helper"
+    },
+    {
       "from": "effect:auth-forgot",
       "to": "store:session",
       "type": "reads"
@@ -24282,6 +24297,11 @@
     {
       "from": "effect:gov-delete-asset",
       "to": "helper:nav",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:gov-delete-asset",
+      "to": "helper:error-messages",
       "type": "uses-helper"
     },
     {
@@ -24567,6 +24587,11 @@
     {
       "from": "effect:confirm-sync-governance",
       "to": "helper:nav",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:confirm-sync-governance",
+      "to": "helper:error-messages",
       "type": "uses-helper"
     },
     {

@@ -1215,7 +1215,7 @@
       "path": "effects/publish-build.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/publish-build.ts",
-        "line": 18,
+        "line": 19,
         "column": 8
       },
       "origin": "project",
