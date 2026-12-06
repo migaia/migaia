@@ -274,6 +274,187 @@
         ]
       },
       {
+        "id": "card-ops-notes",
+        "part": "shadcn:card",
+        "children": [
+          {
+            "id": "card-ops-notes-header",
+            "part": "shadcn:card-header",
+            "children": [
+              {
+                "id": "card-ops-notes-title",
+                "part": "shadcn:card-title",
+                "props": {
+                  "text": {
+                    "$t": "dashboard:opsNotesTitle"
+                  }
+                }
+              },
+              {
+                "id": "card-ops-notes-description",
+                "part": "shadcn:card-description",
+                "props": {
+                  "text": {
+                    "$t": "dashboard:opsNotesDescription"
+                  }
+                }
+              },
+              {
+                "id": "dashboard-notes-state",
+                "part": "shadcn:badge",
+                "props": {
+                  "prefix": {
+                    "$t": "dashboard:streamStatePrefix"
+                  },
+                  "variant": "outline",
+                  "testId": "dashboard-notes-state"
+                },
+                "bind": {
+                  "text": {
+                    "resource": "ops-notes-api.notes",
+                    "select": "connection.state"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "card-ops-notes-content",
+            "part": "shadcn:card-content",
+            "children": [
+              {
+                "id": "ops-notes-form",
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "row",
+                  "align": "center",
+                  "gap": "2"
+                },
+                "children": [
+                  {
+                    "id": "ops-notes-input",
+                    "part": "shadcn:input",
+                    "props": {
+                      "placeholder": {
+                        "$t": "dashboard:opsNotesPlaceholder"
+                      },
+                      "testId": "ops-notes-input"
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "ops-notes",
+                        "select": "draft"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "ops-notes",
+                              "select": "draft"
+                            },
+                            "value": {
+                              "$event": true
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "ops-notes-send",
+                    "part": "shadcn:button",
+                    "props": {
+                      "label": {
+                        "$t": "dashboard:opsNotesSendLabel"
+                      },
+                      "size": "sm",
+                      "testId": "ops-notes-send"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "resource": "ops-notes-api.notes",
+                            "args": {
+                              "text": {
+                                "store": "ops-notes",
+                                "select": "draft"
+                              }
+                            }
+                          },
+                          {
+                            "set": {
+                              "store": "ops-notes",
+                              "select": "draft"
+                            },
+                            "value": ""
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "ops-notes-list",
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "column",
+                  "gap": "1",
+                  "testId": "ops-notes-list"
+                },
+                "template": {
+                  "rows": {
+                    "resource": "ops-notes-api.notes",
+                    "select": "data"
+                  },
+                  "itemKey": "id"
+                },
+                "children": [
+                  {
+                    "id": "ops-notes-row",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "direction": "row",
+                      "align": "center",
+                      "gap": "2"
+                    },
+                    "data": {
+                      "note-id": {
+                        "$item": "id"
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "ops-notes-text",
+                        "part": "shadcn:text",
+                        "props": {
+                          "text": {
+                            "$item": "text"
+                          }
+                        }
+                      },
+                      {
+                        "id": "ops-notes-at",
+                        "part": "shadcn:text",
+                        "props": {
+                          "text": {
+                            "$item": "at"
+                          },
+                          "variant": "muted"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "dashboard-charts-row-1",
         "part": "shadcn:stack",
         "props": {
