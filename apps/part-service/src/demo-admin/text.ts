@@ -9,6 +9,17 @@ export const DEMO_ADMIN_MOUNT = ['demo', 'admin'] as const
 /** Path segments of the order event stream below the mount (`/demo/admin/orders/events`). */
 export const DEMO_ORDER_EVENTS = ['orders', 'events'] as const
 
+/** Path segments of the ops notes WebSocket below the mount (`/demo/admin/ops/notes`). */
+export const DEMO_OPS_NOTES = ['ops', 'notes'] as const
+
+/** Fixed values of the ops notes WebSocket. */
+export const DemoNotes = {
+  /** Longest note text after trimming, in UTF-16 code units. */
+  maxLength: 500,
+  /** Close code sent to every socket when the service stops ("going away"); clients reconnect. */
+  goingAwayCode: 1001
+} as const
+
 /** Fixed sizes of the order event stream. */
 export const DemoAdminStream = {
   /** Events kept for `Last-Event-ID` replay; older ones are not replayed. */
@@ -28,13 +39,22 @@ export const DemoAdminCode = {
   /** The order is under audit and keeps its status; the page shows the refusal. */
   orderLocked: 'ORDER_LOCKED',
   /** Another product already uses the SKU, or the saved matrix repeats one. */
-  skuConflict: 'SKU_CONFLICT'
+  skuConflict: 'SKU_CONFLICT',
+  /**
+   * An ops note message is not `{ text }` with 1–500 characters after trimming; sent to its sender
+   * only.
+   */
+  noteInvalid: 'NOTE_INVALID',
+  /** A browser on an origin the Demo does not trust asked to open the ops notes WebSocket. */
+  originForbidden: 'ORIGIN_FORBIDDEN'
 } as const
 
 export type DemoAdminCode = (typeof DemoAdminCode)[keyof typeof DemoAdminCode]
 
 /** Fallback messages and defaults of the Demo back office API, read by `DemoAdminApi`. */
 export const DemoAdminText = {
+  /** Message of `ORIGIN_FORBIDDEN`. */
+  originForbidden: 'Origin may not open the ops notes channel',
   /** Message of `METHOD_NOT_ALLOWED`. */
   methodNotAllowed: 'Method not allowed',
   /** Message of `BAD_REQUEST`. */
@@ -113,5 +133,10 @@ export const DEMO_ADMIN_ROUTES: readonly {
     method: 'GET',
     pattern: [...DEMO_ORDER_EVENTS],
     summary: 'Stream order events (server-sent events, Last-Event-ID replay)'
+  },
+  {
+    method: 'GET',
+    pattern: [...DEMO_OPS_NOTES],
+    summary: 'Open the ops notes channel (WebSocket; send { text }, receive { id, text, at })'
   }
 ]

@@ -8,6 +8,7 @@ import {
 } from '@migaia/part-contract'
 import type { CommandExits } from './command-http.ts'
 import type { DemoAdminApi } from './demo-admin/api.ts'
+import type { OpsNoteHub } from './demo-admin/notes.ts'
 import { DEMO_ADMIN_MOUNT } from './demo-admin/text.ts'
 import { CatalogFailure, Code, failureBody } from './failure.ts'
 import { OPENAPI_JSON, OPENAPI_PATH } from './openapi-text.ts'
@@ -130,6 +131,24 @@ export class CatalogServer {
       response.headers.append('vary', 'Origin')
     }
     return response
+  }
+
+  /** Ops notes channel of the Demo back office API; undefined outside dev mode. */
+  get notes(): OpsNoteHub | undefined {
+    return this.#options.demo?.api.notes
+  }
+
+  /**
+   * Answer to an ops notes upgrade that must not upgrade: `404` outside dev mode, `403` for an
+   * untrusted browser origin. Undefined when the caller may upgrade the connection.
+   */
+  async refuseNotes(request: Request): Promise<Response | undefined> {
+    /** Demo back office API, present in dev mode. */
+    const demo = this.#options.demo
+    if (demo === undefined) return this.handle(request)
+    /** Refusal for the origin. */
+    const refusal = demo.api.refuseNotes(request.headers.get('origin'), demo.origins)
+    return refusal === undefined ? undefined : withErrorHeaders(refusal)
   }
 
   /** Ends the open streams of the Demo back office API; call before the HTTP server stops. */

@@ -11,6 +11,7 @@ import {
   productsCsv
 } from './query.ts'
 import { OrderEventFeed } from './events.ts'
+import { OpsNoteHub } from './notes.ts'
 import { createMockAdminDataset } from './seed.ts'
 import { DemoAdminCode, DemoAdminText } from './text.ts'
 import type {
@@ -209,6 +210,8 @@ export class DemoAdminApi {
   #data: IMockAdminDataset | undefined
   /** Order events of this start, pushed when an order advances. */
   readonly #events = new OrderEventFeed()
+  /** Open sockets of the ops notes channel; the server wires its WebSocket handlers here. */
+  readonly notes = new OpsNoteHub()
 
   /**
    * Answers one request; `segments` are the decoded path segments after the mount. A body that is
@@ -223,9 +226,20 @@ export class DemoAdminApi {
     }
   }
 
-  /** Ends every open order event stream, so a stopping server has no request left running. */
+  /**
+   * Refusal of an ops notes upgrade from `origin`: `403 ORIGIN_FORBIDDEN` when a browser origin is
+   * not in `origins`, undefined when the upgrade may go on. A request without `Origin` is not a
+   * browser and is not limited, like the rest of the Demo API.
+   */
+  refuseNotes(origin: string | null, origins: readonly string[]): Response | undefined {
+    if (origin === null || origins.includes(origin)) return undefined
+    return refuse(403, DemoAdminCode.originForbidden, DemoAdminText.originForbidden)
+  }
+
+  /** Ends every open order event stream and notes socket, so a stopping server has none left. */
   close(): void {
     this.#events.close()
+    this.notes.close()
   }
 
   /** The dataset, built once. */

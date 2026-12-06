@@ -5,6 +5,7 @@ import { SessionApp } from '@migaia/part-contract/commands'
 import { seedDemoCatalog } from '@migaia/partom-cli'
 import { CatalogFailure } from './failure.ts'
 import { isOrderEventsRequest } from './demo-admin/events.ts'
+import { isOpsNotesRequest, type IOpsNoteSocket } from './demo-admin/notes.ts'
 import { createAppClient } from './identity/app-clients.ts'
 import { IdentityTime, isAppOrigin, parseDuration } from './identity/config.ts'
 import type { IIdentityConfig } from './identity/config.ts'
@@ -112,6 +113,35 @@ function serviceLog(message: string, fields: Readonly<Record<string, unknown>>):
   console.error(JSON.stringify({ message, ...fields }))
 }
 
+/**
+ * Routes one request: an ops notes request is refused or upgraded to a WebSocket (answering
+ * nothing), an event stream is kept open past the idle limit, the rest go to the service.
+ */
+async function route(
+  service: CatalogService,
+  request: Request,
+  bun: Bun.Server<undefined>
+): Promise<Response | undefined> {
+  if (isOpsNotesRequest(request)) {
+    /** Refusal for the mode or origin. */
+    const refusal = await service.server.refuseNotes(request)
+    if (refusal !== undefined) return refusal
+    if (bun.upgrade(request)) return undefined
+  }
+  // An event stream stays open between events; the idle limit would cut it.
+  if (isOrderEventsRequest(request)) bun.timeout(request, 0)
+  return service.server.handle(request, bun.requestIP(request)?.address ?? '')
+}
+
+/** WebSocket handlers of the server: every socket is an ops notes socket of the Demo API. */
+function notesSockets(service: CatalogService): Bun.WebSocketHandler<undefined> {
+  return {
+    open: (socket) => service.server.notes?.join(socket as IOpsNoteSocket),
+    message: (socket, message) => service.server.notes?.receive(socket as IOpsNoteSocket, message),
+    close: (socket) => service.server.notes?.leave(socket as IOpsNoteSocket)
+  }
+}
+
 /** `serve`: starts the server on 127.0.0.1 and prints `{ url }`; stops on SIGINT/SIGTERM. */
 async function serve(args: IArgs): Promise<number> {
   /** Identity settings. */
@@ -151,11 +181,8 @@ async function serve(args: IArgs): Promise<number> {
   const server = Bun.serve({
     hostname: '127.0.0.1',
     port: Number(flag(args, '--port') ?? 0),
-    fetch: (request, bun) => {
-      // An event stream stays open between events; the idle limit would cut it.
-      if (isOrderEventsRequest(request)) bun.timeout(request, 0)
-      return service.server.handle(request, bun.requestIP(request)?.address ?? '')
-    }
+    fetch: (request, bun) => route(service, request, bun),
+    websocket: notesSockets(service)
   })
   const url = `http://127.0.0.1:${server.port}`
   if (identity.dev && !args.flags.has('--no-seed-demo')) {
