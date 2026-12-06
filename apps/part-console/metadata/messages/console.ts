@@ -55,10 +55,8 @@ export const consoleMessages = {
     'err.unauthorized': '会话已过期或未登录，请重新登录。',
     'err.emailTaken': '该邮箱已被注册，请直接登录或更换邮箱。',
     'err.tokenInvalid': '令牌无效或已过期，请重新获取。',
-    'err.weakPassword': '密码强度不足，请至少输入 8 位字符。',
     'err.workspaceExists': '工作空间标识已存在，请换一个名称或修改标识。',
     'err.projectExists': '项目标识已被当前工作空间使用，请换一个名称或修改标识。',
-    'err.slugTaken': '该标识已被使用，请更换一个标识。',
     'err.notFound': '未找到目标组织、工作空间或项目。',
     'err.scopeNotFound': '目标空间不存在或当前账号无权访问。',
     'err.buildFailed': '构建未能完成，请检查构建日志或稍后重试。',
@@ -651,12 +649,10 @@ export const consoleMessages = {
     'err.unauthorized': 'Your session has expired. Please sign in again.',
     'err.emailTaken': 'That email address is already registered. Sign in or use another email.',
     'err.tokenInvalid': 'That token is invalid or has expired. Please request a new one.',
-    'err.weakPassword': 'Password is too weak. Please enter at least 8 characters.',
     'err.workspaceExists':
       'A workspace with that identifier already exists. Choose another name or identifier.',
     'err.projectExists':
       'A project with that identifier already exists in this workspace. Choose another name or identifier.',
-    'err.slugTaken': 'That identifier is already taken. Please choose another.',
     'err.notFound': 'The requested organization, workspace, or project was not found.',
     'err.scopeNotFound': 'That resource does not exist or is not accessible to your account.',
     'err.buildFailed': 'The build could not be completed. Check the build logs or try again.',

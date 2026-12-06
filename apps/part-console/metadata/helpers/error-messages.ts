@@ -16,24 +16,25 @@ export type ICatalogErrorEnvelope = {
   readonly code?: string
 }
 
-/** Maps registered error codes (and HTTP status codes) to keys in `messages/console.ts`. */
+/**
+ * Console text keys of the codes the service and the console relay send, of the network failure the
+ * catalog resource reports, and of HTTP statuses for an answer that names no code.
+ */
 const ERROR_CODE_KEYS: Readonly<Record<string, IConsoleMessageKey>> = {
-  AUTH_INVALID_CREDENTIALS: 'err.invalidCredentials',
-  INVALID_CREDENTIALS: 'err.invalidCredentials',
-  AUTH_ACCOUNT_LOCKED: 'err.accountLocked',
+  CREDENTIALS_INVALID: 'err.invalidCredentials',
+  LOGIN_LOCKED: 'err.accountLocked',
+  AUTH_REQUIRED: 'err.unauthorized',
   AUTH_FORBIDDEN: 'err.forbidden',
-  FORBIDDEN: 'err.forbidden',
-  AUTH_UNAUTHORIZED: 'err.unauthorized',
-  AUTH_SESSION_EXPIRED: 'err.unauthorized',
-  AUTH_EMAIL_TAKEN: 'err.emailTaken',
-  AUTH_TOKEN_INVALID: 'err.tokenInvalid',
-  AUTH_WEAK_PASSWORD: 'err.weakPassword',
-  ORG_WORKSPACE_EXISTS: 'err.workspaceExists',
-  ORG_PROJECT_EXISTS: 'err.projectExists',
-  ORG_SLUG_TAKEN: 'err.slugTaken',
-  ORG_NOT_FOUND: 'err.notFound',
+  EMAIL_TAKEN: 'err.emailTaken',
+  RESET_LINK_INVALID: 'err.tokenInvalid',
+  INVITE_INVALID: 'err.tokenInvalid',
+  EMAIL_CHANGE_LINK_INVALID: 'err.tokenInvalid',
+  WORKSPACE_EXISTS: 'err.workspaceExists',
+  PROJECT_EXISTS: 'err.projectExists',
   SCOPE_NOT_FOUND: 'err.scopeNotFound',
   BUILD_FAILED: 'err.buildFailed',
+  RATE_LIMITED: 'err.rateLimited',
+  CONSOLE_ORIGIN_REJECTED: 'err.forbidden',
   CONSOLE_UPSTREAM_UNAVAILABLE: 'err.upstreamUnavailable',
   NETWORK_ERROR: 'err.network',
   HTTP_401: 'err.http401',
