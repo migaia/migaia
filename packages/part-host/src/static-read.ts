@@ -326,3 +326,92 @@ export function extractDefineMetadataWithOxc(
     metadata: { kind, ...facts.define.config }
   }
 }
+
+/** Edit name used in the refusal text of `setDefineConfigText`. */
+const SET_CONFIG_TEXT_COMMAND = 'set-config-text'
+
+/** Default-export `defineXXX(...)` config object of `program`, or undefined when there is none. */
+function defineConfigObject(program: any): any {
+  for (const statement of program.body) {
+    if (statement.type !== 'ExportDefaultDeclaration') continue
+    /** Unwrapped default export expression. */
+    const decl = unwrapExpression(statement.declaration)
+    if (decl?.type !== 'CallExpression' || decl.callee?.type !== 'Identifier') return undefined
+    /** First call argument. */
+    const arg0 = decl.arguments.length === 0 ? undefined : unwrapExpression(decl.arguments[0])
+    return arg0?.type === 'ObjectExpression' ? arg0 : undefined
+  }
+  return undefined
+}
+
+/** Value node of the property named `key` in `object`, or undefined. One pass over its properties. */
+function propertyValue(object: any, key: string): any {
+  for (const prop of object.properties ?? []) {
+    if (propertyKey(prop) === key) return unwrapExpression(prop.value)
+  }
+  return undefined
+}
+
+/** `value` as a single-quoted TypeScript string literal. */
+function singleQuoted(value: string): string {
+  /** Escaped body: backslash first, then the quote and line breaks. */
+  const body = value
+    .replaceAll('\\', '\\\\')
+    .replaceAll("'", "\\'")
+    .replaceAll('\n', '\\n')
+    .replaceAll('\r', '\\r')
+  return `'${body}'`
+}
+
+/**
+ * Source of `code` with the text at `path` of its `export default defineXXX({ ... })` config
+ * replaced by `value`, written as a single-quoted literal. Every other byte is kept, so comments
+ * and layout survive. Throws `PARSE_FAILED` for invalid source, `INVALID_DEFAULT_EXPORT` without a
+ * define call, `EDIT_TARGET_NOT_FOUND` when a key of `path` is missing and `EDIT_INVALID_COMMAND`
+ * when `path` ends at something other than a plain string.
+ */
+export function setDefineConfigText(
+  code: string,
+  path: readonly string[],
+  value: string,
+  filename = 'unit.tsx'
+): string {
+  const { program, errors } = parseSync(filename, code)
+  if (errors.length > 0) {
+    throw createHostError(
+      HostErrorCode.PARSE_FAILED,
+      hostErrorText.parseFailed(filename, errors[0].message)
+    )
+  }
+  /** Node reached so far along `path`. */
+  let node = defineConfigObject(program)
+  if (node === undefined) {
+    throw createHostError(
+      HostErrorCode.INVALID_DEFAULT_EXPORT,
+      hostErrorText.invalidDefaultExport(filename, 'defineXXX')
+    )
+  }
+  for (const key of path) {
+    node = node?.type === 'ObjectExpression' ? propertyValue(node, key) : undefined
+    if (node === undefined) {
+      throw createHostError(
+        HostErrorCode.EDIT_TARGET_NOT_FOUND,
+        hostErrorText.configTextPathMissing(path.join('.'))
+      )
+    }
+  }
+  /** Whether the target is a plain string, quoted or a template without expressions. */
+  const isText =
+    (node.type === 'Literal' && typeof node.value === 'string') ||
+    (node.type === 'TemplateLiteral' && node.expressions.length === 0)
+  if (!isText) {
+    throw createHostError(
+      HostErrorCode.EDIT_INVALID_COMMAND,
+      hostErrorText.editInvalidCommand(
+        SET_CONFIG_TEXT_COMMAND,
+        hostErrorText.configTextNotText(path.join('.'))
+      )
+    )
+  }
+  return `${code.slice(0, node.start)}${singleQuoted(value)}${code.slice(node.end)}`
+}

@@ -190,6 +190,20 @@ export const hostErrorText = {
   editInvalidCommand(command: string, detail: string): string {
     return `edit command "${command}": ${detail}`
   },
+  /**
+   * Thrown by `setDefineConfigText` when a key of the dotted config path is missing; the console
+   * shows it when a structured governance edit names a row the source no longer has.
+   */
+  configTextPathMissing(path: string): string {
+    return `config path "${path}" not found`
+  },
+  /**
+   * Detail of the `set-config-text` refusal when the path ends at a value that is not a plain
+   * string (a number, flag, object or template with expressions), which a text cell cannot edit.
+   */
+  configTextNotText(path: string): string {
+    return `config path "${path}" is not a text value`
+  },
   /** Thrown when an edit command cannot locate its target page, node, or unit. */
   editTargetNotFound(kind: string, id: string): string {
     return `edit target ${kind} "${id}" not found`
