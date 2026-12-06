@@ -149,7 +149,7 @@ async function stagedUrl(): Promise<string> {
 describe('A12 program acceptance on the real stack', () => {
   it('edits the product admin in the editor with live, state-keeping preview updates', async () => {
     const problems = watchProblems(page)
-    await pick(byTestId('page-switch'), /Products|商品/)
+    await pick(byTestId('page-switch'), /Product List|商品目录/)
     await page.locator('[data-outline-node="filter-search"]').first().waitFor({ timeout: 15_000 })
     const frame = previewFrame(page)
     await frame.locator('input[type="search"]').first().fill(TYPED)
@@ -256,7 +256,7 @@ describe('A12 program acceptance on the real stack', () => {
 
     // A second build with one more edit, promoted, then rolled back to the first.
     await openEditor(page, stack.consoleUrl, project)
-    await pick(byTestId('page-switch'), /Products|商品/)
+    await pick(byTestId('page-switch'), /Product List|商品目录/)
     await selectNode(page, 'filter-search')
     const a11y = byTestId('inspector-section-accessibility')
     await a11y.locator('[data-testid="aria-label-zh"]').fill('查找商品')
