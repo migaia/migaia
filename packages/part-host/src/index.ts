@@ -39,6 +39,12 @@ export {
   type IAgentEventKind
 } from './page-agent.ts'
 export { currentMajorOf, partMigrationProblem } from './part-migrate.ts'
+export {
+  migrateProject,
+  type IMigratedPage,
+  type IMigrateResult,
+  type IMigrationFailure
+} from './part-migrate-run.ts'
 export * from './plugin-registry.ts'
 export * from './prod-build.ts'
 export {
