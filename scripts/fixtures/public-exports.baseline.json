@@ -265,6 +265,7 @@
         "isSafeProjectPath",
         "isScopedMaterialId",
         "parseAssetRef",
+        "readTsFailure",
         "rewriteAssetRefs",
         "splitDescriptorId",
         "toCatalogSchema",
