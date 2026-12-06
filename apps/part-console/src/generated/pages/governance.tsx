@@ -1416,6 +1416,65 @@ const Node_gov_structured_contract_table_c_field = memo(
   }
 )
 
+/**
+ * Node "gov-structured-contract-table-c-value-input" · part shadcn:cell-input ·
+ * pages/governance.json
+ */
+const Node_gov_structured_contract_table_c_value_input = memo(
+  function Node_gov_structured_contract_table_c_value_input(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const genRef_change = useRef(0)
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        const __gen = ++genRef_change.current
+        try {
+          await run_gov_edit_structured_text({ table: 'contract', change: detail })
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    if (!(item as any)?.['isText']) return null
+    return (
+      <Part_shadcn_cell_input
+        rowKey={(item as any)?.['id'] as any}
+        column={'value'}
+        value={(item as any)?.['value'] as any}
+        onChange={onChange}
+      />
+    )
+  }
+)
+
+/** Node "gov-structured-contract-table-c-value-text" · part shadcn:text · pages/governance.json */
+const Node_gov_structured_contract_table_c_value_text = memo(
+  function Node_gov_structured_contract_table_c_value_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    if (!(item as any)?.['isSummary']) return null
+    return <Part_shadcn_text text={(item as any)?.['value'] as any} variant={'inherit'} />
+  }
+)
+
 /** Node "gov-structured-contract-table-c-value" · part shadcn:table-cell · pages/governance.json */
 const Node_gov_structured_contract_table_c_value = memo(
   function Node_gov_structured_contract_table_c_value(nodeProps: {
@@ -1425,7 +1484,12 @@ const Node_gov_structured_contract_table_c_value = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    return <Part_shadcn_table_cell text={(item as any)?.['value'] as any} placeholder={'—'} />
+    return (
+      <Part_shadcn_table_cell>
+        <Node_gov_structured_contract_table_c_value_input item={item} itemIndex={itemIndex} />
+        <Node_gov_structured_contract_table_c_value_text item={item} itemIndex={itemIndex} />
+      </Part_shadcn_table_cell>
+    )
   }
 )
 

@@ -4,6 +4,7 @@
  * the tables are empty.
  */
 import { defineHelper } from '@migaia/part-host'
+import { contractRowsOf } from './gov-contract-rows.ts'
 
 /** One theme token row: the token and its value in the dark and light themes. */
 export type IGovThemeRow = {
@@ -66,17 +67,6 @@ function messageRowsOf(locales: Readonly<Record<string, unknown>>) {
   return [...rows.values()]
 }
 
-/** A contract field value as one line of text: lists joined, maps as `key: value`, empty as `—`. */
-function fieldText(value: unknown): string {
-  if (Array.isArray(value)) return value.length === 0 ? '—' : value.map(String).join(', ')
-  if (value !== null && typeof value === 'object') {
-    /** Map entries. */
-    const entries = Object.entries(value as Record<string, unknown>)
-    return entries.length === 0 ? '—' : entries.map(([k, v]) => `${k}: ${String(v)}`).join(', ')
-  }
-  return value === undefined || value === '' ? '—' : String(value)
-}
-
 /**
  * Structured model of a draft. `meta` is the extracted metadata (empty before the draft is read);
  * `draftKind` names the kind while `meta` has none.
@@ -105,9 +95,7 @@ export function buildGovStructuredModel(
       code,
       message
     })),
-    contractRows: Object.entries(meta)
-      .filter(([field]) => field !== 'kind')
-      .map(([field, value]) => ({ id: field, field, value: fieldText(value) }))
+    contractRows: contractRowsOf(meta)
   }
 }
 

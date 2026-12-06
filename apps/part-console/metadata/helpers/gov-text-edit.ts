@@ -8,7 +8,9 @@ export const GovEditTable = {
   /** Message catalog: rows are message keys, columns locales (`zh`, `en`). */
   messages: 'messages',
   /** Error table: rows are codes, the one editable column is the message. */
-  errors: 'errors'
+  errors: 'errors',
+  /** Contract fields: rows are top-level config keys holding text, the column is the value. */
+  contract: 'contract'
 } as const
 
 export type GovEditTable = keyof typeof GovEditTable
@@ -25,6 +27,7 @@ export function govTextPath(
   if (table === GovEditTable.theme) return ['tokens', column, rowKey]
   if (table === GovEditTable.messages) return ['locales', column, rowKey]
   if (table === GovEditTable.errors) return ['codes', rowKey]
+  if (table === GovEditTable.contract) return [rowKey]
   return undefined
 }
 
