@@ -1,7 +1,7 @@
 /**
  * Real Chromium checks of how the 3D graph map frames its nodes: it fits the cell it is laid out
  * in, keeps the user's zoom across a re-render that changes nothing, and flies to a node selected
- * from outside while the whole graph shows.
+ * from outside while the whole graph shows, in the same wall time at a low frame rate.
  */
 import { act, createElement, type ReactElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
@@ -59,7 +59,20 @@ function distOf(mount: IMountHandle, testId: string): number {
   )
 }
 
+/** The browser's own `requestAnimationFrame`, restored after a test slows it down. */
+const nativeFrame = globalThis.requestAnimationFrame
+
+/**
+ * Replaces `requestAnimationFrame` with one that fires every `ms` milliseconds, like a busy
+ * machine.
+ */
+function slowFrames(ms: number): void {
+  globalThis.requestAnimationFrame = (callback) =>
+    window.setTimeout(() => callback(performance.now()), ms)
+}
+
 afterEach(() => {
+  globalThis.requestAnimationFrame = nativeFrame
   while (mounts.length > 0) {
     /** Mount to tear down. */
     const m = mounts.pop()!
@@ -138,5 +151,24 @@ describe('3D graph map framing in Chromium', () => {
       mount.root.render(element('store:east'))
     })
     await expect.poll(() => distOf(mount, 'map-fly'), { timeout: 4000 }).toBe(115)
+  })
+
+  it('flies to the node within a second at four frames a second', async () => {
+    slowFrames(250)
+    /** Map element showing the whole graph with `selection` selected. */
+    const element = (selection?: string): ReactElement =>
+      createElement(GraphicsGraphMap3d, {
+        graph: WIDE_GRAPH,
+        width: 520,
+        height: 360,
+        selection,
+        testId: 'map-slow'
+      })
+    const mount = mountNode(element())
+    act(() => {
+      mount.root.render(element('store:east'))
+    })
+    // At 60 frames a second the flight takes under a second; it must not take longer at 4.
+    await expect.poll(() => distOf(mount, 'map-slow'), { timeout: 1500, interval: 50 }).toBe(115)
   })
 })
