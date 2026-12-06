@@ -32,6 +32,7 @@ const ERROR_CODE_KEYS: Readonly<Record<string, IConsoleMessageKey>> = {
   WORKSPACE_EXISTS: 'err.workspaceExists',
   PROJECT_EXISTS: 'err.projectExists',
   SCOPE_NOT_FOUND: 'err.scopeNotFound',
+  COMMAND_INPUT_INVALID: 'err.inputInvalid',
   BUILD_FAILED: 'err.buildFailed',
   RATE_LIMITED: 'err.rateLimited',
   CONSOLE_ORIGIN_REJECTED: 'err.forbidden',

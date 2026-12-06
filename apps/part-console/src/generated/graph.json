@@ -1237,7 +1237,7 @@
       "path": "effects/gov-edit-structured-text.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/gov-edit-structured-text.ts",
-        "line": 87,
+        "line": 96,
         "column": 8
       },
       "origin": "project",
@@ -1537,7 +1537,7 @@
       "path": "helpers/error-messages.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/error-messages.ts",
-        "line": 80,
+        "line": 81,
         "column": 16
       },
       "origin": "project"
@@ -25215,6 +25215,16 @@
       "from": "effect:gov-edit-structured-text",
       "to": "resource:catalog",
       "type": "calls"
+    },
+    {
+      "from": "effect:gov-edit-structured-text",
+      "to": "helper:error-messages",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:gov-edit-structured-text",
+      "to": "helper:preferences",
+      "type": "uses-helper"
     },
     {
       "from": "effect:gov-edit-structured-text",

@@ -3,7 +3,9 @@
  * then the service rewrites that text in the draft source (`governance.inspectSource` with an
  * `edit`) and the draft takes the new source and metadata.
  */
-import { defineEffect } from '@migaia/part-host'
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
+import { localizeCatalogError } from '../helpers/error-messages.ts'
+import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import { type IMutableStore } from '../helpers/action-utils.ts'
 import { govTextPath, withMetaText } from '../helpers/gov-text-edit.ts'
 import { readLastTenant } from '../helpers/nav.ts'
@@ -71,10 +73,17 @@ function settle(key: string, value: string): void {
   if (inFlight.get(key)?.value === value) inFlight.delete(key)
 }
 
-/** Message of a refused edit. */
-function refusalText(answer: IEditAnswer | undefined): string {
-  /** Error field. */
-  const error = answer?.error
+/**
+ * Text of a refused edit. A service refusal (`ok: false`, or no answer) shows the console's own
+ * text for its code; an unreadable draft (`valid: false`) shows the parser's message, as the source
+ * tab does.
+ */
+function refusalText(answer: IEditAnswer | undefined, locale: string): string {
+  if (answer === undefined || answer.ok === false) {
+    return localizeCatalogError(answer as Parameters<typeof localizeCatalogError>[0], locale) ?? ''
+  }
+  /** Parser error field. */
+  const error = answer.error
   return typeof error === 'string' ? error : (error?.message ?? '')
 }
 
@@ -130,7 +139,13 @@ async function sendEdit(
     const now = ctx.stores.ui.get()
     if (inFlight.get(pathKey(path))?.value !== value) return
     if (answer?.valid !== true || typeof answer.source !== 'string') {
-      ctx.stores.ui.setField('govDraftMetaError', refusalText(answer))
+      ctx.stores.ui.setField(
+        'govDraftMetaError',
+        refusalText(
+          answer,
+          normalizeUiLocale(ctx.stores.session.get().locale, CONSOLE_DEFAULT_LOCALE)
+        )
+      )
       return
     }
     if (now.govDraftSpec !== source) continue

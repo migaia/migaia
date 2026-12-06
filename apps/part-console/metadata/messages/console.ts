@@ -59,6 +59,7 @@ export const consoleMessages = {
     'err.projectExists': '项目标识已被当前工作空间使用，请换一个名称或修改标识。',
     'err.notFound': '未找到目标组织、工作空间或项目。',
     'err.scopeNotFound': '目标空间不存在或当前账号无权访问。',
+    'err.inputInvalid': '输入无效，请检查后重试。',
     'err.buildFailed': '构建未能完成，请检查构建日志或稍后重试。',
     'err.upstreamUnavailable': '云端服务暂不可用，请确认服务已启动后重试。',
     'err.network': '网络连接失败，请检查服务状态后重试。',
@@ -664,6 +665,7 @@ export const consoleMessages = {
       'A project with that identifier already exists in this workspace. Choose another name or identifier.',
     'err.notFound': 'The requested organization, workspace, or project was not found.',
     'err.scopeNotFound': 'That resource does not exist or is not accessible to your account.',
+    'err.inputInvalid': 'The input is not valid. Check it and try again.',
     'err.buildFailed': 'The build could not be completed. Check the build logs or try again.',
     'err.upstreamUnavailable':
       'The cloud service is currently unavailable. Please try again shortly.',
