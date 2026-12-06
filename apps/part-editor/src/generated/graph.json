@@ -582,7 +582,8 @@
       "id": "dev-server#listProjects",
       "path": "resources/dev-server.ts",
       "material": "listProjects",
-      "origin": "project"
+      "origin": "project",
+      "opKind": "write"
     },
     {
       "key": "resource:dev-server#getState",
@@ -590,7 +591,8 @@
       "id": "dev-server#getState",
       "path": "resources/dev-server.ts",
       "material": "getState",
-      "origin": "project"
+      "origin": "project",
+      "opKind": "write"
     },
     {
       "key": "resource:dev-server#writePage",
@@ -598,7 +600,8 @@
       "id": "dev-server#writePage",
       "path": "resources/dev-server.ts",
       "material": "writePage",
-      "origin": "project"
+      "origin": "project",
+      "opKind": "write"
     },
     {
       "key": "resource:dev-server#writeStore",
@@ -606,7 +609,8 @@
       "id": "dev-server#writeStore",
       "path": "resources/dev-server.ts",
       "material": "writeStore",
-      "origin": "project"
+      "origin": "project",
+      "opKind": "write"
     },
     {
       "key": "resource:dev-server#getNodeCode",
@@ -614,7 +618,8 @@
       "id": "dev-server#getNodeCode",
       "path": "resources/dev-server.ts",
       "material": "getNodeCode",
-      "origin": "project"
+      "origin": "project",
+      "opKind": "write"
     },
     {
       "key": "resource:dev-server#openSource",
@@ -622,7 +627,8 @@
       "id": "dev-server#openSource",
       "path": "resources/dev-server.ts",
       "material": "openSource",
-      "origin": "project"
+      "origin": "project",
+      "opKind": "write"
     },
     {
       "key": "resource:dev-server#getUnitSource",
@@ -630,7 +636,8 @@
       "id": "dev-server#getUnitSource",
       "path": "resources/dev-server.ts",
       "material": "getUnitSource",
-      "origin": "project"
+      "origin": "project",
+      "opKind": "write"
     },
     {
       "key": "resource:dev-server#runEditCommand",
@@ -638,7 +645,8 @@
       "id": "dev-server#runEditCommand",
       "path": "resources/dev-server.ts",
       "material": "runEditCommand",
-      "origin": "project"
+      "origin": "project",
+      "opKind": "write"
     },
     {
       "key": "resource:dev-server#listPresets",
@@ -646,7 +654,8 @@
       "id": "dev-server#listPresets",
       "path": "resources/dev-server.ts",
       "material": "listPresets",
-      "origin": "project"
+      "origin": "project",
+      "opKind": "write"
     },
     {
       "key": "resource:dev-server#getPreset",
@@ -654,7 +663,8 @@
       "id": "dev-server#getPreset",
       "path": "resources/dev-server.ts",
       "material": "getPreset",
-      "origin": "project"
+      "origin": "project",
+      "opKind": "write"
     },
     {
       "key": "resource:dev-server#savePreset",
@@ -662,7 +672,8 @@
       "id": "dev-server#savePreset",
       "path": "resources/dev-server.ts",
       "material": "savePreset",
-      "origin": "project"
+      "origin": "project",
+      "opKind": "write"
     },
     {
       "key": "resource:dev-server#createPage",
@@ -670,7 +681,8 @@
       "id": "dev-server#createPage",
       "path": "resources/dev-server.ts",
       "material": "createPage",
-      "origin": "project"
+      "origin": "project",
+      "opKind": "write"
     },
     {
       "key": "resource:dev-server#deletePage",
@@ -678,7 +690,8 @@
       "id": "dev-server#deletePage",
       "path": "resources/dev-server.ts",
       "material": "deletePage",
-      "origin": "project"
+      "origin": "project",
+      "opKind": "write"
     },
     {
       "key": "resource:dev-server#createUnit",
@@ -686,7 +699,8 @@
       "id": "dev-server#createUnit",
       "path": "resources/dev-server.ts",
       "material": "createUnit",
-      "origin": "project"
+      "origin": "project",
+      "opKind": "write"
     },
     {
       "key": "effect:apply-i18n-text",
@@ -7465,7 +7479,7 @@
       "path": "packages/part-plugin-studio/src/parts/source-row/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/source-row/index.tsx",
-        "line": 43,
+        "line": 50,
         "column": 8
       },
       "origin": "plugin",

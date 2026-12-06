@@ -339,7 +339,8 @@
       "id": "catalog#me",
       "path": "resources/catalog.ts",
       "material": "fetchMe",
-      "origin": "project"
+      "origin": "project",
+      "opKind": "read"
     },
     {
       "key": "resource:catalog#workspaces",
@@ -347,7 +348,8 @@
       "id": "catalog#workspaces",
       "path": "resources/catalog.ts",
       "material": "fetchWorkspaces",
-      "origin": "project"
+      "origin": "project",
+      "opKind": "read"
     },
     {
       "key": "resource:catalog#projects",
@@ -355,7 +357,8 @@
       "id": "catalog#projects",
       "path": "resources/catalog.ts",
       "material": "fetchProjects",
-      "origin": "project"
+      "origin": "project",
+      "opKind": "read"
     },
     {
       "key": "resource:catalog#members",
@@ -363,7 +366,8 @@
       "id": "catalog#members",
       "path": "resources/catalog.ts",
       "material": "fetchMembers",
-      "origin": "project"
+      "origin": "project",
+      "opKind": "read"
     },
     {
       "key": "resource:catalog#presets",
@@ -371,7 +375,8 @@
       "id": "catalog#presets",
       "path": "resources/catalog.ts",
       "material": "fetchPresets",
-      "origin": "project"
+      "origin": "project",
+      "opKind": "read"
     },
     {
       "key": "resource:catalog#governance",
@@ -379,7 +384,8 @@
       "id": "catalog#governance",
       "path": "resources/catalog.ts",
       "material": "fetchGovernanceAssets",
-      "origin": "project"
+      "origin": "project",
+      "opKind": "read"
     },
     {
       "key": "resource:catalog#materials",
@@ -387,7 +393,8 @@
       "id": "catalog#materials",
       "path": "resources/catalog.ts",
       "material": "fetchMaterials",
-      "origin": "project"
+      "origin": "project",
+      "opKind": "read"
     },
     {
       "key": "resource:catalog#builds",
@@ -395,7 +402,8 @@
       "id": "catalog#builds",
       "path": "resources/catalog.ts",
       "material": "fetchBuilds",
-      "origin": "project"
+      "origin": "project",
+      "opKind": "read"
     },
     {
       "key": "resource:catalog#outbox",
@@ -403,7 +411,8 @@
       "id": "catalog#outbox",
       "path": "resources/catalog.ts",
       "material": "fetchOutbox",
-      "origin": "project"
+      "origin": "project",
+      "opKind": "read"
     },
     {
       "key": "resource:catalog#audit",
@@ -411,7 +420,8 @@
       "id": "catalog#audit",
       "path": "resources/catalog.ts",
       "material": "fetchAudit",
-      "origin": "project"
+      "origin": "project",
+      "opKind": "read"
     },
     {
       "key": "resource:catalog#projectMap",
@@ -419,7 +429,8 @@
       "id": "catalog#projectMap",
       "path": "resources/catalog.ts",
       "material": "fetchProjectMap",
-      "origin": "project"
+      "origin": "project",
+      "opKind": "read"
     },
     {
       "key": "resource:catalog#mutate",
@@ -427,7 +438,8 @@
       "id": "catalog#mutate",
       "path": "resources/catalog.ts",
       "material": "runCatalogMutation",
-      "origin": "project"
+      "origin": "project",
+      "opKind": "write"
     },
     {
       "key": "resource:catalog#logout",
@@ -435,7 +447,8 @@
       "id": "catalog#logout",
       "path": "resources/catalog.ts",
       "material": "runCatalogLogout",
-      "origin": "project"
+      "origin": "project",
+      "opKind": "write"
     },
     {
       "key": "effect:toggle-advanced",
@@ -8067,7 +8080,7 @@
       "path": "packages/part-plugin-studio/src/parts/source-row/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/source-row/index.tsx",
-        "line": 43,
+        "line": 50,
         "column": 8
       },
       "origin": "plugin",
