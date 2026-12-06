@@ -28,6 +28,8 @@ export const DemoAdminText = {
   methodNotAllowed: 'Method not allowed',
   /** Message of `BAD_REQUEST`. */
   badRequest: 'Request body is not valid JSON',
+  /** Detail of `BAD_REQUEST` for a JSON body that is not an object. */
+  bodyNotObject: 'the body is not a JSON object',
   /** Message of `NOT_FOUND` for an unknown path. */
   unknownEndpoint: (path: string): string => `Unknown admin API endpoint "${path}"`,
   /** Message of `NOT_FOUND` for an unknown product id. */

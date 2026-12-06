@@ -65,6 +65,8 @@ export const OpenApiText = {
     'sent as is; `%` and every other character are percent-encoded UTF-8.',
   /** Description of the failure response. */
   failure: 'The request was refused. The body and the headers name the code.',
+  /** Description of a Demo failure response. */
+  demoFailure: 'The Demo request was refused. The body holds a bare `code` and `message`.',
   /** Description of a successful command answer. */
   commandOk: 'The command ran; `output` holds its result.',
   /** Description of a successful byte route answer. */

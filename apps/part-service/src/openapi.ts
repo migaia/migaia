@@ -54,6 +54,15 @@ const EXIT_PREFIX: Readonly<Record<IOpenApiExit, readonly string[]>> = {
   workspace: ['t', ':tenant', 'w', ':workspace']
 }
 
+/** Component name of the failure response of the service. */
+const FAILURE = 'Failure'
+
+/** Component name of the failure response of the Demo back office API. */
+const DEMO_FAILURE = 'DemoFailure'
+
+/** Component name of the failure body of the Demo back office API. */
+const DEMO_ERROR = 'DemoError'
+
 /** Security requirement of an operation that needs the credential. */
 const SECURED: readonly INode[] = [{ [OPENAPI_SECURITY]: [] }]
 
@@ -72,14 +81,14 @@ function failureHeaders(): INode {
 }
 
 /** Responses of an operation: one success with `content`, and the shared failure. */
-function responses(description: string, content?: INode): INode {
+function responses(description: string, content?: INode, failure = FAILURE): INode {
   return {
     '200': {
       description,
       headers: { [OpenApiHeader.requestId]: ref('headers', OpenApiHeader.requestId) },
       ...(content === undefined ? {} : { content })
     },
-    default: ref('responses', 'Failure')
+    default: ref('responses', failure)
   }
 }
 
@@ -232,7 +241,7 @@ function addDemo(paths: OpenApiPaths): void {
       summary: route.summary,
       tags: [OpenApiTag.demo],
       security: [],
-      responses: responses(OpenApiText.demoOk)
+      responses: responses(OpenApiText.demoOk, undefined, DEMO_FAILURE)
     })
   }
 }
@@ -243,7 +252,7 @@ function header(description: string): INode {
 }
 
 /** Shared components: the credential, the three headers, the error body and the failure response. */
-function components(): INode {
+function components(demo: boolean): INode {
   return {
     securitySchemes: {
       [OPENAPI_SECURITY]: {
@@ -273,14 +282,32 @@ function components(): INode {
             }
           }
         }
-      }
+      },
+      ...(demo
+        ? {
+            [DEMO_ERROR]: {
+              type: 'object',
+              required: ['code', 'message'],
+              properties: { code: { type: 'string' }, message: { type: 'string' } }
+            }
+          }
+        : {})
     },
     responses: {
-      Failure: {
+      [FAILURE]: {
         description: OpenApiText.failure,
         headers: failureHeaders(),
         content: { [OPENAPI_JSON]: { schema: ref('schemas', 'Error') } }
-      }
+      },
+      ...(demo
+        ? {
+            [DEMO_FAILURE]: {
+              description: OpenApiText.demoFailure,
+              headers: failureHeaders(),
+              content: { [OPENAPI_JSON]: { schema: ref('schemas', DEMO_ERROR) } }
+            }
+          }
+        : {})
     }
   }
 }
@@ -300,6 +327,6 @@ export function buildOpenApi(source: IOpenApiSource): INode {
       description: OpenApiText.description
     },
     paths: paths.toJSON(),
-    components: components()
+    components: components(source.demo)
   }
 }

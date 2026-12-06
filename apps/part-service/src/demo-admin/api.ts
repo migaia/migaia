@@ -82,6 +82,18 @@ function pageOf<T>(
   return { items: rows.slice(start, start + size), page: { index, size, total: rows.length } }
 }
 
+/**
+ * JSON object body of a write. A body that is valid JSON but not an object (null, an array, a
+ * scalar) throws `SyntaxError` like broken JSON, so `DemoAdminApi.handle` answers `BAD_REQUEST`.
+ */
+async function bodyOf(request: Request): Promise<IBody> {
+  /** Parsed body. */
+  const body: unknown = await request.json()
+  if (body === null || typeof body !== 'object' || Array.isArray(body))
+    throw new SyntaxError(DemoAdminText.bodyNotObject)
+  return body as IBody
+}
+
 /** A product built from a create body; missing fields take the sample defaults. */
 function createdProduct(
   body: IBody,
@@ -266,7 +278,7 @@ export class DemoAdminApi {
     }
     if (request.method !== 'POST') return methodNotAllowed()
     /** Create body. */
-    const body = (await request.json()) as IBody
+    const body = await bodyOf(request)
     /** SKU of the new product. */
     const sku = textOr(body.sku, `SKU-${Date.now()}`)
     if (body.skuConflict === true || data.products.some((product) => product.sku === sku)) {
@@ -317,7 +329,7 @@ export class DemoAdminApi {
     if (request.method === 'GET') return json(200, existing)
     if (request.method !== 'PUT') return methodNotAllowed()
     /** Save body. */
-    const body = (await request.json()) as IBody
+    const body = await bodyOf(request)
     /** SKU matrix of the body, if it carries one. */
     const skus = Array.isArray(body.skus) ? (body.skus as IMockSku[]) : undefined
     /** Whether the body moves the product onto another product's SKU. */
@@ -359,7 +371,7 @@ export class DemoAdminApi {
     }
     if (request.method !== 'POST' && request.method !== 'PUT') return methodNotAllowed()
     /** Create or save body. */
-    const body = (await request.json()) as IBody
+    const body = await bodyOf(request)
     if (request.method === 'POST') {
       /** New category. */
       const created = createdCategory(body)

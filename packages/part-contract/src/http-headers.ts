@@ -85,7 +85,15 @@ export function encodeHeaderText(text: string): string {
   return text.replace(HEADER_UNSAFE, encodeURIComponent)
 }
 
-/** Text of a header value written by `encodeHeaderText`. */
+/**
+ * Text of a header value written by `encodeHeaderText`. A value that is not valid percent-encoding
+ * (another server wrote it) is returned unchanged: the text is a display fallback, so an unreadable
+ * value is shown as sent instead of failing the caller.
+ */
 export function decodeHeaderText(value: string): string {
-  return decodeURIComponent(value)
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return value
+  }
 }
