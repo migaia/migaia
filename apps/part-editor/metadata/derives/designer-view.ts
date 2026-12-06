@@ -91,6 +91,12 @@ export function computeDesignerView(stores: IDesignerStores) {
   const applied = (project.state?.pages ?? []).find(
     (page) => layoutId !== '' && (page as ILayoutPageRef).layout === layoutId
   )
+  /**
+   * Whether the loaded source is this layout's own file. A save names the layout before its file is
+   * fetched, so until then the loaded source still belongs to the page or to another layout.
+   */
+  const ownSource =
+    layoutId !== '' && (project.codeData.path ?? '').startsWith(`layouts/${layoutId}.`)
   return {
     open: tree !== undefined,
     shellClass: tree === undefined ? CLOSED : SHELL_OPEN,
@@ -125,8 +131,8 @@ export function computeDesignerView(stores: IDesignerStores) {
       input
     ),
     hasLayout: layoutId !== '',
-    code: layoutId === '' ? '' : project.codeData.code,
-    codePath: layoutId === '' ? '' : (project.codeData.path ?? ''),
+    code: ownSource ? project.codeData.code : '',
+    codePath: ownSource ? (project.codeData.path ?? '') : '',
     noPageValue: NO_PAGE,
     pageOptions: pageOptions(project.state, locale, catalog.layoutApplyNone),
     applyValue: applied?.id ?? NO_PAGE,

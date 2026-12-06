@@ -390,8 +390,11 @@ describe('A08 custom layout designer', () => {
     await designer.locator('[data-testid="layout-save"]').click()
 
     // The saved layout is metadata: cells and a spacing token, labels as messages, no literals.
+    // The source shows once the saved layout file is loaded.
+    await expect
+      .poll(() => designer.locator('[data-testid="layout-code"]').innerText(), { timeout: 15_000 })
+      .toMatch(/defineLayout/)
     const code = await designer.locator('[data-testid="layout-code"]').innerText()
-    expect(code).toMatch(/defineLayout/)
     expect(code).toMatch(/\b(?:w|colSpan)["']?\s*:\s*8\b/)
     expect(code).toMatch(/\$t/)
     // The layout's own title is a unit title in zh/en; UI text inside it is messages.
