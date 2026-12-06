@@ -9,6 +9,7 @@ import { CoreErrorCode, createCoreError, reportError } from './error-code.ts'
 import { applyRequestInterceptors, type IHttpInterceptorRequest } from './http-api.ts'
 import {
   invalidateResourceTags,
+  registerDevSource,
   type IResourceSource,
   type ISnapshot,
   type IStreamConnection
@@ -164,6 +165,7 @@ export class ResourceStream<T, P> implements IResourceSource<T> {
     this.#open = open
     this.#options = options
     this.#accepted = new Set(options.events ?? DEFAULT_EVENTS)
+    registerDevSource(id, this as IResourceSource<unknown>)
   }
 
   /** Returns the current snapshot. */

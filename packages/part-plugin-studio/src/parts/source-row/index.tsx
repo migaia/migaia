@@ -98,7 +98,7 @@ export function StudioSourceRow(
         </Badge>
       </div>
       <div className="flex shrink-0 gap-1">
-        {read ? (
+        {typeof read?.refetch === 'function' ? (
           <Button variant="outline" size="xs" onClick={() => void read.refetch?.()}>
             {catalog.reload}
           </Button>

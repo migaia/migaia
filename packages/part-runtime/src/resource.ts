@@ -260,6 +260,23 @@ function extractPageTotal(data: unknown): number | undefined {
 }
 
 /**
+ * Lists `source` under `id` in the dev-only `window.__partReads` registry, which the editor reads
+ * statuses from and tests inspect. Does nothing outside a dev browser build.
+ */
+export function registerDevSource(id: string, source: IResourceSource<unknown>): void {
+  if (
+    (import.meta as { readonly env?: { readonly DEV?: boolean } }).env?.DEV &&
+    process.env.NODE_ENV !== 'production' &&
+    typeof window !== 'undefined'
+  ) {
+    /** Dev global registry exposing resources for inspection and testing. */
+    const host = window as unknown as { __partReads?: Record<string, IResourceSource<unknown>> }
+    host.__partReads ??= {}
+    host.__partReads[id] = source
+  }
+}
+
+/**
  * One resource read (an operation declared in `reads`): loads on first use, keeps previous data
  * while refetching, preserves original `Error` objects, tracks active progress, and supports
  * optional `PaginationController` pagination (`setPage`, `setPageSize`, `resetPageOn`).
@@ -317,16 +334,7 @@ export class ResourceRead<T> implements IResourceSource<T> {
       this.#snapshot = { status: 'loading', page: initialPage }
       pagination.subscribe(this.#onPaginationChange)
     }
-    if (
-      (import.meta as { readonly env?: { readonly DEV?: boolean } }).env?.DEV &&
-      process.env.NODE_ENV !== 'production' &&
-      typeof window !== 'undefined'
-    ) {
-      /** Dev global registry exposing reads for inspection and testing. */
-      const host = window as unknown as { __partReads?: Record<string, ResourceRead<unknown>> }
-      host.__partReads ??= {}
-      host.__partReads[id] = this as ResourceRead<unknown>
-    }
+    registerDevSource(id, this as IResourceSource<unknown>)
   }
 
   /** Returns the current resource snapshot. */
