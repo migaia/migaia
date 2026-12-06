@@ -14,6 +14,7 @@ import {
   run_gov_preview_ship,
   run_gov_delete_asset,
   useDerive_governance_editor_view,
+  run_gov_edit_structured_text,
   run_gov_save_asset,
   run_close_dialog,
   run_gov_confirm_ship
@@ -33,6 +34,7 @@ import { ShadcnTableHead as Part_shadcn_table_head } from '@migaia/part-plugin-s
 import { ShadcnTableRow as Part_shadcn_table_row } from '@migaia/part-plugin-shadcn/parts/table-row'
 import { ShadcnTableHeader as Part_shadcn_table_header } from '@migaia/part-plugin-shadcn/parts/table-header'
 import { ShadcnTableCell as Part_shadcn_table_cell } from '@migaia/part-plugin-shadcn/parts/table-cell'
+import { ShadcnCellInput as Part_shadcn_cell_input } from '@migaia/part-plugin-shadcn/parts/cell-input'
 import { ShadcnTableBody as Part_shadcn_table_body } from '@migaia/part-plugin-shadcn/parts/table-body'
 import { ShadcnTable as Part_shadcn_table } from '@migaia/part-plugin-shadcn/parts/table'
 import { ConsoleThemePreview as Part_console_theme_preview } from '../../../metadata/parts/console-theme-preview.tsx'
@@ -788,6 +790,47 @@ const Node_gov_structured_theme_table_c_token = memo(
   }
 )
 
+/** Node "gov-structured-theme-table-c-dark-input" · part shadcn:cell-input · pages/governance.json */
+const Node_gov_structured_theme_table_c_dark_input = memo(
+  function Node_gov_structured_theme_table_c_dark_input(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const genRef_change = useRef(0)
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        const __gen = ++genRef_change.current
+        try {
+          await run_gov_edit_structured_text({ table: 'theme', change: detail })
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    return (
+      <Part_shadcn_cell_input
+        rowKey={(item as any)?.['id'] as any}
+        column={'dark'}
+        value={(item as any)?.['dark'] as any}
+        onChange={onChange}
+      />
+    )
+  }
+)
+
 /** Node "gov-structured-theme-table-c-dark" · part shadcn:table-cell · pages/governance.json */
 const Node_gov_structured_theme_table_c_dark = memo(
   function Node_gov_structured_theme_table_c_dark(nodeProps: {
@@ -797,7 +840,52 @@ const Node_gov_structured_theme_table_c_dark = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    return <Part_shadcn_table_cell text={(item as any)?.['dark'] as any} placeholder={'—'} />
+    return (
+      <Part_shadcn_table_cell>
+        <Node_gov_structured_theme_table_c_dark_input item={item} itemIndex={itemIndex} />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
+
+/** Node "gov-structured-theme-table-c-light-input" · part shadcn:cell-input · pages/governance.json */
+const Node_gov_structured_theme_table_c_light_input = memo(
+  function Node_gov_structured_theme_table_c_light_input(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const genRef_change = useRef(0)
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        const __gen = ++genRef_change.current
+        try {
+          await run_gov_edit_structured_text({ table: 'theme', change: detail })
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    return (
+      <Part_shadcn_cell_input
+        rowKey={(item as any)?.['id'] as any}
+        column={'light'}
+        value={(item as any)?.['light'] as any}
+        onChange={onChange}
+      />
+    )
   }
 )
 
@@ -810,7 +898,11 @@ const Node_gov_structured_theme_table_c_light = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    return <Part_shadcn_table_cell text={(item as any)?.['light'] as any} placeholder={'—'} />
+    return (
+      <Part_shadcn_table_cell>
+        <Node_gov_structured_theme_table_c_light_input item={item} itemIndex={itemIndex} />
+      </Part_shadcn_table_cell>
+    )
   }
 )
 
@@ -946,6 +1038,47 @@ const Node_gov_structured_messages_table_c_key = memo(
   }
 )
 
+/** Node "gov-structured-messages-table-c-zh-input" · part shadcn:cell-input · pages/governance.json */
+const Node_gov_structured_messages_table_c_zh_input = memo(
+  function Node_gov_structured_messages_table_c_zh_input(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const genRef_change = useRef(0)
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        const __gen = ++genRef_change.current
+        try {
+          await run_gov_edit_structured_text({ table: 'messages', change: detail })
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    return (
+      <Part_shadcn_cell_input
+        rowKey={(item as any)?.['id'] as any}
+        column={'zh'}
+        value={(item as any)?.['zh'] as any}
+        onChange={onChange}
+      />
+    )
+  }
+)
+
 /** Node "gov-structured-messages-table-c-zh" · part shadcn:table-cell · pages/governance.json */
 const Node_gov_structured_messages_table_c_zh = memo(
   function Node_gov_structured_messages_table_c_zh(nodeProps: {
@@ -955,7 +1088,52 @@ const Node_gov_structured_messages_table_c_zh = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    return <Part_shadcn_table_cell text={(item as any)?.['zh'] as any} placeholder={'—'} />
+    return (
+      <Part_shadcn_table_cell>
+        <Node_gov_structured_messages_table_c_zh_input item={item} itemIndex={itemIndex} />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
+
+/** Node "gov-structured-messages-table-c-en-input" · part shadcn:cell-input · pages/governance.json */
+const Node_gov_structured_messages_table_c_en_input = memo(
+  function Node_gov_structured_messages_table_c_en_input(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const genRef_change = useRef(0)
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        const __gen = ++genRef_change.current
+        try {
+          await run_gov_edit_structured_text({ table: 'messages', change: detail })
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    return (
+      <Part_shadcn_cell_input
+        rowKey={(item as any)?.['id'] as any}
+        column={'en'}
+        value={(item as any)?.['en'] as any}
+        onChange={onChange}
+      />
+    )
   }
 )
 
@@ -968,7 +1146,11 @@ const Node_gov_structured_messages_table_c_en = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    return <Part_shadcn_table_cell text={(item as any)?.['en'] as any} placeholder={'—'} />
+    return (
+      <Part_shadcn_table_cell>
+        <Node_gov_structured_messages_table_c_en_input item={item} itemIndex={itemIndex} />
+      </Part_shadcn_table_cell>
+    )
   }
 )
 
@@ -1073,6 +1255,50 @@ const Node_gov_structured_errors_table_c_code = memo(
   }
 )
 
+/**
+ * Node "gov-structured-errors-table-c-message-input" · part shadcn:cell-input ·
+ * pages/governance.json
+ */
+const Node_gov_structured_errors_table_c_message_input = memo(
+  function Node_gov_structured_errors_table_c_message_input(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const genRef_change = useRef(0)
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        const __gen = ++genRef_change.current
+        try {
+          await run_gov_edit_structured_text({ table: 'errors', change: detail })
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    return (
+      <Part_shadcn_cell_input
+        rowKey={(item as any)?.['id'] as any}
+        column={'message'}
+        value={(item as any)?.['message'] as any}
+        onChange={onChange}
+      />
+    )
+  }
+)
+
 /** Node "gov-structured-errors-table-c-message" · part shadcn:table-cell · pages/governance.json */
 const Node_gov_structured_errors_table_c_message = memo(
   function Node_gov_structured_errors_table_c_message(nodeProps: {
@@ -1082,7 +1308,11 @@ const Node_gov_structured_errors_table_c_message = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    return <Part_shadcn_table_cell text={(item as any)?.['message'] as any} placeholder={'—'} />
+    return (
+      <Part_shadcn_table_cell>
+        <Node_gov_structured_errors_table_c_message_input item={item} itemIndex={itemIndex} />
+      </Part_shadcn_table_cell>
+    )
   }
 )
 

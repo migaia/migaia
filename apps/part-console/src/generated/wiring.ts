@@ -108,6 +108,7 @@ import { runGovOpenEdit as effect_gov_open_edit } from '../../metadata/effects/g
 import { runGovOpenShip as effect_gov_open_ship } from '../../metadata/effects/gov-open-ship.ts'
 import { runGovPreviewShip as effect_gov_preview_ship } from '../../metadata/effects/gov-preview-ship.ts'
 import { runGovDeleteAsset as effect_gov_delete_asset } from '../../metadata/effects/gov-delete-asset.ts'
+import { runGovEditStructuredText as effect_gov_edit_structured_text } from '../../metadata/effects/gov-edit-structured-text.ts'
 import { runGovSaveAsset as effect_gov_save_asset } from '../../metadata/effects/gov-save-asset.ts'
 import { runGovConfirmShip as effect_gov_confirm_ship } from '../../metadata/effects/gov-confirm-ship.ts'
 import { runCopyTokenName as effect_copy_token_name } from '../../metadata/effects/copy-token-name.ts'
@@ -1412,6 +1413,15 @@ export const run_gov_delete_asset = (detail?: unknown, signal?: AbortSignal) => 
   return effect_gov_delete_asset({
     detail: detail as never,
     stores: { session: store_session, catalog: store_catalog },
+    resources: { catalog: resource_catalog } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_gov_edit_structured_text = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_gov_edit_structured_text({
+    detail: detail as never,
+    stores: { session: store_session, ui: store_ui },
     resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal

@@ -732,22 +732,70 @@
                                   {
                                     "id": "gov-structured-theme-table-c-dark",
                                     "part": "shadcn:table-cell",
-                                    "props": {
-                                      "text": {
-                                        "$item": "dark"
-                                      },
-                                      "placeholder": "—"
-                                    }
+                                    "children": [
+                                      {
+                                        "id": "gov-structured-theme-table-c-dark-input",
+                                        "part": "shadcn:cell-input",
+                                        "props": {
+                                          "rowKey": {
+                                            "$item": "id"
+                                          },
+                                          "column": "dark",
+                                          "value": {
+                                            "$item": "dark"
+                                          }
+                                        },
+                                        "on": {
+                                          "change": {
+                                            "steps": [
+                                              {
+                                                "effect": "gov-edit-structured-text",
+                                                "args": {
+                                                  "table": "theme",
+                                                  "change": {
+                                                    "$event": true
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    ]
                                   },
                                   {
                                     "id": "gov-structured-theme-table-c-light",
                                     "part": "shadcn:table-cell",
-                                    "props": {
-                                      "text": {
-                                        "$item": "light"
-                                      },
-                                      "placeholder": "—"
-                                    }
+                                    "children": [
+                                      {
+                                        "id": "gov-structured-theme-table-c-light-input",
+                                        "part": "shadcn:cell-input",
+                                        "props": {
+                                          "rowKey": {
+                                            "$item": "id"
+                                          },
+                                          "column": "light",
+                                          "value": {
+                                            "$item": "light"
+                                          }
+                                        },
+                                        "on": {
+                                          "change": {
+                                            "steps": [
+                                              {
+                                                "effect": "gov-edit-structured-text",
+                                                "args": {
+                                                  "table": "theme",
+                                                  "change": {
+                                                    "$event": true
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    ]
                                   }
                                 ]
                               }
@@ -868,22 +916,70 @@
                                   {
                                     "id": "gov-structured-messages-table-c-zh",
                                     "part": "shadcn:table-cell",
-                                    "props": {
-                                      "text": {
-                                        "$item": "zh"
-                                      },
-                                      "placeholder": "—"
-                                    }
+                                    "children": [
+                                      {
+                                        "id": "gov-structured-messages-table-c-zh-input",
+                                        "part": "shadcn:cell-input",
+                                        "props": {
+                                          "rowKey": {
+                                            "$item": "id"
+                                          },
+                                          "column": "zh",
+                                          "value": {
+                                            "$item": "zh"
+                                          }
+                                        },
+                                        "on": {
+                                          "change": {
+                                            "steps": [
+                                              {
+                                                "effect": "gov-edit-structured-text",
+                                                "args": {
+                                                  "table": "messages",
+                                                  "change": {
+                                                    "$event": true
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    ]
                                   },
                                   {
                                     "id": "gov-structured-messages-table-c-en",
                                     "part": "shadcn:table-cell",
-                                    "props": {
-                                      "text": {
-                                        "$item": "en"
-                                      },
-                                      "placeholder": "—"
-                                    }
+                                    "children": [
+                                      {
+                                        "id": "gov-structured-messages-table-c-en-input",
+                                        "part": "shadcn:cell-input",
+                                        "props": {
+                                          "rowKey": {
+                                            "$item": "id"
+                                          },
+                                          "column": "en",
+                                          "value": {
+                                            "$item": "en"
+                                          }
+                                        },
+                                        "on": {
+                                          "change": {
+                                            "steps": [
+                                              {
+                                                "effect": "gov-edit-structured-text",
+                                                "args": {
+                                                  "table": "messages",
+                                                  "change": {
+                                                    "$event": true
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    ]
                                   }
                                 ]
                               }
@@ -958,12 +1054,36 @@
                                   {
                                     "id": "gov-structured-errors-table-c-message",
                                     "part": "shadcn:table-cell",
-                                    "props": {
-                                      "text": {
-                                        "$item": "message"
-                                      },
-                                      "placeholder": "—"
-                                    }
+                                    "children": [
+                                      {
+                                        "id": "gov-structured-errors-table-c-message-input",
+                                        "part": "shadcn:cell-input",
+                                        "props": {
+                                          "rowKey": {
+                                            "$item": "id"
+                                          },
+                                          "column": "message",
+                                          "value": {
+                                            "$item": "message"
+                                          }
+                                        },
+                                        "on": {
+                                          "change": {
+                                            "steps": [
+                                              {
+                                                "effect": "gov-edit-structured-text",
+                                                "args": {
+                                                  "table": "errors",
+                                                  "change": {
+                                                    "$event": true
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    ]
                                   }
                                 ]
                               }
