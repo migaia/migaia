@@ -401,11 +401,7 @@ export class GovernanceRoutes {
           bump,
           channel,
           ...(typeof payload.changelog === 'string' ? { changelog: payload.changelog } : {}),
-          ...(payload.dryRun === true ? { dryRun: true } : {}),
-          ...(typeof payload.name === 'string' ? { name: payload.name } : {}),
-          ...(typeof payload.fallbackVersion === 'string'
-            ? { fallbackVersion: payload.fallbackVersion }
-            : {})
+          ...(payload.dryRun === true ? { dryRun: true } : {})
         },
         context.principal.actor,
         context.now()

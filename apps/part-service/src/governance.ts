@@ -11,7 +11,6 @@
 import { createHash } from 'node:crypto'
 import {
   AssetKind,
-  buildDefineTemplate,
   DEFAULT_PLATFORM_INTEGRATIONS,
   extractDefineMetadataWithOxc
 } from '@migaia/part-host'
@@ -106,8 +105,6 @@ export type IGovernanceShipInput = {
   readonly changelog?: string
   /** When true the release is computed and answered but not stored. */
   readonly dryRun?: boolean
-  readonly name?: string
-  readonly fallbackVersion?: string
 }
 
 /** What one ship does: the asset as released, the version it replaces and the source diff. */
@@ -592,25 +589,17 @@ export class GovernanceService {
       input.kind,
       input.id
     )
-    /** Existing record if previously persisted. */
+    /** Stored record; only a saved asset can be shipped. */
     const existing = await kv.json<IGovernanceAssetRecord>(key)
-    /** Source code (existing or canonical template fallback). */
-    const source =
-      existing?.source ??
-      (JSON_ASSET_KINDS.has(input.kind)
-        ? `${JSON.stringify({ id: input.id, kind: input.kind }, null, 2)}\n`
-        : buildDefineTemplate(input.kind, input.id))
-    /** Extracted metadata for TypeScript sources. */
-    const extracted = JSON_ASSET_KINDS.has(input.kind) ? null : extractDefineMetadataWithOxc(source)
+    if (existing === undefined) throw new CatalogFailure(Code.assetNotFound)
+    /** Source being released. */
+    const source = existing.source
     /** Bumped semantic version. */
-    const nextVersion = bumpSemver(
-      existing?.version ?? input.fallbackVersion ?? '1.0.0',
-      input.bump
-    )
+    const nextVersion = bumpSemver(existing.version, input.bump)
     /** Content digest of this release. */
     const digest = sha256Text(`${source}@${nextVersion}:${input.channel}`)
     /** Releases before this one. */
-    const earlier = existing?.releases ?? []
+    const earlier = existing.releases ?? []
     /** The release being shipped. */
     const release: IGovernanceRelease = {
       version: nextVersion,
@@ -622,27 +611,10 @@ export class GovernanceService {
     }
     /** Updated shipped record. */
     const shipped: IGovernanceAssetRecord = {
-      id: input.id,
-      kind: existing?.kind ?? (extracted?.valid ? extracted.kind : input.kind),
-      scope: input.scope,
-      ...(target.workspace !== undefined ? { workspace: target.workspace } : {}),
-      ...(target.project !== undefined ? { project: target.project } : {}),
-      name: existing?.name ?? input.name ?? input.id,
+      ...existing,
       version: nextVersion,
       digest,
-      source,
-      defineCall:
-        existing?.defineCall ??
-        (extracted?.valid
-          ? extracted.defineCall
-          : JSON_ASSET_KINDS.has(input.kind)
-            ? `${input.kind}Json`
-            : `define${input.kind}`),
-      exports: existing?.exports ?? (extracted?.valid ? extracted.exports : []),
-      extracted:
-        existing?.extracted ?? (extracted?.valid ? extracted.metadata : { kind: input.kind }),
       channel: input.channel,
-      ...(input.scope === 'platform' ? { readOnly: true } : {}),
       updatedAt: now,
       updatedBy: actor,
       releases: [...earlier, release],
@@ -656,7 +628,7 @@ export class GovernanceService {
     return {
       asset: shipped,
       ...(fromVersion !== undefined ? { fromVersion } : {}),
-      diff: diffTextLines(existing?.releasedSource ?? '', source),
+      diff: diffTextLines(existing.releasedSource ?? '', source),
       dryRun
     }
   }
