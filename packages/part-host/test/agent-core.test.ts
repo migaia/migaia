@@ -301,6 +301,18 @@ describe('agent-first core: addresses, loc, find, catalog, contracts, schema, an
       { properties?: Record<string, { enum?: string[] }> }
     >
     expect(defs.PageNode.properties?.part.enum).toContain('order-table')
+    // A page title is a literal or a message reference, as the page type allows.
+    expect((pageSchema.properties as { title: unknown }).title).toEqual({
+      anyOf: [
+        { type: 'string' },
+        {
+          type: 'object',
+          required: ['$t'],
+          properties: { $t: { type: 'string' }, args: { type: 'object' } },
+          additionalProperties: false
+        }
+      ]
+    })
 
     // PROP_ANY_FORBIDDEN warning on undocumented `any`, but NOT on `documentedAny` with reason.
     const findings = checkProject(project, { scope: 'part:order-table' })
