@@ -17,6 +17,9 @@ import { CONSOLE, Harness, key } from './identity/harness.ts'
 /** Workspace root containing `examples/` and `apps/`. */
 const REPO_ROOT = resolve(import.meta.dirname, '../../..')
 
+/** Address the Demo is seeded for; not the default one written in the example source. */
+const SERVICE = 'http://127.0.0.1:4555'
+
 /** Open catalog harnesses closed after each test. */
 const open: Harness[] = []
 
@@ -47,7 +50,7 @@ describe('Demo tenant seeding via partom push + dev read-only access', () => {
 
     // 1. First seed run pushes all 5 playground projects via real `syncPush` (`PUT .../tree`) + builds + publishes `dev`.
     const first = await seedDemoCatalog({
-      serviceUrl: 'http://127.0.0.1:4100',
+      serviceUrl: SERVICE,
       origin: CONSOLE,
       repoRoot: REPO_ROOT,
       fetchImpl: localFetch
@@ -142,10 +145,14 @@ describe('Demo tenant seeding via partom push + dev read-only access', () => {
     expect(devAppRes.text).toContain('<!DOCTYPE html>')
     expect(devAppRes.text).toContain('oklch(0.165 0.018 262)')
     expect(devAppRes.text).toContain('data-page-tab=')
+    // The product admin reads its data from the seeding service, not from the address in the repo.
+    expect(devAppRes.text).toContain(`${SERVICE}/demo/admin`)
+    expect(devAppRes.text).not.toContain('/__api/admin')
+    expect(devAppRes.text).not.toContain('127.0.0.1:4100')
 
     // 2. Second seed run is fully idempotent: same tenant, same revs, same buildIds.
     const second = await seedDemoCatalog({
-      serviceUrl: 'http://127.0.0.1:4100',
+      serviceUrl: SERVICE,
       origin: CONSOLE,
       repoRoot: REPO_ROOT,
       fetchImpl: localFetch
