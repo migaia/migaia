@@ -321,7 +321,9 @@ export class PageAgent {
   #check(request: IAgentActRequest): IAgentEvent | ICodedError {
     /** Mounted target. */
     const target = this.#registry.find(request.address, request.itemIndex)
-    if (target === undefined)
+    /** Outer element; a node the page does not show is unknown, as in a snapshot. */
+    const element = target?.element() ?? null
+    if (target === undefined || element === null || !element.isConnected)
       return agentError(
         CoreErrorCode.AGENT_TARGET_UNKNOWN,
         coreErrorText.agentTargetUnknown(targetKey(request.address, request.itemIndex))
@@ -335,9 +337,7 @@ export class PageAgent {
         CoreErrorCode.AGENT_ACTION_UNTRUSTED,
         coreErrorText.agentActionUntrusted(request.address, request.event)
       )
-    /** Outer element. */
-    const element = target.element()
-    if (element !== null && isDisabled(namingElement(element)))
+    if (isDisabled(namingElement(element)))
       return agentError(
         CoreErrorCode.AGENT_ACTION_DENIED,
         coreErrorText.agentActionDenied(request.address, request.event)
