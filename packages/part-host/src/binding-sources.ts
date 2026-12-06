@@ -234,6 +234,12 @@ function streamSnapshotShape(data: ITypeShape): ITypeShape {
   }
 }
 
+/** Shapes of the snapshot fields that describe the request rather than the result, by path. */
+const REQUEST_FIELD_SHAPES: Readonly<Record<string, ITypeShape>> = {
+  status: SNAPSHOT_STATUS_SHAPE,
+  'connection.state': CONNECTION_STATE_SHAPE
+}
+
 /** Prop type that takes a whole resource snapshot (a table's `source`). */
 const RESOURCE_PROP = 'resource'
 
@@ -273,7 +279,10 @@ export function bindingShape(
     const { res, op, path } = splitResource(binding)
     /** Path below the operation result; undefined for a request field. */
     const below = resultPath(path)
-    if (below === undefined) return UNKNOWN_SHAPE
+    if (below === undefined)
+      return Object.hasOwn(REQUEST_FIELD_SHAPES, path)
+        ? (REQUEST_FIELD_SHAPES[path] as ITypeShape)
+        : UNKNOWN_SHAPE
     return shapeAtPath(shapeAtPath(unitShape(input, 'resource', res), op), below)
   }
   return UNKNOWN_SHAPE

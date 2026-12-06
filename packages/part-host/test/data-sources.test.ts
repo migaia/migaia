@@ -372,7 +372,7 @@ describe('resource sources read the snapshot data', () => {
     expect(entryOf(groups, 'resource:row-api.list')?.binding).toEqual({ resource: 'row-api.list' })
   })
 
-  it('types the data path of a snapshot and leaves its state fields unknown', () => {
+  it('types the data path and the request status of a snapshot, other state fields unknown', () => {
     /** Unit types of the fixture resource. */
     const unitTypes = {
       'resource:row-api': {
@@ -389,6 +389,9 @@ describe('resource sources read the snapshot data', () => {
     expect(typeLabel(bindingShape({ unitTypes }, { resource: 'row-api.list.data' }))).toBe('{…}[]')
     expect(
       typeLabel(bindingShape({ unitTypes }, { resource: 'row-api.list', select: 'status' }))
+    ).toBe("'loading' | 'ready' | 'error'")
+    expect(
+      typeLabel(bindingShape({ unitTypes }, { resource: 'row-api.list', select: 'error' }))
     ).toBe('unknown')
   })
 
