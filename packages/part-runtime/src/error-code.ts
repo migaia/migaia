@@ -64,7 +64,14 @@ export const CoreErrorCode = {
    * A stream fold function threw for one event. Reported only: the previous data is kept and the
    * connection stays open. `cause` is the thrown error.
    */
-  STREAM_FOLD_FAILED: 'STREAM_FOLD_FAILED'
+  STREAM_FOLD_FAILED: 'STREAM_FOLD_FAILED',
+  /**
+   * `send` was called on a stream that cannot send now: it is not a WebSocket stream, its
+   * connection is not open, or a text stream got a value that is not a string. Thrown as a native
+   * `TypeError`; nothing is sent. The caller waits for `connection.state === 'open'` or fixes the
+   * message.
+   */
+  STREAM_SEND_UNAVAILABLE: 'STREAM_SEND_UNAVAILABLE'
 } as const
 
 /** Union of all core runtime error code strings. */

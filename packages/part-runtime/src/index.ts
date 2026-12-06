@@ -181,6 +181,16 @@ export {
 } from './sse.ts'
 export { SSE_CONTENT_TYPE, SseHeader } from './sse-text.ts'
 export {
+  browserWebSocket,
+  getWsFeature,
+  setWsFeature,
+  toWebSocketUrl,
+  type IWsChannel,
+  type IWsFeature,
+  type IWsRequest
+} from './ws.ts'
+export { WsCloseCode } from './ws-text.ts'
+export {
   Store,
   applyStatePatch,
   createExternalStoreHandle,

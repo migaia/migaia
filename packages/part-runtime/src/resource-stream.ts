@@ -5,7 +5,13 @@
  * reopen. Error messages carry only the operation id and event number; request and event contents
  * stay on `cause` or out of the error entirely.
  */
-import { CoreErrorCode, createCoreError, reportError } from './error-code.ts'
+import {
+  CORE_ERROR_SOURCE,
+  CoreErrorCode,
+  createCoreError,
+  reportError,
+  type ICodedError
+} from './error-code.ts'
 import { applyRequestInterceptors, type IHttpInterceptorRequest } from './http-api.ts'
 import {
   invalidateResourceTags,
@@ -17,6 +23,7 @@ import {
 import { getSseFeature, type IRawSseEvent, type ISseOutcome, type ISseSink } from './sse.ts'
 import { SseHeader } from './sse-text.ts'
 import { coreErrorText } from './text.ts'
+import { getWsFeature, type IWsChannel } from './ws.ts'
 
 /** Context given to the open function before every connection. */
 export type IStreamOpContext = {
@@ -61,6 +68,10 @@ export type IResourceStreamOptions<T, P> = {
   readonly invalidatesTags?: readonly string[]
   /** Reconnect settings. */
   readonly retry?: IStreamRetry
+  /** `sse` (default) or `websocket`; WebSocket streams skip request interceptors and can send. */
+  readonly transport?: 'sse' | 'websocket'
+  /** WebSocket sub-protocols; ignored by SSE streams. */
+  readonly protocols?: readonly string[]
 }
 
 /** Default first reconnect wait in milliseconds. */
@@ -93,9 +104,20 @@ function withLastEventId(request: IStreamRequest, lastEventId: string | undefine
     url: request.url,
     options: {
       ...request.options,
-      headers: { ...request.options.headers, [SseHeader.lastEventId]: lastEventId }
+      headers: {
+        ...request.options.headers,
+        [SseHeader.lastEventId]: lastEventId
+      }
     }
   }
+}
+
+/** Coded `TypeError` thrown by `send` for stream `id`; `reason` comes from the text table. */
+function sendUnavailable(id: string, reason: string): ICodedError {
+  return Object.assign(new TypeError(coreErrorText.streamSendUnavailable(id, reason)), {
+    source: CORE_ERROR_SOURCE,
+    code: CoreErrorCode.STREAM_SEND_UNAVAILABLE
+  })
 }
 
 /** Wait before the next connection after the `attempt`-th consecutive failure. */
@@ -127,7 +149,10 @@ export class ResourceStream<T, P> implements IResourceSource<T> {
   /** Accepted event types. */
   readonly #accepted: ReadonlySet<string>
   /** Current snapshot. */
-  #snapshot: ISnapshot<T> = { status: 'loading', connection: { state: 'connecting', attempt: 0 } }
+  #snapshot: ISnapshot<T> = {
+    status: 'loading',
+    connection: { state: 'connecting', attempt: 0 }
+  }
   /** Subscribers notified on snapshot changes. */
   readonly #listeners = new Set<() => void>()
   /** Generation; bumped on close so late chunks and outcomes are dropped. */
@@ -154,6 +179,10 @@ export class ResourceStream<T, P> implements IResourceSource<T> {
   #serverRetryMs: number | undefined
   /** Events received over the stream's life; numbers events in error messages. */
   #eventCount = 0
+  /** Send channel of the current WebSocket connection; set only while one is connecting or open. */
+  #channel: IWsChannel | undefined
+  /** True once any WebSocket connection opened; later opens are reopens and invalidate. */
+  #openedOnce = false
 
   /** Creates a closed stream; it connects when the first subscriber arrives. */
   constructor(
@@ -176,6 +205,27 @@ export class ResourceStream<T, P> implements IResourceSource<T> {
 
   /** Streams start on subscription; nothing to do here. */
   ensure(): void {}
+
+  /**
+   * Sends `message` on the open WebSocket connection: JSON text, or the string as is on a `text`
+   * stream. Throws `STREAM_SEND_UNAVAILABLE` as a `TypeError` when the stream is not a WebSocket
+   * stream, the connection is not open, or a text stream gets a non-string; nothing is sent then.
+   */
+  send(message: unknown): void {
+    if (this.#options.transport !== 'websocket')
+      throw sendUnavailable(this.id, coreErrorText.streamSendNotWebSocket)
+    /** Channel of the open connection. */
+    const channel = this.#channel
+    if (channel === undefined || this.#snapshot.connection?.state !== 'open')
+      throw sendUnavailable(this.id, coreErrorText.streamSendNotOpen)
+    if (this.#options.parse === 'text') {
+      if (typeof message !== 'string')
+        throw sendUnavailable(this.id, coreErrorText.streamSendNotText)
+      channel.send(message)
+      return
+    }
+    channel.send(JSON.stringify(message))
+  }
 
   /** Closes the stream for good; later calls do nothing. */
   dispose(): void {
@@ -228,6 +278,7 @@ export class ResourceStream<T, P> implements IResourceSource<T> {
     this.#clearRetryTimer()
     this.#controller?.abort()
     this.#controller = undefined
+    this.#channel = undefined
     this.#setConnection('closed')
   }
 
@@ -240,8 +291,12 @@ export class ResourceStream<T, P> implements IResourceSource<T> {
       lastEventId === undefined
         ? { attempt: this.#attempt }
         : { lastEventId, attempt: this.#attempt }
-    this.#invalidateOnOpen = lastEventId !== undefined
     this.#gotChunk = false
+    if (this.#options.transport === 'websocket') {
+      this.#connectWebSocket(seq, ctx)
+      return
+    }
+    this.#invalidateOnOpen = lastEventId !== undefined
     /** Request after interceptors. */
     let request: IStreamRequest
     try {
@@ -263,9 +318,42 @@ export class ResourceStream<T, P> implements IResourceSource<T> {
     getSseFeature().open(request, sink, controller.signal)
   }
 
+  /**
+   * Opens a WebSocket connection to the address the open function builds. Request interceptors do
+   * not run: a socket carries no request headers. Every open after the first invalidates.
+   */
+  #connectWebSocket(seq: number, ctx: IStreamOpContext): void {
+    /** Request from the open function; only its URL is used. */
+    let request: IStreamRequest
+    try {
+      request = this.#open(ctx)
+    } catch (error) {
+      this.#fail(CoreErrorCode.STREAM_CONNECT_FAILED, error)
+      return
+    }
+    this.#invalidateOnOpen = this.#openedOnce
+    /** Abort handle of this connection. */
+    const controller = new AbortController()
+    this.#controller = controller
+    /** Sink routing this connection's callbacks to the stream. */
+    const sink: ISseSink = {
+      opened: () => this.#onOpened(seq),
+      events: (batch, retryMs) => this.#onEvents(seq, batch, retryMs),
+      finished: (outcome) => this.#onFinished(seq, outcome)
+    }
+    /** Transport protocols. */
+    const protocols = this.#options.protocols ?? []
+    try {
+      this.#channel = getWsFeature().open({ url: request.url, protocols }, sink, controller.signal)
+    } catch (error) {
+      this.#fail(CoreErrorCode.STREAM_CONNECT_FAILED, error)
+    }
+  }
+
   /** Marks the connection open and, when resuming, invalidates once. */
   #onOpened(seq: number): void {
     if (seq !== this.#seq) return
+    this.#openedOnce = true
     this.#setConnection('open')
     if (!this.#invalidateOnOpen) return
     this.#invalidateOnOpen = false
@@ -307,7 +395,11 @@ export class ResourceStream<T, P> implements IResourceSource<T> {
         appended,
         this.#options.maxItems ?? appended.length
       ) as T
-    this.#set({ status: 'ready', data: data as T, connection: this.#connection('open') })
+    this.#set({
+      status: 'ready',
+      data: data as T,
+      connection: this.#connection('open')
+    })
     this.#invalidate()
   }
 
@@ -356,6 +448,7 @@ export class ResourceStream<T, P> implements IResourceSource<T> {
   #onFinished(seq: number, outcome: ISseOutcome): void {
     if (seq !== this.#seq) return
     this.#controller = undefined
+    this.#channel = undefined
     if (outcome.kind === 'stopped') {
       this.#active = false
       this.#setConnection('closed')
@@ -387,14 +480,20 @@ export class ResourceStream<T, P> implements IResourceSource<T> {
       this.#serverRetryMs,
       this.#options.retry ?? {}
     )
-    this.#set({ ...this.#snapshot, connection: this.#connection('reconnecting', wait) })
+    this.#set({
+      ...this.#snapshot,
+      connection: this.#connection('reconnecting', wait)
+    })
     this.#retryTimer = setTimeout(this.#onRetryTimer, wait)
   }
 
   /** Starts the delayed reconnect. */
   #onRetryTimer = (): void => {
     this.#retryTimer = undefined
-    this.#set({ ...this.#snapshot, connection: this.#connection('reconnecting') })
+    this.#set({
+      ...this.#snapshot,
+      connection: this.#connection('reconnecting')
+    })
     void this.#connect(this.#seq)
   }
 
@@ -404,6 +503,7 @@ export class ResourceStream<T, P> implements IResourceSource<T> {
     this.#clearRetryTimer()
     this.#controller?.abort()
     this.#controller = undefined
+    this.#channel = undefined
     /** Message naming only the operation. */
     const message =
       code === CoreErrorCode.STREAM_RETRY_EXHAUSTED

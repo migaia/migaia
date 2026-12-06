@@ -51,6 +51,19 @@ export const coreErrorText = {
   streamNotEventStream(status: number): string {
     return `Stream response with status ${status} is not an event stream`
   },
+  /**
+   * Thrown by `send` when stream `id` cannot send; `reason` says why in plain words. The message
+   * itself is never quoted, so no user content reaches logs.
+   */
+  streamSendUnavailable(id: string, reason: string): string {
+    return `Stream "${id}" cannot send: ${reason}`
+  },
+  /** Reason of `streamSendUnavailable` for a stream that is not a WebSocket stream. */
+  streamSendNotWebSocket: 'only WebSocket streams send messages',
+  /** Reason of `streamSendUnavailable` while the connection is not open. */
+  streamSendNotOpen: 'the connection is not open',
+  /** Reason of `streamSendUnavailable` for a non-string message on a text stream. */
+  streamSendNotText: 'a text stream sends only strings',
   /** Thrown into a stream snapshot after `attempts` consecutive failed connections. */
   streamRetryExhausted(id: string, attempts: number): string {
     return `Stream "${id}" stopped after ${attempts} failed connection attempts`
