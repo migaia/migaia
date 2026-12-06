@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import {
+  bindingShape,
   bindingSourceUnits,
   listBindingSources,
   projectUnitTypes,
@@ -20,6 +21,8 @@ import {
 let root = ''
 /** Source groups of the page node. */
 let groups: readonly IBindingSourceGroup[] = []
+/** Unit types of the project. */
+let unitTypes: ReturnType<typeof projectUnitTypes> = {}
 
 /** Project files by relative path. */
 const FILES: Readonly<Record<string, string>> = {
@@ -55,10 +58,11 @@ beforeAll(async () => {
   }
   /** Scanned project. */
   const project = await scanProject(root)
+  unitTypes = projectUnitTypes(project)
   groups =
     listBindingSources({
       units: bindingSourceUnits(project),
-      unitTypes: projectUnitTypes(project),
+      unitTypes,
       page: project.pages.find((p) => p.id === 'home') as { root: IPageNode },
       nodeId: 'home-box'
     }) ?? []
@@ -111,6 +115,18 @@ describe('stream operation sources', () => {
       binding: { resource: 'orders-api.latest', select: 'data.status' }
     })
     expect(all.get('resource:orders-api.log.data')?.type).toBe('string')
+  })
+
+  it('give a binding to status or connection state the same value set as its entry', () => {
+    expect(
+      bindingShape({ unitTypes }, { resource: 'orders-api.events', select: 'status' })
+    ).toEqual({ kind: 'union', text: "'loading' | 'ready' | 'error'" })
+    expect(
+      bindingShape({ unitTypes }, { resource: 'orders-api.events', select: 'connection.state' })
+    ).toEqual({ kind: 'union', text: "'connecting' | 'open' | 'reconnecting' | 'closed'" })
+    expect(bindingShape({ unitTypes }, { resource: 'orders-api.latest.data.status' })).toEqual({
+      kind: 'string'
+    })
   })
 
   it('leave read operations as before', () => {
