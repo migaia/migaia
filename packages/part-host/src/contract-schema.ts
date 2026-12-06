@@ -181,6 +181,19 @@ export function buildUnitContractSchema(
   }
 }
 
+/** Schema of a page title: a literal, or a message reference with optional arguments. */
+const PAGE_TITLE_SCHEMA = {
+  anyOf: [
+    { type: 'string' },
+    {
+      type: 'object',
+      required: ['$t'],
+      properties: { $t: { type: 'string' }, args: { type: 'object' } },
+      additionalProperties: false
+    }
+  ]
+} as const
+
 /**
  * Generates a per-project JSON Schema (`part.pages.schema.json`) knowing every registered part id,
  * prop name, event name, store id, derive id, resource id, context id, model id, and effect id.
@@ -224,7 +237,7 @@ export function generatePageJsonSchema(project: IProject): Record<string, unknow
       $schema: { type: 'string' },
       id: { type: 'string', minLength: 1 },
       route: { type: 'string' },
-      title: { type: 'string' },
+      title: PAGE_TITLE_SCHEMA,
       ...(layoutIds.length > 0
         ? { layout: { type: 'string', enum: layoutIds } }
         : { layout: { type: 'string' } }),

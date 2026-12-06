@@ -4,6 +4,13 @@ import { defineMessages } from '@migaia/part-host'
 export const adminMessages = {
   en: {
     brandTitle: 'Acme Commerce Back Office',
+    pageTitleCategories: 'Categories & Variations',
+    pageTitleDashboard: 'Commerce Dashboard',
+    pageTitleNotFound: 'Page Not Found',
+    pageTitleOrders: 'Orders',
+    pageTitleProductDetail: 'Product Detail & SKUs',
+    pageTitleProducts: 'Product List',
+    pageTitlePromotions: 'Promotion Campaigns',
     sidebarTitle: 'Back Office',
     sidebarHide: 'Hide',
     toggleSidebar: 'Sidebar',
@@ -48,6 +55,13 @@ export const adminMessages = {
   },
   zh: {
     brandTitle: 'Acme 电商运营后台',
+    pageTitleCategories: '类目与规格',
+    pageTitleDashboard: '运营总览',
+    pageTitleNotFound: '页面不存在',
+    pageTitleOrders: '履约订单',
+    pageTitleProductDetail: '商品详情与 SKU',
+    pageTitleProducts: '商品目录',
+    pageTitlePromotions: '促销活动',
     sidebarTitle: '运营后台',
     sidebarHide: '收起',
     toggleSidebar: '侧栏',

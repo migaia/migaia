@@ -2,7 +2,7 @@
   "id": "categories",
   "route": "/categories",
   "parent": "admin-layout",
-  "title": "Categories & Variations",
+  "title": { "$t": "admin:pageTitleCategories" },
   "root": {
     "id": "categories-root",
     "part": "shadcn:stack",

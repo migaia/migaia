@@ -2,7 +2,7 @@
   "id": "promotions",
   "route": "/promotions",
   "parent": "admin-layout",
-  "title": "Promotion Campaigns",
+  "title": { "$t": "admin:pageTitlePromotions" },
   "root": {
     "id": "promotions-root",
     "part": "shadcn:stack",

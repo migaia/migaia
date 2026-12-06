@@ -1,7 +1,7 @@
 {
   "id": "admin-layout",
   "route": "/",
-  "title": "Acme Commerce Back Office",
+  "title": { "$t": "admin:brandTitle" },
   "lazy": false,
   "root": {
     "id": "admin-prefs-ctx",

@@ -3,7 +3,7 @@
   "id": "orders",
   "route": "/orders",
   "parent": "admin-layout",
-  "title": "Orders",
+  "title": { "$t": "admin:pageTitleOrders" },
   "root": {
     "id": "orders-root",
     "part": "shadcn:stack",

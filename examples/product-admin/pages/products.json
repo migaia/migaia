@@ -2,7 +2,7 @@
   "id": "products",
   "route": "/products",
   "parent": "admin-layout",
-  "title": "Products Catalog",
+  "title": { "$t": "admin:pageTitleProducts" },
   "root": {
     "id": "products-root",
     "part": "shadcn:stack",

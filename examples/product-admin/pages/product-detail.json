@@ -2,7 +2,7 @@
   "id": "product-detail",
   "route": "/products/:id",
   "parent": "admin-layout",
-  "title": "Product Detail & SKUs",
+  "title": { "$t": "admin:pageTitleProductDetail" },
   "loader": "products-api.detail",
   "action": "product-save-action",
   "leaveGuard": "sku-editor.dirty",

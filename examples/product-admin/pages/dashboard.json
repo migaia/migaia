@@ -2,7 +2,7 @@
   "id": "dashboard",
   "route": "/dashboard",
   "parent": "admin-layout",
-  "title": "Commerce Dashboard",
+  "title": { "$t": "admin:pageTitleDashboard" },
   "root": {
     "id": "dashboard-root",
     "part": "shadcn:stack",
