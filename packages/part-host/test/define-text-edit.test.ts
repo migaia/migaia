@@ -57,6 +57,22 @@ describe('setDefineConfigText', () => {
     expect(next.split('\n')[5]).toBe(`    zh: { title: '示例标题' },`)
   })
 
+  it('adds a missing last key to the object that holds the row', () => {
+    /** Light theme without `--text` gains it after its last token. */
+    const next = setDefineConfigText(THEME, ['tokens', 'light', '--text'], '#111')
+    expect(next).toBe(
+      THEME.replace(
+        `light: { '--bg': 'oklch(0.985 0.004 250)' }`,
+        `light: { '--bg': 'oklch(0.985 0.004 250)', '--text': '#111' }`
+      )
+    )
+    /** An empty locale gains its first key, unquoted when it is an identifier. */
+    const empty = MESSAGES.replace("zh: { title: '示例标题' }", 'zh: {}')
+    expect(setDefineConfigText(empty, ['locales', 'zh', 'title'], '标题')).toBe(
+      MESSAGES.replace("zh: { title: '示例标题' }", "zh: { title: '标题' }")
+    )
+  })
+
   it('refuses a path that does not exist or does not end at a text', () => {
     expect(() => setDefineConfigText(THEME, ['tokens', 'dim', '--bg'], 'x')).toThrow(
       expect.objectContaining({ code: 'EDIT_TARGET_NOT_FOUND' })
