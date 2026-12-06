@@ -6,36 +6,36 @@ See the [README](./README.en.md) for what the package is for. The host depends o
 
 ## Find by scenario
 
-| Problem                                                                                  | API                                                 | Section                                                                            |
-| ---------------------------------------------------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Load a blueprint and get its issue list                                                  | `createPartHost`, `blueprint.load`                  | [Load a blueprint](#load-a-blueprint)                                              |
-| An editor changes one field; do not recompute the whole tree                             | `blueprint.patch`                                   | [Recompute only changed addresses](#recompute-only-changed-addresses)              |
-| Give every button the team's default configuration                                       | `defineEnhancer`                                    | [Fill defaults with an enhancer](#fill-defaults-with-an-enhancer)                  |
-| A value computed from other state                                                        | `defineDerive`                                      | [Derive values from state](#derive-values-from-state)                              |
-| Call an API and write state on click                                                     | `defineEffect`                                      | [Side effects from events](#side-effects-from-events)                              |
-| A click in a list row must know which row                                                | `IEffectEvent.itemKey`                              | [List-row events](#list-row-events)                                                |
-| `aria-expanded` follows a popup's open state                                             | `behavior.aria.fromState`                           | [State-derived aria](#state-derived-aria)                                          |
-| Load a list from an API with loading, empty and error states                             | `defineResource`, `host.resources`                  | [Data resources and models](#data-resources-and-models)                            |
-| Write backend APIs as a data table; the host sends every request                         | `defineHttpApi`, `httpApis`                         | [Request layer](#request-layer-interface-tables-interceptors-and-resource-engines) |
-| Add an auth header, a signature or a shared retry to every request                       | `defineRequestInterceptor`                          | [Request interceptors](#request-interceptors)                                      |
-| Switch to TanStack Query or ahooks without changing page metadata                        | `defineResourceEngine`, `query` block               | [Resource engines and read options](#resource-engines-and-read-options)            |
-| Show "N requests loading" in the header, read cached data                                | `query.fetching@1` and the other platform resources | [Platform query resources](#platform-query-resources)                              |
-| Toast after a successful request, roll back on failure                                   | `query:*`, `mutation:*` events                      | [Request lifecycle events](#request-lifecycle-events)                              |
-| Load the next page at the end of a list; suspend rendering until data is ready           | `mode: 'infinite'`, `'suspense'`                    | [Read modes](#read-modes)                                                          |
-| One click changes several places of one state and notifies once                          | `state.patch@1`, `applyStatePatch`                  | [Slice updates](#slice-updates-statepatch1)                                        |
-| A step should run when idle, before the next frame or after yielding                     | a step's `schedule`, `defineScheduler`              | [Effect scheduling](#effect-scheduling-a-steps-schedule)                           |
-| Cart and session live in your own store; the UI reads and writes it                      | `defineStateStore`, `composeStore`                  | [Bring your own store](#bring-your-own-store)                                      |
-| Type hints for addresses and state paths in effects                                      | `IPartTypeRegistry`                                 | [Generated types](#generated-types)                                                |
-| The shortest application entry                                                           | `createPartHost`, `host.ready`, `host.mount`        | [Application entry](#application-entry)                                            |
-| Give a plugin tunable options that can be set in several places                          | `definePartPluginFactory`                           | [Plugin factories and options](#plugin-factories-and-options)                      |
-| Several plugins always install and uninstall together                                    | `definePluginGroup`                                 | [Plugin groups](#plugin-groups)                                                    |
-| The CLI and the browser see the same catalog; development members stay out of production | `defineProject`                                     | [Project definitions](#project-definitions)                                        |
-| Mount only after the remote version is installed                                         | plugin `ready`, `host.ready()`                      | [Readiness](#readiness)                                                            |
-| Change a plugin's options at runtime                                                     | `host.configure`, `host.options`                    | [Changing options at runtime](#changing-options-at-runtime)                        |
-| A plugin defines a new kind of catalog entry                                             | `kinds`, `extensions`, `catalog.byKind`             | [Extension kinds](#extension-kinds)                                                |
-| A Feature's registration method must know which plugin calls it                          | `owner` of `onInstall`, `assertOwner`               | [Owner credentials](#owner-credentials)                                            |
-| An editor lists blueprints, reads their source, finds the blueprint of an address        | `blueprint.list`, `document`, `blueprintOf`         | [Reading loaded blueprints](#reading-loaded-blueprints)                            |
-| Remove a plugin; parts depending on it become unavailable                                | `host.unUse`                                        | [Replacing and removing plugins](#replacing-and-removing-plugins)                  |
+| Problem                                                    | API                                | Section                                              |
+| ---------------------------------------------------------- | ---------------------------------- | ---------------------------------------------------- |
+| Load a blueprint and get its issue list                    | `createPartHost`, `blueprint.load` | [Load a blueprint](#load-a-blueprint)                |
+| An editor changes one field; do not recompute the whole tree | `blueprint.patch`                | [Recompute only changed addresses](#recompute-only-changed-addresses) |
+| Give every button the team's default configuration        | `defineEnhancer`                   | [Fill defaults with an enhancer](#fill-defaults-with-an-enhancer) |
+| A value computed from other state                          | `defineDerive`                     | [Derive values from state](#derive-values-from-state) |
+| Call an API and write state on click                       | `defineEffect`                     | [Side effects from events](#side-effects-from-events) |
+| A click in a list row must know which row                  | `IEffectEvent.itemKey`              | [List-row events](#list-row-events)                  |
+| `aria-expanded` follows a popup's open state               | `behavior.aria.fromState`          | [State-derived aria](#state-derived-aria)            |
+| Load a list from an API with loading, empty and error states | `defineResource`, `host.resources` | [Data resources and models](#data-resources-and-models) |
+| Write backend APIs as a data table; the host sends every request | `defineHttpApi`, `httpApis` | [Request layer](#request-layer-interface-tables-interceptors-and-resource-engines) |
+| Add an auth header, a signature or a shared retry to every request | `defineRequestInterceptor` | [Request interceptors](#request-interceptors) |
+| Switch to TanStack Query or ahooks without changing page metadata | `defineResourceEngine`, `query` block | [Resource engines and read options](#resource-engines-and-read-options) |
+| Show "N requests loading" in the header, read cached data | `query.fetching@1` and the other platform resources | [Platform query resources](#platform-query-resources) |
+| Toast after a successful request, roll back on failure | `query:*`, `mutation:*` events | [Request lifecycle events](#request-lifecycle-events) |
+| Load the next page at the end of a list; suspend rendering until data is ready | `mode: 'infinite'`, `'suspense'` | [Read modes](#read-modes) |
+| One click changes several places of one state and notifies once | `state.patch@1`, `applyStatePatch` | [Slice updates](#slice-updates-statepatch1) |
+| A step should run when idle, before the next frame or after yielding | a step's `schedule`, `defineScheduler` | [Effect scheduling](#effect-scheduling-a-steps-schedule) |
+| Cart and session live in your own store; the UI reads and writes it | `defineStateStore`, `composeStore` | [Bring your own store](#bring-your-own-store) |
+| Type hints for addresses and state paths in effects        | `IPartTypeRegistry`                | [Generated types](#generated-types)                  |
+| The shortest application entry                             | `createPartHost`, `host.ready`, `host.mount` | [Application entry](#application-entry)    |
+| Give a plugin tunable options that can be set in several places | `definePartPluginFactory`     | [Plugin factories and options](#plugin-factories-and-options) |
+| Several plugins always install and uninstall together      | `definePluginGroup`                | [Plugin groups](#plugin-groups)                      |
+| The CLI and the browser see the same catalog; development members stay out of production | `defineProject` | [Project definitions](#project-definitions) |
+| Mount only after the remote version is installed           | plugin `ready`, `host.ready()`     | [Readiness](#readiness)                              |
+| Change a plugin's options at runtime                       | `host.configure`, `host.options`   | [Changing options at runtime](#changing-options-at-runtime) |
+| A plugin defines a new kind of catalog entry               | `kinds`, `extensions`, `catalog.byKind` | [Extension kinds](#extension-kinds)             |
+| A Feature's registration method must know which plugin calls it | `owner` of `onInstall`, `assertOwner` | [Owner credentials](#owner-credentials)   |
+| An editor lists blueprints, reads their source, finds the blueprint of an address | `blueprint.list`, `document`, `blueprintOf` | [Reading loaded blueprints](#reading-loaded-blueprints) |
+| Remove a plugin; parts depending on it become unavailable  | `host.unUse`                       | [Replacing and removing plugins](#replacing-and-removing-plugins) |
 
 ## Application entry
 
@@ -136,10 +136,7 @@ const remove = defineEffect({
   id: 'remove-row@1',
   run: (event, ctx) => {
     const rows = ctx.state.read('page.rows') as { id: string }[]
-    ctx.state.write(
-      'page.rows',
-      rows.filter((row) => row.id !== event.itemKey)
-    )
+    ctx.state.write('page.rows', rows.filter((row) => row.id !== event.itemKey))
   }
 })
 ```
@@ -166,11 +163,7 @@ const confirm = defineModifier({
   id: 'confirm@1',
   eventKinds: ['dom'],
   placement: false,
-  create: () => ({
-    handle: (event, next) => {
-      if (window.confirm('Sure?')) next()
-    }
-  })
+  create: () => ({ handle: (event, next) => { if (window.confirm('Sure?')) next() } })
 })
 ```
 
@@ -183,13 +176,7 @@ const card = defineFragment({
   id: 'card@1',
   args: z.object({ title: z.string() }),
   slots: ['body'],
-  node: {
-    tag: 'box@1',
-    children: [
-      { tag: 'text@1', id: 'heading', facets: { props: { text: { $prop: 'title' } } } },
-      { $slot: 'body' }
-    ]
-  }
+  node: { tag: 'box@1', children: [{ tag: 'text@1', id: 'heading', facets: { props: { text: { $prop: 'title' } } } }, { $slot: 'body' }] }
 })
 ```
 
@@ -206,14 +193,9 @@ const orders = defineResource({
   id: 'orders@1',
   params: z.object({ status: z.string() }),
   deps: { http: httpPlugin.getFeature('http') },
-  load: (params, { features, signal }) =>
-    features.http.request({ path: '/orders', query: params, signal }),
+  load: (params, { features, signal }) => features.http.request({ path: '/orders', query: params, signal }),
   commands: {
-    create: {
-      args: z.object({ customer: z.string().min(1) }),
-      run: (args, { features }) =>
-        features.http.request({ method: 'POST', path: '/orders', body: args })
-    }
+    create: { args: z.object({ customer: z.string().min(1) }), run: (args, { features }) => features.http.request({ method: 'POST', path: '/orders', body: args }) }
   }
 })
 ```
@@ -232,22 +214,8 @@ const ordersApi = defineHttpApi({
   id: 'orders@1',
   baseUrl: 'https://api.example.com',
   operations: {
-    list: {
-      kind: 'read',
-      method: 'GET',
-      path: '/orders',
-      params: { query: ['status'] },
-      args: { type: 'object', properties: { status: { type: 'string' } } },
-      tags: ['orders']
-    },
-    create: {
-      kind: 'write',
-      method: 'POST',
-      path: '/orders',
-      params: { body: 'json' },
-      args: { type: 'object', properties: { body: { type: 'object' } } },
-      invalidates: ['orders']
-    }
+    list: { kind: 'read', method: 'GET', path: '/orders', params: { query: ['status'] }, args: { type: 'object', properties: { status: { type: 'string' } } }, tags: ['orders'] },
+    create: { kind: 'write', method: 'POST', path: '/orders', params: { body: 'json' }, args: { type: 'object', properties: { body: { type: 'object' } } }, invalidates: ['orders'] }
   }
 })
 
@@ -268,9 +236,7 @@ const auth = defineRequestInterceptor({
   stage: 'auth',
   deps: { session: sessionPlugin.getFeature('session') },
   onRequest: (request, { features, meta }) =>
-    (meta as { skipAuth?: boolean } | undefined)?.skipAuth
-      ? request
-      : { ...request, headers: { ...request.headers, authorization: features.session.token() } },
+    (meta as { skipAuth?: boolean } | undefined)?.skipAuth ? request : { ...request, headers: { ...request.headers, authorization: features.session.token() } },
   onError: async (error, request, { retry, features }) => {
     await features.session.refresh()
     return retry(request) // at most 3 retries per original request, then REQUEST_RETRY_EXHAUSTED
@@ -298,22 +264,18 @@ A binding's `query.mode` picks how it reads:
 
 The platform plugin registers seven resources. They are bound like any resource, but the host computes them from the current engine and they never start a read:
 
-| Resource                 | Params                                                | Data                                                                                      |
-| ------------------------ | ----------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `query.fetching@1`       | `{ filter? }`                                         | Number of entries reading now                                                             |
-| `query.mutating@1`       | `{ filter?: { mutation, exact, status, predicate } }` | Number of running writes                                                                  |
-| `query.mutation-state@1` | `{ filter?, select? }`                                | Write states; each mapped through the `select` derive when given                          |
-| `query.data@1`           | `{ target }` or `{ filter }`                          | Cached data of one entry; with a filter, a list of `{ resource, params, key, data }`      |
-| `query.state@1`          | `{ target }`                                          | Full snapshot of one entry (`idle` when nothing is cached)                                |
-| `query.restoring@1`      | none                                                  | Whether the engine is restoring a persisted cache                                         |
-| `query.combine@1`        | `{ resources: [{ resource, params }], combine? }`     | Combined read: once every member is ready, the snapshot list goes to the `combine` derive |
+| Resource | Params | Data |
+|---|---|---|
+| `query.fetching@1` | `{ filter? }` | Number of entries reading now |
+| `query.mutating@1` | `{ filter?: { mutation, exact, status, predicate } }` | Number of running writes |
+| `query.mutation-state@1` | `{ filter?, select? }` | Write states; each mapped through the `select` derive when given |
+| `query.data@1` | `{ target }` or `{ filter }` | Cached data of one entry; with a filter, a list of `{ resource, params, key, data }` |
+| `query.state@1` | `{ target }` | Full snapshot of one entry (`idle` when nothing is cached) |
+| `query.restoring@1` | none | Whether the engine is restoring a persisted cache |
+| `query.combine@1` | `{ resources: [{ resource, params }], combine? }` | Combined read: once every member is ready, the snapshot list goes to the `combine` derive |
 
 ```json
-{
-  "$resource": "query.fetching@1",
-  "params": { "filter": { "resource": "orders.list@1" } },
-  "path": "data"
-}
+{ "$resource": "query.fetching@1", "params": { "filter": { "resource": "orders.list@1" } }, "path": "data" }
 ```
 
 Their params are read as written (a `$derive` inside is a callback, not evaluated at binding time). After every lifecycle event and every platform query effect, whatever reads them recomputes.
@@ -325,11 +287,7 @@ Reads and writes emit events: `request:before`, `query:success`, `query:error`, 
 ```json
 {
   "events": {
-    "mutation:success": {
-      "filter": { "target": "orders.create@1" },
-      "handler": "toast.show@1",
-      "args": { "text": "Created" }
-    }
+    "mutation:success": { "filter": { "target": "orders.create@1" }, "handler": "toast.show@1", "args": { "text": "Created" } }
   }
 }
 ```
@@ -382,26 +340,12 @@ host.state.read('cart.count') // 1: `set` returned count, so it is compared and 
 One click often changes several places of the same state: add one to an item's quantity, drop items whose quantity reached zero, move it first, mark the summary dirty. Writing each with `part.set-state@1` notifies readers several times and leaves half-written state when a step fails. The platform effect `state.patch@1` takes these changes as one ordered list of operations and commits them as one transaction:
 
 ```json
-{
-  "on": {
-    "click": {
-      "handler": "state.patch@1",
-      "args": {
-        "ops": [
-          {
-            "op": "set",
-            "path": "page.cart.items",
-            "match": { "key": "id", "value": { "$event": "id" } },
-            "at": "qty",
-            "update": { "derive": "cart.increment@1", "args": { "step": 1 } }
-          },
-          { "op": "remove", "path": "page.cart.items", "match": { "key": "qty", "value": 0 } },
-          { "op": "merge", "path": "page.cart.summary", "value": { "dirty": true } }
-        ]
-      }
-    }
-  }
-}
+{ "on": { "click": { "handler": "state.patch@1", "args": { "ops": [
+  { "op": "set", "path": "page.cart.items", "match": { "key": "id", "value": { "$event": "id" } },
+    "at": "qty", "update": { "derive": "cart.increment@1", "args": { "step": 1 } } },
+  { "op": "remove", "path": "page.cart.items", "match": { "key": "qty", "value": 0 } },
+  { "op": "merge", "path": "page.cart.summary", "value": { "dirty": true } }
+] } } } }
 ```
 
 - **Five operations:** `set` (writes `value`, or the value an `update` derive computes), `merge` (shallow-merges an object; a missing target counts as `{}`), `remove` (deletes a key, or the array item located; nothing happens when it is absent), `insert` (adds to an array at `before`/`after`/`index`, appending by default), `move` (moves the item `from` locates to `to`).
@@ -418,14 +362,14 @@ One click often changes several places of the same state: add one to an item's q
 
 Every step of a chain (the handler, each `then` step, each `catch` step) can carry `schedule`, which decides when the step starts. The host waits for that moment first and only then evaluates the step's `when` and `args`, so `$state` reads the value after the wait.
 
-| Value                                                       | Starts                                                                     |
-| ----------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `"sync"` (default)                                          | at once, without the scheduler; the same as writing nothing                |
-| `"microtask"`                                               | after the current synchronous code                                         |
+| Value | Starts |
+| --- | --- |
+| `"sync"` (default) | at once, without the scheduler; the same as writing nothing |
+| `"microtask"` | after the current synchronous code |
 | `{ "mode": "task", "priority": "background", "delay": 50 }` | as a prioritized task; `priority` defaults to `user-visible`, `delay` to 0 |
-| `"frame"`                                                   | before the next frame                                                      |
-| `{ "mode": "idle", "timeout": 2000 }`                       | when the browser is idle, at the latest after `timeout` ms                 |
-| `"yield"`                                                   | after giving the main thread back once                                     |
+| `"frame"` | before the next frame |
+| `{ "mode": "idle", "timeout": 2000 }` | when the browser is idle, at the latest after `timeout` ms |
+| `"yield"` | after giving the main thread back once |
 
 - **Cancellation:** waits carry the chain's signal; a new host generation, an unloaded blueprint or a `restart` trigger keeps queued steps from running, and the chain ends with the unchanged `AbortError` without entering `catch`.
 - **Scheduler service:** the host only defines the interface `IPartScheduler` (plugin name `part:scheduler`). The default implementation needs no browser: `microtask` uses `queueMicrotask`, the rest `setTimeout`; `frame`, `idle`, `yield` and task priorities are fallbacks, each (mode, fallback) pair reported once per host as `SCHEDULE_FALLBACK` (a report only; results do not change). `@migaia/part-plugin-dom` installs the browser implementation by default; `defineScheduler` defines your own, two at once are `SCHEDULER_CONFLICT`, and `host.replace(SCHEDULER_PLUGIN, other)` lets waits already started on the old one finish.
@@ -450,22 +394,14 @@ The `.d.ts` that `partom types` generates fills `IPartTypeRegistry`. Then `ctx.s
 Plugins with options are defined with `definePartPluginFactory`:
 
 ```ts
-import {
-  defineEffect,
-  definePart,
-  definePartPluginFactory,
-  type IPartPluginBody
-} from '@migaia/part-host'
+import { defineEffect, definePart, definePartPluginFactory, type IPartPluginBody } from '@migaia/part-host'
 
 /** Options of the notice plugin. */
 type INoticeOptions = { readonly durationMs: number; readonly position: 'top' | 'bottom' }
 
 const noticePart = definePart({ id: 'notice@1' })
 
-/**
- * Builds the plugin content from merged options. Options change behaviour; the contributed parts do
- * not depend on them.
- */
+/** Builds the plugin content from merged options. Options change behaviour; the contributed parts do not depend on them. */
 function noticeBody(options: INoticeOptions): IPartPluginBody {
   return {
     parts: [noticePart],
@@ -473,11 +409,7 @@ function noticeBody(options: INoticeOptions): IPartPluginBody {
       defineEffect({
         id: 'notice.show@1',
         run: (event, ctx) =>
-          ctx.state.write('page.notice', {
-            text: event.detail,
-            position: options.position,
-            until: Date.now() + options.durationMs
-          })
+          ctx.state.write('page.notice', { text: event.detail, position: options.position, until: Date.now() + options.durationMs })
       })
     ]
   }
@@ -547,13 +479,7 @@ import type { IPartomSettings } from '@migaia/partom-cli'
 
 export default defineProject({
   name: 'site',
-  plugins: [
-    layoutsPlugin(),
-    routerPlugin(),
-    httpPlugin({ baseUrl: '/api/' }),
-    apiPlugin(),
-    sitePlugin
-  ],
+  plugins: [layoutsPlugin(), routerPlugin(), httpPlugin({ baseUrl: '/api/' }), apiPlugin(), sitePlugin],
   dev: [studioPlugin()],
   partom: { blueprints: ['src/blueprints/*.blueprint.json5'] } satisfies IPartomSettings
 })
@@ -600,12 +526,7 @@ A plugin can declare a new definition kind and let itself or other plugins contr
 definePartPlugin({
   name: 'widgets',
   kinds: { 'widget-template': { required: ['layout'] } }, // beyond the common fields, this kind requires layout
-  extensions: [
-    {
-      descriptor: { kind: 'widget-template', id: 'kpi-card@1', layout: 'grid' },
-      value: renderKpiCard
-    }
-  ]
+  extensions: [{ descriptor: { kind: 'widget-template', id: 'kpi-card@1', layout: 'grid' }, value: renderKpiCard }]
 })
 
 host.catalog.byKind('widget-template') // available definitions of the kind, in registration order
@@ -671,8 +592,7 @@ host.blueprint.blueprintOf('site/outlet') // id of the blueprint holding a stati
 
 ```ts
 const stop = host.catalog.subscribe((change) => {
-  for (const entry of [...change.added, ...change.replaced])
-    palette.put(entry.id, host.catalog.get(entry.id))
+  for (const entry of [...change.added, ...change.replaced]) palette.put(entry.id, host.catalog.get(entry.id))
   for (const entry of change.removed) palette.drop(entry.id)
 })
 ```
@@ -747,17 +667,8 @@ The host has one error exit: every report carries an origin (`native`, `render`,
 Metadata handles errors through the platform event `part:error`, for example to show a toast:
 
 ```json
-{
-  "tag": "app-shell@1",
-  "facets": {
-    "events": {
-      "part:error": {
-        "handler": "toast.show@1",
-        "args": { "message": { "$event": "error.message" } }
-      }
-    }
-  }
-}
+{ "tag": "app-shell@1", "facets": { "events": {
+  "part:error": { "handler": "toast.show@1", "args": { "message": { "$event": "error.message" } } } } } }
 ```
 
 - It is dispatched only to subscriptions on the root node of mounted root blueprints, in mount order; a loaded but unmounted blueprint does not respond.
@@ -793,6 +704,7 @@ pnpm --filter @migaia/part-host run lint
 pnpm --filter @migaia/part-host run typecheck
 pnpm --filter @migaia/part-host run test
 ```
+
 
 ## Using i18n (`defineMessages`, `defineLocales`, `part.locale.set@1`, `part.i18n.error@1`)
 

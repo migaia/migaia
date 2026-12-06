@@ -39,12 +39,7 @@ import { createPartHost, defineEffect, definePart, definePartPlugin } from '@mig
 const plugin = definePartPlugin({
   name: 'orders',
   parts: [definePart({ id: 'button@1' })],
-  effects: [
-    defineEffect({
-      id: 'open-detail@1',
-      run: (event, ctx) => ctx.state.write('page.detail', event.detail)
-    })
-  ]
+  effects: [defineEffect({ id: 'open-detail@1', run: (event, ctx) => ctx.state.write('page.detail', event.detail) })]
 })
 
 const host = await createPartHost({ plugins: [plugin] })
@@ -108,6 +103,7 @@ The host's single error exit tags every report with an origin and an address; `o
 ## Error codes (source `part.host`)
 
 `ERROR_EVENTS_DROPPED`, `BOUNDARY_RENDERER_UNSUPPORTED`, `ROUTER_ENGINE_CONFLICT`, `CATALOG_CONFLICT`, `ENHANCER_CYCLE`, `ENHANCER_MUTATED_INPUT`, `DERIVE_ASYNC_UNDECLARED`, `DERIVE_ARGS_INVALID`, `EFFECT_FAILED`, `RENDERER_MISSING`, `RENDERER_DUPLICATE`, `HOST_DISPOSED`, `BLUEPRINT_UNKNOWN`, `MODIFIER_PLACEMENT_MISMATCH`, `RESOURCE_UNKNOWN`, `RESOURCE_COMMAND_UNKNOWN`, `MODEL_UNKNOWN`, `ARGS_INVALID`, `EFFECT_FORBIDDEN`, `EFFECT_ISOLATION_UNAVAILABLE`, `STATE_STORE_INVALID`, `STATE_NAMESPACE_UNKNOWN`, `STATE_STORE_CONFLICT`, `STATE_STORE_CREATE_FAILED`, `STATE_STORE_READ_FAILED`, `STATE_STORE_WRITE_FAILED`, `STATE_EQUALS_FAILED`, `STATE_STORE_DISPOSE_FAILED`, `STATE_STORE_ROLLBACK_FAILED`, `PLUGIN_OPTIONS_INVALID`, `PLUGIN_GROUP_CONFLICT`, `HOST_NOT_READY`, `HOST_READY_TIMEOUT`, `PLUGIN_READY_FAILED`, `KIND_CONFLICT`, `OWNER_INVALID`, `PROJECT_PARAMS_UNKNOWN`, and the slice update and scheduling codes `STATE_PATCH_INVALID`, `STATE_PATCH_TARGET_MISSING`, `STATE_PATCH_FAILED`, `STATE_STORE_ACTION_INVALID`, `STATE_STORE_ACTION_FAILED`, `SCHEDULER_CONFLICT`, `SCHEDULE_FALLBACK`. See the [guide](./USEGUIDE.en.md#error-codes) for their meaning. Errors thrown while a plugin installs are wrapped by plugin-host as `PLUGIN_INSTALL_FAILED` with the original on `cause`.
+
 
 ## Internationalization (i18n) Runtime
 
