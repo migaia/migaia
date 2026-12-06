@@ -200,4 +200,37 @@ describe('A46 editor visual review', () => {
     expect(text).not.toMatch(/\b(Created|Download|Today|Velocity|Carts|View ID|FLAGSHIP|Theme)\b/)
     expect(text).not.toMatch(/^(Home|Orders)$/m)
   })
+
+  it('lays out the en top bar without one control covering another', async () => {
+    /** The signed-in session in an en browser. */
+    const enContext = await stack.browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      colorScheme: 'dark',
+      storageState: await context.storageState()
+    })
+    await enContext.addInitScript(() => localStorage.setItem('tianshu:locale', 'en'))
+    /** Editor page of the en browser. */
+    const enPage = await enContext.newPage()
+    await openEditor(enPage, stack.consoleUrl, project)
+    /** Left and right edges of the top bar's buttons and selects, left to right. */
+    const spans = await enPage.evaluate(() => {
+      /** Controls of the 48px top bar that hold no other control. */
+      const controls = [...document.querySelectorAll<HTMLElement>('button, [role="combobox"]')]
+        .filter((el) => el.querySelector('button, [role="combobox"]') === null)
+        .map((el) => ({ box: el.getBoundingClientRect(), text: (el.innerText ?? '').trim() }))
+        .filter(({ box }) => box.width > 0 && box.bottom <= 48)
+        .map(({ box, text }) => ({ left: box.left, right: box.right, text }))
+      return controls.sort((a, b) => a.left - b.left)
+    })
+    await enContext.close()
+    expect(spans.length).toBeGreaterThan(8)
+    /** Pairs of neighbours where the right one starts inside the left one. */
+    const covered: string[] = []
+    for (let i = 1; i < spans.length; i += 1) {
+      if (spans[i]!.left < spans[i - 1]!.right - 1) {
+        covered.push(`${spans[i - 1]!.text} | ${spans[i]!.text}`)
+      }
+    }
+    expect(covered).toEqual([])
+  })
 })
