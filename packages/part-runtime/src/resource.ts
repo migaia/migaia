@@ -27,8 +27,20 @@ export type ISnapshotProgress = {
 }
 
 /**
+ * Connection state of a stream resource. `attempt` counts consecutive failed connections;
+ * `retryInMs` is the wait before the next one while `reconnecting`; `lastEventId` is the server's
+ * value, kept as is.
+ */
+export type IStreamConnection = {
+  readonly state: 'connecting' | 'open' | 'reconnecting' | 'closed'
+  readonly lastEventId?: string
+  readonly retryInMs?: number
+  readonly attempt: number
+}
+
+/**
  * Snapshot of a resource read, preserving the original Error object, optional progress, and
- * optional page info.
+ * optional page info. `connection` is present only on stream resources.
  */
 export type ISnapshot<T> = {
   readonly status: 'loading' | 'ready' | 'error'
@@ -36,6 +48,17 @@ export type ISnapshot<T> = {
   readonly error?: Error
   readonly progress?: ISnapshotProgress
   readonly page?: IPageInfo
+  readonly connection?: IStreamConnection
+}
+
+/**
+ * What a view needs from a resource: a snapshot, change notification and a start hook. Both
+ * `ResourceRead` and `ResourceStream` implement it; `subscribe` and `get` work detached.
+ */
+export type IResourceSource<T> = {
+  readonly subscribe: (listener: () => void) => () => void
+  readonly get: () => ISnapshot<T>
+  ensure(): void
 }
 
 /** Execution context injected into resource read and write operations. */
@@ -241,7 +264,7 @@ function extractPageTotal(data: unknown): number | undefined {
  * while refetching, preserves original `Error` objects, tracks active progress, and supports
  * optional `PaginationController` pagination (`setPage`, `setPageSize`, `resetPageOn`).
  */
-export class ResourceRead<T> {
+export class ResourceRead<T> implements IResourceSource<T> {
   /** Current reactive snapshot. */
   #snapshot: ISnapshot<T> = { status: 'loading' }
   /** Whether the initial automatic load has started. */

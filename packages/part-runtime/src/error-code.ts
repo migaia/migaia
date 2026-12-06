@@ -42,7 +42,29 @@ export const CoreErrorCode = {
   /** A browser download failed due to missing filename, missing source payload, or transport error. */
   DOWNLOAD_FAILED: 'DOWNLOAD_FAILED',
   /** A multi-store transaction referenced a store that does not support batching and rollback. */
-  TRANSACTION_UNSUPPORTED_STORE: 'TRANSACTION_UNSUPPORTED_STORE'
+  TRANSACTION_UNSUPPORTED_STORE: 'TRANSACTION_UNSUPPORTED_STORE',
+  /**
+   * A stream resource stopped without retrying: the transport answered a fatal outcome (4xx other
+   * than 408/429, wrong content type, non-string body) or the open function or a request
+   * interceptor threw. The snapshot goes to `error` with the original error on `cause`; the caller
+   * fixes the request or server and resubscribes.
+   */
+  STREAM_CONNECT_FAILED: 'STREAM_CONNECT_FAILED',
+  /**
+   * A stream reached `retry.maxAttempts` consecutive failed connections and stopped reconnecting.
+   * The last connection error is on `cause`; a new subscriber after close starts over.
+   */
+  STREAM_RETRY_EXHAUSTED: 'STREAM_RETRY_EXHAUSTED',
+  /**
+   * One stream event body was not valid JSON. Reported only: the event is skipped and the
+   * connection stays open. `cause` is the native `SyntaxError`.
+   */
+  STREAM_EVENT_PARSE_FAILED: 'STREAM_EVENT_PARSE_FAILED',
+  /**
+   * A stream fold function threw for one event. Reported only: the previous data is kept and the
+   * connection stays open. `cause` is the thrown error.
+   */
+  STREAM_FOLD_FAILED: 'STREAM_FOLD_FAILED'
 } as const
 
 /** Union of all core runtime error code strings. */

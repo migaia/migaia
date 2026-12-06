@@ -117,6 +117,7 @@ export {
 export { isTransactionalStore, runTransaction, type ITransactionalStore } from './transaction.ts'
 export {
   addHttpInterceptor,
+  applyRequestInterceptors,
   clearHttpInterceptors,
   defineHttpApi,
   executeInterceptedHttp,
@@ -152,10 +153,33 @@ export {
   unregisterResourceTags,
   type IResourceOpContext,
   type IResourceReadOptions,
+  type IResourceSource,
   type ISnapshot,
   type ISnapshotProgress,
+  type IStreamConnection,
   type ITagInvalidator
 } from './resource.ts'
+export {
+  ResourceStream,
+  type IResourceStreamOptions,
+  type IStreamEvent,
+  type IStreamFold,
+  type IStreamOpContext,
+  type IStreamRequest,
+  type IStreamRetry
+} from './resource-stream.ts'
+export {
+  SseParser,
+  fetchSse,
+  getSseFeature,
+  setSseFeature,
+  type IRawSseEvent,
+  type ISseChunk,
+  type ISseFeature,
+  type ISseOutcome,
+  type ISseSink
+} from './sse.ts'
+export { SSE_CONTENT_TYPE, SseHeader } from './sse-text.ts'
 export {
   Store,
   applyStatePatch,

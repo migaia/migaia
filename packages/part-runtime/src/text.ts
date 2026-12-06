@@ -33,6 +33,39 @@ export const coreErrorText = {
   httpAborted(url: string): string {
     return `HTTP request aborted for "${url}"`
   },
+  /**
+   * Thrown into a stream snapshot when it cannot connect and will not retry. Names only the
+   * resource operation id: URL, headers and server text stay on `cause`.
+   */
+  streamConnectFailed(id: string): string {
+    return `Stream "${id}" failed to connect and will not retry`
+  },
+  /**
+   * Fatal transport outcome when a stream request carries a body that is not a string; event
+   * streams are reopened on every reconnect, so the body must be replayable text.
+   */
+  streamBodyNotText(): string {
+    return 'Stream request body must be a string'
+  },
+  /** Fatal transport outcome when a 2xx stream response is not `text/event-stream`. */
+  streamNotEventStream(status: number): string {
+    return `Stream response with status ${status} is not an event stream`
+  },
+  /** Thrown into a stream snapshot after `attempts` consecutive failed connections. */
+  streamRetryExhausted(id: string, attempts: number): string {
+    return `Stream "${id}" stopped after ${attempts} failed connection attempts`
+  },
+  /**
+   * Reported when event number `index` of a stream is not valid JSON. Event data and id are left
+   * out on purpose; the parser error is on `cause`.
+   */
+  streamEventParseFailed(id: string, index: number): string {
+    return `Stream "${id}" event #${index} is not valid JSON and was skipped`
+  },
+  /** Reported when the fold function throws for event number `index`; previous data is kept. */
+  streamFoldFailed(id: string, index: number): string {
+    return `Stream "${id}" fold failed on event #${index}; previous data kept`
+  },
   /** Reported when an HTTP progress callback throws; the request itself continues unaffected. */
   httpProgressCallbackFailed(): string {
     return 'HTTP progress callback threw an error; request execution continues'

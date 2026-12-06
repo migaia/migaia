@@ -120,6 +120,22 @@ export function clearHttpInterceptors(): void {
 }
 
 /**
+ * Runs only the `request`-stage interceptors, in registration order, over `request`. Stream
+ * connections use it so auth and tenant headers apply to them like to ordinary requests; a throwing
+ * interceptor rejects the returned promise.
+ */
+export async function applyRequestInterceptors(
+  request: IHttpInterceptorRequest
+): Promise<IHttpInterceptorRequest> {
+  /** Envelope threaded through the interceptors. */
+  let current = request
+  for (const entry of requestInterceptors) {
+    current = await entry.interceptor.run(current)
+  }
+  return current
+}
+
+/**
  * Executes one HTTP request through all registered `request` -> transport -> `response` / `error`
  * interceptors.
  */
@@ -127,11 +143,8 @@ export async function executeInterceptedHttp<T = unknown>(
   url: string,
   options?: IHttpRequestOptions
 ): Promise<IHttpResponse<T>> {
-  /** Active request envelope threaded through `request` interceptors. */
-  let current: IHttpInterceptorRequest = { url, options: options ?? {} }
-  for (const entry of requestInterceptors) {
-    current = await entry.interceptor.run(current)
-  }
+  /** Request envelope after every `request` interceptor. */
+  const current = await applyRequestInterceptors({ url, options: options ?? {} })
   try {
     /** Raw response returned by the active `http` Feature. */
     let response = await getHttpFeature().request<T>(current.url, current.options)
