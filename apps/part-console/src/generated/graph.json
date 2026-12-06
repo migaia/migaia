@@ -561,7 +561,7 @@
       "path": "effects/gov-preview-ship.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/gov-preview-ship.ts",
-        "line": 75,
+        "line": 74,
         "column": 8
       },
       "origin": "project",
@@ -613,7 +613,7 @@
       "path": "effects/gov-confirm-ship.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/gov-confirm-ship.ts",
-        "line": 30,
+        "line": 31,
         "column": 8
       },
       "origin": "project",
@@ -1919,7 +1919,7 @@
       "path": "helpers/gov-labels.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/gov-labels.ts",
-        "line": 63,
+        "line": 70,
         "column": 16
       },
       "origin": "project"
@@ -23661,6 +23661,11 @@
     {
       "from": "effect:gov-confirm-ship",
       "to": "helper:error-messages",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:gov-confirm-ship",
+      "to": "helper:gov-labels",
       "type": "uses-helper"
     },
     {

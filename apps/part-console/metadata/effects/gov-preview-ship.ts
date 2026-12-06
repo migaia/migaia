@@ -8,7 +8,7 @@ import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import { type IMutableStore } from '../helpers/action-utils.ts'
 import { readLastTenant } from '../helpers/nav.ts'
 import { localizeCatalogError } from '../helpers/error-messages.ts'
-import { channelLabel } from '../helpers/gov-labels.ts'
+import { channelSuffix } from '../helpers/gov-labels.ts'
 import { tConsole } from '../messages/console.ts'
 
 type ICtx = {
@@ -53,8 +53,7 @@ function summaryText(preview: IShipPreview, channel: string, locale: string): st
   /** Version the release replaces, or the first-release text. */
   const from = preview.fromVersion ?? tConsole(locale, 'gov.shipFirstRelease')
   /** Channel name in parentheses of the UI language. */
-  const env =
-    locale === 'zh' ? `（${channelLabel(locale, channel)}）` : ` (${channelLabel(locale, channel)})`
+  const env = channelSuffix(locale, channel)
   /** Projects offered the upgrade, as `workspace/project`. */
   const consumers = (preview.consumers ?? []).map((c) => `${c.workspace}/${c.project}`)
   /** Consumer line. */

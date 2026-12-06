@@ -48,6 +48,13 @@ export function channelLabel(locale: string, channel: string): string {
   return key !== undefined ? tConsole(locale, key) : channel
 }
 
+/** Channel name in parentheses as the UI language writes it after a version: `（生产）` or ` (Prod)`. */
+export function channelSuffix(locale: string, channel: string): string {
+  return locale === 'zh'
+    ? `（${channelLabel(locale, channel)}）`
+    : ` (${channelLabel(locale, channel)})`
+}
+
 /** Returns the localized short label for a governance scope (`org` | `workspace` | `project`). */
 export function govScopeLabel(locale: string, scope: string): string {
   const key = GOV_SCOPE_KEYS[scope]

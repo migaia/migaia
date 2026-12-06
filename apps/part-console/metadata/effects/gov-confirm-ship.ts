@@ -4,6 +4,7 @@ import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import { type IMutableStore } from '../helpers/action-utils.ts'
 import { readLastTenant } from '../helpers/nav.ts'
 import { localizeCatalogError } from '../helpers/error-messages.ts'
+import { channelSuffix } from '../helpers/gov-labels.ts'
 import { tConsole } from '../messages/console.ts'
 
 type ICtx = {
@@ -73,7 +74,7 @@ export async function runGovConfirmShip(ctx: ICtx): Promise<void> {
   const nextVer = res?.asset?.version ?? ''
   ctx.stores.session.setField(
     'statusMessage',
-    `${tConsole(locale, 'gov.shippedToast')}: ${nextVer} (${channel})`
+    `${tConsole(locale, 'gov.shippedToast')}: ${nextVer}${channelSuffix(locale, channel)}`
   )
 }
 
