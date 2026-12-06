@@ -67,10 +67,22 @@ function summaryText(preview: IShipPreview, channel: string, locale: string): st
   return `${from} → ${preview.asset?.version ?? ''}${env}\n${offer}`
 }
 
+/** Dialog choice a preview answers: asset, scope, bump, channel and changelog. */
+function previewChoice(u: Readonly<Record<string, unknown>>): string {
+  return JSON.stringify([
+    u.govActiveAssetKey,
+    u.govActiveAssetScope,
+    u.govShipBump,
+    u.govShipChannel,
+    String(u.govShipChangelog ?? '').trim()
+  ])
+}
+
 /**
  * Previews the release of the dialog's asset with the chosen bump, channel and changelog. The
  * previous preview is cleared first, so a refused preview never leaves an old diff on screen; a
- * refusal is shown as the dialog error.
+ * refusal is shown as the dialog error. An answer that arrives after the choice changed is dropped,
+ * so a slow preview of an older choice never replaces the current one.
  */
 export async function runGovPreviewShip(ctx: ICtx): Promise<void> {
   /** Session fields. */
@@ -101,6 +113,7 @@ export async function runGovPreviewShip(ctx: ICtx): Promise<void> {
       dryRun: true
     }
   })) as IShipPreview | undefined
+  if (previewChoice(ctx.stores.ui.get()) !== previewChoice(u)) return
   if (preview === undefined || preview.ok === false) {
     ctx.stores.ui.setField('dialogSlugError', localizeCatalogError(preview ?? {}, locale) ?? '')
     return
