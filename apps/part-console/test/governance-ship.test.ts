@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { computeGovernanceEditorView } from '../metadata/derives/governance-editor-view.ts'
+import { runGovConfirmShip } from '../metadata/effects/gov-confirm-ship.ts'
 import { runGovPreviewShip } from '../metadata/effects/gov-preview-ship.ts'
 
 /** Directory of the console's page metadata. */
@@ -211,5 +212,31 @@ describe('ship dialog layout', () => {
     /** Editor view in Chinese. */
     const view = computeGovernanceEditorView({ session: { locale: 'zh' }, ui: {} })
     expect(view.channelOptions.map((option) => option.label)).toEqual(['开发', '预发', '生产'])
+  })
+})
+
+describe('ship confirm', () => {
+  it('names the shipped version and channel in the UI language', async () => {
+    /** Session in Chinese. */
+    const session = new FakeStore({ locale: 'zh', activeTenant: 'acme' })
+    /** Dialog state. */
+    const ui = new FakeStore({
+      govActiveAssetKey: 'theme:brand',
+      assetScope: 'org',
+      govShipBump: 'patch',
+      govShipChannel: 'prod',
+      govShipOpen: true
+    })
+    /** Catalog store. */
+    const catalogStore = new FakeStore({})
+    /** Service answer of the real ship. */
+    const catalog = new FakeCatalog({ asset: { version: '1.0.1' } })
+    await runGovConfirmShip({
+      stores: { session, ui, catalog: catalogStore },
+      resources: { catalog: { mutate: (c) => catalog.mutate(c), governance: async () => [] } }
+    })
+    expect(catalog.calls[0]?.payload).not.toHaveProperty('fallbackVersion')
+    expect(ui.get().govShipOpen).toBe(false)
+    expect(session.get().statusMessage).toBe('资产已发布新版本: 1.0.1（生产）')
   })
 })
