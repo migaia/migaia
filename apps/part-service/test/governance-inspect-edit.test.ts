@@ -59,7 +59,7 @@ describe('governance inspect with an edit', () => {
         o
       )
       expect(missing.status).toBe(422)
-      expect(missing.body.error.code).toBe('COMMAND_INPUT_INVALID')
+      expect(missing.body.error?.code).toBe('COMMAND_INPUT_INVALID')
     } finally {
       await h.close()
     }

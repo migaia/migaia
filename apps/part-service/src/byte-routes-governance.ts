@@ -1,6 +1,6 @@
 /** Governance, scaffold, and one-time CLI link-code HTTP route handlers split from `byte-routes.ts`. */
 import type { AuditAction, IAuditTarget } from '@migaia/part-contract'
-import { extractDefineMetadataWithOxc } from '@migaia/part-host'
+import { extractDefineMetadataWithOxc, setDefineConfigText } from '@migaia/part-host'
 import type { IByteContext } from './command-http.ts'
 import type { IPermissionGate } from './commands/engine.ts'
 import { DevSessionService } from './dev-sessions.ts'
@@ -76,6 +76,35 @@ export type IGovernanceRoutesDeps = {
     action: AuditAction,
     targets: readonly IAuditTarget[]
   ) => Promise<void>
+}
+
+/**
+ * `source` with the text edit `raw` (`{ path: string[], value: string }`) applied, or unchanged
+ * when `raw` is absent. A malformed edit, or a path the source refuses, is an input refusal; the
+ * refusing error stays on `cause`.
+ */
+function editedSource(source: string, raw: unknown, filename: string | undefined): string {
+  if (raw === undefined) return source
+  /** Edit fields. */
+  const edit = (raw ?? {}) as { readonly path?: unknown; readonly value?: unknown }
+  if (
+    !Array.isArray(edit.path) ||
+    edit.path.length === 0 ||
+    !edit.path.every((key) => typeof key === 'string') ||
+    typeof edit.value !== 'string'
+  ) {
+    throw inputIssue('edit', OrgText.inspectEditInvalid)
+  }
+  try {
+    return setDefineConfigText(source, edit.path as readonly string[], edit.value, filename)
+  } catch (error) {
+    throw new CatalogFailure(Code.commandInputInvalid, {
+      extra: {
+        issues: [{ path: 'edit', message: error instanceof Error ? error.message : String(error) }]
+      },
+      cause: error
+    })
+  }
 }
 
 /** Handles governance asset CRUD, upstream sync, org summary, project scaffold, and CLI link codes. */
@@ -163,13 +192,25 @@ export class GovernanceRoutes {
     if (!allowed.ok) throw new CatalogFailure(allowed.code)
   }
 
-  /** `POST /t/:t/cmd/governance.inspectSource`: parses unit source on the server via `oxc`. */
+  /**
+   * `POST /t/:t/cmd/governance.inspectSource`: parses unit source on the server via `oxc`. With
+   * `edit: { path, value }` it first replaces the text at that config path, and answers the
+   * rewritten `source` next to its metadata; nothing is stored. A path the draft does not have, or
+   * one that ends at a non-text value, is an input refusal carrying the parser's coded error.
+   */
   async inspectSource(context: IByteContext): Promise<Response> {
     const payload = unwrapCommandPayload(await readJsonObject(context.request))
-    const source = typeof payload.source === 'string' ? payload.source : ''
     const filename = typeof payload.filename === 'string' ? payload.filename : undefined
+    /** Draft source, after the requested text edit when there is one. */
+    const source = editedSource(
+      typeof payload.source === 'string' ? payload.source : '',
+      payload.edit,
+      filename
+    )
     const extracted = extractDefineMetadataWithOxc(source, filename)
-    return ok({ output: extracted, ...extracted })
+    /** Answer: metadata plus the source it was read from. */
+    const output = { ...extracted, source }
+    return ok({ output, ...output })
   }
 
   /** `POST /t/:t/cmd/governance.list`: lists persisted four-tier governance assets. */

@@ -481,6 +481,11 @@ export const OrgText = {
   assetNotFound: 'the asset does not exist',
   /** Input issue message when `governance.ship` names a channel that is not a delivery environment. */
   shipChannelInvalid: 'channel must be one of dev, staging or prod',
+  /**
+   * Input issue message when `governance.inspectSource` carries an `edit` that is not a non-empty
+   * string path plus a string value; the Material Center's structured tables send that shape.
+   */
+  inspectEditInvalid: 'edit must be { path: string[], value: string }',
   /** Note issue message of a missing required title. */
   titleRequired: 'this command requires a title',
   /** Annotation issue message when text and tags are both empty. */
