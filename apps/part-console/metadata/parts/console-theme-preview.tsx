@@ -40,7 +40,7 @@ export function ConsoleThemePreview(p: IThemePreviewProps) {
             viewBox="0 0 200 96"
             role="img"
             aria-label={entry.name}
-            className="h-24 w-full rounded-lg border border-[var(--line-soft)]"
+            className="block h-auto w-full rounded-lg border border-[var(--line-soft)]"
           >
             <rect width="200" height="96" fill={c.bg} />
             <text x="12" y="20" fontSize="11" opacity="0.8" fill={c.text}>
