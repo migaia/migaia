@@ -418,7 +418,6 @@ const Node_governance_ship_btn = memo(function Node_governance_ship_btn(nodeProp
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const cond_0 = (useDerive_governance_view() as any)?.['canWrite']
   const genRef_press = useRef(0)
   const onPress = useCallback(
     async (detail?: unknown) => {
@@ -439,7 +438,7 @@ const Node_governance_ship_btn = memo(function Node_governance_ship_btn(nodeProp
     },
     [item, itemIndex]
   )
-  if (!cond_0) return null
+  if (!(item as any)?.['canChangeOwn']) return null
   return (
     <Part_console_action_btn
       label={t('console:gov.shipBtn')}
@@ -467,7 +466,6 @@ const Node_governance_delete_btn = memo(function Node_governance_delete_btn(node
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const cond_0 = (useDerive_governance_view() as any)?.['canWrite']
   const genRef_press = useRef(0)
   const onPress = useCallback(
     async (_detail?: unknown) => {
@@ -482,7 +480,7 @@ const Node_governance_delete_btn = memo(function Node_governance_delete_btn(node
     },
     [item, itemIndex]
   )
-  if (!cond_0) return null
+  if (!(item as any)?.['canChangeOwn']) return null
   return (
     <Part_console_action_btn
       label={t('console:gov.deleteBtn')}

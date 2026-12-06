@@ -399,8 +399,7 @@
                         "id": "governance-ship-btn",
                         "part": "console-action-btn",
                         "when": {
-                          "derive": "governance-view",
-                          "select": "canWrite"
+                          "$item": "canChangeOwn"
                         },
                         "props": {
                           "label": {
@@ -438,8 +437,7 @@
                         "id": "governance-delete-btn",
                         "part": "console-action-btn",
                         "when": {
-                          "derive": "governance-view",
-                          "select": "canWrite"
+                          "$item": "canChangeOwn"
                         },
                         "props": {
                           "label": {

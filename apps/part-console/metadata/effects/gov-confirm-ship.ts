@@ -1,7 +1,7 @@
 /** Ships/releases a governance asset version via `governance.ship`. */
 import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
-import { bumpSemver, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 import { readLastTenant } from '../helpers/nav.ts'
 import { localizeCatalogError } from '../helpers/error-messages.ts'
 import { tConsole } from '../messages/console.ts'
@@ -46,9 +46,7 @@ export async function runGovConfirmShip(ctx: ICtx): Promise<void> {
       ...(s.activeProject ? { project: String(s.activeProject) } : {}),
       bump,
       channel,
-      changelog: String(u.govShipChangelog ?? '').trim(),
-      name: String(u.govActiveAssetName ?? rawId),
-      fallbackVersion: String(u.govActiveAssetMeta ?? '1.0.0')
+      changelog: String(u.govShipChangelog ?? '').trim()
     }
   })) as
     | {
@@ -71,7 +69,8 @@ export async function runGovConfirmShip(ctx: ICtx): Promise<void> {
   ctx.stores.ui.setField('dialogSlugError', '')
   ctx.stores.ui.setField('govShipChangelog', '')
   ctx.stores.ui.setField('govShipOpen', false)
-  const nextVer = res?.asset?.version ?? bumpSemver(String(u.govActiveAssetMeta ?? '1.0.0'), bump)
+  /** Version the service released. */
+  const nextVer = res?.asset?.version ?? ''
   ctx.stores.session.setField(
     'statusMessage',
     `${tConsole(locale, 'gov.shippedToast')}: ${nextVer} (${channel})`

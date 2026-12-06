@@ -1,9 +1,9 @@
 /**
  * Material Center rows on a workspace page:
  *
- * - an override saved in another workspace is not listed;
- * - ship and delete act on the scope's own governance records only: not on a row inherited from
- *   the org, and not on a preset row, which is not a governance record.
+ * - An override saved in another workspace is not listed;
+ * - Ship and delete act on the scope's own governance records only: not on a row inherited from the
+ *   org, and not on a preset row, which is not a governance record.
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -73,7 +73,10 @@ describe('material center rows', () => {
     /** Governance page root. */
     const page = (
       JSON.parse(
-        readFileSync(join(import.meta.dirname, '..', 'metadata', 'pages', 'governance.json'), 'utf8')
+        readFileSync(
+          join(import.meta.dirname, '..', 'metadata', 'pages', 'governance.json'),
+          'utf8'
+        )
       ) as { readonly root: INode }
     ).root
     expect(findNode(page, 'governance-ship-btn')?.when).toEqual({ $item: 'canChangeOwn' })

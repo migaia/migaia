@@ -9,6 +9,7 @@ import {
   type ILocalizedText,
   type IScopedAssetRecord
 } from '@migaia/part-host'
+import { collectGovernanceOverrides, type IGovernancePlace } from './gov-overrides.ts'
 import { CONSOLE_DEFAULT_LOCALE, type ConsoleLocale } from './preferences.ts'
 
 function asRecords(raw: unknown): readonly Record<string, unknown>[] {
@@ -21,11 +22,14 @@ function toKind(raw: unknown): AssetKind | undefined {
 
 /**
  * Collects real org, workspace, and project scoped asset records from catalog stores (zero fake
- * literals).
+ * literals). Governance overrides count only for the open workspace and project (`place`); an
+ * override saved elsewhere is skipped. `governanceKeys` holds `scope:kind:id` of every collected
+ * governance record, the rows ship and delete may act on.
  */
 export function collectGovernanceRecords(
   catalog: Record<string, unknown>,
-  locale: ConsoleLocale = CONSOLE_DEFAULT_LOCALE
+  locale: ConsoleLocale = CONSOLE_DEFAULT_LOCALE,
+  place: IGovernancePlace = {}
 ) {
   const orgRecords: IScopedAssetRecord[] = []
   for (const p of asRecords(catalog.presets)) {
@@ -69,21 +73,12 @@ export function collectGovernanceRecords(
       ...extra
     })
   }
-  for (const raw of asRecords(catalog.governance)) {
-    const kind = toKind(raw.kind)
-    const id = typeof raw.id === 'string' ? raw.id : ''
-    if (kind === undefined || id === '') continue
-    const baseVer =
-      typeof raw.version === 'string' && raw.version.trim() !== '' ? raw.version.trim() : '—'
-    const channel = typeof raw.channel === 'string' && raw.channel !== '' ? ` (${raw.channel})` : ''
-    const name = typeof raw.name === 'string' && raw.name !== '' ? raw.name : id
-    const digest = typeof raw.digest === 'string' ? raw.digest : `gov:${kind}:${id}`
-    const rec: IScopedAssetRecord = { id, kind, name, version: `${baseVer}${channel}`, digest }
-    if (raw.scope === 'org') orgRecords.push(rec)
-    else if (raw.scope === 'workspace') workspaceRecords.push(rec)
-    else projectRecords.push(rec)
-  }
-  return { orgRecords, workspaceRecords, projectRecords }
+  /** Stored governance assets of the open place. */
+  const overrides = collectGovernanceOverrides(catalog.governance, place)
+  orgRecords.push(...overrides.org)
+  workspaceRecords.push(...overrides.workspace)
+  projectRecords.push(...overrides.project)
+  return { orgRecords, workspaceRecords, projectRecords, governanceKeys: overrides.keys }
 }
 
 export default defineHelper({})

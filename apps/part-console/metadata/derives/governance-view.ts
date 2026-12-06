@@ -10,6 +10,7 @@ import {
 } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import { govKindLabel, govScopeLabel } from '../helpers/gov-labels.ts'
+import { canWriteTenant } from '../helpers/gov-permission.ts'
 import { collectGovernanceRecords } from '../helpers/gov-records.ts'
 import { tConsole, type IConsoleMessageKey } from '../messages/console.ts'
 
@@ -58,7 +59,16 @@ export function computeGovernanceView(stores: {
   const query = String(u.assetSearch ?? '')
     .trim()
     .toLowerCase()
-  const { orgRecords, workspaceRecords, projectRecords } = collectGovernanceRecords(c, locale)
+  const { orgRecords, workspaceRecords, projectRecords, governanceKeys } = collectGovernanceRecords(
+    c,
+    locale,
+    {
+      workspace: String(s.activeWorkspace ?? ''),
+      project: String(s.activeProject ?? '')
+    }
+  )
+  /** Whether the signed-in member may change materials of this tenant. */
+  const canWrite = canWriteTenant(s, c)
   const allResolved = resolveScopedAssets({
     targetScope,
     org: orgRecords,
@@ -107,7 +117,10 @@ export function computeGovernanceView(stores: {
         previewMeta: `${kindLabel} · ${provenance} · ${lockInfo}`,
         definedAt: entry.definedAt,
         inherited,
-        canEditOwn: !inherited,
+        canChangeOwn:
+          canWrite &&
+          !inherited &&
+          governanceKeys.has(`${entry.definedAt}:${entry.kind}:${entry.id}`),
         actionLabel: inherited
           ? tConsole(locale, 'gov.overrideBtn')
           : tConsole(locale, 'gov.editBtn'),
@@ -120,21 +133,6 @@ export function computeGovernanceView(stores: {
     'ui-layout': tConsole(locale, 'gov.domainUiLayout'),
     'contract-i18n': tConsole(locale, 'gov.domainContractI18n')
   }
-  const rootMe = c.me as
-    | ({ readonly output?: Record<string, unknown> } & Record<string, unknown>)
-    | undefined
-  const tenants = (rootMe?.output?.tenants ?? rootMe?.tenants ?? []) as readonly Record<
-    string,
-    unknown
-  >[]
-  const tid = String(s.activeTenant ?? '')
-  const mt = tenants.find((t) => t.id === tid)
-  const canWrite = !(
-    mt?.name === 'Demo' ||
-    tid === 'demo' ||
-    mt?.role === 'viewer' ||
-    mt?.role === 'member'
-  )
   return {
     canWrite,
     targetScope,
