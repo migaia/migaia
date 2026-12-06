@@ -36,8 +36,39 @@ class FieldStore {
 describe('console error display', () => {
   it('shows its own text for a known code in the UI locale', () => {
     /** Refusal with a known code and English service text. */
-    const refused = { ok: false, status: 403, error: { code: 'FORBIDDEN', message: 'No access' } }
+    const refused = {
+      ok: false,
+      status: 403,
+      error: { code: 'AUTH_FORBIDDEN', message: 'No access' }
+    }
     expect(localizeCatalogError(refused, 'zh')).toBe(tConsole('zh', 'err.forbidden'))
+  })
+
+  it('has its own text for the codes the service and the console relay send', () => {
+    /** Codes the service or the relay sends, with the console text each shows. */
+    const expected = [
+      ['CREDENTIALS_INVALID', 'err.invalidCredentials'],
+      ['LOGIN_LOCKED', 'err.accountLocked'],
+      ['AUTH_REQUIRED', 'err.unauthorized'],
+      ['AUTH_FORBIDDEN', 'err.forbidden'],
+      ['EMAIL_TAKEN', 'err.emailTaken'],
+      ['RESET_LINK_INVALID', 'err.tokenInvalid'],
+      ['INVITE_INVALID', 'err.tokenInvalid'],
+      ['EMAIL_CHANGE_LINK_INVALID', 'err.tokenInvalid'],
+      ['WORKSPACE_EXISTS', 'err.workspaceExists'],
+      ['PROJECT_EXISTS', 'err.projectExists'],
+      ['SCOPE_NOT_FOUND', 'err.scopeNotFound'],
+      ['BUILD_FAILED', 'err.buildFailed'],
+      ['RATE_LIMITED', 'err.rateLimited'],
+      ['CONSOLE_ORIGIN_REJECTED', 'err.forbidden'],
+      ['CONSOLE_UPSTREAM_UNAVAILABLE', 'err.upstreamUnavailable']
+    ] as const
+    // Fixed table of fifteen codes.
+    for (const [code, key] of expected) {
+      /** Refusal naming `code` with English service text. */
+      const refused = { ok: false, status: 400, error: { code, message: 'English text' } }
+      expect(localizeCatalogError(refused, 'zh'), code).toBe(tConsole('zh', key))
+    }
   })
 
   it('shows the fallback message for a code it does not know', () => {
@@ -93,7 +124,7 @@ describe('console error display', () => {
           mutate: async () => ({
             ok: false,
             status: 403,
-            error: { code: 'FORBIDDEN', message: 'No access' }
+            error: { code: 'AUTH_FORBIDDEN', message: 'No access' }
           }),
           governance: async () => []
         }
