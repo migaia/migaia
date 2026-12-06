@@ -263,7 +263,7 @@ describe('Addendum 29 Item 17: Real-stack Editor capabilities + visible preview 
     await editorServer.start(editorPort)
     cleanups.push(() => editorServer.stop())
 
-    const consoleHeaders = { origin: consoleOrigin, 'part-app-client': consoleClient }
+    const consoleHeaders = { origin: consoleOrigin, 'ts-app-client': consoleClient }
     const signup = await catalogCmd(
       serviceUrl,
       '/cmd/auth.signup',
@@ -271,8 +271,8 @@ describe('Addendum 29 Item 17: Real-stack Editor capabilities + visible preview 
       consoleHeaders
     )
     expect(signup.status).toBe(200)
-    const sid = signup.headers.get('part-session-set') ?? ''
-    const authedHeaders = { ...consoleHeaders, authorization: `Session ${sid}` }
+    const sid = signup.headers.get('ts-session-set') ?? ''
+    const authedHeaders = { ...consoleHeaders, 'ts-authorization': `Session ${sid}` }
 
     const me = await catalogCmd(serviceUrl, '/cmd/auth.me', {}, authedHeaders)
     const tenants =

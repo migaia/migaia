@@ -199,7 +199,7 @@ describe('grants and inheritance', () => {
       {
         session: (
           await h.call('auth.login', { email: 'o@x.io', password: 'correct horse battery' })
-        ).headers.get('part-session-set') as string,
+        ).headers.get('ts-session-set') as string,
         tenant
       }
     )

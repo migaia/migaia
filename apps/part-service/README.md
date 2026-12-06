@@ -19,7 +19,7 @@ printf '%s\n' "$PASSWORD" | bun src/main.ts bootstrap --data ./catalog-data --em
 | `GET/PUT …/p/:project/tree`、`GET …/tree/blobs/:hash` | 项目源码树同步与增量拉取（`partom pull` / `partom push`） |
 | `POST …/p/:project/builds`、`GET …/p/:project/env/:env/artifact` | 隔离构建与环境产物读取（`release.setPublicRead` 打开后无需凭据） |
 | `GET …/p/:project/m/:file`、`GET …/p/:project/drafts/m/:file` | 已发布（公开）与草稿的模块字节 |
-| `PUT\|GET …/p/:project/assets/:hash` | 素材上传（`X-Asset-Name`）与项目内读取 |
+| `PUT\|GET …/p/:project/assets/:hash` | 素材上传（`TS-Asset-Name`）与项目内读取 |
 | `GET /public/t/:tenant/a/:hash` | 已发布快照引用的素材的公开读取 |
 
 `…` 即 `/t/:tenant/w/:workspace`。旧的 `/p/:project/…` 路由、`token create` 与 `env set` 已删除；`partom env set` 改为调用 `release.setPublicRead`。

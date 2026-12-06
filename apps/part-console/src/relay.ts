@@ -5,6 +5,7 @@
  * the catalog's session headers into the `part_console_sid` cookie. No business rule lives here;
  * the catalog decides every permission.
  */
+import { TsHeader } from '@migaia/part-contract'
 import { ERROR_SOURCE, PartConsoleErrorCode, type IPartConsoleErrorCode } from './error-code.ts'
 import {
   API_PREFIX,
@@ -62,7 +63,8 @@ const KEPT_REQUEST_HEADERS = [
   'accept',
   'idempotency-key',
   'origin',
-  'x-asset-name'
+  TsHeader.assetName,
+  TsHeader.requestId
 ] as const
 
 /** Catalog response headers returned to the browser (everything else is dropped). */
@@ -71,7 +73,10 @@ const KEPT_RESPONSE_HEADERS = [
   'content-length',
   'cache-control',
   'etag',
-  'retry-after'
+  'retry-after',
+  TsHeader.errorCode,
+  TsHeader.errorMessage,
+  TsHeader.requestId
 ] as const
 
 /** HTTP statuses of the console's own refusals. */
@@ -291,9 +296,9 @@ export class CatalogRelay {
     headers.set(CatalogHeader.clientAddress, client.address)
     headers.set(CatalogHeader.clientAgent, request.headers.get('user-agent') ?? '')
     if (session === undefined)
-      headers.set('authorization', `${CatalogHeader.schemeAppClient}${this.#appClient}`)
+      headers.set(CatalogHeader.authorization, `${CatalogHeader.schemeAppClient}${this.#appClient}`)
     else {
-      headers.set('authorization', `${CatalogHeader.schemeSession}${session}`)
+      headers.set(CatalogHeader.authorization, `${CatalogHeader.schemeSession}${session}`)
       headers.set(CatalogHeader.appClient, this.#appClient)
     }
     return headers

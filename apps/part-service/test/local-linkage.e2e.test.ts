@@ -206,7 +206,7 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
       headers: {
         'content-type': 'application/json',
         origin: consoleOrigin,
-        authorization: `Session ${session}`
+        'ts-authorization': `Session ${session}`
       },
       body: JSON.stringify({ input: {} })
     })
@@ -220,7 +220,7 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
       headers: {
         'content-type': 'application/json',
         origin: consoleOrigin,
-        authorization: `Session ${session}`
+        'ts-authorization': `Session ${session}`
       },
       body: JSON.stringify({
         input: { idempotencyKey: 'key-e2e-ws-001', id: workspace, title: 'Local WS' }
@@ -233,7 +233,7 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
       headers: {
         'content-type': 'application/json',
         origin: consoleOrigin,
-        authorization: `Session ${session}`
+        'ts-authorization': `Session ${session}`
       },
       body: JSON.stringify({
         input: {
@@ -252,7 +252,7 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
       headers: {
         'content-type': 'application/json',
         origin: consoleOrigin,
-        authorization: `Session ${session}`
+        'ts-authorization': `Session ${session}`
       },
       body: JSON.stringify({
         input: { label: 'cli-e2e', access: 'write', expiresInDays: 1 }
@@ -270,7 +270,7 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
         headers: {
           'content-type': 'application/json',
           origin: consoleOrigin,
-          authorization: `Session ${session}`
+          'ts-authorization': `Session ${session}`
         },
         body: JSON.stringify({ input: {} })
       }
@@ -352,7 +352,7 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
       headers: {
         'content-type': 'application/json',
         origin: consoleOrigin,
-        authorization: `Session ${session}`
+        'ts-authorization': `Session ${session}`
       },
       body: JSON.stringify({
         input: {
@@ -368,7 +368,7 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
 
     const sessionsRes = await fetch(
       `${catalogUrl}/t/${tenant}/w/${workspace}/p/${project}/dev-sessions`,
-      { headers: { authorization: `Bearer ${pat}` } }
+      { headers: { 'ts-authorization': `Bearer ${pat}` } }
     )
     expect(sessionsRes.status).toBe(200)
     const sessionsBody = (await sessionsRes.json()) as {
@@ -396,7 +396,7 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
         headers: {
           'content-type': 'application/json',
           origin: consoleOrigin,
-          authorization: `Session ${session}`
+          'ts-authorization': `Session ${session}`
         },
         body: JSON.stringify({ input: { project } })
       }
@@ -503,7 +503,7 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
     const pushWithPartAndPlugin = await controller.pushOnce()
     expect(pushWithPartAndPlugin.ok).toBe(true)
     const treeCheckRes = await fetch(`${catalogUrl}/t/${tenant}/w/${workspace}/p/${project}/tree`, {
-      headers: { authorization: `Bearer ${pat}` }
+      headers: { 'ts-authorization': `Bearer ${pat}` }
     })
     const treeCheck = (await treeCheckRes.json()) as {
       files: readonly { path: string }[]
@@ -514,7 +514,7 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
     // 8. Cloud edit + local edit to pages/home.json stops cleanly with conflict without overwriting
     const cloudTreeRes = await fetch(`${catalogUrl}/t/${tenant}/w/${workspace}/p/${project}/tree`, {
       method: 'PUT',
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${pat}` },
+      headers: { 'content-type': 'application/json', 'ts-authorization': `Bearer ${pat}` },
       body: JSON.stringify({
         base: pushWithPartAndPlugin.ok ? pushWithPartAndPlugin.rev : 3,
         changes: [
@@ -677,7 +677,7 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
         headers: {
           'content-type': 'application/json',
           origin: consoleOrigin,
-          authorization: `Session ${session}`
+          'ts-authorization': `Session ${session}`
         },
         body: JSON.stringify({ input: {} })
       })
@@ -690,7 +690,7 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
       headers: {
         'content-type': 'application/json',
         origin: consoleOrigin,
-        authorization: `Session ${session}`
+        'ts-authorization': `Session ${session}`
       },
       body: JSON.stringify({
         input: { idempotencyKey: 'key-two-ws-01', id: workspace, title: 'Two' }
@@ -705,7 +705,7 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
         headers: {
           'content-type': 'application/json',
           origin: consoleOrigin,
-          authorization: `Session ${session}`
+          'ts-authorization': `Session ${session}`
         },
         body: JSON.stringify({ input: { idempotencyKey: key, id, title, preset: 'tianshu-web' } })
       })
@@ -717,7 +717,7 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
       headers: {
         'content-type': 'application/json',
         origin: consoleOrigin,
-        authorization: `Session ${session}`
+        'ts-authorization': `Session ${session}`
       },
       body: JSON.stringify({ input: { label: 'two-cli', access: 'write', expiresInDays: 1 } })
     })
@@ -740,7 +740,7 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
           headers: {
             'content-type': 'application/json',
             origin: consoleOrigin,
-            authorization: `Session ${session}`
+            'ts-authorization': `Session ${session}`
           },
           body: JSON.stringify({ input: {} })
         })
@@ -865,7 +865,7 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
       ['beta-app', betaServer.origin]
     ] as const) {
       const sRes = await fetch(`${catalogUrl}/t/${tenant}/w/${workspace}/p/${id}/dev-sessions`, {
-        headers: { authorization: `Bearer ${pat}` }
+        headers: { 'ts-authorization': `Bearer ${pat}` }
       })
       const sJson = (await sRes.json()) as { mine: { origin: string } | null }
       expect(sJson.mine?.origin).toBe(expectedOrigin)
@@ -1002,7 +1002,7 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
       headers: {
         'content-type': 'application/json',
         origin: consoleOrigin,
-        authorization: `Session ${session}`
+        'ts-authorization': `Session ${session}`
       },
       body: JSON.stringify({ input: { project: 'alpha-app' } })
     })
@@ -1044,7 +1044,7 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
     let syncedRev = 1
     while (Date.now() < watchDeadline) {
       const tRes = await fetch(`${catalogUrl}/t/${tenant}/w/${workspace}/p/alpha-app/tree`, {
-        headers: { authorization: `Bearer ${pat}` }
+        headers: { 'ts-authorization': `Bearer ${pat}` }
       })
       const tJson = (await tRes.json()) as { rev: number }
       if (tJson.rev >= 2) {

@@ -18,7 +18,7 @@ Upgrading from the project-only layout needs a new data directory; old keys are 
 | `GET /commands`, `GET /t/:tenant/commands`, `GET /t/:tenant/w/:workspace/commands` | Commands the caller may call on that exit, with JSON Schemas |
 | `GET/PUT …/p/:project/tree`, `GET …/tree/blobs/:hash` | Project source tree sync and incremental pull (`partom pull` / `partom push`) |
 | `POST …/p/:project/builds`, `GET …/p/:project/env/:env/artifact` | Isolated builds and environment artifact reads (public when `release.setPublicRead` allows) |
-| `PUT\|GET …/p/:project/assets/:hash` | Asset upload (`X-Asset-Name`) and project read |
+| `PUT\|GET …/p/:project/assets/:hash` | Asset upload (`TS-Asset-Name`) and project read |
 | `GET /public/t/:tenant/a/:hash` | Public read of tenant assets |
 
 `…` is `/t/:tenant/w/:workspace`. The older `/p/:project/…` routes, `token create` and `env set` are gone; `partom env set` calls `release.setPublicRead`.

@@ -20,7 +20,7 @@ PART_APP_CLIENT=<editor 应用客户端凭据> bun src/main.ts serve --service h
 
 ## 转发
 
-浏览器只请求同源的 `/api`。允许转发的路径只有：命令出口 `POST /api/t/:tenant/w/:workspace/cmd/:name`、两级命令清单、草稿模块字节、项目素材字节，以及 `auth.me`。其余 `/api` 路径一律返回 404。写请求的 `Origin` 必须等于 `--editor-origin`。浏览器带来的 `Authorization`、`Cookie` 和 `Part-*` 头都会被删掉，换成代用户的三个头。
+浏览器只请求同源的 `/api`。允许转发的路径只有：命令出口 `POST /api/t/:tenant/w/:workspace/cmd/:name`、两级命令清单、草稿模块字节、项目素材字节，以及 `auth.me`。其余 `/api` 路径一律返回 404。写请求的 `Origin` 必须等于 `--editor-origin`。浏览器带来的 `Authorization`、`Cookie` 和 `TS-*` 头都会被删掉，换成代用户的三个头。
 
 本地端点：
 

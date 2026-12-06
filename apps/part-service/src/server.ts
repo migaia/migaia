@@ -1,3 +1,11 @@
+import {
+  encodeHeaderText,
+  isRecord,
+  TS_BROWSER_REQUEST_HEADERS,
+  TS_BROWSER_RESPONSE_HEADERS,
+  TS_REQUEST_ID_PATTERN,
+  TsHeader
+} from '@migaia/part-contract'
 import type { CommandExits } from './command-http.ts'
 import type { DemoAdminApi } from './demo-admin/api.ts'
 import { DEMO_ADMIN_MOUNT } from './demo-admin/text.ts'
@@ -21,6 +29,27 @@ function refusal(failure: CatalogFailure): Response {
     status: failure.status,
     headers: { 'content-type': 'application/json' }
   })
+}
+
+/** Methods a browser on an allowed origin may use; the routes use no other. */
+const CORS_METHODS = 'GET, PUT, POST'
+
+/**
+ * Gives a JSON failure its `TS-Error-Code` and `TS-Error-Message` from the code and message of its
+ * body, so every route and the Demo back office API carry them without setting them one by one.
+ */
+async function withErrorHeaders(response: Response): Promise<Response> {
+  if (response.status < 400 || !(response.headers.get('content-type') ?? '').includes('json'))
+    return response
+  /** Body of the failure; the service wraps the error, the Demo back office API does not. */
+  const body: unknown = await response.clone().json()
+  /** Object holding `code` and `message`. */
+  const error = isRecord(body) && isRecord(body.error) ? body.error : body
+  if (!isRecord(error) || typeof error.code !== 'string' || typeof error.message !== 'string')
+    return response
+  response.headers.set(TsHeader.errorCode, error.code)
+  response.headers.set(TsHeader.errorMessage, encodeHeaderText(error.message))
+  return response
 }
 
 /** Whether `segments` is a path under the Demo back office API mount. */
@@ -52,8 +81,11 @@ export class CatalogServer {
   }
 
   /**
-   * Handles one request, adding CORS headers for allowed origins. `address` is the connection
-   * address (identity uses it unless a valid app client forwards the client's address).
+   * Handles one request. Every answer carries `TS-Request-Id` (the caller's when well formed, a new
+   * one otherwise) and a JSON failure carries `TS-Error-Code` and `TS-Error-Message`. An allowed
+   * origin also gets the CORS headers, with the header lists of the contract package. `address` is
+   * the connection address (identity uses it unless a valid app client forwards the client's
+   * address).
    */
   async handle(request: Request, address = ''): Promise<Response> {
     /** Path segments, or undefined for a malformed escape. */
@@ -72,18 +104,25 @@ export class CatalogServer {
             status: 204,
             headers: allowed
               ? {
-                  'access-control-allow-methods': 'GET, PUT, POST',
-                  'access-control-allow-headers':
-                    'Authorization, Content-Type, If-None-Match, Part-App-Client, X-Asset-Name'
+                  'access-control-allow-methods': CORS_METHODS,
+                  'access-control-allow-headers': TS_BROWSER_REQUEST_HEADERS.join(', ')
                 }
               : {}
           })
-        : demo !== undefined && segments !== undefined
-          ? await demo.api.handle(request, segments.slice(DEMO_ADMIN_MOUNT.length))
-          : await this.#answer(request, segments, address)
+        : await withErrorHeaders(
+            demo !== undefined && segments !== undefined
+              ? await demo.api.handle(request, segments.slice(DEMO_ADMIN_MOUNT.length))
+              : await this.#answer(request, segments, address)
+          )
+    /** Request id the caller sent. */
+    const sentId = request.headers.get(TsHeader.requestId) ?? ''
+    response.headers.set(
+      TsHeader.requestId,
+      TS_REQUEST_ID_PATTERN.test(sentId) ? sentId : crypto.randomUUID()
+    )
     if (allowed) {
       response.headers.set('access-control-allow-origin', origin)
-      response.headers.set('access-control-expose-headers', 'ETag')
+      response.headers.set('access-control-expose-headers', TS_BROWSER_RESPONSE_HEADERS.join(', '))
       response.headers.append('vary', 'Origin')
     }
     return response

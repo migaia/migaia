@@ -136,7 +136,7 @@ describe('CatalogRelay delivery & preset route whitelist and forwarding', () => 
         method: 'GET',
         headers: {
           cookie: 'part_console_sid=sid-123; other=ignored',
-          authorization: 'Bearer spoofed-token'
+          'ts-authorization': 'Bearer spoofed-token'
         }
       }),
       client,
@@ -144,8 +144,8 @@ describe('CatalogRelay delivery & preset route whitelist and forwarding', () => 
     )
     expect(getTree.status).toBe(200)
     expect(upstream.seen[0]?.path).toBe('/t/acme/w/core/p/orders/tree?since=1')
-    expect(upstream.seen[0]?.headers.get('authorization')).toBe('Session sid-123')
-    expect(upstream.seen[0]?.headers.get('part-app-client')).toBe('console-app-secret')
+    expect(upstream.seen[0]?.headers.get('ts-authorization')).toBe('Session sid-123')
+    expect(upstream.seen[0]?.headers.get('ts-app-client')).toBe('console-app-secret')
 
     // PUT /tree with valid Origin forwards body and relays 409 PROJECT_REVISION_CONFLICT transparently.
     const conflict = await relay.forward(

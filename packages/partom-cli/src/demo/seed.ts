@@ -17,6 +17,7 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join, relative, resolve } from 'node:path'
+import { TsHeader } from '@migaia/part-contract'
 import { extractDefineMetadata } from '@migaia/part-host'
 import { ExitCode, flag, type IArgs } from '../args.ts'
 import { PartCliErrorCode } from '../error-code.ts'
@@ -175,7 +176,7 @@ class DemoSyncTransport implements ISyncTransport {
   /** Standard authenticated request headers. */
   #headers(extra: Readonly<Record<string, string>> = {}): Record<string, string> {
     return {
-      authorization: `Session ${this.#session}`,
+      [TsHeader.authorization]: `Session ${this.#session}`,
       origin: this.#origin,
       ...extra
     }
@@ -296,7 +297,7 @@ async function ensureDemoSession(
     { origin },
     { input: DEMO_OWNER }
   )
-  const signupToken = signup.headers.get('part-session-set')
+  const signupToken = signup.headers.get(TsHeader.sessionSet)
   if (signup.status === 200 && typeof signupToken === 'string' && signupToken.length > 0) {
     return signupToken
   }
@@ -307,7 +308,7 @@ async function ensureDemoSession(
     { origin },
     { input: { email: DEMO_OWNER.email, password: DEMO_OWNER.password } }
   )
-  const loginToken = login.headers.get('part-session-set')
+  const loginToken = login.headers.get(TsHeader.sessionSet)
   if (login.status !== 200 || typeof loginToken !== 'string' || loginToken.length === 0) {
     throw createPartCliError(
       PartCliErrorCode.syncRequestFailed,
@@ -510,7 +511,7 @@ export async function seedDemoCatalog(options: ISeedDemoOptions): Promise<ISeedD
   const session = await ensureDemoSession(fetchImpl, baseUrl, origin)
   /** Authenticated headers for catalog commands and delivery routes. */
   const authHeaders: Readonly<Record<string, string>> = {
-    authorization: `Session ${session}`,
+    [TsHeader.authorization]: `Session ${session}`,
     origin
   }
   /** Demo team tenant id. */

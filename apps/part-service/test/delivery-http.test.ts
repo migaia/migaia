@@ -38,7 +38,7 @@ describe('catalog delivery HTTP routes (tree, copy, builds, env delivery, preset
     /** Project base HTTP path. */
     const base = `/t/${org.tenant}/w/shop/p/site`
 
-    // Unauthenticated request -> 401 AUTH_REQUIRED; stale session also emits Part-Session-Clear.
+    // Unauthenticated request -> 401 AUTH_REQUIRED; stale session also emits TS-Session-Clear.
     const unauth = await org.h.request('GET', `${base}/tree`, undefined, { origin: null })
     expect(unauth.status).toBe(401)
     expect(codeOf(unauth)).toBe(PartCatalogErrorCode.authRequired)
@@ -49,7 +49,7 @@ describe('catalog delivery HTTP routes (tree, copy, builds, env delivery, preset
     })
     expect(stale.status).toBe(401)
     expect(codeOf(stale)).toBe(PartCatalogErrorCode.authRequired)
-    expect(stale.headers.get('part-session-clear')).toBe('1')
+    expect(stale.headers.get('ts-session-clear')).toBe('1')
 
     // Outsider cannot probe project tree existence -> 404 SCOPE_NOT_FOUND.
     const hidden = await org.h.request('GET', `${base}/tree`, undefined, {

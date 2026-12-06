@@ -98,7 +98,7 @@ describe('Catalog privacy, host-path sanitization, and CLI workspace CORS', () =
       headers: {
         'content-type': 'application/json',
         origin: consoleOrigin,
-        authorization: `Session ${owner.token}`
+        'ts-authorization': `Session ${owner.token}`
       },
       body: JSON.stringify({ input: { idempotencyKey: 'demo-org-01', name: 'Demo' } })
     })
@@ -111,7 +111,7 @@ describe('Catalog privacy, host-path sanitization, and CLI workspace CORS', () =
       headers: {
         'content-type': 'application/json',
         origin: consoleOrigin,
-        authorization: `Session ${owner.token}`
+        'ts-authorization': `Session ${owner.token}`
       },
       body: JSON.stringify({
         input: { idempotencyKey: 'demo-ws-01', id: 'acme', title: 'Acme Demo' }
@@ -124,7 +124,7 @@ describe('Catalog privacy, host-path sanitization, and CLI workspace CORS', () =
       headers: {
         'content-type': 'application/json',
         origin: consoleOrigin,
-        authorization: `Session ${owner.token}`
+        'ts-authorization': `Session ${owner.token}`
       },
       body: JSON.stringify({
         input: {
@@ -139,7 +139,7 @@ describe('Catalog privacy, host-path sanitization, and CLI workspace CORS', () =
 
     // 2. Host-path sanitization check on /map and /material-center (Item 7)
     const graphRes = await fetch(`${catalogUrl}/t/${demoTenant}/w/acme/p/orders-app/map`, {
-      headers: { origin: consoleOrigin, authorization: `Session ${owner.token}` }
+      headers: { origin: consoleOrigin, 'ts-authorization': `Session ${owner.token}` }
     })
     expect(graphRes.status).toBe(200)
     const graphJson = (await graphRes.json()) as {
@@ -158,7 +158,7 @@ describe('Catalog privacy, host-path sanitization, and CLI workspace CORS', () =
     const matRes = await fetch(
       `${catalogUrl}/t/${demoTenant}/w/acme/p/orders-app/material-center`,
       {
-        headers: { origin: consoleOrigin, authorization: `Session ${owner.token}` }
+        headers: { origin: consoleOrigin, 'ts-authorization': `Session ${owner.token}` }
       }
     )
     expect(matRes.status).toBe(200)
@@ -211,7 +211,7 @@ describe('Catalog privacy, host-path sanitization, and CLI workspace CORS', () =
       headers: {
         'content-type': 'application/json',
         origin: consoleOrigin,
-        authorization: `Session ${userB.token}`
+        'ts-authorization': `Session ${userB.token}`
       },
       body: JSON.stringify({ input: {} })
     })
@@ -233,7 +233,7 @@ describe('Catalog privacy, host-path sanitization, and CLI workspace CORS', () =
       headers: {
         'content-type': 'application/json',
         origin: consoleOrigin,
-        authorization: `Session ${userB.token}`
+        'ts-authorization': `Session ${userB.token}`
       },
       body: JSON.stringify({ input: { limit: 100 } })
     })
@@ -250,7 +250,7 @@ describe('Catalog privacy, host-path sanitization, and CLI workspace CORS', () =
       headers: {
         'content-type': 'application/json',
         origin: consoleOrigin,
-        authorization: `Session ${userB.token}`
+        'ts-authorization': `Session ${userB.token}`
       },
       body: JSON.stringify({ input: { limit: 100 } })
     })
@@ -262,7 +262,7 @@ describe('Catalog privacy, host-path sanitization, and CLI workspace CORS', () =
       headers: {
         'content-type': 'application/json',
         origin: consoleOrigin,
-        authorization: `Session ${userB.token}`
+        'ts-authorization': `Session ${userB.token}`
       },
       body: JSON.stringify({
         input: {
@@ -280,7 +280,7 @@ describe('Catalog privacy, host-path sanitization, and CLI workspace CORS', () =
       headers: {
         'content-type': 'application/json',
         origin: consoleOrigin,
-        authorization: `Session ${userB.token}`
+        'ts-authorization': `Session ${userB.token}`
       },
       body: JSON.stringify({ input: { scope: 'org', kind: 'helper', id: 'forbidden-helper' } })
     })
@@ -291,7 +291,7 @@ describe('Catalog privacy, host-path sanitization, and CLI workspace CORS', () =
       headers: {
         'content-type': 'application/json',
         origin: consoleOrigin,
-        authorization: `Session ${userB.token}`
+        'ts-authorization': `Session ${userB.token}`
       },
       body: JSON.stringify({ input: { scope: 'org', kind: 'helper', id: 'forbidden-helper' } })
     })
@@ -302,7 +302,7 @@ describe('Catalog privacy, host-path sanitization, and CLI workspace CORS', () =
       headers: {
         'content-type': 'application/json',
         origin: consoleOrigin,
-        authorization: `Session ${userB.token}`
+        'ts-authorization': `Session ${userB.token}`
       },
       body: JSON.stringify({ baseRev: 1, changes: [] })
     })
@@ -337,7 +337,7 @@ describe('Catalog privacy, host-path sanitization, and CLI workspace CORS', () =
         headers: {
           'content-type': 'application/json',
           origin: consoleOrigin,
-          authorization: `Session ${owner.token}`
+          'ts-authorization': `Session ${owner.token}`
         },
         body: JSON.stringify({ input: {} })
       }

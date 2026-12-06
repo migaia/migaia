@@ -24,8 +24,8 @@ PART_APP_CLIENT=<console app client credential> bun src/main.ts serve --service 
 
 - Nine routes are forwarded: the service, tenant and workspace command exits and their command lists, the avatar upload and read, and project asset bytes. Other `/api` paths answer 404 `CONSOLE_API_ROUTE_UNKNOWN`, as do paths with `..`, an empty segment or an encoded `/`.
 - A request that is not `GET` or `HEAD` must carry this server's origin as `Origin`; otherwise it answers 403 `CONSOLE_ORIGIN_REJECTED` and is not forwarded.
-- The browser's `Authorization`, `Cookie` and every `Part-*` header are removed. With the `part_console_sid` cookie the catalog receives `Authorization: Session <cookie value>` and `Part-App-Client`; without it, `Authorization: AppClient <credential>`. Every forward also carries `Part-Client-Address` and `Part-Client-Agent`.
-- The catalog's `Part-Session-Set` (issue), `Part-Session-Max-Age` (slide) and `Part-Session-Clear` (clear) only drive the cookie and never reach the browser. The cookie is `part_console_sid` with `HttpOnly; Secure; SameSite=Lax; Path=/` and no `Domain`.
+- The browser's `Authorization`, `Cookie`, `TS-Authorization`, `TS-App-Client` and `TS-Client-*` headers are removed. With the `part_console_sid` cookie the catalog receives `TS-Authorization: Session <cookie value>` and `TS-App-Client`; without it, `TS-Authorization: AppClient <credential>`. Every forward also carries `TS-Client-Address` and `TS-Client-Agent`.
+- The catalog's `TS-Session-Set` (issue), `TS-Session-Max-Age` (slide) and `TS-Session-Clear` (clear) only drive the cookie and never reach the browser. The cookie is `part_console_sid` with `HttpOnly; Secure; SameSite=Lax; Path=/` and no `Domain`.
 - Request and response bodies are streamed unchanged; a browser disconnect aborts the catalog request. An unreachable catalog answers 502 `CONSOLE_UPSTREAM_UNAVAILABLE`: the outcome is unknown and nothing is retried.
 
 ## Page security headers

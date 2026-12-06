@@ -191,7 +191,7 @@ describe('email change, password change and sessions', () => {
     const h = await harness()
     const current = await h.signup('p@x.io', 'P')
     const other = (await h.call('auth.login', { email: 'p@x.io', password: PASSWORD })).headers.get(
-      'part-session-set'
+      'ts-session-set'
     ) as string
     const pat = await h.call(
       'auth.createPersonalToken',
@@ -249,7 +249,7 @@ describe('email change, password change and sessions', () => {
     const h = await harness()
     const current = await h.signup('s@x.io', 'S')
     const other = (await h.call('auth.login', { email: 's@x.io', password: PASSWORD })).headers.get(
-      'part-session-set'
+      'ts-session-set'
     ) as string
     const listed = await h.call('auth.listSessions', {}, { session: current.session })
     const items = listed.body.output.items as { publicId: string; current: boolean }[]
@@ -285,7 +285,7 @@ describe('email change, password change and sessions', () => {
       { idempotencyKey: key(), publicId: self },
       { session: current.session }
     )
-    expect(revoked.headers.get('part-session-clear')).toBe('1')
+    expect(revoked.headers.get('ts-session-clear')).toBe('1')
   })
 
   it('writes account audit records for account changes, with per-user sequence numbers', async () => {

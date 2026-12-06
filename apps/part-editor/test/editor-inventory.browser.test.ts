@@ -84,8 +84,8 @@ function handleCatalog(req: IncomingMessage, res: ServerResponse): void {
   if (url === '/cmd/editor.redeem') {
     res.writeHead(200, {
       'content-type': 'application/json',
-      'part-session-set': 'sess-inv-1',
-      'part-session-max-age': '3600'
+      'ts-session-set': 'sess-inv-1',
+      'ts-session-max-age': '3600'
     })
     res.end(
       JSON.stringify({

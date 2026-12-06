@@ -106,12 +106,12 @@ describe('browser origin and app clients', () => {
       await h.call(
         'auth.signup',
         { email: `n${index}@x.io`, displayName: 'N', password: PASSWORD },
-        { headers: { 'part-client-address': `1.1.1.${index}` } }
+        { headers: { 'ts-client-address': `1.1.1.${index}` } }
       )
     const blocked = await h.call(
       'auth.signup',
       { email: 'n20@x.io', displayName: 'N', password: PASSWORD },
-      { headers: { 'part-client-address': '9.9.9.9' } }
+      { headers: { 'ts-client-address': '9.9.9.9' } }
     )
     expect(codeOf(blocked)).toBe('RATE_LIMITED')
     const forwarded = await h.call(
@@ -120,11 +120,11 @@ describe('browser origin and app clients', () => {
       {
         appClient: console,
         origin: null,
-        headers: { 'part-client-address': '2.2.2.2', 'part-client-agent': 'A'.repeat(300) }
+        headers: { 'ts-client-address': '2.2.2.2', 'ts-client-agent': 'A'.repeat(300) }
       }
     )
     expect(forwarded.status).toBe(200)
-    const session = forwarded.headers.get('part-session-set') as string
+    const session = forwarded.headers.get('ts-session-set') as string
     const sessions = await h.call('auth.listSessions', {}, { session })
     expect(sessions.body.output.items[0].source).toBe('2.2.2.2')
     expect(sessions.body.output.items[0].device).toHaveLength(200)

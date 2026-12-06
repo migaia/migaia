@@ -89,14 +89,14 @@ describe('serve configuration', () => {
         input: { email: 't@x.io', displayName: 'T', password: 'correct horse battery' }
       })
     })
-    const session = signup.headers.get('part-session-set') as string
+    const session = signup.headers.get('ts-session-set') as string
     const userId = ((await signup.json()) as { output: { user: { id: string } } }).output.user.id
     await fetch(`${catalog.url}/t/${userId}/cmd/org.invite`, {
       method: 'POST',
       headers: {
         origin: 'http://localhost:5176',
         'content-type': 'application/json',
-        authorization: `Session ${session}`
+        'ts-authorization': `Session ${session}`
       },
       body: JSON.stringify({
         input: { idempotencyKey: key(), invites: [{ email: 'inv@x.io', role: 'member' }] }
@@ -112,7 +112,7 @@ describe('serve configuration', () => {
       headers: {
         origin: 'http://localhost:5176',
         'content-type': 'application/json',
-        authorization: `Session ${session}`
+        'ts-authorization': `Session ${session}`
       },
       body: JSON.stringify({ input: {} })
     })

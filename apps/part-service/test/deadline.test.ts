@@ -98,7 +98,7 @@ describe('deadlines and cancellation', () => {
         headers: {
           'content-type': 'application/json',
           origin: 'http://localhost:5176',
-          authorization: `Session ${org.owner.session}`
+          'ts-authorization': `Session ${org.owner.session}`
         },
         body: JSON.stringify({
           input: { idempotencyKey: key(), project: 'site', expectedVersion: 0, changes: [] }
@@ -141,7 +141,7 @@ describe('deadlines and cancellation', () => {
         headers: {
           'content-type': 'application/json',
           origin: CONSOLE,
-          authorization: `Session ${org.owner.session}`
+          'ts-authorization': `Session ${org.owner.session}`
         },
         body: JSON.stringify({
           input: {

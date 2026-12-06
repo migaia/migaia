@@ -49,7 +49,7 @@ async function openEditorSession(org: Org, session: string, project = 'site') {
   )
   return {
     editorClient,
-    session: redeemed.headers.get('part-session-set') as string
+    session: redeemed.headers.get('ts-session-set') as string
   }
 }
 
@@ -78,7 +78,7 @@ describe('catalog security boundaries', () => {
     openOrgs.push(org)
     const { editorClient, session } = await openEditorSession(org, org.owner.session, 'site')
 
-    /** Editor session forwarded with matching editor Part-App-Client on public commands. */
+    /** Editor session forwarded with matching editor TS-App-Client on public commands. */
     const inviteInfo = await org.h.call(
       'auth.inviteInfo',
       { token: 'x'.repeat(43) },

@@ -97,7 +97,7 @@ export class CatalogLink {
   /** Headers of a call on behalf of a session. */
   #userHeaders(session: string, address: string): Record<string, string> {
     return {
-      authorization: `${CatalogHeader.schemeSession}${session}`,
+      [CatalogHeader.authorization]: `${CatalogHeader.schemeSession}${session}`,
       [CatalogHeader.appClient]: this.#appClient,
       [CatalogHeader.clientAddress]: address
     }
@@ -145,7 +145,7 @@ export class CatalogLink {
       await fetch(`${this.#service}/cmd/editor.redeem`, {
         method: 'POST',
         headers: {
-          authorization: `${CatalogHeader.schemeAppClient}${this.#appClient}`,
+          [CatalogHeader.authorization]: `${CatalogHeader.schemeAppClient}${this.#appClient}`,
           [CatalogHeader.clientAddress]: address,
           'content-type': 'application/json'
         },

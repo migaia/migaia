@@ -36,7 +36,7 @@ async function upload(
       session: options.who ?? org.owner.session,
       headers: {
         'content-type': options.type ?? 'image/png',
-        'x-asset-name': encodeURIComponent(options.name ?? 'logo.png')
+        'ts-asset-name': encodeURIComponent(options.name ?? 'logo.png')
       }
     }
   )
@@ -92,7 +92,7 @@ describe('assets', () => {
       png(2, 2),
       {
         session: org.owner.session,
-        headers: { 'content-type': 'image/png', 'x-asset-name': 'a.png' }
+        headers: { 'content-type': 'image/png', 'ts-asset-name': 'a.png' }
       }
     )
     expect(codeOf(mismatch)).toBe('CONTENT_HASH_MISMATCH')
@@ -228,7 +228,7 @@ describe('assets', () => {
     await org.ok('org.deleteProject', { project: 'race', confirm: 'race' })
     org.h.advance(30 * 86400000 + 1000)
     const login = await org.h.call('auth.login', { email: 'o@x.io', password: PASSWORD })
-    const session = login.headers.get('part-session-set') as string
+    const session = login.headers.get('ts-session-set') as string
     await org.ok('org.restoreProject', { project: 'race' }, session)
     expect(await org.h.service.purge.run()).toBe(1)
     expect(await org.keys('w/shop/p/old/')).toEqual([])

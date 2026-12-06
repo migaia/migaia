@@ -10,6 +10,15 @@ export { EditorControl, MaterialCategory } from './editor-hints.ts'
 export { ERROR_SOURCE, PartContractErrorCode, type IPartContractErrorCode } from './error-code.ts'
 export { JsonSchemaText, PartContractErrorText } from './error-text.ts'
 export { createPartContractError, type IPartContractError } from './errors.ts'
+export {
+  decodeHeaderText,
+  encodeHeaderText,
+  TS_BROWSER_REQUEST_HEADERS,
+  TS_BROWSER_RESPONSE_HEADERS,
+  TS_REQUEST_ID_PATTERN,
+  TsHeader,
+  type ITsHeaderName
+} from './http-headers.ts'
 export { checkJsonValue, type IJsonMismatch } from './json-check.ts'
 export { JsonStandardSchema } from './json-standard-schema.ts'
 export { isPlatformId, isScopedMaterialId, PLATFORM_ID_PATTERN } from './platform-id.ts'

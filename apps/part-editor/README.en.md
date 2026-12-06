@@ -20,7 +20,7 @@ PART_APP_CLIENT=<editor app client credential> bun src/main.ts serve --service h
 
 ## Forwarding
 
-The browser only calls same-origin `/api`. Forwarded paths are the command exit `POST /api/t/:tenant/w/:workspace/cmd/:name`, the two command lists, draft module bytes, project asset bytes and `auth.me`; any other `/api` path answers 404. Writes need `Origin` equal to `--editor-origin`. Browser `Authorization`, `Cookie` and `Part-*` headers are dropped and replaced by the three on-behalf headers.
+The browser only calls same-origin `/api`. Forwarded paths are the command exit `POST /api/t/:tenant/w/:workspace/cmd/:name`, the two command lists, draft module bytes, project asset bytes and `auth.me`; any other `/api` path answers 404. Writes need `Origin` equal to `--editor-origin`. Browser `Authorization`, `Cookie` and `TS-*` headers are dropped and replaced by the three on-behalf headers.
 
 Local endpoints:
 

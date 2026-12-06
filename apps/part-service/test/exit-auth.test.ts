@@ -83,7 +83,7 @@ describe('exit authorization and removed routes', () => {
     }
   })
 
-  it('sends Part-Session-Clear on AUTH_REQUIRED from GET .../commands and byte routes', async () => {
+  it('sends TS-Session-Clear on AUTH_REQUIRED from GET .../commands and byte routes', async () => {
     /** Fixture with an expired/unknown session token. */
     const org = await Org.open()
     open.push(org)
@@ -96,7 +96,7 @@ describe('exit authorization and removed routes', () => {
     })
     expect(listing.status).toBe(401)
     expect(codeOf(listing)).toBe('AUTH_REQUIRED')
-    expect(listing.headers.get('part-session-clear')).toBe('1')
+    expect(listing.headers.get('ts-session-clear')).toBe('1')
 
     const avatar = await org.h.request(
       'GET',
@@ -106,6 +106,6 @@ describe('exit authorization and removed routes', () => {
     )
     expect(avatar.status).toBe(401)
     expect(codeOf(avatar)).toBe('AUTH_REQUIRED')
-    expect(avatar.headers.get('part-session-clear')).toBe('1')
+    expect(avatar.headers.get('ts-session-clear')).toBe('1')
   })
 })

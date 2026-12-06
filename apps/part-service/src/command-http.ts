@@ -803,7 +803,7 @@ export class CommandExits {
       )
     } catch (error) {
       if (!isCatalogFailure(error)) throw error
-      /** Headers carrying `Part-Session-Clear` when the session was invalid or expired. */
+      /** Headers carrying `TS-Session-Clear` when the session was invalid or expired. */
       const headers =
         error.code === Code.authRequired && principal.sessionInvalid === true
           ? { [IdentityHeader.sessionClear]: IdentityHeader.sessionClearValue }
@@ -819,7 +819,7 @@ export class CommandExits {
     params: Readonly<Record<string, string>>,
     address: string
   ): Promise<Response> {
-    /** Resolved caller, retained so `AUTH_REQUIRED` can still emit `Part-Session-Clear`. */
+    /** Resolved caller, retained so `AUTH_REQUIRED` can still emit `TS-Session-Clear`. */
     let principal: IResolvedPrincipal | undefined
     try {
       /** Caller; byte routes never slide sessions. */
@@ -841,7 +841,7 @@ export class CommandExits {
       })
     } catch (error) {
       if (!isCatalogFailure(error)) throw error
-      /** Failure headers plus `Part-Session-Clear` when the session was invalid. */
+      /** Failure headers plus `TS-Session-Clear` when the session was invalid. */
       const headers: Record<string, string> = {
         ...error.headers,
         ...(error.code === Code.authRequired && principal?.sessionInvalid === true

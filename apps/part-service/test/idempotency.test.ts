@@ -70,7 +70,7 @@ describe('idempotency keys', () => {
     expect(byOther.status, byOther.text).toBe(200)
     org.h.advance(24 * 3600 * 1000 + 1000)
     const login = await org.h.call('auth.login', { email: 'o@x.io', password: PASSWORD })
-    const session = login.headers.get('part-session-set') as string
+    const session = login.headers.get('ts-session-set') as string
     const again = await org.cmd(
       'draft.save',
       { idempotencyKey: retry, project: 'site', expectedVersion: 2, changes: [] },
@@ -211,7 +211,7 @@ describe('idempotency keys', () => {
     org.h.advance(24 * 3600 * 1000)
     /** Fresh session after the 24h jump. */
     const login = await org.h.call('auth.login', { email: 'o@x.io', password: PASSWORD })
-    const session = login.headers.get('part-session-set') as string
+    const session = login.headers.get('ts-session-set') as string
     expect(
       (
         await org.cmd(

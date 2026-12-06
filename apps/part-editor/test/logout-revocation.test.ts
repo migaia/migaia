@@ -33,7 +33,7 @@ describe('EditorServer /api/logout server-side session revocation', () => {
       port: 0,
       fetch(req) {
         const url = new URL(req.url)
-        const authHeader = req.headers.get('authorization') ?? ''
+        const authHeader = req.headers.get('ts-authorization') ?? ''
         const sessionToken = authHeader.startsWith(CatalogHeader.schemeSession)
           ? authHeader.slice(CatalogHeader.schemeSession.length)
           : ''

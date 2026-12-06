@@ -46,7 +46,7 @@ async function uploadAsset(
     bytes,
     {
       session: org.owner.session,
-      headers: { 'content-type': 'image/png', 'x-asset-name': encodeURIComponent(name) }
+      headers: { 'content-type': 'image/png', 'ts-asset-name': encodeURIComponent(name) }
     }
   )
   return { hash, answer }

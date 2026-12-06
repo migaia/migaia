@@ -78,7 +78,7 @@ async function fixture() {
       launched,
       redeemed,
       ticket,
-      session: redeemed.headers.get('part-session-set') as string
+      session: redeemed.headers.get('ts-session-set') as string
     }
   }
   return { h, owner, tenant, user, editorClient, enter }
@@ -97,7 +97,7 @@ describe('editor entry', () => {
       access: 'write',
       user: { id: user.id, displayName: 'U' }
     })
-    expect(redeemed.headers.get('part-session-max-age')).toBe('28800')
+    expect(redeemed.headers.get('ts-session-max-age')).toBe('28800')
     expect(redeemed.text).not.toContain(session)
     expect(
       passed(
@@ -177,7 +177,7 @@ describe('editor entry', () => {
     ).toBe('AUTH_FORBIDDEN')
     // Parent logged out.
     const fresh = (await h.call('auth.login', { email: 'u@x.io', password: PASSWORD })).headers.get(
-      'part-session-set'
+      'ts-session-set'
     ) as string
     const orphan = await h.call(
       'editor.launch',
@@ -358,13 +358,13 @@ describe('editor entry', () => {
     expect(
       (
         await h.call('draft.get', { project: 'p1' }, { ...opts, session: first.session })
-      ).headers.get('part-session-max-age')
+      ).headers.get('ts-session-max-age')
     ).toBeNull()
     h.advance(7 * 60000)
     expect(
       (
         await h.call('draft.get', { project: 'p1' }, { ...opts, session: first.session })
-      ).headers.get('part-session-max-age')
+      ).headers.get('ts-session-max-age')
     ).toBe('28800')
     // Removal from the tenant deletes its editor sessions.
     await h.call(
@@ -395,7 +395,7 @@ describe('editor entry', () => {
     ).toBe('AUTH_REQUIRED')
     // Project delete side.
     const login = (await h.call('auth.login', { email: 'o@x.io', password: PASSWORD })).headers.get(
-      'part-session-set'
+      'ts-session-set'
     ) as string
     const bound = await enter(login, 'p2')
     await h.store.transaction((tx) =>

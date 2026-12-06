@@ -33,7 +33,7 @@ async function openEditorSession(org: Org, session: string, project = 'site') {
   )
   return {
     editorClient,
-    session: redeemed.headers.get('part-session-set') as string
+    session: redeemed.headers.get('ts-session-set') as string
   }
 }
 

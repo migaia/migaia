@@ -60,7 +60,7 @@ async function signupUser(
     headers: {
       'content-type': 'application/json',
       origin: consoleOrigin,
-      authorization: `Session ${session}`
+      'ts-authorization': `Session ${session}`
     },
     body: JSON.stringify({ input: {} })
   })
@@ -104,7 +104,7 @@ describe('Catalog Step 2: Demo copy, real presets, strict builds, theme upsert, 
       headers: {
         'content-type': 'application/json',
         origin: consoleOrigin,
-        authorization: `Session ${owner.session}`
+        'ts-authorization': `Session ${owner.session}`
       },
       body: JSON.stringify({ input: { idempotencyKey: 'a25-demo-org', name: 'Demo' } })
     })
@@ -117,7 +117,7 @@ describe('Catalog Step 2: Demo copy, real presets, strict builds, theme upsert, 
       headers: {
         'content-type': 'application/json',
         origin: consoleOrigin,
-        authorization: `Session ${owner.session}`
+        'ts-authorization': `Session ${owner.session}`
       },
       body: JSON.stringify({ input: { idempotencyKey: 'a25-demo-ws', id: 'acme', title: 'Acme' } })
     })
@@ -128,7 +128,7 @@ describe('Catalog Step 2: Demo copy, real presets, strict builds, theme upsert, 
       headers: {
         'content-type': 'application/json',
         origin: consoleOrigin,
-        authorization: `Session ${owner.session}`
+        'ts-authorization': `Session ${owner.session}`
       },
       body: JSON.stringify({
         input: { idempotencyKey: 'a25-demo-p', id: 'orders-app', title: 'Orders', preset: 'admin' }
@@ -145,7 +145,7 @@ describe('Catalog Step 2: Demo copy, real presets, strict builds, theme upsert, 
       headers: {
         'content-type': 'application/json',
         origin: consoleOrigin,
-        authorization: `Session ${userB.session}`
+        'ts-authorization': `Session ${userB.session}`
       },
       body: JSON.stringify({
         input: { idempotencyKey: 'a25-ub-ws', id: 'my-space', title: 'My Space' }
@@ -158,7 +158,7 @@ describe('Catalog Step 2: Demo copy, real presets, strict builds, theme upsert, 
       headers: {
         'content-type': 'application/json',
         origin: consoleOrigin,
-        authorization: `Session ${userB.session}`
+        'ts-authorization': `Session ${userB.session}`
       },
       body: JSON.stringify({
         targetTenantId: userB.homeTenant,
@@ -204,7 +204,7 @@ describe('Catalog Step 2: Demo copy, real presets, strict builds, theme upsert, 
           headers: {
             'content-type': 'application/json',
             origin: consoleOrigin,
-            authorization: `Session ${userB.session}`
+            'ts-authorization': `Session ${userB.session}`
           },
           body: JSON.stringify({
             input: {
@@ -221,7 +221,7 @@ describe('Catalog Step 2: Demo copy, real presets, strict builds, theme upsert, 
       const treeRes = await fetch(
         `${catalogUrl}/t/${userB.homeTenant}/w/my-space/p/${projId}/tree`,
         {
-          headers: { origin: consoleOrigin, authorization: `Session ${userB.session}` }
+          headers: { origin: consoleOrigin, 'ts-authorization': `Session ${userB.session}` }
         }
       )
       expect(treeRes.status).toBe(200)
@@ -370,7 +370,7 @@ describe('Catalog Step 2: Demo copy, real presets, strict builds, theme upsert, 
         headers: {
           'content-type': 'application/json',
           origin: consoleOrigin,
-          authorization: `Session ${userB.session}`
+          'ts-authorization': `Session ${userB.session}`
         },
         body: JSON.stringify({
           base: 1,
@@ -398,7 +398,7 @@ describe('Catalog Step 2: Demo copy, real presets, strict builds, theme upsert, 
         headers: {
           'content-type': 'application/json',
           origin: consoleOrigin,
-          authorization: `Session ${userB.session}`
+          'ts-authorization': `Session ${userB.session}`
         },
         body: JSON.stringify({})
       }
@@ -413,7 +413,7 @@ describe('Catalog Step 2: Demo copy, real presets, strict builds, theme upsert, 
     const buildsListRes = await fetch(
       `${catalogUrl}/t/${userB.homeTenant}/w/my-space/p/preset-blank/builds`,
       {
-        headers: { origin: consoleOrigin, authorization: `Session ${userB.session}` }
+        headers: { origin: consoleOrigin, 'ts-authorization': `Session ${userB.session}` }
       }
     )
     expect(buildsListRes.status).toBe(200)
@@ -433,7 +433,7 @@ describe('Catalog Step 2: Demo copy, real presets, strict builds, theme upsert, 
         headers: {
           'content-type': 'application/json',
           origin: consoleOrigin,
-          authorization: `Session ${userB.session}`
+          'ts-authorization': `Session ${userB.session}`
         },
         body: JSON.stringify({
           input: {
@@ -501,7 +501,7 @@ describe('Catalog Step 2: Demo copy, real presets, strict builds, theme upsert, 
       headers: {
         'content-type': 'application/json',
         origin: consoleOrigin,
-        authorization: `Session ${userB.session}`
+        'ts-authorization': `Session ${userB.session}`
       },
       body: JSON.stringify({ input: { limit: 2 } })
     })
@@ -520,7 +520,7 @@ describe('Catalog Step 2: Demo copy, real presets, strict builds, theme upsert, 
         headers: {
           'content-type': 'application/json',
           origin: consoleOrigin,
-          authorization: `Session ${userB.session}`
+          'ts-authorization': `Session ${userB.session}`
         },
         body: JSON.stringify({ input: { project: 'preset-admin', env: 'staging' } })
       }
@@ -536,14 +536,14 @@ describe('Catalog Step 2: Demo copy, real presets, strict builds, theme upsert, 
     )
 
     const redirectRes = await fetch(`${catalogUrl}${enqueueJson.output.stagedUrl}`, {
-      headers: { origin: consoleOrigin, authorization: `Session ${userB.session}` },
+      headers: { origin: consoleOrigin, 'ts-authorization': `Session ${userB.session}` },
       redirect: 'manual'
     })
     expect(redirectRes.status).toBe(302)
     expect(redirectRes.headers.get('location')).toBe(`${enqueueJson.output.stagedUrl}/`)
 
     const stagedHtmlRes = await fetch(`${catalogUrl}${enqueueJson.output.stagedUrl}/`, {
-      headers: { origin: consoleOrigin, authorization: `Session ${userB.session}` }
+      headers: { origin: consoleOrigin, 'ts-authorization': `Session ${userB.session}` }
     })
     expect(stagedHtmlRes.status).toBe(200)
     expect(stagedHtmlRes.headers.get('content-type')).toContain('text/html')
@@ -554,7 +554,7 @@ describe('Catalog Step 2: Demo copy, real presets, strict builds, theme upsert, 
     const assetRes = await fetch(
       `${catalogUrl}${enqueueJson.output.stagedUrl}/${scriptMatch![1]}`,
       {
-        headers: { origin: consoleOrigin, authorization: `Session ${userB.session}` }
+        headers: { origin: consoleOrigin, 'ts-authorization': `Session ${userB.session}` }
       }
     )
     expect(assetRes.status).toBe(200)

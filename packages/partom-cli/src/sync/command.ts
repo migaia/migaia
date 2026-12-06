@@ -2,6 +2,7 @@
  * CLI command entrypoints for `partom pull`, `partom push`, `partom doctor`, `partom publish`,
  * `partom promote`, and `partom rollback`.
  */
+import { TsHeader } from '@migaia/part-contract'
 import { buildGraph, checkProject, scanProject } from '@migaia/part-host'
 import { ExitCode, flag, type IArgs } from '../args.ts'
 import { LocalLinkSyncController } from './dev-link.ts'
@@ -34,7 +35,7 @@ class HttpSyncTransport implements ISyncTransport {
   /** Builds request headers with optional bearer token. */
   #headers(extra: Readonly<Record<string, string>> = {}): Record<string, string> {
     return {
-      ...(this.#token ? { authorization: `Bearer ${this.#token}` } : {}),
+      ...(this.#token ? { [TsHeader.authorization]: `Bearer ${this.#token}` } : {}),
       ...extra
     }
   }

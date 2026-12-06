@@ -1,7 +1,7 @@
 /**
  * Backend acceptance tests covering:
  *
- * - Sign-up session issuance parity with login (`Part-Session-Set` -> immediate `auth.me`,
+ * - Sign-up session issuance parity with login (`TS-Session-Set` -> immediate `auth.me`,
  *   `org.listWorkspaces`, `org.createWorkspace`, `org.createProject` all return 200).
  * - Concurrent `auth.login` requests never fail with 500 on the SQLite transaction layer.
  * - Tenant-level `POST /t/:tenant/cmd/audit.list` returns 200 with real recorded entries for
@@ -34,7 +34,7 @@ describe('catalog backend signup session, concurrent login, tenant audit.list, a
     /** Empty catalog harness. */
     const h = await openHarness()
 
-    // Sign up via raw command call and verify `Part-Session-Set` + `Part-Session-Max-Age` headers.
+    // Sign up via raw command call and verify `TS-Session-Set` + `TS-Session-Max-Age` headers.
     const signupRes = await h.call(
       'auth.signup',
       {

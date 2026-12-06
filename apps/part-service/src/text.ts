@@ -1,3 +1,4 @@
+import { TsHeader } from '@migaia/part-contract'
 /** Environments of every project; fixed list of three. */
 export const ENVIRONMENTS = ['dev', 'staging', 'prod'] as const
 
@@ -439,19 +440,21 @@ export const IdentityText = {
 } as const
 
 /**
- * Header names and values between the catalog and the app servers. The session id travels only in
- * these response headers, never in JSON, and CORS never exposes them.
+ * Header names and values between the service and the app servers; the names come from the contract
+ * package, which the app servers read too. The session id travels only in these response headers,
+ * never in JSON, and CORS never exposes them.
  */
 export const IdentityHeader = {
-  sessionSet: 'part-session-set',
-  sessionMaxAge: 'part-session-max-age',
-  sessionClear: 'part-session-clear',
+  authorization: TsHeader.authorization,
+  sessionSet: TsHeader.sessionSet,
+  sessionMaxAge: TsHeader.sessionMaxAge,
+  sessionClear: TsHeader.sessionClear,
   sessionClearValue: '1',
-  appClient: 'part-app-client',
-  clientAddress: 'part-client-address',
-  clientAgent: 'part-client-agent',
+  appClient: TsHeader.appClient,
+  clientAddress: TsHeader.clientAddress,
+  clientAgent: TsHeader.clientAgent,
   retryAfter: 'retry-after',
-  /** `Authorization` schemes. */
+  /** `TS-Authorization` schemes. */
   schemeSession: 'Session ',
   schemeBearer: 'Bearer ',
   schemeAppClient: 'AppClient ',
@@ -515,7 +518,7 @@ export const OrgText = {
 
 /** Response header and content type values of the byte routes. */
 export const ByteHeader = {
-  assetName: 'x-asset-name',
+  assetName: TsHeader.assetName,
   immutable: 'public, max-age=31536000, immutable',
   privateImmutable: 'private, max-age=31536000, immutable',
   privateNoStore: 'private, no-store',

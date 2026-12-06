@@ -181,7 +181,7 @@ export class CatalogFailure extends Error {
   readonly audit: IAuditScope | undefined
   /** Resolved user principal for failure audits on public account commands. */
   readonly auditPrincipal: IAuditPrincipal | undefined
-  /** Response headers that travel with the error (`Retry-After`, `Part-Session-Clear`). */
+  /** Response headers that travel with the error (`Retry-After`, `TS-Session-Clear`). */
   readonly headers: Readonly<Record<string, string>>
   /** Whether the engine commits the writes made before this refusal. */
   readonly keepWrites: boolean

@@ -132,7 +132,7 @@ describe('scheduled purge', () => {
     await org.ok('org.deleteProject', { project: 'orphan', confirm: 'orphan' })
     org.h.advance(30 * 86400000 + 1000)
     const login = await org.h.call('auth.login', { email: 'o@x.io', password: PASSWORD })
-    const session = login.headers.get('part-session-set') as string
+    const session = login.headers.get('ts-session-set') as string
     const before = JSON.stringify(await org.h.store.kv.scan(`t/${org.tenant}/w/shop/p/race2/`))
     const runner = new PurgeRunner({
       store: org.h.store,

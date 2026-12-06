@@ -235,7 +235,7 @@ describe('layout designer in the real editor', () => {
     await editorServer.start(editorPort)
     cleanups.push(() => editorServer.stop())
 
-    const consoleHeaders = { origin: consoleOrigin, 'part-app-client': consoleClient }
+    const consoleHeaders = { origin: consoleOrigin, 'ts-app-client': consoleClient }
     const signup = await catalogCmd(
       serviceUrl,
       '/cmd/auth.signup',
@@ -243,8 +243,8 @@ describe('layout designer in the real editor', () => {
       consoleHeaders
     )
     expect(signup.status).toBe(200)
-    const sid = signup.headers.get('part-session-set') ?? ''
-    const authedHeaders = { ...consoleHeaders, authorization: `Session ${sid}` }
+    const sid = signup.headers.get('ts-session-set') ?? ''
+    const authedHeaders = { ...consoleHeaders, 'ts-authorization': `Session ${sid}` }
 
     const me = await catalogCmd(serviceUrl, '/cmd/auth.me', {}, authedHeaders)
     const tenants =

@@ -192,10 +192,11 @@ export class Harness {
       'content-type': 'application/json',
       ...options.headers
     }
-    if (options.session !== undefined) headers.authorization = `Session ${options.session}`
-    if (options.bearer !== undefined) headers.authorization = `Bearer ${options.bearer}`
-    if (options.appClient !== undefined) headers.authorization = `AppClient ${options.appClient}`
-    if (options.partAppClient !== undefined) headers['part-app-client'] = options.partAppClient
+    if (options.session !== undefined) headers['ts-authorization'] = `Session ${options.session}`
+    if (options.bearer !== undefined) headers['ts-authorization'] = `Bearer ${options.bearer}`
+    if (options.appClient !== undefined)
+      headers['ts-authorization'] = `AppClient ${options.appClient}`
+    if (options.partAppClient !== undefined) headers['ts-app-client'] = options.partAppClient
     /** Origin header. */
     const origin = options.origin === undefined ? CONSOLE : options.origin
     if (origin !== null) headers.origin = origin
@@ -245,7 +246,7 @@ export class Harness {
     if (answer.status !== 200) throw new Error(answer.text)
     return {
       id: answer.body.output.user.id,
-      session: answer.headers.get('part-session-set') as string
+      session: answer.headers.get('ts-session-set') as string
     }
   }
 

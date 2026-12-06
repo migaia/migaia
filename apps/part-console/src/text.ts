@@ -1,3 +1,4 @@
+import { TsHeader } from '@migaia/part-contract'
 /**
  * Canonical strings of the 5176 console: command line usage, server messages, the page shell and
  * its security headers, the session cookie and catalog headers, route paths, blueprint ids and
@@ -73,24 +74,26 @@ export const COOKIE_ATTRIBUTES = 'HttpOnly; Secure; SameSite=Lax; Path=/'
  */
 export const ConsoleSessionHeader = {
   /** Issued session id; written into the cookie. */
-  set: 'part-session-set',
+  set: TsHeader.sessionSet,
   /** Lifetime in seconds of the issued or slid session. */
-  maxAge: 'part-session-max-age',
+  maxAge: TsHeader.sessionMaxAge,
   /** `1` when the session ended; the cookie is cleared. */
-  clear: 'part-session-clear'
+  clear: TsHeader.sessionClear
 } as const
 
 /**
- * Credential headers and `Authorization` schemes of calls to the catalog, plus the client address
- * and agent the console reports for every forwarded request.
+ * Credential headers and `TS-Authorization` schemes of calls to the catalog, plus the client
+ * address and agent the console reports for every forwarded request.
  */
 export const CatalogHeader = {
+  /** The credential of the call: a user session, or the app client when there is none. */
+  authorization: TsHeader.authorization,
   /** App client credential beside a user session. */
-  appClient: 'part-app-client',
+  appClient: TsHeader.appClient,
   /** Browser connection address seen by the console. */
-  clientAddress: 'part-client-address',
+  clientAddress: TsHeader.clientAddress,
   /** Browser `user-agent`. */
-  clientAgent: 'part-client-agent',
+  clientAgent: TsHeader.clientAgent,
   /** Scheme of a user session credential. */
   schemeSession: 'Session ',
   /** Scheme of the app client credential when the request carries no session. */

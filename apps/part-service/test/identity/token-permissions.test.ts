@@ -282,7 +282,9 @@ describe('token scope narrowing, command listing alignment and PAT rights', () =
       org.h.store,
       org.h.service.identity.sessions,
       () => org.h.now
-    ).principalOf(new Request('http://local/', { headers: { authorization: `Bearer ${pat}` } }))
+    ).principalOf(
+      new Request('http://local/', { headers: { 'ts-authorization': `Bearer ${pat}` } })
+    )
     expect(
       await org.h.service.identity.checker.listable(
         org.h.store.kv,

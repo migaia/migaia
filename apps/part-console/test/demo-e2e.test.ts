@@ -123,7 +123,7 @@ describe('Demo space end-to-end journey for pre-existing users', () => {
       headers: {
         'content-type': 'application/json',
         origin: consoleOrigin,
-        authorization: `AppClient ${appClient}`
+        'ts-authorization': `AppClient ${appClient}`
       },
       body: JSON.stringify({
         input: {

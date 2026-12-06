@@ -30,10 +30,10 @@ describe('sign-up and the shadow tenant', () => {
       password: PASSWORD
     })
     expect(answer.status).toBe(200)
-    const session = answer.headers.get('part-session-set') as string
+    const session = answer.headers.get('ts-session-set') as string
     expect(session).toMatch(/^[A-Za-z0-9_-]{43}$/)
     expect(answer.text).not.toContain(session)
-    expect(answer.headers.get('part-session-max-age')).toBe('604800')
+    expect(answer.headers.get('ts-session-max-age')).toBe('604800')
     const user = answer.body.output.user
     expect(user.id).toMatch(/^[a-z][a-z0-9]{19}$/)
     expect((await h.store.kv.scan('id/principal/')).map((entry) => entry.key)).toEqual([
@@ -166,14 +166,14 @@ describe('sign-in, lockout and sessions', () => {
     expect(stored?.key).not.toContain(session)
     h.advance(30 * 60000)
     const early = await h.call('auth.me', {}, { session })
-    expect(early.headers.get('part-session-max-age')).toBeNull()
+    expect(early.headers.get('ts-session-max-age')).toBeNull()
     h.advance(2 * 3600000)
     const slid = await h.call('auth.me', {}, { session })
-    expect(slid.headers.get('part-session-max-age')).toBe('604800')
+    expect(slid.headers.get('ts-session-max-age')).toBe('604800')
     h.advance(7 * 86400000 + 1000)
     const expired = await h.call('auth.me', {}, { session })
     expect(codeOf(expired)).toBe('AUTH_REQUIRED')
-    expect(expired.headers.get('part-session-clear')).toBe('1')
+    expect(expired.headers.get('ts-session-clear')).toBe('1')
     expect(await h.store.kv.scan('id/session/')).toEqual([])
   })
 
@@ -181,10 +181,10 @@ describe('sign-in, lockout and sessions', () => {
     const h = await harness()
     const { session } = await h.signup('l@x.io')
     const other = (await h.call('auth.login', { email: 'l@x.io', password: PASSWORD })).headers.get(
-      'part-session-set'
+      'ts-session-set'
     ) as string
     const out = await h.call('auth.logout', { idempotencyKey: key() }, { session })
-    expect(out.headers.get('part-session-clear')).toBe('1')
+    expect(out.headers.get('ts-session-clear')).toBe('1')
     expect(codeOf(await h.call('auth.me', {}, { session }))).toBe('AUTH_REQUIRED')
     expect((await h.call('auth.me', {}, { session: other })).status).toBe(200)
   })
@@ -220,7 +220,7 @@ describe('password reset', () => {
       password: 'new password 123'
     })
     expect(reset.status).toBe(200)
-    const fresh = reset.headers.get('part-session-set') as string
+    const fresh = reset.headers.get('ts-session-set') as string
     expect((await h.call('auth.me', {}, { session: fresh })).status).toBe(200)
     expect(codeOf(await h.call('auth.me', {}, { session }))).toBe('AUTH_REQUIRED')
     expect(codeOf(await h.call('auth.me', {}, { bearer: token.body.output.token }))).toBe(

@@ -1,3 +1,4 @@
+import { TsHeader } from '@migaia/part-contract'
 /**
  * Canonical strings of the 5174 editor application: CLI usage, page shell, the single 404 page,
  * session cookie, forwarding headers and signing parameters. Every other module imports from here.
@@ -54,15 +55,16 @@ export const SESSION_COOKIE = 'part_editor_sid'
 export const COOKIE_ATTRIBUTES = 'HttpOnly; Secure; SameSite=Strict; Path=/'
 
 /**
- * Headers and `Authorization` schemes of the catalog identity contract. The catalog owns them; the
- * editor server spells the same values because it speaks that HTTP contract.
+ * Headers and `TS-Authorization` schemes of the service identity contract. The names come from the
+ * contract package; the schemes are spelled here because the editor server speaks that contract.
  */
 export const CatalogHeader = {
-  sessionSet: 'part-session-set',
-  sessionMaxAge: 'part-session-max-age',
-  sessionClear: 'part-session-clear',
-  appClient: 'part-app-client',
-  clientAddress: 'part-client-address',
+  authorization: TsHeader.authorization,
+  sessionSet: TsHeader.sessionSet,
+  sessionMaxAge: TsHeader.sessionMaxAge,
+  sessionClear: TsHeader.sessionClear,
+  appClient: TsHeader.appClient,
+  clientAddress: TsHeader.clientAddress,
   schemeSession: 'Session ',
   schemeAppClient: 'AppClient '
 } as const

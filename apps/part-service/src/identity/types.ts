@@ -222,7 +222,7 @@ export type IResolvedPrincipal = {
   readonly session?: { readonly hash: string; readonly record: ISessionRecord }
   readonly agentToken?: IAgentTokenRecord
   readonly personalToken?: IPersonalTokenRecord
-  /** App of a valid app client credential (Authorization, or Part-App-Client matching the session). */
+  /** App of a valid app client credential (TS-Authorization, or TS-App-Client matching the session). */
   readonly appClient?: SessionApp
   /** Tenant cross-tenant refusals are audited into; absent when the caller has none. */
   readonly homeTenant?: string
@@ -232,9 +232,9 @@ export type IResolvedPrincipal = {
   readonly device: string
   /** Request `Origin`, or null. */
   readonly origin: string | null
-  /** Seconds to send as `Part-Session-Max-Age` after a slide. */
+  /** Seconds to send as `TS-Session-Max-Age` after a slide. */
   readonly slidMaxAge?: number
-  /** True when a presented session was invalid; the exit sends `Part-Session-Clear`. */
+  /** True when a presented session was invalid; the exit sends `TS-Session-Clear`. */
   readonly sessionInvalid?: boolean
 }
 

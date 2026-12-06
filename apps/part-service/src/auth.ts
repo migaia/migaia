@@ -23,8 +23,8 @@ type IClientFacts = {
 
 /**
  * The single identity entry: resolves `Session`, `Bearer` agent token, `Bearer pat_…` personal
- * token and `AppClient` credentials into an `IResolvedPrincipal`. Forwarded `Part-Client-*` headers
- * are adopted only with a valid app client credential (in `Authorization`, or in `Part-App-Client`
+ * token and `AppClient` credentials into an `IResolvedPrincipal`. Forwarded `TS-Client-*` headers
+ * are adopted only with a valid app client credential (in `TS-Authorization`, or in `TS-App-Client`
  * matching the session's app); otherwise the connection address counts. Byte reads pass `slide:
  * false`, so loading assets never keeps a session alive.
  */
@@ -48,8 +48,8 @@ export class PrincipalResolver implements IPrincipalSource {
     request: Request,
     options: IPrincipalOptions = {}
   ): Promise<IResolvedPrincipal> {
-    /** Authorization header. */
-    const authorization = request.headers.get('authorization') ?? ''
+    /** Credential header. */
+    const authorization = request.headers.get(IdentityHeader.authorization) ?? ''
     /** Request origin. */
     const origin = request.headers.get('origin')
     if (authorization.startsWith(IdentityHeader.schemeAppClient)) {
@@ -96,7 +96,7 @@ export class PrincipalResolver implements IPrincipalSource {
     }
   }
 
-  /** `Session` credential, with the optional `Part-App-Client` of the same app. */
+  /** `Session` credential, with the optional `TS-App-Client` of the same app. */
   async #session(
     request: Request,
     id: string,

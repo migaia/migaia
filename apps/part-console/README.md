@@ -24,8 +24,8 @@ PART_APP_CLIENT=<console 应用客户端凭据> bun src/main.ts serve --service 
 
 - 只转发九条路径：服务级、租户级、工作空间级的命令出口与各自的命令清单，头像上传与读取，项目素材字节。其他 `/api` 路径返回 404 `CONSOLE_API_ROUTE_UNKNOWN`；含 `..`、空段或编码后的 `/` 的路径同样处理。
 - 非 `GET`、`HEAD` 请求的 `Origin` 必须等于本服务的来源，否则返回 403 `CONSOLE_ORIGIN_REJECTED`，请求不会被转发。
-- 浏览器带来的 `Authorization`、`Cookie` 与全部 `Part-*` 头都会被去掉。请求带 `part_console_sid` Cookie 时，上游收到 `Authorization: Session <Cookie 值>` 与 `Part-App-Client`；不带时收到 `Authorization: AppClient <凭据>`。每次转发另带 `Part-Client-Address` 与 `Part-Client-Agent`。
-- 目录服务的 `Part-Session-Set`（签发）、`Part-Session-Max-Age`（续期）、`Part-Session-Clear`（清除）只决定 Cookie，不回传给浏览器。Cookie 为 `part_console_sid`，属性 `HttpOnly; Secure; SameSite=Lax; Path=/`，不设 `Domain`。
+- 浏览器带来的 `Authorization`、`Cookie` 与 `TS-Authorization`、`TS-App-Client`、`TS-Client-*` 头都会被去掉。请求带 `part_console_sid` Cookie 时，上游收到 `TS-Authorization: Session <Cookie 值>` 与 `TS-App-Client`；不带时收到 `TS-Authorization: AppClient <凭据>`。每次转发另带 `TS-Client-Address` 与 `TS-Client-Agent`。
+- 目录服务的 `TS-Session-Set`（签发）、`TS-Session-Max-Age`（续期）、`TS-Session-Clear`（清除）只决定 Cookie，不回传给浏览器。Cookie 为 `part_console_sid`，属性 `HttpOnly; Secure; SameSite=Lax; Path=/`，不设 `Domain`。
 - 请求体与响应体按流转发，不改写；浏览器断开时上游请求一并中止。目录服务不可达时返回 502 `CONSOLE_UPSTREAM_UNAVAILABLE`，结果未知，不自动重发。
 
 ## 页面安全头

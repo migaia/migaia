@@ -137,7 +137,7 @@ async function command(
 /** Creates a user with workspace `shop` and admin project `shop-admin`; returns a launch ticket. */
 async function launchTicket(serviceUrl: string, consoleClient: string) {
   /** Headers of the console app client, which signs users up and launches the editor. */
-  const base = { origin: CONSOLE_ORIGIN, 'part-app-client': consoleClient }
+  const base = { origin: CONSOLE_ORIGIN, 'ts-app-client': consoleClient }
   /** Signup result carrying the session. */
   const signup = await command(`${serviceUrl}/cmd/auth.signup`, base, {
     email: 'scan@example.com',
@@ -146,7 +146,7 @@ async function launchTicket(serviceUrl: string, consoleClient: string) {
   })
   expect(signup.status).toBe(200)
   /** Headers of the signed-in user. */
-  const authed = { ...base, authorization: `Session ${signup.headers.get('part-session-set')}` }
+  const authed = { ...base, 'ts-authorization': `Session ${signup.headers.get('ts-session-set')}` }
   /** Tenants of the user. */
   const tenants = ((await command(`${serviceUrl}/cmd/auth.me`, authed, {})).body.output?.tenants ??
     []) as readonly { readonly id: string; readonly name?: string; readonly role?: string }[]

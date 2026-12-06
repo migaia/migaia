@@ -5,6 +5,7 @@
  * overwriting files.
  */
 import { existsSync, watch, type FSWatcher } from 'node:fs'
+import { TsHeader } from '@migaia/part-contract'
 import { join, resolve } from 'node:path'
 import { syncPull, syncPush, type ISyncTransport } from './index.ts'
 
@@ -70,7 +71,7 @@ export async function registerDevSession(
   fetchImpl: typeof fetch = fetch
 ): Promise<{ readonly ok: boolean; readonly status: number }> {
   const headers: Record<string, string> = { 'content-type': 'application/json' }
-  if (token !== undefined && token.length > 0) headers.authorization = `Bearer ${token}`
+  if (token !== undefined && token.length > 0) headers[TsHeader.authorization] = `Bearer ${token}`
   const res = await fetchImpl(devSessionUrl(serviceUrl, ref), {
     method: 'POST',
     headers,
@@ -87,7 +88,7 @@ export async function unregisterDevSession(
   fetchImpl: typeof fetch = fetch
 ): Promise<{ readonly ok: boolean; readonly status: number }> {
   const headers: Record<string, string> = {}
-  if (token !== undefined && token.length > 0) headers.authorization = `Bearer ${token}`
+  if (token !== undefined && token.length > 0) headers[TsHeader.authorization] = `Bearer ${token}`
   const res = await fetchImpl(devSessionUrl(serviceUrl, ref), {
     method: 'DELETE',
     headers

@@ -293,7 +293,7 @@ describe('Addendum 15 F-R1: real catalog + editor stack in Chromium', () => {
     const stack = await startRealStack()
     const consoleHeaders = {
       origin: stack.consoleOrigin,
-      'part-app-client': stack.consoleClient
+      'ts-app-client': stack.consoleClient
     }
 
     /** 1. Sign up a real user in the catalog (same as first-run console user). */
@@ -304,11 +304,11 @@ describe('Addendum 15 F-R1: real catalog + editor stack in Chromium', () => {
       consoleHeaders
     )
     expect(bootRes.status).toBe(200)
-    const sessionId = bootRes.headers.get('part-session-set') ?? ''
+    const sessionId = bootRes.headers.get('ts-session-set') ?? ''
     expect(sessionId.length).toBeGreaterThan(0)
     const authedConsoleHeaders = {
       ...consoleHeaders,
-      authorization: `Session ${sessionId}`
+      'ts-authorization': `Session ${sessionId}`
     }
 
     /**
