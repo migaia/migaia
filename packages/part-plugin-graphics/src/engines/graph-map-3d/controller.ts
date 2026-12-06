@@ -153,6 +153,21 @@ function sameKinds(a: readonly string[] | undefined, b: readonly string[] | unde
   return true
 }
 
+/** Share of the remaining distance a fly-to covers in one 60 Hz frame. */
+const FLY_SHARE_PER_FRAME = 0.16
+
+/** Length of one 60 Hz frame in milliseconds; fly-to easing is defined against it. */
+const FLY_FRAME_MS = 1000 / 60
+
+/**
+ * Share of the remaining distance a fly-to covers in `elapsedMs`. It equals `FLY_SHARE_PER_FRAME`
+ * per 60 Hz frame and is compounded over longer gaps, so a flight takes the same wall time at any
+ * frame rate: a busy machine with few frames arrives as soon as a 60 Hz screen does.
+ */
+function flyShare(elapsedMs: number): number {
+  return 1 - (1 - FLY_SHARE_PER_FRAME) ** (Math.max(0, elapsedMs) / FLY_FRAME_MS)
+}
+
 /** Maximum top-degree background labels considered per frame (O(V) bounded selection). */
 const MAX_TOP_DEGREE_LABELS = 10
 
@@ -288,6 +303,8 @@ export class GraphMap3dController {
   #drag: { x: number; y: number; moved: boolean; pan: boolean } | null = null
   /** Unsubscribe handle for shared `FrameScheduler` during fly-to animation. */
   #unsubFrame: (() => void) | undefined
+  /** Frame time of the previous fly-to step, or undefined before the first step of a flight. */
+  #lastFlyTime: number | undefined
   /** Event listener and observer cleanups. */
   readonly #cleanups: (() => void)[] = []
   /** Whether the controller has been disposed. */
@@ -751,13 +768,19 @@ export class GraphMap3dController {
     }
     this.#host.dataset.graph3dAnimating = 'true'
     if (this.#unsubFrame === undefined) {
-      this.#unsubFrame = frames.subscribeVisible(this.#host, () => this.#tickFlyTo())
+      this.#lastFlyTime = undefined
+      this.#unsubFrame = frames.subscribeVisible(this.#host, (time) => this.#tickFlyTo(time))
     }
   }
 
-  /** Interpolates camera target & distance during fly-to and stops automatically on arrival. */
-  #tickFlyTo(): void {
-    const k = 0.16
+  /**
+   * Moves camera target and distance toward the goal by the share due for the time since the
+   * previous step (one 60 Hz frame for the first step), and stops on arrival.
+   */
+  #tickFlyTo(time: number): void {
+    /** Share of the remaining way covered in this step. */
+    const k = flyShare(this.#lastFlyTime === undefined ? FLY_FRAME_MS : time - this.#lastFlyTime)
+    this.#lastFlyTime = time
     this.#target[0] += (this.#goalTarget[0] - this.#target[0]) * k
     this.#target[1] += (this.#goalTarget[1] - this.#target[1]) * k
     this.#target[2] += (this.#goalTarget[2] - this.#target[2]) * k
