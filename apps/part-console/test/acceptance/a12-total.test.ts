@@ -113,8 +113,15 @@ async function prodArtifact(prodUrl: string): Promise<string> {
     const url = res.url()
     if (url === prodUrl || /\.(js|css)(\?|$)/.test(url)) bodies.push(res.text().catch(() => ''))
   })
-  const doc = await app.goto(prodUrl, { waitUntil: 'networkidle' })
+  // The Demo app keeps an order event stream open, so the network never goes idle: wait for the
+  // page to render instead, by which time its route chunks have loaded.
+  const doc = await app.goto(prodUrl, { waitUntil: 'load' })
   expect(doc?.status(), prodUrl).toBe(200)
+  await app.waitForFunction(
+    () => (document.querySelector('#root')?.textContent ?? '').trim().length > 0,
+    undefined,
+    { timeout: 20_000 }
+  )
   const texts = await Promise.all(bodies)
   await app.close()
   expect(texts.length).toBeGreaterThan(1)
@@ -126,7 +133,8 @@ async function appText(url: string): Promise<string> {
   const app = await context.newPage()
   const errors: string[] = []
   app.on('pageerror', (e) => errors.push(e.message))
-  await app.goto(url, { waitUntil: 'networkidle' })
+  // An open event stream keeps the network busy; the root text below is the ready signal.
+  await app.goto(url, { waitUntil: 'load' })
   await app.waitForFunction(
     () => (document.querySelector('#root')?.textContent ?? '').trim().length > 0,
     undefined,
@@ -157,8 +165,11 @@ describe('A12 program acceptance on the real stack', () => {
       ;(window as unknown as { __a12: string }).__a12 = 'kept'
     })
 
-    /** Preview texts that already contain the typed search before the badge shows it. */
-    const typedBefore = await frame.locator(`text=${TYPED}`).count()
+    /**
+     * Preview texts equal to the typed search before the badge shows it; product rows that only
+     * contain it (brand "Aurora") load at their own pace and are not counted.
+     */
+    const typedBefore = await frame.getByText(TYPED, { exact: true }).count()
 
     // A dropped badge, its text bound to the search filter.
     const before = await page.locator('[data-outline-node]').count()
@@ -175,7 +186,7 @@ describe('A12 program acceptance on the real stack', () => {
     await picker.locator('[data-binding="store:products-filter.search"]').first().click()
     await picker.waitFor({ state: 'hidden', timeout: 5_000 })
     await expect
-      .poll(() => frame.locator(`text=${TYPED}`).count(), { timeout: 10_000 })
+      .poll(() => frame.getByText(TYPED, { exact: true }).count(), { timeout: 10_000 })
       .toBe(typedBefore + 1)
     expect(await previewState()).toEqual(KEPT)
 
