@@ -88,6 +88,10 @@ See the [usage guide](./USEGUIDE.en.md#request-layer-interface-tables-intercepto
 
 Catalog change subscription, blueprint unloading, subscription `when`/`args`/`into`/`then`/`catch`, the default platform plugin `part:platform` (confirm dialog, forms, reads and invalidation), command materials `defineCommandMaterials` and persisted state `persist: 'local'`: see the [guide](./USEGUIDE.en.md#catalog-change-subscription). New codes: `DEFINITION_DUPLICATE`, `CATALOG_LISTENER_FAILED`, `BLUEPRINT_UNLOAD_FAILED`, `DIALOG_UNAVAILABLE`, `FORM_NOT_MOUNTED`, `STATE_PERSIST_FAILED`, `COMMAND_DESCRIPTOR_SKIPPED`, `CHAIN_STEP_FAILED`, `INTO_WRITE_FAILED`, `ARGS_MERGE_SKIPPED`, `COMMAND_INPUT_INVALID`, and for hooks and part state `HOOK_ASYNC_UNDECLARED`, `HOOK_ARGS_INVALID`, `HOOK_FAILED`, `HOOK_EVENT_UNKNOWN`, `HOOK_ACTION_UNKNOWN`, `HOOK_NOT_MOUNTED`, `HOOK_RENDERER_UNSUPPORTED`, `SUBSCRIPTION_QUEUE_FULL`, `STATE_BACKEND_CONFLICT`, `STATE_REDUCER_FAILED`, `TRANSITION_UNSUPPORTED`, `HANDLE_UNKNOWN`.
 
+## Page agent declarations
+
+A node's `agent: { events, describe }` hands the listed events to end-user agents. The check requires `events` to be a list of distinct event names, each with steps in `on`, and `describe` to be text or `$t`; otherwise it reports `AGENT_EVENT_INVALID`. Each event gets a kind from its steps: `write` when they call an effect or resource, change a store or submit a form (branches included), `ui` otherwise. Graph nodes and `graph_node` carry the declaration.
+
 ## Slice updates and effect scheduling
 
 - Platform effect `state.patch@1`: ordered `set`, `merge`, `remove`, `insert`, `move` operations, array items located by `match: { key, value }`, the whole list one transaction written and notified once; new values from old ones through a sync derive's reserved argument `previous`. The pure function `applyStatePatch` is the one implementation of structural sharing.

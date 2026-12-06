@@ -61,6 +61,10 @@ host.mount(document.getElementById('root'), blueprint.id)
 
 状态补丁 `state.patch@1` 对 `part.*` 的写入以保留 action `patch` 进入 React 后端，与缺省后端共用 `applyStatePatch`，在 `transition` 内不阻塞输入。见 [使用手册](./USEGUIDE.md#状态补丁)。
 
+## 页面 Agent
+
+页面节点写了 `agent: { events, describe }` 时，生成的页面（生产构建也一样）在节点挂载期间调用 `useAgentTarget`，把节点地址、列表里的行号、部件、说明和每个声明事件的处理函数登记到共享的 Agent 登记表；卸载时撤销。Agent 执行动作时运行的就是用户按下时会运行的同一个处理函数。宿主用 `@migaia/part-runtime` 的 `PageAgent` 读页面快照、执行动作，授权与审计函数必须由宿主提供。
+
 ## 错误码（source `part.react`）
 
 `BINDING_MISSING`、`PART_ELEMENT_MISSING`、`PROVIDER_FORBIDDEN`、`RENDER_FAILED`、`BOUNDARY_RESET_LOOP`、`BOUNDARY_FALLBACK_FAILED`。

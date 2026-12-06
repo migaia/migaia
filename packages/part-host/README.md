@@ -88,6 +88,10 @@ const { tree, issues } = await host.blueprint.load(blueprint)
 
 目录变更订阅、卸载蓝图、订阅的 `when`/`args`/`into`/`then`/`catch`、默认安装的平台插件 `part:platform`（确认对话框、表单、读取与失效）、命令物料 `defineCommandMaterials` 与持久状态 `persist: 'local'`，见 [使用手册](./USEGUIDE.md#目录变更订阅)。
 
+## 页面 Agent 声明
+
+节点的 `agent: { events, describe }` 把列出的事件交给终端用户的 Agent。检查要求 `events` 是不重复的事件名列表，且每个事件在 `on` 里有步骤，`describe` 是文本或 `$t`；不符合时报告 `AGENT_EVENT_INVALID`。每个事件按步骤定级：调用效果或资源、改写 store、提交表单（含分支里的步骤）为 `write`，其余为 `ui`。关系图节点与 `graph_node` 带上这份声明。
+
 ## 切片更新与效果调度
 
 - 平台效果 `state.patch@1`：有序的 `set`、`merge`、`remove`、`insert`、`move` 操作，数组元素按 `match: { key, value }` 定位，整个列表一次事务、只写一次、只通知一次；按旧值算新值用同步推导的保留参数 `previous`。纯函数 `applyStatePatch` 是结构共享的唯一实现。

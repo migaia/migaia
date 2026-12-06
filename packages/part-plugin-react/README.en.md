@@ -61,6 +61,10 @@ Usage and guarantees: see the [guide](./USEGUIDE.en.md#hooks-and-part-state).
 
 State patches (`state.patch@1`) of `part.*` reach the React backend as the reserved action `patch`, sharing `applyStatePatch` with the default backend, and do not block input inside a `transition`. See the [guide](./USEGUIDE.en.md#state-patches).
 
+## Page agents
+
+When a page node declares `agent: { events, describe }`, the generated page (production builds too) calls `useAgentTarget` while the node is mounted. It registers the node address, its row inside a list, the part, the description and the handler of each declared event in the shared agent registry, and removes the entry on unmount. An agent action runs the same handler a user press would run. The host reads page snapshots and runs actions with `PageAgent` from `@migaia/part-runtime`, and must supply the authorize and audit functions.
+
 ## Error codes (source `part.react`)
 
 `BINDING_MISSING`, `PART_ELEMENT_MISSING`, `PROVIDER_FORBIDDEN`, `RENDER_FAILED`, `BOUNDARY_RESET_LOOP`, `BOUNDARY_FALLBACK_FAILED`.
