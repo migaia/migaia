@@ -1,41 +1,113 @@
-/** Pure helper building structured per-kind editor tables. */
+/**
+ * Structured views of a Material Center draft, built from the metadata the service extracted from
+ * its source (`governance.inspectSource`). Every row comes from the draft; before the draft is read
+ * the tables are empty.
+ */
 import { defineHelper } from '@migaia/part-host'
-import type { ITianshuTableColumn } from '@migaia/part-plugin-shadcn'
-import { tConsole } from '../messages/console.ts'
 
-type ICol = ITianshuTableColumn<Record<string, unknown>>
+/** One theme token row: the token and its value in the dark and light themes. */
+export type IGovThemeRow = {
+  readonly id: string
+  readonly token: string
+  readonly dark: string
+  readonly light: string
+}
 
-/** Builds structured editor tables (theme/messages/errors/contract) for one asset kind. */
-export function buildGovStructuredModel(kind: string, locale: string) {
-  const themeRows = [
-    { id: '--bg', token: '--bg', dark: 'oklch(0.16 0.018 262)', light: 'oklch(0.985 0.004 250)' },
-    { id: '--surface', token: '--surface', dark: 'oklch(0.205 0.02 262)', light: '#ffffff' },
-    { id: '--text', token: '--text', dark: 'oklch(0.95 0.008 85)', light: 'oklch(0.20 0.02 262)' },
-    { id: '--accent', token: '--accent', dark: 'oklch(0.83 0.12 85)', light: 'oklch(0.66 0.13 75)' }
-  ]
-  const messageColumns: readonly ICol[] = [
-    { id: 'key', header: tConsole(locale, 'materials.colKey'), field: 'key', bold: true },
-    { id: 'zh', header: tConsole(locale, 'materials.colZh'), field: 'zh' },
-    { id: 'en', header: tConsole(locale, 'materials.colEn'), field: 'en' }
-  ]
-  const errorColumns: readonly ICol[] = [
-    { id: 'code', header: tConsole(locale, 'common.id'), field: 'code', bold: true },
-    { id: 'status', header: tConsole(locale, 'common.status'), field: 'status', tag: true },
-    { id: 'message', header: tConsole(locale, 'common.name'), field: 'message' }
-  ]
-  const contractColumns: readonly ICol[] = [
-    { id: 'field', header: tConsole(locale, 'common.name'), field: 'field', bold: true },
-    { id: 'value', header: tConsole(locale, 'common.address'), field: 'value' }
-  ]
+/** One theme of the live preview with its token map. */
+export type IGovThemePreview = {
+  readonly name: string
+  readonly tokens: Readonly<Record<string, string>>
+}
+
+/** Object field of `value`, or an empty object. */
+function recordOf(value: unknown): Readonly<Record<string, unknown>> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Readonly<Record<string, unknown>>)
+    : {}
+}
+
+/** String values of an object field; other values are dropped. */
+function textMap(value: unknown): Readonly<Record<string, string>> {
+  /** Kept entries. */
+  const out: Record<string, string> = {}
+  for (const [key, entry] of Object.entries(recordOf(value))) {
+    if (typeof entry === 'string') out[key] = entry
+  }
+  return out
+}
+
+/** Token rows of a theme: tokens in first-seen order across the dark, then light theme. */
+function themeRowsOf(tokens: Readonly<Record<string, unknown>>): readonly IGovThemeRow[] {
+  /** Dark theme tokens. */
+  const dark = textMap(tokens.dark)
+  /** Light theme tokens. */
+  const light = textMap(tokens.light)
+  /** Rows by token, in first-seen order. */
+  const rows = new Map<string, IGovThemeRow>()
+  for (const token of [...Object.keys(dark), ...Object.keys(light)]) {
+    if (!rows.has(token)) {
+      rows.set(token, { id: token, token, dark: dark[token] ?? '', light: light[token] ?? '' })
+    }
+  }
+  return [...rows.values()]
+}
+
+/** Message rows: one per key in first-seen order across the Chinese, then English catalog. */
+function messageRowsOf(locales: Readonly<Record<string, unknown>>) {
+  /** Chinese texts. */
+  const zh = textMap(locales.zh)
+  /** English texts. */
+  const en = textMap(locales.en)
+  /** Rows by key. */
+  const rows = new Map<string, { id: string; key: string; zh: string; en: string }>()
+  for (const key of [...Object.keys(zh), ...Object.keys(en)]) {
+    if (!rows.has(key)) rows.set(key, { id: key, key, zh: zh[key] ?? '', en: en[key] ?? '' })
+  }
+  return [...rows.values()]
+}
+
+/** A contract field value as one line of text: lists joined, maps as `key: value`, empty as `—`. */
+function fieldText(value: unknown): string {
+  if (Array.isArray(value)) return value.length === 0 ? '—' : value.map(String).join(', ')
+  if (value !== null && typeof value === 'object') {
+    /** Map entries. */
+    const entries = Object.entries(value as Record<string, unknown>)
+    return entries.length === 0 ? '—' : entries.map(([k, v]) => `${k}: ${String(v)}`).join(', ')
+  }
+  return value === undefined || value === '' ? '—' : String(value)
+}
+
+/**
+ * Structured model of a draft. `meta` is the extracted metadata (empty before the draft is read);
+ * `draftKind` names the kind while `meta` has none.
+ */
+export function buildGovStructuredModel(
+  meta: Readonly<Record<string, unknown>>,
+  draftKind: string
+) {
+  /** Kind the views follow. */
+  const kind = typeof meta.kind === 'string' ? meta.kind : draftKind
+  /** Theme token maps by theme name. */
+  const tokens = recordOf(meta.tokens)
   return {
     isThemeKind: kind === 'theme',
     isMessagesKind: kind === 'messages',
     isErrorsKind: kind === 'errors',
     isContractKind: kind !== 'theme' && kind !== 'messages' && kind !== 'errors',
-    themeRows,
-    messageColumns,
-    errorColumns,
-    contractColumns
+    themeRows: themeRowsOf(tokens),
+    themePreview: Object.entries(tokens).map(([name, map]): IGovThemePreview => ({
+      name,
+      tokens: textMap(map)
+    })),
+    messageRows: messageRowsOf(recordOf(meta.locales)),
+    errorRows: Object.entries(textMap(meta.codes)).map(([code, message]) => ({
+      id: code,
+      code,
+      message
+    })),
+    contractRows: Object.entries(meta)
+      .filter(([field]) => field !== 'kind')
+      .map(([field, value]) => ({ id: field, field, value: fieldText(value) }))
   }
 }
 

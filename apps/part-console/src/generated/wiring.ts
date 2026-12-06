@@ -102,6 +102,7 @@ import { runNavigateHome as effect_navigate_home } from '../../metadata/effects/
 import { runRenameTenant as effect_rename_tenant } from '../../metadata/effects/rename-tenant.ts'
 import { runCreateTenant as effect_create_tenant } from '../../metadata/effects/create-tenant.ts'
 import { runGovOpenCreate as effect_gov_open_create } from '../../metadata/effects/gov-open-create.ts'
+import { runGovInspectDraft as effect_gov_inspect_draft } from '../../metadata/effects/gov-inspect-draft.ts'
 import { runGovOpenPreview as effect_gov_open_preview } from '../../metadata/effects/gov-open-preview.ts'
 import { runGovOpenEdit as effect_gov_open_edit } from '../../metadata/effects/gov-open-edit.ts'
 import { runGovOpenShip as effect_gov_open_ship } from '../../metadata/effects/gov-open-ship.ts'
@@ -1358,6 +1359,15 @@ export const run_gov_open_create = (detail?: unknown, signal?: AbortSignal) => {
     detail: detail as never,
     stores: { ui: store_ui },
     resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_gov_inspect_draft = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_gov_inspect_draft({
+    detail: detail as never,
+    stores: { session: store_session, ui: store_ui },
+    resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal
   })

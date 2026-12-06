@@ -74,6 +74,8 @@ export const initialUi = {
   govDraftKind: 'theme',
   govDraftVersion: '0.1.0',
   govDraftSpec: '',
+  govDraftMeta: {} as Readonly<Record<string, unknown>>,
+  govDraftMetaError: '',
   govShipBump: 'patch',
   govShipChannel: 'staging',
   govShipChangelog: '',

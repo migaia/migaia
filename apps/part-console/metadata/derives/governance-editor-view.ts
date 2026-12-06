@@ -21,7 +21,10 @@ export function computeGovernanceEditorView(stores: {
     { id: 'structured', label: tConsole(locale, 'gov.tabStructured') },
     { id: 'source', label: tConsole(locale, 'gov.tabSource') }
   ]
-  const structured = buildGovStructuredModel(String(u.govDraftKind ?? 'theme'), locale)
+  const structured = buildGovStructuredModel(
+    (u.govDraftMeta ?? {}) as Readonly<Record<string, unknown>>,
+    String(u.govDraftKind ?? 'theme')
+  )
   return {
     ...structured,
     detailTab,

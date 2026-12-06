@@ -84,6 +84,9 @@
                     "steps": [
                       {
                         "effect": "gov-open-create"
+                      },
+                      {
+                        "effect": "gov-inspect-draft"
                       }
                     ]
                   }
@@ -390,6 +393,9 @@
                                     "$item": "versionText"
                                   }
                                 }
+                              },
+                              {
+                                "effect": "gov-inspect-draft"
                               }
                             ]
                           }
@@ -583,6 +589,9 @@
                             "value": {
                               "$event": true
                             }
+                          },
+                          {
+                            "effect": "gov-inspect-draft"
                           }
                         ]
                       }
@@ -760,37 +769,292 @@
                       },
                       {
                         "id": "gov-structured-live-preview",
-                        "part": "shadcn:stack",
-                        "className": "v2-theme-prev",
+                        "part": "console-theme-preview",
                         "when": {
                           "derive": "governance-editor-view",
                           "select": "isThemeKind"
                         },
+                        "bind": {
+                          "themes": {
+                            "derive": "governance-editor-view",
+                            "select": "themePreview"
+                          }
+                        },
                         "props": {
-                          "gap": "2"
+                          "sample": {
+                            "$t": "console:gov.previewSample"
+                          }
+                        }
+                      },
+                      {
+                        "id": "gov-structured-messages-table",
+                        "part": "shadcn:table",
+                        "className": "ts-table",
+                        "when": {
+                          "derive": "governance-editor-view",
+                          "select": "isMessagesKind"
                         },
                         "children": [
                           {
-                            "id": "gov-theme-pv-dark",
-                            "part": "shadcn:text",
-                            "className": "v2-theme-pv-dark",
-                            "props": {
-                              "text": {
-                                "$t": "console:materials.colDark"
+                            "id": "gov-structured-messages-table-header",
+                            "part": "shadcn:table-header",
+                            "children": [
+                              {
+                                "id": "gov-structured-messages-table-head-row",
+                                "part": "shadcn:table-row",
+                                "children": [
+                                  {
+                                    "id": "gov-structured-messages-table-h-key",
+                                    "part": "shadcn:table-head",
+                                    "props": {
+                                      "text": {
+                                        "$t": "console:materials.colKey"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "gov-structured-messages-table-h-zh",
+                                    "part": "shadcn:table-head",
+                                    "props": {
+                                      "text": {
+                                        "$t": "console:materials.colZh"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "gov-structured-messages-table-h-en",
+                                    "part": "shadcn:table-head",
+                                    "props": {
+                                      "text": {
+                                        "$t": "console:materials.colEn"
+                                      }
+                                    }
+                                  }
+                                ]
                               }
-                            }
+                            ]
                           },
                           {
-                            "id": "gov-theme-pv-light",
-                            "part": "shadcn:text",
-                            "className": "v2-theme-pv-light",
-                            "props": {
-                              "text": {
-                                "$t": "console:materials.colLight"
+                            "id": "gov-structured-messages-table-body",
+                            "part": "shadcn:table-body",
+                            "template": {
+                              "rows": {
+                                "derive": "governance-editor-view",
+                                "select": "messageRows"
+                              },
+                              "itemKey": "id"
+                            },
+                            "children": [
+                              {
+                                "id": "gov-structured-messages-table-row",
+                                "part": "shadcn:table-row",
+                                "children": [
+                                  {
+                                    "id": "gov-structured-messages-table-c-key",
+                                    "part": "shadcn:table-cell",
+                                    "props": {
+                                      "text": {
+                                        "$item": "key"
+                                      },
+                                      "placeholder": "—"
+                                    }
+                                  },
+                                  {
+                                    "id": "gov-structured-messages-table-c-zh",
+                                    "part": "shadcn:table-cell",
+                                    "props": {
+                                      "text": {
+                                        "$item": "zh"
+                                      },
+                                      "placeholder": "—"
+                                    }
+                                  },
+                                  {
+                                    "id": "gov-structured-messages-table-c-en",
+                                    "part": "shadcn:table-cell",
+                                    "props": {
+                                      "text": {
+                                        "$item": "en"
+                                      },
+                                      "placeholder": "—"
+                                    }
+                                  }
+                                ]
                               }
-                            }
+                            ]
                           }
                         ]
+                      },
+                      {
+                        "id": "gov-structured-errors-table",
+                        "part": "shadcn:table",
+                        "className": "ts-table",
+                        "when": {
+                          "derive": "governance-editor-view",
+                          "select": "isErrorsKind"
+                        },
+                        "children": [
+                          {
+                            "id": "gov-structured-errors-table-header",
+                            "part": "shadcn:table-header",
+                            "children": [
+                              {
+                                "id": "gov-structured-errors-table-head-row",
+                                "part": "shadcn:table-row",
+                                "children": [
+                                  {
+                                    "id": "gov-structured-errors-table-h-code",
+                                    "part": "shadcn:table-head",
+                                    "props": {
+                                      "text": {
+                                        "$t": "console:gov.colCode"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "gov-structured-errors-table-h-message",
+                                    "part": "shadcn:table-head",
+                                    "props": {
+                                      "text": {
+                                        "$t": "console:gov.colMessage"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "id": "gov-structured-errors-table-body",
+                            "part": "shadcn:table-body",
+                            "template": {
+                              "rows": {
+                                "derive": "governance-editor-view",
+                                "select": "errorRows"
+                              },
+                              "itemKey": "id"
+                            },
+                            "children": [
+                              {
+                                "id": "gov-structured-errors-table-row",
+                                "part": "shadcn:table-row",
+                                "children": [
+                                  {
+                                    "id": "gov-structured-errors-table-c-code",
+                                    "part": "shadcn:table-cell",
+                                    "props": {
+                                      "text": {
+                                        "$item": "code"
+                                      },
+                                      "placeholder": "—"
+                                    }
+                                  },
+                                  {
+                                    "id": "gov-structured-errors-table-c-message",
+                                    "part": "shadcn:table-cell",
+                                    "props": {
+                                      "text": {
+                                        "$item": "message"
+                                      },
+                                      "placeholder": "—"
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "gov-structured-contract-table",
+                        "part": "shadcn:table",
+                        "className": "ts-table",
+                        "when": {
+                          "derive": "governance-editor-view",
+                          "select": "isContractKind"
+                        },
+                        "children": [
+                          {
+                            "id": "gov-structured-contract-table-header",
+                            "part": "shadcn:table-header",
+                            "children": [
+                              {
+                                "id": "gov-structured-contract-table-head-row",
+                                "part": "shadcn:table-row",
+                                "children": [
+                                  {
+                                    "id": "gov-structured-contract-table-h-field",
+                                    "part": "shadcn:table-head",
+                                    "props": {
+                                      "text": {
+                                        "$t": "console:gov.colField"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "gov-structured-contract-table-h-value",
+                                    "part": "shadcn:table-head",
+                                    "props": {
+                                      "text": {
+                                        "$t": "console:gov.colValue"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "id": "gov-structured-contract-table-body",
+                            "part": "shadcn:table-body",
+                            "template": {
+                              "rows": {
+                                "derive": "governance-editor-view",
+                                "select": "contractRows"
+                              },
+                              "itemKey": "id"
+                            },
+                            "children": [
+                              {
+                                "id": "gov-structured-contract-table-row",
+                                "part": "shadcn:table-row",
+                                "children": [
+                                  {
+                                    "id": "gov-structured-contract-table-c-field",
+                                    "part": "shadcn:table-cell",
+                                    "props": {
+                                      "text": {
+                                        "$item": "field"
+                                      },
+                                      "placeholder": "—"
+                                    }
+                                  },
+                                  {
+                                    "id": "gov-structured-contract-table-c-value",
+                                    "part": "shadcn:table-cell",
+                                    "props": {
+                                      "text": {
+                                        "$item": "value"
+                                      },
+                                      "placeholder": "—"
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "gov-structured-meta-error",
+                        "part": "shadcn:text",
+                        "className": "text-xs text-[var(--danger)]",
+                        "bind": {
+                          "text": {
+                            "store": "ui",
+                            "select": "govDraftMetaError"
+                          }
+                        }
                       }
                     ]
                   },
