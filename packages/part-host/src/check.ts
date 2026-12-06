@@ -7,6 +7,7 @@ import { slotNodesOf } from './page-tree.ts'
 import type { IColumnTemplateNode } from './define.ts'
 import { checkPageAriaIdRefs } from './check-aria.ts'
 import { checkPageAgents } from './page-agent.ts'
+import { checkPageMajors, checkPartMigrations } from './part-migrate.ts'
 import { checkGridCells, checkLayoutSlots, checkNodeLayoutLayer } from './check-layout.ts'
 import { buildErrorCodeIndex, checkPageChainErrors } from './check-errors.ts'
 import {
@@ -390,6 +391,7 @@ export function checkProject(project: IProject, options?: ICheckProjectOptions):
   checkFragmentNodeProps(project, findings)
   /** Indexed application error codes across `errors/*.ts` units (checks duplicates). */
   const errorIndex = buildErrorCodeIndex(project, findings)
+  checkPartMigrations(project, findings)
   for (const unit of project.units.values()) {
     checkUnit(project, unit, findings, errorIndex)
     checkLayoutTree(project, unit, findings)
@@ -403,6 +405,7 @@ export function checkProject(project: IProject, options?: ICheckProjectOptions):
     checkPageFormsAndSlots(project, page, page.root, findings)
     checkPageAriaIdRefs(page, findings)
     checkPageAgents(page, findings)
+    checkPageMajors(project, page, findings)
   }
   /** True when the strict metadata rules apply. */
   const strict = options?.strict === true || project.config.strictMetadata === true

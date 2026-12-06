@@ -121,6 +121,28 @@ export const HostErrorCode = {
    * JSON; until then agents get nothing from that node.
    */
   AGENT_EVENT_INVALID: 'AGENT_EVENT_INVALID',
+  /**
+   * A part's `major` or `migrations` are invalid: `major` not a positive integer, a step `from`
+   * missing, repeated or outside the older majors, an unknown operation, or an operation field of
+   * the wrong type. Fix the part definition; until then its nodes cannot be migrated.
+   */
+  PART_MIGRATION_INVALID: 'PART_MIGRATION_INVALID',
+  /**
+   * A page node was written for an older major of its part (`partMajor` below the part's `major`,
+   * left out = 1). Run `partom migrate --write` to rewrite it with the part's migrations.
+   */
+  PART_MAJOR_OUTDATED: 'PART_MAJOR_OUTDATED',
+  /**
+   * A page node names a major its part does not have (`partMajor` above the part's `major`), or a
+   * `partMajor` that is not a positive integer. Fix the page JSON.
+   */
+  PART_MAJOR_UNKNOWN: 'PART_MAJOR_UNKNOWN',
+  /**
+   * Thrown by `partom migrate` when the migrated project fails the contract check; nothing is
+   * written. The failing node addresses and their findings are on `cause`; fix those nodes by
+   * hand.
+   */
+  PART_MIGRATION_FAILED: 'PART_MIGRATION_FAILED',
   /** A `transaction` event step references an external `source` store that cannot roll back. */
   TRANSACTION_EXTERNAL_STORE: 'TRANSACTION_EXTERNAL_STORE',
   /** Two plugins registered conflicting emitter names or duplicate qualified unit ids. */

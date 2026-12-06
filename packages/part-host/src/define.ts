@@ -581,6 +581,33 @@ export const PartEscapeKind = {
 
 export type PartEscapeKind = keyof typeof PartEscapeKind
 
+/**
+ * One declarative operation of a part migration step:
+ *
+ * - `rename`: renames a prop in `props` and `bind`;
+ * - `remove`: deletes a prop from `props` and `bind`;
+ * - `default`: writes a literal prop when neither `props` nor `bind` has it;
+ * - `mapValue`: replaces a literal string prop found in `values`; bindings are left alone;
+ * - `renameEvent`: renames a key of `on` and the same name in `agent.events`.
+ */
+export type IPartMigrationOp =
+  | { readonly rename: { readonly from: string; readonly to: string } }
+  | { readonly remove: { readonly prop: string } }
+  | { readonly default: { readonly prop: string; readonly value: unknown } }
+  | {
+      readonly mapValue: {
+        readonly prop: string
+        readonly values: Readonly<Record<string, string>>
+      }
+    }
+  | { readonly renameEvent: { readonly from: string; readonly to: string } }
+
+/** Step of a part migration: the operations moving a node from major `from` to `from + 1`. */
+export type IPartMigration = {
+  readonly from: number
+  readonly ops: readonly IPartMigrationOp[]
+}
+
 /** Escape declaration of a hand-written part: why it is not metadata, and its UI-only state. */
 export type IPartEscape = {
   /** One sentence naming what metadata cannot express. */
@@ -604,6 +631,13 @@ export type IPartConfig = {
   readonly category?: ILocalizedText
   /** Escape declaration; strict requires it on every hand-written part. */
   readonly escape?: IPartEscape
+  /**
+   * Major version of the part's props structure; 1 when left out. Raise it when old page nodes no
+   * longer fit, and add a `migrations` step from each older major.
+   */
+  readonly major?: number
+  /** One step per older major, each moving a page node from `from` to `from + 1`. */
+  readonly migrations?: readonly IPartMigration[]
   /** Optional example prop records shown in catalog. */
   readonly examples?: readonly Readonly<Record<string, unknown>>[]
   /** Optional editor metadata including localized title/description/category, preview, and examples. */

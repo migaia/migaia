@@ -295,6 +295,8 @@ export type IPageNode = {
   readonly context?: string
   /** Events an end-user agent may trigger on this node; none when left out. */
   readonly agent?: IAgentDeclaration
+  /** Major of the part this node was written for; 1 when left out. */
+  readonly partMajor?: number
   readonly children?: readonly IPageNode[]
 }
 

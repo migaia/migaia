@@ -38,6 +38,7 @@ export {
   type IAgentEventEntry,
   type IAgentEventKind
 } from './page-agent.ts'
+export { currentMajorOf, partMigrationProblem } from './part-migrate.ts'
 export * from './plugin-registry.ts'
 export * from './prod-build.ts'
 export {

@@ -320,6 +320,7 @@ export function generatePageJsonSchema(project: IProject): Record<string, unknow
           props: { type: 'object' },
           bind: { type: 'object', additionalProperties: { $ref: '#/$defs/Binding' } },
           on: { type: 'object' },
+          partMajor: { type: 'integer', minimum: 1 },
           agent: {
             type: 'object',
             required: ['events'],

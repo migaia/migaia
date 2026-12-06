@@ -57,8 +57,47 @@ export const agentRuleText = {
   describeShape: 'needs agent.describe as text or { "$t": "ns:key" }'
 } as const
 
+/**
+ * Rule details of `PART_MIGRATION_INVALID`, appended to `hostErrorText.partMigrationInvalid`. Part
+ * authors and agents read them to fix a part's `major` or `migrations`.
+ */
+export const partMigrationRuleText = {
+  /** `major` is not a positive integer. */
+  major: 'needs major as a positive integer',
+  /** `migrations` is not a list of `{ from, ops }` steps. */
+  steps: 'needs migrations as a list of { from, ops } steps',
+  /** A step for an older major is missing. */
+  missingStep(from: number): string {
+    return `has no migrations step from major ${from}`
+  },
+  /** A step `from` is repeated or not an older major. */
+  extraStep(from: unknown): string {
+    return `has a migrations step from ${JSON.stringify(from)}, which is repeated or not an older major`
+  },
+  /** An operation is unknown or has fields of the wrong type. */
+  op(from: number, index: number): string {
+    return `has an unknown or malformed operation ${index} in the step from major ${from}`
+  }
+} as const
+
 /** Canonical error and diagnostic text factories owned by `part.host`. */
 export const hostErrorText = {
+  /** Contract check message for part `partId` whose `major`/`migrations` break rule `detail`. */
+  partMigrationInvalid(partId: string, detail: string): string {
+    return `part "${partId}" ${detail}`
+  },
+  /** Contract check message for node `nodeId` written for an older major of `partId`. */
+  partMajorOutdated(nodeId: string, partId: string, major: number, current: number): string {
+    return `node "${nodeId}" uses part "${partId}" at major ${major}, but the part is at major ${current}; run partom migrate --write`
+  },
+  /** Contract check message for node `nodeId` naming major `major` that `partId` does not have. */
+  partMajorUnknown(nodeId: string, partId: string, major: unknown, current: number): string {
+    return `node "${nodeId}" names major ${JSON.stringify(major)} of part "${partId}", which is at major ${current}`
+  },
+  /** Thrown by `partom migrate` when `count` migrated nodes fail the contract check. */
+  partMigrationFailed(count: number): string {
+    return `${count} migrated node(s) fail the contract check; nothing was written`
+  },
   /** Contract check message for node `nodeId` whose `agent` declaration breaks rule `detail`. */
   agentEventInvalid(nodeId: string, detail: string): string {
     return `node "${nodeId}" ${detail}`
