@@ -10,12 +10,15 @@ import type { CommandExits } from './command-http.ts'
 import type { DemoAdminApi } from './demo-admin/api.ts'
 import { DEMO_ADMIN_MOUNT } from './demo-admin/text.ts'
 import { CatalogFailure, Code, failureBody } from './failure.ts'
+import { OPENAPI_JSON, OPENAPI_PATH } from './openapi-text.ts'
 
 /** Options of a running server. */
 export type ICatalogServerOptions = {
   readonly allowOrigins: readonly string[]
   /** Command exits and byte routes; every other path is `404 REQUEST_INVALID`. */
   readonly exits: CommandExits
+  /** The OpenAPI document as JSON text, served at `GET /openapi.json` without a credential. */
+  readonly openapi: () => string
   /**
    * The Demo back office API and the browser origins that may read it. Present on a dev service
    * only; without it the mount path is an unknown path.
@@ -67,9 +70,10 @@ function segmentsOf(url: string): string[] | undefined {
 }
 
 /**
- * The catalog HTTP service: CORS for allowed origins, then the Demo back office API (dev only), the
- * command exits and byte routes. Removed project routes (`/p/:project/…` and the older publish,
- * draft, catalog and audit routes) fall through to `404 REQUEST_INVALID` like any unknown path.
+ * The catalog HTTP service: CORS for allowed origins, then the OpenAPI document, the Demo back
+ * office API (dev only), the command exits and byte routes. Removed project routes (`/p/:project/…`
+ * and the older publish, draft, catalog and audit routes) fall through to `404 REQUEST_INVALID`
+ * like any unknown path.
  */
 export class CatalogServer {
   /** Options. */
@@ -136,6 +140,10 @@ export class CatalogServer {
   ): Promise<Response> {
     if (segments === undefined)
       return refusal(new CatalogFailure(Code.requestInvalid, { status: 400 }))
+    if (segments.length === 1 && segments[0] === OPENAPI_PATH && request.method === 'GET')
+      return new Response(this.#options.openapi(), {
+        headers: { 'content-type': OPENAPI_JSON }
+      })
     return (
       (await this.#options.exits.handle(request, segments, address)) ??
       refusal(new CatalogFailure(Code.requestInvalid))

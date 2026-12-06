@@ -67,7 +67,8 @@ describe('GET /openapi.json', () => {
   })
 
   it('lists every HTTP command once per exit, with its input schema and credential', async () => {
-    const doc = await documentOf(false)
+    // A dev service also answers the dev-only commands, so it answers every HTTP command.
+    const doc = await documentOf(true)
     /** Exit path prefix of each command level. */
     const prefix = {
       service: '/cmd/',
@@ -103,8 +104,11 @@ describe('GET /openapi.json', () => {
     expect(doc.paths['/public/t/{tenant}/a/{hash}']?.get?.security).toEqual([])
     /** Operation ids of the whole document. */
     const ids = Object.values(doc.paths).flatMap((item) =>
-      Object.values(item).map((operation) => operation.operationId)
+      Object.entries(item)
+        .filter(([key]) => key !== 'parameters')
+        .map(([, operation]) => operation.operationId)
     )
+    expect(ids.every((id) => typeof id === 'string' && id !== '')).toBe(true)
     expect(new Set(ids).size).toBe(ids.length)
   })
 

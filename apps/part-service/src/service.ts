@@ -24,6 +24,8 @@ import { LocalOutbox } from './identity/mailer.ts'
 import { IdentityServices, type IIdentityLog } from './identity/services.ts'
 import type { IProjectFacts } from './identity/types.ts'
 import { ProjectIndexFacts } from './project-facts.ts'
+import manifest from '../package.json' with { type: 'json' }
+import { buildOpenApi, type IOpenApiCommand, type IOpenApiExit } from './openapi.ts'
 import { CatalogServer } from './server.ts'
 import type { CatalogStore } from './store.ts'
 import { IdentityText } from './text.ts'
@@ -35,6 +37,9 @@ function withoutNames(table: ICommandHandlers, names: ReadonlySet<string>): ICom
   for (const [name, handler] of Object.entries(table)) if (!names.has(name)) kept[name] = handler
   return kept
 }
+
+/** Exits a command can be listed on, in the order the OpenAPI document names them. */
+const OPENAPI_EXITS: readonly IOpenApiExit[] = ['service', 'tenant', 'workspace']
 
 /** Options of one assembled service. */
 export type ICatalogServiceOptions = {
@@ -78,6 +83,12 @@ export class CatalogService {
   readonly sweeper: ExpirySweeper
   /** Scheduled project purge. */
   readonly purge: PurgeRunner
+  /** Command exits; the OpenAPI document lists their attached routes. */
+  readonly #exits: CommandExits
+  /** Whether the service runs in dev mode and so answers the Demo back office API. */
+  readonly #dev: boolean
+  /** The OpenAPI document as JSON text, built on its first read. */
+  #openapi: string | undefined
 
   /** Assembles every part; throws (nothing to undo besides the caller's store) on pairing errors. */
   constructor(options: ICatalogServiceOptions) {
@@ -154,8 +165,38 @@ export class CatalogService {
     /** Lister. */
     const lister = new CommandLister(this.engine, this.identity.checker)
     misc.bind(lister)
+    /** Command exits and byte routes. */
+    const exits = new CommandExits({
+      store: options.store,
+      engine: this.engine,
+      lister,
+      gate: this.identity.checker,
+      principals: new PrincipalResolver(
+        options.store,
+        this.identity.sessions,
+        options.identity.clock
+      ),
+      bytes: {
+        ...account.bytes(this.engine.limiter),
+        ...new ProjectBytes({
+          store: options.store,
+          audit: this.audit,
+          queue: this.engine.queue,
+          limiter: this.engine.limiter,
+          gate: this.identity.checker,
+          clock: options.identity.clock,
+          origins: options.identity.origins,
+          log: options.log
+        }).handlers(),
+        ...plugins.bytes(options.store, this.engine, options.identity.clock)
+      },
+      clock: options.identity.clock
+    })
+    this.#exits = exits
+    this.#dev = options.identity.dev
     this.server = new CatalogServer({
       allowOrigins: options.allowOrigins,
+      openapi: () => this.openapi(),
       ...(options.identity.dev
         ? {
             demo: {
@@ -165,32 +206,7 @@ export class CatalogService {
             }
           }
         : {}),
-      exits: new CommandExits({
-        store: options.store,
-        engine: this.engine,
-        lister,
-        gate: this.identity.checker,
-        principals: new PrincipalResolver(
-          options.store,
-          this.identity.sessions,
-          options.identity.clock
-        ),
-        bytes: {
-          ...account.bytes(this.engine.limiter),
-          ...new ProjectBytes({
-            store: options.store,
-            audit: this.audit,
-            queue: this.engine.queue,
-            limiter: this.engine.limiter,
-            gate: this.identity.checker,
-            clock: options.identity.clock,
-            origins: options.identity.origins,
-            log: options.log
-          }).handlers(),
-          ...plugins.bytes(options.store, this.engine, options.identity.clock)
-        },
-        clock: options.identity.clock
-      })
+      exits
     })
     this.purge = new PurgeRunner({
       store: options.store,
@@ -205,6 +221,34 @@ export class CatalogService {
       log: options.log,
       tables: [this.identity.signupByEmail, this.identity.signupBySource, this.engine.limiter]
     })
+  }
+
+  /**
+   * The OpenAPI document of this service as JSON text: its commands with the exits that answer
+   * them, its attached byte routes and, in dev mode, the Demo back office API.
+   */
+  openapi(): string {
+    if (this.#openapi !== undefined) return this.#openapi
+    /** Commands with their exits. */
+    const commands: IOpenApiCommand[] = []
+    for (const definition of this.engine.definitions()) {
+      // Three fixed exits.
+      commands.push({
+        definition,
+        exits: OPENAPI_EXITS.filter(
+          (exit) => this.engine.definitionOn(definition.name, exit) !== undefined
+        )
+      })
+    }
+    this.#openapi = JSON.stringify(
+      buildOpenApi({
+        version: manifest.version,
+        commands,
+        routes: this.#exits.routes(),
+        demo: this.#dev
+      })
+    )
+    return this.#openapi
   }
 
   /** Starts the hourly expiry sweep. */

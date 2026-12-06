@@ -1,3 +1,4 @@
+import type { IOpenApiRoute } from './openapi.ts'
 import type { CommandLevel, ICommandRequirement } from '@migaia/part-contract/commands'
 import type { ICommandScope } from './commands/context.ts'
 import type { CommandEngine, ICommandAnswer, IPermissionGate } from './commands/engine.ts'
@@ -713,6 +714,24 @@ export class CommandExits {
     this.#principals = options.principals
     this.#bytes = options.bytes
     this.#clock = options.clock
+  }
+
+  /** The attached byte routes, for the OpenAPI document. */
+  routes(): IOpenApiRoute[] {
+    /** Attached routes in table order. */
+    const attached: IOpenApiRoute[] = []
+    // Fixed table scan.
+    for (const spec of BYTE_ROUTES) {
+      if (this.#bytes[spec.id] === undefined) continue
+      attached.push({
+        id: spec.id,
+        method: spec.method,
+        pattern: spec.pattern,
+        credential:
+          spec.accepts === 'public' ? 'public' : spec.anonymous === true ? 'optional' : 'required'
+      })
+    }
+    return attached
   }
 
   /** Answers a command or byte route request, or undefined when the path is not one. */

@@ -63,3 +63,28 @@ export const DemoAdminText = {
   /** Media type of every JSON answer. */
   jsonType: 'application/json'
 } as const
+
+/**
+ * Every route of the Demo back office API, as the OpenAPI document lists it. `DemoAdminApi` routes
+ * by the same paths; a route added there is added here.
+ */
+export const DEMO_ADMIN_ROUTES: readonly {
+  readonly method: 'GET' | 'POST' | 'PUT'
+  /** Path segments after the mount; `:id` is a record id. */
+  readonly pattern: readonly string[]
+  readonly summary: string
+}[] = [
+  { method: 'GET', pattern: ['products'], summary: 'List products, filtered and paged' },
+  { method: 'POST', pattern: ['products'], summary: 'Create a product' },
+  { method: 'GET', pattern: ['products', 'export.csv'], summary: 'Export products as CSV' },
+  { method: 'GET', pattern: ['products', ':id'], summary: 'Read a product with its SKU matrix' },
+  { method: 'PUT', pattern: ['products', ':id'], summary: 'Save a product' },
+  { method: 'POST', pattern: ['products', ':id', 'image'], summary: 'Upload a product image' },
+  { method: 'GET', pattern: ['categories'], summary: 'List categories as rows and as a tree' },
+  { method: 'POST', pattern: ['categories'], summary: 'Create a category' },
+  { method: 'PUT', pattern: ['categories'], summary: 'Save a category' },
+  { method: 'GET', pattern: ['carriers'], summary: 'List shipping carriers' },
+  { method: 'GET', pattern: ['dashboard'], summary: 'Read the dashboard series and live tick' },
+  { method: 'GET', pattern: ['orders'], summary: 'List orders, filtered and paged' },
+  { method: 'POST', pattern: ['orders', ':id', 'advance'], summary: 'Advance an order one status' }
+]

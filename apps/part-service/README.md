@@ -21,6 +21,22 @@ printf '%s\n' "$PASSWORD" | bun src/main.ts bootstrap --data ./catalog-data --em
 | `GET …/p/:project/m/:file`、`GET …/p/:project/drafts/m/:file` | 已发布（公开）与草稿的模块字节 |
 | `PUT\|GET …/p/:project/assets/:hash` | 素材上传（`TS-Asset-Name`）与项目内读取 |
 | `GET /public/t/:tenant/a/:hash` | 已发布快照引用的素材的公开读取 |
+| `GET /openapi.json` | 本服务的 OpenAPI 3.1 文档，无需凭据；由命令定义和路由表生成 |
+| `GET\|POST\|PUT /demo/admin/…` | 仅 `--dev`：演示用的商品后台数据接口，示例项目 `product-admin` 请求它 |
+
+## 请求头
+
+本服务自己的请求头都以 `TS-` 开头，名字统一定义在 `@migaia/part-contract` 的 `TsHeader`。
+
+| 请求头 | 方向 | 含义 |
+|---|---|---|
+| `TS-Authorization` | 请求 | 调用方凭据：`Session <id>`、`Bearer <令牌>` 或 `AppClient <密钥>`。标准的 `Authorization` 不读取，留给项目自己的后端 |
+| `TS-Request-Id` | 请求与响应 | 一次请求的编号。调用方可自带（8 到 64 位字母、数字、`.`、`_`、`-`），否则由服务生成；每个响应都带 |
+| `TS-Error-Code` | 响应 | 失败的错误码，与响应体 `error.code` 相同。前端按它匹配自己的翻译文案 |
+| `TS-Error-Message` | 响应 | 失败的英文说明，前端没有对应文案时兜底显示。`%` 和非 ASCII 字符按 UTF-8 百分号编码，用 `decodeHeaderText` 读取 |
+| `TS-Asset-Name` | 请求 | 上传素材的文件名（百分号编码） |
+
+`--allow-origin` 列出的来源可以跨域请求。可发送的请求头是 `Content-Type`、`If-None-Match`、`TS-App-Client`、`TS-Asset-Name`、`TS-Authorization`、`TS-Request-Id`；可读取的响应头是 `ETag`、`TS-Error-Code`、`TS-Error-Message`、`TS-Request-Id`。两份名单逐个列出，不使用 `*`；要新增请求头，在 `@migaia/part-contract` 的名单里加一项。
 
 `…` 即 `/t/:tenant/w/:workspace`。旧的 `/p/:project/…` 路由、`token create` 与 `env set` 已删除；`partom env set` 改为调用 `release.setPublicRead`。
 
