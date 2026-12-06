@@ -426,6 +426,9 @@
                                     "$item": "versionText"
                                   }
                                 }
+                              },
+                              {
+                                "effect": "gov-preview-ship"
                               }
                             ]
                           }
@@ -1186,6 +1189,9 @@
                                 "value": {
                                   "$event": true
                                 }
+                              },
+                              {
+                                "effect": "gov-preview-ship"
                               }
                             ]
                           }
@@ -1240,6 +1246,9 @@
                                 "value": {
                                   "$event": true
                                 }
+                              },
+                              {
+                                "effect": "gov-preview-ship"
                               }
                             ]
                           }
@@ -1281,6 +1290,88 @@
                         ]
                       },
                       {
+                        "id": "gov-ship-changelog-field",
+                        "part": "console-auth-field",
+                        "props": {
+                          "fieldId": "gov-ship-changelog",
+                          "label": {
+                            "$t": "console:gov.shipChangelogLabel"
+                          },
+                          "placeholder": {
+                            "$t": "console:gov.shipChangelogPlaceholder"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "ui",
+                            "select": "govShipChangelog"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "govShipChangelog"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "gov-ship-diff-title",
+                        "part": "shadcn:text",
+                        "className": "console-section-title",
+                        "props": {
+                          "text": {
+                            "$t": "console:gov.shipDiffTitle"
+                          }
+                        }
+                      },
+                      {
+                        "id": "gov-ship-diff-preview",
+                        "part": "shadcn:text",
+                        "className": "block whitespace-pre-wrap max-h-[40vh] overflow-y-auto font-mono text-xs p-3 rounded border border-[var(--line-soft)] bg-[var(--bg)]",
+                        "data": {
+                          "testid": "gov-ship-diff"
+                        },
+                        "bind": {
+                          "text": {
+                            "store": "ui",
+                            "select": "govShipDiff"
+                          }
+                        }
+                      },
+                      {
+                        "id": "gov-ship-upgrade-title",
+                        "part": "shadcn:text",
+                        "className": "console-section-title",
+                        "props": {
+                          "text": {
+                            "$t": "console:gov.shipUpgradeTitle"
+                          }
+                        }
+                      },
+                      {
+                        "id": "gov-ship-upgrade-summary",
+                        "part": "shadcn:text",
+                        "className": "ts-mono whitespace-pre-wrap",
+                        "data": {
+                          "testid": "gov-ship-upgrade"
+                        },
+                        "bind": {
+                          "text": {
+                            "store": "ui",
+                            "select": "govShipSummary"
+                          }
+                        }
+                      },
+                      {
                         "id": "gov-ship-submit",
                         "part": "console-action-btn",
                         "props": {
@@ -1293,88 +1384,6 @@
                         }
                       }
                     ]
-                  },
-                  {
-                    "id": "gov-ship-changelog-field",
-                    "part": "console-auth-field",
-                    "props": {
-                      "fieldId": "gov-ship-changelog",
-                      "label": {
-                        "$t": "console:gov.shipChangelogLabel"
-                      },
-                      "placeholder": {
-                        "$t": "console:gov.shipChangelogPlaceholder"
-                      }
-                    },
-                    "bind": {
-                      "value": {
-                        "store": "ui",
-                        "select": "govShipChangelog"
-                      }
-                    },
-                    "on": {
-                      "change": {
-                        "steps": [
-                          {
-                            "set": {
-                              "store": "ui",
-                              "select": "govShipChangelog"
-                            },
-                            "value": {
-                              "$event": true
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "id": "gov-ship-diff-title",
-                    "part": "shadcn:text",
-                    "className": "console-section-title",
-                    "props": {
-                      "text": {
-                        "$t": "console:gov.shipDiffTitle"
-                      }
-                    }
-                  },
-                  {
-                    "id": "gov-ship-diff-preview",
-                    "part": "shadcn:text",
-                    "className": "block whitespace-pre-wrap max-h-[40vh] overflow-y-auto font-mono text-xs p-3 rounded border border-[var(--line-soft)] bg-[var(--bg)]",
-                    "data": {
-                      "testid": "gov-ship-diff"
-                    },
-                    "bind": {
-                      "text": {
-                        "derive": "governance-editor-view",
-                        "select": "shipDiffPreview"
-                      }
-                    }
-                  },
-                  {
-                    "id": "gov-ship-upgrade-title",
-                    "part": "shadcn:text",
-                    "className": "console-section-title",
-                    "props": {
-                      "text": {
-                        "$t": "console:gov.shipUpgradeTitle"
-                      }
-                    }
-                  },
-                  {
-                    "id": "gov-ship-upgrade-summary",
-                    "part": "shadcn:text",
-                    "className": "ts-mono",
-                    "data": {
-                      "testid": "gov-ship-upgrade"
-                    },
-                    "bind": {
-                      "text": {
-                        "derive": "governance-editor-view",
-                        "select": "shipUpgradeSummary"
-                      }
-                    }
                   }
                 ]
               }

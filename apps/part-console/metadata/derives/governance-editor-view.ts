@@ -2,15 +2,12 @@
 import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import type { ITianshuSegmentOption } from '@migaia/part-plugin-shadcn'
+import { channelLabel } from '../helpers/gov-labels.ts'
 import { buildGovStructuredModel } from '../helpers/gov-structured.ts'
 import { tConsole } from '../messages/console.ts'
 
-/** Release channel choices offered in the Governance Ship dialog. */
-const SHIP_CHANNEL_OPTIONS: readonly ITianshuSegmentOption[] = [
-  { id: 'dev', label: 'dev' },
-  { id: 'staging', label: 'staging' },
-  { id: 'prod', label: 'prod' }
-]
+/** Release channels offered in the Ship dialog: the delivery environment names, in order. */
+const SHIP_CHANNELS: readonly string[] = ['dev', 'staging', 'prod']
 
 /** Computes structured asset editor tables, detail tab options, and Ship bump/channel options. */
 export function computeGovernanceEditorView(stores: {
@@ -24,15 +21,7 @@ export function computeGovernanceEditorView(stores: {
     { id: 'structured', label: tConsole(locale, 'gov.tabStructured') },
     { id: 'source', label: tConsole(locale, 'gov.tabSource') }
   ]
-  const structured = buildGovStructuredModel(
-    String(u.govDraftKind ?? 'theme'),
-    String(u.govActiveAssetName ?? u.govDraftName ?? ''),
-    String(u.govActiveAssetMeta ?? u.govDraftVersion ?? '0.1.0'),
-    String(u.govShipBump ?? 'patch'),
-    String(u.govShipChannel ?? 'staging'),
-    String(u.govShipChangelog ?? ''),
-    locale
-  )
+  const structured = buildGovStructuredModel(String(u.govDraftKind ?? 'theme'), locale)
   return {
     ...structured,
     detailTab,
@@ -44,7 +33,10 @@ export function computeGovernanceEditorView(stores: {
       { id: 'minor', label: tConsole(locale, 'gov.bumpMinor') },
       { id: 'major', label: tConsole(locale, 'gov.bumpMajor') }
     ],
-    channelOptions: SHIP_CHANNEL_OPTIONS
+    channelOptions: SHIP_CHANNELS.map((id): ITianshuSegmentOption => ({
+      id,
+      label: channelLabel(locale, id)
+    }))
   }
 }
 

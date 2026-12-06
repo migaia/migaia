@@ -77,6 +77,8 @@ export const initialUi = {
   govShipBump: 'patch',
   govShipChannel: 'staging',
   govShipChangelog: '',
+  govShipDiff: '',
+  govShipSummary: '',
   govDetailTab: 'structured',
   govActiveAssetKey: '',
   govActiveAssetName: '',

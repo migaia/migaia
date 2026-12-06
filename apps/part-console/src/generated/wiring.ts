@@ -105,6 +105,7 @@ import { runGovOpenCreate as effect_gov_open_create } from '../../metadata/effec
 import { runGovOpenPreview as effect_gov_open_preview } from '../../metadata/effects/gov-open-preview.ts'
 import { runGovOpenEdit as effect_gov_open_edit } from '../../metadata/effects/gov-open-edit.ts'
 import { runGovOpenShip as effect_gov_open_ship } from '../../metadata/effects/gov-open-ship.ts'
+import { runGovPreviewShip as effect_gov_preview_ship } from '../../metadata/effects/gov-preview-ship.ts'
 import { runGovDeleteAsset as effect_gov_delete_asset } from '../../metadata/effects/gov-delete-asset.ts'
 import { runGovSaveAsset as effect_gov_save_asset } from '../../metadata/effects/gov-save-asset.ts'
 import { runGovConfirmShip as effect_gov_confirm_ship } from '../../metadata/effects/gov-confirm-ship.ts'
@@ -1384,6 +1385,15 @@ export const run_gov_open_ship = (detail?: unknown, signal?: AbortSignal) => {
     detail: detail as never,
     stores: { ui: store_ui },
     resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_gov_preview_ship = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_gov_preview_ship({
+    detail: detail as never,
+    stores: { session: store_session, ui: store_ui },
+    resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal
   })

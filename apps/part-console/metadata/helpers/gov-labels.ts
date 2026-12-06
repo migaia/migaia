@@ -35,6 +35,19 @@ const GOV_KIND_KEYS: Readonly<Record<string, IConsoleKey>> = {
   policy: 'gov.kind.policy'
 }
 
+/** Static map from release channel id (the delivery environment names) to its message key. */
+const CHANNEL_KEYS: Readonly<Record<string, IConsoleKey>> = {
+  dev: 'builds.envDev',
+  staging: 'builds.envStaging',
+  prod: 'builds.envProd'
+}
+
+/** Returns the localized name of a release channel (`dev` | `staging` | `prod`). */
+export function channelLabel(locale: string, channel: string): string {
+  const key = CHANNEL_KEYS[channel]
+  return key !== undefined ? tConsole(locale, key) : channel
+}
+
 /** Returns the localized short label for a governance scope (`org` | `workspace` | `project`). */
 export function govScopeLabel(locale: string, scope: string): string {
   const key = GOV_SCOPE_KEYS[scope]

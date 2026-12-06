@@ -10,6 +10,7 @@ import {
   run_gov_open_preview,
   run_gov_open_edit,
   run_gov_open_ship,
+  run_gov_preview_ship,
   run_gov_delete_asset,
   useDerive_governance_editor_view,
   run_gov_save_asset,
@@ -56,6 +57,8 @@ const sel_ui_govPreviewOpen = (s: IState_ui) => s.govPreviewOpen
 const sel_ui_govShipBump = (s: IState_ui) => s.govShipBump
 const sel_ui_govShipChannel = (s: IState_ui) => s.govShipChannel
 const sel_ui_govShipChangelog = (s: IState_ui) => s.govShipChangelog
+const sel_ui_govShipDiff = (s: IState_ui) => s.govShipDiff
+const sel_ui_govShipSummary = (s: IState_ui) => s.govShipSummary
 const sel_ui_govShipOpen = (s: IState_ui) => s.govShipOpen
 
 /** Node "governance-head-title" · part shadcn:heading · pages/governance.json */
@@ -418,7 +421,7 @@ const Node_governance_ship_btn = memo(function Node_governance_ship_btn(nodeProp
   const cond_0 = (useDerive_governance_view() as any)?.['canWrite']
   const genRef_press = useRef(0)
   const onPress = useCallback(
-    async (_detail?: unknown) => {
+    async (detail?: unknown) => {
       const __gen = ++genRef_press.current
       try {
         await run_gov_open_ship({
@@ -426,6 +429,8 @@ const Node_governance_ship_btn = memo(function Node_governance_ship_btn(nodeProp
           name: (item as any)?.['name'],
           role: (item as any)?.['versionText']
         })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        await run_gov_preview_ship(detail)
         if (!mountedRef.current || genRef_press.current !== __gen) return
       } catch (__unhandled) {
         if (!mountedRef.current || genRef_press.current !== __gen) return
@@ -1242,11 +1247,23 @@ const Node_gov_ship_bump_picker_segment = memo(
 /** Node "gov-ship-bump-picker" · part shadcn:segmented · pages/governance.json */
 const Node_gov_ship_bump_picker = memo(function Node_gov_ship_bump_picker() {
   const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
   const bind_value = useSelect(store_ui, sel_ui_govShipBump)
+  const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_change.current
     try {
       store_ui.setField('govShipBump', detail)
+      await run_gov_preview_ship(detail)
+      if (!mountedRef.current || genRef_change.current !== __gen) return
     } catch (__unhandled) {
+      if (!mountedRef.current || genRef_change.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
@@ -1287,11 +1304,23 @@ const Node_gov_ship_channel_picker_segment = memo(
 /** Node "gov-ship-channel-picker" · part shadcn:segmented · pages/governance.json */
 const Node_gov_ship_channel_picker = memo(function Node_gov_ship_channel_picker() {
   const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
   const bind_value = useSelect(store_ui, sel_ui_govShipChannel)
+  const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_change.current
     try {
       store_ui.setField('govShipChannel', detail)
+      await run_gov_preview_ship(detail)
+      if (!mountedRef.current || genRef_change.current !== __gen) return
     } catch (__unhandled) {
+      if (!mountedRef.current || genRef_change.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
@@ -1310,6 +1339,75 @@ const Node_gov_ship_channel_picker = memo(function Node_gov_ship_channel_picker(
         />
       ))}
     </Part_shadcn_segmented>
+  )
+})
+
+/** Node "gov-ship-changelog-field" · part console-auth-field · pages/governance.json */
+const Node_gov_ship_changelog_field = memo(function Node_gov_ship_changelog_field() {
+  const t = useT(i18n)
+  const bind_value = useSelect(store_ui, sel_ui_govShipChangelog)
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('govShipChangelog', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_console_auth_field
+      fieldId={'gov-ship-changelog'}
+      label={t('console:gov.shipChangelogLabel')}
+      placeholder={t('console:gov.shipChangelogPlaceholder')}
+      value={bind_value}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "gov-ship-diff-title" · part shadcn:text · pages/governance.json */
+const Node_gov_ship_diff_title = memo(function Node_gov_ship_diff_title() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text text={t('console:gov.shipDiffTitle')} className={'console-section-title'} />
+  )
+})
+
+const ATTRS_gov_ship_diff_preview = { 'data-testid': 'gov-ship-diff' } as const
+/** Node "gov-ship-diff-preview" · part shadcn:text · pages/governance.json */
+const Node_gov_ship_diff_preview = memo(function Node_gov_ship_diff_preview() {
+  const bind_text = useSelect(store_ui, sel_ui_govShipDiff)
+  return (
+    <Part_shadcn_text
+      text={bind_text}
+      attrs={ATTRS_gov_ship_diff_preview}
+      className={
+        'block whitespace-pre-wrap max-h-[40vh] overflow-y-auto font-mono text-xs p-3 rounded border border-[var(--line-soft)] bg-[var(--bg)]'
+      }
+    />
+  )
+})
+
+/** Node "gov-ship-upgrade-title" · part shadcn:text · pages/governance.json */
+const Node_gov_ship_upgrade_title = memo(function Node_gov_ship_upgrade_title() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      text={t('console:gov.shipUpgradeTitle')}
+      className={'console-section-title'}
+    />
+  )
+})
+
+const ATTRS_gov_ship_upgrade_summary = { 'data-testid': 'gov-ship-upgrade' } as const
+/** Node "gov-ship-upgrade-summary" · part shadcn:text · pages/governance.json */
+const Node_gov_ship_upgrade_summary = memo(function Node_gov_ship_upgrade_summary() {
+  const bind_text = useSelect(store_ui, sel_ui_govShipSummary)
+  return (
+    <Part_shadcn_text
+      text={bind_text}
+      attrs={ATTRS_gov_ship_upgrade_summary}
+      className={'ts-mono whitespace-pre-wrap'}
+    />
   )
 })
 
@@ -1351,77 +1449,13 @@ const Node_gov_ship_form = memo(function Node_gov_ship_form() {
       <Node_gov_ship_target />
       <Node_gov_ship_bump_picker />
       <Node_gov_ship_channel_picker />
+      <Node_gov_ship_changelog_field />
+      <Node_gov_ship_diff_title />
+      <Node_gov_ship_diff_preview />
+      <Node_gov_ship_upgrade_title />
+      <Node_gov_ship_upgrade_summary />
       <Node_gov_ship_submit />
     </Part_console_form_box>
-  )
-})
-
-/** Node "gov-ship-changelog-field" · part console-auth-field · pages/governance.json */
-const Node_gov_ship_changelog_field = memo(function Node_gov_ship_changelog_field() {
-  const t = useT(i18n)
-  const bind_value = useSelect(store_ui, sel_ui_govShipChangelog)
-  const onChange = useCallback(async (detail?: unknown) => {
-    try {
-      store_ui.setField('govShipChangelog', detail)
-    } catch (__unhandled) {
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  return (
-    <Part_console_auth_field
-      fieldId={'gov-ship-changelog'}
-      label={t('console:gov.shipChangelogLabel')}
-      placeholder={t('console:gov.shipChangelogPlaceholder')}
-      value={bind_value}
-      onChange={onChange}
-    />
-  )
-})
-
-/** Node "gov-ship-diff-title" · part shadcn:text · pages/governance.json */
-const Node_gov_ship_diff_title = memo(function Node_gov_ship_diff_title() {
-  const t = useT(i18n)
-  return (
-    <Part_shadcn_text text={t('console:gov.shipDiffTitle')} className={'console-section-title'} />
-  )
-})
-
-const ATTRS_gov_ship_diff_preview = { 'data-testid': 'gov-ship-diff' } as const
-/** Node "gov-ship-diff-preview" · part shadcn:text · pages/governance.json */
-const Node_gov_ship_diff_preview = memo(function Node_gov_ship_diff_preview() {
-  const bind_text = (useDerive_governance_editor_view() as any)?.['shipDiffPreview']
-  return (
-    <Part_shadcn_text
-      text={bind_text}
-      attrs={ATTRS_gov_ship_diff_preview}
-      className={
-        'block whitespace-pre-wrap max-h-[40vh] overflow-y-auto font-mono text-xs p-3 rounded border border-[var(--line-soft)] bg-[var(--bg)]'
-      }
-    />
-  )
-})
-
-/** Node "gov-ship-upgrade-title" · part shadcn:text · pages/governance.json */
-const Node_gov_ship_upgrade_title = memo(function Node_gov_ship_upgrade_title() {
-  const t = useT(i18n)
-  return (
-    <Part_shadcn_text
-      text={t('console:gov.shipUpgradeTitle')}
-      className={'console-section-title'}
-    />
-  )
-})
-
-const ATTRS_gov_ship_upgrade_summary = { 'data-testid': 'gov-ship-upgrade' } as const
-/** Node "gov-ship-upgrade-summary" · part shadcn:text · pages/governance.json */
-const Node_gov_ship_upgrade_summary = memo(function Node_gov_ship_upgrade_summary() {
-  const bind_text = (useDerive_governance_editor_view() as any)?.['shipUpgradeSummary']
-  return (
-    <Part_shadcn_text
-      text={bind_text}
-      attrs={ATTRS_gov_ship_upgrade_summary}
-      className={'ts-mono'}
-    />
   )
 })
 
@@ -1430,11 +1464,6 @@ const Node_governance_ship_dialog_body = memo(function Node_governance_ship_dial
   return (
     <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
       <Node_gov_ship_form />
-      <Node_gov_ship_changelog_field />
-      <Node_gov_ship_diff_title />
-      <Node_gov_ship_diff_preview />
-      <Node_gov_ship_upgrade_title />
-      <Node_gov_ship_upgrade_summary />
     </Part_shadcn_stack>
   )
 })
