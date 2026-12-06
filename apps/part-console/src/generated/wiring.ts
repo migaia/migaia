@@ -1364,7 +1364,7 @@ export const run_gov_open_create = (detail?: unknown, signal?: AbortSignal) => {
 export const run_gov_open_preview = (detail?: unknown, signal?: AbortSignal) => {
   return effect_gov_open_preview({
     detail: detail as never,
-    stores: { ui: store_ui, catalog: store_catalog },
+    stores: { catalog: store_catalog, ui: store_ui },
     resources: {} as never,
     raise: raiseAppError,
     signal

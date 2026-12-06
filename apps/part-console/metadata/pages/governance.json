@@ -344,7 +344,13 @@
                                   "name": {
                                     "$item": "name"
                                   },
-                                  "role": {
+                                  "meta": {
+                                    "$item": "previewMeta"
+                                  },
+                                  "scope": {
+                                    "$item": "definedAt"
+                                  },
+                                  "version": {
                                     "$item": "versionText"
                                   }
                                 }
@@ -1060,7 +1066,7 @@
                   {
                     "id": "gov-preview-spec",
                     "part": "shadcn:text",
-                    "className": "manifest-preview-code",
+                    "className": "block whitespace-pre-wrap max-h-[60vh] overflow-y-auto font-mono text-xs p-3 mt-3 rounded border border-[var(--line-soft)] bg-[var(--bg)]",
                     "data": {
                       "testid": "gov-preview-spec"
                     },
@@ -1335,7 +1341,7 @@
                   {
                     "id": "gov-ship-diff-preview",
                     "part": "shadcn:text",
-                    "className": "manifest-preview-code",
+                    "className": "block whitespace-pre-wrap max-h-[40vh] overflow-y-auto font-mono text-xs p-3 rounded border border-[var(--line-soft)] bg-[var(--bg)]",
                     "data": {
                       "testid": "gov-ship-diff"
                     },

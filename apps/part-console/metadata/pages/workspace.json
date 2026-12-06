@@ -996,6 +996,16 @@
                         },
                         "children": [
                           {
+                            "id": "create-proj-theme-mode-label",
+                            "part": "shadcn:text",
+                            "className": "text-xs font-semibold uppercase tracking-wide text-[var(--text-2)]",
+                            "props": {
+                              "text": {
+                                "$t": "console:project.themeModeLabel"
+                              }
+                            }
+                          },
+                          {
                             "id": "create-proj-theme-mode",
                             "part": "shadcn:segmented",
                             "on": {

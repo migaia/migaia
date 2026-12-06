@@ -974,6 +974,17 @@ const Node_wizard_step_2_pane = memo(function Node_wizard_step_2_pane() {
   )
 })
 
+/** Node "create-proj-theme-mode-label" · part shadcn:text · pages/workspace.json */
+const Node_create_proj_theme_mode_label = memo(function Node_create_proj_theme_mode_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      text={t('console:project.themeModeLabel')}
+      className={'text-xs font-semibold uppercase tracking-wide text-[var(--text-2)]'}
+    />
+  )
+})
+
 /** Node "create-proj-theme-mode-segment" · part shadcn:segment · pages/workspace.json */
 const Node_create_proj_theme_mode_segment = memo(
   function Node_create_proj_theme_mode_segment(nodeProps: {
@@ -1203,6 +1214,7 @@ const Node_wizard_step_3_pane = memo(function Node_wizard_step_3_pane() {
   if (!cond_0) return null
   return (
     <Part_shadcn_stack direction={'column'} gap={'3'} attrs={ATTRS_wizard_step_3_pane}>
+      <Node_create_proj_theme_mode_label />
       <Node_create_proj_theme_mode />
       <Node_wizard_advanced_toggle />
       <Node_wizard_advanced_pane />

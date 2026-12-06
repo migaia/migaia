@@ -104,6 +104,7 @@ export function computeGovernanceView(stores: {
         nameVariant: entry.name === entry.id ? 'mono' : 'body',
         provenance,
         versionText: lockInfo,
+        previewMeta: `${kindLabel} · ${provenance} · ${lockInfo}`,
         definedAt: entry.definedAt,
         inherited,
         canEditOwn: !inherited,

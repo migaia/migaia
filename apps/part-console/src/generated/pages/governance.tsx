@@ -329,7 +329,9 @@ const Node_governance_preview_btn = memo(function Node_governance_preview_btn(no
         await run_gov_open_preview({
           value: (item as any)?.['key'],
           name: (item as any)?.['name'],
-          role: (item as any)?.['versionText']
+          meta: (item as any)?.['previewMeta'],
+          scope: (item as any)?.['definedAt'],
+          version: (item as any)?.['versionText']
         })
         if (!mountedRef.current || genRef_press.current !== __gen) return
       } catch (__unhandled) {
@@ -1128,7 +1130,9 @@ const Node_gov_preview_spec = memo(function Node_gov_preview_spec() {
     <Part_shadcn_text
       text={bind_text}
       attrs={ATTRS_gov_preview_spec}
-      className={'manifest-preview-code'}
+      className={
+        'block whitespace-pre-wrap max-h-[60vh] overflow-y-auto font-mono text-xs p-3 mt-3 rounded border border-[var(--line-soft)] bg-[var(--bg)]'
+      }
     />
   )
 })
@@ -1390,7 +1394,9 @@ const Node_gov_ship_diff_preview = memo(function Node_gov_ship_diff_preview() {
     <Part_shadcn_text
       text={bind_text}
       attrs={ATTRS_gov_ship_diff_preview}
-      className={'manifest-preview-code'}
+      className={
+        'block whitespace-pre-wrap max-h-[40vh] overflow-y-auto font-mono text-xs p-3 rounded border border-[var(--line-soft)] bg-[var(--bg)]'
+      }
     />
   )
 })
