@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { runGovEditStructuredText } from '../metadata/effects/gov-edit-structured-text.ts'
+import { localizeCatalogError } from '../metadata/helpers/error-messages.ts'
 import { govTextPath } from '../metadata/helpers/gov-text-edit.ts'
 
 /** One page node, as far as these checks read it. */
@@ -104,7 +105,7 @@ function answerFor(title: string): Readonly<Record<string, unknown>> {
 /** Session and dialog stores for one edit. */
 function stores(): { readonly session: FakeStore; readonly ui: FakeStore } {
   return {
-    session: new FakeStore({ activeTenant: 'acme' }),
+    session: new FakeStore({ activeTenant: 'acme', locale: 'zh' }),
     ui: new FakeStore({ govDraftSpec: 'en:Title', govDraftMeta: META })
   }
 }
@@ -277,6 +278,10 @@ describe('structured edit', () => {
     })
     await run
     expect(s.ui.get().govDraftSpec).toBe('en:Title')
-    expect(String(s.ui.get().govDraftMetaError)).toContain('locales.en.gone')
+    // The console's own text for the code, never the service's fallback wording.
+    expect(s.ui.get().govDraftMetaError).toBe(
+      localizeCatalogError({ ok: false, error: { code: 'COMMAND_INPUT_INVALID' } }, 'zh')
+    )
+    expect(String(s.ui.get().govDraftMetaError)).not.toContain('locales.en.gone')
   })
 })
