@@ -3,6 +3,7 @@
  * that theme's own token values, so a token edit shows as colour, not as text.
  */
 import { definePart } from '@migaia/part-host'
+import { themePalette } from '../helpers/theme-palette.ts'
 
 /** One theme to preview and its token map. */
 export type IThemePreviewEntry = {
@@ -26,40 +27,32 @@ export default definePart({
   props: { themes: 'array', sample: 'string' }
 })
 
-/** Token value of `entry`, trying `names` in order; empty when the theme defines none of them. */
-function tokenOf(entry: IThemePreviewEntry, names: readonly string[]): string {
-  for (const name of names) {
-    /** Value of this token. */
-    const value = entry.tokens[name]
-    if (value !== undefined && value !== '') return value
-  }
-  return ''
-}
-
-/** Panel style: the theme's background and text colours. */
-function panelStyle(entry: IThemePreviewEntry) {
-  return {
-    background: tokenOf(entry, ['--bg', '--background']),
-    color: tokenOf(entry, ['--text', '--foreground']),
-    border: '1px solid var(--line-soft)',
-    borderRadius: 8,
-    padding: 12
-  }
-}
-
 /** One sample panel per theme: background, a surface card with sample text and an accent bar. */
 export function ConsoleThemePreview(p: IThemePreviewProps) {
   return (
-    <div className={p.className} style={{ display: 'grid', gap: 8, gridAutoFlow: 'column' }}>
-      {(p.themes ?? []).map((entry) => (
-        <div key={entry.name} data-theme-preview={entry.name} style={panelStyle(entry)}>
-          <div style={{ fontSize: 12, opacity: 0.8 }}>{entry.name}</div>
-          <div style={{ background: tokenOf(entry, ['--surface', '--card']), padding: 8 }}>
-            {p.sample}
-          </div>
-          <div style={{ background: tokenOf(entry, ['--accent', '--primary']), height: 6 }} />
-        </div>
-      ))}
+    <div className={`grid auto-cols-fr grid-flow-col gap-2 ${p.className ?? ''}`}>
+      {(p.themes ?? [])
+        .map((entry) => ({ entry, c: themePalette(entry.tokens) }))
+        .map(({ entry, c }) => (
+          <svg
+            key={entry.name}
+            data-theme-preview={entry.name}
+            viewBox="0 0 200 96"
+            role="img"
+            aria-label={entry.name}
+            className="h-24 w-full rounded-lg border border-[var(--line-soft)]"
+          >
+            <rect width="200" height="96" fill={c.bg} />
+            <text x="12" y="20" fontSize="11" opacity="0.8" fill={c.text}>
+              {entry.name}
+            </text>
+            <rect x="12" y="30" width="176" height="36" rx="4" fill={c.surface} />
+            <text x="20" y="53" fontSize="12" fill={c.text}>
+              {p.sample}
+            </text>
+            <rect x="12" y="76" width="176" height="6" rx="3" fill={c.accent} />
+          </svg>
+        ))}
     </div>
   )
 }

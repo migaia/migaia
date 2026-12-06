@@ -1890,6 +1890,18 @@
       "origin": "project"
     },
     {
+      "key": "helper:theme-palette",
+      "kind": "helper",
+      "id": "theme-palette",
+      "path": "helpers/theme-palette.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/helpers/theme-palette.ts",
+        "line": 40,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
       "key": "helper:ws-health",
       "kind": "helper",
       "id": "ws-health",
@@ -2142,7 +2154,7 @@
       "path": "parts/console-theme-preview.tsx",
       "loc": {
         "file": "apps/part-console/metadata/parts/console-theme-preview.tsx",
-        "line": 51,
+        "line": 31,
         "column": 8
       },
       "origin": "project",
@@ -25561,6 +25573,11 @@
     {
       "from": "part:console-action-btn",
       "to": "helper:action-btn-props",
+      "type": "uses-helper"
+    },
+    {
+      "from": "part:console-theme-preview",
+      "to": "helper:theme-palette",
       "type": "uses-helper"
     },
     {

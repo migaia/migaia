@@ -63,7 +63,7 @@ function summaryText(preview: IShipPreview, channel: string, locale: string): st
       ? tConsole(locale, 'gov.shipConsumersNone')
       : tConsole(locale, 'gov.shipConsumersSome')
           .replace('{count}', String(consumers.length))
-          .replace('{list}', consumers.join(locale === 'zh' ? '、' : ', '))
+          .replace('{list}', consumers.join(tConsole(locale, 'gov.listSeparator')))
   return `${from} → ${preview.asset?.version ?? ''}${env}\n${offer}`
 }
 
