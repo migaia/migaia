@@ -116,6 +116,7 @@ describe('TS- headers', () => {
     expect(names(preflight.headers.get('access-control-allow-headers'))).toEqual([
       'content-type',
       'if-none-match',
+      'last-event-id',
       'ts-app-client',
       'ts-asset-name',
       'ts-authorization',

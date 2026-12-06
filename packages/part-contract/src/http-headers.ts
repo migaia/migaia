@@ -53,6 +53,8 @@ export type ITsHeaderName = (typeof TsHeader)[keyof typeof TsHeader]
 export const TS_BROWSER_REQUEST_HEADERS: readonly string[] = [
   'content-type',
   'if-none-match',
+  // A stream that reconnects names the last event it saw, so the server can resend what it missed.
+  'last-event-id',
   TsHeader.appClient,
   TsHeader.assetName,
   TsHeader.authorization,

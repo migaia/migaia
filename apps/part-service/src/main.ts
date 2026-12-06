@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path'
 import { SessionApp } from '@migaia/part-contract/commands'
 import { seedDemoCatalog } from '@migaia/partom-cli'
 import { CatalogFailure } from './failure.ts'
+import { isOrderEventsRequest } from './demo-admin/events.ts'
 import { createAppClient } from './identity/app-clients.ts'
 import { IdentityTime, isAppOrigin, parseDuration } from './identity/config.ts'
 import type { IIdentityConfig } from './identity/config.ts'
@@ -150,7 +151,11 @@ async function serve(args: IArgs): Promise<number> {
   const server = Bun.serve({
     hostname: '127.0.0.1',
     port: Number(flag(args, '--port') ?? 0),
-    fetch: (request, bun) => service.server.handle(request, bun.requestIP(request)?.address ?? '')
+    fetch: (request, bun) => {
+      // An event stream stays open between events; the idle limit would cut it.
+      if (isOrderEventsRequest(request)) bun.timeout(request, 0)
+      return service.server.handle(request, bun.requestIP(request)?.address ?? '')
+    }
   })
   const url = `http://127.0.0.1:${server.port}`
   if (identity.dev && !args.flags.has('--no-seed-demo')) {
@@ -251,6 +256,7 @@ async function stop(
   service: CatalogService,
   store: CatalogStore
 ): Promise<void> {
+  service.server.close()
   await server.stop(false)
   await service.close()
   await store.close()

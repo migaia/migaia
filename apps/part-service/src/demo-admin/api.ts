@@ -10,6 +10,7 @@ import {
   parseNumParam,
   productsCsv
 } from './query.ts'
+import { OrderEventFeed } from './events.ts'
 import { createMockAdminDataset } from './seed.ts'
 import { DemoAdminCode, DemoAdminText } from './text.ts'
 import type {
@@ -206,6 +207,8 @@ function orderMatches(order: IMockOrder, status: string, warehouse: string, q: s
 export class DemoAdminApi {
   /** Sample dataset, built on the first request so a service nobody asks pays nothing. */
   #data: IMockAdminDataset | undefined
+  /** Order events of this start, pushed when an order advances. */
+  readonly #events = new OrderEventFeed()
 
   /**
    * Answers one request; `segments` are the decoded path segments after the mount. A body that is
@@ -218,6 +221,11 @@ export class DemoAdminApi {
       if (!(error instanceof SyntaxError)) throw error
       return refuse(400, DemoAdminCode.badRequest, `${DemoAdminText.badRequest}: ${error.message}`)
     }
+  }
+
+  /** Ends every open order event stream, so a stopping server has no request left running. */
+  close(): void {
+    this.#events.close()
   }
 
   /** The dataset, built once. */
@@ -253,6 +261,9 @@ export class DemoAdminApi {
     }
     if (head === 'orders' && depth === 1) {
       return request.method === 'GET' ? this.#orders(params) : methodNotAllowed()
+    }
+    if (head === 'orders' && depth === 2 && id === 'events') {
+      return request.method === 'GET' ? this.#events.open(request) : methodNotAllowed()
     }
     if (head === 'orders' && depth === 3 && action === 'advance') {
       return request.method === 'POST' ? this.#advanceOrder(id as string) : methodNotAllowed()
@@ -449,6 +460,12 @@ export class DemoAdminApi {
     /** Position in the list. */
     const at = data.orders.findIndex((order) => order.id === id)
     if (at >= 0) data.orders[at] = updated
+    this.#events.push({
+      id,
+      orderNumber: updated.orderNumber,
+      status: updated.status,
+      at: updated.updatedAt
+    })
     return json(200, { ok: true, order: updated })
   }
 }

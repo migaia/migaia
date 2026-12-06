@@ -6,6 +6,17 @@
 /** Path segments under which the service mounts the Demo back office API (`/demo/admin`). */
 export const DEMO_ADMIN_MOUNT = ['demo', 'admin'] as const
 
+/** Path segments of the order event stream below the mount (`/demo/admin/orders/events`). */
+export const DEMO_ORDER_EVENTS = ['orders', 'events'] as const
+
+/** Fixed sizes of the order event stream. */
+export const DemoAdminStream = {
+  /** Events kept for `Last-Event-ID` replay; older ones are not replayed. */
+  replayCapacity: 200,
+  /** Interval of the heartbeat comment, under the idle limits of proxies (often 30 s or more). */
+  heartbeatMs: 15_000
+} as const
+
 /** `code` of an error body; each value is matched by the Demo product admin's error handling. */
 export const DemoAdminCode = {
   /** The body is not valid JSON; the caller fixes the request. */
@@ -63,7 +74,16 @@ export const DemoAdminText = {
   /** Media type of the product CSV export. */
   csvType: 'text/csv; charset=utf-8',
   /** Media type of every JSON answer. */
-  jsonType: 'application/json'
+  jsonType: 'application/json',
+  /** Media type of the order event stream (server-sent events). */
+  eventStreamType: 'text/event-stream',
+  /** `Cache-Control` of the order event stream: a cache must never answer it. */
+  noCache: 'no-cache',
+  /** Heartbeat frame: an SSE comment, which clients ignore. */
+  heartbeatFrame: ': ping\n\n',
+  /** Frame of one `order` event with id `id` and JSON data `data` (one line). */
+  orderEventFrame: (id: string, data: string): string =>
+    `id: ${id}\nevent: order\ndata: ${data}\n\n`
 } as const
 
 /**
@@ -88,5 +108,10 @@ export const DEMO_ADMIN_ROUTES: readonly {
   { method: 'GET', pattern: ['carriers'], summary: 'List shipping carriers' },
   { method: 'GET', pattern: ['dashboard'], summary: 'Read the dashboard series and live tick' },
   { method: 'GET', pattern: ['orders'], summary: 'List orders, filtered and paged' },
-  { method: 'POST', pattern: ['orders', ':id', 'advance'], summary: 'Advance an order one status' }
+  { method: 'POST', pattern: ['orders', ':id', 'advance'], summary: 'Advance an order one status' },
+  {
+    method: 'GET',
+    pattern: [...DEMO_ORDER_EVENTS],
+    summary: 'Stream order events (server-sent events, Last-Event-ID replay)'
+  }
 ]

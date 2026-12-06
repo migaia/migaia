@@ -132,6 +132,11 @@ export class CatalogServer {
     return response
   }
 
+  /** Ends the open streams of the Demo back office API; call before the HTTP server stops. */
+  close(): void {
+    this.#options.demo?.api.close()
+  }
+
   /** Routes a request to the exits; unknown paths are `404 REQUEST_INVALID`. */
   async #answer(
     request: Request,

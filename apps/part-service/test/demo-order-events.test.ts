@@ -26,7 +26,8 @@ type IEvent = { readonly id: string; readonly event: string; readonly data: stri
 
 /** Open event stream: its reader and the text read but not parsed yet. */
 type IStream = {
-  readonly reader: ReadableStreamDefaultReader<Uint8Array>
+  /** Reader of the response body, typed by the one call the test makes. */
+  readonly reader: { read(): Promise<{ readonly done: boolean; readonly value?: Uint8Array }> }
   readonly abort: AbortController
   readonly headers: Headers
   pending: string
