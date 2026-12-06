@@ -211,7 +211,7 @@
                               },
                               {
                                 "download": {
-                                  "url": "/__api/admin/products/export.csv",
+                                  "url": "http://127.0.0.1:4100/demo/admin/products/export.csv",
                                   "filename": "acme-products-export.csv",
                                   "mimeType": "text/csv;charset=utf-8",
                                   "onProgressStore": {

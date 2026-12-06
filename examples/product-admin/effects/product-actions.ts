@@ -2,6 +2,7 @@ import { downloadFeature } from '@migaia/part-plugin-dom'
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import type { IProductsFilterState } from '../stores/products-filter.ts'
+import { ADMIN_API } from '../helpers/admin-api.ts'
 
 /** Action detail accepted by `product-actions`. */
 type IProductActionDetail = {
@@ -123,7 +124,7 @@ export async function runProductAction(
     ctx.stores['products-filter'].set({ ...filters, exportProgress: 10, exportStatus: 'exporting' })
     const qs = buildExportQuery(filters)
     const res = await downloadFeature.start({
-      url: `/__api/admin/products/export.csv${qs.length > 0 ? `?${qs}` : ''}`,
+      url: `${ADMIN_API}/products/export.csv${qs.length > 0 ? `?${qs}` : ''}`,
       filename: 'acme-products-export.csv',
       mimeType: 'text/csv;charset=utf-8',
       onProgress: (p) => {

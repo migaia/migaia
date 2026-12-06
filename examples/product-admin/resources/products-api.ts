@@ -1,6 +1,7 @@
 import { httpRequest, type IPageSnapshot, type IResourceOpContext } from '@migaia/part-runtime'
 import { defineResource } from '@migaia/part-host'
 import type { IMockProduct } from '../dev-mock/vite-mock-types.ts'
+import { ADMIN_API } from '../helpers/admin-api.ts'
 
 /** Active query filter & pagination parameters synchronized from `products-filter`. */
 export type IProductsQueryParams = {
@@ -30,9 +31,9 @@ let activeProductsQuery: IProductsQueryParams = {
  */
 let activeProductDetailId = 'prod-1001'
 
-/** Builds a query string for `GET /__api/admin/products` from `params`. */
+/** Builds a query string for `GET /products` from `params`. */
 export function buildProductsQueryString(params: IProductsQueryParams): string {
-  /** Encoded URLSearchParams matching `framework/vite-mock-helpers.ts`. */
+  /** Encoded URLSearchParams the backend reads. */
   const q = new URLSearchParams()
   q.set('page', String(params.pageIndex ?? 1))
   q.set('pageSize', String(params.pageSize ?? 20))
@@ -52,12 +53,12 @@ export function buildProductsQueryString(params: IProductsQueryParams): string {
   return q.toString()
 }
 
-/** Fetches the paginated, filtered product catalog from `GET /__api/admin/products`. */
+/** Fetches the paginated, filtered product catalog from `GET /products`. */
 export async function fetchProductsList(
   opCtx?: IResourceOpContext
 ): Promise<IPageSnapshot<IMockProduct>> {
   const qs = buildProductsQueryString(activeProductsQuery)
-  const res = await httpRequest<IPageSnapshot<IMockProduct>>(`/__api/admin/products?${qs}`, {
+  const res = await httpRequest<IPageSnapshot<IMockProduct>>(`${ADMIN_API}/products?${qs}`, {
     method: 'GET',
     signal: opCtx?.signal
   })
@@ -73,11 +74,11 @@ function resolveCurrentProductId(): string {
   return activeProductDetailId
 }
 
-/** Fetches one product detail record (with full SKU matrix) from `GET /__api/admin/products/:id`. */
+/** Fetches one product detail record (with full SKU matrix) from `GET /products/:id`. */
 export async function fetchProductDetail(opCtx?: IResourceOpContext): Promise<IMockProduct> {
   const id = resolveCurrentProductId()
   activeProductDetailId = id
-  const res = await httpRequest<IMockProduct>(`/__api/admin/products/${encodeURIComponent(id)}`, {
+  const res = await httpRequest<IMockProduct>(`${ADMIN_API}/products/${encodeURIComponent(id)}`, {
     method: 'GET',
     signal: opCtx?.signal
   })
@@ -92,12 +93,12 @@ export async function syncProductsQuery(
   return activeProductsQuery
 }
 
-/** Creates a new product via `POST /__api/admin/products`. */
+/** Creates a new product via `POST /products`. */
 export async function createProductOp(
   args?: Readonly<Record<string, unknown>>,
   opCtx?: IResourceOpContext
 ): Promise<IMockProduct> {
-  const res = await httpRequest<IMockProduct>('/__api/admin/products', {
+  const res = await httpRequest<IMockProduct>(`${ADMIN_API}/products`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(args ?? {}),
@@ -106,7 +107,7 @@ export async function createProductOp(
   return res.data
 }
 
-/** Saves an edited product and its SKU matrix via `PUT /__api/admin/products/:id`. */
+/** Saves an edited product and its SKU matrix via `PUT /products/:id`. */
 export async function saveProductOp(
   args?: Readonly<Record<string, unknown>>,
   opCtx?: IResourceOpContext
@@ -114,7 +115,7 @@ export async function saveProductOp(
   const id =
     typeof args?.id === 'string' && args.id.length > 0 ? args.id : resolveCurrentProductId()
   activeProductDetailId = id
-  const res = await httpRequest<IMockProduct>(`/__api/admin/products/${encodeURIComponent(id)}`, {
+  const res = await httpRequest<IMockProduct>(`${ADMIN_API}/products/${encodeURIComponent(id)}`, {
     method: 'PUT',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(args ?? {}),

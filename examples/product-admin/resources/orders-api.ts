@@ -1,8 +1,9 @@
 import { httpRequest, type IPageSnapshot, type IResourceOpContext } from '@migaia/part-runtime'
 import { defineResource } from '@migaia/part-host'
 import type { IMockOrder } from '../dev-mock/vite-mock-types.ts'
+import { ADMIN_API } from '../helpers/admin-api.ts'
 
-/** Active query filter & pagination options for `GET /__api/admin/orders`. */
+/** Active query filter & pagination options for `GET /orders`. */
 export type IOrdersQueryParams = {
   readonly status?: string
   readonly search?: string
@@ -18,7 +19,7 @@ let activeOrdersQuery: IOrdersQueryParams = {
   pageSize: 15
 }
 
-/** Fetches fulfillment orders from `GET /__api/admin/orders`. */
+/** Fetches fulfillment orders from `GET /orders`. */
 export async function fetchOrdersList(
   opCtx?: IResourceOpContext
 ): Promise<IPageSnapshot<IMockOrder>> {
@@ -29,7 +30,7 @@ export async function fetchOrdersList(
     q.set('status', activeOrdersQuery.status)
   if (activeOrdersQuery.search && activeOrdersQuery.search.trim().length > 0)
     q.set('q', activeOrdersQuery.search.trim())
-  const res = await httpRequest<IPageSnapshot<IMockOrder>>(`/__api/admin/orders?${q.toString()}`, {
+  const res = await httpRequest<IPageSnapshot<IMockOrder>>(`${ADMIN_API}/orders?${q.toString()}`, {
     method: 'GET',
     signal: opCtx?.signal
   })
@@ -42,14 +43,14 @@ export async function syncOrdersQuery(args?: IOrdersQueryParams): Promise<IOrder
   return activeOrdersQuery
 }
 
-/** Advances one order's fulfillment status via `POST /__api/admin/orders/:id/advance`. */
+/** Advances one order's fulfillment status via `POST /orders/:id/advance`. */
 export async function advanceOrderOp(
   args?: { readonly id?: string },
   opCtx?: IResourceOpContext
 ): Promise<{ readonly ok: boolean; readonly order: IMockOrder }> {
   const id = typeof args?.id === 'string' && args.id.length > 0 ? args.id : 'ord-1001'
   const res = await httpRequest<{ readonly ok: boolean; readonly order: IMockOrder }>(
-    `/__api/admin/orders/${encodeURIComponent(id)}/advance`,
+    `${ADMIN_API}/orders/${encodeURIComponent(id)}/advance`,
     {
       method: 'POST',
       headers: { 'content-type': 'application/json' },

@@ -1,7 +1,8 @@
 import { httpRequest, type IResourceOpContext } from '@migaia/part-runtime'
 import { defineResource } from '@migaia/part-host'
+import { ADMIN_API } from '../helpers/admin-api.ts'
 
-/** Raw dashboard analytics response served by `GET /__api/admin/dashboard`. */
+/** Raw dashboard analytics response served by `GET /dashboard`. */
 type IRawDashboardPayload = {
   readonly warehouses: readonly string[]
   readonly revenueTrend: readonly {
@@ -120,11 +121,11 @@ function buildWarehouseVegaSpec(
   }
 }
 
-/** Fetches live commerce analytics from `GET /__api/admin/dashboard` and shapes chart payloads. */
+/** Fetches live commerce analytics from `GET /dashboard` and shapes chart payloads. */
 export async function fetchDashboardSummary(
   opCtx?: IResourceOpContext
 ): Promise<IDashboardSummary> {
-  const res = await httpRequest<IRawDashboardPayload>('/__api/admin/dashboard', {
+  const res = await httpRequest<IRawDashboardPayload>(`${ADMIN_API}/dashboard`, {
     method: 'GET',
     signal: opCtx?.signal
   })

@@ -535,6 +535,7 @@ export type IProjectUnitExports = {
   readonly 'model:product-save-input': never
   readonly 'model:category-action-input': never
   readonly 'model:action-result': never
+  readonly 'helper:admin-api': 'ADMIN_API'
   readonly 'helper:category-nodes': 'findCategory' | 'replaceCategory' | 'findSibling'
   readonly 'messages:errors': 'errorMessages'
   readonly 'messages:detail': 'detailMessages'

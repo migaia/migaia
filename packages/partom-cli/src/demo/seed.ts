@@ -6,7 +6,15 @@
  * path, registers `acme/ui-lib` as a library and `platform/presets` as tenant presets, then runs
  * isolated builds and publishes `dev` for every project. Never writes catalog storage directly.
  */
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join, relative, resolve } from 'node:path'
 import { extractDefineMetadata } from '@migaia/part-host'
@@ -22,6 +30,15 @@ export const DEMO_OWNER = {
   password: 'demo-tianshu-password-2026'
 } as const
 
+/**
+ * Sample backend address written in the Demo project sources: the Demo back office API of a local
+ * service on its default port. Seeding swaps the service part for the seeding service.
+ */
+const DEMO_BACKEND_DEFAULT = 'http://127.0.0.1:4100/demo/admin'
+
+/** Path of the Demo back office API on a service; the tail of `DEMO_BACKEND_DEFAULT`. */
+const DEMO_BACKEND_PATH = '/demo/admin'
+
 /** One playground project specification seeded into the `Demo` tenant. */
 export type IDemoProjectSpec = {
   readonly workspace: string
@@ -33,6 +50,11 @@ export type IDemoProjectSpec = {
   readonly sourceRelDir: string
   readonly isLibrary?: boolean
   readonly isPresets?: boolean
+  /**
+   * Project files that spell the sample backend address `DEMO_BACKEND_DEFAULT`; seeding rewrites it
+   * in these files to the seeding service, so the seeded app requests the service that holds it.
+   */
+  readonly backendAddressFiles?: readonly string[]
 }
 
 /** Canonical 5 playground projects loaded into the `Demo` tenant. */
@@ -52,7 +74,8 @@ export const DEMO_PROJECTS: readonly IDemoProjectSpec[] = [
     project: 'product-admin',
     title: 'Acme Product Admin',
     description: 'Back-office product catalog, SKU matrix, orders, categories, and charts.',
-    sourceRelDir: 'examples/product-admin'
+    sourceRelDir: 'examples/product-admin',
+    backendAddressFiles: ['helpers/admin-api.ts', 'pages/products.json']
   },
   {
     workspace: 'acme',
@@ -393,6 +416,18 @@ function shouldCopyStageEntry(src: string): boolean {
   return !STAGE_SKIP_DIRS.has(basename(src))
 }
 
+/** Rewrites the sample backend address in the staged `files` to the service at `baseUrl`. */
+function pointAtService(stageDir: string, files: readonly string[], baseUrl: string): void {
+  for (const file of files) {
+    /** Staged file. */
+    const path = join(stageDir, file)
+    writeFileSync(
+      path,
+      readFileSync(path, 'utf8').replaceAll(DEMO_BACKEND_DEFAULT, `${baseUrl}${DEMO_BACKEND_PATH}`)
+    )
+  }
+}
+
 /**
  * Stages a demo project into a temporary directory (so the repository working tree stays clean),
  * pulls existing remote sync state for idempotency, copies the current source files, and pushes
@@ -402,7 +437,8 @@ async function pushDemoProjectViaSync(
   repoRoot: string,
   projectDir: string,
   projectName: string,
-  transport: DemoSyncTransport
+  transport: DemoSyncTransport,
+  backend: { readonly files: readonly string[]; readonly baseUrl: string }
 ): Promise<{ readonly rev: number; readonly changed: readonly string[] }> {
   /** Temporary staging root holding the project dir and sibling `ui-lib` for relative library refs. */
   const stageRoot = mkdtempSync(join(tmpdir(), 'partom-demo-seed-'))
@@ -419,6 +455,7 @@ async function pushDemoProjectViaSync(
       }
     }
     cpSync(projectDir, stageDir, { recursive: true, filter: shouldCopyStageEntry })
+    pointAtService(stageDir, backend.files, backend.baseUrl)
     const remote = await transport.getTree({
       org: 'demo',
       project: projectName
@@ -430,6 +467,7 @@ async function pushDemoProjectViaSync(
         force: true,
         filter: shouldCopyStageEntry
       })
+      pointAtService(stageDir, backend.files, backend.baseUrl)
     }
     const dry = await syncPush({ cwd: stageDir, transport, dryRun: true })
     if (!dry.ok) {
@@ -592,7 +630,10 @@ export async function seedDemoCatalog(options: ISeedDemoOptions): Promise<ISeedD
       origin,
       fetchImpl
     )
-    const pushed = await pushDemoProjectViaSync(repoRoot, projectDir, spec.project, transport)
+    const pushed = await pushDemoProjectViaSync(repoRoot, projectDir, spec.project, transport, {
+      files: spec.backendAddressFiles ?? [],
+      baseUrl
+    })
 
     if (spec.isPresets) {
       presets = await registerDemoPresets(fetchImpl, baseUrl, demoTenantId, projectDir, authHeaders)

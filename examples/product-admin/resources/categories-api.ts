@@ -1,30 +1,31 @@
 import { httpRequest, type IResourceOpContext } from '@migaia/part-runtime'
 import { defineResource } from '@migaia/part-host'
 import type { IMockCarrier, IMockCategory } from '../dev-mock/vite-mock-types.ts'
+import { ADMIN_API } from '../helpers/admin-api.ts'
 
-/** Category list + nested tree payload returned by `GET /__api/admin/categories`. */
+/** Category list + nested tree payload returned by `GET /categories`. */
 export type ICategoriesPayload = {
   readonly items: readonly IMockCategory[]
   readonly tree: readonly (IMockCategory & { readonly children: readonly unknown[] })[]
 }
 
-/** Carrier list payload returned by `GET /__api/admin/carriers`. */
+/** Carrier list payload returned by `GET /carriers`. */
 export type ICarriersPayload = {
   readonly items: readonly IMockCarrier[]
 }
 
-/** Fetches all categories and hierarchical tree from `GET /__api/admin/categories`. */
+/** Fetches all categories and hierarchical tree from `GET /categories`. */
 export async function fetchCategories(opCtx?: IResourceOpContext): Promise<ICategoriesPayload> {
-  const res = await httpRequest<ICategoriesPayload>('/__api/admin/categories', {
+  const res = await httpRequest<ICategoriesPayload>(`${ADMIN_API}/categories`, {
     method: 'GET',
     signal: opCtx?.signal
   })
   return res.data
 }
 
-/** Fetches shipping carriers from `GET /__api/admin/carriers`. */
+/** Fetches shipping carriers from `GET /carriers`. */
 export async function fetchCarriers(opCtx?: IResourceOpContext): Promise<ICarriersPayload> {
-  const res = await httpRequest<ICarriersPayload>('/__api/admin/carriers', {
+  const res = await httpRequest<ICarriersPayload>(`${ADMIN_API}/carriers`, {
     method: 'GET',
     signal: opCtx?.signal
   })
@@ -36,7 +37,7 @@ function normalizeMockCategoryId(id: string): string {
   return id.startsWith('cat-') ? id.slice(4) : id
 }
 
-/** Saves an existing or newly created category via `PUT`/`POST /__api/admin/categories`. */
+/** Saves an existing or newly created category via `PUT`/`POST /categories`. */
 export async function saveCategoryOp(
   args?: {
     readonly id?: string
@@ -68,7 +69,7 @@ export async function saveCategoryOp(
     const res = await httpRequest<{
       readonly item: IMockCategory
       readonly tree: readonly unknown[]
-    }>('/__api/admin/categories', {
+    }>(`${ADMIN_API}/categories`, {
       method,
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
@@ -80,7 +81,7 @@ export async function saveCategoryOp(
       const res = await httpRequest<{
         readonly item: IMockCategory
         readonly tree: readonly unknown[]
-      }>('/__api/admin/categories', {
+      }>(`${ADMIN_API}/categories`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(body),
@@ -92,7 +93,7 @@ export async function saveCategoryOp(
   }
 }
 
-/** Built-in resource managing `/__api/admin/categories` and `/__api/admin/carriers`. */
+/** Built-in resource managing `/categories` and `/carriers`. */
 export default defineResource({
   operations: {
     list: 'fetchCategories',

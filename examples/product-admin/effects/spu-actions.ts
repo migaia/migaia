@@ -2,6 +2,7 @@ import { httpRequest } from '@migaia/part-runtime'
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import type { ISkuEditorState } from '../stores/sku-editor.ts'
+import { ADMIN_API } from '../helpers/admin-api.ts'
 
 /** Action detail accepted by `spu-actions`. */
 type ISpuActionDetail = {
@@ -39,7 +40,7 @@ export async function runSpuAction(ctx: IProjectEffectContext<'spu-actions'>): P
       readonly ok: boolean
       readonly url: string
       readonly bytes: number
-    }>(`/__api/admin/products/${encodeURIComponent(state.productId)}/image`, {
+    }>(`${ADMIN_API}/products/${encodeURIComponent(state.productId)}/image`, {
       method: 'POST',
       headers: { 'content-type': 'application/octet-stream' },
       body: new Blob([payload], { type: 'image/webp' }),

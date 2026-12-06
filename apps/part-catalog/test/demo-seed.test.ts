@@ -145,10 +145,30 @@ describe('Demo tenant seeding via partom push + dev read-only access', () => {
     expect(devAppRes.text).toContain('<!DOCTYPE html>')
     expect(devAppRes.text).toContain('oklch(0.165 0.018 262)')
     expect(devAppRes.text).toContain('data-page-tab=')
-    // The product admin reads its data from the seeding service, not from the address in the repo.
-    expect(devAppRes.text).toContain(`${SERVICE}/demo/admin`)
-    expect(devAppRes.text).not.toContain('/__api/admin')
-    expect(devAppRes.text).not.toContain('127.0.0.1:4100')
+    // The seeded product admin names the seeding service as its backend, not the address in the repo.
+    /** Base path of the seeded product admin. */
+    const adminBase = `/t/${first.demoTenantId}/w/acme/p/product-admin`
+    const adminTree = await h.request('GET', `${adminBase}/tree`, undefined, {
+      session: earlyUser.session
+    })
+    /** Seeded files by path. */
+    const adminFiles = new Map(
+      (
+        adminTree.body as {
+          readonly files: readonly { readonly path: string; readonly hash: string }[]
+        }
+      ).files.map((file) => [file.path, file.hash])
+    )
+    for (const path of ['helpers/admin-api.ts', 'pages/products.json']) {
+      const blob = await h.request(
+        'GET',
+        `${adminBase}/tree/blobs/${adminFiles.get(path) ?? 'missing'}`,
+        undefined,
+        { session: earlyUser.session }
+      )
+      expect(blob.text, path).toContain(`${SERVICE}/demo/admin`)
+      expect(blob.text, path).not.toContain('127.0.0.1:4100')
+    }
 
     // 2. Second seed run is fully idempotent: same tenant, same revs, same buildIds.
     const second = await seedDemoCatalog({
