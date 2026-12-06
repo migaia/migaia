@@ -115,6 +115,12 @@ export const HostErrorCode = {
    * page id.
    */
   ARIA_IDREF_MISSING: 'ARIA_IDREF_MISSING',
+  /**
+   * A page node's `agent` declaration is invalid: `events` empty or not a list of strings, an event
+   * the node has no `on` steps for, or a `describe` that is neither text nor `$t`. Fix the page
+   * JSON; until then agents get nothing from that node.
+   */
+  AGENT_EVENT_INVALID: 'AGENT_EVENT_INVALID',
   /** A `transaction` event step references an external `source` store that cannot roll back. */
   TRANSACTION_EXTERNAL_STORE: 'TRANSACTION_EXTERNAL_STORE',
   /** Two plugins registered conflicting emitter names or duplicate qualified unit ids. */

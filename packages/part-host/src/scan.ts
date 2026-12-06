@@ -67,6 +67,7 @@ export {
   unitKey,
   type IBehaviorDismiss,
   type IBehaviorRole,
+  type IAgentDeclaration,
   type IBehaviorSpec,
   type IBinding,
   type IBoundarySpec,

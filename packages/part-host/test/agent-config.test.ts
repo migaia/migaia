@@ -79,6 +79,8 @@ describe('agent declarations', () => {
     ['empty events', { events: [] }],
     ['events that are not strings', { events: [1] }],
     ['events that are not a list', { events: 'press' }],
+    ['a repeated event', { events: ['press', 'press'] }],
+    ['an inherited name used as an event', { events: ['constructor'] }],
     ['an event with no steps on the node', { events: ['click'] }],
     ['a describe that is neither text nor $t', { events: ['press'], describe: 3 }]
   ])('report %s once at the page file', async (_label, agent) => {
@@ -95,7 +97,7 @@ describe('agent event kinds', () => {
     [{ steps: [{ set: { store: 'ui', select: 'theme' }, value: 'dark' }] }, 'write'],
     [{ steps: [{ dispatch: { store: 'ui', type: 'x' } }] }, 'write'],
     [{ steps: [{ patch: { store: 'ui', ops: [] } }] }, 'write'],
-    [{ steps: [{ when: true, then: [{ effect: 'order-actions' }] }] }, 'write'],
+    [JSON.parse('{"steps":[{"when":true,"then":[{"effect":"order-actions"}]}]}'), 'write'],
     [{ steps: [{ navigate: '/orders' }, { theme: 'dark' }] }, 'ui']
   ])('of %j is %s', (chain, kind) => {
     expect(agentEventKind(chain as unknown as IEventChain)).toBe(kind)

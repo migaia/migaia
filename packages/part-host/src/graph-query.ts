@@ -136,6 +136,14 @@ export function queryNode(graph: IGraph, page: string, nodeId: string) {
     part: partEdge ? describeNode(idx, partEdge.to) : undefined,
     ...(graphNode?.props === undefined ? {} : { props: graphNode.props }),
     ...(graphNode?.layout === undefined ? {} : { layout: graphNode.layout }),
+    ...(graphNode?.agentEvents === undefined
+      ? {}
+      : {
+          agent: {
+            events: graphNode.agentEvents,
+            ...(graphNode.agentDescribe === undefined ? {} : { describe: graphNode.agentDescribe })
+          }
+        }),
     providesContext: outgoing
       .filter((e) => e.type === 'provides')
       .map((e) => describeNode(idx, e.to)),

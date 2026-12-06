@@ -50,6 +50,7 @@ import {
   type IProject,
   type IUnit
 } from './scan.ts'
+import { agentEventsOf } from './page-agent.ts'
 import { hostErrorText } from './text.ts'
 
 /** Resolves a relative import specifier to an existing absolute file path, if present on disk. */
@@ -339,13 +340,19 @@ function walkNode(
    * codegen rewrites only that page.
    */
   const settings = page.id.startsWith(LAYOUT_PAGE_PREFIX) ? layoutRegionSettings(node) : undefined
+  /** Events handed to end-user agents. */
+  const agentEvents = agentEventsOf(node)
   nodes.push({
     key,
     kind: 'node',
     id: `${page.id}/${node.id}`,
     path: page.path,
     loc: nodeLoc,
-    ...settings
+    ...settings,
+    ...(agentEvents === undefined ? {} : { agentEvents }),
+    ...(agentEvents === undefined || node.agent?.describe === undefined
+      ? {}
+      : { agentDescribe: node.agent.describe })
   })
   /** Resolved part unit for `node.part` (skipped for pure fragment references). */
   const partUnit =

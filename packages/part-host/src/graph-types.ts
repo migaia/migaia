@@ -107,6 +107,10 @@ export type IGraphNode = {
   readonly props?: Readonly<Record<string, unknown>>
   /** Base layout layer of a layout region (container and cell keys; layout nodes only). */
   readonly layout?: Readonly<Record<string, unknown>>
+  /** Events handed to end-user agents, with their kinds (page nodes only). */
+  readonly agentEvents?: readonly { readonly event: string; readonly kind: 'ui' | 'write' }[]
+  /** Sentence shown to end-user agents (page nodes only); a `$t` key stays as given. */
+  readonly agentDescribe?: string | { readonly $t: string }
   /** What a resource operation is (resource operation nodes only). */
   readonly opKind?: IResourceOpKind
   /** Transport of a stream operation: `sse` or `websocket` (stream operation nodes only). */

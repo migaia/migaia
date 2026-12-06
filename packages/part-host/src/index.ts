@@ -32,6 +32,12 @@ export * from './node-layout.ts'
 export * from './node-styles.ts'
 export * from './overlay-part.ts'
 export * from './page-tree.ts'
+export {
+  agentEventKind,
+  agentEventsOf,
+  type IAgentEventEntry,
+  type IAgentEventKind
+} from './page-agent.ts'
 export * from './plugin-registry.ts'
 export * from './prod-build.ts'
 export {

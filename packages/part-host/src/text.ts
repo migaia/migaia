@@ -42,8 +42,27 @@ export const streamRuleText = {
   }
 } as const
 
+/**
+ * Rule details of `AGENT_EVENT_INVALID`, appended to `hostErrorText.agentEventInvalid`. Agents read
+ * them to fix a node's `agent` declaration.
+ */
+export const agentRuleText = {
+  /** `events` is missing, empty or holds a non-string. */
+  eventsList: 'needs agent.events as a non-empty list of distinct event names',
+  /** A declared event has no steps on the node. */
+  eventNotHandled(event: string): string {
+    return `declares agent event "${event}", which has no steps in on`
+  },
+  /** `describe` has the wrong shape. */
+  describeShape: 'needs agent.describe as text or { "$t": "ns:key" }'
+} as const
+
 /** Canonical error and diagnostic text factories owned by `part.host`. */
 export const hostErrorText = {
+  /** Contract check message for node `nodeId` whose `agent` declaration breaks rule `detail`. */
+  agentEventInvalid(nodeId: string, detail: string): string {
+    return `node "${nodeId}" ${detail}`
+  },
   /**
    * Thrown when form metadata (`field`, `$field`, `$form`, `submitForm`) on `nodeId` cannot reach a
    * form scope.

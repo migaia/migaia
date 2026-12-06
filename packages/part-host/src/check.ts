@@ -6,6 +6,7 @@
 import { slotNodesOf } from './page-tree.ts'
 import type { IColumnTemplateNode } from './define.ts'
 import { checkPageAriaIdRefs } from './check-aria.ts'
+import { checkPageAgents } from './page-agent.ts'
 import { checkGridCells, checkLayoutSlots, checkNodeLayoutLayer } from './check-layout.ts'
 import { buildErrorCodeIndex, checkPageChainErrors } from './check-errors.ts'
 import {
@@ -401,6 +402,7 @@ export function checkProject(project: IProject, options?: ICheckProjectOptions):
     checkPageTransactionStores(project, page, page.root, findings)
     checkPageFormsAndSlots(project, page, page.root, findings)
     checkPageAriaIdRefs(page, findings)
+    checkPageAgents(page, findings)
   }
   /** True when the strict metadata rules apply. */
   const strict = options?.strict === true || project.config.strictMetadata === true

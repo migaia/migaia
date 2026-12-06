@@ -43,7 +43,8 @@ export const NODE_LAYER_KEYS = {
   responsive: 'responsive',
   states: 'states',
   behavior: 'behavior',
-  stores: 'stores'
+  stores: 'stores',
+  agent: 'agent'
 } as const
 
 /** Union of all node layer keys supported by `set-layer`. */

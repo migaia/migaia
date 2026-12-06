@@ -293,7 +293,18 @@ export type IPageNode = {
   /** Optional declarative motion layer configuration owned by a motion plugin. */
   readonly motion?: Readonly<Record<string, unknown>>
   readonly context?: string
+  /** Events an end-user agent may trigger on this node; none when left out. */
+  readonly agent?: IAgentDeclaration
   readonly children?: readonly IPageNode[]
+}
+
+/**
+ * End-user agent declaration of a page node: the events an agent may trigger (each must have steps
+ * in `on`) and an optional sentence, literal or `$t`, shown to the agent.
+ */
+export type IAgentDeclaration = {
+  readonly events: readonly string[]
+  readonly describe?: string | { readonly $t: string }
 }
 
 /** One page: metadata only. */
