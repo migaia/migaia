@@ -229,13 +229,14 @@
                       {
                         "id": "ctx-operator-currency",
                         "part": "operator-currency-badge",
+                        "partMajor": 2,
                         "props": {
                           "label": { "$t": "admin:currencyLabel" },
                           "testId": "operator-currency-badge",
                           "renderTestId": "operator-currency-renders"
                         },
                         "bind": {
-                          "currency": { "context": "operator-prefs", "field": "currency" }
+                          "value": { "context": "operator-prefs", "field": "currency" }
                         }
                       },
                       {
@@ -253,24 +254,26 @@
                       {
                         "id": "ctx-compat-brand",
                         "part": "operator-currency-badge",
+                        "partMajor": 2,
                         "props": {
                           "label": { "$t": "admin:ctxCompatBrandLabel" },
                           "testId": "compat-brand-badge",
                           "renderTestId": "compat-brand-renders"
                         },
                         "bind": {
-                          "currency": { "context": "compat-brand", "field": "brandName" }
+                          "value": { "context": "compat-brand", "field": "brandName" }
                         }
                       },
                       {
                         "id": "ctx-density-prefs-compact",
                         "part": "operator-currency-badge",
+                        "partMajor": 2,
                         "when": {
                           "$eq": [{ "context": "density-prefs", "field": "density" }, "compact"]
                         },
                         "props": {
                           "label": { "$t": "admin:ctxDensityPrefsLabel" },
-                          "currency": { "$t": "admin:densityCompact" },
+                          "value": { "$t": "admin:densityCompact" },
                           "testId": "density-prefs-badge",
                           "renderTestId": "density-prefs-renders"
                         }
@@ -278,12 +281,13 @@
                       {
                         "id": "ctx-density-prefs",
                         "part": "operator-currency-badge",
+                        "partMajor": 2,
                         "when": {
                           "$ne": [{ "context": "density-prefs", "field": "density" }, "compact"]
                         },
                         "props": {
                           "label": { "$t": "admin:ctxDensityPrefsLabel" },
-                          "currency": { "$t": "admin:densityComfortable" },
+                          "value": { "$t": "admin:densityComfortable" },
                           "testId": "density-prefs-badge",
                           "renderTestId": "density-prefs-renders"
                         }

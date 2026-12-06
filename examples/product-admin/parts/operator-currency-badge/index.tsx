@@ -3,7 +3,8 @@ import { definePart, type IRootProps } from '@migaia/part-host'
 
 /** Props accepted by `OperatorCurrencyBadge`. */
 type IOperatorCurrencyBadgeProps = {
-  readonly currency?: string
+  /** Value shown after the label: a currency, a brand name or a density. */
+  readonly value?: string
   readonly label?: string
   readonly testId?: string
   readonly renderTestId?: string
@@ -15,8 +16,10 @@ export default definePart({
     kind: 'ui-state'
   },
   component: 'OperatorCurrencyBadge',
+  major: 2,
+  migrations: [{ from: 1, ops: [{ rename: { from: 'currency', to: 'value' } }] }],
   props: {
-    currency: 'string',
+    value: 'string',
     label: 'string',
     testId: 'string',
     renderTestId: 'string'
@@ -43,7 +46,7 @@ export function OperatorCurrencyBadge(props: IOperatorCurrencyBadgeProps) {
       className={`inline-flex items-center gap-1.5 rounded-md border bg-secondary/40 px-2 py-1 text-xs ${props.className ?? ''}`}
     >
       <span className="font-medium">
-        {props.label ?? 'Currency'}: {props.currency ?? 'USD'}
+        {props.label ?? 'Currency'}: {props.value ?? 'USD'}
       </span>
       <span
         data-testid={props.renderTestId ?? 'operator-currency-renders'}
