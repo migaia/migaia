@@ -479,6 +479,8 @@ export const OrgText = {
   assetTooLarge: 'the asset exceeds its size limit',
   projectExists: 'a project with this id already exists',
   assetNotFound: 'the asset does not exist',
+  /** Input issue message when `governance.ship` names a channel that is not a delivery environment. */
+  shipChannelInvalid: 'channel must be one of dev, staging or prod',
   /** Note issue message of a missing required title. */
   titleRequired: 'this command requires a title',
   /** Annotation issue message when text and tags are both empty. */

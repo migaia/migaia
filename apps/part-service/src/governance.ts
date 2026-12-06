@@ -3,9 +3,10 @@
  *
  * Stores Platform, Org, Workspace, and Project metadata assets across all 19 governed kinds in
  * SQLite `ICatalogKv`, validates `defineXXX(...)` TypeScript or structured JSON payloads on the
- * server, computes SHA-256 content digests, supports semver Ship releases (`staging` / `prod`),
- * resolves inherited `platform -> org -> workspace -> project` assets into project file paths, and
- * computes O(n) org-level governance summaries.
+ * server, computes SHA-256 content digests, supports semver Ship releases on the delivery channels
+ * (`dev` / `staging` / `prod`) with a changelog and a diff against the previous release, resolves
+ * inherited `platform -> org -> workspace -> project` assets into project file paths, and computes
+ * O(n) org-level governance summaries.
  */
 import { createHash } from 'node:crypto'
 import {
@@ -16,6 +17,8 @@ import {
 } from '@migaia/part-host'
 import { CatalogFailure, Code } from './failure.ts'
 import type { ICatalogKv } from './store.ts'
+import { ENVIRONMENTS } from './text.ts'
+import { diffTextLines, type ITextDiffLine } from './text-diff.ts'
 
 /** Allowed governance scopes in inheritance order (`platform` -> `org` -> `workspace` -> `project`). */
 export const GovernanceScope = {
@@ -32,6 +35,25 @@ export type IPolicyGovernanceConfig = {
   readonly requiredChecks?: readonly string[]
   readonly requireShipApproval?: boolean
   readonly readOnlyScopes?: readonly GovernanceScope[]
+}
+
+/** Release channel of a shipped asset: one of the delivery environment names. */
+export type IGovernanceChannel = (typeof ENVIRONMENTS)[number]
+
+/** Whether `value` names a release channel. */
+export function isGovernanceChannel(value: unknown): value is IGovernanceChannel {
+  return typeof value === 'string' && (ENVIRONMENTS as readonly string[]).includes(value)
+}
+
+/** One shipped release of a governance asset, kept on the asset in ship order. */
+export type IGovernanceRelease = {
+  readonly version: string
+  readonly channel: IGovernanceChannel
+  /** Note the shipper wrote for this release; empty when none was given. */
+  readonly changelog: string
+  readonly digest: string
+  readonly shippedAt: string
+  readonly shippedBy: string
 }
 
 /** One persisted four-tier governance asset record in `ICatalogKv`. */
@@ -52,6 +74,10 @@ export type IGovernanceAssetRecord = {
   readonly readOnly?: boolean
   readonly updatedAt: string
   readonly updatedBy: string
+  /** Every release so far, oldest first; absent before the first ship. */
+  readonly releases?: readonly IGovernanceRelease[]
+  /** Source as of the latest release, the base of the next release diff. */
+  readonly releasedSource?: string
 }
 
 /** Input payload for `governance.upsert`. */
@@ -75,9 +101,33 @@ export type IGovernanceShipInput = {
   readonly workspace?: string
   readonly project?: string
   readonly bump: 'patch' | 'minor' | 'major'
-  readonly channel: 'staging' | 'prod'
+  readonly channel: IGovernanceChannel
+  /** Release note recorded on the release. */
+  readonly changelog?: string
+  /** When true the release is computed and answered but not stored. */
+  readonly dryRun?: boolean
   readonly name?: string
   readonly fallbackVersion?: string
+}
+
+/** What one ship does: the asset as released, the version it replaces and the source diff. */
+export type IGovernanceShipResult = {
+  readonly asset: IGovernanceAssetRecord
+  /** Version of the previous release; absent for the first release. */
+  readonly fromVersion?: string
+  /** Source lines changed since the previous release (all added for the first one). */
+  readonly diff: readonly ITextDiffLine[]
+  readonly dryRun: boolean
+}
+
+/** A project downstream of an asset that is offered its new release. */
+export type IGovernanceConsumer = { readonly workspace: string; readonly project: string }
+
+/** Head file hashes of one project, as the routes read them. */
+export type IGovernanceProjectHead = {
+  readonly workspace: string
+  readonly project: string
+  readonly fileHashes: ReadonlyMap<string, string>
 }
 
 /** Input payload for `governance.delete`. */
@@ -149,6 +199,14 @@ function govAssetKey(
 /** Computes a deterministic `sha256:<hex>` content digest of UTF-8 text. */
 function sha256Text(text: string): string {
   return `sha256:${createHash('sha256').update(text, 'utf8').digest('hex').slice(0, 16)}`
+}
+
+/**
+ * Hash a project tree stores for the file materialized from `source`: SHA-256 hex of the source
+ * with one trailing newline, as `governance.sync` writes it.
+ */
+export function projectFileHash(source: string): string {
+  return createHash('sha256').update(`${source.trimEnd()}\n`, 'utf8').digest('hex')
 }
 
 /** Increments a `major.minor.patch` semver string. */
@@ -483,6 +541,8 @@ export class GovernanceService {
 
     /** Storage key for the asset. */
     const key = govAssetKey(tenant, input.scope, target.workspace, target.project, resolvedKind, id)
+    /** Stored record, whose release history an edit keeps. */
+    const previous = await kv.json<IGovernanceAssetRecord>(key)
     /** Persisted record payload. */
     const record: IGovernanceAssetRecord = {
       id,
@@ -491,7 +551,7 @@ export class GovernanceService {
       ...(target.workspace !== undefined ? { workspace: target.workspace } : {}),
       ...(target.project !== undefined ? { project: target.project } : {}),
       name: input.name.trim() || id,
-      version: input.version?.trim() || '0.1.0',
+      version: input.version?.trim() || previous?.version || '0.1.0',
       digest: sha256Text(input.source),
       source: input.source,
       defineCall,
@@ -500,20 +560,27 @@ export class GovernanceService {
       ...(input.channel ? { channel: input.channel } : {}),
       ...(input.scope === 'platform' ? { readOnly: true } : {}),
       updatedAt: now,
-      updatedBy: actor
+      updatedBy: actor,
+      ...(previous?.releases !== undefined ? { releases: previous.releases } : {}),
+      ...(previous?.releasedSource !== undefined ? { releasedSource: previous.releasedSource } : {})
     }
     await kv.put(key, record)
     return record
   }
 
-  /** Bumps semver and marks a release channel (`staging` / `prod`) for one persisted asset. */
+  /**
+   * Ships one asset: bumps its version, sets its channel and appends a release carrying the
+   * changelog note. The answer holds the released asset, the version it replaces and the source
+   * diff against that release. With `dryRun` nothing is stored, so the shipper sees the same answer
+   * before deciding.
+   */
   async ship(
     kv: ICatalogKv,
     tenant: string,
     input: IGovernanceShipInput,
     actor: string,
     now: string
-  ): Promise<IGovernanceAssetRecord> {
+  ): Promise<IGovernanceShipResult> {
     /** Validated scope qualifiers (`workspace` / `project`). */
     const target = validateScopeTarget(input.scope, input.workspace, input.project)
     /** Canonical storage key. */
@@ -540,6 +607,19 @@ export class GovernanceService {
       existing?.version ?? input.fallbackVersion ?? '1.0.0',
       input.bump
     )
+    /** Content digest of this release. */
+    const digest = sha256Text(`${source}@${nextVersion}:${input.channel}`)
+    /** Releases before this one. */
+    const earlier = existing?.releases ?? []
+    /** The release being shipped. */
+    const release: IGovernanceRelease = {
+      version: nextVersion,
+      channel: input.channel,
+      changelog: input.changelog?.trim() ?? '',
+      digest,
+      shippedAt: now,
+      shippedBy: actor
+    }
     /** Updated shipped record. */
     const shipped: IGovernanceAssetRecord = {
       id: input.id,
@@ -549,7 +629,7 @@ export class GovernanceService {
       ...(target.project !== undefined ? { project: target.project } : {}),
       name: existing?.name ?? input.name ?? input.id,
       version: nextVersion,
-      digest: sha256Text(`${source}@${nextVersion}:${input.channel}`),
+      digest,
       source,
       defineCall:
         existing?.defineCall ??
@@ -564,10 +644,62 @@ export class GovernanceService {
       channel: input.channel,
       ...(input.scope === 'platform' ? { readOnly: true } : {}),
       updatedAt: now,
-      updatedBy: actor
+      updatedBy: actor,
+      releases: [...earlier, release],
+      releasedSource: source
     }
-    await kv.put(key, shipped)
-    return shipped
+    /** Version of the previous release, when there was one. */
+    const fromVersion = earlier.at(-1)?.version
+    /** Whether only the answer is wanted. */
+    const dryRun = input.dryRun === true
+    if (!dryRun) await kv.put(key, shipped)
+    return {
+      asset: shipped,
+      ...(fromVersion !== undefined ? { fromVersion } : {}),
+      diff: diffTextLines(existing?.releasedSource ?? '', source),
+      dryRun
+    }
+  }
+
+  /**
+   * Projects offered the new release of `asset`: those inside the asset's scope whose tree holds
+   * the asset's file with other content, unless a narrower scope overrides the asset for them. A
+   * project without the file is not a consumer yet; sync adds it there. One pass over the records
+   * and one over the projects.
+   */
+  async consumersOf(
+    kv: ICatalogKv,
+    tenant: string,
+    asset: IGovernanceAssetRecord,
+    projects: readonly IGovernanceProjectHead[]
+  ): Promise<readonly IGovernanceConsumer[]> {
+    /** Project file path of the asset; an asset without one has no consumers. */
+    const path = projectPathForAsset(asset.kind, asset.id, asset.source)
+    if (path === null) return []
+    /** Hash a project holds once it has the release. */
+    const releasedHash = projectFileHash(asset.source)
+    /** Workspaces (`ws`) and projects (`ws/p`) that override the asset in a narrower scope. */
+    const overrides = new Set<string>()
+    for (const record of await this.list(kv, tenant)) {
+      if (record.kind !== asset.kind || record.id !== asset.id) continue
+      if (SCOPE_RANK[record.scope] <= SCOPE_RANK[asset.scope]) continue
+      if (record.scope === 'workspace') overrides.add(record.workspace ?? '')
+      if (record.scope === 'project') overrides.add(`${record.workspace}/${record.project}`)
+    }
+    /** Consumers in project order. */
+    const consumers: IGovernanceConsumer[] = []
+    for (const head of projects) {
+      if (asset.workspace !== undefined && head.workspace !== asset.workspace) continue
+      if (asset.project !== undefined && head.project !== asset.project) continue
+      if (overrides.has(head.workspace) || overrides.has(`${head.workspace}/${head.project}`)) {
+        continue
+      }
+      /** The project's copy of the file. */
+      const held = head.fileHashes.get(path)
+      if (held === undefined || held === releasedHash) continue
+      consumers.push({ workspace: head.workspace, project: head.project })
+    }
+    return consumers
   }
 
   /** Deletes one persisted governance asset; returns whether a record was found and removed. */
@@ -697,10 +829,7 @@ export class GovernanceService {
           .map((asset) => {
             const path = projectPathForAsset(asset.kind, asset.id, asset.source)
             if (path === null) return null
-            const hash = createHash('sha256')
-              .update(`${asset.source.trimEnd()}\n`, 'utf8')
-              .digest('hex')
-            return { path, hash }
+            return { path, hash: projectFileHash(asset.source) }
           })
           .filter((item): item is { readonly path: string; readonly hash: string } => item !== null)
 

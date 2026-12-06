@@ -5,7 +5,12 @@ import type { IByteContext } from './command-http.ts'
 import type { IPermissionGate } from './commands/engine.ts'
 import { DevSessionService } from './dev-sessions.ts'
 import { CatalogFailure, Code } from './failure.ts'
-import { GovernanceScope, GovernanceService } from './governance.ts'
+import {
+  GovernanceScope,
+  GovernanceService,
+  isGovernanceChannel,
+  type IGovernanceProjectHead
+} from './governance.ts'
 import { LinkCodeService } from './link-code.ts'
 import { prefixOf, type IProjectRef } from './project-core.ts'
 import { buildScaffoldTreeChanges, type IProjectScaffoldInput } from './project-starter.ts'
@@ -13,7 +18,7 @@ import { ProjectTreeStore, sha256Bytes, type ITreeChangeInput } from './project-
 import type { IProjectRecord } from './records.ts'
 import type { ScopeQueue } from './scope-queue.ts'
 import type { CatalogStore, ICatalogKv } from './store.ts'
-import { StoreKey } from './text.ts'
+import { OrgText, StoreKey } from './text.ts'
 import {
   inputIssue,
   ok,
@@ -185,14 +190,32 @@ export class GovernanceRoutes {
     await readJsonObject(context.request, true)
     /** Tenant id. */
     const tenant = context.params.tenant as string
+    /** Projects with their head hashes, plus workspace and build counts. */
+    const heads = await this.#projectHeads(tenant)
+    /** Computed org governance summary. */
+    const summary = await this.#deps.governance.orgSummary(
+      this.#deps.store.kv,
+      tenant,
+      heads.workspacesCount,
+      heads.projects,
+      heads.buildsCount
+    )
+    return ok({ output: summary, ...summary })
+  }
+
+  /**
+   * Every project of `tenant` with the file hashes of its tree head, and the counts of workspaces
+   * and recorded builds met on the way. One scan per workspace and one head read per project.
+   */
+  async #projectHeads(tenant: string): Promise<{
+    readonly projects: readonly IGovernanceProjectHead[]
+    readonly workspacesCount: number
+    readonly buildsCount: number
+  }> {
     /** Workspace records under the tenant. */
     const wsEntries = await this.#deps.store.kv.scan(StoreKey.tenant.workspacePrefix(tenant))
     /** Project entries with pre-indexed head file hashes. */
-    const projects: {
-      readonly workspace: string
-      readonly project: string
-      readonly fileHashes: ReadonlyMap<string, string>
-    }[] = []
+    const projects: IGovernanceProjectHead[] = []
     /** Total recorded builds across all projects in the tenant. */
     let buildsCount = 0
 
@@ -220,16 +243,7 @@ export class GovernanceRoutes {
         projects.push({ workspace, project: projId, fileHashes })
       }
     }
-
-    /** Computed org governance summary. */
-    const summary = await this.#deps.governance.orgSummary(
-      this.#deps.store.kv,
-      tenant,
-      wsEntries.length,
-      projects,
-      buildsCount
-    )
-    return ok({ output: summary, ...summary })
+    return { projects, workspacesCount: wsEntries.length, buildsCount }
   }
 
   /** Validates and normalizes one governance upsert payload item. */
@@ -346,7 +360,11 @@ export class GovernanceRoutes {
     return ok({ output: { asset }, asset })
   }
 
-  /** `POST /t/:t/cmd/governance.ship`: bumps version and ships one governance asset. */
+  /**
+   * `POST /t/:t/cmd/governance.ship`: bumps the version and ships one asset on a delivery channel
+   * with an optional changelog note. The answer adds the release diff and the projects offered the
+   * upgrade; with `dryRun: true` nothing is stored. An unknown channel is refused.
+   */
   async ship(context: IByteContext): Promise<Response> {
     this.#deps.admitWrite(context)
     const tenant = context.params.tenant as string
@@ -365,8 +383,12 @@ export class GovernanceRoutes {
       payload.bump === 'major' || payload.bump === 'minor' || payload.bump === 'patch'
         ? payload.bump
         : 'patch'
-    const channel = payload.channel === 'prod' ? 'prod' : 'staging'
-    const asset = await this.#deps.queue.run([StoreKey.tenant.scope(tenant)], () =>
+    /** Release channel: a delivery environment name, `staging` when absent. */
+    const channel = payload.channel === undefined ? 'staging' : payload.channel
+    if (!isGovernanceChannel(channel)) {
+      throw inputIssue('channel', OrgText.shipChannelInvalid)
+    }
+    const result = await this.#deps.queue.run([StoreKey.tenant.scope(tenant)], () =>
       this.#deps.governance.ship(
         this.#deps.store.kv,
         tenant,
@@ -378,6 +400,8 @@ export class GovernanceRoutes {
           ...(project !== undefined ? { project } : {}),
           bump,
           channel,
+          ...(typeof payload.changelog === 'string' ? { changelog: payload.changelog } : {}),
+          ...(payload.dryRun === true ? { dryRun: true } : {}),
           ...(typeof payload.name === 'string' ? { name: payload.name } : {}),
           ...(typeof payload.fallbackVersion === 'string'
             ? { fallbackVersion: payload.fallbackVersion }
@@ -387,7 +411,16 @@ export class GovernanceRoutes {
         context.now()
       )
     )
-    return ok({ output: { asset }, asset })
+    /** Projects offered this release. */
+    const consumers = await this.#deps.governance.consumersOf(
+      this.#deps.store.kv,
+      tenant,
+      result.asset,
+      (await this.#projectHeads(tenant)).projects
+    )
+    /** Ship answer with its consumers. */
+    const output = { ...result, consumers }
+    return ok({ output, ...output })
   }
 
   /** `POST /t/:t/cmd/governance.delete`: deletes one persisted governance asset. */

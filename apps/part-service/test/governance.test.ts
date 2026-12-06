@@ -47,7 +47,7 @@ describe('GovernanceService persistence and project starter inheritance', () => 
       expect(saved.digest.startsWith('sha256:')).toBe(true)
 
       // Ships minor version to prod
-      const shipped = await gov.ship(
+      const { asset: shipped } = await gov.ship(
         store.kv,
         'acme',
         { id: 'order-summary', kind: 'model', scope: 'org', bump: 'minor', channel: 'prod' },
