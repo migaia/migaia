@@ -29,6 +29,7 @@ import {
 } from './edit-fragments.ts'
 import { executeSetPage } from './edit-page.ts'
 import { slotNamesOf, type IEditCommandOptions } from './edit-slots.ts'
+import { stampPartMajors } from './part-migrate.ts'
 import { executeSetUnitSource } from './edit-unit-source.ts'
 import { createHostError, HostErrorCode } from './error-code.ts'
 import { LAYOUT_PAGE_PREFIX } from './node-layout.ts'
@@ -216,6 +217,9 @@ export function executeEditCommand(
   if (command === 'set-unit-source') {
     return executeSetUnitSource(projectRoot, payload)
   }
+  // A node the editor inserts is written for the current major of its part.
+  if (command === 'add-node' && options.project !== undefined && payload.node !== undefined)
+    payload = { ...payload, node: stampPartMajors(options.project, payload.node) }
   if (command === 'columns-from-source')
     return executeColumnsFromSource(projectRoot, payload, options.project, (next, nextPayload) =>
       executeEditCommand(projectRoot, next, nextPayload, options)

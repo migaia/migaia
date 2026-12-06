@@ -163,3 +163,36 @@ function checkNodeMajors(
 export function checkPageMajors(project: IProject, page: IPage, findings: IFinding[]): void {
   checkNodeMajors(project, page, page.root, findings)
 }
+
+/**
+ * Copy of the inserted node `node` (a raw page node object) in which every node without `partMajor`
+ * whose part is above major 1 records that major. Children and slot nodes are walked; other fields
+ * are copied unchanged.
+ */
+export function stampPartMajors(project: IProject, node: unknown): unknown {
+  if (!isRecord(node)) return node
+  /** Copy of the node. */
+  const copy: Record<string, unknown> = { ...node }
+  if (typeof copy.part === 'string' && copy.partMajor === undefined) {
+    /** Current major of the node's part. */
+    const current = currentMajorOf(project, copy.part)
+    if (current !== undefined && current > 1) copy.partMajor = current
+  }
+  if (Array.isArray(copy.children)) copy.children = stampChildren(project, copy.children)
+  if (isRecord(copy.slots)) {
+    /** Slot nodes with their majors recorded. */
+    const slots: Record<string, unknown> = {}
+    for (const [name, slot] of Object.entries(copy.slots))
+      slots[name] = stampPartMajors(project, slot)
+    copy.slots = slots
+  }
+  return copy
+}
+
+/** `children` with every node's part major recorded. */
+function stampChildren(project: IProject, children: readonly unknown[]): unknown[] {
+  /** Stamped children. */
+  const out: unknown[] = []
+  for (const child of children) out.push(stampPartMajors(project, child))
+  return out
+}
