@@ -531,6 +531,7 @@
         "runDryRunEdit",
         "scanProject",
         "sectionStoresOf",
+        "setDefineConfigText",
         "shapeAtPath",
         "shapeFillsProp",
         "slotNamesOf",
