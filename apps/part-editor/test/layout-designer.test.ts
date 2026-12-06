@@ -121,6 +121,20 @@ describe('designer view', () => {
     expect(view('main', { layoutId: '' }).hasLayout).toBe(false)
   })
 
+  it("shows no source until the loaded source is the layout's own file", () => {
+    /** View right after a save names the layout, while the page\'s code is still the loaded one. */
+    const stale = computeDesignerView({
+      designer: { ...designerInitial, open: true, layoutId: 'board' },
+      draft: { page: TREE_PAGE, selected: 'main' },
+      project: { state: STATE, codeData: { code: '// GENERATED page code' } },
+      ui: { locale: 'en', deviceWidth: 'desktop' }
+    })
+    expect([stale.code, stale.codePath]).toEqual(['', ''])
+    /** View while another layout\'s file is still the loaded one. */
+    const other = view('main', { layoutId: 'ops' })
+    expect([other.code, other.codePath]).toEqual(['', ''])
+  })
+
   it('asks before removing regions that hold page content', () => {
     expect(view('main').removalOpen).toBe(false)
     /** View with a removal waiting for confirmation. */
