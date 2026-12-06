@@ -114,6 +114,14 @@ async function push(n: number): Promise<void> {
   })
 }
 
+describe('dev inspection', () => {
+  it('lists the stream in the dev registry the editor reads statuses from', () => {
+    /** Dev registry of the page. */
+    const registry = (window as unknown as { __partReads?: Record<string, unknown> }).__partReads
+    expect(registry?.['orders-api.events']).toBe(stream)
+  })
+})
+
 describe('stream bindings in React', () => {
   it.each([false, true])(
     'share one connection and follow the events (StrictMode %s)',

@@ -94,6 +94,32 @@ describe('StudioPartPreview and human Inspector labels', () => {
     )
   })
 
+  it('shows a stream source status from the preview without a reload button', () => {
+    /** Preview frame registry holding one stream (no `refetch`). */
+    const frame = { __partReads: { 'orders.events': { get: () => ({ status: 'ready' }) } } }
+    ;(globalThis as { window?: unknown }).window = { __canvas: frame }
+    try {
+      /** Row of the stream. */
+      const row = renderToStaticMarkup(
+        createElement(StudioSourceRow, {
+          item: {
+            id: 'orders.events',
+            resource: 'orders',
+            op: 'events',
+            opKind: 'stream',
+            path: 'resources/orders.ts',
+            testid: 'source-orders.events'
+          },
+          locale: 'en'
+        })
+      )
+      expect(row).toContain('>ready<')
+      expect(row).not.toContain('Reload')
+    } finally {
+      delete (globalThis as { window?: unknown }).window
+    }
+  })
+
   it('labels a stream source by its operation kind', () => {
     /** Row of a stream operation. */
     const streamRow = renderToStaticMarkup(
