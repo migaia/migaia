@@ -176,3 +176,32 @@ describe('asset picker', () => {
     })
   })
 })
+
+describe('source rows', () => {
+  it('tell reads, writes and streams apart', () => {
+    /** Project state with one resource of each operation kind. */
+    const state = {
+      units: [
+        {
+          kind: 'resource',
+          id: 'orders',
+          path: 'resources/orders.ts',
+          config: {
+            kind: 'resource',
+            operations: { list: 'a', advance: 'b', events: 'c' },
+            reads: ['list'],
+            streams: { events: { fold: 'replace' } }
+          }
+        }
+      ],
+      storeShapes: {}
+    } as unknown as IState
+    expect(
+      computeDataView({ project: { state } }).sources.map((row) => [row.op, row.opKind])
+    ).toEqual([
+      ['list', 'read'],
+      ['advance', 'write'],
+      ['events', 'stream']
+    ])
+  })
+})

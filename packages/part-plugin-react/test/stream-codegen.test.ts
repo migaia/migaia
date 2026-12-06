@@ -61,17 +61,17 @@ async function emitProject(emit: string): Promise<{
       root: {
         id: 'home-box',
         part: 'box',
-        props: { text: { resource: 'orders-api.events', select: 'connection.state' } },
+        bind: { text: { resource: 'orders-api.events', select: 'connection.state' } },
         children: [
           {
             id: 'home-feed',
             part: 'box',
-            props: { rows: { resource: 'orders-api.events', select: 'data' } }
+            bind: { rows: { resource: 'orders-api.events', select: 'data' } }
           },
           {
             id: 'home-state',
             part: 'box',
-            props: { text: { resource: 'orders-api.events.status' } }
+            bind: { text: { resource: 'orders-api.events.status' } }
           }
         ]
       }
@@ -128,7 +128,7 @@ describe('stream codegen', () => {
       const wiring = wiringOf((await emitProject(emit)).files)
       expect(wiring, emit).toContain('export const read_orders_api_events = new ResourceStream<')
       /** The command object effects receive. */
-      const commands = wiring.slice(wiring.indexOf('export const resource_orders_api'))
+      const commands = wiring.slice(wiring.indexOf('resource_orders_api = {'))
       expect(commands, emit).toContain('advance')
       for (const op of ['events', 'latest', 'log', 'total']) {
         expect(commands, `${emit} ${op}`).not.toMatch(new RegExp(`\\b${op}\\s*:`))

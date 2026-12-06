@@ -94,6 +94,39 @@ describe('StudioPartPreview and human Inspector labels', () => {
     )
   })
 
+  it('labels a stream source by its operation kind', () => {
+    /** Row of a stream operation. */
+    const streamRow = renderToStaticMarkup(
+      createElement(StudioSourceRow, {
+        item: {
+          id: 'orders.events',
+          resource: 'orders',
+          op: 'events',
+          opKind: 'stream',
+          path: 'resources/orders.ts',
+          testid: 'source-orders.events'
+        },
+        locale: 'zh'
+      })
+    )
+    expect(streamRow).toContain('推送流')
+    /** Row of a read operation in English. */
+    const readRow = renderToStaticMarkup(
+      createElement(StudioSourceRow, {
+        item: {
+          id: 'orders.list',
+          resource: 'orders',
+          op: 'list',
+          opKind: 'read',
+          path: 'resources/orders.ts',
+          testid: 'source-orders.list'
+        },
+        locale: 'en'
+      })
+    )
+    expect(readRow).toContain('>read<')
+  })
+
   it('localizes graph kinds, contract rows, page settings, event rows and unit config selectors in zh', () => {
     expect(localizeGraphKind('store', 'zh')).toBe('状态仓库')
     expect(localizeGraphKind('resource-op', 'zh')).toBe('数据操作')
