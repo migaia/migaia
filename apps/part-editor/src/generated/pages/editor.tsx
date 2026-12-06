@@ -377,7 +377,7 @@ const Node_bar_project_label = memo(function Node_bar_project_label() {
       variant={'inherit'}
       testId={'target-switch'}
       text={bind_text}
-      className={'max-w-[180px] truncate font-medium text-muted-foreground'}
+      className={'min-w-0 max-w-[180px] truncate font-medium text-muted-foreground'}
     />
   )
 })
@@ -1132,7 +1132,7 @@ const Node_bar_page = memo(function Node_bar_page() {
   const cond_0 = (useDerive_editor_bar_view() as any)?.['showPage']
   if (!cond_0) return null
   return (
-    <Part_shadcn_stack direction={'row'} gap={'2'} align={'center'}>
+    <Part_shadcn_stack direction={'row'} gap={'2'} align={'center'} className={'shrink-0'}>
       <Node_bar_page_link />
       <Node_bar_page_switch />
       <Node_bar_page_label />

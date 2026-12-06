@@ -169,7 +169,7 @@
               {
                 "id": "bar-project-label",
                 "part": "shadcn:text",
-                "className": "max-w-[180px] truncate font-medium text-muted-foreground",
+                "className": "min-w-0 max-w-[180px] truncate font-medium text-muted-foreground",
                 "when": {
                   "derive": "editor-bar-view",
                   "select": "showProjectLabel"
@@ -188,6 +188,7 @@
               {
                 "id": "bar-page",
                 "part": "shadcn:stack",
+                "className": "shrink-0",
                 "when": {
                   "derive": "editor-bar-view",
                   "select": "showPage"
