@@ -5,7 +5,12 @@
  */
 import { existsSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
-import { extractUnitDescription, extractUnitTitle, type IColumnTemplateNode } from './define.ts'
+import {
+  extractUnitDescription,
+  extractUnitTitle,
+  resourceOpKind,
+  type IColumnTemplateNode
+} from './define.ts'
 import { HostErrorCode } from './error-code.ts'
 import { toRepoRelativePath, type ILocation } from './loc.ts'
 import { LAYOUT_PAGE_PREFIX, layoutTreePage } from './node-layout.ts'
@@ -805,7 +810,7 @@ export function buildGraph(project: IProject): IGraph {
           path: unit.path,
           material: fn,
           origin: unit.origin,
-          opKind: stream !== undefined ? 'stream' : readOps.has(op) ? 'read' : 'write',
+          opKind: resourceOpKind(c, op, readOps),
           ...(stream === undefined ? {} : { fold: stream.fold }),
           ...(stream?.invalidatesTags === undefined
             ? {}

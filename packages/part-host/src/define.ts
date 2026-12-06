@@ -37,6 +37,7 @@ export type {
   IStoreHandle
 }
 
+import type { IResourceOpKind } from './graph-types.ts'
 import type { IPartPreviewSpec } from './part-display.ts'
 
 export {
@@ -304,6 +305,20 @@ export type IResourceConfig = IMaterialDisplayMeta & {
  */
 export function isStreamOp(config: IResourceConfig, op: string): boolean {
   return config.streams !== undefined && Object.hasOwn(config.streams, op)
+}
+
+/**
+ * Kind of operation `op`: `stream` under `streams`, `read` in `readOps` (the resource's declared
+ * reads, as a set so a caller visiting every operation stays linear), `write` otherwise. The graph
+ * and the agent contract both report it.
+ */
+export function resourceOpKind(
+  config: IResourceConfig,
+  op: string,
+  readOps: ReadonlySet<string>
+): IResourceOpKind {
+  if (isStreamOp(config, op)) return 'stream'
+  return readOps.has(op) ? 'read' : 'write'
 }
 
 /** Effect config: event handler with declared store/resource/feature/error/schedule contracts. */
