@@ -1,4 +1,5 @@
 /** React runtime bindings barrel (`@migaia/part-plugin-react/runtime`). */
+export { useAgentTarget, type IAgentTargetSpec } from './agent-target.ts'
 export {
   useGestureEvent,
   useNodeBehavior,

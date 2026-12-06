@@ -15,6 +15,7 @@ import { emitBoot } from './emitters/boot.ts'
 import { conditionLayerEmitter } from './emitters/condition.ts'
 import { contextLayerEmitter } from './emitters/context.ts'
 import { eventsLayerEmitter } from './emitters/events.ts'
+import { agentLayerEmitter } from './emitters/agent.ts'
 import { fieldLayerEmitter } from './emitters/field.ts'
 import { formLayerEmitter } from './emitters/form.ts'
 import { hooksLayerEmitter } from './emitters/hooks.ts'
@@ -39,6 +40,7 @@ export const DEFAULT_LAYER_EMITTERS: readonly ILayerEmitter[] = [
   behaviorLayerEmitter,
   attrsLayerEmitter,
   eventsLayerEmitter,
+  agentLayerEmitter,
   templateLayerEmitter
 ]
 
