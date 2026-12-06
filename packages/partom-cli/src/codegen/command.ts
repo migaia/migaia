@@ -246,7 +246,7 @@ export async function skillGenCommand(args: IArgs): Promise<number> {
  * Runs `partom dev [--project <dir>] [--out .generated] [--watch] [--sync|--no-sync]`: runs dev
  * codegen and, when `--watch` is enabled, starts real programmatic Vite dev server(s) for EVERY
  * linked project in `.partom/config` (or the single project named by `--project`), waits for `GET
- * /__part/graph` HTTP 200, and ONLY THEN registers dev sessions with `part-catalog` and starts
+ * /__part/graph` HTTP 200, and ONLY THEN registers dev sessions with `part-service` and starts
  * debounced non-destructive `--sync` push watching.
  */
 export async function devCommand(args: IArgs): Promise<number> {

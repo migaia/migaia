@@ -333,10 +333,10 @@ export const CatalogRule = {
 /** Fixed messages of the catalog service. */
 export const CatalogText = {
   usage:
-    'usage: part-catalog serve --data <dir> --app-origin console=<origin> [--app-origin editor=<origin>] [--dev]\n' +
+    'usage: part-service serve --data <dir> --app-origin console=<origin> [--app-origin editor=<origin>] [--dev]\n' +
     '         [--invite-ttl 7d] [--reset-ttl 30m] [--port 0] [--public-base <url>] [--project-dir [<t>/<w>/<p>=]<dir>]... [--allow-origin <origin>]...\n' +
-    '       part-catalog app-client create --data <dir> --app console|editor\n' +
-    '       part-catalog bootstrap --data <dir> --email <e> --name <display name> [--tenant-name <name>]',
+    '       part-service app-client create --data <dir> --app console|editor\n' +
+    '       part-service bootstrap --data <dir> --email <e> --name <display name> [--tenant-name <name>]',
   authRequired: 'a valid credential is required',
   authForbidden: 'the credential does not allow this request',
   rateLimited: 'too many requests; retry later',

@@ -1,5 +1,5 @@
 /**
- * Idempotent Demo tenant seeder (`partom demo seed` and `part-catalog serve --dev --seed-demo`).
+ * Idempotent Demo tenant seeder (`partom demo seed` and `part-service serve --dev --seed-demo`).
  *
  * Pushes all 5 playground projects (`acme/product-admin`, `acme/orders-app`, `acme/ui-lib`,
  * `platform/studio`, `platform/presets`) through the real `partom push` (`syncPush`) HTTP delivery

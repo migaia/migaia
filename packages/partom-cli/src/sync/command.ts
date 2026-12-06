@@ -18,7 +18,7 @@ import {
 import { PartCliErrorCode } from '../error-code.ts'
 import { createPartCliError, PartCliText } from '../errors.ts'
 
-/** Minimal HTTP transport talking to `apps/part-catalog` delivery endpoints. */
+/** Minimal HTTP transport talking to `apps/part-service` delivery endpoints. */
 class HttpSyncTransport implements ISyncTransport {
   /** Base catalog service URL. */
   readonly #baseUrl: string

@@ -27,8 +27,8 @@ const PLATFORM_INTEGRATION_NAMES_RE = new RegExp(
 /** Repository root resolved from this test file. */
 const REPO_ROOT = resolve(fileURLToPath(new URL('../../..', import.meta.url)))
 
-/** Entry script of `apps/part-catalog`. */
-const CATALOG_MAIN = resolve(REPO_ROOT, 'apps/part-catalog/src/main.ts')
+/** Entry script of `apps/part-service`. */
+const CATALOG_MAIN = resolve(REPO_ROOT, 'apps/part-service/src/main.ts')
 
 /** Approved Latin brand/domain tokens exempted from the general `zh` Latin-word rule (Item 10). */
 const ZH_APPROVED_BRANDS: ReadonlySet<string> = new Set(['tianshu', 'demo', 'acme', 'agent'])
@@ -64,7 +64,7 @@ function pickFreePort(): number {
   return port
 }
 
-/** Spawns `apps/part-catalog serve --dev` (with seeded Demo). */
+/** Spawns `apps/part-service serve --dev` (with seeded Demo). */
 function startCatalogProcess(
   dataDir: string,
   consoleOrigin: string,
@@ -108,7 +108,7 @@ function startCatalogProcess(
   child.on('exit', (code) => {
     if (!settled) {
       settled = true
-      deferred.reject(new Error(`part-catalog exited early (${String(code)}): ${stderr}`))
+      deferred.reject(new Error(`part-service exited early (${String(code)}): ${stderr}`))
     }
   })
   return deferred.promise

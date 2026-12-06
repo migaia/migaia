@@ -20,8 +20,8 @@ import { ConsoleServer } from '../src/server.ts'
 /** Repository workspace root resolved from this test file. */
 const REPO_ROOT = resolve(fileURLToPath(new URL('../../..', import.meta.url)))
 
-/** Entry script of `apps/part-catalog`. */
-const CATALOG_MAIN = resolve(REPO_ROOT, 'apps/part-catalog/src/main.ts')
+/** Entry script of `apps/part-service`. */
+const CATALOG_MAIN = resolve(REPO_ROOT, 'apps/part-service/src/main.ts')
 
 /** Running servers and temporary directories cleaned up after each test. */
 const cleanups: (() => Promise<void> | void)[] = []
@@ -38,7 +38,7 @@ function pickFreePort(): number {
   return port
 }
 
-/** Spawns `apps/part-catalog serve` (with `--seed-demo` when `seedDemo` is true). */
+/** Spawns `apps/part-service serve` (with `--seed-demo` when `seedDemo` is true). */
 function startCatalogProcess(
   dataDir: string,
   consoleOrigin: string,
@@ -79,7 +79,7 @@ function startCatalogProcess(
   child.on('exit', (code) => {
     if (!settled) {
       settled = true
-      deferred.reject(new Error(`part-catalog exited early (${String(code)}): ${stderrBuffer}`))
+      deferred.reject(new Error(`part-service exited early (${String(code)}): ${stderrBuffer}`))
     }
   })
   cleanups.push(() => {
@@ -88,7 +88,7 @@ function startCatalogProcess(
   return deferred.promise
 }
 
-/** Boots a live `part-catalog` + `ConsoleServer`, automatically using `--seed-demo` if supported. */
+/** Boots a live `part-service` + `ConsoleServer`, automatically using `--seed-demo` if supported. */
 async function startInventoryStack(): Promise<{
   readonly consoleUrl: string
   readonly demoSeeded: boolean

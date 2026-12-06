@@ -1,5 +1,5 @@
 /**
- * Unified Material Management Center service (`@migaia/part-catalog`).
+ * Unified Material Management Center service (`@migaia/part-service`).
  *
  * Exposes all 25 code-derived metadata kinds (`METADATA_TAXONOMY`) across all 4 scopes (`project`,
  * `workspace`, `tenant`, `platform`) with per-item detail (`contract_get` + read-only source +

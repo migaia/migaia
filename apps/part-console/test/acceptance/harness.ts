@@ -17,8 +17,8 @@ import { ConsoleServer } from '../../src/server.ts'
 /** Repository root resolved from this file. */
 export const REPO_ROOT = resolve(fileURLToPath(new URL('../../../..', import.meta.url)))
 
-/** Entry script of `apps/part-catalog`. */
-const CATALOG_MAIN = resolve(REPO_ROOT, 'apps/part-catalog/src/main.ts')
+/** Entry script of `apps/part-service`. */
+const CATALOG_MAIN = resolve(REPO_ROOT, 'apps/part-service/src/main.ts')
 
 /** Entry script of `apps/part-editor`. */
 const EDITOR_MAIN = resolve(REPO_ROOT, 'apps/part-editor/src/main.ts')
@@ -83,7 +83,7 @@ function createAppClient(dataDir: string, app: string): string {
   return res.stdout.trim()
 }
 
-/** Starts `part-catalog serve --dev --seed-demo` and resolves with its URL once it prints it. */
+/** Starts `part-service serve --dev --seed-demo` and resolves with its URL once it prints it. */
 function startCatalog(
   dataDir: string,
   consoleOrigin: string,
@@ -124,7 +124,7 @@ function startCatalog(
     stderr += chunk
   })
   child.on('exit', (code) =>
-    deferred.reject(new Error(`part-catalog exited (${String(code)}): ${stderr}`))
+    deferred.reject(new Error(`part-service exited (${String(code)}): ${stderr}`))
   )
   return deferred.promise
 }

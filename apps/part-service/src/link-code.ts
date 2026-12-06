@@ -1,5 +1,5 @@
 /**
- * Short-lived, single-use CLI link authorization code service (`@migaia/part-catalog`).
+ * Short-lived, single-use CLI link authorization code service (`@migaia/part-service`).
  *
  * Mints 5-minute random link codes stored as SHA-256 hashes in `ICatalogKv` and redeems them
  * atomically once, rejecting expired codes with `410 LINK_CODE_EXPIRED` and replays with `409

@@ -1,7 +1,7 @@
 /**
  * Integration tests for Addendum 17 (25-kind Material Management Center) and Addendum 18 (Platform
  * Integration Registry, project enable/disable with referrers refusal, and version upgrade offer
- * apply + undo) in `@migaia/part-catalog`.
+ * apply + undo) in `@migaia/part-service`.
  */
 import { afterEach, describe, expect, it } from 'vitest'
 import { CONSOLE, Harness, key } from './identity/harness.ts'

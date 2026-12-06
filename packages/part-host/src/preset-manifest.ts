@@ -1,6 +1,6 @@
 /**
  * Pure Preset -> `package.json` manifest and `token.css` / `(root|main).css` entry derivation
- * engine (`@migaia/part-host`). Reused by `part-console` live preview, `part-catalog` project
+ * engine (`@migaia/part-host`). Reused by `part-console` live preview, `part-service` project
  * initialization, and `partom-cli` scaffolding.
  */
 import { createHostError, HostErrorCode } from './error-code.ts'

@@ -11,7 +11,7 @@ import { Harness, key } from './identity/harness.ts'
 
 describe('GovernanceService persistence and project starter inheritance', () => {
   test('persists defineXXX assets in SQLite, ships versions, deletes, and materializes into starter project tree', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'part-catalog-gov-'))
+    const dir = mkdtempSync(join(tmpdir(), 'part-service-gov-'))
     const store = await CatalogStore.open(join(dir, 'catalog.db'))
     const gov = new GovernanceService()
     try {
@@ -106,7 +106,7 @@ describe('GovernanceService persistence and project starter inheritance', () => 
   })
 
   test('rejects missing workspace/project qualifiers and isolates workspace/project assets strictly', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'part-catalog-gov-scope-'))
+    const dir = mkdtempSync(join(tmpdir(), 'part-service-gov-scope-'))
     const store = await CatalogStore.open(join(dir, 'catalog.db'))
     const gov = new GovernanceService()
     const modelSource = [

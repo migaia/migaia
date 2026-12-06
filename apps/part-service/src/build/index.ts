@@ -124,7 +124,7 @@ async function defaultIsolatedRunner(context: {
   readonly allowedHosts: readonly string[]
 }): Promise<{ readonly artifactBytes: Uint8Array; readonly logs: readonly string[] }> {
   /** Separate temporary directory holding only the output artifact file. */
-  const outDir = mkdtempSync(join(tmpdir(), 'part-catalog-out-'))
+  const outDir = mkdtempSync(join(tmpdir(), 'part-service-out-'))
   /** Output artifact path written by the child worker. */
   const outFile = join(outDir, 'artifact.bin')
   /** Sanitized child environment exposing zero catalog secrets or other project paths. */
@@ -301,7 +301,7 @@ export class DeliveryBuildService {
     /** Project key prefix. */
     const prefix = prefixOf(ref)
     /** Isolated temporary working directory cleaned up in `finally`. */
-    const workDir = mkdtempSync(join(tmpdir(), 'part-catalog-build-'))
+    const workDir = mkdtempSync(join(tmpdir(), 'part-service-build-'))
     /** Build identifier. */
     const buildId = `b-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`
     /** Timeout ceiling in ms. */

@@ -19,8 +19,8 @@ import { EditorServer } from '../src/server.ts'
 /** Monorepo root. */
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 
-/** Real `part-catalog` CLI entry. */
-const CATALOG_MAIN = join(REPO_ROOT, 'apps', 'part-catalog', 'src', 'main.ts')
+/** Real `part-service` CLI entry. */
+const CATALOG_MAIN = join(REPO_ROOT, 'apps', 'part-service', 'src', 'main.ts')
 
 /** Editor page metadata the scan checks against. */
 const EDITOR_PAGE = join(REPO_ROOT, 'apps', 'part-editor', 'metadata', 'pages', 'editor.json')
@@ -66,7 +66,7 @@ function containerIds(tree: unknown, out: Set<string>): Set<string> {
   return out
 }
 
-/** Runs a one-shot `part-catalog` CLI subcommand; returns trimmed stdout. */
+/** Runs a one-shot `part-service` CLI subcommand; returns trimmed stdout. */
 function catalogCli(args: readonly string[]): string {
   /** CLI run. */
   const run = Bun.spawnSync(['bun', CATALOG_MAIN, ...args], { cwd: REPO_ROOT })
@@ -74,7 +74,7 @@ function catalogCli(args: readonly string[]): string {
   return run.stdout.toString().trim()
 }
 
-/** Starts `part-catalog serve --dev`; resolves with its URL once it prints it. */
+/** Starts `part-service serve --dev`; resolves with its URL once it prints it. */
 function startCatalog(dataDir: string, editorOrigin: string): Promise<string> {
   /** Catalog process. */
   const proc: ChildProcess = spawn(
@@ -115,7 +115,7 @@ function startCatalog(dataDir: string, editorOrigin: string): Promise<string> {
       const url = /\{"url":"(http:\/\/[^"]+)"/.exec(buffered)?.[1]
       if (url !== undefined) ready(url)
     })
-    proc.on('exit', (code) => fail(new Error(`part-catalog exited (${String(code)}): ${errors}`)))
+    proc.on('exit', (code) => fail(new Error(`part-service exited (${String(code)}): ${errors}`)))
   })
 }
 

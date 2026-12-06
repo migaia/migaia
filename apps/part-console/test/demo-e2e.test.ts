@@ -1,5 +1,5 @@
 /**
- * Live Chromium Demo-space E2E proof for `apps/part-console` + `apps/part-catalog`:
+ * Live Chromium Demo-space E2E proof for `apps/part-console` + `apps/part-service`:
  *
  * - Creates a pre-existing user account BEFORE Demo seeding, then starts `--dev` catalog (auto
  *   seeding Demo with all 5 playground projects via real `partom push`).
@@ -24,8 +24,8 @@ import { ConsoleServer } from '../src/server.ts'
 /** Repository workspace root resolved from this test file. */
 const REPO_ROOT = resolve(fileURLToPath(new URL('../../..', import.meta.url)))
 
-/** Entry script of `apps/part-catalog`. */
-const CATALOG_MAIN = resolve(REPO_ROOT, 'apps/part-catalog/src/main.ts')
+/** Entry script of `apps/part-service`. */
+const CATALOG_MAIN = resolve(REPO_ROOT, 'apps/part-service/src/main.ts')
 
 /** Running servers and temporary directories cleaned up after each test. */
 const cleanups: (() => Promise<void> | void)[] = []
@@ -42,7 +42,7 @@ function pickFreePort(): number {
   return port
 }
 
-/** Spawns `apps/part-catalog serve` with optional `--no-seed-demo` flag. */
+/** Spawns `apps/part-service serve` with optional `--no-seed-demo` flag. */
 function startCatalogProcess(
   dataDir: string,
   consoleOrigin: string,
@@ -86,7 +86,7 @@ function startCatalogProcess(
   child.on('exit', (code) => {
     if (!settled) {
       settled = true
-      deferred.reject(new Error(`part-catalog exited early (${String(code)}): ${stderrBuffer}`))
+      deferred.reject(new Error(`part-service exited early (${String(code)}): ${stderrBuffer}`))
     }
   })
   cleanups.push(stop)

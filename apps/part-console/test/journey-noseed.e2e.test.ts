@@ -1,5 +1,5 @@
 /**
- * No-seed click-only live Chromium journey test for `apps/part-console` + `apps/part-catalog` +
+ * No-seed click-only live Chromium journey test for `apps/part-console` + `apps/part-service` +
  * `apps/part-editor`: starts from an empty data directory and executes the full product flow by
  * clicking only — sign up (no re-login) -> create workspace -> navigate to workspace -> create
  * project from preset -> open project home (rich map + delivery) -> open editor via console ->
@@ -18,8 +18,8 @@ import { ConsoleServer } from '../src/server.ts'
 /** Repository workspace root resolved from this test file. */
 const REPO_ROOT = resolve(fileURLToPath(new URL('../../..', import.meta.url)))
 
-/** Entry script of `apps/part-catalog`. */
-const CATALOG_MAIN = resolve(REPO_ROOT, 'apps/part-catalog/src/main.ts')
+/** Entry script of `apps/part-service`. */
+const CATALOG_MAIN = resolve(REPO_ROOT, 'apps/part-service/src/main.ts')
 
 /** Entry script of `apps/part-editor`. */
 const EDITOR_MAIN = resolve(REPO_ROOT, 'apps/part-editor/src/main.ts')
@@ -39,7 +39,7 @@ function pickFreePort(): number {
   return port
 }
 
-/** Spawns `apps/part-catalog serve` with both console and editor app origins. */
+/** Spawns `apps/part-service serve` with both console and editor app origins. */
 function startCatalogProcess(
   dataDir: string,
   consoleOrigin: string,
@@ -84,7 +84,7 @@ function startCatalogProcess(
   child.on('exit', (code) => {
     if (!settled) {
       settled = true
-      deferred.reject(new Error(`part-catalog exited early (${String(code)}): ${stderrBuffer}`))
+      deferred.reject(new Error(`part-service exited early (${String(code)}): ${stderrBuffer}`))
     }
   })
   cleanups.push(() => {

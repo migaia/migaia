@@ -230,7 +230,7 @@ importers:
         specifier: 2.9.0
         version: 2.9.0
 
-  apps/part-catalog:
+  apps/part-service:
     dependencies:
       '@migaia/log-host':
         specifier: workspace:^
@@ -324,9 +324,9 @@ importers:
         specifier: ^19.0.0
         version: 19.2.7(react@19.2.7)
     devDependencies:
-      '@migaia/part-catalog':
+      '@migaia/part-service':
         specifier: workspace:^
-        version: link:../part-catalog
+        version: link:../part-service
       '@migaia/part-editor':
         specifier: workspace:^
         version: link:../part-editor
@@ -406,9 +406,9 @@ importers:
         specifier: ^19.0.0
         version: 19.2.7(react@19.2.7)
     devDependencies:
-      '@migaia/part-catalog':
+      '@migaia/part-service':
         specifier: workspace:^
-        version: link:../part-catalog
+        version: link:../part-service
       '@migaia/part-plugin-chart':
         specifier: workspace:^
         version: link:../../packages/part-plugin-chart

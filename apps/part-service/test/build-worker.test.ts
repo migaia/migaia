@@ -29,7 +29,7 @@ async function openCatalogProject(): Promise<{
   readonly ref: IProjectRef
 }> {
   /** Temporary SQLite data directory. */
-  const dir = mkdtempSync(join(tmpdir(), 'part-catalog-build-test-'))
+  const dir = mkdtempSync(join(tmpdir(), 'part-service-build-test-'))
   /** Opened SQLite store. */
   const store = await CatalogStore.open(join(dir, 'catalog.db'))
   cleanups.push(async () => {

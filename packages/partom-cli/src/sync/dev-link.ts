@@ -1,6 +1,6 @@
 /**
  * Local folder linkage controller (`@migaia/partom-cli`): registers a project's local dev server
- * with `part-catalog`, sends periodic heartbeats, pushes debounced local edits with revision
+ * with `part-service`, sends periodic heartbeats, pushes debounced local edits with revision
  * checks, and pulls cloud edits under `--watch` — stopping cleanly on any conflict without
  * overwriting files.
  */
@@ -61,7 +61,7 @@ function devSessionUrl(serviceUrl: string, ref: IDevSessionProjectRef): string {
   return `${base}/t/${encodeURIComponent(ref.tenant)}/w/${encodeURIComponent(ref.workspace)}/p/${encodeURIComponent(ref.project)}/dev-sessions`
 }
 
-/** Registers or refreshes a local dev server session with `part-catalog`. */
+/** Registers or refreshes a local dev server session with `part-service`. */
 export async function registerDevSession(
   serviceUrl: string,
   ref: IDevSessionProjectRef,
@@ -79,7 +79,7 @@ export async function registerDevSession(
   return { ok: res.ok, status: res.status }
 }
 
-/** Unregisters the local dev server session from `part-catalog`. */
+/** Unregisters the local dev server session from `part-service`. */
 export async function unregisterDevSession(
   serviceUrl: string,
   ref: IDevSessionProjectRef,
@@ -283,7 +283,7 @@ export class LocalLinkSyncController {
     }, pollMs)
   }
 
-  /** Stops all timers/watchers and unregisters the dev session from `part-catalog`. */
+  /** Stops all timers/watchers and unregisters the dev session from `part-service`. */
   async stop(): Promise<void> {
     if (this.#stopped) return
     this.#stopped = true

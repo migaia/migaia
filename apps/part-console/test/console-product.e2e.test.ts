@@ -19,8 +19,8 @@ import { ConsoleServer } from '../src/server.ts'
 /** Repository workspace root resolved from this test file. */
 const REPO_ROOT = resolve(fileURLToPath(new URL('../../..', import.meta.url)))
 
-/** Entry script of `apps/part-catalog`. */
-const CATALOG_MAIN = resolve(REPO_ROOT, 'apps/part-catalog/src/main.ts')
+/** Entry script of `apps/part-service`. */
+const CATALOG_MAIN = resolve(REPO_ROOT, 'apps/part-service/src/main.ts')
 
 /** Running servers and temporary data directories cleaned up after each test. */
 const cleanups: (() => Promise<void> | void)[] = []
@@ -37,7 +37,7 @@ function pickFreePort(): number {
   return port
 }
 
-/** Spawns `apps/part-catalog serve` and resolves its listening URL once printed on stdout. */
+/** Spawns `apps/part-service serve` and resolves its listening URL once printed on stdout. */
 function startCatalogProcess(dataDir: string, consoleOrigin: string): Promise<string> {
   const deferred = Promise.withResolvers<string>()
   const child = spawn(
@@ -76,7 +76,7 @@ function startCatalogProcess(dataDir: string, consoleOrigin: string): Promise<st
   child.on('exit', (code) => {
     if (!settled) {
       settled = true
-      deferred.reject(new Error(`part-catalog exited early (${String(code)}): ${stderrBuffer}`))
+      deferred.reject(new Error(`part-service exited early (${String(code)}): ${stderrBuffer}`))
     }
   })
   cleanups.push(() => {
@@ -85,7 +85,7 @@ function startCatalogProcess(dataDir: string, consoleOrigin: string): Promise<st
   return deferred.promise
 }
 
-/** Boots a live `part-catalog` process and `ConsoleServer` on ephemeral loopback ports. */
+/** Boots a live `part-service` process and `ConsoleServer` on ephemeral loopback ports. */
 async function startLiveConsoleStack(): Promise<{ readonly consoleUrl: string }> {
   const dataDir = mkdtempSync(join(tmpdir(), 'part-console-product-e2e-'))
   cleanups.push(() => {

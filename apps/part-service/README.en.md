@@ -1,4 +1,4 @@
-# @migaia/part-catalog
+# @migaia/part-service
 
 Catalog service of a part platform: tenants, workspaces and projects; drafts with checkpoints, history and restore; online materials with revisions; assets; assembled releases. Every change goes through a command exit; only content-addressed bytes use upload routes.
 

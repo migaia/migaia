@@ -21,8 +21,8 @@ import { ConsoleServer } from '../src/server.ts'
 /** Repository workspace root resolved from this test file. */
 const REPO_ROOT = resolve(fileURLToPath(new URL('../../..', import.meta.url)))
 
-/** Entry script of `apps/part-catalog`. */
-const CATALOG_MAIN = resolve(REPO_ROOT, 'apps/part-catalog/src/main.ts')
+/** Entry script of `apps/part-service`. */
+const CATALOG_MAIN = resolve(REPO_ROOT, 'apps/part-service/src/main.ts')
 
 /** Entry script of `apps/part-editor`. */
 const EDITOR_MAIN = resolve(REPO_ROOT, 'apps/part-editor/src/main.ts')
@@ -359,7 +359,7 @@ function startJsonLineServer(
   return deferred.promise
 }
 
-/** Creates an app client credential via `part-catalog app-client create`. */
+/** Creates an app client credential via `part-service app-client create`. */
 function createAppClient(dataDir: string, app: 'console' | 'editor'): string {
   /** CLI result creating the credential. */
   const result = spawnSync(
@@ -374,7 +374,7 @@ function createAppClient(dataDir: string, app: 'console' | 'editor'): string {
   return credential
 }
 
-/** Starts Vite `partCodegen`, `part-catalog`, `ConsoleServer`, and `part-editor` together. */
+/** Starts Vite `partCodegen`, `part-service`, `ConsoleServer`, and `part-editor` together. */
 async function startLiveEditorStack(): Promise<ILiveEditorStack> {
   /** Temporary directory for catalog SQLite data. */
   const dataDir = mkdtempSync(join(tmpdir(), 'part-editor-live-catalog-'))
@@ -435,8 +435,8 @@ async function startLiveEditorStack(): Promise<ILiveEditorStack> {
   /** Issued editor app client credential. */
   const editorClient = createAppClient(dataDir, 'editor')
 
-  /** Running `part-catalog` server URL. */
-  const catalogUrl = await startJsonLineServer('part-catalog', [
+  /** Running `part-service` server URL. */
+  const catalogUrl = await startJsonLineServer('part-service', [
     CATALOG_MAIN,
     'serve',
     '--data',

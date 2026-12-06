@@ -1,6 +1,6 @@
 /**
  * Canonical production static-app builder (`@migaia/part-host`): single production build pipeline
- * shared by `partom build` and `apps/part-catalog` build workers.
+ * shared by `partom build` and `apps/part-service` build workers.
  *
  * Scans, validates, generates production React code (`dev: false`), compiles Tailwind CSS via
  * `compileProjectTailwindCss`, and bundles into a runnable static app (`index.html` + hashed

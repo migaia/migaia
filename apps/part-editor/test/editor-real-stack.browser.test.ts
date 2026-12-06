@@ -1,7 +1,7 @@
 /**
  * Real-stack Chromium acceptance test for Addendum 15 F-R1:
  *
- * Spawns the EXACT documented catalog CLI (`bun apps/part-catalog/src/main.ts serve --dev`, which
+ * Spawns the EXACT documented catalog CLI (`bun apps/part-service/src/main.ts serve --dev`, which
  * automatically runs `seedDemoCatalog`) + real `EditorServer` (without `--dev-server`) and drives
  * both cases in headless Chromium:
  *
@@ -25,8 +25,8 @@ import { EditorServer } from '../src/server.ts'
 /** Monorepo root resolved relative to this test file. */
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 
-/** Entrypoint of the real `part-catalog` CLI. */
-const CATALOG_MAIN = join(REPO_ROOT, 'apps', 'part-catalog', 'src', 'main.ts')
+/** Entrypoint of the real `part-service` CLI. */
+const CATALOG_MAIN = join(REPO_ROOT, 'apps', 'part-service', 'src', 'main.ts')
 
 /** Cleanup callbacks disposed after each test case. */
 const cleanups: (() => Promise<void> | void)[] = []
@@ -56,7 +56,7 @@ afterAll(async () => {
   }
 })
 
-/** Runs a one-shot `part-catalog` CLI subcommand and returns trimmed stdout. */
+/** Runs a one-shot `part-service` CLI subcommand and returns trimmed stdout. */
 async function runCatalogCli(args: readonly string[]): Promise<string> {
   return new Promise<string>((resolveOut, rejectOut) => {
     const proc = spawn('bun', [CATALOG_MAIN, ...args], {
@@ -74,12 +74,12 @@ async function runCatalogCli(args: readonly string[]): Promise<string> {
     proc.on('error', rejectOut)
     proc.on('exit', (code) => {
       if (code === 0) resolveOut(out.trim())
-      else rejectOut(new Error(`part-catalog ${args.join(' ')} exited ${code}: ${err}`))
+      else rejectOut(new Error(`part-service ${args.join(' ')} exited ${code}: ${err}`))
     })
   })
 }
 
-/** Spawns `part-catalog serve --dev` and resolves once it prints `{ "url": "..." }`. */
+/** Spawns `part-service serve --dev` and resolves once it prints `{ "url": "..." }`. */
 async function spawnCatalogDevServer(
   dataDir: string,
   consoleOrigin: string,
@@ -114,7 +114,7 @@ async function spawnCatalogDevServer(
       if (!settled) {
         settled = true
         proc.kill('SIGTERM')
-        rejectReady(new Error(`Timed out waiting for part-catalog serve --dev:\n${stderrBuf}`))
+        rejectReady(new Error(`Timed out waiting for part-service serve --dev:\n${stderrBuf}`))
       }
     }, 30_000)
 
@@ -152,13 +152,13 @@ async function spawnCatalogDevServer(
       if (!settled) {
         settled = true
         clearTimeout(timer)
-        rejectReady(new Error(`part-catalog serve --dev exited early (${code}):\n${stderrBuf}`))
+        rejectReady(new Error(`part-service serve --dev exited early (${code}):\n${stderrBuf}`))
       }
     })
   })
 }
 
-/** JSON command helper calling `part-catalog` over HTTP with console app-client headers. */
+/** JSON command helper calling `part-service` over HTTP with console app-client headers. */
 async function catalogCmd(
   serviceUrl: string,
   path: string,
@@ -178,7 +178,7 @@ async function catalogCmd(
   return { status: res.status, body: parsed, headers: res.headers }
 }
 
-/** Boots the real `part-catalog serve --dev` process + real `EditorServer` (no `--dev-server`). */
+/** Boots the real `part-service serve --dev` process + real `EditorServer` (no `--dev-server`). */
 async function startRealStack(): Promise<{
   readonly serviceUrl: string
   readonly editorUrl: string
@@ -191,9 +191,9 @@ async function startRealStack(): Promise<{
   cleanups.push(() => rmSync(dataDir, { recursive: true, force: true }))
   mkdirSync(dataDir, { recursive: true })
 
-  /** Ephemeral console origin matching `part-catalog serve --dev`. */
+  /** Ephemeral console origin matching `part-service serve --dev`. */
   const consoleOrigin = 'http://127.0.0.1:5173'
-  /** Pick an ephemeral port for `EditorServer` before starting `part-catalog`. */
+  /** Pick an ephemeral port for `EditorServer` before starting `part-service`. */
   const editorPortProbe = Bun.serve({ hostname: '127.0.0.1', port: 0, fetch: () => new Response() })
   const editorPort = editorPortProbe.port as number
   await editorPortProbe.stop(true)
@@ -217,7 +217,7 @@ async function startRealStack(): Promise<{
     'editor'
   ])
 
-  /** Start the real `part-catalog serve --dev` (automatically runs `seedDemoCatalog`). */
+  /** Start the real `part-service serve --dev` (automatically runs `seedDemoCatalog`). */
   const { serviceUrl, proc } = await spawnCatalogDevServer(dataDir, consoleOrigin, editorOrigin)
   cleanups.push(async () => {
     proc.kill('SIGTERM')

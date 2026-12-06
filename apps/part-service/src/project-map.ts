@@ -311,7 +311,7 @@ export function sanitizePublicPath(
     return `library:${pluginName}/${rel}`
   }
 
-  const tempMatch = /\/part-catalog-(?:map|mc)-[^/]+\/[^/]+\/(.+)$/.exec(normalized)
+  const tempMatch = /\/part-service-(?:map|mc)-[^/]+\/[^/]+\/(.+)$/.exec(normalized)
   if (tempMatch?.[1]) return tempMatch[1]
   const segments = normalized.split('/').filter(Boolean)
   return segments.slice(-2).join('/')
@@ -402,7 +402,7 @@ async function compileHostGraph(
   siblings: ReadonlyMap<string, ReadonlyMap<string, Uint8Array>>
 ): Promise<ICachedHostGraph> {
   /** Isolated temp workspace root holding `ref.project` and any sibling libraries. */
-  const wsRoot = mkdtempSync(join(tmpdir(), 'part-catalog-map-'))
+  const wsRoot = mkdtempSync(join(tmpdir(), 'part-service-map-'))
   /** Staged project directory inside `wsRoot`. */
   const dir = join(wsRoot, ref.project)
   try {

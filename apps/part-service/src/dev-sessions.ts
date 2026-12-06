@@ -1,5 +1,5 @@
 /**
- * Per-project, per-user local dev-server session registry (`@migaia/part-catalog`).
+ * Per-project, per-user local dev-server session registry (`@migaia/part-service`).
  *
  * Allows `partom dev` in a linked local folder to register its dev server origin and send periodic
  * heartbeats so Console can display `"Local · running"` and Editor can switch between `"Local"` and

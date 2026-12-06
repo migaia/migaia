@@ -36,7 +36,7 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@migaia/part-catalog": "workspace:^",
+    "@migaia/part-service": "workspace:^",
     "@migaia/part-plugin-chart": "workspace:^",
     "@migaia/partom-cli": "workspace:^",
     "@migaia/rpc-host": "workspace:^",

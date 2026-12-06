@@ -1,5 +1,5 @@
 /**
- * Persisted four-tier governance asset service (`@migaia/part-catalog`).
+ * Persisted four-tier governance asset service (`@migaia/part-service`).
  *
  * Stores Platform, Org, Workspace, and Project metadata assets across all 19 governed kinds in
  * SQLite `ICatalogKv`, validates `defineXXX(...)` TypeScript or structured JSON payloads on the

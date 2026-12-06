@@ -1,5 +1,5 @@
 {
-  "name": "@migaia/part-catalog",
+  "name": "@migaia/part-service",
   "version": "0.0.1",
   "private": true,
   "description": "Local catalog service for part platforms: project source trees, isolated builds, environments, drafts, presets, libraries and audit.",

@@ -1,5 +1,5 @@
 /**
- * Privacy & security regression suite for `@migaia/part-catalog` and `@migaia/partom-cli`:
+ * Privacy & security regression suite for `@migaia/part-service` and `@migaia/partom-cli`:
  *
  * 1. Host path sanitization: ZERO nodes in `/graph` (or `/materials`) leak absolute host paths.
  * 2. Demo tenant privacy & read-only enforcement: User B on Demo never sees User A in `org.members` or

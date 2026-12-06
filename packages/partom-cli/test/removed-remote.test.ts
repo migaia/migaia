@@ -61,7 +61,7 @@ describe('Removed remote delivery and legacy blueprint artifacts', () => {
     const auditedRoots = [
       join(CLI_ROOT, 'src'),
       join(REPO_ROOT, 'packages', 'part-contract', 'src'),
-      join(REPO_ROOT, 'apps', 'part-catalog', 'src'),
+      join(REPO_ROOT, 'apps', 'part-service', 'src'),
       join(REPO_ROOT, 'packages', 'part-plugin-studio', 'src')
     ]
     for (const root of auditedRoots) {

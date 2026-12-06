@@ -20,7 +20,7 @@ afterEach(async () => {
 
 describe('EditorServer /api/logout server-side session revocation', () => {
   it('revokes the editor session via auth.logout and rejects reuse of the old session token', async () => {
-    /** Active server-side sessions mimicking `part-catalog` session storage. */
+    /** Active server-side sessions mimicking `part-service` session storage. */
     const activeSessions = new Set<string>()
     /** Count of `auth.logout` calls received by the catalog. */
     let logoutCalls = 0

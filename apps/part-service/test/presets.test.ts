@@ -27,7 +27,7 @@ async function openPresetFixture(): Promise<{
   readonly ref: IProjectRef
 }> {
   /** Temporary SQLite directory. */
-  const dir = mkdtempSync(join(tmpdir(), 'part-catalog-preset-test-'))
+  const dir = mkdtempSync(join(tmpdir(), 'part-service-preset-test-'))
   /** Opened catalog store. */
   const store = await CatalogStore.open(join(dir, 'catalog.db'))
   cleanups.push(async () => {

@@ -1,6 +1,6 @@
 /**
  * Isolated `partom` CLI child runner and scoped temporary request directory helpers used by
- * `apps/part-catalog` (OpenAPI resource imports, etc.).
+ * `apps/part-service` (OpenAPI resource imports, etc.).
  */
 import { mkdirSync, mkdtempSync, rmdirSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'

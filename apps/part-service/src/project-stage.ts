@@ -87,7 +87,7 @@ export async function stageProject(
   identity = false
 ): Promise<IStagedProject> {
   /** Stage root of this staging. */
-  const root = mkdtempSync(join(tmpdir(), 'part-catalog-stage-'))
+  const root = mkdtempSync(join(tmpdir(), 'part-service-stage-'))
   /** Project folder. */
   const dir = join(root, ref.project)
   mkdirSync(dir, { recursive: true })

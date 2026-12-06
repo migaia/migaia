@@ -21,7 +21,7 @@ export const SkillText = {
   agent: 'agents',
   yes: 'allowed',
   no: 'humans only',
-  cliOnly: 'server command line only (`part-catalog bootstrap`)',
+  cliOnly: 'server command line only (`part-service bootstrap`)',
   input: 'Input',
   output: 'Output',
   examples: 'Examples'

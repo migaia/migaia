@@ -1,5 +1,5 @@
 /**
- * Platform-level & project-level Integration Registry service (`@migaia/part-catalog`).
+ * Platform-level & project-level Integration Registry service (`@migaia/part-service`).
  *
  * Manages platform-approved third-party integrations (seeded with exact lockfile versions from
  * `DEFAULT_PLATFORM_INTEGRATIONS`), project-level enable/disable/configure mutations written to

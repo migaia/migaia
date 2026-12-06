@@ -21,7 +21,7 @@ afterEach(async () => {
 /** Opens an isolated SQLite `CatalogStore` inside a temporary directory. */
 async function openTempStore(): Promise<CatalogStore> {
   /** Temporary SQLite data dir. */
-  const dir = mkdtempSync(join(tmpdir(), 'part-catalog-d1-'))
+  const dir = mkdtempSync(join(tmpdir(), 'part-service-d1-'))
   /** Opened store instance. */
   const store = await CatalogStore.open(join(dir, 'catalog.db'))
   cleanups.push(async () => {

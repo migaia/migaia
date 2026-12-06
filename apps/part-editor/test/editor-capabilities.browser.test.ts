@@ -1,5 +1,5 @@
 /**
- * Addendum 29 Item 17 (real-stack Chromium acceptance): Spawns the REAL `part-catalog serve --dev` +
+ * Addendum 29 Item 17 (real-stack Chromium acceptance): Spawns the REAL `part-service serve --dev` +
  * REAL `EditorServer` stack, creates a fresh user, workspace `shop`, and `admin` project `Shop
  * Admin`, launches via real `editor.launch` ticket, and proves ALL 7 Editor capabilities visibly
  * update the live `/__preview/` canvas iframe DOM:
@@ -26,8 +26,8 @@ import { EditorServer } from '../src/server.ts'
 
 /** Monorepo root resolved relative to this test file. */
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
-/** Real `part-catalog` CLI entry. */
-const CATALOG_MAIN = join(REPO_ROOT, 'apps', 'part-catalog', 'src', 'main.ts')
+/** Real `part-service` CLI entry. */
+const CATALOG_MAIN = join(REPO_ROOT, 'apps', 'part-service', 'src', 'main.ts')
 
 let sharedBrowser: Browser | undefined
 const cleanups: (() => Promise<void> | void)[] = []
@@ -43,7 +43,7 @@ afterAll(async () => {
   }
 })
 
-/** Runs a one-shot `part-catalog` CLI subcommand and returns trimmed stdout. */
+/** Runs a one-shot `part-service` CLI subcommand and returns trimmed stdout. */
 async function runCatalogCli(args: readonly string[]): Promise<string> {
   return new Promise<string>((resolveOut, rejectOut) => {
     const proc = spawn('bun', [CATALOG_MAIN, ...args], {
@@ -61,12 +61,12 @@ async function runCatalogCli(args: readonly string[]): Promise<string> {
     proc.on('error', rejectOut)
     proc.on('exit', (code) => {
       if (code === 0) resolveOut(out.trim())
-      else rejectOut(new Error(`part-catalog ${args.join(' ')} exited ${code}: ${err}`))
+      else rejectOut(new Error(`part-service ${args.join(' ')} exited ${code}: ${err}`))
     })
   })
 }
 
-/** Spawns real `part-catalog serve --dev` on an ephemeral port. */
+/** Spawns real `part-service serve --dev` on an ephemeral port. */
 async function spawnCatalogDevServer(
   dataDir: string,
   consoleOrigin: string,
@@ -101,7 +101,7 @@ async function spawnCatalogDevServer(
       if (!settled) {
         settled = true
         proc.kill('SIGTERM')
-        rejectReady(new Error(`Timed out waiting for part-catalog serve --dev:\n${stderrBuf}`))
+        rejectReady(new Error(`Timed out waiting for part-service serve --dev:\n${stderrBuf}`))
       }
     }, 30_000)
     proc.stdout.on('data', (chunk: Buffer) => {
@@ -138,7 +138,7 @@ async function spawnCatalogDevServer(
       if (!settled) {
         settled = true
         clearTimeout(timer)
-        rejectReady(new Error(`part-catalog exited early (${code}):\n${stderrBuf}`))
+        rejectReady(new Error(`part-service exited early (${code}):\n${stderrBuf}`))
       }
     })
   })

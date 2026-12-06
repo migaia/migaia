@@ -1,6 +1,6 @@
 /**
  * Live browser end-to-end tests for the generated workshop console delivery flows against a real
- * `part-catalog` process and `ConsoleServer` in headless Chromium: sign up, login & session
+ * `part-service` process and `ConsoleServer` in headless Chromium: sign up, login & session
  * persistence, team tenant/workspace/project creation, copy project, isolated build + publish to
  * dev, zero-rebuild promotion to prod, and rollback.
  */
@@ -16,8 +16,8 @@ import { ConsoleServer } from '../src/server.ts'
 /** Repository workspace root resolved from this test file. */
 const REPO_ROOT = resolve(fileURLToPath(new URL('../../..', import.meta.url)))
 
-/** Entry script of `apps/part-catalog`. */
-const CATALOG_MAIN = resolve(REPO_ROOT, 'apps/part-catalog/src/main.ts')
+/** Entry script of `apps/part-service`. */
+const CATALOG_MAIN = resolve(REPO_ROOT, 'apps/part-service/src/main.ts')
 
 /** Running servers and temporary data directories cleaned up after each test. */
 const cleanups: (() => Promise<void> | void)[] = []
@@ -46,7 +46,7 @@ function pickFreePort(): number {
   return port
 }
 
-/** Spawns `apps/part-catalog` `serve` and resolves its listening URL once printed on stdout. */
+/** Spawns `apps/part-service` `serve` and resolves its listening URL once printed on stdout. */
 function startCatalogProcess(dataDir: string, consoleOrigin: string): Promise<string> {
   /** Deferred startup promise resolved with the catalog HTTP URL. */
   const deferred = Promise.withResolvers<string>()
@@ -91,7 +91,7 @@ function startCatalogProcess(dataDir: string, consoleOrigin: string): Promise<st
   child.on('exit', (code) => {
     if (!settled) {
       settled = true
-      deferred.reject(new Error(`part-catalog exited early (${String(code)}): ${stderrBuffer}`))
+      deferred.reject(new Error(`part-service exited early (${String(code)}): ${stderrBuffer}`))
     }
   })
   cleanups.push(() => {
@@ -100,14 +100,14 @@ function startCatalogProcess(dataDir: string, consoleOrigin: string): Promise<st
   return deferred.promise
 }
 
-/** Boots a real `part-catalog` process and real `ConsoleServer` on ephemeral loopback ports. */
+/** Boots a real `part-service` process and real `ConsoleServer` on ephemeral loopback ports. */
 async function startLiveDeliveryStack(): Promise<ILiveDeliveryStack> {
   /** Temporary SQLite directory for catalog state. */
   const dataDir = mkdtempSync(join(tmpdir(), 'part-console-delivery-e2e-'))
   cleanups.push(() => {
     rmSync(dataDir, { recursive: true, force: true })
   })
-  /** Provision a real console app client credential via `part-catalog app-client create`. */
+  /** Provision a real console app client credential via `part-service app-client create`. */
   const clientRes = spawnSync(
     process.execPath,
     [CATALOG_MAIN, 'app-client', 'create', '--data', dataDir, '--app', 'console'],
@@ -120,7 +120,7 @@ async function startLiveDeliveryStack(): Promise<ILiveDeliveryStack> {
 
   /** Free loopback port assigned to `ConsoleServer`. */
   const consolePort = pickFreePort()
-  /** Console origin passed to `part-catalog --app-origin`. */
+  /** Console origin passed to `part-service --app-origin`. */
   const consoleOrigin = `http://127.0.0.1:${consolePort}`
   /** Live catalog server URL. */
   const catalogUrl = await startCatalogProcess(dataDir, consoleOrigin)
