@@ -294,6 +294,18 @@
                         "select": "lastAction"
                       }
                     }
+                  },
+                  {
+                    "id": "orders-stream-state",
+                    "part": "shadcn:badge",
+                    "props": {
+                      "prefix": { "$t": "orders:streamStatePrefix" },
+                      "variant": "outline",
+                      "testId": "orders-stream-state"
+                    },
+                    "bind": {
+                      "text": { "resource": "orders-api.events", "select": "connection.state" }
+                    }
                   }
                 ]
               }

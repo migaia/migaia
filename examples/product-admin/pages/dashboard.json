@@ -197,6 +197,83 @@
         ]
       },
       {
+        "id": "card-order-feed",
+        "part": "shadcn:card",
+        "children": [
+          {
+            "id": "card-order-feed-header",
+            "part": "shadcn:card-header",
+            "children": [
+              {
+                "id": "card-order-feed-title",
+                "part": "shadcn:card-title",
+                "props": { "text": { "$t": "dashboard:orderFeedTitle" } }
+              },
+              {
+                "id": "card-order-feed-description",
+                "part": "shadcn:card-description",
+                "props": { "text": { "$t": "dashboard:orderFeedDescription" } }
+              },
+              {
+                "id": "dashboard-stream-state",
+                "part": "shadcn:badge",
+                "props": {
+                  "prefix": { "$t": "dashboard:streamStatePrefix" },
+                  "variant": "outline",
+                  "testId": "dashboard-stream-state"
+                },
+                "bind": {
+                  "text": { "resource": "orders-api.events", "select": "connection.state" }
+                }
+              }
+            ]
+          },
+          {
+            "id": "card-order-feed-content",
+            "part": "shadcn:card-content",
+            "children": [
+              {
+                "id": "order-feed-list",
+                "part": "shadcn:stack",
+                "props": { "direction": "column", "gap": "1", "testId": "order-feed" },
+                "template": {
+                  "rows": { "resource": "orders-api.events", "select": "data" },
+                  "itemKey": "eventId"
+                },
+                "children": [
+                  {
+                    "id": "order-feed-row",
+                    "part": "shadcn:stack",
+                    "props": { "direction": "row", "align": "center", "gap": "2" },
+                    "data": {
+                      "event-id": { "$item": "eventId" },
+                      "order-id": { "$item": "orderId" }
+                    },
+                    "children": [
+                      {
+                        "id": "order-feed-number",
+                        "part": "shadcn:text",
+                        "props": { "text": { "$item": "orderNumber" }, "variant": "mono" }
+                      },
+                      {
+                        "id": "order-feed-status",
+                        "part": "shadcn:badge",
+                        "props": { "text": { "$item": "status" }, "variant": "secondary" }
+                      },
+                      {
+                        "id": "order-feed-at",
+                        "part": "shadcn:text",
+                        "props": { "text": { "$item": "at" }, "variant": "muted" }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "dashboard-charts-row-1",
         "part": "shadcn:stack",
         "props": {

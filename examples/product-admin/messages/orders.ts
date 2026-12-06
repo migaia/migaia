@@ -4,6 +4,7 @@ import { defineMessages } from '@migaia/part-host'
 export const ordersMessages = {
   en: {
     toolbarCardTitle: 'Fulfillment orders',
+    streamStatePrefix: 'Live:',
     toolbarCardDescription:
       'Filter active orders, refresh orders and the dashboard together, and recover locked orders.',
     statusFilterTriggerPlaceholder: 'Status',
@@ -26,6 +27,7 @@ export const ordersMessages = {
   },
   zh: {
     toolbarCardTitle: '履约订单',
+    streamStatePrefix: '实时：',
     toolbarCardDescription: '筛选进行中的订单，同时刷新订单与总览，并处理被锁定的订单。',
     statusFilterTriggerPlaceholder: '状态',
     statusFilterAll: '全部状态',

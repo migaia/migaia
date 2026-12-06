@@ -1,4 +1,10 @@
-import { httpRequest, type IPageSnapshot, type IResourceOpContext } from '@migaia/part-runtime'
+import {
+  httpRequest,
+  type IPageSnapshot,
+  type IResourceOpContext,
+  type IStreamEvent,
+  type IStreamRequest
+} from '@migaia/part-runtime'
 import { defineResource } from '@migaia/part-host'
 import type { IMockOrder } from '../dev-mock/vite-mock-types.ts'
 import { ADMIN_API } from '../helpers/admin-api.ts'
@@ -10,6 +16,26 @@ export type IOrdersQueryParams = {
   readonly pageIndex?: number
   readonly pageSize?: number
 }
+
+/** Data of one `order` event: the order that advanced and its new status. */
+export type IOrderEventPayload = {
+  readonly id: string
+  readonly orderNumber: string
+  readonly status: string
+  readonly at: string
+}
+
+/** One row of the dashboard order feed: the event id and the order fields it shows. */
+export type IOrderFeedItem = {
+  readonly eventId: string
+  readonly orderId: string
+  readonly orderNumber: string
+  readonly status: string
+  readonly at: string
+}
+
+/** Rows the dashboard order feed keeps, newest first. */
+const ORDER_FEED_LIMIT = 50
 
 /** Module-level query parameters read by `fetchOrdersList`. */
 let activeOrdersQuery: IOrdersQueryParams = {
@@ -61,6 +87,30 @@ export async function advanceOrderOp(
   return res.data
 }
 
+/** Opens the order event stream `GET /orders/events` (server-sent events). */
+export function openOrderEvents(): IStreamRequest {
+  return { url: `${ADMIN_API}/orders/events`, options: {} }
+}
+
+/**
+ * Folds one order event into the dashboard feed: the newest row first, at most `ORDER_FEED_LIMIT`
+ * rows. Each event copies at most that fixed number of rows.
+ */
+export function foldOrderFeed(
+  prev: readonly IOrderFeedItem[] | undefined,
+  event: IStreamEvent<IOrderEventPayload>
+): readonly IOrderFeedItem[] {
+  /** Row of this event. */
+  const row: IOrderFeedItem = {
+    eventId: event.id ?? '',
+    orderId: event.data.id,
+    orderNumber: event.data.orderNumber,
+    status: event.data.status,
+    at: event.data.at
+  }
+  return [row, ...(prev ?? []).slice(0, ORDER_FEED_LIMIT - 1)]
+}
+
 /**
  * Zero-dependency `query-mini` resource (`emit: 'query-mini'`) serving Orders list and status
  * advance.
@@ -69,14 +119,25 @@ export default defineResource({
   operations: {
     list: 'fetchOrdersList',
     advance: 'advanceOrderOp',
-    setQuery: 'syncOrdersQuery'
+    setQuery: 'syncOrdersQuery',
+    events: 'openOrderEvents'
   },
   io: {
     list: { input: 'list-query', output: 'list-response' },
     advance: { input: 'order-action-input', output: 'action-result' },
-    setQuery: { input: 'list-query', output: 'list-response' }
+    setQuery: { input: 'list-query', output: 'list-response' },
+    events: { output: 'order-event' }
   },
   reads: ['list'],
+  streams: {
+    // Every advanced order reloads the list, so an open orders page follows other operators.
+    events: {
+      payload: 'IOrderEventPayload',
+      fold: 'foldOrderFeed',
+      events: ['order'],
+      invalidatesTags: ['orders']
+    }
+  },
   tags: {
     list: ['orders']
   },
