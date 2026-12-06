@@ -32,7 +32,7 @@ The service's own headers start with `TS-`; the names are defined once as `TsHea
 | `TS-Authorization` | request | The caller's credential: `Session <id>`, `Bearer <token>` or `AppClient <secret>`. The standard `Authorization` header is not read; it is left to a project's own backend |
 | `TS-Request-Id` | both | Id of one request. The caller may send its own (8 to 64 letters, digits, `.`, `_`, `-`); otherwise the service makes one. Every answer carries it |
 | `TS-Error-Code` | response | Code of a failure, equal to `error.code` of the body. A client matches it to show its own translated text |
-| `TS-Error-Message` | response | English text of a failure, shown when the client has no text for the code. `%` and non-ASCII characters are percent-encoded UTF-8; read it with `decodeHeaderText` |
+| `TS-Error-Message` | response | English text of a failure, shown when the client has no text for the code. `%` and non-ASCII characters are percent-encoded UTF-8; read it with `decodeHeaderText`, or read the code and the decoded text together with `readTsFailure` |
 | `TS-Asset-Name` | request | File name of an uploaded asset (percent-encoded) |
 
 Origins listed with `--allow-origin` may call the service from a browser. They may send `Content-Type`, `If-None-Match`, `TS-App-Client`, `TS-Asset-Name`, `TS-Authorization` and `TS-Request-Id`, and read `ETag`, `TS-Error-Code`, `TS-Error-Message` and `TS-Request-Id`. Both lists name each header and never use `*`; to add a header, add one entry to the list in `@migaia/part-contract`.

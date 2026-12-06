@@ -19,6 +19,7 @@ PART_APP_CLIENT=<console app client credential> bun src/main.ts serve --service 
 - `/` is replaced by the default tenant `/t/<tenant>` once the account is read: the default tenant the user set on the profile page (`auth.me` omits it when none was set), else the last tenant used while still a member, else the personal tenant.
 - The workshop (`/t/<tenant>/w/<workspace>/p/<project>/<module>`) has ten fixed navigation items: overview, page management, materials, assets, data, releases, history, members and access, audit, settings. "Open page management" opens a blank tab inside the click, fetches a one-time entry link, then moves the tab to 5174.
 - Unknown routes show the "page not found" notice. Errors reported anywhere on the page appear as a toast.
+- When a request fails, the console shows its own text for `TS-Error-Code` in the UI language. For a code it has no text for, it shows the English text of `TS-Error-Message`; with neither, a generic notice that names the code.
 
 ## Forwarding and the session
 
