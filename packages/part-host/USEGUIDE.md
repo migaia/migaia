@@ -6,36 +6,36 @@
 
 ## 按场景查找
 
-| 你遇到的问题                                 | API                                | 看这一节                                                       |
-| -------------------------------------------- | ---------------------------------- | -------------------------------------------------------------- |
-| 装载蓝图并拿到问题清单                       | `createPartHost`、`blueprint.load` | [装载蓝图](#装载蓝图)                                          |
-| 编辑器改一个字段，不想整棵树重算             | `blueprint.patch`                  | [只重算改动的地址](#只重算改动的地址)                          |
-| 让所有按钮自动带上团队默认配置               | `defineEnhancer`                   | [用增强器补默认配置](#用增强器补默认配置)                      |
-| 一个值由其他状态算出                         | `defineDerive`                     | [由状态推导值](#由状态推导值)                                  |
-| 点击后请求接口、写状态                       | `defineEffect`                     | [事件触发副作用](#事件触发副作用)                              |
-| 列表行里的点击要知道是哪一行                 | `IEffectEvent.itemKey`              | [列表行事件](#列表行事件)                                      |
-| 弹层打开时 `aria-expanded` 跟着变            | `behavior.aria.fromState`          | [由状态派生 aria](#由状态派生-aria)                            |
-| 列表从接口取数，带加载、空、出错状态         | `defineResource`、`host.resources` | [数据资源与模型](#数据资源与模型)                              |
-| 后端接口写成数据表，请求统一由宿主发出     | `defineHttpApi`、`httpApis`        | [请求层](#请求层接口表拦截器与资源引擎)                        |
-| 每个请求都要加鉴权头、签名或统一重试         | `defineRequestInterceptor`         | [请求拦截器](#请求拦截器)                                      |
-| 换 TanStack Query 或 ahooks 而不改页面元数据 | `defineResourceEngine`、`query` 块 | [资源引擎与读取选项](#资源引擎与读取选项)                      |
-| 顶栏显示“正在加载 N 个请求”、读缓存数据      | `query.fetching@1` 等平台资源      | [平台查询资源](#平台查询资源)                                  |
-| 接口成功后提示、失败时回滚                   | `query:*`、`mutation:*` 事件       | [请求生命周期事件](#请求生命周期事件)                          |
-| 列表滚到底加载下一页；数据就绪前挂起渲染     | `mode: 'infinite'`、`'suspense'`   | [读取模式](#读取模式)                                          |
-| 购物车、会话用自己的 store，界面直接读写它 | `defineStateStore`、`composeStore` | [接入自己的 store](#接入自己的-store)                          |
-| 一次点击改同一状态的几处，只通知一次       | `state.patch@1`、`applyStatePatch` | [切片更新](#切片更新statepatch1)                            |
-| 让某一步在空闲时、下一帧或让出主线程后才运行 | 步骤的 `schedule`、`defineScheduler` | [效果调度](#效果调度步骤的-schedule)                     |
-| 在 effect 里得到地址和状态路径的类型提示     | `IPartTypeRegistry`                | [生成的类型](#生成的类型)                                      |
-| 入口怎么写才最短                             | `createPartHost`、`host.ready`、`host.mount` | [入口装配](#入口装配)                                   |
-| 给插件开放可调选项，并允许在多处配置         | `definePartPluginFactory`          | [插件工厂与选项](#插件工厂与选项)                              |
-| 几个插件总是一起装、一起卸                   | `definePluginGroup`                | [插件组](#插件组)                                              |
-| 让 CLI 和浏览器看到同一份目录，开发成员不进生产 | `defineProject`                 | [项目定义](#项目定义)                                          |
-| 等远端版本装好再挂载                         | 插件 `ready`、`host.ready()`       | [就绪](#就绪)                                                  |
-| 运行中改一个插件的选项                       | `host.configure`、`host.options`   | [运行中修改选项](#运行中修改选项)                              |
-| 插件要定义一种新的目录条目                   | `kinds`、`extensions`、`catalog.byKind` | [扩展种类](#扩展种类)                                      |
-| Feature 的登记方法要确认调用方是哪个插件     | `onInstall` 的 `owner`、`assertOwner` | [所有者凭证](#所有者凭证)                                   |
-| 编辑器要列出蓝图、读原文、由地址找蓝图       | `blueprint.list`、`document`、`blueprintOf` | [读取已装入的蓝图](#读取已装入的蓝图)                   |
-| 卸载一个插件，依赖它的部件暂时不可用         | `host.unUse`                       | [插件替换与卸载](#插件替换与卸载)                              |
+| 你遇到的问题                                    | API                                          | 看这一节                                  |
+| ----------------------------------------------- | -------------------------------------------- | ----------------------------------------- |
+| 装载蓝图并拿到问题清单                          | `createPartHost`、`blueprint.load`           | [装载蓝图](#装载蓝图)                     |
+| 编辑器改一个字段，不想整棵树重算                | `blueprint.patch`                            | [只重算改动的地址](#只重算改动的地址)     |
+| 让所有按钮自动带上团队默认配置                  | `defineEnhancer`                             | [用增强器补默认配置](#用增强器补默认配置) |
+| 一个值由其他状态算出                            | `defineDerive`                               | [由状态推导值](#由状态推导值)             |
+| 点击后请求接口、写状态                          | `defineEffect`                               | [事件触发副作用](#事件触发副作用)         |
+| 列表行里的点击要知道是哪一行                    | `IEffectEvent.itemKey`                       | [列表行事件](#列表行事件)                 |
+| 弹层打开时 `aria-expanded` 跟着变               | `behavior.aria.fromState`                    | [由状态派生 aria](#由状态派生-aria)       |
+| 列表从接口取数，带加载、空、出错状态            | `defineResource`、`host.resources`           | [数据资源与模型](#数据资源与模型)         |
+| 后端接口写成数据表，请求统一由宿主发出          | `defineHttpApi`、`httpApis`                  | [请求层](#请求层接口表拦截器与资源引擎)   |
+| 每个请求都要加鉴权头、签名或统一重试            | `defineRequestInterceptor`                   | [请求拦截器](#请求拦截器)                 |
+| 换 TanStack Query 或 ahooks 而不改页面元数据    | `defineResourceEngine`、`query` 块           | [资源引擎与读取选项](#资源引擎与读取选项) |
+| 顶栏显示“正在加载 N 个请求”、读缓存数据         | `query.fetching@1` 等平台资源                | [平台查询资源](#平台查询资源)             |
+| 接口成功后提示、失败时回滚                      | `query:*`、`mutation:*` 事件                 | [请求生命周期事件](#请求生命周期事件)     |
+| 列表滚到底加载下一页；数据就绪前挂起渲染        | `mode: 'infinite'`、`'suspense'`             | [读取模式](#读取模式)                     |
+| 购物车、会话用自己的 store，界面直接读写它      | `defineStateStore`、`composeStore`           | [接入自己的 store](#接入自己的-store)     |
+| 一次点击改同一状态的几处，只通知一次            | `state.patch@1`、`applyStatePatch`           | [切片更新](#切片更新statepatch1)          |
+| 让某一步在空闲时、下一帧或让出主线程后才运行    | 步骤的 `schedule`、`defineScheduler`         | [效果调度](#效果调度步骤的-schedule)      |
+| 在 effect 里得到地址和状态路径的类型提示        | `IPartTypeRegistry`                          | [生成的类型](#生成的类型)                 |
+| 入口怎么写才最短                                | `createPartHost`、`host.ready`、`host.mount` | [入口装配](#入口装配)                     |
+| 给插件开放可调选项，并允许在多处配置            | `definePartPluginFactory`                    | [插件工厂与选项](#插件工厂与选项)         |
+| 几个插件总是一起装、一起卸                      | `definePluginGroup`                          | [插件组](#插件组)                         |
+| 让 CLI 和浏览器看到同一份目录，开发成员不进生产 | `defineProject`                              | [项目定义](#项目定义)                     |
+| 等远端版本装好再挂载                            | 插件 `ready`、`host.ready()`                 | [就绪](#就绪)                             |
+| 运行中改一个插件的选项                          | `host.configure`、`host.options`             | [运行中修改选项](#运行中修改选项)         |
+| 插件要定义一种新的目录条目                      | `kinds`、`extensions`、`catalog.byKind`      | [扩展种类](#扩展种类)                     |
+| Feature 的登记方法要确认调用方是哪个插件        | `onInstall` 的 `owner`、`assertOwner`        | [所有者凭证](#所有者凭证)                 |
+| 编辑器要列出蓝图、读原文、由地址找蓝图          | `blueprint.list`、`document`、`blueprintOf`  | [读取已装入的蓝图](#读取已装入的蓝图)     |
+| 卸载一个插件，依赖它的部件暂时不可用            | `host.unUse`                                 | [插件替换与卸载](#插件替换与卸载)         |
 
 ## 入口装配
 
@@ -136,7 +136,10 @@ const remove = defineEffect({
   id: 'remove-row@1',
   run: (event, ctx) => {
     const rows = ctx.state.read('page.rows') as { id: string }[]
-    ctx.state.write('page.rows', rows.filter((row) => row.id !== event.itemKey))
+    ctx.state.write(
+      'page.rows',
+      rows.filter((row) => row.id !== event.itemKey)
+    )
   }
 })
 ```
@@ -163,7 +166,11 @@ const confirm = defineModifier({
   id: 'confirm@1',
   eventKinds: ['dom'],
   placement: false,
-  create: () => ({ handle: (event, next) => { if (window.confirm('确定？')) next() } })
+  create: () => ({
+    handle: (event, next) => {
+      if (window.confirm('确定？')) next()
+    }
+  })
 })
 ```
 
@@ -176,7 +183,13 @@ const card = defineFragment({
   id: 'card@1',
   args: z.object({ title: z.string() }),
   slots: ['body'],
-  node: { tag: 'box@1', children: [{ tag: 'text@1', id: 'heading', facets: { props: { text: { $prop: 'title' } } } }, { $slot: 'body' }] }
+  node: {
+    tag: 'box@1',
+    children: [
+      { tag: 'text@1', id: 'heading', facets: { props: { text: { $prop: 'title' } } } },
+      { $slot: 'body' }
+    ]
+  }
 })
 ```
 
@@ -193,9 +206,14 @@ const orders = defineResource({
   id: 'orders@1',
   params: z.object({ status: z.string() }),
   deps: { http: httpPlugin.getFeature('http') },
-  load: (params, { features, signal }) => features.http.request({ path: '/orders', query: params, signal }),
+  load: (params, { features, signal }) =>
+    features.http.request({ path: '/orders', query: params, signal }),
   commands: {
-    create: { args: z.object({ customer: z.string().min(1) }), run: (args, { features }) => features.http.request({ method: 'POST', path: '/orders', body: args }) }
+    create: {
+      args: z.object({ customer: z.string().min(1) }),
+      run: (args, { features }) =>
+        features.http.request({ method: 'POST', path: '/orders', body: args })
+    }
   }
 })
 ```
@@ -214,8 +232,22 @@ const ordersApi = defineHttpApi({
   id: 'orders@1',
   baseUrl: 'https://api.example.com',
   operations: {
-    list: { kind: 'read', method: 'GET', path: '/orders', params: { query: ['status'] }, args: { type: 'object', properties: { status: { type: 'string' } } }, tags: ['orders'] },
-    create: { kind: 'write', method: 'POST', path: '/orders', params: { body: 'json' }, args: { type: 'object', properties: { body: { type: 'object' } } }, invalidates: ['orders'] }
+    list: {
+      kind: 'read',
+      method: 'GET',
+      path: '/orders',
+      params: { query: ['status'] },
+      args: { type: 'object', properties: { status: { type: 'string' } } },
+      tags: ['orders']
+    },
+    create: {
+      kind: 'write',
+      method: 'POST',
+      path: '/orders',
+      params: { body: 'json' },
+      args: { type: 'object', properties: { body: { type: 'object' } } },
+      invalidates: ['orders']
+    }
   }
 })
 
@@ -236,7 +268,9 @@ const auth = defineRequestInterceptor({
   stage: 'auth',
   deps: { session: sessionPlugin.getFeature('session') },
   onRequest: (request, { features, meta }) =>
-    (meta as { skipAuth?: boolean } | undefined)?.skipAuth ? request : { ...request, headers: { ...request.headers, authorization: features.session.token() } },
+    (meta as { skipAuth?: boolean } | undefined)?.skipAuth
+      ? request
+      : { ...request, headers: { ...request.headers, authorization: features.session.token() } },
   onError: async (error, request, { retry, features }) => {
     await features.session.refresh()
     return retry(request) // 每个原始请求最多重试 3 次，之后是 REQUEST_RETRY_EXHAUSTED
@@ -264,18 +298,22 @@ const auth = defineRequestInterceptor({
 
 平台插件登记 7 个资源，像普通资源一样绑定，但宿主直接从当前引擎算出，不会开始任何读取：
 
-| 资源 | 参数 | 数据 |
-|---|---|---|
-| `query.fetching@1` | `{ filter? }` | 正在读取的条目数 |
-| `query.mutating@1` | `{ filter?: { mutation, exact, status, predicate } }` | 进行中的写操作数 |
-| `query.mutation-state@1` | `{ filter?, select? }` | 写操作状态列表，有 `select` 推导时逐项转换 |
-| `query.data@1` | `{ target }` 或 `{ filter }` | 某条目的缓存数据；用过滤器时是 `{ resource, params, key, data }` 列表 |
-| `query.state@1` | `{ target }` | 某条目的完整快照（没有缓存时是 `idle`） |
-| `query.restoring@1` | 无 | 引擎是否在恢复持久化缓存 |
-| `query.combine@1` | `{ resources: [{ resource, params }], combine? }` | 合并读取：全部就绪后把快照列表交给 `combine` 推导 |
+| 资源                     | 参数                                                  | 数据                                                                  |
+| ------------------------ | ----------------------------------------------------- | --------------------------------------------------------------------- |
+| `query.fetching@1`       | `{ filter? }`                                         | 正在读取的条目数                                                      |
+| `query.mutating@1`       | `{ filter?: { mutation, exact, status, predicate } }` | 进行中的写操作数                                                      |
+| `query.mutation-state@1` | `{ filter?, select? }`                                | 写操作状态列表，有 `select` 推导时逐项转换                            |
+| `query.data@1`           | `{ target }` 或 `{ filter }`                          | 某条目的缓存数据；用过滤器时是 `{ resource, params, key, data }` 列表 |
+| `query.state@1`          | `{ target }`                                          | 某条目的完整快照（没有缓存时是 `idle`）                               |
+| `query.restoring@1`      | 无                                                    | 引擎是否在恢复持久化缓存                                              |
+| `query.combine@1`        | `{ resources: [{ resource, params }], combine? }`     | 合并读取：全部就绪后把快照列表交给 `combine` 推导                     |
 
 ```json
-{ "$resource": "query.fetching@1", "params": { "filter": { "resource": "orders.list@1" } }, "path": "data" }
+{
+  "$resource": "query.fetching@1",
+  "params": { "filter": { "resource": "orders.list@1" } },
+  "path": "data"
+}
 ```
 
 这些参数按原样读取（其中的 `$derive` 是回调，不在绑定时求值）。每个生命周期事件和每次平台查询效果之后，读取它们的地方都会重算。
@@ -287,7 +325,11 @@ const auth = defineRequestInterceptor({
 ```json
 {
   "events": {
-    "mutation:success": { "filter": { "target": "orders.create@1" }, "handler": "toast.show@1", "args": { "text": "已创建" } }
+    "mutation:success": {
+      "filter": { "target": "orders.create@1" },
+      "handler": "toast.show@1",
+      "args": { "text": "已创建" }
+    }
   }
 }
 ```
@@ -340,12 +382,26 @@ host.state.read('cart.count') // 1：`set` 返回了 count，写入当下就比�
 一次点击常常要改同一份状态的好几处：把某件商品的数量加一、删掉数量为零的、把它挪到最前、标记摘要已改。逐个写 `part.set-state@1` 会通知读取方好几次，中间失败还会留下改了一半的状态。平台效果 `state.patch@1` 把这些改动写成一个有序的操作列表，作为一次事务提交：
 
 ```json
-{ "on": { "click": { "handler": "state.patch@1", "args": { "ops": [
-  { "op": "set", "path": "page.cart.items", "match": { "key": "id", "value": { "$event": "id" } },
-    "at": "qty", "update": { "derive": "cart.increment@1", "args": { "step": 1 } } },
-  { "op": "remove", "path": "page.cart.items", "match": { "key": "qty", "value": 0 } },
-  { "op": "merge", "path": "page.cart.summary", "value": { "dirty": true } }
-] } } } }
+{
+  "on": {
+    "click": {
+      "handler": "state.patch@1",
+      "args": {
+        "ops": [
+          {
+            "op": "set",
+            "path": "page.cart.items",
+            "match": { "key": "id", "value": { "$event": "id" } },
+            "at": "qty",
+            "update": { "derive": "cart.increment@1", "args": { "step": 1 } }
+          },
+          { "op": "remove", "path": "page.cart.items", "match": { "key": "qty", "value": 0 } },
+          { "op": "merge", "path": "page.cart.summary", "value": { "dirty": true } }
+        ]
+      }
+    }
+  }
+}
 ```
 
 - **五种操作：** `set`（写 `value`，或写 `update` 推导算出的值）、`merge`（浅合并一个对象，目标不存在时按 `{}`）、`remove`（删键，或删掉定位到的数组元素；不存在时什么都不做）、`insert`（插入数组，`before`/`after`/`index` 指定位置，缺省追加）、`move`（把 `from` 定位的元素移到 `to`）。
@@ -362,14 +418,14 @@ host.state.read('cart.count') // 1：`set` 返回了 count，写入当下就比�
 
 链的每一步（处理器、`then` 步骤、`catch` 步骤）可以写 `schedule`，决定这一步什么时候开始。宿主先等到这个时机，再求值这一步的 `when` 与 `args`，所以读到的 `$state` 是等待之后的值。
 
-| 写法 | 什么时候开始 |
-| --- | --- |
-| `"sync"`（缺省） | 立即，不经过调度服务，行为与不写相同 |
-| `"microtask"` | 当前同步代码之后 |
+| 写法                                                        | 什么时候开始                                                           |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `"sync"`（缺省）                                            | 立即，不经过调度服务，行为与不写相同                                   |
+| `"microtask"`                                               | 当前同步代码之后                                                       |
 | `{ "mode": "task", "priority": "background", "delay": 50 }` | 作为按优先级排队的任务；`priority` 缺省 `user-visible`，`delay` 缺省 0 |
-| `"frame"` | 下一帧之前 |
-| `{ "mode": "idle", "timeout": 2000 }` | 浏览器空闲时，最迟 `timeout` 毫秒 |
-| `"yield"` | 先把主线程让出一次 |
+| `"frame"`                                                   | 下一帧之前                                                             |
+| `{ "mode": "idle", "timeout": 2000 }`                       | 浏览器空闲时，最迟 `timeout` 毫秒                                      |
+| `"yield"`                                                   | 先把主线程让出一次                                                     |
 
 - **取消：** 等待带着链的 signal；宿主换代、蓝图卸载、`restart` 重新触发时已排队的步骤不再运行，链以原样的 `AbortError` 结束，不进 `catch`。
 - **调度服务：** 宿主只定义接口 `IPartScheduler`（插件名 `part:scheduler`）。缺省实现不依赖浏览器：`microtask` 用 `queueMicrotask`，其余用 `setTimeout`，`frame`、`idle`、`yield` 与 `task` 的优先级都是退回做法，每个宿主每种（模式，退回做法）报告一次 `SCHEDULE_FALLBACK`（只报告，不改变结果）。`@migaia/part-plugin-dom` 缺省装上浏览器实现；`defineScheduler` 定义自己的实现，两个同时装报 `SCHEDULER_CONFLICT`，`host.replace(SCHEDULER_PLUGIN, other)` 更换时旧实现上已开始的等待照常完成。
@@ -394,9 +450,14 @@ host.state.read('cart.count') // 1：`set` 返回了 count，写入当下就比�
 需要选项的插件用 `definePartPluginFactory` 定义：
 
 ```ts
-import { defineEffect, definePart, definePartPluginFactory, type IPartPluginBody } from '@migaia/part-host'
+import {
+  defineEffect,
+  definePart,
+  definePartPluginFactory,
+  type IPartPluginBody
+} from '@migaia/part-host'
 
-/** notice 插件的选项。 */
+/** Notice 插件的选项。 */
 type INoticeOptions = { readonly durationMs: number; readonly position: 'top' | 'bottom' }
 
 const noticePart = definePart({ id: 'notice@1' })
@@ -409,7 +470,11 @@ function noticeBody(options: INoticeOptions): IPartPluginBody {
       defineEffect({
         id: 'notice.show@1',
         run: (event, ctx) =>
-          ctx.state.write('page.notice', { text: event.detail, position: options.position, until: Date.now() + options.durationMs })
+          ctx.state.write('page.notice', {
+            text: event.detail,
+            position: options.position,
+            until: Date.now() + options.durationMs
+          })
       })
     ]
   }
@@ -479,7 +544,13 @@ import type { IPartomSettings } from '@migaia/partom-cli'
 
 export default defineProject({
   name: 'site',
-  plugins: [layoutsPlugin(), routerPlugin(), httpPlugin({ baseUrl: '/api/' }), apiPlugin(), sitePlugin],
+  plugins: [
+    layoutsPlugin(),
+    routerPlugin(),
+    httpPlugin({ baseUrl: '/api/' }),
+    apiPlugin(),
+    sitePlugin
+  ],
   dev: [studioPlugin()],
   partom: { blueprints: ['src/blueprints/*.blueprint.json5'] } satisfies IPartomSettings
 })
@@ -526,7 +597,12 @@ await host.configure('notice', { position: 'top' })
 definePartPlugin({
   name: 'widgets',
   kinds: { 'widget-template': { required: ['layout'] } }, // 这种定义除通用字段外必须有 layout
-  extensions: [{ descriptor: { kind: 'widget-template', id: 'kpi-card@1', layout: 'grid' }, value: renderKpiCard }]
+  extensions: [
+    {
+      descriptor: { kind: 'widget-template', id: 'kpi-card@1', layout: 'grid' },
+      value: renderKpiCard
+    }
+  ]
 })
 
 host.catalog.byKind('widget-template') // 按登记顺序列出可用的该种定义
@@ -592,7 +668,8 @@ host.blueprint.blueprintOf('site/outlet') // 静态地址所在蓝图的 id，�
 
 ```ts
 const stop = host.catalog.subscribe((change) => {
-  for (const entry of [...change.added, ...change.replaced]) palette.put(entry.id, host.catalog.get(entry.id))
+  for (const entry of [...change.added, ...change.replaced])
+    palette.put(entry.id, host.catalog.get(entry.id))
   for (const entry of change.removed) palette.drop(entry.id)
 })
 ```
@@ -667,8 +744,17 @@ const stop = host.catalog.subscribe((change) => {
 元数据用平台事件 `part:error` 处理错误，例如显示提示：
 
 ```json
-{ "tag": "app-shell@1", "facets": { "events": {
-  "part:error": { "handler": "toast.show@1", "args": { "message": { "$event": "error.message" } } } } } }
+{
+  "tag": "app-shell@1",
+  "facets": {
+    "events": {
+      "part:error": {
+        "handler": "toast.show@1",
+        "args": { "message": { "$event": "error.message" } }
+      }
+    }
+  }
+}
 ```
 
 - 只分派给已挂载的根蓝图的根节点订阅，按挂载顺序；已装入未挂载的蓝图不响应。
@@ -704,7 +790,6 @@ pnpm --filter @migaia/part-host run lint
 pnpm --filter @migaia/part-host run typecheck
 pnpm --filter @migaia/part-host run test
 ```
-
 
 ## 使用国际化（`defineMessages` / `defineLocales` / `part.locale.set@1` / `part.i18n.error@1`）
 

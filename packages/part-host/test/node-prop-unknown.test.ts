@@ -46,7 +46,11 @@ async function unknownPropFindings(
     'stores/copy.ts',
     `import { defineStore } from '@migaia/part-host'\nexport default defineStore({ initial: { caption: 'Hi' } })\n`
   )
-  put(root, 'fragments/boxed.json', JSON.stringify({ id: 'boxed', props: fragmentProps, root: fragmentNode }))
+  put(
+    root,
+    'fragments/boxed.json',
+    JSON.stringify({ id: 'boxed', props: fragmentProps, root: fragmentNode })
+  )
   put(root, 'pages/home.json', JSON.stringify({ id: 'home', route: '/', root: pageNode }))
   return checkProject(await scanProject(root)).filter(
     (finding) => finding.code === 'NODE_PROP_UNKNOWN'
