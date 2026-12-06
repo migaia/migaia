@@ -151,6 +151,29 @@ describe('governance ship', () => {
   })
 })
 
+describe('governance ship of a missing asset', () => {
+  test('is refused as not found and stores nothing', async () => {
+    /** In-process catalog. */
+    const h = await Harness.open({ catalogFacts: true })
+    try {
+      /** Owner. */
+      const s = await setup(h)
+      /** Ship of an asset never saved. */
+      const answer = await ship(h, s, { channel: 'prod', dryRun: true })
+      expect(answer.status).toBe(404)
+      expect(answer.body.error?.code).toBe('ASSET_NOT_FOUND')
+      /** Real ship of it. */
+      const real = await ship(h, s, { channel: 'prod' })
+      expect(real.status).toBe(404)
+      /** Stored assets. */
+      const listed = await h.call('governance.list', {}, { session: s.session, tenant: s.tenant })
+      expect(listed.body.output.items).toEqual([])
+    } finally {
+      await h.close()
+    }
+  })
+})
+
 describe('text line diff', () => {
   test('marks only the changed middle with up to two unchanged lines around it', () => {
     /** Before text. */
