@@ -51,7 +51,7 @@ export type ICatalogAnswer = {
   readonly body: unknown
   /** Error code of a coded refusal. */
   readonly code?: string
-  /** True when the answer ends the editor session (AUTH_REQUIRED or `Part-Session-Clear`). */
+  /** True when the answer ends the editor session (AUTH_REQUIRED or `TS-Session-Clear`). */
   readonly ended: boolean
 }
 
@@ -78,7 +78,7 @@ async function decode(response: Response): Promise<ICatalogAnswer> {
   }
 }
 
-/** Request headers kept when forwarding (everything else, including `Part-*`, is dropped). */
+/** Request headers kept when forwarding (everything else, including `TS-*`, is dropped). */
 const KEPT_HEADERS = ['content-type', 'accept'] as const
 
 /** Calls to the catalog with the app client credential, on behalf of a session. */

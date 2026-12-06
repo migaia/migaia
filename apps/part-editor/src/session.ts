@@ -26,7 +26,7 @@ export function clearCookie(): string {
   return `${SESSION_COOKIE}=; ${COOKIE_ATTRIBUTES}; Max-Age=0`
 }
 
-/** Cookie re-issue for a sliding answer (`Part-Session-Max-Age`), or no header. */
+/** Cookie re-issue for a sliding answer (`TS-Session-Max-Age`), or no header. */
 export function slideHeaders(session: string, answer: Response): Record<string, string> {
   /** New max age. */
   const maxAge = answer.headers.get(CatalogHeader.sessionMaxAge)

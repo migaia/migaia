@@ -18,6 +18,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Server, ServerWebSocket } from 'bun'
+import { TS_BROWSER_RESPONSE_HEADERS, TsHeader } from '@migaia/part-contract'
 import type { IEditorBinding } from '@migaia/part-contract/commands'
 import { buildAppClientBundle, normalizeUiLocale } from '@migaia/part-host'
 import {
@@ -190,8 +191,14 @@ const STRIPPED_PROXY_RESPONSE_HEADERS = new Set([
   'set-cookie'
 ])
 
-/** Response headers that never reach the browser. */
-const HIDDEN_HEADER_PREFIX = 'part-'
+/**
+ * Service response headers that never reach the browser: every `TS-` header except the ones a
+ * frontend reads (failure code, fallback message, request id). The session token is among the
+ * hidden.
+ */
+const HIDDEN_HEADERS: ReadonlySet<string> = new Set(
+  Object.values(TsHeader).filter((name) => !TS_BROWSER_RESPONSE_HEADERS.includes(name))
+)
 
 /** Canonical `<org>/<project>` identifier declared in `apps/part-editor/metadata/part.project.json`. */
 const STUDIO_PROJECT_ID = 'platform/studio'
@@ -477,16 +484,12 @@ function rewritePreviewUrls(payload: unknown, devOrigin?: string): unknown {
   return copy
 }
 
-/** Copy of a catalog answer for the browser without `Part-*` and cookie headers. */
+/** Copy of a catalog answer for the browser without the hidden `TS-` headers and cookie headers. */
 function toBrowser(answer: ICatalogAnswer, extra: Readonly<Record<string, string>>): Response {
   /** Browser headers. */
   const headers = new Headers()
   for (const [name, value] of answer.response.headers)
-    if (
-      !name.startsWith(HIDDEN_HEADER_PREFIX) &&
-      name !== 'set-cookie' &&
-      name !== 'content-length'
-    )
+    if (!HIDDEN_HEADERS.has(name) && name !== 'set-cookie' && name !== 'content-length')
       headers.set(name, value)
   for (const [name, value] of Object.entries(extra)) headers.set(name, value)
   return new Response(answer.response.body, { status: answer.response.status, headers })
