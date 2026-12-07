@@ -1,7 +1,8 @@
 /**
  * Page settings as edit commands: `set-page` writes one top-level page field with an undo value and
  * refuses fields it does not own; `set-i18n-text` binds the page title and description meta to
- * messages; the root node's `stores` layer is edited by `set-layer`.
+ * messages; the root node's `stores` layer and the context a node provides are edited by
+ * `set-layer`.
  */
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -167,5 +168,31 @@ describe('page-level stores', () => {
     })
     expect((home().root as { stores?: unknown }).stores).toEqual(['cart'])
     expect(result.previousValue).toBeNull()
+  })
+})
+
+describe('context provider', () => {
+  it('sets and clears the context a node provides with set-layer', () => {
+    executeEditCommand(root, 'set-layer', {
+      page: 'home',
+      nodeId: 'root',
+      layer: 'context',
+      value: 'session'
+    })
+    expect((home().root as { context?: unknown }).context).toBe('session')
+    const cleared = executeEditCommand(root, 'set-layer', {
+      page: 'home',
+      nodeId: 'root',
+      layer: 'context',
+      value: null
+    })
+    expect((home().root as { context?: unknown }).context).toBeUndefined()
+    expect(cleared.previousValue).toBe('session')
+  })
+
+  it('refuses a context value that is not a unit id', () => {
+    expect(
+      codeOf('set-layer', { page: 'home', nodeId: 'root', layer: 'context', value: { id: 'x' } })
+    ).toBe('EDIT_INVALID_COMMAND')
   })
 })
