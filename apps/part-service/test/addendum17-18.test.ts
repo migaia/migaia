@@ -19,7 +19,7 @@ function b64(text: string): string {
 }
 
 describe('Addendum 17 & 18 catalog endpoints: Material Center + Integration Registry', () => {
-  it('lists all 25 taxonomy kinds, enables ECharts, refuses disable when referenced, and applies/undoes platform upgrade offers', async () => {
+  it('lists all 26 taxonomy kinds, enables ECharts, refuses disable when referenced, and applies/undoes platform upgrade offers', async () => {
     const h = await Harness.open({ catalogFacts: true, dev: true })
     open.push(h)
     const owner = await h.signup('owner@example.com', 'Owner')
@@ -54,7 +54,7 @@ describe('Addendum 17 & 18 catalog endpoints: Material Center + Integration Regi
     expect(platItems.find((i) => i.id === 'echarts')?.packages.echarts).toBe('6.1.0')
     expect(platItems.find((i) => i.id === 'three')?.packages.three).toBe('0.187.0')
 
-    // 2. Material Center lists all 25 taxonomy kinds and project units + detail with source & contract.
+    // 2. Material Center lists all 26 taxonomy kinds and project units + detail with source & contract.
     const mcRes = await h.request('GET', `${base}/material-center`, undefined, {
       session: owner.session
     })
@@ -65,6 +65,12 @@ describe('Addendum 17 & 18 catalog endpoints: Material Center + Integration Regi
     }
     expect(mc.taxonomy).toHaveLength(26)
     expect(mc.items.some((i) => i.address === 'store:orders-state')).toBe(true)
+    // Part items carry their major and how many usages are still on an older major.
+    expect(
+      mc.items.find((i) => i.kind === 'part') as
+        | { major?: number; outdatedUsages?: number }
+        | undefined
+    ).toMatchObject({ major: 1, outdatedUsages: 0 })
 
     const detailRes = await h.request(
       'GET',

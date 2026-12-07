@@ -39,3 +39,53 @@ export function migrationProject(partConfig: string, children: readonly unknown[
   }
   return root
 }
+
+/** Major 2 `stat-card` whose step renames `title` to `heading`. */
+export const STAT_CARD_V2 = `{ component: 'StatCard', props: { heading: 'string' }, events: [], major: 2, migrations: [{ from: 1, ops: [{ rename: { from: 'title', to: 'heading' } }] }] }`
+
+/**
+ * Creates a project like `migrationProject` with `stat-card` defined by `partConfig`, an empty home
+ * page, and the extra `files` (relative path to text).
+ */
+export function treeProject(partConfig: string, files: Readonly<Record<string, string>>): string {
+  /** Project root with an empty home page. */
+  const root = migrationProject(partConfig, [])
+  for (const [rel, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(root, rel)), { recursive: true })
+    writeFileSync(join(root, rel), text)
+  }
+  return root
+}
+
+/** Fragment `kpi` holding one `stat-card` node `kpi-card` with `props`. */
+export function kpiFragment(props: Readonly<Record<string, unknown>>): string {
+  return `${JSON.stringify(
+    {
+      id: 'kpi',
+      root: {
+        id: 'kpi-root',
+        part: 'box',
+        children: [{ id: 'kpi-card', part: 'stat-card', props }]
+      }
+    },
+    null,
+    2
+  )}\n`
+}
+
+/** Layout `shell` whose tree holds one `stat-card` node `shell-card` with `title` set. */
+export const SHELL_LAYOUT = `import { defineLayout } from '@migaia/part-host'
+
+/** Shell layout: a stat card above the content slot. */
+export default defineLayout({
+  slots: { content: { required: true } },
+  root: {
+    id: 'shell-root',
+    part: 'box',
+    children: [
+      { id: 'shell-card', part: 'stat-card', props: { title: 'Revenue' } },
+      { slot: 'content' }
+    ]
+  }
+})
+`
