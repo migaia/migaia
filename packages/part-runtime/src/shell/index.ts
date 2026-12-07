@@ -31,6 +31,7 @@ export {
   writePersistedLocale
 } from './intl.ts'
 export {
+  observeAppErrors,
   openAppDialog,
   registerDialogSink,
   registerErrorSink,

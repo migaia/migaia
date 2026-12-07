@@ -27,6 +27,12 @@ export type IAppDialogRequest = {
 /** Async dialog handler registered by a root shell dialog host provider; cancel resolves `null`. */
 export type IAppDialogSink = (request: IAppDialogRequest) => Promise<unknown | null>
 
+/**
+ * Observers of every unmatched application error (dev tools reporting preview problems). They do
+ * not take part in handling: a mounted sink or the runtime fallback still receives the error.
+ */
+const errorObservers = new Set<IAppErrorSink>()
+
 /** Registered error outlet sinks (insertion-ordered Set for safe StrictMode mount/unmount). */
 const errorSinks = new Set<IAppErrorSink>()
 
@@ -87,6 +93,17 @@ export function registerErrorSink(fn: IAppErrorSink): () => void {
 }
 
 /**
+ * Registers an observer of every unmatched application error; it never changes where the error
+ * goes. Returns a callback that detaches only this observer.
+ */
+export function observeAppErrors(fn: IAppErrorSink): () => void {
+  errorObservers.add(fn)
+  return () => {
+    errorObservers.delete(fn)
+  }
+}
+
+/**
  * Reports an unmatched application error to the registered shell error sink(s), resolving its
  * localized message via `i18n` when provided. Falls back to `reportError` if no sink is
  * registered.
@@ -94,6 +111,13 @@ export function registerErrorSink(fn: IAppErrorSink): () => void {
 export function reportAppError(error: unknown, i18n?: IErrorLocalizer): void {
   /** Error payload with optional i18n message resolution applied. */
   const payload = localizeErrorPayload(error, i18n)
+  for (const observer of errorObservers) {
+    try {
+      observer(payload)
+    } catch {
+      /* an observer never changes the report it watches */
+    }
+  }
   if (errorSinks.size === 0) {
     reportError(payload)
     return
