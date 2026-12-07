@@ -154,6 +154,11 @@ export const PreviewFallbackText = {
 
 /** Canonical server-side HTTP error messages and diagnostic log prefixes for `EditorServer`. */
 export const ServerText = {
+  /**
+   * JSON `error` returned with HTTP 404 for a studio API route or preview helper that does not
+   * exist.
+   */
+  notFound: 'Not found',
   /** JSON `error` returned with HTTP 502 when catalog `auth.logout` cannot be reached. */
   catalogLogoutFailed: 'Catalog logout request failed',
   /** JSON `error` returned with HTTP 400 when `mode=local` passes a non-loopback origin. */

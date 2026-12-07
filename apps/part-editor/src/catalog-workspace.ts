@@ -56,7 +56,7 @@ import { writePreviewRuntimeEntries } from './catalog-workspace-preview.ts'
 import { editBackupPaths, pageSourcePath } from './edit-backup.ts'
 import { editResponseMeta } from './edit-response.ts'
 import type { CatalogLink, ICatalogAnswer } from './forward.ts'
-import { PREVIEW_PREFIX, PREVIEW_UNAVAILABLE_HTML, ServerText } from './text.ts'
+import { PREVIEW_PREFIX, ServerText } from './text.ts'
 
 /** Pattern matching relative sibling library paths like `'../ui-lib'` in `part.config.ts`. */
 const SIBLING_LIB_PATTERN = /['"]\.\.\/([a-zA-Z0-9._-]+)['"]/g
@@ -907,7 +907,7 @@ export class CatalogWorkspaceManager {
       url.pathname === `${PREVIEW_PREFIX}/part-preview` ||
       url.pathname === `${PREVIEW_PREFIX}/part-preview.js`
     ) {
-      return json({ error: 'Not found' }, 404)
+      return json({ error: ServerText.notFound }, 404)
     }
     const requestedPart = url.searchParams.get('part-preview')
     if (requestedPart !== null) {
@@ -1099,7 +1099,7 @@ export class CatalogWorkspaceManager {
       )
     }
 
-    return new Response(PREVIEW_UNAVAILABLE_HTML, { status: 404 })
+    return json({ error: ServerText.notFound }, 404)
   }
 
   /**
