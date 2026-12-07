@@ -110,6 +110,13 @@ describe('service MCP endpoint', () => {
     /** Notification. */
     const note = await rpc({ jsonrpc: '2.0', method: 'notifications/initialized' })
     expect(note.status).toBe(202)
+    /** Another notification. */
+    const cancelled = await rpc({
+      jsonrpc: '2.0',
+      method: 'notifications/cancelled',
+      params: { requestId: 3 }
+    })
+    expect(cancelled.status).toBe(202)
 
     /** Body that is not JSON. */
     const bad = await org.h.request('POST', `${base}/mcp`, '{not json', {

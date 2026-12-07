@@ -49,7 +49,8 @@ async function listed(root: string, readOnly: boolean): Promise<string[]> {
     { jsonrpc: '2.0', id: 1, method: 'tools/list' },
     { readOnly }
   )
-  return (res?.result as { readonly tools: readonly { readonly name: string }[] }).tools.map(
+  if (res === undefined) throw new Error('tools/list returned no response')
+  return (res.result as { readonly tools: readonly { readonly name: string }[] }).tools.map(
     (tool) => tool.name
   )
 }
