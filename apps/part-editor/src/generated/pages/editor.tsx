@@ -101,6 +101,8 @@ import {
   useDerive_data_view,
   store_project,
   type IState_project,
+  useDerive_request_form_view,
+  run_save_resource_request,
   useDerive_integrations_view,
   run_integrations_action,
   run_graph_toggle_kind,
@@ -19810,12 +19812,491 @@ const Node_source_list = memo(function Node_source_list() {
   )
 })
 
+/** Node "request-form-title" · part shadcn:text · pages/editor.json */
+const Node_request_form_title = memo(function Node_request_form_title() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      text={t('studio:requestTitle')}
+      className={'text-[11px] font-medium text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "request-pick-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_request_pick_trigger = memo(function Node_request_pick_trigger() {
+  const t = useT(i18n)
+  const attr_aria_label = t('studio:requestPick')
+  const attrs = useMemo(
+    () => ({ 'aria-label': attr_aria_label, 'data-testid': 'request-pick' }),
+    [attr_aria_label]
+  )
+  return (
+    <Part_shadcn_select_trigger size={'default'} attrs={attrs} className={'h-8 w-full text-xs'} />
+  )
+})
+
+/** Node "request-pick-option" · part shadcn:select-item · pages/editor.json */
+const Node_request_pick_option = memo(function Node_request_pick_option(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+      className={'text-xs'}
+    />
+  )
+})
+
+/** Node "request-pick-options" · part shadcn:select-content · pages/editor.json */
+const Node_request_pick_options = memo(function Node_request_pick_options() {
+  const tplRows = (useDerive_request_form_view() as any)?.['picks']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_request_pick_option
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "request-pick" · part shadcn:select · pages/editor.json */
+const Node_request_pick = memo(function Node_request_pick() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_value = (useDerive_request_form_view() as any)?.['pick']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_change.current
+    try {
+      await run_save_resource_request({ pick: detail })
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_select disabled={bind_disabled} value={bind_value} onChange={onChange}>
+      <Node_request_pick_trigger />
+      <Node_request_pick_options />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "request-resource-label" · part shadcn:text · pages/editor.json */
+const Node_request_resource_label = memo(function Node_request_resource_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      text={t('studio:requestResource')}
+      className={'text-[11px] font-medium text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "request-resource-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_request_resource_trigger = memo(function Node_request_resource_trigger() {
+  const t = useT(i18n)
+  const attr_aria_label = t('studio:requestResource')
+  const attrs = useMemo(
+    () => ({ 'aria-label': attr_aria_label, 'data-testid': 'request-resource' }),
+    [attr_aria_label]
+  )
+  return (
+    <Part_shadcn_select_trigger size={'default'} attrs={attrs} className={'h-8 w-full text-xs'} />
+  )
+})
+
+/** Node "request-resource-option" · part shadcn:select-item · pages/editor.json */
+const Node_request_resource_option = memo(function Node_request_resource_option(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+      className={'text-xs'}
+    />
+  )
+})
+
+/** Node "request-resource-options" · part shadcn:select-content · pages/editor.json */
+const Node_request_resource_options = memo(function Node_request_resource_options() {
+  const tplRows = (useDerive_request_form_view() as any)?.['resources']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_request_resource_option
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "request-resource" · part shadcn:select · pages/editor.json */
+const Node_request_resource = memo(function Node_request_resource() {
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_value = (useDerive_request_form_view() as any)?.['resource']
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('requestResource', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_select disabled={bind_disabled} value={bind_value} onChange={onChange}>
+      <Node_request_resource_trigger />
+      <Node_request_resource_options />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "request-op-label" · part shadcn:text · pages/editor.json */
+const Node_request_op_label = memo(function Node_request_op_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      text={t('studio:requestOp')}
+      className={'text-[11px] font-medium text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "request-op" · part shadcn:input · pages/editor.json */
+const Node_request_op = memo(function Node_request_op() {
+  const t = useT(i18n)
+  const bind_value = (useDerive_request_form_view() as any)?.['op']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:requestOp')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('requestOp', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_input
+      testId={'request-op'}
+      placeholder={t('studio:requestOpPlaceholder')}
+      value={bind_value}
+      disabled={bind_disabled}
+      attrs={attrs}
+      className={'h-8 font-mono text-xs'}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "request-method-label" · part shadcn:text · pages/editor.json */
+const Node_request_method_label = memo(function Node_request_method_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      text={t('studio:requestMethod')}
+      className={'text-[11px] font-medium text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "request-method-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_request_method_trigger = memo(function Node_request_method_trigger() {
+  const t = useT(i18n)
+  const attr_aria_label = t('studio:requestMethod')
+  const attrs = useMemo(
+    () => ({ 'aria-label': attr_aria_label, 'data-testid': 'request-method' }),
+    [attr_aria_label]
+  )
+  return (
+    <Part_shadcn_select_trigger size={'default'} attrs={attrs} className={'h-8 w-full text-xs'} />
+  )
+})
+
+/** Node "request-method-option" · part shadcn:select-item · pages/editor.json */
+const Node_request_method_option = memo(function Node_request_method_option(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+      className={'text-xs'}
+    />
+  )
+})
+
+/** Node "request-method-options" · part shadcn:select-content · pages/editor.json */
+const Node_request_method_options = memo(function Node_request_method_options() {
+  const tplRows = (useDerive_request_form_view() as any)?.['methods']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_request_method_option
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "request-method" · part shadcn:select · pages/editor.json */
+const Node_request_method = memo(function Node_request_method() {
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_value = (useDerive_request_form_view() as any)?.['method']
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('requestMethod', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_select disabled={bind_disabled} value={bind_value} onChange={onChange}>
+      <Node_request_method_trigger />
+      <Node_request_method_options />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "request-path-label" · part shadcn:text · pages/editor.json */
+const Node_request_path_label = memo(function Node_request_path_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      text={t('studio:requestPath')}
+      className={'text-[11px] font-medium text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "request-path" · part shadcn:input · pages/editor.json */
+const Node_request_path = memo(function Node_request_path() {
+  const t = useT(i18n)
+  const bind_value = (useDerive_request_form_view() as any)?.['path']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:requestPath')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('requestPath', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_input
+      testId={'request-path'}
+      placeholder={t('studio:requestPathPlaceholder')}
+      value={bind_value}
+      disabled={bind_disabled}
+      attrs={attrs}
+      className={'h-8 font-mono text-xs'}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "request-params-label" · part shadcn:text · pages/editor.json */
+const Node_request_params_label = memo(function Node_request_params_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      text={t('studio:requestParams')}
+      className={'text-[11px] font-medium text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "request-params" · part shadcn:input · pages/editor.json */
+const Node_request_params = memo(function Node_request_params() {
+  const t = useT(i18n)
+  const bind_value = (useDerive_request_form_view() as any)?.['params']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:requestParams')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('requestParams', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_input
+      testId={'request-params'}
+      placeholder={t('studio:requestParamsPlaceholder')}
+      value={bind_value}
+      disabled={bind_disabled}
+      attrs={attrs}
+      className={'h-8 font-mono text-xs'}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "request-read-label" · part shadcn:text · pages/editor.json */
+const Node_request_read_label = memo(function Node_request_read_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      text={t('studio:requestRead')}
+      className={'text-[11px] font-medium text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "request-read" · part shadcn:switch · pages/editor.json */
+const Node_request_read = memo(function Node_request_read() {
+  const t = useT(i18n)
+  const bind_checked = (useDerive_request_form_view() as any)?.['read']
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:requestRead')
+  const attrs = useMemo(
+    () => ({ 'aria-label': attr_aria_label, 'data-testid': 'request-read' }),
+    [attr_aria_label]
+  )
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('requestRead', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_switch
+      checked={bind_checked}
+      disabled={bind_disabled}
+      attrs={attrs}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "request-read-row" · part shadcn:stack · pages/editor.json */
+const Node_request_read_row = memo(function Node_request_read_row() {
+  return (
+    <Part_shadcn_stack direction={'row'} justify={'between'} align={'center'} gap={'2'}>
+      <Node_request_read_label />
+      <Node_request_read />
+    </Part_shadcn_stack>
+  )
+})
+
+const ATTRS_request_save = { 'data-testid': 'request-save' } as const
+/** Node "request-save" · part shadcn:button · pages/editor.json */
+const Node_request_save = memo(function Node_request_save() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const genRef_press = useRef(0)
+  const onPress = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_press.current
+    try {
+      await run_save_resource_request({ save: true })
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_button
+      size={'sm'}
+      variant={'outline'}
+      label={t('studio:requestSave')}
+      disabled={bind_disabled}
+      attrs={ATTRS_request_save}
+      className={'h-7 justify-start px-2 text-xs'}
+      onPress={onPress}
+    />
+  )
+})
+
+const ATTRS_request_error = { 'data-testid': 'request-error' } as const
+/** Node "request-error" · part shadcn:text · pages/editor.json */
+const Node_request_error = memo(function Node_request_error() {
+  const cond_0 = (useDerive_request_form_view() as any)?.['error']
+  const bind_text = (useDerive_request_form_view() as any)?.['error']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_text
+      text={bind_text}
+      attrs={ATTRS_request_error}
+      className={'text-[11px] text-destructive'}
+    />
+  )
+})
+
+const ATTRS_request_form = { 'data-testid': 'request-form' } as const
+/** Node "request-form" · part shadcn:stack · pages/editor.json */
+const Node_request_form = memo(function Node_request_form() {
+  const cond_0 = (useDerive_request_form_view() as any)?.['showForm']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack gap={'1.5'} attrs={ATTRS_request_form}>
+      <Node_request_form_title />
+      <Node_request_pick />
+      <Node_request_resource_label />
+      <Node_request_resource />
+      <Node_request_op_label />
+      <Node_request_op />
+      <Node_request_method_label />
+      <Node_request_method />
+      <Node_request_path_label />
+      <Node_request_path />
+      <Node_request_params_label />
+      <Node_request_params />
+      <Node_request_read_row />
+      <Node_request_save />
+      <Node_request_error />
+    </Part_shadcn_stack>
+  )
+})
+
 /** Node "sources-section" · part shadcn:section · pages/editor.json */
 const Node_sources_section = memo(function Node_sources_section() {
   return (
     <Part_shadcn_section>
       <Node_sources_section_title />
       <Node_source_list />
+      <Node_request_form />
     </Part_shadcn_section>
   )
 })

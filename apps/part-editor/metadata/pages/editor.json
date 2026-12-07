@@ -18326,6 +18326,537 @@
                                 }
                               }
                             ]
+                          },
+                          {
+                            "id": "request-form",
+                            "part": "shadcn:stack",
+                            "when": {
+                              "derive": "request-form-view",
+                              "select": "showForm"
+                            },
+                            "props": {
+                              "gap": "1.5"
+                            },
+                            "data": {
+                              "testid": "request-form"
+                            },
+                            "children": [
+                              {
+                                "id": "request-form-title",
+                                "part": "shadcn:text",
+                                "className": "text-[11px] font-medium text-muted-foreground",
+                                "props": {
+                                  "text": {
+                                    "$t": "studio:requestTitle"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "request-pick",
+                                "part": "shadcn:select",
+                                "props": {},
+                                "bind": {
+                                  "disabled": {
+                                    "derive": "toolbar-view",
+                                    "select": "readOnly"
+                                  },
+                                  "value": {
+                                    "derive": "request-form-view",
+                                    "select": "pick"
+                                  }
+                                },
+                                "on": {
+                                  "change": {
+                                    "steps": [
+                                      {
+                                        "effect": "save-resource-request",
+                                        "args": {
+                                          "pick": {
+                                            "$event": true
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "id": "request-pick-trigger",
+                                    "part": "shadcn:select-trigger",
+                                    "className": "h-8 w-full text-xs",
+                                    "data": {
+                                      "testid": "request-pick"
+                                    },
+                                    "aria": {
+                                      "label": {
+                                        "$t": "studio:requestPick"
+                                      }
+                                    },
+                                    "props": {
+                                      "size": "default"
+                                    }
+                                  },
+                                  {
+                                    "id": "request-pick-options",
+                                    "part": "shadcn:select-content",
+                                    "template": {
+                                      "rows": {
+                                        "derive": "request-form-view",
+                                        "select": "picks"
+                                      },
+                                      "itemKey": "value"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "request-pick-option",
+                                        "part": "shadcn:select-item",
+                                        "className": "text-xs",
+                                        "props": {
+                                          "value": {
+                                            "$item": "value"
+                                          },
+                                          "text": {
+                                            "$item": "label"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "request-resource-label",
+                                "part": "shadcn:text",
+                                "className": "text-[11px] font-medium text-muted-foreground",
+                                "props": {
+                                  "text": {
+                                    "$t": "studio:requestResource"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "request-resource",
+                                "part": "shadcn:select",
+                                "props": {},
+                                "bind": {
+                                  "disabled": {
+                                    "derive": "toolbar-view",
+                                    "select": "readOnly"
+                                  },
+                                  "value": {
+                                    "derive": "request-form-view",
+                                    "select": "resource"
+                                  }
+                                },
+                                "on": {
+                                  "change": {
+                                    "steps": [
+                                      {
+                                        "set": {
+                                          "store": "ui",
+                                          "select": "requestResource"
+                                        },
+                                        "value": {
+                                          "$event": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "id": "request-resource-trigger",
+                                    "part": "shadcn:select-trigger",
+                                    "className": "h-8 w-full text-xs",
+                                    "data": {
+                                      "testid": "request-resource"
+                                    },
+                                    "aria": {
+                                      "label": {
+                                        "$t": "studio:requestResource"
+                                      }
+                                    },
+                                    "props": {
+                                      "size": "default"
+                                    }
+                                  },
+                                  {
+                                    "id": "request-resource-options",
+                                    "part": "shadcn:select-content",
+                                    "template": {
+                                      "rows": {
+                                        "derive": "request-form-view",
+                                        "select": "resources"
+                                      },
+                                      "itemKey": "value"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "request-resource-option",
+                                        "part": "shadcn:select-item",
+                                        "className": "text-xs",
+                                        "props": {
+                                          "value": {
+                                            "$item": "value"
+                                          },
+                                          "text": {
+                                            "$item": "label"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "request-op-label",
+                                "part": "shadcn:text",
+                                "className": "text-[11px] font-medium text-muted-foreground",
+                                "props": {
+                                  "text": {
+                                    "$t": "studio:requestOp"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "request-op",
+                                "part": "shadcn:input",
+                                "className": "h-8 font-mono text-xs",
+                                "aria": {
+                                  "label": {
+                                    "$t": "studio:requestOp"
+                                  }
+                                },
+                                "props": {
+                                  "testId": "request-op",
+                                  "placeholder": {
+                                    "$t": "studio:requestOpPlaceholder"
+                                  }
+                                },
+                                "bind": {
+                                  "value": {
+                                    "derive": "request-form-view",
+                                    "select": "op"
+                                  },
+                                  "disabled": {
+                                    "derive": "toolbar-view",
+                                    "select": "readOnly"
+                                  }
+                                },
+                                "on": {
+                                  "change": {
+                                    "steps": [
+                                      {
+                                        "set": {
+                                          "store": "ui",
+                                          "select": "requestOp"
+                                        },
+                                        "value": {
+                                          "$event": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "id": "request-method-label",
+                                "part": "shadcn:text",
+                                "className": "text-[11px] font-medium text-muted-foreground",
+                                "props": {
+                                  "text": {
+                                    "$t": "studio:requestMethod"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "request-method",
+                                "part": "shadcn:select",
+                                "props": {},
+                                "bind": {
+                                  "disabled": {
+                                    "derive": "toolbar-view",
+                                    "select": "readOnly"
+                                  },
+                                  "value": {
+                                    "derive": "request-form-view",
+                                    "select": "method"
+                                  }
+                                },
+                                "on": {
+                                  "change": {
+                                    "steps": [
+                                      {
+                                        "set": {
+                                          "store": "ui",
+                                          "select": "requestMethod"
+                                        },
+                                        "value": {
+                                          "$event": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "id": "request-method-trigger",
+                                    "part": "shadcn:select-trigger",
+                                    "className": "h-8 w-full text-xs",
+                                    "data": {
+                                      "testid": "request-method"
+                                    },
+                                    "aria": {
+                                      "label": {
+                                        "$t": "studio:requestMethod"
+                                      }
+                                    },
+                                    "props": {
+                                      "size": "default"
+                                    }
+                                  },
+                                  {
+                                    "id": "request-method-options",
+                                    "part": "shadcn:select-content",
+                                    "template": {
+                                      "rows": {
+                                        "derive": "request-form-view",
+                                        "select": "methods"
+                                      },
+                                      "itemKey": "value"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "request-method-option",
+                                        "part": "shadcn:select-item",
+                                        "className": "text-xs",
+                                        "props": {
+                                          "value": {
+                                            "$item": "value"
+                                          },
+                                          "text": {
+                                            "$item": "label"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "request-path-label",
+                                "part": "shadcn:text",
+                                "className": "text-[11px] font-medium text-muted-foreground",
+                                "props": {
+                                  "text": {
+                                    "$t": "studio:requestPath"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "request-path",
+                                "part": "shadcn:input",
+                                "className": "h-8 font-mono text-xs",
+                                "aria": {
+                                  "label": {
+                                    "$t": "studio:requestPath"
+                                  }
+                                },
+                                "props": {
+                                  "testId": "request-path",
+                                  "placeholder": {
+                                    "$t": "studio:requestPathPlaceholder"
+                                  }
+                                },
+                                "bind": {
+                                  "value": {
+                                    "derive": "request-form-view",
+                                    "select": "path"
+                                  },
+                                  "disabled": {
+                                    "derive": "toolbar-view",
+                                    "select": "readOnly"
+                                  }
+                                },
+                                "on": {
+                                  "change": {
+                                    "steps": [
+                                      {
+                                        "set": {
+                                          "store": "ui",
+                                          "select": "requestPath"
+                                        },
+                                        "value": {
+                                          "$event": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "id": "request-params-label",
+                                "part": "shadcn:text",
+                                "className": "text-[11px] font-medium text-muted-foreground",
+                                "props": {
+                                  "text": {
+                                    "$t": "studio:requestParams"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "request-params",
+                                "part": "shadcn:input",
+                                "className": "h-8 font-mono text-xs",
+                                "aria": {
+                                  "label": {
+                                    "$t": "studio:requestParams"
+                                  }
+                                },
+                                "props": {
+                                  "testId": "request-params",
+                                  "placeholder": {
+                                    "$t": "studio:requestParamsPlaceholder"
+                                  }
+                                },
+                                "bind": {
+                                  "value": {
+                                    "derive": "request-form-view",
+                                    "select": "params"
+                                  },
+                                  "disabled": {
+                                    "derive": "toolbar-view",
+                                    "select": "readOnly"
+                                  }
+                                },
+                                "on": {
+                                  "change": {
+                                    "steps": [
+                                      {
+                                        "set": {
+                                          "store": "ui",
+                                          "select": "requestParams"
+                                        },
+                                        "value": {
+                                          "$event": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "id": "request-read-row",
+                                "part": "shadcn:stack",
+                                "props": {
+                                  "direction": "row",
+                                  "justify": "between",
+                                  "align": "center",
+                                  "gap": "2"
+                                },
+                                "children": [
+                                  {
+                                    "id": "request-read-label",
+                                    "part": "shadcn:text",
+                                    "className": "text-[11px] font-medium text-muted-foreground",
+                                    "props": {
+                                      "text": {
+                                        "$t": "studio:requestRead"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "request-read",
+                                    "part": "shadcn:switch",
+                                    "aria": {
+                                      "label": {
+                                        "$t": "studio:requestRead"
+                                      }
+                                    },
+                                    "data": {
+                                      "testid": "request-read"
+                                    },
+                                    "bind": {
+                                      "checked": {
+                                        "derive": "request-form-view",
+                                        "select": "read"
+                                      },
+                                      "disabled": {
+                                        "derive": "toolbar-view",
+                                        "select": "readOnly"
+                                      }
+                                    },
+                                    "on": {
+                                      "change": {
+                                        "steps": [
+                                          {
+                                            "set": {
+                                              "store": "ui",
+                                              "select": "requestRead"
+                                            },
+                                            "value": {
+                                              "$event": true
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "request-save",
+                                "part": "shadcn:button",
+                                "className": "h-7 justify-start px-2 text-xs",
+                                "props": {
+                                  "size": "sm",
+                                  "variant": "outline",
+                                  "label": {
+                                    "$t": "studio:requestSave"
+                                  }
+                                },
+                                "data": {
+                                  "testid": "request-save"
+                                },
+                                "bind": {
+                                  "disabled": {
+                                    "derive": "toolbar-view",
+                                    "select": "readOnly"
+                                  }
+                                },
+                                "on": {
+                                  "press": {
+                                    "steps": [
+                                      {
+                                        "effect": "save-resource-request",
+                                        "args": {
+                                          "save": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "id": "request-error",
+                                "part": "shadcn:text",
+                                "className": "text-[11px] text-destructive",
+                                "when": {
+                                  "derive": "request-form-view",
+                                  "select": "error"
+                                },
+                                "data": {
+                                  "testid": "request-error"
+                                },
+                                "props": {},
+                                "bind": {
+                                  "text": {
+                                    "derive": "request-form-view",
+                                    "select": "error"
+                                  }
+                                }
+                              }
+                            ]
                           }
                         ]
                       },

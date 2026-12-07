@@ -289,6 +289,22 @@ export type IUiState = {
   readonly layoutParamDraft: ILayoutParamDraft
   /** Actions typed into one store card of the Data tab. */
   readonly storeActionsDraft: IStoreActionsDraft
+  /** Request form of the Data tab: the reopened request, or `__new__` for one not saved yet. */
+  readonly requestPick: string
+  /** Request form: resource id typed; empty means the first resource. */
+  readonly requestResource: string
+  /** Request form: operation name typed. */
+  readonly requestOp: string
+  /** Request form: method chosen; empty means `GET`. */
+  readonly requestMethod: string
+  /** Request form: address typed. */
+  readonly requestPath: string
+  /** Request form: parameters typed as `id, status`. */
+  readonly requestParams: string
+  /** Request form: true when the operation is a read. */
+  readonly requestRead: boolean
+  /** Request form: error of the last refused save; empty when none. */
+  readonly requestError: string
   /** True while the save-as-fragment dialog is open. */
   readonly fragmentSaveOpen: boolean
   /** Overlay node previewed open in the canvas frame only; empty when none is. Nothing is saved. */
@@ -372,6 +388,14 @@ export const initial: IUiState = {
   pageTextDraft: { nodeId: '', name: '', zh: '', en: '', committed: false },
   layoutParamDraft: { pageId: '', name: '', base: '', text: '' },
   storeActionsDraft: { id: '', base: '', text: '' },
+  requestPick: '__new__',
+  requestResource: '',
+  requestOp: '',
+  requestMethod: '',
+  requestPath: '',
+  requestParams: '',
+  requestRead: false,
+  requestError: '',
   fragmentSaveOpen: false,
   overlayPreview: '',
   fragmentDraft: { zh: '', en: '', id: '', idEdited: false },

@@ -36,6 +36,7 @@ export type IProjectDeriveId =
   | 'data-builder-view'
   | 'project-http-view'
   | 'event-chains-view'
+  | 'request-form-view'
   | 'editor-bar-view'
   | 'code-view'
   | 'project-router-view'
@@ -85,6 +86,7 @@ export type IProjectEffectId =
   | 'set-locale'
   | 'save-behaviour-code'
   | 'sign-out'
+  | 'save-resource-request'
   | 'load-studio'
   | 'toggle-add-page'
   | 'set-theme-token'
@@ -484,6 +486,7 @@ export type IProjectUnitExports = {
   readonly 'derive:data-builder-view': 'computeDataBuilderView'
   readonly 'derive:project-http-view': 'computeProjectHttpView'
   readonly 'derive:event-chains-view': 'computeEventChainsView'
+  readonly 'derive:request-form-view': 'computeRequestFormView'
   readonly 'derive:editor-bar-view': 'computeEditorBarView'
   readonly 'derive:code-view': 'computeCodeView'
   readonly 'derive:project-router-view': 'computeProjectRouterView'
@@ -555,6 +558,7 @@ export type IProjectUnitExports = {
   readonly 'effect:set-locale': 'setLocale'
   readonly 'effect:save-behaviour-code': 'saveBehaviourCode'
   readonly 'effect:sign-out': 'signOut'
+  readonly 'effect:save-resource-request': 'saveResourceRequest'
   readonly 'effect:load-studio': 'loadStudio'
   readonly 'effect:toggle-add-page': 'toggleAddPage'
   readonly 'effect:set-theme-token': 'setThemeToken'
@@ -623,6 +627,11 @@ export type IProjectUnitExports = {
   readonly 'helper:designer-region-view': 'inspectorView'
   readonly 'helper:step-edit-ops': 'isStepEdit'
   readonly 'helper:nested-entry': 'withStoredEntry'
+  readonly 'helper:resource-request':
+    | 'REQUEST_NEW'
+    | 'requestPicks'
+    | 'requestFields'
+    | 'requestPayload'
   readonly 'helper:nested-text': 'literalTextValue'
   readonly 'helper:step-values': 'ARG_NONE' | 'argValue' | 'looseJsonText' | 'keepStepType'
   readonly 'helper:binding-picker': 'pickerGroups'
@@ -1377,6 +1386,17 @@ export type IProjectEffectContextMap = {
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
   }
+  readonly 'save-resource-request': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: {
+      readonly project: IStoreHandle<IProjectStoreState_project>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+    }
+    readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
   readonly 'load-studio': {
     readonly detail: IProjectModel_studio_void
     readonly stores: {
@@ -1897,6 +1917,10 @@ export type IProjectDeriveDepsMap = {
   }
   readonly 'event-chains-view': {
     readonly draft: IProjectStoreState_draft
+    readonly project: IProjectStoreState_project
+    readonly ui: IProjectStoreState_ui
+  }
+  readonly 'request-form-view': {
     readonly project: IProjectStoreState_project
     readonly ui: IProjectStoreState_ui
   }

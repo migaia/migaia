@@ -77,6 +77,7 @@ import { computeUnitDraftView as compute_unit_draft_view } from '../../metadata/
 import { computeAssetView as compute_asset_view } from '../../metadata/derives/asset-view.ts'
 import { computeUnitConfigView as compute_unit_config_view } from '../../metadata/derives/unit-config-view.ts'
 import { computeDataView as compute_data_view } from '../../metadata/derives/data-view.ts'
+import { computeRequestFormView as compute_request_form_view } from '../../metadata/derives/request-form-view.ts'
 import { computeIntegrationsView as compute_integrations_view } from '../../metadata/derives/integrations-view.ts'
 import { computeGraphView as compute_graph_view } from '../../metadata/derives/graph-view.ts'
 import { computeAgentMapView as compute_agent_map_view } from '../../metadata/derives/agent-map-view.ts'
@@ -142,6 +143,7 @@ import { createUnit as effect_create_unit } from '../../metadata/effects/create-
 import { openSource as effect_open_source } from '../../metadata/effects/open-source.ts'
 import { saveUnitConfig as effect_save_unit_config } from '../../metadata/effects/save-unit-config.ts'
 import { saveStore as effect_save_store } from '../../metadata/effects/save-store.ts'
+import { saveResourceRequest as effect_save_resource_request } from '../../metadata/effects/save-resource-request.ts'
 import { toggleProjectIntegration as effect_integrations_action } from '../../metadata/effects/integrations-action.ts'
 import { graphToggleKind as effect_graph_toggle_kind } from '../../metadata/effects/graph-toggle-kind.ts'
 import { graphSelect as effect_graph_select } from '../../metadata/effects/graph-select.ts'
@@ -278,6 +280,14 @@ const sel_ui_unitConfigKind = (s: IState_ui) => s.unitConfigKind
 const sel_ui_unitConfigId = (s: IState_ui) => s.unitConfigId
 const sel_ui_unitConfigDraft = (s: IState_ui) => s.unitConfigDraft
 const sel_ui_storeActionsDraft = (s: IState_ui) => s.storeActionsDraft
+const sel_ui_requestPick = (s: IState_ui) => s.requestPick
+const sel_ui_requestResource = (s: IState_ui) => s.requestResource
+const sel_ui_requestOp = (s: IState_ui) => s.requestOp
+const sel_ui_requestMethod = (s: IState_ui) => s.requestMethod
+const sel_ui_requestPath = (s: IState_ui) => s.requestPath
+const sel_ui_requestParams = (s: IState_ui) => s.requestParams
+const sel_ui_requestRead = (s: IState_ui) => s.requestRead
+const sel_ui_requestError = (s: IState_ui) => s.requestError
 const sel_project_integrations = (s: IState_project) => s.integrations
 const sel_project_derivedPackageJson = (s: IState_project) => s.derivedPackageJson
 const sel_project_integrationsError = (s: IState_project) => s.integrationsError
@@ -1967,6 +1977,82 @@ export function useDerive_data_view(params?: Readonly<Record<string, unknown>>) 
     [read_project_state, read_ui_locale, read_ui_storeActionsDraft, params]
   )
 }
+const sharedDerive_request_form_view = new SharedDeriveResult()
+export function useDerive_request_form_view(params?: Readonly<Record<string, unknown>>) {
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_requestPick = useSelect(store_ui, sel_ui_requestPick)
+  const read_ui_requestResource = useSelect(store_ui, sel_ui_requestResource)
+  const read_ui_requestOp = useSelect(store_ui, sel_ui_requestOp)
+  const read_ui_requestMethod = useSelect(store_ui, sel_ui_requestMethod)
+  const read_ui_requestPath = useSelect(store_ui, sel_ui_requestPath)
+  const read_ui_requestParams = useSelect(store_ui, sel_ui_requestParams)
+  const read_ui_requestRead = useSelect(store_ui, sel_ui_requestRead)
+  const read_ui_requestError = useSelect(store_ui, sel_ui_requestError)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_request_form_view.read(
+            [
+              read_project_state,
+              read_ui_locale,
+              read_ui_requestPick,
+              read_ui_requestResource,
+              read_ui_requestOp,
+              read_ui_requestMethod,
+              read_ui_requestPath,
+              read_ui_requestParams,
+              read_ui_requestRead,
+              read_ui_requestError
+            ],
+            {
+              project: { state: read_project_state },
+              ui: {
+                locale: read_ui_locale,
+                requestPick: read_ui_requestPick,
+                requestResource: read_ui_requestResource,
+                requestOp: read_ui_requestOp,
+                requestMethod: read_ui_requestMethod,
+                requestPath: read_ui_requestPath,
+                requestParams: read_ui_requestParams,
+                requestRead: read_ui_requestRead,
+                requestError: read_ui_requestError
+              }
+            },
+            compute_request_form_view as any
+          )
+        : (compute_request_form_view as any)(
+            {
+              project: { state: read_project_state },
+              ui: {
+                locale: read_ui_locale,
+                requestPick: read_ui_requestPick,
+                requestResource: read_ui_requestResource,
+                requestOp: read_ui_requestOp,
+                requestMethod: read_ui_requestMethod,
+                requestPath: read_ui_requestPath,
+                requestParams: read_ui_requestParams,
+                requestRead: read_ui_requestRead,
+                requestError: read_ui_requestError
+              }
+            },
+            params
+          ),
+    [
+      read_project_state,
+      read_ui_locale,
+      read_ui_requestPick,
+      read_ui_requestResource,
+      read_ui_requestOp,
+      read_ui_requestMethod,
+      read_ui_requestPath,
+      read_ui_requestParams,
+      read_ui_requestRead,
+      read_ui_requestError,
+      params
+    ]
+  )
+}
 const sharedDerive_integrations_view = new SharedDeriveResult()
 export function useDerive_integrations_view(params?: Readonly<Record<string, unknown>>) {
   const read_project_state = useSelect(store_project, sel_project_state)
@@ -2818,6 +2904,15 @@ export const run_save_unit_config = (detail?: unknown, signal?: AbortSignal) => 
 }
 export const run_save_store = (detail?: unknown, signal?: AbortSignal) => {
   return effect_save_store({
+    detail: detail as never,
+    stores: { project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_save_resource_request = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_save_resource_request({
     detail: detail as never,
     stores: { project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
