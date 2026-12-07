@@ -2,7 +2,8 @@
  * In local dev the editor follows an agent the same way it follows the hosted catalog: the dev
  * server reports a revision that moves when project files change, a feed of the agent's MCP calls
  * read after a cursor, and refuses a whole page write based before an outside change to that page
- * (an agent editing the file), while the editor's own earlier writes never conflict.
+ * (an agent editing the file), while the editor's own earlier writes never conflict. It also keeps
+ * the problems the preview reported and the page and selection the person views, for the agent.
  */
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -185,5 +186,61 @@ describe('local dev follows outside edits', () => {
       readonly items: readonly { readonly tool: string }[]
     }
     expect(rest.items.map((item) => item.tool)).toEqual(['edit_node'])
+  }, 30_000)
+
+  it('keeps preview problems and what the person views for the agent', async () => {
+    /** Built React target. */
+    const target = (
+      (await import(
+        pathToFileURL(join(REPO_ROOT, 'packages/part-plugin-react/dist/index.js')).href
+      )) as { readonly reactTarget: IGenerateTarget }
+    ).reactTarget
+    const proj = createProject()
+    const srv = await startProjectViteDevServer({
+      projectsRoot: proj.projectsRoot,
+      outDir: join(proj.ws, '.generated'),
+      viteRoot: proj.ws,
+      target,
+      defaultProject: 'acme/follow',
+      projectDir: proj.projRoot,
+      fsAllow: [proj.ws, realpathSync(proj.ws), REPO_ROOT],
+      devtoolsNoop: true
+    })
+    servers.push(srv)
+    await srv.refresh()
+    for (const message of ['HTTP 500', 'x is undefined'])
+      expect(
+        (
+          await fetch(`${srv.origin}/__part/preview/problem`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ kind: 'app', message, page: '/', ts: 1 })
+          })
+        ).status
+      ).toBe(200)
+    /** Problems after the first. */
+    const problems = (await (
+      await fetch(`${srv.origin}/__part/preview/problems?after=1`)
+    ).json()) as {
+      readonly cursor: number
+      readonly items: readonly { readonly message: string; readonly seq: number }[]
+    }
+    expect(problems.cursor).toBe(2)
+    expect(problems.items.map((item) => [item.seq, item.message])).toEqual([[2, 'x is undefined']])
+
+    expect(
+      (
+        await fetch(`${srv.origin}/__part/agent/viewing`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ page: 'home', selected: ['node:home/home-banner'] })
+        })
+      ).status
+    ).toBe(200)
+    /** Focus answer, carrying what the person views. */
+    const focus = (await (await fetch(`${srv.origin}/__part/agent/focus`)).json()) as {
+      readonly viewing?: { readonly page: string; readonly selected: readonly string[] }
+    }
+    expect(focus.viewing).toMatchObject({ page: 'home', selected: ['node:home/home-banner'] })
   }, 30_000)
 })
