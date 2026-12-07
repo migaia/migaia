@@ -1,8 +1,9 @@
 /**
  * A server apart from any dev server (the hosted project endpoint) can still exchange focus and
  * activity with people through an agent channel it passes in: `graph_focus` is offered and reads
- * the channel's focus, and each tool call reports its activity to the channel. Without a channel
- * the hosted server offers no `graph_focus`, as before.
+ * the channel's focus and what the person views, `preview_problems` reads the problems the preview
+ * reported, and each tool call reports its activity to the channel. Without a channel the hosted
+ * server offers no `graph_focus`, as before.
  */
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -53,7 +54,18 @@ class RecordingChannel implements IAgentChannel {
     return {
       ok: true,
       focus: { address: 'node:home/hero', addresses: ['node:home/hero'], ts: 1 },
-      trail: []
+      trail: [],
+      viewing: { page: 'home', selected: ['node:home/hero'], ts: 2 }
+    }
+  }
+  /** Cursors asked for problems. */
+  readonly asked: number[] = []
+  /** One problem the preview reported. */
+  async problems(after: number) {
+    this.asked.push(after)
+    return {
+      cursor: 1,
+      items: [{ seq: 1, kind: 'app', message: 'HTTP 500', page: '/', ts: 3 }]
     }
   }
 }
@@ -77,9 +89,45 @@ async function offeredTools(channel?: IAgentChannel): Promise<string[]> {
 }
 
 describe('hosted agent channel', () => {
-  it('offers graph_focus only with a channel', async () => {
+  it('offers graph_focus and preview_problems only with a channel', async () => {
     expect(await offeredTools()).not.toContain('graph_focus')
+    expect(await offeredTools()).not.toContain('preview_problems')
     expect(await offeredTools(new RecordingChannel())).toContain('graph_focus')
+    expect(await offeredTools(new RecordingChannel())).toContain('preview_problems')
+  })
+
+  it('reads what the person views and what the preview reported', async () => {
+    /** Channel under test. */
+    const channel = new RecordingChannel()
+    /** Project root. */
+    const root = project()
+    /** Focus answer. */
+    const focus = toolValue(
+      await handleMcpJsonRpcRequest(
+        root,
+        { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'graph_focus' } },
+        { local: false, readOnly: true, channel }
+      )
+    )
+    expect(focus.viewing).toEqual({ page: 'home', selected: ['node:home/hero'], ts: 2 })
+    /** Problems answer. */
+    const problems = toolValue(
+      await handleMcpJsonRpcRequest(
+        root,
+        {
+          jsonrpc: '2.0',
+          id: 2,
+          method: 'tools/call',
+          params: { name: 'preview_problems', arguments: { after: 0 } }
+        },
+        { local: false, readOnly: true, channel }
+      )
+    )
+    expect(problems).toEqual({
+      cursor: 1,
+      items: [{ seq: 1, kind: 'app', message: 'HTTP 500', page: '/', ts: 3 }]
+    })
+    expect(channel.asked).toEqual([0])
   })
 
   it('reads the focus from the channel and reports tool calls to it', async () => {
