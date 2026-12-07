@@ -3,7 +3,9 @@
  * open. The editor checks the catalog revision; on a new one it reloads the state and the open
  * page, and drops a selection the change removed. It leaves the state alone when the revision is
  * unchanged, when the project has no catalog revision (local dev), and while the human's own page
- * write is still pending, so a remote reload never replaces a draft not yet saved.
+ * write is still pending, so a remote reload never replaces a draft not yet saved. The revision the
+ * open page was reloaded at becomes the base of later page writes, so the server can refuse a write
+ * based on a page another author changed since.
  */
 import { describe, expect, it } from 'vitest'
 import { syncRemote } from '../metadata/effects/sync-remote.ts'
@@ -45,6 +47,8 @@ async function run(options: {
   readonly stateRev?: number
   readonly remoteRev?: number
   readonly writing?: boolean
+  /** Revision the open page was adopted at; the state revision when unset. */
+  readonly adopted?: number
   /** Page the server reports; the agent-edited page when unset. */
   readonly serverPage?: unknown
 }) {
@@ -69,6 +73,13 @@ async function run(options: {
     stores: { project, draft },
     resources: {
       'dev-server': {
+        adoptedRevision: async () => (
+          calls.push('adoptedRevision'),
+          { rev: 'adopted' in options ? options.adopted : options.stateRev }
+        ),
+        adoptRevision: async (args: { readonly rev: number }) => {
+          calls.push(`adopt:${args.rev}`)
+        },
         remoteRevision: async () => (calls.push('remoteRevision'), { rev: options.remoteRev }),
         isWriting: () => (calls.push('isWriting'), options.writing === true),
         getState: async () => (
@@ -91,6 +102,17 @@ describe('remote edits reach an open editor', () => {
     expect(out.draft.selectedIds).toEqual([])
   })
 
+  it('adopts the reloaded revision as the base of later page writes', async () => {
+    expect((await run({ stateRev: 3, remoteRev: 4 })).calls).toContain('adopt:4')
+  })
+
+  it('reloads the open page when only the state, not the page, moved to the new revision', async () => {
+    /** Result of one sync after another effect reloaded the state without the page. */
+    const out = await run({ stateRev: 4, adopted: 3, remoteRev: 4 })
+    expect(out.draft.page).toEqual(AGENT_PAGE)
+    expect(out.calls).toContain('adopt:4')
+  })
+
   it('drops undo history the agent edit made stale, so undo cannot write it back', async () => {
     /** Result of one sync. */
     const out = await run({ stateRev: 3, remoteRev: 4 })
@@ -107,7 +129,7 @@ describe('remote edits reach an open editor', () => {
   it('does nothing when the revision is unchanged', async () => {
     /** Result of one sync. */
     const out = await run({ stateRev: 3, remoteRev: 3 })
-    expect(out.calls).toEqual(['remoteRevision'])
+    expect(out.calls).toEqual(['adoptedRevision', 'remoteRevision'])
     expect(out.draft.page).toBe(PAGE)
   })
 

@@ -9,6 +9,7 @@
  *    live Vite `connected` + `update` frames on `POST /__part/page/home`.
  * 3. Failed catalog `treePush` (409) rolls back the on-disk edit cleanly.
  * 4. `?part-preview=<id>&lang=zh` is served through the same Vite server with validation.
+ * 5. A page write based before another author changed that page is refused, not applied.
  */
 import { createHash } from 'node:crypto'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -59,6 +60,19 @@ function waitForWsFrame(
       }
     }
     ws.addEventListener('message', onMessage)
+  })
+}
+
+/** Writes page `home` with banner `title` through the editor server, based on revision `base`. */
+function writePage(origin: string, cookie: string, base: number, title: string): Promise<Response> {
+  return fetch(`${origin}/__part/page/home?base=${base}`, {
+    method: 'POST',
+    headers: { cookie, origin: 'http://127.0.0.1', 'content-type': 'application/json' },
+    body: JSON.stringify({
+      id: 'home',
+      route: '/',
+      root: { id: 'home-banner', part: 'banner', props: { title } }
+    })
   })
 }
 
@@ -324,5 +338,20 @@ describe('EditorServer catalog Vite HMR proxy and rollback', () => {
     }
     expect(activity.cursor).toBe(2)
     expect(activity.items[0]?.addresses).toEqual(['1'])
+
+    // 9. A page write names the revision the editor last adopted. A write based before the agent
+    // changed that page is refused and leaves the agent page; one based on it, or a later write
+    // after the agent changed another file, is kept.
+    /** Revision at which the agent edited the page. */
+    const agentRev = rev
+    const stale = await writePage(origin, cookie, agentRev - 1, 'Stale Human Title')
+    expect(stale.status).toBe(409)
+    expect(((await stale.json()) as { readonly code?: string }).code).toBe('PAGE_CONFLICT')
+    expect(JSON.parse(files.get('pages/home.json') ?? '{}').root.props.title).toBe('Agent Title')
+    expect((await writePage(origin, cookie, agentRev, 'Human Title')).status).toBe(200)
+    files.set('notes.md', 'agent note\n')
+    rev += 1
+    expect((await writePage(origin, cookie, agentRev, 'Human Title 2')).status).toBe(200)
+    expect(JSON.parse(files.get('pages/home.json') ?? '{}').root.props.title).toBe('Human Title 2')
   }, 30_000)
 })
