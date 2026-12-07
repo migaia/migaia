@@ -159,6 +159,10 @@ export type IState = {
       readonly material?: string
       readonly title?: ILocalizedText
       readonly description?: ILocalizedText
+      /** Whether the flow is enabled (flow nodes only). */
+      readonly flowEnabled?: boolean
+      /** Step and Feature pairs no plugin provides (flow nodes only). */
+      readonly flowMissing?: readonly { readonly step: string; readonly feature: string }[]
     }[]
     readonly edges: readonly IEdge[]
   }

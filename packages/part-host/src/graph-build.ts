@@ -13,6 +13,7 @@ import {
   type IColumnTemplateNode
 } from './define.ts'
 import { HostErrorCode } from './error-code.ts'
+import { addFlowEdges, flowNodeFields } from './part-flow.ts'
 import { toRepoRelativePath, type ILocation } from './loc.ts'
 import { LAYOUT_PAGE_PREFIX, layoutTreePage } from './node-layout.ts'
 import {
@@ -758,8 +759,10 @@ export function buildGraph(project: IProject): IGraph {
       ...(unit.version === undefined ? {} : { version: unit.version }),
       ...(material ? { material } : {}),
       ...(c.kind === 'part' ? { propSpec: c.props } : {}),
-      ...(c.kind === 'part' && c.slots !== undefined ? { slots: c.slots } : {})
+      ...(c.kind === 'part' && c.slots !== undefined ? { slots: c.slots } : {}),
+      ...(c.kind === 'flow' ? flowNodeFields(project, unit) : {})
     })
+    if (c.kind === 'flow') addFlowEdges(project, unit, edges)
 
     if (c.kind === 'derive') {
       for (const entry of c.reads) {

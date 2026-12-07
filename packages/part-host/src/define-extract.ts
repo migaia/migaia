@@ -18,7 +18,8 @@ export const DEFINE_CALL_TO_KIND: Readonly<Record<string, string>> = {
   definePart: 'part',
   defineLayout: 'layout',
   defineErrors: 'errors',
-  defineMessages: 'messages'
+  defineMessages: 'messages',
+  defineFlow: 'flow'
 }
 
 /** Result of parsing a `defineXXX(...)` TypeScript source snippet into structured metadata. */

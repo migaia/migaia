@@ -25,6 +25,7 @@ export const UNIT_KIND_TO_FOLDER: Readonly<Record<string, string>> = {
   helper: 'helpers',
   messages: 'messages',
   layout: 'layouts',
+  flow: 'flows',
   part: 'parts'
 }
 

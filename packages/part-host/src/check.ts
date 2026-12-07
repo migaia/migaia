@@ -8,6 +8,7 @@ import type { IColumnTemplateNode } from './define.ts'
 import { checkPageAriaIdRefs } from './check-aria.ts'
 import { checkPageAgents } from './page-agent.ts'
 import { checkPageMajors, checkPartMigrations } from './part-migrate.ts'
+import { checkFeatureProviders, checkFlows } from './part-flow.ts'
 import { checkGridCells, checkLayoutSlots, checkNodeLayoutLayer } from './check-layout.ts'
 import { buildErrorCodeIndex, checkPageChainErrors } from './check-errors.ts'
 import {
@@ -392,6 +393,8 @@ export function checkProject(project: IProject, options?: ICheckProjectOptions):
   /** Indexed application error codes across `errors/*.ts` units (checks duplicates). */
   const errorIndex = buildErrorCodeIndex(project, findings)
   checkPartMigrations(project, findings)
+  checkFlows(project, findings)
+  checkFeatureProviders(project, findings)
   for (const unit of project.units.values()) {
     checkUnit(project, unit, findings, errorIndex)
     checkLayoutTree(project, unit, findings)

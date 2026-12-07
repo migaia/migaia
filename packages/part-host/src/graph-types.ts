@@ -22,6 +22,7 @@ export type IEdgeType =
   | 'uses-layout' // page -> layout:<id>
   | 'fills-slot' // page node -> slot:<fragment>#<slot>
   | 'contains' // page -> root node, fragment -> slot
+// flow -> derive uses 'reads' (label `<step>→<target>`)
 
 /** Standard DOM and observer event names allowed on any node even if not listed in `part.events`. */
 export const STANDARD_DOM_EVENTS = new Set([
@@ -117,6 +118,10 @@ export type IGraphNode = {
   readonly transport?: 'sse' | 'websocket'
   /** Fold of a stream operation: `replace`, `append` or an exported function name. */
   readonly fold?: string
+  /** Whether every Feature the flow's steps need is provided (flow nodes only). */
+  readonly flowEnabled?: boolean
+  /** Step and Feature pairs no plugin provides, in declaration order (flow nodes only). */
+  readonly flowMissing?: readonly { readonly step: string; readonly feature: string }[]
   /** Tags a stream operation invalidates when events arrive. */
   readonly invalidatesTags?: readonly string[]
 }

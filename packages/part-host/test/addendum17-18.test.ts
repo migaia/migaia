@@ -1,5 +1,5 @@
 /**
- * Acceptance tests for the 25-kind code-derived metadata taxonomy and the platform/project
+ * Acceptance tests for the 26-kind code-derived metadata taxonomy and the platform/project
  * integration registry (exact lockfile versions, derived `package.json` closure,
  * disable-with-referrers check, upgrade offer diff, and all 4 integration check codes:
  * `UNDECLARED_DEPENDENCY`, `UNUSED_INTEGRATION`, `INTEGRATION_NOT_APPROVED`,
@@ -44,9 +44,9 @@ function makeFixture(files: Readonly<Record<string, string>>): string {
   return root
 }
 
-describe('25-kind code-derived metadata taxonomy', () => {
-  it('covers all 25 metadata kinds and every DEFINE_OF factory with zero gaps', () => {
-    expect(METADATA_TAXONOMY).toHaveLength(25)
+describe('26-kind code-derived metadata taxonomy', () => {
+  it('covers all 26 metadata kinds and every DEFINE_OF factory with zero gaps', () => {
+    expect(METADATA_TAXONOMY).toHaveLength(26)
     expect(findMissingTaxonomyKinds()).toEqual([])
     const groups = new Set(METADATA_TAXONOMY.map((e) => e.group))
     expect(groups.has('authored')).toBe(true)

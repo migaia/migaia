@@ -44,6 +44,10 @@ export default defineProject({
 
 `partom migrate [--project <dir>] [--write]` 把按旧主版本写成的页面节点改写到 part 的当前主版本（规则见 `@migaia/part-host` README 的“part 主版本与迁移”）。不带 `--write` 只列出将改写的页面与节点；带 `--write` 写文件。改写结果没通过检查时输出 `PART_MIGRATION_FAILED` 与失败地址，不写任何文件，退出码为 1。改写后的页面按编辑器的写法输出（两空格缩进的 JSON），项目若用格式化工具，写完再格式化一次。
 
+## flows
+
+`partom flows [--project <dir>]` 以 JSON 列出每个流程是否启用，以及哪一步缺少哪个 Feature（规则见 `@migaia/part-host` README 的“流程与 Feature 提供方”）。流程未启用不算失败，退出码为 0。
+
 ## preview
 
 在 `127.0.0.1` 起一个只读服务（默认从 4400 端口起找空闲端口，`--port` 指定），首页列出配置里的全部蓝图，`/b/<id>` 用项目自己的插件挂载一份；给出 id 或文件路径时额外打印它的地址。文件变化后自动重新检查、重新打包并刷新页面；蓝图的 doctor 问题显示在页面右下角的浮层里，有 error 时不挂载。按 Ctrl+C 结束。

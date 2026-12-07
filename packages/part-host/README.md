@@ -96,6 +96,10 @@ const { tree, issues } = await host.blueprint.load(blueprint)
 
 `definePart` 的 `major`（省略为 1）记录 props 结构的主版本；升主版本时，`migrations` 为每个旧主版本写一步声明式操作（`rename`、`remove`、`default`、`mapValue`、`renameEvent`），不执行项目代码。页面节点的 `partMajor`（省略为 1）记录写它时的主版本：落后报告 `PART_MAJOR_OUTDATED`，超出报告 `PART_MAJOR_UNKNOWN`，定义不合法报告 `PART_MIGRATION_INVALID`。`migrateProject` 把落后的节点逐步改写到当前主版本；只要被改写的节点没通过检查，就不返回任何页面，只返回失败地址。编辑器 `add-node` 插入的节点自动写入当前主版本。命令行用 `partom migrate [--write]`。
 
+## 流程与 Feature 提供方
+
+`defineFlow`（`flows/<id>.ts`）写下流程框架：`start` 起始步骤、`steps` 中每一步需要的 Feature（`features`）与迁移（`next: [{ to, when? }]`，`when` 是 derive id，按顺序取第一条成立的）。插件在 `features: { 名称: { modulePath, exportName } }` 里提供 Feature；项目内插件写成 `plugins: ['./plugins/<名称>']`。流程需要的 Feature 全部被提供时启用；`flowStatus(project, unit)` 返回 `{ enabled, missing: [{ step, feature }] }`，图谱的 `flow:<id>` 节点带同样信息，编辑器的检查器显示“缺少的能力”。未启用是状态，不是检查错误；流程写错（没有步骤、目标或条件不存在、Feature 重复）报告 `FLOW_INVALID`。effect 声明的 Feature 由生成代码从提供方导入，放进 `ctx.features`；没有提供方时报告警告 `FEATURE_NOT_PROVIDED`。本版只做框架，不含执行引擎。
+
 ## 切片更新与效果调度
 
 - 平台效果 `state.patch@1`：有序的 `set`、`merge`、`remove`、`insert`、`move` 操作，数组元素按 `match: { key, value }` 定位，整个列表一次事务、只写一次、只通知一次；按旧值算新值用同步推导的保留参数 `previous`。纯函数 `applyStatePatch` 是结构共享的唯一实现。

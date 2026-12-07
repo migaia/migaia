@@ -80,6 +80,43 @@ export const partMigrationRuleText = {
   }
 } as const
 
+/**
+ * Rule details of `FLOW_INVALID`, appended to `hostErrorText.flowInvalid`. Flow authors and agents
+ * read them to fix a `defineFlow` definition.
+ */
+export const flowRuleText = {
+  /** `steps` is empty or not an object. */
+  steps: 'needs steps as a non-empty object of named steps',
+  /** `start` does not name a step. */
+  start(start: unknown): string {
+    return `starts at ${JSON.stringify(start)}, which is not a step`
+  },
+  /** A step is not an object of `features` and `next`. */
+  step(step: string): string {
+    return `has step "${step}" that is not an object of features and next`
+  },
+  /** A step name is not kebab-case. */
+  stepName(step: string): string {
+    return `has step "${step}", whose name is not kebab-case`
+  },
+  /** A step's `next` is not a list of `{ to, when? }` transitions. */
+  next(step: string): string {
+    return `has step "${step}" whose next is not a list of { to, when? } transitions`
+  },
+  /** A transition target does not name a step. */
+  target(step: string, to: unknown): string {
+    return `has step "${step}" moving to ${JSON.stringify(to)}, which is not a step`
+  },
+  /** A transition condition does not name a derive. */
+  when(step: string, when: unknown): string {
+    return `has step "${step}" with condition ${JSON.stringify(when)}, which is not a derive`
+  },
+  /** A step's `features` are not distinct strings. */
+  features(step: string, feature: unknown): string {
+    return `has step "${step}" whose features are not distinct strings (at ${JSON.stringify(feature)})`
+  }
+} as const
+
 /** Canonical error and diagnostic text factories owned by `part.host`. */
 export const hostErrorText = {
   /** Contract check message for part `partId` whose `major`/`migrations` break rule `detail`. */
@@ -97,6 +134,14 @@ export const hostErrorText = {
   /** Thrown by `partom migrate` when `count` migrated nodes fail the contract check. */
   partMigrationFailed(count: number): string {
     return `${count} migrated node(s) fail the contract check; nothing was written`
+  },
+  /** Contract check message for flow `flowId` whose definition breaks rule `detail`. */
+  flowInvalid(flowId: string, detail: string): string {
+    return `flow "${flowId}" ${detail}`
+  },
+  /** Contract check message for effect `effectId` declaring Feature `feature` no plugin provides. */
+  featureNotProvided(effectId: string, feature: string): string {
+    return `effect "${effectId}" declares feature "${feature}", which no enabled plugin provides`
   },
   /** Contract check message for node `nodeId` whose `agent` declaration breaks rule `detail`. */
   agentEventInvalid(nodeId: string, detail: string): string {

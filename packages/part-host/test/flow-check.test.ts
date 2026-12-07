@@ -53,6 +53,7 @@ describe('flow check', () => {
     ],
     ['non-string feature', `{ start: 'a', steps: { a: { features: [1] } } }`, 'features'],
     ['repeated feature', `{ start: 'a', steps: { a: { features: ['x', 'x'] } } }`, 'x'],
+    ['non-object step', `{ start: 'a', steps: { a: 1 } }`, 'not an object'],
     ['bad step name', `{ start: 'Bad', steps: { Bad: {} } }`, 'Bad']
   ])('reports FLOW_INVALID once for %s', async (_name, config, detail) => {
     /** Findings of the flow. */

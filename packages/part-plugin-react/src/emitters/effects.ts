@@ -16,6 +16,31 @@ import {
   type Imports
 } from '../layer-emitter.ts'
 
+/**
+ * `features` line of an effect runner: each declared Feature a plugin provides, imported from its
+ * provider module as `feature_<name>`. Declared Features without a provider are left out (the
+ * contract check warns about them). Empty when none is provided.
+ */
+function featureLinesOf(
+  project: IProject,
+  declared: readonly string[],
+  file: string,
+  imports: Imports
+): string[] {
+  /** Entries of the `features` object. */
+  const entries: string[] = []
+  for (const name of declared) {
+    /** Provider of the Feature. */
+    const provider = project.pluginRegistry.features.get(name)
+    if (provider === undefined) continue
+    /** Local name of the imported Feature. */
+    const local = `feature_${ident(name)}`
+    imports.add(spec(file, provider.modulePath), `${provider.exportName} as ${local}`)
+    entries.push(`'${name}': ${local}`)
+  }
+  return entries.length === 0 ? [] : [`    features: { ${entries.join(', ')} },`]
+}
+
 /** Emits effect runner functions into `wiring.ts`. */
 export function emitWiringEffects(
   project: IProject,
@@ -65,6 +90,8 @@ export function emitWiringEffects(
       }
     }
     const resourceEntries = u.config.resources.map((r) => `'${r}': resource_${ident(r)}`)
+    /** `features` line passing the declared Features some plugin provides (none when empty). */
+    const featureLines = featureLinesOf(project, u.config.features ?? [], file, imports)
     /** Optional browser scheduling wait prepended when `effect.schedule` is configured. */
     const scheduleCfg = u.config.schedule
     if (scheduleCfg !== undefined) {
@@ -83,6 +110,7 @@ export function emitWiringEffects(
         '    detail: detail as never,',
         `    stores: { ${storeEntries.join(', ')} },`,
         `    resources: { ${resourceEntries.join(', ')} } as never,`,
+        ...featureLines,
         '    raise: raiseAppError,',
         '    signal',
         '  })',
@@ -99,6 +127,7 @@ export function emitWiringEffects(
         '    detail: detail as never,',
         `    stores: { ${storeEntries.join(', ')} },`,
         `    resources: { ${resourceEntries.join(', ')} } as never,`,
+        ...featureLines,
         '    raise: raiseAppError,',
         '    signal',
         '  })',

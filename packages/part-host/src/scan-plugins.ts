@@ -37,6 +37,7 @@ export const DEFINE_OF: Readonly<Record<string, string>> = {
   messages: 'defineMessages',
   layout: 'defineLayout',
   theme: 'defineTheme',
+  flow: 'defineFlow',
   part: 'definePart'
 }
 

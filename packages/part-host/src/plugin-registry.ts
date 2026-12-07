@@ -46,6 +46,18 @@ export type IHttpFeaturePlugin = {
   readonly exportName: string
 }
 
+/**
+ * Business Feature a plugin provides by name (`IPartPlugin.features`): the runtime module and its
+ * named export holding the Feature object. Effects that declare the name receive it in
+ * `ctx.features`; flows whose steps need it become enabled.
+ */
+export type IFeatureProvider = {
+  /** Absolute path to the runtime module exporting the Feature object. */
+  readonly modulePath: string
+  /** Named export of the Feature object in `modulePath`. */
+  readonly exportName: string
+}
+
 /** Arguments passed to `IStoreEmitter.emitWiring`. */
 export type IStoreWiringCtx = {
   readonly project: IProject
@@ -230,6 +242,8 @@ export type IPartPlugin = {
   readonly formEmitters?: Readonly<Record<string, IFormEmitter>>
   readonly schemaAdapters?: Readonly<Record<string, ISchemaAdapterPlugin>>
   readonly httpFeatures?: Readonly<Record<string, IHttpFeaturePlugin>>
+  /** Business Features this plugin provides, by name. */
+  readonly features?: Readonly<Record<string, IFeatureProvider>>
   /** Build-time enhancers executed before codegen emits files. */
   readonly enhancers?: readonly IBuildEnhancer[]
   /** Static root Provider wrappers contributed unconditionally when this plugin is enabled. */
@@ -251,6 +265,8 @@ export type IPluginRegistry = {
   readonly formEmitters: ReadonlyMap<string, IFormEmitter>
   readonly schemaAdapters: ReadonlyMap<string, ISchemaAdapterPlugin>
   readonly httpFeatures: ReadonlyMap<string, IHttpFeaturePlugin>
+  /** Business Features provided by enabled plugins, by name. */
+  readonly features: ReadonlyMap<string, IFeatureProvider>
   readonly enhancers: readonly IBuildEnhancer[]
   readonly appRootWrappers: readonly IAppRootWrapper[]
   readonly appRootWrapperResolvers: readonly ((
@@ -271,6 +287,7 @@ export type IMutablePluginRegistry = {
   readonly formEmitters: Map<string, IFormEmitter>
   readonly schemaAdapters: Map<string, ISchemaAdapterPlugin>
   readonly httpFeatures: Map<string, IHttpFeaturePlugin>
+  readonly features: Map<string, IFeatureProvider>
   readonly enhancers: IBuildEnhancer[]
   readonly emitterOwners: Map<string, string>
   readonly appRootWrappers: IAppRootWrapper[]
@@ -331,6 +348,7 @@ export function createPluginRegistry(): IMutablePluginRegistry {
     formEmitters: new Map(),
     schemaAdapters: new Map(),
     httpFeatures,
+    features: new Map(),
     enhancers: [],
     emitterOwners: new Map(),
     appRootWrappers: [],
@@ -408,6 +426,9 @@ export function registerPlugin(registry: IMutablePluginRegistry, plugin: IPartPl
   }
   for (const [name, feature] of Object.entries(plugin.httpFeatures ?? {})) {
     setOwnedExtension(registry, 'httpFeature', registry.httpFeatures, name, feature, plugin.name)
+  }
+  for (const [name, provider] of Object.entries(plugin.features ?? {})) {
+    setOwnedExtension(registry, 'feature', registry.features, name, provider, plugin.name)
   }
   for (const enhancer of plugin.enhancers ?? []) {
     registry.enhancers.push(enhancer)

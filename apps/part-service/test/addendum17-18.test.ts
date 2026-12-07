@@ -1,5 +1,5 @@
 /**
- * Integration tests for Addendum 17 (25-kind Material Management Center) and Addendum 18 (Platform
+ * Integration tests for Addendum 17 (26-kind Material Management Center) and Addendum 18 (Platform
  * Integration Registry, project enable/disable with referrers refusal, and version upgrade offer
  * apply + undo) in `@migaia/part-service`.
  */
@@ -63,7 +63,7 @@ describe('Addendum 17 & 18 catalog endpoints: Material Center + Integration Regi
       readonly taxonomy: readonly { readonly id: string }[]
       readonly items: readonly { readonly address: string; readonly kind: string }[]
     }
-    expect(mc.taxonomy).toHaveLength(25)
+    expect(mc.taxonomy).toHaveLength(26)
     expect(mc.items.some((i) => i.address === 'store:orders-state')).toBe(true)
 
     const detailRes = await h.request(

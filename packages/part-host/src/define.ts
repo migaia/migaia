@@ -777,6 +777,7 @@ export type IConfig =
   | ILayoutConfig
   | IThemeConfig
   | IPartConfig
+  | IFlowConfig
 
 /** Declares a store unit (`stores/<id>.ts`). */
 /* #__NO_SIDE_EFFECTS__ */
@@ -821,6 +822,40 @@ export function defineContext(config: Omit<IContextConfig, 'kind'>): IContextCon
 /* #__NO_SIDE_EFFECTS__ */
 export function defineModel(config: Omit<IModelConfig, 'kind'>): IModelConfig {
   return { kind: 'model', ...config }
+}
+
+/**
+ * One transition of a flow step: move to step `to`, when derive `when` holds (always when left
+ * out).
+ */
+export type IFlowTransition = {
+  readonly to: string
+  /** Derive id whose result decides the transition (a pure derivation). */
+  readonly when?: string
+}
+
+/** One step of a flow: the Features it needs and its transitions, first matching one wins. */
+export type IFlowStep = IMaterialDisplayMeta & {
+  /** Feature names the step needs; plugins provide them (`IPartPlugin.features`). */
+  readonly features?: readonly string[]
+  /** Transitions in priority order; a step without them ends the flow. */
+  readonly next?: readonly IFlowTransition[]
+}
+
+/**
+ * Flow framework config (`flows/<id>.ts`): named steps, the step it starts at, and each step's
+ * Features. The flow is enabled when every Feature its steps need is provided.
+ */
+export type IFlowConfig = IMaterialDisplayMeta & {
+  readonly kind: 'flow'
+  readonly start: string
+  readonly steps: Readonly<Record<string, IFlowStep>>
+}
+
+/** Declares a flow unit (`flows/<id>.ts`). */
+/* #__NO_SIDE_EFFECTS__ */
+export function defineFlow(config: Omit<IFlowConfig, 'kind'>): IFlowConfig {
+  return { kind: 'flow', ...config }
 }
 
 /** Declares a hook unit (`hooks/<id>.ts`). */

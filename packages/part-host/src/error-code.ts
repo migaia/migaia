@@ -143,6 +143,19 @@ export const HostErrorCode = {
    * hand.
    */
   PART_MIGRATION_FAILED: 'PART_MIGRATION_FAILED',
+  /**
+   * A `defineFlow` unit is malformed: no steps, a `start` or transition target that is not a step,
+   * a `when` that is not a derive, a step `features` list that is not distinct strings, or a step
+   * name that is not kebab-case. Reported as an error finding on the flow file; fix the flow. A
+   * flow whose Features are not provided is a state reported by `flowStatus`, not this code.
+   */
+  FLOW_INVALID: 'FLOW_INVALID',
+  /**
+   * An effect declares a Feature that no enabled plugin provides, so the generated runner cannot
+   * pass it. Reported as a warning finding on the effect file; enable a providing plugin or drop
+   * the declaration.
+   */
+  FEATURE_NOT_PROVIDED: 'FEATURE_NOT_PROVIDED',
   /** A `transaction` event step references an external `source` store that cannot roll back. */
   TRANSACTION_EXTERNAL_STORE: 'TRANSACTION_EXTERNAL_STORE',
   /** Two plugins registered conflicting emitter names or duplicate qualified unit ids. */

@@ -24,6 +24,7 @@ import {
 import { PartCliErrorCode } from './error-code.ts'
 import { createPartCliError, PartCliText } from './errors.ts'
 import { importCommand } from './import/command.ts'
+import { flowsCommand } from './codegen/flows.ts'
 import { migrateCommand } from './codegen/migrate.ts'
 import {
   doctorCommand,
@@ -38,9 +39,9 @@ import { linkCommand, statusCommand } from './sync/workspace-config.ts'
 export { seedDemoCatalog, type ISeedDemoOptions, type ISeedDemoResult }
 
 /**
- * Dispatches `partom` CLI commands (`generate`, `codegen`, `check`, `migrate`, `graph`, `usage`,
- * `edit`, `extract`, `mcp`, `skill`, `init`, `preset`, `doctor`, `pull`, `push`, `publish`,
- * `promote`, `rollback`, `import`).
+ * Dispatches `partom` CLI commands (`generate`, `codegen`, `check`, `migrate`, `flows`, `graph`,
+ * `usage`, `edit`, `extract`, `mcp`, `skill`, `init`, `preset`, `doctor`, `pull`, `push`,
+ * `publish`, `promote`, `rollback`, `import`).
  */
 export async function main(argv: readonly string[]): Promise<number> {
   /** Parsed CLI arguments. */
@@ -58,6 +59,7 @@ export async function main(argv: readonly string[]): Promise<number> {
     if (command === 'types') return await typesCommand(args)
     if (command === 'check') return await checkCommand(args)
     if (command === 'migrate') return await migrateCommand(args)
+    if (command === 'flows') return await flowsCommand(args)
     if (command === 'graph') return await graphCommand(args)
     if (command === 'usage') return await usageCommand(args)
     if (command === 'edit') return await editCommand(args)

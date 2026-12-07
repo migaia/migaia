@@ -73,6 +73,7 @@ type IKindMessageKey =
   | 'kindLayout'
   | 'kindHook'
   | 'kindHelper'
+  | 'kindFlow'
 
 /** Lookup table from canonical graph/unit kind token to its `studioMessages` key. */
 const KIND_MESSAGE_KEY: Readonly<Record<string, IKindMessageKey>> = {
@@ -94,7 +95,8 @@ const KIND_MESSAGE_KEY: Readonly<Record<string, IKindMessageKey>> = {
   page: 'kindPage',
   layout: 'kindLayout',
   hook: 'kindHook',
-  helper: 'kindHelper'
+  helper: 'kindHelper',
+  flow: 'kindFlow'
 }
 
 /** Resolves a canonical graph or unit kind token into its localized label via `studioMessages`. */
@@ -160,6 +162,10 @@ export function buildContractRows(
     readonly id: string
     readonly path: string
     readonly material?: string
+    /** Whether the flow is enabled (flow nodes only). */
+    readonly flowEnabled?: boolean
+    /** Step and Feature pairs no plugin provides (flow nodes only). */
+    readonly flowMissing?: readonly { readonly step: string; readonly feature: string }[]
   },
   state: IState,
   locale: string = DEFAULT_UI_LOCALE
@@ -179,7 +185,34 @@ export function buildContractRows(
   const unit = state.units.find((u) => u.kind === selected.kind && u.id === selected.id)
   if (unit?.origin) rows.push({ id: 'origin', label: msg.contractOrigin, value: unit.origin })
   if (unit?.source) rows.push({ id: 'source', label: msg.contractSource, value: unit.source })
+  if (selected.flowEnabled !== undefined) pushFlowRows(rows, selected, msg)
   return rows
+}
+
+/** Appends a flow node's status row and, when it lacks Features, the missing capabilities row. */
+function pushFlowRows(
+  rows: IContractRow[],
+  flow: {
+    readonly flowEnabled?: boolean
+    readonly flowMissing?: readonly { readonly step: string; readonly feature: string }[]
+  },
+  msg: (typeof studioMessages)[IUiLocale]
+): void {
+  rows.push({
+    id: 'flowStatus',
+    label: msg.contractFlowStatus,
+    value: flow.flowEnabled === true ? msg.flowEnabled : msg.flowDisabled
+  })
+  /** Missing capabilities, each with the step that needs it. */
+  const items: string[] = []
+  for (const entry of flow.flowMissing ?? [])
+    items.push(`${entry.feature}${msg.flowStepOpen}${entry.step}${msg.flowStepClose}`)
+  if (items.length > 0)
+    rows.push({
+      id: 'flowMissing',
+      label: msg.contractFlowMissing,
+      value: items.join(msg.flowListSeparator)
+    })
 }
 
 /** Empty graph projection returned while project state is loading. */

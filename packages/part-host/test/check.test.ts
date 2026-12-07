@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { HostErrorCode, checkProject, scanProject } from '../src/index.ts'
+import { featurePlugin } from './helpers/flow-fixture.ts'
 
 /** Temporary directories removed after each test. */
 const temps: string[] = []
@@ -23,6 +24,15 @@ function createCheckProject(): string {
   mkdirSync(join(root, 'pages'), { recursive: true })
 
   writeFileSync(join(root, 'part.project.json'), JSON.stringify({ org: 'acme', project: 'chk' }))
+  // A local plugin provides the `toast` Feature the effect declares.
+  for (const [rel, text] of Object.entries(featurePlugin('ui', ['toast']))) {
+    mkdirSync(join(root, rel, '..'), { recursive: true })
+    writeFileSync(join(root, rel), text)
+  }
+  writeFileSync(
+    join(root, 'part.config.ts'),
+    `import { defineProjectConfig } from '@migaia/part-host'\nexport default defineProjectConfig({ plugins: ['./plugins/ui'] })\n`
+  )
   writeFileSync(
     join(root, 'stores', 'orders.ts'),
     `import { defineStore } from '@migaia/part-host'\nexport default defineStore({ initial: 'initial' })\nexport const initial = { items: [], filter: 'all' }\n`

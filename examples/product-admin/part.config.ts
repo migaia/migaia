@@ -25,7 +25,8 @@ export default defineProjectConfig({
     'query-ahooks',
     'store-jotai',
     'form-rhf',
-    'form-mini'
+    'form-mini',
+    './plugins/demo-backend'
   ],
   libraries: {
     'ui-lib': '../ui-lib'

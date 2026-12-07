@@ -81,7 +81,7 @@ export class ProjectBytes {
   readonly #maps = new ProjectMapService()
   /** Platform & project Integration Registry service. */
   readonly #integrations = new IntegrationsService()
-  /** Unified 25-kind Material Management Center service. */
+  /** Unified 26-kind Material Management Center service. */
   readonly #materialCenter = new MaterialCenterService()
   /** Persisted four-tier governance asset service. */
   readonly #governance = new GovernanceService()

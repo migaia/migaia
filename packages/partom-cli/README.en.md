@@ -44,6 +44,10 @@ export default defineProject({
 
 `partom migrate [--project <dir>] [--write]` rewrites page nodes written for an older major of their part to its current major (rules in the "Part majors and migration" section of the `@migaia/part-host` README). Without `--write` it only lists the pages and nodes it would rewrite; with `--write` it writes them. When the result fails the check it prints `PART_MIGRATION_FAILED` with the failing addresses, writes no file and exits with 1. Rewritten pages use the editor's layout (JSON with two-space indent); projects that use a formatter should run it afterwards.
 
+## flows
+
+`partom flows [--project <dir>]` prints, as JSON, whether each flow is enabled and which step lacks which Feature (rules in the "Flows and Feature providers" section of the `@migaia/part-host` README). A disabled flow is not a failure; the exit code is 0.
+
 ## preview
 
 Starts a read-only server on `127.0.0.1` (the first free port from 4400, or `--port`). The home page lists every blueprint of the config, and `/b/<id>` mounts one with the project's own plugins; given an id or file path, the command also prints that blueprint's URL. File changes re-run the checks, rebuild the page and reload it; the blueprint's doctor issues appear in an overlay at the bottom right, and a blueprint with errors is not mounted. Stop it with Ctrl+C.

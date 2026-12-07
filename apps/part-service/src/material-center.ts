@@ -83,7 +83,7 @@ export class MaterialCenterService {
   /** Shared project tree store. */
   readonly #tree = new ProjectTreeStore()
 
-  /** Lists all metadata items for `ref` alongside the 25-kind code-derived `METADATA_TAXONOMY`. */
+  /** Lists all metadata items for `ref` alongside the 26-kind code-derived `METADATA_TAXONOMY`. */
   async list(
     kv: ICatalogKv,
     ref: IProjectRef,

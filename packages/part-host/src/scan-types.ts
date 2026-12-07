@@ -56,6 +56,7 @@ export const KIND_FOLDERS = {
   messages: 'messages',
   layouts: 'layout',
   themes: 'theme',
+  flows: 'flow',
   parts: 'part'
 } as const
 
