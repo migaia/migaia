@@ -411,16 +411,18 @@ function extractActivityAddresses(
 }
 
 /**
- * Executes one named MCP tool against `projectRoot` and reports activity fire-and-forget when a dev
- * server is active.
+ * Executes one named MCP tool against `projectRoot` and, when `report` holds, reports activity
+ * fire-and-forget to the dev server the project names. A server apart from any dev server passes
+ * `report: false`: the project files then decide no outgoing request.
  */
 export async function executeMcpTool(
   projectRoot: string,
   name: string,
-  rawArgs: Readonly<Record<string, unknown>> = {}
+  rawArgs: Readonly<Record<string, unknown>> = {},
+  report = true
 ): Promise<unknown> {
   const out = await runMcpToolCore(projectRoot, name, rawArgs)
-  if (name !== 'graph_focus' && rawArgs.dryRun !== true) {
+  if (report && name !== 'graph_focus' && rawArgs.dryRun !== true) {
     const extracted = extractActivityAddresses(name, rawArgs, out)
     reportMcpActivity(projectRoot, {
       type: activityKindOfTool(name),

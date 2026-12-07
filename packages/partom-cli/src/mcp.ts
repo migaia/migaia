@@ -128,7 +128,7 @@ function toolErrorResult(id: string | number | null, error: unknown): IMcpJsonRp
  * Handles one JSON-RPC 2.0 MCP request and returns a response (or `undefined` for notifications).
  * With `options.readOnly` only `MCP_READ_TOOLS` are listed and run; another tool returns the tool
  * error `MCP_TOOL_READ_ONLY` without running. With `options.local === false` the local-only tools
- * are not listed and return `MCP_TOOL_LOCAL_ONLY`.
+ * are not listed and return `MCP_TOOL_LOCAL_ONLY`, and no activity is reported to a dev server.
  */
 export async function handleMcpJsonRpcRequest(
   projectRoot: string,
@@ -214,7 +214,7 @@ export async function handleMcpJsonRpcRequest(
         )
       )
     try {
-      const data = await executeMcpTool(projectRoot, toolName, toolArgs)
+      const data = await executeMcpTool(projectRoot, toolName, toolArgs, options.local !== false)
       return {
         jsonrpc: '2.0',
         id,
