@@ -846,7 +846,7 @@ export const studioMessages = {
     agentEvents: 'Agent 可触发的事件',
     agentDescribe: '给 Agent 的说明',
     agentEventsPlaceholder: '事件名，用逗号分隔',
-    agentDescribePlaceholder: '推进这个订单，或 $t:ns:key',
+    agentDescribePlaceholder: '推进这个订单；也可填写以 $t: 开头的文案键',
     apply: '应用',
     formStandard: '表单绑定',
     formLightweight: '轻量表单',
