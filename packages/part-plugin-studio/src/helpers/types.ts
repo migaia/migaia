@@ -362,6 +362,15 @@ export type INodePatch =
       readonly value: INode['agent'] | undefined
       readonly immediate?: boolean
     }
+  /**
+   * Sets the context unit the node provides to its subtree, or removes it when `value` is
+   * `undefined`.
+   */
+  | {
+      readonly op: 'context'
+      readonly value: string | undefined
+      readonly immediate?: boolean
+    }
   /** Sets one `data-*` entry of the node, or removes it when `value` is `undefined`. */
   | {
       readonly op: 'data'

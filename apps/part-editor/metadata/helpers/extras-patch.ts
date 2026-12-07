@@ -5,14 +5,10 @@
 import { defineHelper } from '@migaia/part-host'
 import type { INode, INodePatch } from '../types.ts'
 import { agentValue } from './agent-layer.ts'
-import {
-  EXTRAS_DEFAULTS,
-  FORM_ENGINE_BUILTIN,
-  fieldText as text,
-  type IExtrasFields
-} from './extras-fields.ts'
+import { EXTRAS_DEFAULTS, fieldText as text, type IExtrasFields } from './extras-fields.ts'
 import type { ExtrasSection } from './extras-apply.ts'
-import { formSwitch } from './extras-form.ts'
+import { contextValue } from './extras-choices.ts'
+import { formValue } from './extras-form.ts'
 import { whenValue } from './extras-when.ts'
 
 /** Node patch of one layer extras section. */
@@ -23,31 +19,6 @@ function count(fields: IExtrasFields, name: string, fallback: number): number {
   /** Parsed number. */
   const value = Number(text(fields, name))
   return Number.isFinite(value) && value > 0 ? value : fallback
-}
-
-/** Form layer of `fields` over the stored one; undefined for a blank model. */
-function formValue(fields: IExtrasFields, node: INode): Record<string, unknown> | undefined {
-  /** Model id. */
-  const model = text(fields, 'formModel')
-  if (model === '') return undefined
-  const {
-    leavePrompt,
-    engine: _stored,
-    discriminator: _discriminator,
-    branches: _branches,
-    ...rest
-  } = node.form ?? {}
-  /** Engine chosen; the built-in runtime is written as no engine. */
-  const engine = text(fields, 'formEngine')
-  /** Leave prompt kept: the stored one while it is on, else `true`. */
-  const prompt = leavePrompt !== undefined && leavePrompt !== false ? leavePrompt : true
-  return {
-    ...rest,
-    model,
-    ...(engine === '' || engine === FORM_ENGINE_BUILTIN ? {} : { engine }),
-    ...formSwitch(fields),
-    ...(fields.formLeavePrompt === true ? { leavePrompt: prompt } : {})
-  }
 }
 
 /**
@@ -85,6 +56,7 @@ function sectionValue(section: ExtrasSection, fields: IExtrasFields, node: INode
   }
   if (section === 'form') return formValue(fields, node)
   if (section === 'when') return whenValue(fields, node)
+  if (section === 'context') return contextValue(fields)
   if (section === 'agent')
     return agentValue(text(fields, 'agentEvents'), text(fields, 'agentDescribe'))
   return templateValue(fields, node)

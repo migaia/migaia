@@ -4,6 +4,7 @@
  * that node laid over them.
  */
 import { defineHelper } from '@migaia/part-host'
+import { PAGE_SETTINGS_NONE } from '@migaia/part-plugin-studio'
 import type { INode } from '../types.ts'
 import { describeText } from './agent-layer.ts'
 import { conditionText, DERIVE_PREFIX } from './condition-text.ts'
@@ -102,6 +103,7 @@ export function nodeExtrasFields(node: INode): IExtrasFields {
     whenField: bindingSelect(node.when),
     whenExpr: bindingSource(node.when) === '' ? (conditionText(node.when) ?? '') : '',
     tplRowSubscribe: node.template?.rowSubscribe === true,
+    contextId: node.context ?? PAGE_SETTINGS_NONE,
     agentEvents: (node.agent?.events ?? []).join(', '),
     agentDescribe: describeText(node.agent?.describe)
   }

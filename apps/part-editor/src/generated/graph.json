@@ -142,7 +142,7 @@
       "path": "derives/layer-extras-view.ts",
       "loc": {
         "file": "apps/part-editor/metadata/derives/layer-extras-view.ts",
-        "line": 16,
+        "line": 26,
         "column": 8
       },
       "origin": "project",
@@ -1911,7 +1911,7 @@
       "path": "helpers/extras-sections.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/extras-sections.ts",
-        "line": 98,
+        "line": 77,
         "column": 16
       },
       "origin": "project"
@@ -1948,6 +1948,18 @@
       "loc": {
         "file": "apps/part-editor/metadata/helpers/layout-page.ts",
         "line": 86,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "helper:extras-choices",
+      "kind": "helper",
+      "id": "extras-choices",
+      "path": "helpers/extras-choices.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/helpers/extras-choices.ts",
+        "line": 55,
         "column": 16
       },
       "origin": "project"
@@ -2187,7 +2199,7 @@
       "path": "helpers/extras-apply.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/extras-apply.ts",
-        "line": 68,
+        "line": 69,
         "column": 16
       },
       "origin": "project"
@@ -2343,7 +2355,7 @@
       "path": "helpers/extras-form.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/extras-form.ts",
-        "line": 68,
+        "line": 94,
         "column": 16
       },
       "origin": "project"
@@ -2535,7 +2547,7 @@
       "path": "helpers/extras-section-specs.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/extras-section-specs.ts",
-        "line": 85,
+        "line": 92,
         "column": 16
       },
       "origin": "project"
@@ -2799,7 +2811,7 @@
       "path": "helpers/extras-patch.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/extras-patch.ts",
-        "line": 106,
+        "line": 78,
         "column": 16
       },
       "origin": "project"
@@ -2955,7 +2967,7 @@
       "path": "helpers/extras-fields.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/extras-fields.ts",
-        "line": 120,
+        "line": 122,
         "column": 16
       },
       "origin": "project"
@@ -26620,6 +26632,11 @@
     },
     {
       "from": "helper:extras-sections",
+      "to": "helper:extras-choices",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:extras-sections",
       "to": "helper:extras-fields",
       "type": "uses-helper"
     },
@@ -26641,6 +26658,11 @@
     {
       "from": "helper:step-arg-choices",
       "to": "helper:step-values",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:extras-choices",
+      "to": "helper:extras-fields",
       "type": "uses-helper"
     },
     {
@@ -26911,6 +26933,11 @@
     {
       "from": "helper:extras-patch",
       "to": "helper:extras-fields",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:extras-patch",
+      "to": "helper:extras-choices",
       "type": "uses-helper"
     },
     {

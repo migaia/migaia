@@ -79,6 +79,13 @@ export const SECTIONS: readonly ISectionSpec[] = [
     hasApply: true,
     fields: [{ field: 'tplRowSubscribe', control: 'switch', label: 'tplRowSubscribe' }]
   },
+  {
+    key: 'context',
+    testId: 'inspector-context',
+    title: 'contextTitle',
+    hasApply: true,
+    fields: [{ field: 'contextId', control: 'select', label: 'contextId' }]
+  },
   AGENT_SECTION
 ]
 
