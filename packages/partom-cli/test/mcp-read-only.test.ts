@@ -1,7 +1,8 @@
 /**
  * Read-only MCP serving: with `readOnly`, `tools/list` offers only the read tools and calling any
  * other tool returns a tool error coded `MCP_TOOL_READ_ONLY` without touching the project; the
- * default mode still offers the editing tools.
+ * default mode still offers the editing tools. With `local: false` the tools that only make sense
+ * next to a local dev server are neither listed nor run (`MCP_TOOL_LOCAL_ONLY`).
  */
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -42,12 +43,16 @@ function project(): string {
 }
 
 /** Tool names listed by `tools/list` in the given mode. */
-async function listed(root: string, readOnly: boolean): Promise<string[]> {
+async function listed(
+  root: string,
+  readOnly: boolean,
+  local: boolean | undefined = undefined
+): Promise<string[]> {
   /** Response. */
   const res = await handleMcpJsonRpcRequest(
     root,
     { jsonrpc: '2.0', id: 1, method: 'tools/list' },
-    { readOnly }
+    local === undefined ? { readOnly } : { readOnly, local }
   )
   if (res === undefined) throw new Error('tools/list returned no response')
   return (res.result as { readonly tools: readonly { readonly name: string }[] }).tools.map(
@@ -113,5 +118,27 @@ describe('read-only MCP serving', () => {
     }
     expect(result.isError).toBeUndefined()
     expect(result.content[0]?.text).toContain('home')
+  })
+
+  it('hides and refuses local-only tools when not serving next to a dev server', async () => {
+    /** Project root. */
+    const root = project()
+    /** Tools of a remote writer. */
+    const remote = await listed(root, false, false)
+    expect(remote).toContain('edit_node')
+    expect(remote).not.toContain('graph_focus')
+    /** Response to the focus call. */
+    const res = await handleMcpJsonRpcRequest(
+      root,
+      { jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'graph_focus' } },
+      { local: false }
+    )
+    /** Tool result. */
+    const result = res?.result as {
+      readonly isError?: boolean
+      readonly content: readonly { readonly text: string }[]
+    }
+    expect(result.isError).toBe(true)
+    expect(result.content[0]?.text).toContain('MCP_TOOL_LOCAL_ONLY')
   })
 })
