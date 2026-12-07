@@ -19,7 +19,7 @@ import { jsonResponse } from './byte-routes-helpers.ts'
 import { ERROR_SOURCE } from './error-code.ts'
 import { CatalogFailure, Code } from './failure.ts'
 import type { IProjectRef } from './project-core.ts'
-import { dropStage, stageProject } from './project-stage.ts'
+import { dropStage, stageProject, type IStagedProject } from './project-stage.ts'
 import type { ITreeChangeInput } from './project-tree/index.ts'
 import type { ICatalogKv } from './store.ts'
 
@@ -178,6 +178,24 @@ function withCommit(response: IMcpJsonRpcResponse, commit: IMcpCommit): IMcpJson
   }
 }
 
+/**
+ * `response` with every path under the staging folder `root` written relative to the project folder
+ * `dir` inside it (`pages/home.json`, `../lib/...` for a staged library). The staging folder is a
+ * server detail that changes per call; the agent addresses files inside the project.
+ */
+function withoutStagePaths(
+  response: IMcpJsonRpcResponse,
+  root: string,
+  dir: string
+): IMcpJsonRpcResponse {
+  /** Response as JSON text; folder names never need JSON escaping (temp folder of this server). */
+  const text = JSON.stringify(response)
+  if (!text.includes(root)) return response
+  return JSON.parse(
+    text.replaceAll(`${dir}/`, '').replaceAll(dir, '.').replaceAll(`${root}/`, '../')
+  ) as IMcpJsonRpcResponse
+}
+
 /** True when `response` is a tool error. */
 function isToolError(response: IMcpJsonRpcResponse): boolean {
   return (response.result as { readonly isError?: boolean } | undefined)?.isError === true
@@ -208,26 +226,36 @@ export class ProjectMcpService {
     /** Whether the caller may push the tree. */
     const canWrite = wantsWrite && (await writer.canWrite())
     if (canWrite && req.method === 'tools/call') return this.#write(kv, ref, req, writer)
-    if (!needsProject(req)) return this.#answer('', req, !canWrite, writer.channel)
+    if (!needsProject(req)) return this.#answer(undefined, req, !canWrite, writer.channel)
     /** Staged project tree. */
     const staged = await stageProject(kv, ref, true)
     try {
-      return await this.#answer(staged.dir, req, true, writer.channel)
+      return await this.#answer(staged, req, true, writer.channel)
     } finally {
       dropStage(staged)
     }
   }
 
-  /** Runs the router on `dir` (read-only or not) with the project's agent `channel` and answers. */
+  /**
+   * Runs the router on the `staged` project (none for requests that read no project; read-only or
+   * not) with the project's agent `channel` and answers, naming files inside the project.
+   */
   async #answer(
-    dir: string,
+    staged: IStagedProject | undefined,
     req: IMcpJsonRpcRequest,
     readOnly: boolean,
     channel: IAgentChannel
   ): Promise<Response> {
     /** Router response; undefined for a notification. */
-    const response = await handleMcpJsonRpcRequest(dir, req, { readOnly, local: false, channel })
-    return response === undefined ? new Response(null, { status: 202 }) : jsonResponse(response)
+    const response = await handleMcpJsonRpcRequest(staged?.dir ?? '', req, {
+      readOnly,
+      local: false,
+      channel
+    })
+    if (response === undefined) return new Response(null, { status: 202 })
+    return jsonResponse(
+      staged === undefined ? response : withoutStagePaths(response, staged.root, staged.dir)
+    )
   }
 
   /**
@@ -261,12 +289,14 @@ export class ProjectMcpService {
         channel: writer.channel
       })
       if (response === undefined) return new Response(null, { status: 202 })
-      if (isToolError(response)) return jsonResponse(response)
+      /** Response naming files inside the project. */
+      const answer = withoutStagePaths(response, staged.root, staged.dir)
+      if (isToolError(answer)) return jsonResponse(answer)
       /** Files the tool changed. */
       const diff = diffFiles(before, readFiles(staged.dir))
-      if (diff.changes.length === 0 && diff.deletes.length === 0) return jsonResponse(response)
+      if (diff.changes.length === 0 && diff.deletes.length === 0) return jsonResponse(answer)
       return jsonResponse(
-        withCommit(response, await writer.commit(staged.rev, diff.changes, diff.deletes))
+        withCommit(answer, await writer.commit(staged.rev, diff.changes, diff.deletes))
       )
     } catch (error) {
       if (error instanceof CatalogFailure) return failureResult(req.id ?? null, error)
