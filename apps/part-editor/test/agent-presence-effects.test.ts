@@ -5,6 +5,7 @@
  * the agent at an address that the server refuses shows the refusal instead of a silent success.
  */
 import { describe, expect, it } from 'vitest'
+import { graphClearFocus } from '../metadata/effects/graph-clear-focus.ts'
 import { graphPointAgent } from '../metadata/effects/graph-point-agent.ts'
 import { pullAgentActivity } from '../metadata/effects/pull-agent-activity.ts'
 
@@ -53,6 +54,7 @@ describe('agent activity pull', () => {
     const asked: number[] = []
     /** UI store. */
     const store = ui()
+    store.value.agentCursor = 1
     /** Dev-server stub. */
     const devServer = {
       agentActivity: async (args: { readonly after: number }) => (
@@ -84,7 +86,26 @@ describe('agent activity pull', () => {
     expect(store.value.agentTrail).toEqual(['node:home/b'])
     expect(store.value.agentActivity.map((item) => item.tool)).toEqual(['edit_node', 'graph_node'])
     await pullAgentActivity(ctx)
-    expect(asked).toEqual([0, 3])
+    expect(asked).toEqual([1, 3])
+  })
+
+  it('lists earlier calls on first read without pulsing them as new', async () => {
+    /** UI store that has not read the feed yet. */
+    const store = ui()
+    await pullAgentActivity({
+      stores: { project: new Box({ projectId: 'acme/shop', state: { rev: 4 } }), ui: store },
+      resources: {
+        'dev-server': {
+          agentActivity: async () => ({
+            cursor: 1,
+            items: [{ seq: 1, type: 'edit', tool: 'edit_node', addresses: ['node:home/b'], ts: 1 }]
+          })
+        }
+      }
+    } as never)
+    expect(store.value.agentCursor).toBe(1)
+    expect(store.value.agentActivity.map((item) => item.tool)).toEqual(['edit_node'])
+    expect(store.value.agentPulse).toEqual([])
   })
 
   it('does not ask in local dev', async () => {
@@ -125,6 +146,25 @@ describe('point agent here', () => {
       }
     } as never)
     expect(sent).toEqual([{ project: 'acme/shop', address: 'node:home/a' }])
+    expect(store.value.agentFocus).toEqual(['node:home/a'])
+  })
+
+  it('shows a refused clear instead of a silent success', async () => {
+    /** Addresses sent. */
+    const sent: unknown[] = []
+    /** UI store with a focus. */
+    const store = ui()
+    store.value.agentFocus = ['node:home/a']
+    await graphClearFocus({
+      stores: { project: new Box({ projectId: 'acme/shop', state: { rev: 1 } }), ui: store },
+      resources: {
+        'dev-server': {
+          pointAgent: async (args: unknown) => (sent.push(args), { ok: false, error: 'forbidden' })
+        }
+      }
+    } as never)
+    expect(sent).toEqual([{ project: 'acme/shop', address: '' }])
+    expect(store.value.writeStatus).toEqual({ phase: 'error', error: 'forbidden' })
     expect(store.value.agentFocus).toEqual(['node:home/a'])
   })
 })
