@@ -18,6 +18,7 @@ import {
   type IUnit
 } from '@migaia/part-host'
 import { MCP_TOOL_DEFS } from './mcp-tools.ts'
+import { renderAuthoringReference } from './skill/authoring.ts'
 import { skillText } from './skill/command.ts'
 
 /** Files of a project skill folder: path relative to the folder, then text. */
@@ -158,16 +159,22 @@ function llmsText(project: IProject, references: readonly string[]): string {
 
 /**
  * Every file of the project skill folder: `SKILL.md` (frontmatter, the workflow summary and the
- * reference list), one `references/<kind>.md` per unit kind present, `references/commands.md`
- * (catalog commands) and `llms.txt`. Linear in units; equal projects give identical files.
+ * reference list), `references/authoring.md` (how to write metadata), one `references/<kind>.md`
+ * per unit kind present, `references/commands.md` (catalog commands) and `llms.txt`. Linear in
+ * units; equal projects give identical files.
  */
 export function renderProjectSkillFiles(project: IProject): IProjectSkillFiles {
   /** Graph the contracts resolve addresses against. */
   const graph = buildGraph(project)
   /** Files by relative path. */
   const files: Record<string, string> = {}
+  /** Authoring reference path. */
+  const authoring = `${SKILL_REFERENCES_DIR}/authoring.md`
+  files[authoring] = renderAuthoringReference(project)
   /** Reference lines of the entry. */
-  const listed: string[] = []
+  const listed: string[] = [
+    `- [\`${authoring}\`](${authoring}): how to write metadata: files, factories, page JSON, rules`
+  ]
   for (const [kind, units] of unitsByKind(project)) {
     /** Reference path. */
     const rel = `${SKILL_REFERENCES_DIR}/${kind}.md`
@@ -181,7 +188,7 @@ export function renderProjectSkillFiles(project: IProject): IProjectSkillFiles {
   files['SKILL.md'] = [
     '---',
     `name: ${skillNameOf(project)}`,
-    `description: Work on the part project ${project.info.org}/${project.info.project}: find units and nodes, read their contracts, edit through dry runs, then check.`,
+    `description: Work on the part project ${project.info.org}/${project.info.project}: find units and nodes, read their contracts, write metadata, edit through dry runs, then check.`,
     '---',
     '',
     renderProjectSkillMarkdown(project),

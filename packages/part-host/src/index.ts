@@ -6,7 +6,13 @@
 export * from './address.ts'
 export * from './boot-resolve.ts'
 export * from './check.ts'
-export { checkDirectoryLocaleTernaries } from './check-metadata-discipline.ts'
+export {
+  checkDirectoryLocaleTernaries,
+  MAX_HELPER_CODE_LINES,
+  MAX_PART_CODE_LINES,
+  MAX_PART_JSX_ELEMENTS,
+  MAX_UNIT_CODE_LINES
+} from './check-metadata-discipline.ts'
 export * from './compile-tailwind.ts'
 export * from './config-rewrite.ts'
 export * from './contract-schema.ts'
