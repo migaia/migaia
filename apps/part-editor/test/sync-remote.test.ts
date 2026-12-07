@@ -5,7 +5,8 @@
  * unchanged, when the project has no catalog revision (local dev), and while the human's own page
  * write is still pending, so a remote reload never replaces a draft not yet saved. The revision the
  * open page was reloaded at becomes the base of later page writes, so the server can refuse a write
- * based on a page another author changed since.
+ * based on a page another author changed since. An open layout tree is reloaded from its layout
+ * unit, and the code panel is read again for the node the inspector now shows.
  */
 import { describe, expect, it } from 'vitest'
 import { syncRemote } from '../metadata/effects/sync-remote.ts'
@@ -51,17 +52,22 @@ async function run(options: {
   readonly adopted?: number
   /** Page the server reports; the agent-edited page when unset. */
   readonly serverPage?: unknown
+  /** Page open in the draft; the home page when unset. */
+  readonly openPage?: { readonly id: string; readonly root: unknown }
+  /** Units the server reports. */
+  readonly units?: readonly unknown[]
 }) {
   /** Dev-server calls in order. */
   const calls: string[] = []
   /** Project store. */
   const project = new Box({
     projectId: 'acme/shop',
-    state: { rev: options.stateRev, pages: [PAGE] } as Record<string, unknown>
+    state: { rev: options.stateRev, pages: [PAGE] } as Record<string, unknown>,
+    codeData: { code: 'old code' } as unknown
   })
   /** Draft store: the home page open with `old-text` selected. */
   const draft = new Box({
-    page: PAGE as unknown,
+    page: (options.openPage ?? PAGE) as unknown,
     selected: 'old-text' as string | undefined,
     selectedIds: ['old-text'] as readonly string[],
     past: [{ id: 'home' }] as readonly unknown[],
@@ -84,7 +90,15 @@ async function run(options: {
         isWriting: () => (calls.push('isWriting'), options.writing === true),
         getState: async () => (
           calls.push('getState'),
-          { rev: options.remoteRev, pages: [options.serverPage ?? AGENT_PAGE] }
+          {
+            rev: options.remoteRev,
+            pages: [options.serverPage ?? AGENT_PAGE],
+            ...(options.units === undefined ? {} : { units: options.units })
+          }
+        ),
+        getNodeCode: async (args: { readonly pageId: string; readonly nodeId: string }) => (
+          calls.push(`code:${args.pageId}/${args.nodeId}`),
+          { code: `code of ${args.nodeId}` }
         )
       }
     }
@@ -96,7 +110,7 @@ describe('remote edits reach an open editor', () => {
   it('reloads state and the open page on a new catalog revision', async () => {
     /** Result of one sync. */
     const out = await run({ stateRev: 3, remoteRev: 4 })
-    expect(out.project.state).toEqual({ rev: 4, pages: [AGENT_PAGE] })
+    expect(out.project.state).toMatchObject({ rev: 4, pages: [AGENT_PAGE] })
     expect(out.draft.page).toEqual(AGENT_PAGE)
     expect(out.draft.selected).toBeUndefined()
     expect(out.draft.selectedIds).toEqual([])
@@ -124,6 +138,26 @@ describe('remote edits reach an open editor', () => {
     const out = await run({ stateRev: 3, remoteRev: 4, serverPage: structuredClone(PAGE) })
     expect(out.draft.past).toEqual([{ id: 'home' }])
     expect(out.draft.selected).toBe('old-text')
+  })
+
+  it('reads the code panel again for the node the inspector shows after the reload', async () => {
+    /** Result of one sync that removed the selected node. */
+    const out = await run({ stateRev: 3, remoteRev: 4 })
+    expect(out.calls).toContain('code:home/root')
+    expect(out.project.codeData).toEqual({ code: 'code of root' })
+  })
+
+  it('reloads an open layout tree from its layout unit', async () => {
+    /** Layout tree after the agent added a region. */
+    const root = { id: 'grid', part: 'layout-grid', children: [{ id: 'side', part: 'region' }] }
+    /** Result of one sync with the layout designer open. */
+    const out = await run({
+      stateRev: 3,
+      remoteRev: 4,
+      openPage: { id: 'layout:main', root: { id: 'grid', part: 'layout-grid' } },
+      units: [{ kind: 'layout', id: 'main', config: { root } }]
+    })
+    expect(out.draft.page).toEqual({ id: 'layout:main', root })
   })
 
   it('does nothing when the revision is unchanged', async () => {
