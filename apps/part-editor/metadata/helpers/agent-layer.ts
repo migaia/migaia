@@ -38,8 +38,8 @@ export function describeText(describe: unknown): string {
 
 /**
  * Agent layer of the typed `events` and `describe`: the events split on commas and spaces without
- * repeats, and the description as a literal or, with its prefix, a message key; undefined while no
- * event is typed (the layer is removed).
+ * repeats, and the description as a literal or, with its prefix, a message key (a bare prefix is no
+ * description); undefined while no event is typed (the layer is removed).
  */
 export function agentValue(events: string, describe: string): INode['agent'] {
   /** Events in typed order, without repeats. */
@@ -48,13 +48,13 @@ export function agentValue(events: string, describe: string): INode['agent'] {
   if (names.size === 0) return undefined
   /** Trimmed description. */
   const sentence = describe.trim()
-  if (sentence === '') return { events: [...names] }
-  return {
-    events: [...names],
-    describe: sentence.startsWith(MESSAGE_PREFIX)
-      ? { $t: sentence.slice(MESSAGE_PREFIX.length) }
-      : sentence
-  }
+  /** Message key when the description is typed with the prefix. */
+  const key = sentence.startsWith(MESSAGE_PREFIX)
+    ? sentence.slice(MESSAGE_PREFIX.length).trim()
+    : undefined
+  // A bare prefix names no message, so it counts as no description.
+  if (sentence === '' || key === '') return { events: [...names] }
+  return { events: [...names], describe: key === undefined ? sentence : { $t: key } }
 }
 
 export default defineHelper({})
