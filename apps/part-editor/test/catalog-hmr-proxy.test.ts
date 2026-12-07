@@ -89,6 +89,8 @@ describe('EditorServer catalog Vite HMR proxy and rollback', () => {
     ])
     /** Monotonic catalog tree revision. */
     let rev = 1
+    /** Bodies the catalog received on `POST .../agent/focus`. */
+    const focusBodies: unknown[] = []
     /** When true, `PUT .../tree` returns 409 to test rollback. */
     let rejectNextPush = false
 
@@ -152,6 +154,23 @@ describe('EditorServer catalog Vite HMR proxy and rollback', () => {
           }
           rev += 1
           return Response.json({ output: { rev } })
+        }
+        if (url.pathname === '/t/t1/w/acme/p/hmr-app/agent/focus' && req.method === 'POST') {
+          focusBodies.push(await req.json())
+          return Response.json({ ok: true })
+        }
+        if (url.pathname === '/t/t1/w/acme/p/hmr-app/agent/activity' && req.method === 'GET') {
+          return Response.json({
+            cursor: 2,
+            items: [
+              {
+                seq: 2,
+                type: 'read',
+                tool: 'graph_node',
+                addresses: [url.searchParams.get('after')]
+              }
+            ]
+          })
         }
         return Response.json({ output: { url: null } })
       }
@@ -287,5 +306,23 @@ describe('EditorServer catalog Vite HMR proxy and rollback', () => {
     ).json()) as typeof stateBody
     expect(agentState.rev).toBe(rev)
     expect(agentState.pages[0]?.root.props?.title).toBe('Agent Title')
+
+    // 8. Presence goes through the catalog: the focus a person sets reaches it, and the agent's
+    // activity is read from it after the editor's cursor.
+    const focusRes = await fetch(`${origin}/__part/agent/focus`, {
+      method: 'POST',
+      headers: { cookie, origin: 'http://127.0.0.1', 'content-type': 'application/json' },
+      body: JSON.stringify({ address: 'node:home/home-banner' })
+    })
+    expect(focusRes.status).toBe(200)
+    expect(focusBodies).toEqual([{ address: 'node:home/home-banner' }])
+    const activity = (await (
+      await fetch(`${origin}/__part/agent/activity?after=1`, { headers: { cookie } })
+    ).json()) as {
+      readonly cursor: number
+      readonly items: readonly { readonly addresses: unknown }[]
+    }
+    expect(activity.cursor).toBe(2)
+    expect(activity.items[0]?.addresses).toEqual(['1'])
   }, 30_000)
 })
