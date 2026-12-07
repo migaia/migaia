@@ -95,9 +95,7 @@ function runProjectTypecheckProcess(root: string): {
   let hasTypecheckScript = false
   if (existsSync(pkgPath)) {
     try {
-      const pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as {
-        scripts?: Record<string, string>
-      }
+      const pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as { scripts?: Record<string, string> }
       hasTypecheckScript = typeof pkg.scripts?.typecheck === 'string'
     } catch {
       hasTypecheckScript = false
@@ -121,11 +119,7 @@ export async function checkCommand(args: IArgs): Promise<number> {
   const graph = buildGraph(project)
   /** Combined graph problems and AST/contract findings. */
   const findings = [
-    ...graph.problems.map((p) => ({
-      level: 'error' as const,
-      path: root,
-      message: p
-    })),
+    ...graph.problems.map((p) => ({ level: 'error' as const, path: root, message: p })),
     ...checkProject(project, {
       ...(args.flags.has('--strict') ? { strict: true } : {}),
       appRoot: flag(args, '--app-root')
@@ -187,11 +181,7 @@ export async function codegenCommand(args: IArgs): Promise<number> {
     return ExitCode.ok
   }
   console.log(
-    JSON.stringify({
-      ok: true,
-      outDir: result.outDir ?? outDir,
-      written: result.written
-    })
+    JSON.stringify({ ok: true, outDir: result.outDir ?? outDir, written: result.written })
   )
   return ExitCode.ok
 }
@@ -311,11 +301,7 @@ export async function devCommand(args: IArgs): Promise<number> {
     readonly dir: string
     readonly serviceUrl?: string
     readonly allowedOrigins?: readonly string[]
-    readonly ref?: {
-      readonly tenant: string
-      readonly workspace: string
-      readonly project: string
-    }
+    readonly ref?: { readonly tenant: string; readonly workspace: string; readonly project: string }
   }[] = []
 
   try {
@@ -350,11 +336,7 @@ export async function devCommand(args: IArgs): Promise<number> {
   } catch {
     const manifestPath = join(cwd, 'part.project.json')
     let ref:
-      | {
-          readonly tenant: string
-          readonly workspace: string
-          readonly project: string
-        }
+      | { readonly tenant: string; readonly workspace: string; readonly project: string }
       | undefined
     if (existsSync(manifestPath)) {
       try {

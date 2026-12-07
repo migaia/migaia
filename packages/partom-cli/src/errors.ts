@@ -92,10 +92,7 @@ export const PartCliText = {
 } as const
 
 /** Error carrying `(source, code)` without replacing the native error. */
-export type IPartCliError = Error & {
-  readonly source: string
-  readonly code: IPartCliErrorCode
-}
+export type IPartCliError = Error & { readonly source: string; readonly code: IPartCliErrorCode }
 
 /** Creates a tagged error; the original failure, when any, stays on `cause`. */
 export function createPartCliError(
@@ -105,10 +102,7 @@ export function createPartCliError(
 ): IPartCliError {
   /** One construction keeps stack and cause intact. */
   const error = cause === undefined ? new Error(message) : new Error(message, { cause })
-  Object.defineProperty(error, 'source', {
-    value: ERROR_SOURCE,
-    enumerable: true
-  })
+  Object.defineProperty(error, 'source', { value: ERROR_SOURCE, enumerable: true })
   Object.defineProperty(error, 'code', { value: code, enumerable: true })
   return error as IPartCliError
 }
@@ -118,12 +112,7 @@ export function serializeCause(cause: unknown): Record<string, unknown> | undefi
   if (cause === undefined) return undefined
   if (typeof cause !== 'object' || cause === null) return { name: 'Error', message: String(cause) }
   /** Error-like view of the cause. */
-  const value = cause as {
-    name?: unknown
-    message?: unknown
-    source?: unknown
-    code?: unknown
-  }
+  const value = cause as { name?: unknown; message?: unknown; source?: unknown; code?: unknown }
   return {
     name: typeof value.name === 'string' ? value.name : 'Error',
     message: typeof value.message === 'string' ? value.message : '',
