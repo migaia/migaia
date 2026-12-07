@@ -1,7 +1,7 @@
 /**
  * `partom skill --dir`: writes a skill folder with an entry `SKILL.md`, one contract reference per
- * unit kind, the catalog command reference and `llms.txt`; regenerating rebuilds `references/`
- * byte for byte; `--dir` and `--out` together are a usage error.
+ * unit kind, the catalog command reference and `llms.txt`; regenerating rebuilds `references/` byte
+ * for byte; `--dir` and `--out` together are a usage error.
  */
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
