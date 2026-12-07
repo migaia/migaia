@@ -43,6 +43,18 @@ export type IDevServerFocusResponse = {
     readonly ts: number
   } | null
   readonly trail: readonly Record<string, unknown>[]
+  /** Page and selected addresses the person views in the editor; absent before any report. */
+  readonly viewing?: {
+    readonly page: string
+    readonly selected: readonly string[]
+    readonly ts: number
+  } | null
+}
+
+/** Problems a dev preview reported after a cursor, and the cursor to read from next. */
+export type IPreviewProblemsPage = {
+  readonly cursor: number
+  readonly items: readonly Record<string, unknown>[]
 }
 
 /** Short HTTP timeout in milliseconds so reporting never stalls an MCP tool call. */
@@ -93,7 +105,15 @@ export function reportMcpActivity(projectRoot: string, report: IMcpActivityRepor
  * Fetches the current "point agent here" focus from the project's running dev server. Throws coded
  * `AGENT_DEV_SERVER_UNREACHABLE` when no dev server is registered or reachable.
  */
-export async function fetchDevServerFocus(projectRoot: string): Promise<IDevServerFocusResponse> {
+export function fetchDevServerFocus(projectRoot: string): Promise<IDevServerFocusResponse> {
+  return fetchDevServerJson<IDevServerFocusResponse>(projectRoot, '/__part/agent/focus')
+}
+
+/**
+ * GETs `path` from the dev server of `projectRoot` as JSON; throws `AGENT_DEV_SERVER_UNREACHABLE`
+ * when none is registered, it does not answer, or it answers with an error status.
+ */
+export async function fetchDevServerJson<T>(projectRoot: string, path: string): Promise<T> {
   const baseUrl = discoverDevServerUrl(projectRoot)
   if (baseUrl === undefined) {
     throw createHostError(
@@ -101,7 +121,7 @@ export async function fetchDevServerFocus(projectRoot: string): Promise<IDevServ
       hostErrorText.agentDevServerUnreachable('(none registered)')
     )
   }
-  const target = `${baseUrl}/__part/agent/focus`
+  const target = `${baseUrl}${path}`
   try {
     const res = await fetch(target, {
       method: 'GET',
@@ -113,7 +133,7 @@ export async function fetchDevServerFocus(projectRoot: string): Promise<IDevServ
         hostErrorText.agentDevServerUnreachable(target)
       )
     }
-    return (await res.json()) as IDevServerFocusResponse
+    return (await res.json()) as T
   } catch (error) {
     if (error && typeof error === 'object' && 'code' in error) throw error
     throw createHostError(
@@ -133,6 +153,8 @@ export async function fetchDevServerFocus(projectRoot: string): Promise<IDevServ
 export type IAgentChannel = {
   readonly report: (activity: IMcpActivityReport) => void
   readonly focus: () => Promise<IDevServerFocusResponse>
+  /** Problems the preview reported after cursor `after`. */
+  readonly problems: (after: number) => Promise<IPreviewProblemsPage>
 }
 
 /** Agent channel through the dev server the project names (local MCP next to `partom dev`). */
@@ -152,4 +174,11 @@ export class DevServerAgentChannel implements IAgentChannel {
 
   /** Reads the focus from the dev server; throws `AGENT_DEV_SERVER_UNREACHABLE` without one. */
   focus = (): Promise<IDevServerFocusResponse> => fetchDevServerFocus(this.#projectRoot)
+
+  /** Reads preview problems from the dev server; throws `AGENT_DEV_SERVER_UNREACHABLE` without one. */
+  problems = (after: number): Promise<IPreviewProblemsPage> =>
+    fetchDevServerJson<IPreviewProblemsPage>(
+      this.#projectRoot,
+      `/__part/preview/problems?after=${after}`
+    )
 }

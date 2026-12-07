@@ -48,7 +48,8 @@ export const MCP_READ_TOOLS: ReadonlySet<string> = new Set([
   'project_integrations',
   'contract_get',
   'project_check',
-  'graph_focus'
+  'graph_focus',
+  'preview_problems'
 ])
 
 /** Tools that change project files; a writer on a remote server may run them. */
@@ -65,7 +66,7 @@ export const MCP_WRITE_TOOLS: ReadonlySet<string> = new Set([
  * Tools that need a channel to the editing people: a local dev server, or a channel a hosted server
  * passes.
  */
-export const MCP_LOCAL_TOOLS: ReadonlySet<string> = new Set(['graph_focus'])
+export const MCP_LOCAL_TOOLS: ReadonlySet<string> = new Set(['graph_focus', 'preview_problems'])
 
 /**
  * How `handleMcpJsonRpcRequest` serves: `readOnly` offers and runs only `MCP_READ_TOOLS`; `local:

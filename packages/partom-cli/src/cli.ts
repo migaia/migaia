@@ -41,7 +41,8 @@ export { seedDemoCatalog, type ISeedDemoOptions, type ISeedDemoResult }
 export type {
   IAgentChannel,
   IDevServerFocusResponse,
-  IMcpActivityReport
+  IMcpActivityReport,
+  IPreviewProblemsPage
 } from './agent-report.ts'
 export {
   handleMcpJsonRpcRequest,

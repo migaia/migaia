@@ -240,8 +240,14 @@ export const MCP_TOOL_DEFS: readonly IMcpToolDef[] = [
   {
     name: 'graph_focus',
     description:
-      'Read the user-selected "point agent here" focus target from the running dev server, enriched with impact.',
+      'Read the user-selected "point agent here" focus target from the running dev server, enriched with impact, and the page and nodes the person has open (`viewing`).',
     inputSchema: { type: 'object', properties: {} }
+  },
+  {
+    name: 'preview_problems',
+    description:
+      'Read the problems the running preview reported (uncaught errors, rejections, failed event chains such as a failed request, runtime and render errors), newest last. Pass the returned `cursor` as `after` to read only new ones.',
+    inputSchema: { type: 'object', properties: { after: { type: 'number' } } }
   },
   {
     name: 'project_check',
@@ -591,7 +597,9 @@ async function runMcpToolCore(
         PartCliText.mcpToolLocalOnly(name)
       )
     const focusRes = await channel.focus()
-    if (focusRes.focus === null) return { focus: null, trail: focusRes.trail }
+    /** Page and nodes the person views, when the editor reported them. */
+    const viewing = focusRes.viewing ?? null
+    if (focusRes.focus === null) return { focus: null, trail: focusRes.trail, viewing }
     const impacts: Record<string, unknown> = {}
     for (const addr of focusRes.focus.addresses) {
       const imp = queryImpact(graph, addr)
@@ -599,7 +607,15 @@ async function runMcpToolCore(
         impacts[addr] = { ...imp, groupedDirect: groupImpactEdges(imp.direct) }
       }
     }
-    return { focus: focusRes.focus, impacts, trail: focusRes.trail }
+    return { focus: focusRes.focus, impacts, trail: focusRes.trail, viewing }
+  }
+  if (name === 'preview_problems') {
+    if (channel === null)
+      throw createPartCliError(
+        PartCliErrorCode.mcpToolLocalOnly,
+        PartCliText.mcpToolLocalOnly(name)
+      )
+    return channel.problems(typeof rawArgs.after === 'number' ? rawArgs.after : 0)
   }
   if (name === 'catalog_integrations') {
     const category = strArg(rawArgs, 'category') || undefined
