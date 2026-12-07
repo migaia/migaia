@@ -128,6 +128,8 @@ describe('hosted agent channel', () => {
       items: [{ seq: 1, kind: 'app', message: 'HTTP 500', page: '/', ts: 3 }]
     })
     expect(channel.asked).toEqual([0])
+    // Reading presence is not work on the project: it leaves no activity.
+    expect(channel.reports).toEqual([])
   })
 
   it('reads the focus from the channel and reports tool calls to it', async () => {
