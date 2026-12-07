@@ -20,7 +20,8 @@ const EDITABLE_UNIT_KINDS = [
   'context',
   'model',
   'hook',
-  'layout'
+  'layout',
+  'flow'
 ] as const
 
 /** Message catalog of one UI locale. */
@@ -81,7 +82,7 @@ export function computeUnitConfigView(stores: {
   /** Localized kind name. */
   const kindLabel = localizeGraphKind(kind, locale)
   return {
-    // Bounded: EDITABLE_UNIT_KINDS is a 9-entry `as const` list.
+    // Bounded: EDITABLE_UNIT_KINDS is a 10-entry `as const` list.
     kindOptions: EDITABLE_UNIT_KINDS.map((k) => ({
       value: k,
       label: localizeGraphKind(k, locale)

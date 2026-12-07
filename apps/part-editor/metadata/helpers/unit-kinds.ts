@@ -15,6 +15,7 @@ export const UNIT_KINDS = [
   'layout',
   'errors',
   'messages',
+  'flow',
   'part'
 ] as const
 

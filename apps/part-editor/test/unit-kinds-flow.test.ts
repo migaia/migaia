@@ -20,7 +20,9 @@ describe('flow units in the data tab', () => {
         projects: [],
         storeMsg: '',
         state: {
-          units: [{ kind: 'flow', id: 'checkout', path: 'flows/checkout.ts', config: { kind: 'flow' } }]
+          units: [
+            { kind: 'flow', id: 'checkout', path: 'flows/checkout.ts', config: { kind: 'flow' } }
+          ]
         } as unknown as IState
       },
       ui: {

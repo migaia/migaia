@@ -212,6 +212,18 @@ export default defineMessages({
 })
 `
   }
+  if (kind === 'flow') {
+    return `import { defineFlow } from '@migaia/part-host'
+
+export default defineFlow({
+  start: 'start',
+  steps: {
+    start: { next: [{ to: 'done' }] },
+    done: {}
+  }
+})
+`
+  }
   return `import { defineHelper } from '@migaia/part-host'
 
 export default defineHelper({

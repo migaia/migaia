@@ -298,7 +298,7 @@
       "path": "derives/unit-config-view.ts",
       "loc": {
         "file": "apps/part-editor/metadata/derives/unit-config-view.ts",
-        "line": 50,
+        "line": 51,
         "column": 8
       },
       "origin": "project",
@@ -1890,7 +1890,7 @@
       "path": "helpers/step-edit-ui.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/step-edit-ui.ts",
-        "line": 89,
+        "line": 102,
         "column": 16
       },
       "origin": "project"
@@ -2334,7 +2334,7 @@
       "path": "helpers/unit-kinds.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/unit-kinds.ts",
-        "line": 26,
+        "line": 27,
         "column": 16
       },
       "origin": "project"

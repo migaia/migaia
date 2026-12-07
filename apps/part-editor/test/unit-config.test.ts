@@ -120,7 +120,18 @@ describe('unit config view', () => {
       [en.kind, en.unitId, en.hasUnit, en.path, en.configText],
       [en.hasConfigError, en.statusText, en.saveDisabled, en.parsedConfig]
     ]).toEqual([
-      ['store', 'derive', 'resource', 'effect', 'errors', 'context', 'model', 'hook', 'layout'],
+      [
+        'store',
+        'derive',
+        'resource',
+        'effect',
+        'errors',
+        'context',
+        'model',
+        'hook',
+        'layout',
+        'flow'
+      ],
       { value: 'store', label: '状态仓库' },
       [
         { value: 'cart', label: 'Cart' },

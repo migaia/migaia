@@ -122,6 +122,7 @@ describe('unit creator', () => {
         'layout',
         'errors',
         'messages',
+        'flow',
         'part'
       ],
       { id: 'model', label: '数据模型' },
