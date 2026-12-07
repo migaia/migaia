@@ -245,7 +245,7 @@ describe('unit config page', () => {
             undefined,
             [
               selectShape('kind', 'h-7 w-28 text-[11px]'),
-              selectShape('id', 'h-7 flex-1 text-[11px]')
+              selectShape('id', 'h-7 flex-1 font-mono text-[11px]')
             ]
           ],
           [
