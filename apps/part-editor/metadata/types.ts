@@ -173,6 +173,10 @@ export type IState = {
   readonly router?: string
   /** Router engines the project's plugins register. */
   readonly routers?: readonly string[]
+  /** Request controller named by the project config; absent when it names none (fetch is used). */
+  readonly http?: string
+  /** Request controllers the project can switch to: built-in fetch and xhr, then plugin ones. */
+  readonly httpFeatures?: readonly string[]
 }
 
 /** One scanned fragment as the dev server reports it. */

@@ -469,6 +469,114 @@
                     ]
                   },
                   {
+                    "id": "bar-http-switch",
+                    "part": "shadcn:select",
+                    "when": {
+                      "derive": "project-http-view",
+                      "select": "showHttpSelect"
+                    },
+                    "bind": {
+                      "value": {
+                        "derive": "project-http-view",
+                        "select": "http"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "effect": "switch-http",
+                            "args": {
+                              "http": {
+                                "$event": true
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "bar-http-switch-tip",
+                        "part": "shadcn:tooltip",
+                        "children": [
+                          {
+                            "id": "bar-http-switch-trigger",
+                            "part": "shadcn:tooltip-trigger",
+                            "children": [
+                              {
+                                "id": "bar-http-switch-select-trigger",
+                                "part": "shadcn:select-trigger",
+                                "className": "h-8 rounded-[6px] border-border bg-card px-2 text-xs font-medium text-foreground max-w-[150px]",
+                                "props": {
+                                  "testId": "project-http-select"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "bar-http-switch-tip-content",
+                            "part": "shadcn:tooltip-content",
+                            "className": "flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left",
+                            "props": {
+                              "side": "bottom"
+                            },
+                            "children": [
+                              {
+                                "id": "bar-http-switch-tip-name",
+                                "part": "shadcn:text",
+                                "className": "font-medium",
+                                "props": {
+                                  "variant": "inherit",
+                                  "text": {
+                                    "$t": "studio:switchHttp"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "bar-http-switch-tip-desc",
+                                "part": "shadcn:text",
+                                "className": "text-[11px] leading-snug opacity-85",
+                                "props": {
+                                  "variant": "inherit",
+                                  "text": {
+                                    "$t": "studio:switchHttpDesc"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "bar-http-switch-options",
+                        "part": "shadcn:select-content",
+                        "template": {
+                          "rows": {
+                            "derive": "project-http-view",
+                            "select": "httpOptions"
+                          },
+                          "itemKey": "value"
+                        },
+                        "children": [
+                          {
+                            "id": "bar-http-switch-option",
+                            "part": "shadcn:select-item",
+                            "className": "text-xs",
+                            "props": {
+                              "value": {
+                                "$item": "value"
+                              },
+                              "text": {
+                                "$item": "label"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
                     "id": "bar-add-page",
                     "part": "shadcn:popover",
                     "bind": {

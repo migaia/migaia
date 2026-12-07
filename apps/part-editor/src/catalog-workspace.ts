@@ -30,6 +30,7 @@ import {
   LAYOUT_PAGE_PREFIX,
   literal,
   openLayoutTreePage,
+  projectHttpState,
   projectRouterState,
   projectUnitTypes,
   rewriteConfig,
@@ -776,7 +777,8 @@ export class CatalogWorkspaceManager {
       fragments,
       storeShapes: project ? Object.fromEntries(project.storeShapes) : {},
       unitTypes: project ? projectUnitTypes(project) : {},
-      ...(project ? projectRouterState(project) : {})
+      ...(project ? projectRouterState(project) : {}),
+      ...(project ? projectHttpState(project) : {})
     }
   }
 
