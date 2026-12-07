@@ -316,6 +316,21 @@ describe('EditorServer catalog Vite HMR proxy and rollback', () => {
       readonly rev?: number
     }
     expect(stateBody.pages[0]?.root.props?.title).toBe('Hot Updated Title')
+
+    // 6b. Creating a page that exists is refused and leaves it as it was.
+    const dupRes = await fetch(`${origin}/__part/page`, {
+      method: 'POST',
+      headers: { cookie, origin: 'http://127.0.0.1', 'content-type': 'application/json' },
+      body: JSON.stringify({ id: 'home' })
+    })
+    expect(dupRes.status).toBe(409)
+    expect(((await dupRes.json()) as { readonly error?: string }).error).toBe(
+      'Page already exists: home'
+    )
+    const afterDup = (await (
+      await fetch(`${origin}/__part/state`, { headers: { cookie } })
+    ).json()) as typeof stateBody
+    expect(afterDup.pages[0]?.root.props?.title).toBe('Hot Updated Title')
     // The catalog state reports router engines like the local dev state; this project's plugins
     // register none, so the editor offers no router switch.
     expect(stateBody.routers).toEqual([])
