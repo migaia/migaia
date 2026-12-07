@@ -19422,6 +19422,174 @@ const Node_store_card_controls = memo(function Node_store_card_controls(nodeProp
   )
 })
 
+/** Node "store-card-reducer-label" · part shadcn:text · pages/editor.json */
+const Node_store_card_reducer_label = memo(function Node_store_card_reducer_label(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      text={t('studio:storeReducer')}
+      className={'text-[11px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "store-card-reducer" · part shadcn:badge · pages/editor.json */
+const Node_store_card_reducer = memo(function Node_store_card_reducer(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!(item as any)?.['reducer']) return null
+  return (
+    <Part_shadcn_badge
+      variant={'outline'}
+      text={(item as any)?.['reducer'] as any}
+      className={'h-4 px-1 font-mono text-[10px]'}
+    />
+  )
+})
+
+/** Node "store-card-code" · part shadcn:button · pages/editor.json */
+const Node_store_card_code = memo(function Node_store_card_code(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_open_behaviour_code({ kind: 'store', id: (item as any)?.['id'] })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_button
+      label={t('studio:storeCode')}
+      variant={'ghost'}
+      size={'sm'}
+      testId={'store-code'}
+      className={'ml-auto'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "store-card-reducer-row" · part shadcn:stack · pages/editor.json */
+const Node_store_card_reducer_row = memo(function Node_store_card_reducer_row(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack className={'flex-row items-center gap-2'}>
+      <Node_store_card_reducer_label item={item} itemIndex={itemIndex} />
+      <Node_store_card_reducer item={item} itemIndex={itemIndex} />
+      <Node_store_card_code item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "store-card-actions" · part shadcn:input · pages/editor.json */
+const Node_store_card_actions = memo(function Node_store_card_actions(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const attr_aria_label = t('studio:storeActions')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_ui.setField('storeActionsDraft', {
+          id: (item as any)?.['id'],
+          base: (item as any)?.['actionsStored'],
+          text: detail
+        })
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_blur = useRef(0)
+  const onBlur = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        await run_save_store({ id: (item as any)?.['id'], actions: (item as any)?.['actionsText'] })
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_submit = useRef(0)
+  const onSubmit = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_submit.current
+      try {
+        await run_save_store({ id: (item as any)?.['id'], actions: (item as any)?.['actionsText'] })
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_input
+      testId={'store-actions'}
+      value={(item as any)?.['actionsText'] as any}
+      placeholder={t('studio:storeActionsPlaceholder')}
+      attrs={attrs}
+      className={'h-7 text-xs'}
+      onChange={onChange}
+      onBlur={onBlur}
+      onSubmit={onSubmit}
+    />
+  )
+})
+
 /** Node "store-card" · part shadcn:stack · pages/editor.json */
 const Node_store_card = memo(function Node_store_card(nodeProps: {
   readonly item: any
@@ -19438,6 +19606,8 @@ const Node_store_card = memo(function Node_store_card(nodeProps: {
       <Node_store_card_head item={item} itemIndex={itemIndex} />
       <Node_store_card_fields item={item} itemIndex={itemIndex} />
       <Node_store_card_controls item={item} itemIndex={itemIndex} />
+      <Node_store_card_reducer_row item={item} itemIndex={itemIndex} />
+      <Node_store_card_actions item={item} itemIndex={itemIndex} />
     </Part_shadcn_stack>
   )
 })

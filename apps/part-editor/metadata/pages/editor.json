@@ -18021,6 +18021,137 @@
                                         }
                                       }
                                     ]
+                                  },
+                                  {
+                                    "id": "store-card-reducer-row",
+                                    "part": "shadcn:stack",
+                                    "className": "flex-row items-center gap-2",
+                                    "children": [
+                                      {
+                                        "id": "store-card-reducer-label",
+                                        "part": "shadcn:text",
+                                        "className": "text-[11px] text-muted-foreground",
+                                        "props": {
+                                          "text": {
+                                            "$t": "studio:storeReducer"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "id": "store-card-reducer",
+                                        "part": "shadcn:badge",
+                                        "when": {
+                                          "$item": "reducer"
+                                        },
+                                        "className": "h-4 px-1 font-mono text-[10px]",
+                                        "props": {
+                                          "variant": "outline",
+                                          "text": {
+                                            "$item": "reducer"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "id": "store-card-code",
+                                        "part": "shadcn:button",
+                                        "className": "ml-auto",
+                                        "props": {
+                                          "label": {
+                                            "$t": "studio:storeCode"
+                                          },
+                                          "variant": "ghost",
+                                          "size": "sm",
+                                          "testId": "store-code"
+                                        },
+                                        "on": {
+                                          "press": {
+                                            "steps": [
+                                              {
+                                                "effect": "open-behaviour-code",
+                                                "args": {
+                                                  "kind": "store",
+                                                  "id": {
+                                                    "$item": "id"
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "id": "store-card-actions",
+                                    "part": "shadcn:input",
+                                    "className": "h-7 text-xs",
+                                    "aria": {
+                                      "label": {
+                                        "$t": "studio:storeActions"
+                                      }
+                                    },
+                                    "props": {
+                                      "testId": "store-actions",
+                                      "value": {
+                                        "$item": "actionsText"
+                                      },
+                                      "placeholder": {
+                                        "$t": "studio:storeActionsPlaceholder"
+                                      }
+                                    },
+                                    "on": {
+                                      "change": {
+                                        "steps": [
+                                          {
+                                            "set": {
+                                              "store": "ui",
+                                              "select": "storeActionsDraft"
+                                            },
+                                            "value": {
+                                              "id": {
+                                                "$item": "id"
+                                              },
+                                              "base": {
+                                                "$item": "actionsStored"
+                                              },
+                                              "text": {
+                                                "$event": true
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      "blur": {
+                                        "steps": [
+                                          {
+                                            "effect": "save-store",
+                                            "args": {
+                                              "id": {
+                                                "$item": "id"
+                                              },
+                                              "actions": {
+                                                "$item": "actionsText"
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      "submit": {
+                                        "steps": [
+                                          {
+                                            "effect": "save-store",
+                                            "args": {
+                                              "id": {
+                                                "$item": "id"
+                                              },
+                                              "actions": {
+                                                "$item": "actionsText"
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
                                   }
                                 ]
                               }

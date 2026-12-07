@@ -8,6 +8,7 @@ import { PAGE_SETTINGS_NONE } from '@migaia/part-plugin-studio'
 import type { INode } from '../types.ts'
 import { describeText } from './agent-layer.ts'
 import { conditionText, DERIVE_PREFIX } from './condition-text.ts'
+import { nameListsText, type INameLists } from './name-lists.ts'
 
 /** Value of one layer extras field: typed text, or the state of a switch. */
 export type IExtrasValue = string | boolean
@@ -47,23 +48,13 @@ function bindingSource(binding: unknown): string {
   return ''
 }
 
-/** Fields shown by each branch of a form, keyed by branch name. */
-type IFormBranches = Readonly<Record<string, readonly string[]>>
-
-/** Text of `branches` as typed: `branch: field, field; branch:`. */
-function branchesText(branches: IFormBranches | undefined): string {
-  return Object.entries(branches ?? {})
-    .map(([branch, names]) => `${branch}:${names.length > 0 ? ` ${names.join(', ')}` : ''}`)
-    .join('; ')
-}
-
 /** Discriminator and branch fields of `node` as the inspector shows them. */
 export function formSwitchFields(node: INode): IExtrasFields {
   /** Stored discriminator. */
   const discriminator = node.form?.discriminator
   return {
     formDiscriminator: typeof discriminator === 'string' ? discriminator : '',
-    formBranches: branchesText(node.form?.branches as IFormBranches | undefined)
+    formBranches: nameListsText(node.form?.branches as INameLists | undefined)
   }
 }
 

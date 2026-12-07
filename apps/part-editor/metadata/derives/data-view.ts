@@ -3,12 +3,14 @@
  * (data sources), and derives.
  */
 import { defineDerive, normalizeUiLocale, resolvePartDisplayInfo } from '@migaia/part-host'
+import { nameListsText, type INameLists } from '../helpers/name-lists.ts'
+import type { IStoreActionsDraft } from '../stores/ui.ts'
 import type { IDeriveItem, ISourceItem, IState, IStoreCardItem } from '../types.ts'
 
 /** Projects stores, resource operations, and derives from the active scanned project state. */
 export function computeDataView(stores: {
   readonly project: { readonly state: IState | undefined }
-  readonly ui?: { readonly locale?: 'en' | 'zh' }
+  readonly ui?: { readonly locale?: 'en' | 'zh'; readonly storeActionsDraft?: IStoreActionsDraft }
 }) {
   const state = stores.project.state
   const locale = normalizeUiLocale(stores.ui?.locale)
@@ -23,6 +25,10 @@ export function computeDataView(stores: {
   for (const u of state.units) {
     if (u.kind === 'store') {
       const display = resolvePartDisplayInfo({ id: u.id, config: u.config }, locale)
+      /** Stored actions as text. */
+      const actionsStored = nameListsText(u.config?.actions as INameLists | undefined)
+      /** Actions typed into this card over the stored text. */
+      const draft = stores.ui?.storeActionsDraft
       storeItems.push({
         id: u.id,
         ...(display.hasTitle ? { title: display.label } : {}),
@@ -32,7 +38,13 @@ export function computeDataView(stores: {
         persist: u.config?.persist,
         persistOn: u.config?.persist !== undefined,
         fields: state.storeShapes[u.id] ?? [],
-        config: u.config
+        config: u.config,
+        reducer: typeof u.config?.reducer === 'string' ? u.config.reducer : '',
+        actionsStored,
+        actionsText:
+          draft !== undefined && draft.id === u.id && draft.base === actionsStored
+            ? draft.text
+            : actionsStored
       })
     } else if (u.kind === 'resource') {
       const display = resolvePartDisplayInfo({ id: u.id, config: u.config }, locale)
@@ -67,6 +79,6 @@ export function computeDataView(stores: {
 }
 
 export default defineDerive({
-  reads: ['project.state', 'ui.locale'],
+  reads: ['project.state', 'ui.locale', 'ui.storeActionsDraft'],
   compute: 'computeDataView'
 })

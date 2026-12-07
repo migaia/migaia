@@ -277,6 +277,7 @@ const sel_project_storeMsg = (s: IState_project) => s.storeMsg
 const sel_ui_unitConfigKind = (s: IState_ui) => s.unitConfigKind
 const sel_ui_unitConfigId = (s: IState_ui) => s.unitConfigId
 const sel_ui_unitConfigDraft = (s: IState_ui) => s.unitConfigDraft
+const sel_ui_storeActionsDraft = (s: IState_ui) => s.storeActionsDraft
 const sel_project_integrations = (s: IState_project) => s.integrations
 const sel_project_derivedPackageJson = (s: IState_project) => s.derivedPackageJson
 const sel_project_integrationsError = (s: IState_project) => s.integrationsError
@@ -1944,19 +1945,26 @@ const sharedDerive_data_view = new SharedDeriveResult()
 export function useDerive_data_view(params?: Readonly<Record<string, unknown>>) {
   const read_project_state = useSelect(store_project, sel_project_state)
   const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_storeActionsDraft = useSelect(store_ui, sel_ui_storeActionsDraft)
   return useMemo(
     () =>
       params === undefined
         ? sharedDerive_data_view.read(
-            [read_project_state, read_ui_locale],
-            { project: { state: read_project_state }, ui: { locale: read_ui_locale } },
+            [read_project_state, read_ui_locale, read_ui_storeActionsDraft],
+            {
+              project: { state: read_project_state },
+              ui: { locale: read_ui_locale, storeActionsDraft: read_ui_storeActionsDraft }
+            },
             compute_data_view as any
           )
         : (compute_data_view as any)(
-            { project: { state: read_project_state }, ui: { locale: read_ui_locale } },
+            {
+              project: { state: read_project_state },
+              ui: { locale: read_ui_locale, storeActionsDraft: read_ui_storeActionsDraft }
+            },
             params
           ),
-    [read_project_state, read_ui_locale, params]
+    [read_project_state, read_ui_locale, read_ui_storeActionsDraft, params]
   )
 }
 const sharedDerive_integrations_view = new SharedDeriveResult()

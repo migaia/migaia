@@ -149,6 +149,17 @@ export type IPageRouteDraft = {
  * Value typed into the page settings row of layout prop `name` of page `pageId`, over the stored
  * value `base`; shown only while the stored value is still `base`.
  */
+/**
+ * Actions typed into the card of store `id` over its stored actions text `base`; shown only while
+ * the stored text is still `base`.
+ */
+export type IStoreActionsDraft = {
+  readonly id: string
+  readonly base: string
+  readonly text: string
+}
+
+/** Value typed into one layout prop row over its stored value `base`. */
 export type ILayoutParamDraft = {
   readonly pageId: string
   readonly name: string
@@ -276,6 +287,8 @@ export type IUiState = {
   readonly pageTextDraft: ITextDraft
   /** Value typed into one layout prop row of the page settings panel. */
   readonly layoutParamDraft: ILayoutParamDraft
+  /** Actions typed into one store card of the Data tab. */
+  readonly storeActionsDraft: IStoreActionsDraft
   /** True while the save-as-fragment dialog is open. */
   readonly fragmentSaveOpen: boolean
   /** Overlay node previewed open in the canvas frame only; empty when none is. Nothing is saved. */
@@ -358,6 +371,7 @@ export const initial: IUiState = {
   pageRouteDraft: { pageId: '', base: '', text: '' },
   pageTextDraft: { nodeId: '', name: '', zh: '', en: '', committed: false },
   layoutParamDraft: { pageId: '', name: '', base: '', text: '' },
+  storeActionsDraft: { id: '', base: '', text: '' },
   fragmentSaveOpen: false,
   overlayPreview: '',
   fragmentDraft: { zh: '', en: '', id: '', idEdited: false },

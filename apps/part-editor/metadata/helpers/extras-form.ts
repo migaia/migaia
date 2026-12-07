@@ -6,6 +6,7 @@ import { defineHelper } from '@migaia/part-host'
 import type { INode } from '../types.ts'
 import { FORM_ENGINE_BUILTIN, fieldText as text, type IExtrasFields } from './extras-fields.ts'
 import type { ISectionSpec } from './extras-section-specs.ts'
+import { parseNameLists } from './name-lists.ts'
 
 /** Form section: applied through a button. */
 export const FORM_SECTION: ISectionSpec = {
@@ -33,27 +34,6 @@ export const FORM_SECTION: ISectionSpec = {
 }
 
 /**
- * Branches typed as `branch: field, field; branch:`: each branch with the fields only it shows.
- * Blank entries and blank names are skipped.
- */
-function parseBranches(typed: string): Record<string, string[]> {
-  /** Branches read so far. */
-  const branches: Record<string, string[]> = {}
-  for (const entry of typed.split(';')) {
-    /** Position of the branch name end. */
-    const colon = entry.indexOf(':')
-    /** Branch name. */
-    const name = (colon < 0 ? entry : entry.slice(0, colon)).trim()
-    if (name === '') continue
-    branches[name] = (colon < 0 ? '' : entry.slice(colon + 1))
-      .split(',')
-      .map((field) => field.trim())
-      .filter((field) => field !== '')
-  }
-  return branches
-}
-
-/**
  * Discriminator and branches of `fields`; none for a blank discriminator, since the branches switch
  * on it.
  */
@@ -62,7 +42,7 @@ function formSwitch(fields: IExtrasFields): Record<string, unknown> {
   const discriminator = text(fields, 'formDiscriminator')
   if (discriminator === '') return {}
   /** Typed branches. */
-  const branches = parseBranches(text(fields, 'formBranches'))
+  const branches = parseNameLists(text(fields, 'formBranches'))
   return { discriminator, ...(Object.keys(branches).length > 0 ? { branches } : {}) }
 }
 

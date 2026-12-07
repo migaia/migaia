@@ -12,10 +12,14 @@ import { readModuleSource, type IModuleFacts } from './static-read.ts'
 import { hostErrorText } from './text.ts'
 import { resolveUnitSourceFile, UNIT_KIND_TO_FOLDER } from './unit-files.ts'
 
-/** Config keys whose string value names an export of the same module (`run` of an effect). */
+/**
+ * Config keys whose string value names an export of the same module: `run` of an effect, `compute`
+ * of a derive, `reducer` of a store.
+ */
 const EXPORT_NAME_KEYS = {
   run: 'run',
-  compute: 'compute'
+  compute: 'compute',
+  reducer: 'reducer'
 } as const
 
 /** Result of one `set-unit-source` edit. */
@@ -74,7 +78,7 @@ function assertDefineKind(kind: string, facts: IModuleFacts): void {
   )
 }
 
-/** Refuses a config whose `run`/`compute` names a function the module does not export. */
+/** Refuses a config whose `run`/`compute`/`reducer` names a function the module does not export. */
 function assertNamedExports(facts: IModuleFacts): void {
   /** Literal config of the define call. */
   const config = facts.define?.config ?? {}

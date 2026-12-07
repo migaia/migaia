@@ -761,6 +761,7 @@ export type IProjectUnitExports = {
   readonly 'helper:surface-tokens': 'SURFACE_STEPS' | 'surfaceStep' | 'withSurfaceStep'
   readonly 'helper:class-name-patch': 'applyPatchOrClassName'
   readonly 'helper:bar-segments': 'barSegments'
+  readonly 'helper:name-lists': 'parseNameLists' | 'nameListsText'
   readonly 'helper:palette-filter': 'matchesPalette'
   readonly 'helper:layout-field-patch': 'LAYOUT_UNSET' | 'layoutFieldPatch'
   readonly 'helper:column-cell-props': 'readCellProps' | 'cellPropsText' | 'cellPropsFields'

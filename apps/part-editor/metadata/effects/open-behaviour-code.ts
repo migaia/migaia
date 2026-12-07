@@ -10,9 +10,9 @@ import type { IBehaviourState } from '../stores/behaviour.ts'
 import type { IProjectState } from '../stores/project.ts'
 import type { IUiState } from '../stores/ui.ts'
 
-/** Request to edit a unit's source inline, sent by an effect step's code button. */
+/** Request to edit a unit's source inline, from an effect step's or a store card's code button. */
 type IEditCodeDetail = {
-  readonly kind: 'effect'
+  readonly kind: 'effect' | 'store'
   readonly id: string
 }
 

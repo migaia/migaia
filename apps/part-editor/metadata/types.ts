@@ -483,6 +483,12 @@ export type IStoreCardItem = {
   readonly persistOn: boolean
   readonly fields: readonly string[]
   readonly config: any
+  /** Export the store's reducer runs, or empty when it has none. */
+  readonly reducer: string
+  /** Stored actions as text (`add: id, qty; clear:`). */
+  readonly actionsStored: string
+  /** Actions shown in the card: the typed text over the stored one. */
+  readonly actionsText: string
 }
 
 /** Resource data-source row view model. */
