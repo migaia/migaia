@@ -46,13 +46,13 @@ export type {
 } from './agent-report.ts'
 export {
   handleMcpJsonRpcRequest,
-  MCP_LOCAL_TOOLS,
   MCP_READ_TOOLS,
   MCP_WRITE_TOOLS,
   type IMcpJsonRpcRequest,
   type IMcpJsonRpcResponse,
   type IMcpServeOptions
 } from './mcp.ts'
+export { MCP_LOCAL_TOOLS } from './mcp-tools.ts'
 
 /**
  * Dispatches `partom` CLI commands (`generate`, `codegen`, `check`, `migrate`, `eject`, `flows`,

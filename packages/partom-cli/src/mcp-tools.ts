@@ -67,6 +67,12 @@ export type IMcpPromptDef = {
   }[]
 }
 
+/**
+ * Tools that need a channel to the editing people: a local dev server, or a channel a hosted server
+ * passes. They read presence, not the project, so they leave no agent activity.
+ */
+export const MCP_LOCAL_TOOLS: ReadonlySet<string> = new Set(['graph_focus', 'preview_problems'])
+
 /** Canonical list of MCP tools exposed by `partom mcp`. */
 export const MCP_TOOL_DEFS: readonly IMcpToolDef[] = [
   {
@@ -431,7 +437,7 @@ export async function executeMcpTool(
   channel: IAgentChannel | null = new DevServerAgentChannel(projectRoot)
 ): Promise<unknown> {
   const out = await runMcpToolCore(projectRoot, name, rawArgs, channel)
-  if (channel !== null && name !== 'graph_focus' && rawArgs.dryRun !== true) {
+  if (channel !== null && !MCP_LOCAL_TOOLS.has(name) && rawArgs.dryRun !== true) {
     const extracted = extractActivityAddresses(name, rawArgs, out)
     channel.report({
       type: activityKindOfTool(name),

@@ -8,6 +8,7 @@ import { createPartCliError, PartCliText } from './errors.ts'
 import {
   executeMcpTool,
   listMcpResources,
+  MCP_LOCAL_TOOLS,
   MCP_PROMPTS,
   MCP_TOOL_DEFS,
   readMcpResource,
@@ -61,12 +62,6 @@ export const MCP_WRITE_TOOLS: ReadonlySet<string> = new Set([
   'rename',
   'edit_integration'
 ])
-
-/**
- * Tools that need a channel to the editing people: a local dev server, or a channel a hosted server
- * passes.
- */
-export const MCP_LOCAL_TOOLS: ReadonlySet<string> = new Set(['graph_focus', 'preview_problems'])
 
 /**
  * How `handleMcpJsonRpcRequest` serves: `readOnly` offers and runs only `MCP_READ_TOOLS`; `local:
