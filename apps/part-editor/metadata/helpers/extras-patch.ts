@@ -84,8 +84,7 @@ function sectionValue(section: ExtrasSection, fields: IExtrasFields, node: INode
     ]
   }
   if (section === 'form') return formValue(fields, node)
-  if (section === 'when')
-    return whenValue(text(fields, 'whenStore'), text(fields, 'whenField'), node)
+  if (section === 'when') return whenValue(fields, node)
   if (section === 'agent')
     return agentValue(text(fields, 'agentEvents'), text(fields, 'agentDescribe'))
   return templateValue(fields, node)

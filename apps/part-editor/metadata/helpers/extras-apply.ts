@@ -8,6 +8,7 @@ import type { INodePatch, IPage } from '../types.ts'
 import { shownExtrasFields } from './extras-fields.ts'
 import { extrasPatch } from './extras-patch.ts'
 import { SECTIONS } from './extras-section-specs.ts'
+import { whenExprInvalid } from './extras-when.ts'
 import { locate } from './tree.ts'
 
 /** Layer extras sections; each applies one node layer. */
@@ -35,7 +36,10 @@ export function isExtrasApply(detail: unknown): detail is IExtrasApply {
   )
 }
 
-/** Patch of `apply` on node `selected` of `page`; undefined when the node is gone. */
+/**
+ * Patch of `apply` on node `selected` of `page`; undefined when the node is gone or the typed
+ * visibility condition is not a condition (the field says so and keeps the text).
+ */
 export function selectedExtrasPatch(
   page: IPage,
   selected: string,
@@ -44,14 +48,18 @@ export function selectedExtrasPatch(
 ): INodePatch | undefined {
   /** Selected node. */
   const node = locate(page.root, selected)?.node
-  return node && extrasPatch(apply.section, shownExtrasFields(node, ui.extrasDraft), node)
+  if (node === undefined) return undefined
+  /** Field values shown for it. */
+  const fields = shownExtrasFields(node, ui.extrasDraft)
+  if (apply.section === 'when' && whenExprInvalid(fields)) return undefined
+  return extrasPatch(apply.section, fields, node)
 }
 
 /** UI state with the draft fields of applied section `section` dropped; other typed fields stay. */
 export function withoutSectionDraft(ui: IUiState, section: ExtrasSection): IUiState {
   /** Draft fields kept. */
   const fields = { ...ui.extrasDraft.fields }
-  // Bounded: SECTIONS is a fixed 6-section table of at most 4 fields each.
+  // Bounded: SECTIONS is a fixed 6-section table of at most 5 fields each.
   for (const spec of SECTIONS.find((entry) => entry.key === section)?.fields ?? [])
     delete fields[spec.field]
   return { ...ui, extrasDraft: { nodeId: ui.extrasDraft.nodeId, fields } }

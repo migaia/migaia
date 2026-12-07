@@ -6,6 +6,7 @@
 import { defineHelper } from '@migaia/part-host'
 import type { INode } from '../types.ts'
 import { describeText } from './agent-layer.ts'
+import { conditionText, DERIVE_PREFIX } from './condition-text.ts'
 
 /** Value of one layer extras field: typed text, or the state of a switch. */
 export type IExtrasValue = string | boolean
@@ -31,9 +32,6 @@ export const EXTRAS_DEFAULTS = {
  * engine, so a generated or agent-written form keeps the runtime its branches need.
  */
 export const FORM_ENGINE_BUILTIN = 'builtin'
-
-/** Prefix that marks a derive binding typed into a store field. */
-export const DERIVE_PREFIX = 'derive:'
 
 /** Motion presets the inspector offers; `none` clears the motion. */
 export const MOTION_PRESETS = ['none', 'fade', 'slide', 'scale'] as const
@@ -102,6 +100,7 @@ export function nodeExtrasFields(node: INode): IExtrasFields {
     ...formSwitchFields(node),
     whenStore: bindingSource(node.when),
     whenField: bindingSelect(node.when),
+    whenExpr: bindingSource(node.when) === '' ? (conditionText(node.when) ?? '') : '',
     tplRowSubscribe: node.template?.rowSubscribe === true,
     agentEvents: (node.agent?.events ?? []).join(', '),
     agentDescribe: describeText(node.agent?.describe)

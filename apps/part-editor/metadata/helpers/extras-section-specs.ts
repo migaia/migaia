@@ -68,7 +68,8 @@ export const SECTIONS: readonly ISectionSpec[] = [
     hasApply: true,
     fields: [
       { field: 'whenStore', control: 'text', label: 'whenStore', hint: 'whenStorePlaceholder' },
-      { field: 'whenField', control: 'text', label: 'whenField', hint: 'whenFieldPlaceholder' }
+      { field: 'whenField', control: 'text', label: 'whenField', hint: 'whenFieldPlaceholder' },
+      { field: 'whenExpr', control: 'text', label: 'whenExpr', hint: 'whenExprPlaceholder' }
     ]
   },
   {

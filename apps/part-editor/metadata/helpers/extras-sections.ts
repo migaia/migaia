@@ -4,6 +4,7 @@
  * values.
  */
 import { defineHelper } from '@migaia/part-host'
+import { whenExprInvalid } from './extras-when.ts'
 import type { studioMessages } from '../messages/studio.ts'
 import {
   EXTRAS_DEFAULTS,
@@ -76,13 +77,14 @@ function fieldView(
     value: typeof value === 'string' ? value : '',
     checked: value === true,
     choices: spec.control === 'select' ? fieldChoices(spec.field, catalog) : [],
+    error: spec.field === 'whenExpr' && whenExprInvalid(fields) ? catalog.whenExprInvalid : '',
     commits: !section.hasApply
   }
 }
 
 /** Sections of the shown field values `fields` in the UI language of `catalog`. */
 export function extrasSections(fields: IExtrasFields, catalog: ICatalog) {
-  // Bounded: SECTIONS is a fixed 6-section table of at most 4 fields each.
+  // Bounded: SECTIONS is a fixed 6-section table of at most 5 fields each.
   return SECTIONS.map((section) => ({
     key: section.key,
     testId: section.testId,

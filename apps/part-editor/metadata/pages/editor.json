@@ -14581,6 +14581,23 @@
                                                             }
                                                           },
                                                           {
+                                                            "id": "extras-field-error",
+                                                            "part": "shadcn:text",
+                                                            "when": {
+                                                              "$item": "error"
+                                                            },
+                                                            "className": "text-xs text-destructive",
+                                                            "aria": {
+                                                              "role": "alert"
+                                                            },
+                                                            "props": {
+                                                              "variant": "inherit",
+                                                              "text": {
+                                                                "$item": "error"
+                                                              }
+                                                            }
+                                                          },
+                                                          {
                                                             "id": "extras-field-select",
                                                             "part": "shadcn:select",
                                                             "when": {

@@ -15774,6 +15774,26 @@ const Node_extras_field_input = memo(function Node_extras_field_input(nodeProps:
   )
 })
 
+const ATTRS_extras_field_error = { role: 'alert' } as const
+/** Node "extras-field-error" · part shadcn:text · pages/editor.json */
+const Node_extras_field_error = memo(function Node_extras_field_error(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!(item as any)?.['error']) return null
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['error'] as any}
+      attrs={ATTRS_extras_field_error}
+      className={'text-xs text-destructive'}
+    />
+  )
+})
+
 /** Node "extras-field-select-trigger" · part shadcn:select-trigger · pages/editor.json */
 const Node_extras_field_select_trigger = memo(function Node_extras_field_select_trigger(nodeProps: {
   readonly item: any
@@ -15931,6 +15951,7 @@ const Node_extras_field = memo(function Node_extras_field(nodeProps: {
     <Part_shadcn_stack gap={'1.5'}>
       <Node_extras_field_label item={item} itemIndex={itemIndex} />
       <Node_extras_field_input item={item} itemIndex={itemIndex} />
+      <Node_extras_field_error item={item} itemIndex={itemIndex} />
       <Node_extras_field_select item={item} itemIndex={itemIndex} />
       <Node_extras_field_switch item={item} itemIndex={itemIndex} />
     </Part_shadcn_stack>
