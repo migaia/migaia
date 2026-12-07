@@ -21,7 +21,8 @@ describe('defineXXX code template and automatic metadata extraction', () => {
       'part',
       'layout',
       'errors',
-      'messages'
+      'messages',
+      'flow'
     ] as const
 
     for (const kind of kinds) {
@@ -43,6 +44,14 @@ describe('defineXXX code template and automatic metadata extraction', () => {
     if (!effectExtracted.valid) throw new Error(effectExtracted.error)
     expect(effectExtracted.exports).toContain('runEffect')
     expect(effectExtracted.metadata.run).toBe('runEffect')
+
+    /** A new flow starts at a step that exists and moves to the next one. */
+    const flow = extractDefineMetadata(buildDefineTemplate('flow', 'checkout'))
+    if (!flow.valid) throw new Error(flow.error)
+    /** Steps of the flow template. */
+    const steps = flow.metadata.steps as Record<string, { next?: { to: string }[] }>
+    expect(Object.keys(steps)).toContain(flow.metadata.start as string)
+    expect(Object.keys(steps)).toContain(steps[flow.metadata.start as string]?.next?.[0]?.to)
   })
 
   it('extracts config fields and exported symbols from custom defineEffect TypeScript code', () => {
