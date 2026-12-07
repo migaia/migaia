@@ -104,16 +104,27 @@ function sha256Hex(text: string): string {
 }
 
 /**
- * True when a write of `relPath` based on revision `base` would erase a change another author made
- * after it. A write without a numeric base (local tools, older clients) is not checked.
+ * True when a write of `relPath` by `session` based on revision `base` would erase a change another
+ * author made after it: the catalog (an agent) or another person on this server. The session's own
+ * changes never conflict. A write without a numeric base (local tools) is not checked.
  */
-function staleBase(slot: IWorkspaceSlot, relPath: string, base: string | null): boolean {
+function staleBase(
+  slot: IWorkspaceSlot,
+  relPath: string,
+  base: string | null,
+  session: string
+): boolean {
   if (base === null || base === '') return false
   /** Base revision the editor loaded the page at. */
   const baseRev = Number(base)
   if (!Number.isFinite(baseRev)) return false
-  return (slot.remoteRevs.get(relPath) ?? 0) > baseRev
+  /** Last change of the path. */
+  const change = slot.changes.get(relPath)
+  return change !== undefined && change.by !== session && change.rev > baseRev
 }
+
+/** Last change of one workspace path: revision and pushing session (null: synced from catalog). */
+type IPathChange = { readonly rev: number; readonly by: string | null }
 
 type IWorkspaceSlot = {
   readonly key: string
@@ -127,10 +138,11 @@ type IWorkspaceSlot = {
   readonly readOnly: boolean
   readonly fileHashes: Map<string, string>
   /**
-   * Revision at which another author (not a push of this server) last changed each path; a whole
-   * page write based before it is refused instead of erasing that change.
+   * Last change of each path: its revision and the catalog session that pushed it through this
+   * server (null for a change synced from the catalog, such as an agent edit). A whole page write
+   * based before another author's change is refused instead of erasing it.
    */
-  readonly remoteRevs: Map<string, number>
+  readonly changes: Map<string, IPathChange>
   readonly devServer: IRunningProjectViteDevServer
   readonly close: () => Promise<void>
   writeChain: Promise<void>
@@ -592,7 +604,7 @@ export class CatalogWorkspaceManager {
       title,
       readOnly,
       fileHashes,
-      remoteRevs: new Map(),
+      changes: new Map(),
       devServer,
       writeChain: Promise.resolve(),
       rev: parsed.rev,
@@ -631,13 +643,13 @@ export class CatalogWorkspaceManager {
       mkdirSync(dirname(dest), { recursive: true })
       writeFileSync(dest, bytes)
       slot.fileHashes.set(entry.path, entry.hash)
-      slot.remoteRevs.set(entry.path, tree.rev)
+      slot.changes.set(entry.path, { rev: tree.rev, by: null })
     }
     for (const existingPath of slot.fileHashes.keys()) {
       if (nextPaths.has(existingPath)) continue
       rmSync(join(slot.projectDir, existingPath), { force: true })
       slot.fileHashes.delete(existingPath)
-      slot.remoteRevs.set(existingPath, tree.rev)
+      slot.changes.set(existingPath, { rev: tree.rev, by: null })
     }
   }
 
@@ -1076,6 +1088,8 @@ export class CatalogWorkspaceManager {
     // Own writes are known by content, so the next sync does not count them as another author's.
     for (const change of changes) slot.fileHashes.set(change.path, sha256Hex(change.content))
     for (const del of deletedPaths) slot.fileHashes.delete(del)
+    for (const path of [...changedPaths, ...deletedPaths])
+      slot.changes.set(path, { rev: slot.rev, by: sessionId })
     await this.#refreshSlot(slot)
     return {}
   }
@@ -1240,7 +1254,7 @@ export class CatalogWorkspaceManager {
       const pageId = decodeURIComponent(pageMatch[1] as string)
       const body = await request.text()
       const relPath = pageSourcePath(pageId)
-      if (staleBase(slot, relPath, url.searchParams.get('base'))) {
+      if (staleBase(slot, relPath, url.searchParams.get('base'), sessionId)) {
         return json({ ok: false, code: PAGE_CONFLICT, error: ServerText.pageConflict }, 409)
       }
       backup = snapshotFiles(slot.projectDir, [relPath])
