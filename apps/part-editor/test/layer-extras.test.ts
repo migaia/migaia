@@ -1,9 +1,9 @@
 /**
- * The inspector layer extras (motion, hooks, form, visibility, list template) are composed in
- * `pages/editor.json`. The layer extras view gives one section per layer with its fields, read from
- * the selected node and overlaid by the draft typed for that node. Typing keeps a draft of the
- * selected node; applying a section sends `extras-apply`, which `patch-node` turns into the layer
- * patch, keeping the parts of the layer the inspector does not edit.
+ * The inspector layer extras (motion, hooks, form, visibility, list template, end-user agent) are
+ * composed in `pages/editor.json`. The layer extras view gives one section per layer with its
+ * fields, read from the selected node and overlaid by the draft typed for that node. Typing keeps a
+ * draft of the selected node; applying a section sends `extras-apply`, which `patch-node` turns
+ * into the layer patch, keeping the parts of the layer the inspector does not edit.
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
@@ -66,7 +66,8 @@ const LIST: INode = {
     itemKey: 'no',
     rowSubscribe: true,
     virtual: { itemHeight: 32 }
-  }
+  },
+  agent: { events: ['press', 'change'], describe: { $t: 'orders:advance' } }
 } as unknown as INode
 
 /** Page holding `node` (and a bare `other` node). */
@@ -191,7 +192,9 @@ describe('layer extras view', () => {
       formLeavePrompt: false,
       whenStore: 'derive:flags',
       whenField: 'show',
-      tplRowSubscribe: true
+      tplRowSubscribe: true,
+      agentEvents: 'press, change',
+      agentDescribe: '$t:orders:advance'
     })
     expect(valuesOf(extrasView())).not.toHaveProperty('tplStore')
     expect(valuesOf(extrasView())).not.toHaveProperty('tplItemKey')
@@ -199,7 +202,9 @@ describe('layer extras view', () => {
       motionPreset: 'none',
       motionDuration: '180',
       formEngine: 'rhf',
-      tplRowSubscribe: false
+      tplRowSubscribe: false,
+      agentEvents: '',
+      agentDescribe: ''
     })
   })
 
@@ -212,7 +217,8 @@ describe('layer extras view', () => {
         ['hooks', 'inspector-hooks', true],
         ['form', 'inspector-form', true],
         ['when', 'inspector-when', true],
-        ['template', 'inspector-template', true]
+        ['template', 'inspector-template', true],
+        ['agent', 'inspector-agent', true]
       ]
     )
     expect(view.sections.every((section) => section.title.length > 0)).toBe(true)
@@ -386,6 +392,51 @@ describe('layer extras patches', () => {
     expect(
       extrasPatch('template', fieldsWith(), { id: 'plain', part: 'shadcn:stack' } as INode).value
     ).toBeUndefined()
+  })
+
+  it('declare agent events without repeats, a literal or `$t` description, none for no events', () => {
+    expect(
+      extrasPatch(
+        'agent',
+        fieldsWith({ agentEvents: ' press,  change press ', agentDescribe: ' Advance it ' }),
+        LIST
+      )
+    ).toEqual({
+      op: 'agent',
+      value: { events: ['press', 'change'], describe: 'Advance it' },
+      immediate: true
+    })
+    expect(extrasPatch('agent', fieldsWith(), LIST).value).toEqual({
+      events: ['press', 'change'],
+      describe: { $t: 'orders:advance' }
+    })
+    expect(extrasPatch('agent', fieldsWith({ agentDescribe: '' }), LIST).value).toEqual({
+      events: ['press', 'change']
+    })
+    expect(extrasPatch('agent', fieldsWith({ agentEvents: ' , ' }), LIST).value).toBeUndefined()
+  })
+
+  it('write and remove the agent layer through patch-node', async () => {
+    /** Pages written. */
+    const written: IPage[] = []
+    /** Context applying the agent section with one event typed. */
+    const ctx = effectContext(
+      { op: 'extras-apply', section: 'agent' },
+      { extrasDraft: { nodeId: 'list', fields: { agentEvents: 'press', agentDescribe: '' } } },
+      written
+    )
+    await patchNode(ctx as never)
+    /** Context clearing the events. */
+    const clear = effectContext(
+      { op: 'extras-apply', section: 'agent' },
+      { extrasDraft: { nodeId: 'list', fields: { agentEvents: '' } } },
+      written
+    )
+    await patchNode(clear as never)
+    expect(written.map((page) => page.root.children?.[0]?.agent)).toEqual([
+      { events: ['press'] },
+      undefined
+    ])
   })
 
   it('apply a section through patch-node from the draft of the selected node', async () => {
