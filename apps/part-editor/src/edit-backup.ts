@@ -4,23 +4,7 @@
  */
 import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { LAYOUT_PAGE_PREFIX } from '@migaia/part-host'
-
-/** Canonical project directory for each metadata unit kind supported by `POST /__part/unit`. */
-export const UNIT_DIR_BY_KIND: Readonly<Record<string, string>> = {
-  model: 'models',
-  store: 'stores',
-  derive: 'derives',
-  context: 'contexts',
-  resource: 'resources',
-  effect: 'effects',
-  hook: 'hooks',
-  helper: 'helpers',
-  theme: 'themes',
-  layout: 'layouts',
-  errors: 'errors',
-  messages: 'messages'
-}
+import { LAYOUT_PAGE_PREFIX, UNIT_KIND_TO_FOLDER } from '@migaia/part-host'
 
 /**
  * Message unit an edit writes when it names none: the catalog's default `common` unit, which a text
@@ -34,18 +18,18 @@ const DEFAULT_MESSAGE_UNIT = 'common'
  */
 export function pageSourcePath(pageId: string): string {
   return pageId.startsWith(LAYOUT_PAGE_PREFIX)
-    ? `${UNIT_DIR_BY_KIND.layout}/${pageId.slice(LAYOUT_PAGE_PREFIX.length)}.ts`
+    ? `${UNIT_KIND_TO_FOLDER.layout}/${pageId.slice(LAYOUT_PAGE_PREFIX.length)}.ts`
     : `pages/${pageId}.json`
 }
 
 /** Project-relative paths of the message unit source files in `projectDir`. */
 function messageUnitPaths(projectDir: string): string[] {
   /** Message units directory. */
-  const dir = join(projectDir, UNIT_DIR_BY_KIND.messages as string)
+  const dir = join(projectDir, UNIT_KIND_TO_FOLDER.messages as string)
   if (!existsSync(dir)) return []
   return readdirSync(dir)
     .filter((entry) => entry.endsWith('.ts') || entry.endsWith('.tsx'))
-    .map((entry) => `${UNIT_DIR_BY_KIND.messages}/${entry}`)
+    .map((entry) => `${UNIT_KIND_TO_FOLDER.messages}/${entry}`)
 }
 
 /**
@@ -68,7 +52,7 @@ export function editBackupPaths(
       ? payload.unitId.trim()
       : DEFAULT_MESSAGE_UNIT
   /** Source file of that unit. */
-  const unitPath = `${UNIT_DIR_BY_KIND.messages}/${unitId}.ts`
+  const unitPath = `${UNIT_KIND_TO_FOLDER.messages}/${unitId}.ts`
   if (!paths.includes(unitPath)) paths.push(unitPath)
   return paths
 }

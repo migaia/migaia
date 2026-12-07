@@ -23,7 +23,12 @@ export * from './edit-page.ts'
 export * from './edit-slots.ts'
 export * from './edit-unit-source.ts'
 export * from './edit-units.ts'
-export { openLayoutTreePage, writeLayoutTreeRoot, type ILayoutTreeTarget } from './unit-files.ts'
+export {
+  openLayoutTreePage,
+  UNIT_KIND_TO_FOLDER,
+  writeLayoutTreeRoot,
+  type ILayoutTreeTarget
+} from './unit-files.ts'
 export * from './error-code.ts'
 export * from './find.ts'
 export * from './fragments.ts'

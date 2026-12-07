@@ -40,6 +40,7 @@ import {
   rewriteConfig,
   unitSourceAnswer,
   unitSourceUrl,
+  UNIT_KIND_TO_FOLDER,
   writeLayoutTreeRoot,
   type IGraph,
   type IProject
@@ -52,7 +53,7 @@ import {
 } from '@migaia/part-host/vite'
 import { reactTarget } from '@migaia/part-plugin-react'
 import { writePreviewRuntimeEntries } from './catalog-workspace-preview.ts'
-import { editBackupPaths, pageSourcePath, UNIT_DIR_BY_KIND } from './edit-backup.ts'
+import { editBackupPaths, pageSourcePath } from './edit-backup.ts'
 import { editResponseMeta } from './edit-response.ts'
 import type { CatalogLink, ICatalogAnswer } from './forward.ts'
 import { PREVIEW_PREFIX, PREVIEW_UNAVAILABLE_HTML, ServerText } from './text.ts'
@@ -78,7 +79,7 @@ const STRIPPED_PROXY_HEADERS = new Set([
 function unitPathFor(kind: string, id: string): string | null {
   if (kind === 'part') return `parts/${id}/index.tsx`
   /** Plural directory name for `kind`. */
-  const dir = UNIT_DIR_BY_KIND[kind]
+  const dir = UNIT_KIND_TO_FOLDER[kind]
   return dir === undefined ? null : `${dir}/${id}.ts`
 }
 
