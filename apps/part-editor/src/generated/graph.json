@@ -91,7 +91,7 @@
       "path": "stores/ui.ts",
       "loc": {
         "file": "apps/part-editor/metadata/stores/ui.ts",
-        "line": 340,
+        "line": 339,
         "column": 16
       },
       "origin": "project"
@@ -584,7 +584,7 @@
       "path": "resources/dev-server.ts",
       "loc": {
         "file": "apps/part-editor/metadata/resources/dev-server.ts",
-        "line": 561,
+        "line": 564,
         "column": 16
       },
       "origin": "project"
@@ -927,7 +927,7 @@
       "path": "effects/graph-clear-focus.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/graph-clear-focus.ts",
-        "line": 14,
+        "line": 19,
         "column": 8
       },
       "origin": "project",
@@ -1680,7 +1680,7 @@
       "path": "models/studio-project.ts",
       "loc": {
         "file": "apps/part-editor/metadata/models/studio-project.ts",
-        "line": 4,
+        "line": 7,
         "column": 16
       },
       "origin": "project"
@@ -25046,13 +25046,18 @@
     },
     {
       "from": "effect:graph-clear-focus",
+      "to": "store:project",
+      "type": "reads"
+    },
+    {
+      "from": "effect:graph-clear-focus",
       "to": "store:ui",
       "type": "writes"
     },
     {
       "from": "effect:graph-clear-focus",
-      "to": "helper:api-origin",
-      "type": "uses-helper"
+      "to": "resource:dev-server",
+      "type": "calls"
     },
     {
       "from": "effect:set-graph-query",

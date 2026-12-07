@@ -36,13 +36,23 @@ export async function pullAgentActivity(
   if (typeof page.cursor !== 'number') return
   /** Cursor the feed answered with. */
   const cursor = page.cursor
-  ctx.stores.ui.update((u) => showCalls(u as IUiState, page.items ?? [], cursor) as typeof u)
+  /** First read since the editor opened: its calls are history, listed but not pulsed. */
+  const first = ui.agentCursor === undefined
+  ctx.stores.ui.update((u) => showCalls(u as IUiState, page.items ?? [], cursor, first) as typeof u)
 }
 
-/** `ui` after showing `calls` in order and moving the cursor to `cursor`. */
-function showCalls(ui: IUiState, calls: readonly IAgentCall[], cursor: number): IUiState {
+/**
+ * `ui` after showing `calls` in order and moving the cursor to `cursor`; `history` calls (the first
+ * read) leave no pulse, since they happened before the editor opened.
+ */
+function showCalls(
+  ui: IUiState,
+  calls: readonly IAgentCall[],
+  cursor: number,
+  history: boolean
+): IUiState {
   /** UI state as each call is shown. */
   let next = ui
   for (const call of calls) next = showAgentCall(next, call)
-  return { ...next, agentCursor: cursor }
+  return { ...next, agentCursor: cursor, ...(history ? { agentPulse: [] } : {}) }
 }

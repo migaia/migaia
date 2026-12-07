@@ -1127,8 +1127,11 @@ export type IProjectEffectContextMap = {
   }
   readonly 'graph-clear-focus': {
     readonly detail: IProjectModel_studio_action
-    readonly stores: { readonly ui: IStoreHandle<IProjectStoreState_ui> }
-    readonly resources: {}
+    readonly stores: {
+      readonly project: IStoreHandle<IProjectStoreState_project>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+    }
+    readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
     readonly features?: {}
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal

@@ -167,8 +167,9 @@ export async function agentActivity(
 }
 
 /**
- * Points the agent at `args.address` (`POST /__part/agent/focus`): kept by the local dev server or,
- * for a hosted project, by the catalog. A refusal comes back as `ok: false` with its reason.
+ * Points the agent at `args.address` (`POST /__part/agent/focus`), or clears the focus when the
+ * address is empty: kept by the local dev server or, for a hosted project, by the catalog. A
+ * refusal comes back as `ok: false` with its reason.
  */
 export async function pointAgent(args: {
   readonly project: string
@@ -179,7 +180,9 @@ export async function pointAgent(args: {
     {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ address: args.address, addresses: [args.address] })
+      body: JSON.stringify(
+        args.address ? { address: args.address, addresses: [args.address] } : { clear: true }
+      )
     }
   )
   if (res.ok) return { ok: true }

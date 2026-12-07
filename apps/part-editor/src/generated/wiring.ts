@@ -2805,8 +2805,8 @@ export const run_graph_point_agent = (detail?: unknown, signal?: AbortSignal) =>
 export const run_graph_clear_focus = (detail?: unknown, signal?: AbortSignal) => {
   return effect_graph_clear_focus({
     detail: detail as never,
-    stores: { ui: store_ui },
-    resources: {} as never,
+    stores: { project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
     raise: raiseAppError,
     signal
   })
