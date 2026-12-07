@@ -400,6 +400,13 @@ export type IHookConfig = {
   readonly use: string
   readonly args?: Readonly<Record<string, IPropSpec>>
   readonly result?: Readonly<Record<string, IPropSpec>>
+  /**
+   * Major version of the hook's `args` structure; 1 when left out. Raise it when old hook entries
+   * no longer fit, and add a `migrations` step from each older major.
+   */
+  readonly major?: number
+  /** One step per older major, each moving a hook entry's `args`; `renameEvent` is not allowed. */
+  readonly migrations?: readonly IPartMigration[]
 }
 
 /**

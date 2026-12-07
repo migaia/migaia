@@ -42,7 +42,7 @@ export default defineProject({
 
 ## migrate
 
-`partom migrate [--project <dir>] [--write]` rewrites page nodes written for an older major of their part to its current major (rules in the "Part majors and migration" section of the `@migaia/part-host` README). Without `--write` it only lists the pages and nodes it would rewrite; with `--write` it writes them. When the result fails the check it prints `PART_MIGRATION_FAILED` with the failing addresses, writes no file and exits with 1. Rewritten pages use the editor's layout (JSON with two-space indent); projects that use a formatter should run it afterwards.
+`partom migrate [--project <dir>] [--write]` rewrites nodes in pages, project fragments and layout trees, and hook entries, written for an older major to the current major (rules in the "Part majors and migration" section of the `@migaia/part-host` README). Without `--write` it only lists the files and nodes it would rewrite; with `--write` it writes them. When the result fails the check it prints `PART_MIGRATION_FAILED` with the failing addresses, writes no file and exits with 1. Rewritten pages use the editor's layout (JSON with two-space indent); projects that use a formatter should run it afterwards.
 
 ## flows
 

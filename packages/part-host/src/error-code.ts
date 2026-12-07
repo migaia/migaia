@@ -144,6 +144,22 @@ export const HostErrorCode = {
    */
   PART_MIGRATION_FAILED: 'PART_MIGRATION_FAILED',
   /**
+   * A hook's `major` or `migrations` are invalid: the `PART_MIGRATION_INVALID` rules over the
+   * hook's `args`, and `renameEvent` is not allowed because hooks have no events. Fix the hook
+   * definition; until then its entries cannot be migrated.
+   */
+  HOOK_MIGRATION_INVALID: 'HOOK_MIGRATION_INVALID',
+  /**
+   * A node's hook entry was written for an older major of its hook (entry `major` below the hook's
+   * `major`, left out = 1). Reported at `<node address>#hook:<as>`; run `partom migrate --write`.
+   */
+  HOOK_MAJOR_OUTDATED: 'HOOK_MAJOR_OUTDATED',
+  /**
+   * A node's hook entry names a major its hook does not have, or a `major` that is not a positive
+   * integer. Reported at `<node address>#hook:<as>`; fix the entry.
+   */
+  HOOK_MAJOR_UNKNOWN: 'HOOK_MAJOR_UNKNOWN',
+  /**
    * A `defineFlow` unit is malformed: no steps, a `start` or transition target that is not a step,
    * a `when` that is not a derive, a step `features` list that is not distinct strings, or a step
    * name that is not kebab-case. Reported as an error finding on the flow file; fix the flow. A

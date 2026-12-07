@@ -94,7 +94,7 @@ const { tree, issues } = await host.blueprint.load(blueprint)
 
 ## part 主版本与迁移
 
-`definePart` 的 `major`（省略为 1）记录 props 结构的主版本；升主版本时，`migrations` 为每个旧主版本写一步声明式操作（`rename`、`remove`、`default`、`mapValue`、`renameEvent`），不执行项目代码。页面节点的 `partMajor`（省略为 1）记录写它时的主版本：落后报告 `PART_MAJOR_OUTDATED`，超出报告 `PART_MAJOR_UNKNOWN`，定义不合法报告 `PART_MIGRATION_INVALID`。`migrateProject` 把落后的节点逐步改写到当前主版本；只要被改写的节点没通过检查，就不返回任何页面，只返回失败地址。编辑器 `add-node` 插入的节点自动写入当前主版本。命令行用 `partom migrate [--write]`。
+`definePart` 的 `major`（省略为 1）记录 props 结构的主版本；升主版本时，`migrations` 为每个旧主版本写一步声明式操作（`rename`、`remove`、`default`、`mapValue`、`renameEvent`），不执行项目代码。页面节点的 `partMajor`（省略为 1）记录写它时的主版本：落后报告 `PART_MAJOR_OUTDATED`，超出报告 `PART_MAJOR_UNKNOWN`，定义不合法报告 `PART_MIGRATION_INVALID`。`migrateProject` 把落后的节点逐步改写到当前主版本；只要被改写的节点没通过检查，就不返回任何页面，只返回失败地址。项目片段（`fragments/<id>.json`）与布局树（`defineLayout({ root })`）里的节点同样检查和迁移：片段按编辑器写法重写 JSON，布局只改写树字面量，其余源码不动；库与插件里的片段只读，不迁移。`defineHook` 也可写 `major` 与 `migrations`，操作作用于 `args`（不允许 `renameEvent`）；节点 `hooks` 条目的 `major`（省略为 1）记录写它时的主版本，地址为 `<节点地址>#hook:<as>`，对应 `HOOK_MAJOR_OUTDATED`、`HOOK_MAJOR_UNKNOWN`、`HOOK_MIGRATION_INVALID`。编辑器 `add-node` 插入的节点与 hook 条目自动写入当前主版本。`materialMajors(project)` 给出每个 part 与 hook 的当前主版本和落后用法数，素材中心显示这两个值。命令行用 `partom migrate [--write]`。
 
 ## 流程与 Feature 提供方
 

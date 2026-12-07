@@ -1,18 +1,39 @@
 /**
- * `migrateProject`: rewrites every page node written for an older major of its part with the part's
- * declarative migration steps, then checks the rewritten project. All or nothing: when a rewritten
- * node brings a new contract error, no page is returned and the failing addresses are. The function
- * reads page files but never writes them.
+ * `migrateProject`: rewrites every node in pages, project fragments and project layout trees
+ * written for an older major of its part, and every hook entry written for an older major of its
+ * hook, with the declarative migration steps, then checks the rewritten project. All or nothing:
+ * when a rewritten node brings a new contract error, no file is returned and the failing addresses
+ * are. The function reads page, fragment and layout files but never writes them.
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { checkProject, type IFinding } from './check.ts'
 import type { IPartMigration, IPartMigrationOp } from './define.ts'
+import { FRAGMENT_PAGE_PREFIX } from './edit-fragments.ts'
 import { HostErrorCode } from './error-code.ts'
 import { nodeKey } from './graph-types.ts'
 import { childNodesOf } from './page-tree.ts'
-import { currentMajorOf, partConfigOf, partMigrationProblem } from './part-migrate.ts'
-import { resolvePartId, type IPage, type IPageNode, type IProject } from './scan.ts'
+import { layoutTreePage } from './node-layout.ts'
+import {
+  currentHookMajorOf,
+  currentMajorOf,
+  hookConfigOf,
+  hookEntryAddress,
+  hookMigrationProblem,
+  partConfigOf,
+  partMigrationProblem
+} from './part-migrate.ts'
+import { resolveHookUnit } from './scan-extras.ts'
+import {
+  resolvePartId,
+  unitKey,
+  type IFragmentUnit,
+  type IPage,
+  type IPageNode,
+  type IProject,
+  type IUnit
+} from './scan.ts'
+import { LayoutTreeSource } from './tree-rewrite.ts'
 
 /** One rewritten page file: its project-relative path, new text and migrated node addresses. */
 export type IMigratedPage = {
@@ -38,6 +59,15 @@ type IMutableNode = Record<string, unknown> & {
   bind?: Record<string, unknown>
   on?: Record<string, unknown>
   agent?: { events?: unknown }
+  hooks?: unknown
+}
+
+/** Mutable view of a node's hook entry while operations rewrite its `args`. */
+type IMutableHookEntry = Record<string, unknown> & {
+  use?: unknown
+  as?: unknown
+  args?: Record<string, unknown>
+  major?: unknown
 }
 
 /** State shared while migrating one page tree. */
@@ -50,7 +80,7 @@ type IMigrationRun = {
   readonly failures: Map<string, IFinding[]>
   /** Findings of the unmigrated project, used to explain refusals. */
   readonly before: readonly IFinding[]
-  /** Migration steps by part id, built once per part. */
+  /** Migration steps by unit address (`part:<id>`, `hook:<id>`), built once per unit. */
   readonly steps: Map<string, ReadonlyMap<number, IPartMigration>>
 }
 
@@ -135,7 +165,9 @@ function refuse(run: IMigrationRun, address: string, path: string): void {
     if (finding.address === address || (finding.address === undefined && finding.path === path))
       if (
         finding.code === HostErrorCode.PART_MAJOR_UNKNOWN ||
-        finding.code === HostErrorCode.PART_MIGRATION_INVALID
+        finding.code === HostErrorCode.PART_MIGRATION_INVALID ||
+        finding.code === HostErrorCode.HOOK_MAJOR_UNKNOWN ||
+        finding.code === HostErrorCode.HOOK_MIGRATION_INVALID
       )
         reasons.push(finding)
   run.failures.set(address, reasons)
@@ -146,6 +178,8 @@ function migrateTree(run: IMigrationRun, node: IMutableNode): void {
   /** Typed view of the node. */
   const pageNode = node as unknown as IPageNode
   if (typeof pageNode.part === 'string') migrateIfOutdated(run, node, pageNode)
+  if (Array.isArray(node.hooks))
+    for (const entry of node.hooks as unknown[]) migrateHookEntry(run, pageNode, entry)
   for (const child of childNodesOf(pageNode)) migrateTree(run, child as unknown as IMutableNode)
 }
 
@@ -177,44 +211,141 @@ function migrateIfOutdated(run: IMigrationRun, node: IMutableNode, pageNode: IPa
     return
   }
   if (written === current) return
-  /** Steps of the part, built on first use. */
-  let steps = run.steps.get(resolved.unit.id)
-  if (steps === undefined) {
-    steps = stepsByFrom(config.migrations)
-    run.steps.set(resolved.unit.id, steps)
-  }
-  migrateNode(node, steps, written, current)
+  migrateNode(node, stepsOf(run, resolved.unit, config.migrations), written, current)
   run.migrated.push(address)
 }
 
-/** Rewritten page file of `page` and the checked copy of the page, or undefined when unchanged. */
-type IPageRewrite = {
-  readonly file: IMigratedPage
-  readonly page: IPage
+/** Migration steps of `unit` by `from`, built on first use. */
+function stepsOf(
+  run: IMigrationRun,
+  unit: IUnit,
+  migrations: readonly IPartMigration[] | undefined
+): ReadonlyMap<number, IPartMigration> {
+  /** Address of the unit. */
+  const key = unitKey(unit.kind, unit.id)
+  /** Cached steps. */
+  let steps = run.steps.get(key)
+  if (steps === undefined) {
+    steps = stepsByFrom(migrations)
+    run.steps.set(key, steps)
+  }
+  return steps
 }
 
-/** Migrates the file and the scanned copy of `page`; undefined when nothing changed. */
-function rewritePage(
-  project: IProject,
-  page: IPage,
-  before: readonly IFinding[],
-  failures: Map<string, IFinding[]>,
-  steps: Map<string, ReadonlyMap<number, IPartMigration>>
-): IPageRewrite | undefined {
-  /** Raw page file. */
-  const raw = JSON.parse(readFileSync(join(project.root, page.path), 'utf8')) as {
+/** Rewrites hook entry `raw` of `pageNode` when it is behind its hook's major; records refusals. */
+function migrateHookEntry(run: IMigrationRun, pageNode: IPageNode, raw: unknown): void {
+  if (typeof raw !== 'object' || raw === null) return
+  /** Entry being rewritten. */
+  const entry = raw as IMutableHookEntry
+  if (typeof entry.use !== 'string' || typeof entry.as !== 'string') return
+  /** Resolved hook unit. */
+  const unit = resolveHookUnit(run.project.units, entry.use)
+  /** Hook config. */
+  const config = unit === undefined ? undefined : hookConfigOf(unit)
+  if (unit === undefined || config === undefined) return
+  /** Address of the entry. */
+  const address = hookEntryAddress(nodeKey(run.pageId, pageNode.id), entry.as)
+  /** Major the entry was written for. */
+  const written: unknown = entry.major ?? 1
+  if (hookMigrationProblem(config) !== undefined) {
+    if (written !== (config.major ?? 1)) refuse(run, address, unit.path)
+    return
+  }
+  /** Current major of the hook. */
+  const current = currentHookMajorOf(run.project, entry.use) ?? 1
+  if (
+    typeof written !== 'number' ||
+    !Number.isInteger(written) ||
+    written < 1 ||
+    written > current
+  ) {
+    refuse(run, address, run.pageId)
+    return
+  }
+  if (written === current) return
+  /** Args seen as the props the operations rewrite. */
+  const view: IMutableNode = entry.args === undefined ? {} : { props: entry.args }
+  migrateNode(view, stepsOf(run, unit, config.migrations), written, current)
+  if (view.props !== undefined) entry.args = view.props
+  entry.major = current
+  run.migrated.push(address)
+}
+
+/** Rewritten file and the checked copy of the migrated tree root, or undefined when unchanged. */
+type ITreeRewrite = {
+  readonly file: IMigratedPage
+  readonly root: IPageNode
+}
+
+/** State shared by every tree of one `migrateProject` call. */
+type IProjectRun = {
+  readonly project: IProject
+  readonly before: readonly IFinding[]
+  readonly failures: Map<string, IFinding[]>
+  readonly steps: Map<string, ReadonlyMap<number, IPartMigration>>
+}
+
+/**
+ * Migrates `fileRoot` (the tree as read from its file, rewritten in place) and a copy of
+ * `scannedRoot` (for the check) as tree `pageId`; the migrated addresses and the checked root, or
+ * undefined when nothing changed.
+ */
+function migrateRoots(
+  state: IProjectRun,
+  pageId: string,
+  fileRoot: IMutableNode,
+  scannedRoot: IPageNode
+): { readonly nodes: readonly string[]; readonly root: IPageNode } | undefined {
+  /** Run over the file tree. */
+  const run: IMigrationRun = { ...state, pageId, migrated: [] }
+  migrateTree(run, fileRoot)
+  if (run.migrated.length === 0) return undefined
+  /** Scanned tree copy with the same rewrite, for the check. */
+  const checked = structuredClone(scannedRoot) as unknown as IMutableNode
+  migrateTree({ ...run, migrated: [], failures: new Map() }, checked)
+  return { nodes: run.migrated, root: checked as unknown as IPageNode }
+}
+
+/** Migrates the JSON tree file `path` (a page or fragment) whose tree is `pageId`. */
+function rewriteJsonTree(
+  state: IProjectRun,
+  path: string,
+  pageId: string,
+  scannedRoot: IPageNode
+): ITreeRewrite | undefined {
+  /** Raw tree file. */
+  const raw = JSON.parse(readFileSync(join(state.project.root, path), 'utf8')) as {
     root: IMutableNode
   }
-  /** Run over the file tree. */
-  const run: IMigrationRun = { project, pageId: page.id, migrated: [], failures, before, steps }
-  migrateTree(run, raw.root)
-  if (run.migrated.length === 0) return undefined
-  /** Scanned page copy with the same rewrite, for the check. */
-  const checked = structuredClone(page) as unknown as { root: IMutableNode }
-  migrateTree({ ...run, migrated: [], failures: new Map() }, checked.root)
+  /** Migration of the tree. */
+  const migrated = migrateRoots(state, pageId, raw.root, scannedRoot)
+  if (migrated === undefined) return undefined
   return {
-    file: { path: page.path, text: `${JSON.stringify(raw, null, 2)}\n`, nodes: run.migrated },
-    page: checked as unknown as IPage
+    file: { path, text: `${JSON.stringify(raw, null, 2)}\n`, nodes: migrated.nodes },
+    root: migrated.root
+  }
+}
+
+/** Migrates the tree of layout `unit`, rewriting only the tree literal of its file. */
+function rewriteLayoutTree(state: IProjectRun, unit: IUnit): ITreeRewrite | undefined {
+  /** The layout tree as a page. */
+  const page = layoutTreePage(unit)
+  if (page === undefined) return undefined
+  /** Tree rewritten in place for the file. */
+  const fileRoot = structuredClone(page.root) as unknown as IMutableNode
+  /** Migration of the tree. */
+  const migrated = migrateRoots(state, page.id, fileRoot, page.root)
+  if (migrated === undefined) return undefined
+  /** Editable tree literal of the file. */
+  const source = LayoutTreeSource.open(unit.file)
+  if (source === undefined) return undefined
+  return {
+    file: {
+      path: unit.path,
+      text: source.render(fileRoot as unknown as IPageNode),
+      nodes: migrated.nodes
+    },
+    root: migrated.root
   }
 }
 
@@ -267,39 +398,90 @@ function blockingErrors(
 }
 
 /**
- * Migrates every page node behind its part's major. Returns the rewritten page files when every
- * migrated node passes the contract check and no new error appears elsewhere; otherwise the failing
- * addresses and nothing to write. Nodes beyond their part or using a part with invalid migrations
- * are failures.
+ * Migrates every node and hook entry behind its material's major in pages, project fragments and
+ * project layout trees. Returns the rewritten files when every migrated node passes the contract
+ * check and no new error appears elsewhere; otherwise the failing addresses and nothing to write.
+ * Usages beyond their material or using a material with invalid migrations are failures.
  */
 export function migrateProject(project: IProject): IMigrateResult {
-  /** Findings of the project as it is. */
-  const before = checkProject(project)
-  /** Refusals found while walking. */
-  const refusals = new Map<string, IFinding[]>()
+  /** State shared by every tree. */
+  const state: IProjectRun = {
+    project,
+    before: checkProject(project),
+    failures: new Map(),
+    steps: new Map()
+  }
   /** Rewritten files. */
   const files: IMigratedPage[] = []
   /** Pages for the check, rewritten where needed. */
   const pages: IPage[] = []
-  /** Migration steps shared by every page. */
-  const steps = new Map<string, ReadonlyMap<number, IPartMigration>>()
   for (const page of project.pages) {
     /** Rewrite of the page. */
-    const rewrite = rewritePage(project, page, before, refusals, steps)
-    pages.push(rewrite?.page ?? page)
+    const rewrite = rewriteJsonTree(state, page.path, page.id, page.root)
+    pages.push(rewrite === undefined ? page : { ...page, root: rewrite.root })
     if (rewrite !== undefined) files.push(rewrite.file)
   }
-  if (refusals.size > 0) {
-    /** Refused nodes. */
+  /** Fragments for the check, rewritten where needed. */
+  const fragments = migrateFragments(state, files)
+  /** Units for the check, layouts rewritten where needed. */
+  const units = migrateLayouts(state, files)
+  if (state.failures.size > 0) {
+    /** Refused usages. */
     const failures: IMigrationFailure[] = []
-    for (const [address, findings] of refusals) failures.push({ address, findings })
+    for (const [address, findings] of state.failures) failures.push({ address, findings })
     return { ok: false, failures }
   }
   if (files.length === 0) return { ok: true, pages: [] }
-  /** Migrated addresses. */
+  /** Migrated addresses and the nodes holding migrated hook entries. */
   const migrated = new Set<string>()
-  for (const file of files) for (const address of file.nodes) migrated.add(address)
+  for (const file of files)
+    for (const address of file.nodes) {
+      migrated.add(address)
+      migrated.add(address.split('#', 1)[0] as string)
+    }
   /** Errors the rewrite brings. */
-  const failures = blockingErrors(before, checkProject({ ...project, pages }), migrated)
+  const failures = blockingErrors(
+    state.before,
+    checkProject({ ...project, pages, fragments, units }),
+    migrated
+  )
   return failures.length > 0 ? { ok: false, failures } : { ok: true, pages: files }
+}
+
+/** Project fragments migrated into `files`; the fragment map for the check. */
+function migrateFragments(
+  state: IProjectRun,
+  files: IMigratedPage[]
+): ReadonlyMap<string, IFragmentUnit> {
+  /** Fragments for the check. */
+  const fragments = new Map(state.project.fragments)
+  for (const frag of state.project.fragments.values()) {
+    if (frag.origin !== 'project' || frag.definition.root === undefined) continue
+    /** Rewrite of the fragment. */
+    const rewrite = rewriteJsonTree(
+      state,
+      frag.path,
+      `${FRAGMENT_PAGE_PREFIX}${frag.id}`,
+      frag.definition.root
+    )
+    if (rewrite === undefined) continue
+    files.push(rewrite.file)
+    fragments.set(frag.id, { ...frag, definition: { ...frag.definition, root: rewrite.root } })
+  }
+  return fragments
+}
+
+/** Project layout trees migrated into `files`; the unit map for the check. */
+function migrateLayouts(state: IProjectRun, files: IMigratedPage[]): ReadonlyMap<string, IUnit> {
+  /** Units for the check. */
+  const units = new Map(state.project.units)
+  for (const [key, unit] of state.project.units) {
+    if (unit.origin !== 'project' || unit.config.kind !== 'layout') continue
+    /** Rewrite of the layout tree. */
+    const rewrite = rewriteLayoutTree(state, unit)
+    if (rewrite === undefined) continue
+    files.push(rewrite.file)
+    units.set(key, { ...unit, config: { ...unit.config, root: rewrite.root } } as IUnit)
+  }
+  return units
 }

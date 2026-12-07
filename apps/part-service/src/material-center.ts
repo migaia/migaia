@@ -1,7 +1,7 @@
 /**
  * Unified Material Management Center service (`@migaia/part-service`).
  *
- * Exposes all 25 code-derived metadata kinds (`METADATA_TAXONOMY`) across all 4 scopes (`project`,
+ * Exposes all 26 code-derived metadata kinds (`METADATA_TAXONOMY`) across all 4 scopes (`project`,
  * `workspace`, `tenant`, `platform`) with per-item detail (`contract_get` + read-only source +
  * grouped relations/used-by linking directly to the 3D map).
  */
@@ -13,6 +13,7 @@ import {
   extractUnitDescription,
   extractUnitMessageCatalogs,
   extractUnitTitle,
+  materialMajors,
   METADATA_TAXONOMY,
   scanProject,
   unitKey,
@@ -38,6 +39,10 @@ export type IMaterialCenterItem = {
   readonly summary?: string
   readonly description?: ILocalizedText
   readonly version?: string
+  /** Current major of a part or hook. */
+  readonly major?: number
+  /** Usages of a part or hook written for an older major; `partom migrate` rewrites them. */
+  readonly outdatedUsages?: number
 }
 
 /** One theme colour token row extracted from a project's `themes/*.ts` unit. */
@@ -101,6 +106,8 @@ export class MaterialCenterService {
       const graph = buildGraph(project)
       /** Flattened project message tables used to expand `{ $t }` titles/descriptions. */
       const msgTables = collectProjectMessageTables(project)
+      /** Current majors and outdated usage counts of part and hook units. */
+      const majors = materialMajors(project)
       /** Incoming reference counts per node address in O(E). */
       const usedByCounts = new Map<string, number>()
       for (const edge of graph.edges) {
@@ -127,6 +134,8 @@ export class MaterialCenterService {
           msgTables
         )
         const version = extractUnitVersion(unit.config)
+        /** Major of a part or hook unit. */
+        const major = majors.get(addr)
         items.push({
           address: addr,
           id: unit.id,
@@ -142,7 +151,8 @@ export class MaterialCenterService {
           usedByCount: usedByCounts.get(addr) ?? 0,
           ...(title === undefined ? {} : { title }),
           ...(description === undefined ? {} : { description }),
-          ...(version === undefined ? {} : { version })
+          ...(version === undefined ? {} : { version }),
+          ...(major === undefined ? {} : major)
         })
 
         if (unit.origin === 'project' && unit.config.kind === 'theme') {

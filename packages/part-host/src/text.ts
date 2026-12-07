@@ -131,6 +131,18 @@ export const hostErrorText = {
   partMajorUnknown(nodeId: string, partId: string, major: unknown, current: number): string {
     return `node "${nodeId}" names major ${JSON.stringify(major)} of part "${partId}", which is at major ${current}`
   },
+  /** Contract check message for hook `hookId` whose `major` or `migrations` are invalid. */
+  hookMigrationInvalid(hookId: string, detail: string): string {
+    return `hook "${hookId}" ${detail}`
+  },
+  /** Contract check message for hook entry `as` of node `nodeId` behind its hook's major. */
+  hookMajorOutdated(nodeId: string, as: string, hookId: string, major: number, current: number) {
+    return `hook entry "${as}" of node "${nodeId}" uses hook "${hookId}" at major ${major}, but the hook is at major ${current}; run partom migrate --write`
+  },
+  /** Contract check message for hook entry `as` of node `nodeId` naming a major its hook lacks. */
+  hookMajorUnknown(nodeId: string, as: string, hookId: string, major: unknown, current: number) {
+    return `hook entry "${as}" of node "${nodeId}" names major ${JSON.stringify(major)} of hook "${hookId}", which is at major ${current}`
+  },
   /** Thrown by `partom migrate` when `count` migrated nodes fail the contract check. */
   partMigrationFailed(count: number): string {
     return `${count} migrated node(s) fail the contract check; nothing was written`

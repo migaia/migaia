@@ -174,6 +174,8 @@ export type INodeHook = {
   readonly use: string
   readonly as: string
   readonly args?: Readonly<Record<string, unknown>>
+  /** Major of the hook the entry was written for; 1 when left out. */
+  readonly major?: number
   /** Dynamic or static flag forwarded to hook options to start/stop side effects. */
   readonly enabled?: IBinding | boolean
 }

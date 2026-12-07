@@ -270,8 +270,11 @@ export class LayoutTreeSource {
     return plainValue(this.#rootNode) as IPageNode
   }
 
-  /** Writes `nextRoot` into the file; leaves the file untouched when nothing changed. */
-  write(nextRoot: IPageNode): void {
+  /**
+   * File text with the tree literal replaced by `nextRoot`, rewriting only the literal text that
+   * differs; the read text itself when nothing changed. Writes nothing.
+   */
+  render(nextRoot: IPageNode): string {
     /** Start offset of the root literal. */
     const start = this.#rootNode.start
     /** Rewritten root literal. */
@@ -282,11 +285,15 @@ export class LayoutTreeSource {
       start - this.#lineStart(start),
       this.#tailAt(this.#rootNode.end)
     )
-    if (!rendered.changed) return
-    writeFileSync(
-      this.#file,
-      `${this.#source.slice(0, start)}${rendered.text}${this.#source.slice(this.#rootNode.end)}`
-    )
+    if (!rendered.changed) return this.#source
+    return `${this.#source.slice(0, start)}${rendered.text}${this.#source.slice(this.#rootNode.end)}`
+  }
+
+  /** Writes `nextRoot` into the file; leaves the file untouched when nothing changed. */
+  write(nextRoot: IPageNode): void {
+    /** New file text. */
+    const text = this.render(nextRoot)
+    if (text !== this.#source) writeFileSync(this.#file, text)
   }
 
   /** Offset of the first character of the line holding `offset`. */

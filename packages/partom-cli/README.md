@@ -42,7 +42,7 @@ export default defineProject({
 
 ## migrate
 
-`partom migrate [--project <dir>] [--write]` 把按旧主版本写成的页面节点改写到 part 的当前主版本（规则见 `@migaia/part-host` README 的“part 主版本与迁移”）。不带 `--write` 只列出将改写的页面与节点；带 `--write` 写文件。改写结果没通过检查时输出 `PART_MIGRATION_FAILED` 与失败地址，不写任何文件，退出码为 1。改写后的页面按编辑器的写法输出（两空格缩进的 JSON），项目若用格式化工具，写完再格式化一次。
+`partom migrate [--project <dir>] [--write]` 把按旧主版本写成的页面、项目片段与布局树节点及 hook 条目改写到当前主版本（规则见 `@migaia/part-host` README 的“part 主版本与迁移”）。不带 `--write` 只列出将改写的文件与节点；带 `--write` 写文件。改写结果没通过检查时输出 `PART_MIGRATION_FAILED` 与失败地址，不写任何文件，退出码为 1。改写后的页面按编辑器的写法输出（两空格缩进的 JSON），项目若用格式化工具，写完再格式化一次。
 
 ## flows
 

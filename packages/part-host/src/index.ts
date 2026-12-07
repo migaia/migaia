@@ -38,7 +38,14 @@ export {
   type IAgentEventEntry,
   type IAgentEventKind
 } from './page-agent.ts'
-export { currentMajorOf, partMigrationProblem } from './part-migrate.ts'
+export {
+  currentHookMajorOf,
+  currentMajorOf,
+  hookMigrationProblem,
+  materialMajors,
+  partMigrationProblem,
+  type IMaterialMajor
+} from './part-migrate.ts'
 export { flowStatus, type IFlowMissingFeature, type IFlowStatus } from './part-flow.ts'
 export {
   migrateProject,

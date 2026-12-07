@@ -1,8 +1,9 @@
 /**
- * `partom migrate [--project <dir>] [--write]`: rewrites page nodes written for an older major of
- * their part. Without `--write` it only reports what it would rewrite. When the migrated project
- * fails the contract check it prints `PART_MIGRATION_FAILED` with the failing node addresses,
- * writes nothing and exits with the problems code.
+ * `partom migrate [--project <dir>] [--write]`: rewrites nodes in pages, project fragments and
+ * layout trees, and hook entries, written for an older major of their material. Without `--write`
+ * it only reports what it would rewrite. When the migrated project fails the contract check it
+ * prints `PART_MIGRATION_FAILED` with the failing node addresses, writes nothing and exits with the
+ * problems code.
  */
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
