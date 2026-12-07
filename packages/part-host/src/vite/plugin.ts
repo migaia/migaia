@@ -11,6 +11,7 @@ import { createStore, rewriteConfig } from '../config-rewrite.ts'
 import { executeEditCommand } from '../edit-commands.ts'
 import { editOptionsFor } from '../edit-slots.ts'
 import { projectUnitTypes } from '../unit-types.ts'
+import { projectHttpState } from '../project-http.ts'
 import { projectRouterState } from '../project-router.ts'
 import { createHostError, HostErrorCode } from '../error-code.ts'
 import type { IGenerateTarget } from '../emit/kit.ts'
@@ -537,7 +538,8 @@ class PartCodegenHost {
       fragments,
       storeShapes: project ? Object.fromEntries(project.storeShapes) : {},
       unitTypes: project ? projectUnitTypes(project) : {},
-      ...(project ? projectRouterState(project) : {})
+      ...(project ? projectRouterState(project) : {}),
+      ...(project ? projectHttpState(project) : {})
     }
   }
 
