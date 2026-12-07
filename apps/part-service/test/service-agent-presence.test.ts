@@ -70,6 +70,7 @@ describe('hosted agent presence', () => {
     ])
     /** Project base path. */
     const base = `/t/${org.tenant}/w/shop/p/site`
+    await org.project('other')
     /** Second project of the same workspace. */
     const other = `/t/${org.tenant}/w/shop/p/other`
     for (const target of [base, other]) {

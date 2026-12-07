@@ -34,7 +34,11 @@ export const EDITOR_BYTE_ROUTES: ReadonlySet<string> = new Set([
   'buildsList',
   'buildEnqueueCmd',
   'deliveryListBuildsCmd',
-  'libraryRead'
+  'libraryRead',
+  // Presence of the bound project: the person points its agent and follows its calls.
+  'agentFocusRead',
+  'agentFocusSet',
+  'agentActivityRead'
 ])
 
 /** Byte routes where an editor session may also read sibling library projects in `bound.workspace`. */
@@ -59,6 +63,10 @@ export const BYTE_READS: ReadonlySet<string> = new Set([
   'materialCenterList',
   'materialCenterDetail',
   'projectMcp',
+  // Presence changes no project content: pointing the agent is a read-level action.
+  'agentFocusRead',
+  'agentFocusSet',
+  'agentActivityRead',
   'buildsList',
   'libraryRead',
   'presetList',

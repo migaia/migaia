@@ -196,7 +196,7 @@ describe('service MCP write tools', () => {
     const writerTools = await toolNames(org, base, writer.session)
     expect(writerTools).toContain('edit_node')
     expect(writerTools).toContain('graph_overview')
-    expect(writerTools).not.toContain('graph_focus')
+    expect(writerTools).toContain('graph_focus')
 
     /** Dry run. */
     const dry = await callTool(

@@ -30,6 +30,7 @@ import { IntegrationsService } from './integrations-service.ts'
 import { LibraryService } from './libraries.ts'
 import { LinkCodeService } from './link-code.ts'
 import { MaterialCenterService } from './material-center.ts'
+import { AgentPresenceService, focusOf } from './agent-presence.ts'
 import { ProjectMcpService } from './project-mcp.ts'
 import { PresetService } from './presets/index.ts'
 import { factOf, prefixOf, type IProjectRef } from './project-core.ts'
@@ -86,6 +87,8 @@ export class ProjectBytes {
   readonly #materialCenter = new MaterialCenterService()
   /** Read-only MCP endpoint of hosted projects. */
   readonly #mcp = new ProjectMcpService()
+  /** Focus and agent activity of hosted projects, shared by the MCP and the editor routes. */
+  readonly #presence = new AgentPresenceService()
   /** Persisted four-tier governance asset service. */
   readonly #governance = new GovernanceService()
   /** Short-lived single-use CLI link authorization code service. */
@@ -133,6 +136,9 @@ export class ProjectBytes {
       materialCenterList: (c) => this.#materialCenterList(c),
       materialCenterDetail: (c) => this.#materialCenterDetail(c),
       projectMcp: (c) => this.#projectMcp(c),
+      agentFocusRead: (c) => this.#agentFocusRead(c),
+      agentFocusSet: (c) => this.#agentFocusSet(c),
+      agentActivityRead: (c) => this.#agentActivityRead(c),
       projectCopy: (c) => this.#projectCopy(c),
       buildsList: (c) => this.#buildsList(c),
       buildCreate: (c) => this.#buildCreate(c),
@@ -349,12 +355,46 @@ export class ProjectBytes {
     const ref = refOf(context)
     await this.#assertProjectActive(this.#options.store.kv, prefixOf(ref))
     return this.#mcp.handle(this.#options.store.kv, ref, context.request, {
+      channel: this.#presence.channel(ref),
       canWrite: () => this.#canPushTree(context, ref),
       commit: (base, changes, deletes) => {
         this.#admitTreePush(context)
         return this.#commitTree(context, ref, { base, changes, deletes })
       }
     })
+  }
+
+  /** `GET …/agent/focus`: the focus a person pointed the project's agent at, or null. */
+  async #agentFocusRead(context: IByteContext): Promise<Response> {
+    /** Project reference. */
+    const ref = refOf(context)
+    await this.#assertProjectActive(this.#options.store.kv, prefixOf(ref))
+    return jsonResponse({ focus: this.#presence.focus(ref) })
+  }
+
+  /**
+   * `POST …/agent/focus`: points the project's agent at `address` (and every address in
+   * `addresses`, with an optional `note`); a body without `address` clears the focus.
+   */
+  async #agentFocusSet(context: IByteContext): Promise<Response> {
+    /** Project reference. */
+    const ref = refOf(context)
+    await this.#assertProjectActive(this.#options.store.kv, prefixOf(ref))
+    this.#presence.setFocus(
+      ref,
+      focusOf(await readJsonObject(context.request), this.#options.clock())
+    )
+    return jsonResponse({ ok: true, focus: this.#presence.focus(ref) })
+  }
+
+  /** `GET …/agent/activity?after=<cursor>`: the agent's MCP calls after the cursor. */
+  async #agentActivityRead(context: IByteContext): Promise<Response> {
+    /** Project reference. */
+    const ref = refOf(context)
+    await this.#assertProjectActive(this.#options.store.kv, prefixOf(ref))
+    /** Cursor the caller last read; 0 for all held calls. */
+    const after = Number(new URL(context.request.url).searchParams.get('after') ?? 0)
+    return jsonResponse(this.#presence.activity(ref, Number.isFinite(after) ? after : 0))
   }
 
   /**

@@ -38,6 +38,11 @@ import {
 import { linkCommand, statusCommand } from './sync/workspace-config.ts'
 
 export { seedDemoCatalog, type ISeedDemoOptions, type ISeedDemoResult }
+export type {
+  IAgentChannel,
+  IDevServerFocusResponse,
+  IMcpActivityReport
+} from './agent-report.ts'
 export {
   handleMcpJsonRpcRequest,
   MCP_LOCAL_TOOLS,

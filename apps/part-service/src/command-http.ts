@@ -64,6 +64,12 @@ export const ByteRouteId = {
   materialCenterDetail: 'materialCenterDetail',
   /** Read-only MCP endpoint of the project (`POST .../mcp`). */
   projectMcp: 'projectMcp',
+  /** Focus a person pointed the project's agent at (`GET .../agent/focus`). */
+  agentFocusRead: 'agentFocusRead',
+  /** Point the project's agent at an address (`POST .../agent/focus`). */
+  agentFocusSet: 'agentFocusSet',
+  /** Recent MCP calls of the project's agent after a cursor (`GET .../agent/activity`). */
+  agentActivityRead: 'agentActivityRead',
   /** Atomic project copy (`POST .../copy`). */
   projectCopy: 'projectCopy',
   /** Isolated project build listing (`GET .../builds`). */
@@ -312,6 +318,31 @@ const BYTE_ROUTES: readonly IByteRouteSpec[] = [
     id: 'projectMcp',
     method: 'POST',
     pattern: [...PROJECT, 'mcp'],
+    accepts: READERS,
+    access: 'read',
+    readOnly: true
+  },
+  {
+    id: 'agentFocusRead',
+    method: 'GET',
+    pattern: [...PROJECT, 'agent', 'focus'],
+    accepts: READERS,
+    access: 'read',
+    readOnly: true
+  },
+  {
+    // Pointing the agent changes no project content, so any reader may do it.
+    id: 'agentFocusSet',
+    method: 'POST',
+    pattern: [...PROJECT, 'agent', 'focus'],
+    accepts: READERS,
+    access: 'read',
+    readOnly: true
+  },
+  {
+    id: 'agentActivityRead',
+    method: 'GET',
+    pattern: [...PROJECT, 'agent', 'activity'],
     accepts: READERS,
     access: 'read',
     readOnly: true

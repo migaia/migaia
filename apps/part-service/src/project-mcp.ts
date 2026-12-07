@@ -11,6 +11,7 @@ import {
   handleMcpJsonRpcRequest,
   MCP_READ_TOOLS,
   MCP_WRITE_TOOLS,
+  type IAgentChannel,
   type IMcpJsonRpcRequest,
   type IMcpJsonRpcResponse
 } from '@migaia/partom-cli'
@@ -50,10 +51,12 @@ export type IMcpCommit = {
 }
 
 /**
- * Write access of the caller of one request, bound by the route: whether the caller may push the
- * tree, and the commit through the tree push path (throws `CatalogFailure`).
+ * What the route binds for one request: the project's agent channel, whether the caller may push
+ * the tree, and the commit through the tree push path (throws `CatalogFailure`).
  */
 export type IMcpTreeWriter = {
+  /** Channel exchanging focus and activity with the people editing the project. */
+  readonly channel: IAgentChannel
   readonly canWrite: () => Promise<boolean>
   readonly commit: (
     base: number,
@@ -205,20 +208,25 @@ export class ProjectMcpService {
     /** Whether the caller may push the tree. */
     const canWrite = wantsWrite && (await writer.canWrite())
     if (canWrite && req.method === 'tools/call') return this.#write(kv, ref, req, writer)
-    if (!needsProject(req)) return this.#answer('', req, !canWrite)
+    if (!needsProject(req)) return this.#answer('', req, !canWrite, writer.channel)
     /** Staged project tree. */
     const staged = await stageProject(kv, ref, true)
     try {
-      return await this.#answer(staged.dir, req, true)
+      return await this.#answer(staged.dir, req, true, writer.channel)
     } finally {
       dropStage(staged)
     }
   }
 
-  /** Runs the router on `dir` (read-only or not, never local-only tools) and answers. */
-  async #answer(dir: string, req: IMcpJsonRpcRequest, readOnly: boolean): Promise<Response> {
+  /** Runs the router on `dir` (read-only or not) with the project's agent `channel` and answers. */
+  async #answer(
+    dir: string,
+    req: IMcpJsonRpcRequest,
+    readOnly: boolean,
+    channel: IAgentChannel
+  ): Promise<Response> {
     /** Router response; undefined for a notification. */
-    const response = await handleMcpJsonRpcRequest(dir, req, { readOnly, local: false })
+    const response = await handleMcpJsonRpcRequest(dir, req, { readOnly, local: false, channel })
     return response === undefined ? new Response(null, { status: 202 }) : jsonResponse(response)
   }
 
@@ -248,7 +256,10 @@ export class ProjectMcpService {
       /** Files before the tool. */
       const before = readFiles(staged.dir)
       /** Router response. */
-      const response = await handleMcpJsonRpcRequest(staged.dir, req, { local: false })
+      const response = await handleMcpJsonRpcRequest(staged.dir, req, {
+        local: false,
+        channel: writer.channel
+      })
       if (response === undefined) return new Response(null, { status: 202 })
       if (isToolError(response)) return jsonResponse(response)
       /** Files the tool changed. */
