@@ -225,9 +225,18 @@ describe('unit creator', () => {
           'w-full min-w-0 rounded border border-border bg-background p-2 font-mono text-[11px] text-foreground',
           []
         ],
-        ['shadcn:button', undefined, []]
+        ['shadcn:button', undefined, []],
+        ['shadcn:text', 'text-[11px] text-destructive', []]
       ]
     ])
+  })
+
+  it('show why the last creation failed under the create button, only while there is a reason', () => {
+    /** Error line of the creator form. */
+    const error = findNode(EDITOR_PAGE, 'create-unit-error')
+    /** UI store binding of the reason. */
+    const reason = { store: 'ui', select: 'unitDraftError' }
+    expect([error?.when, error?.bind]).toEqual([reason, { text: reason }])
   })
 
   it('wire the draft fields to the UI store and the create action', () => {
