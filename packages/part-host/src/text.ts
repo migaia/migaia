@@ -311,6 +311,14 @@ export const hostErrorText = {
   resourceOpUnknown(resource: string, op: string, declared: readonly string[]): string {
     return `resource step "${op === '' ? resource : `${resource}.${op}`}" must name one operation of the resource: ${declared.map((name) => `${resource}.${name}`).join(', ')}`
   },
+  /** Reported when a `dispatch` step targets store `store`, which has no reducer. */
+  storeReducerMissing(store: string, type: string): string {
+    return `dispatch "${type}" targets store "${store}", which declares no reducer`
+  },
+  /** Reported when a `dispatch` step sends an action type store `store` does not declare. */
+  storeActionUnknown(store: string, type: string, declared: readonly string[]): string {
+    return `dispatch "${type}" is not an action of store "${store}": ${declared.join(', ')}`
+  },
   /** Reported when a unit makes a runtime import to a local file that is not a declared unit. */
   hiddenRuntimeImport(specifier: string): string {
     return `runtime import "${specifier}" targets a file that is not a declared unit (use import type for types or register it as a unit)`

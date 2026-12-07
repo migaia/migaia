@@ -3,7 +3,7 @@
  * (`framework/graph-steps.ts`). Extracted from `graph-build.ts` to keep every module under the 300
  * code-line ceiling.
  */
-import { resourceStepProblem } from './check-resource-steps.ts'
+import { dispatchStepProblem, resourceStepProblem } from './check-step-targets.ts'
 import { streamStepProblem } from './check-streams.ts'
 import type { IEdge, IEdgeType } from './graph-types.ts'
 import {
@@ -196,6 +196,9 @@ export function walkEventSteps(gctx: IGraphStepCtx, steps: readonly IStep[], eve
         'writes',
         `${event} → dispatch:${step.dispatch.type}`
       )
+      /** Problem when the store cannot handle the action. */
+      const actionProblem = dispatchStepProblem(project, step.dispatch.store, step.dispatch.type)
+      if (actionProblem !== undefined) problems.push(`${where}: ${actionProblem}`)
     } else if ('resource' in step) {
       /** Resource unit id before the `.op` separator. */
       const resId = step.resource.split('.')[0]

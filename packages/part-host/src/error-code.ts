@@ -99,6 +99,11 @@ export const HostErrorCode = {
    * as `<resource>.<operation>` with a declared operation.
    */
   RESOURCE_OP_UNKNOWN: 'RESOURCE_OP_UNKNOWN',
+  /**
+   * A page `dispatch` step targets a store without a reducer, or an action type the store does not
+   * declare in `actions`. Give the store a reducer or dispatch one of its declared actions.
+   */
+  STORE_ACTION_UNKNOWN: 'STORE_ACTION_UNKNOWN',
   /** TSX file declares more than one top-level React component. */
   TOO_MANY_COMPONENTS: 'TOO_MANY_COMPONENTS',
   /** Two or more `errors/*.ts` units declared the same application error code. */
