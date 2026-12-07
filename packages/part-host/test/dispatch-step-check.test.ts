@@ -73,6 +73,17 @@ describe('dispatch step', () => {
     expect(problems[0]).toContain('add')
   })
 
+  it('reports a step without an action type in words, naming the declared ones', async () => {
+    /** Problems of a step that names the store only. */
+    const problems = await actionProblems('cart', undefined as unknown as string)
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toContain('add')
+    expect(problems[0]).not.toContain('undefined')
+    expect((await actionProblems('plain', undefined as unknown as string))[0]).not.toContain(
+      'undefined'
+    )
+  })
+
   it('accepts a declared action', async () => {
     expect(await actionProblems('cart', 'add')).toEqual([])
   })
