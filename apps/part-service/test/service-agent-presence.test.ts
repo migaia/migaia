@@ -131,4 +131,72 @@ describe('hosted agent presence', () => {
     ).body as IActivity
     expect(otherFeed.items).toEqual([])
   })
+
+  it('gives the agent what the person views and what the preview reported', async () => {
+    /** Tenant fixture. */
+    const org = await Org.open()
+    open.push(org)
+    /** Member viewing the project. */
+    const viewer = await org.member('presence-view@x.io', [
+      { scope: { workspace: 'shop', project: 'site' }, access: 'read' }
+    ])
+    /** Project base path. */
+    const base = `/t/${org.tenant}/w/shop/p/site`
+    await org.project('other')
+    /** Second project of the same workspace. */
+    const other = `/t/${org.tenant}/w/shop/p/other`
+    for (const target of [base, other]) {
+      /** Pushed tree. */
+      const pushed = await org.h.request(
+        'PUT',
+        `${target}/tree`,
+        { base: 0, changes: FILES.map((file) => ({ path: file.path, content: file.content })) },
+        { session: org.owner.session, origin: CONSOLE }
+      )
+      expect(pushed.status).toBe(200)
+    }
+
+    // The editor reports the page and selection; the preview reports a failed request.
+    /** View answer. */
+    const viewed = await org.h.request(
+      'POST',
+      `${base}/agent/viewing`,
+      { page: 'home', selected: ['node:home/hero-1', 7] },
+      { session: viewer.session, origin: CONSOLE }
+    )
+    expect(viewed.status).toBe(200)
+    /** Problem answer. */
+    const reported = await org.h.request(
+      'POST',
+      `${base}/preview/problem`,
+      { kind: 'chain', message: 'HTTP 500', code: 'REQUEST_FAILED', page: '/', ts: 5 },
+      { session: viewer.session, origin: CONSOLE }
+    )
+    expect(reported.status).toBe(200)
+
+    /** Focus the agent reads. */
+    const focus = await callTool(org, base, viewer.session, 'graph_focus')
+    expect(focus.viewing).toMatchObject({ page: 'home', selected: ['node:home/hero-1'] })
+    /** Problems the agent reads. */
+    const problems = await callTool(org, base, viewer.session, 'preview_problems', { after: 0 })
+    expect(problems).toEqual({
+      cursor: 1,
+      items: [
+        { seq: 1, kind: 'chain', message: 'HTTP 500', code: 'REQUEST_FAILED', page: '/', ts: 5 }
+      ]
+    })
+    /** Problems read again from the cursor over HTTP. */
+    const again = await org.h.request('GET', `${base}/preview/problems?after=1`, undefined, {
+      session: viewer.session
+    })
+    expect(again.body).toEqual({ cursor: 1, items: [] })
+
+    // Another project sees neither.
+    /** Focus of the other project. */
+    const otherFocus = await callTool(org, other, org.owner.session, 'graph_focus')
+    expect(otherFocus.viewing).toBeNull()
+    /** Problems of the other project. */
+    const otherProblems = await callTool(org, other, org.owner.session, 'preview_problems')
+    expect(otherProblems).toEqual({ cursor: 0, items: [] })
+  })
 })
