@@ -51,7 +51,8 @@ describe('condition text', () => {
       'ui.a ui.b',
       '"card"',
       'ui.a == ',
-      'ui.a = 1'
+      'ui.a = 1',
+      '$item.name == 1'
     ]) {
       expect(parseCondition(text)).toBeUndefined()
     }
