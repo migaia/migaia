@@ -1,4 +1,7 @@
-/** Project-scoped request payload referencing `<org>/<name>`, optional page, node id, or relPath. */
+/**
+ * Project-scoped request payload referencing `<org>/<name>`, optional page, node id, relPath, or
+ * agent feed cursor (`after`).
+ */
 import { defineModel } from '@migaia/part-host'
 
 export default defineModel({
@@ -8,6 +11,7 @@ export default defineModel({
     nodeId: { type: 'string', default: '' },
     relPath: { type: 'string', default: '' },
     page: { type: 'object', default: {} },
-    immediate: { type: 'boolean', default: false }
+    immediate: { type: 'boolean', default: false },
+    after: { type: 'number', default: 0 }
   }
 })

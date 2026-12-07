@@ -249,6 +249,39 @@ export class CatalogLink {
     )
   }
 
+  /** Points the project's agent at an address via `POST /t/:t/w/:w/p/:p/agent/focus`. */
+  async agentFocusSet(
+    scope: { readonly tenant: string; readonly workspace: string; readonly project: string },
+    payload: Readonly<Record<string, unknown>>,
+    session: string,
+    address: string
+  ): Promise<ICatalogAnswer> {
+    const path = `/t/${encodeURIComponent(scope.tenant)}/w/${encodeURIComponent(scope.workspace)}/p/${encodeURIComponent(scope.project)}/agent/focus`
+    return decode(
+      await fetch(`${this.#service}${path}`, {
+        method: 'POST',
+        headers: { ...this.#userHeaders(session, address), 'content-type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+    )
+  }
+
+  /** Reads the agent's MCP calls after `after` via `GET /t/:t/w/:w/p/:p/agent/activity`. */
+  async agentActivityRead(
+    scope: { readonly tenant: string; readonly workspace: string; readonly project: string },
+    after: string,
+    session: string,
+    address: string
+  ): Promise<ICatalogAnswer> {
+    const path = `/t/${encodeURIComponent(scope.tenant)}/w/${encodeURIComponent(scope.workspace)}/p/${encodeURIComponent(scope.project)}/agent/activity?after=${encodeURIComponent(after)}`
+    return decode(
+      await fetch(`${this.#service}${path}`, {
+        method: 'GET',
+        headers: this.#userHeaders(session, address)
+      })
+    )
+  }
+
   /** Reads project integrations via `GET /t/:t/w/:w/p/:p/integrations`. */
   async integrationsList(
     scope: { readonly tenant: string; readonly workspace: string; readonly project: string },

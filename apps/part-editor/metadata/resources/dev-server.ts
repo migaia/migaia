@@ -146,6 +146,60 @@ export async function remoteRevision(
   return res.data
 }
 
+/**
+ * Agent calls after cursor `args.after` (`GET /__part/agent/activity`); the hosted editor server
+ * reads them from the catalog feed.
+ */
+export async function agentActivity(
+  args: { readonly project: string; readonly after: number },
+  opCtx: IResourceOpContext
+): Promise<{ readonly cursor?: number; readonly items?: readonly unknown[] }> {
+  const url = partApiUrl(
+    `/__part/agent/activity?project=${encodeURIComponent(args.project)}&after=${args.after}`
+  )
+  const res = await opCtx.http.request<{
+    readonly cursor?: number
+    readonly items?: readonly unknown[]
+  }>(url, {
+    signal: opCtx.signal
+  })
+  return res.data
+}
+
+/**
+ * Points the agent at `args.address` (`POST /__part/agent/focus`): kept by the local dev server or,
+ * for a hosted project, by the catalog. A refusal comes back as `ok: false` with its reason.
+ */
+export async function pointAgent(args: {
+  readonly project: string
+  readonly address: string
+}): Promise<{ readonly ok: boolean; readonly error?: string }> {
+  const res = await fetch(
+    partApiUrl(`/__part/agent/focus?project=${encodeURIComponent(args.project)}`),
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ address: args.address, addresses: [args.address] })
+    }
+  )
+  if (res.ok) return { ok: true }
+  /** Refusal body, when the server sent one. */
+  const body = (await res.json().catch(() => ({}))) as { readonly error?: unknown }
+  return { ok: false, error: refusalText(body.error, res.status) }
+}
+
+/** Reason of a refused request: the error message the server sent, else the HTTP status. */
+function refusalText(error: unknown, status: number): string {
+  if (typeof error === 'string') return error
+  if (
+    error !== null &&
+    typeof error === 'object' &&
+    typeof (error as { message?: unknown }).message === 'string'
+  )
+    return (error as { message: string }).message
+  return `HTTP ${status}`
+}
+
 /** True while a page write of `args.project` is scheduled or in flight (no request is sent). */
 export async function isWriting(args: { readonly project: string }): Promise<boolean> {
   return writerPool.writing(args.project)
@@ -510,6 +564,8 @@ export default defineResource({
     getState: 'getState',
     remoteRevision: 'remoteRevision',
     isWriting: 'isWriting',
+    agentActivity: 'agentActivity',
+    pointAgent: 'pointAgent',
     writePage: 'writePage',
     writeStore: 'writeStore',
     getNodeCode: 'getNodeCode',
@@ -528,6 +584,8 @@ export default defineResource({
     getState: { input: 'studio-project', output: 'studio-result' },
     remoteRevision: { input: 'studio-project', output: 'studio-result' },
     isWriting: { input: 'studio-project', output: 'studio-result' },
+    agentActivity: { input: 'studio-project', output: 'studio-result' },
+    pointAgent: { input: 'studio-action', output: 'studio-result' },
     writePage: { input: 'studio-project', output: 'studio-result' },
     writeStore: { input: 'studio-action', output: 'studio-result' },
     getNodeCode: { input: 'studio-project', output: 'studio-result' },

@@ -172,6 +172,8 @@ export type IUiState = {
   readonly agentPulse: readonly string[]
   readonly agentFocus: readonly string[]
   readonly agentActivity: readonly IAgentActivityItem[]
+  /** Cursor of the hosted agent feed: the last call shown; 0 before the first read. */
+  readonly agentCursor?: number
   readonly writeStatus: IWriteStatus
   readonly pendingWrites: number
   readonly pendingWriteAt: number | undefined
@@ -288,6 +290,7 @@ export const initial: IUiState = {
   agentPulse: [],
   agentFocus: [],
   agentActivity: [],
+  agentCursor: 0,
   writeStatus: { phase: 'idle' },
   pendingWrites: 0,
   pendingWriteAt: undefined,

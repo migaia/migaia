@@ -78,6 +78,7 @@
         "toggle-add-page",
         "set-theme-token",
         "fragment-param-draft",
+        "pull-agent-activity",
         "apply-layout",
         "insert-node",
         "designer-close",

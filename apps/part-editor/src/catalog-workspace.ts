@@ -918,8 +918,24 @@ export class CatalogWorkspaceManager {
       return json({ ok: true })
     }
 
+    // Presence lives in the catalog, where the hosted MCP reads the focus and records the calls.
     if (url.pathname === '/__part/agent/focus' && request.method === 'POST') {
-      return json({ ok: true })
+      /** Focus body as the editor sent it. */
+      const payload = (await request.json()) as Readonly<Record<string, unknown>>
+      /** Catalog answer. */
+      const answer = await this.#catalog.agentFocusSet(binding, payload, sessionId, address)
+      return json(answer.body ?? {}, answer.response.status)
+    }
+
+    if (url.pathname === '/__part/agent/activity' && request.method === 'GET') {
+      /** Catalog answer. */
+      const answer = await this.#catalog.agentActivityRead(
+        binding,
+        url.searchParams.get('after') ?? '0',
+        sessionId,
+        address
+      )
+      return json(answer.body ?? {}, answer.response.status)
     }
 
     if (url.pathname === '/__part/integrations' && request.method === 'GET') {

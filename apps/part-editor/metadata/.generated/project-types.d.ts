@@ -87,6 +87,7 @@ export type IProjectEffectId =
   | 'toggle-add-page'
   | 'set-theme-token'
   | 'fragment-param-draft'
+  | 'pull-agent-activity'
   | 'apply-layout'
   | 'insert-node'
   | 'designer-close'
@@ -333,6 +334,7 @@ export type IProjectModel_studio_project = {
   readonly relPath?: string
   readonly page?: Readonly<Record<string, unknown>>
   readonly immediate?: boolean
+  readonly after?: number
 }
 export type IProjectModel_studio_result = {
   readonly ok?: boolean
@@ -385,6 +387,12 @@ export type IProjectResourceMap = {
     ) => Promise<IProjectModel_studio_result>
     readonly isWriting: (
       args?: IProjectModel_studio_project
+    ) => Promise<IProjectModel_studio_result>
+    readonly agentActivity: (
+      args?: IProjectModel_studio_project
+    ) => Promise<IProjectModel_studio_result>
+    readonly pointAgent: (
+      args?: IProjectModel_studio_action
     ) => Promise<IProjectModel_studio_result>
     readonly writePage: (
       args?: IProjectModel_studio_project
@@ -471,6 +479,8 @@ export type IProjectUnitExports = {
     | 'listProjects'
     | 'getState'
     | 'remoteRevision'
+    | 'agentActivity'
+    | 'pointAgent'
     | 'isWriting'
     | 'writePage'
     | 'writeStore'
@@ -521,6 +531,7 @@ export type IProjectUnitExports = {
   readonly 'effect:toggle-add-page': 'toggleAddPage'
   readonly 'effect:set-theme-token': 'setThemeToken'
   readonly 'effect:fragment-param-draft': 'fragmentParamDraft'
+  readonly 'effect:pull-agent-activity': 'pullAgentActivity'
   readonly 'effect:apply-layout': 'applyLayout'
   readonly 'effect:insert-node': 'insertNode'
   readonly 'effect:designer-close': 'designerClose'
@@ -603,6 +614,7 @@ export type IProjectUnitExports = {
     | 'replaceChainStep'
     | 'updateChainModifierMs'
   readonly 'helper:palette-nesting': 'isNested' | 'pushItemRows' | 'NO_NESTING' | 'nestParts'
+  readonly 'helper:agent-activity': 'showAgentCall'
   readonly 'helper:canvas-frame': 'rulerRows' | 'deviceFrame'
   readonly 'helper:text-target': 'editTarget' | 'textCommitKey'
   readonly 'helper:theme-tokens': 'THEME_TOKEN_DEFAULTS' | 'THEME_TOKEN_LABEL_KEYS'
@@ -1008,8 +1020,11 @@ export type IProjectEffectContextMap = {
   }
   readonly 'graph-point-agent': {
     readonly detail: IProjectModel_studio_action
-    readonly stores: { readonly ui: IStoreHandle<IProjectStoreState_ui> }
-    readonly resources: {}
+    readonly stores: {
+      readonly project: IStoreHandle<IProjectStoreState_project>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+    }
+    readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
     readonly features?: {}
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
@@ -1348,6 +1363,17 @@ export type IProjectEffectContextMap = {
       readonly ui: IStoreHandle<IProjectStoreState_ui>
     }
     readonly resources: {}
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
+  readonly 'pull-agent-activity': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: {
+      readonly project: IStoreHandle<IProjectStoreState_project>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+    }
+    readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
     readonly features?: {}
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal

@@ -16,7 +16,16 @@
         "id": "remote-watch",
         "part": "studio:remote-watch",
         "on": {
-          "check": "sync-remote"
+          "check": {
+            "steps": [
+              {
+                "effect": "sync-remote"
+              },
+              {
+                "effect": "pull-agent-activity"
+              }
+            ]
+          }
         }
       },
       {

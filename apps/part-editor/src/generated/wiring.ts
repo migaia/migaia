@@ -21,6 +21,8 @@ import {
   getState as op_dev_server_getState,
   remoteRevision as op_dev_server_remoteRevision,
   isWriting as op_dev_server_isWriting,
+  agentActivity as op_dev_server_agentActivity,
+  pointAgent as op_dev_server_pointAgent,
   writePage as op_dev_server_writePage,
   writeStore as op_dev_server_writeStore,
   getNodeCode as op_dev_server_getNodeCode,
@@ -82,6 +84,7 @@ import { undoDraft as effect_undo } from '../../metadata/effects/undo.ts'
 import { redoDraft as effect_redo } from '../../metadata/effects/redo.ts'
 import { selectNode as effect_select_node } from '../../metadata/effects/select-node.ts'
 import { syncRemote as effect_sync_remote } from '../../metadata/effects/sync-remote.ts'
+import { pullAgentActivity as effect_pull_agent_activity } from '../../metadata/effects/pull-agent-activity.ts'
 import { switchTarget as effect_switch_target } from '../../metadata/effects/switch-target.ts'
 import { switchPage as effect_switch_page } from '../../metadata/effects/switch-page.ts'
 import { switchRouter as effect_switch_router } from '../../metadata/effects/switch-router.ts'
@@ -178,6 +181,8 @@ export const resource_dev_server = {
   getState: (args?: unknown) => runResourceWrite([], op_dev_server_getState, args),
   remoteRevision: (args?: unknown) => runResourceWrite([], op_dev_server_remoteRevision, args),
   isWriting: (args?: unknown) => runResourceWrite([], op_dev_server_isWriting, args),
+  agentActivity: (args?: unknown) => runResourceWrite([], op_dev_server_agentActivity, args),
+  pointAgent: (args?: unknown) => runResourceWrite([], op_dev_server_pointAgent, args),
   writePage: (args?: unknown) => runResourceWrite([], op_dev_server_writePage, args),
   writeStore: (args?: unknown) => runResourceWrite([], op_dev_server_writeStore, args),
   getNodeCode: (args?: unknown) => runResourceWrite([], op_dev_server_getNodeCode, args),
@@ -2157,7 +2162,8 @@ export const model_studio_project = {
     nodeId: { type: 'string', default: '' },
     relPath: { type: 'string', default: '' },
     page: { type: 'object', default: {} },
-    immediate: { type: 'boolean', default: false }
+    immediate: { type: 'boolean', default: false },
+    after: { type: 'number', default: 0 }
   }
 } as const
 export const modelOptions_studio_project = {} as const
@@ -2278,6 +2284,15 @@ export const run_sync_remote = (detail?: unknown, signal?: AbortSignal) => {
   return effect_sync_remote({
     detail: detail as never,
     stores: { project: store_project, draft: store_draft },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_pull_agent_activity = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_pull_agent_activity({
+    detail: detail as never,
+    stores: { project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
     raise: raiseAppError,
     signal
@@ -2781,8 +2796,8 @@ export const run_graph_depth_change = (detail?: unknown, signal?: AbortSignal) =
 export const run_graph_point_agent = (detail?: unknown, signal?: AbortSignal) => {
   return effect_graph_point_agent({
     detail: detail as never,
-    stores: { ui: store_ui },
-    resources: {} as never,
+    stores: { project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
     raise: raiseAppError,
     signal
   })

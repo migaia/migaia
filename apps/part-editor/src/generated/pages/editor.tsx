@@ -3,6 +3,7 @@ import { RemoteWatch as Part_studio_remote_watch } from '@migaia/part-plugin-stu
 import { useRef, useCallback, useEffect, memo, useMemo, Fragment } from 'react'
 import {
   run_sync_remote,
+  run_pull_agent_activity,
   i18n,
   useDerive_toolbar_view,
   useDerive_editor_bar_view,
@@ -234,6 +235,8 @@ const Node_remote_watch = memo(function Node_remote_watch() {
     const __gen = ++genRef_check.current
     try {
       await run_sync_remote(detail)
+      if (!mountedRef.current || genRef_check.current !== __gen) return
+      await run_pull_agent_activity(detail)
       if (!mountedRef.current || genRef_check.current !== __gen) return
     } catch (__unhandled) {
       if (!mountedRef.current || genRef_check.current !== __gen) return
