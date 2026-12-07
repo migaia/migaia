@@ -657,6 +657,7 @@ export type IProjectUnitExports = {
     | 'replaceChainStep'
     | 'updateChainModifierMs'
   readonly 'helper:palette-nesting': 'isNested' | 'pushItemRows' | 'NO_NESTING' | 'nestParts'
+  readonly 'helper:refused-text': 'refusedText'
   readonly 'helper:agent-activity': 'showAgentCall'
   readonly 'helper:canvas-frame': 'rulerRows' | 'deviceFrame'
   readonly 'helper:text-target': 'editTarget' | 'textCommitKey'

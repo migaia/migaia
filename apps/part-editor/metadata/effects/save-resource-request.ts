@@ -7,6 +7,7 @@ import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { computeRequestFormView } from '../derives/request-form-view.ts'
 import { requestFields, requestPayload } from '../helpers/resource-request.ts'
+import { refusedText } from '../helpers/refused-text.ts'
 import { studioMessages } from '../messages/studio.ts'
 import type { IProjectState } from '../stores/project.ts'
 import type { IUiState } from '../stores/ui.ts'
@@ -49,7 +50,10 @@ export async function saveResourceRequest(
   if (!res.ok) {
     /** Localized message catalog. */
     const catalog = studioMessages[normalizeUiLocale(ui.locale)]
-    ctx.stores.ui.update((u) => ({ ...u, requestError: res.error ?? catalog.errSaveRequest }))
+    ctx.stores.ui.update((u) => ({
+      ...u,
+      requestError: refusedText(catalog, catalog.errSaveRequest, res.error)
+    }))
     return
   }
   const nextState = (await ctx.resources['dev-server'].getState({

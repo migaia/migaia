@@ -1011,7 +1011,7 @@
       "path": "effects/create-unit.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/create-unit.ts",
-        "line": 25,
+        "line": 26,
         "column": 8
       },
       "origin": "project",
@@ -1050,7 +1050,7 @@
       "path": "effects/switch-router.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/switch-router.ts",
-        "line": 21,
+        "line": 22,
         "column": 8
       },
       "origin": "project",
@@ -1284,7 +1284,7 @@
       "path": "effects/save-resource-request.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/save-resource-request.ts",
-        "line": 24,
+        "line": 25,
         "column": 8
       },
       "origin": "project",
@@ -1401,7 +1401,7 @@
       "path": "effects/switch-http.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/switch-http.ts",
-        "line": 23,
+        "line": 24,
         "column": 8
       },
       "origin": "project",
@@ -1531,7 +1531,7 @@
       "path": "effects/save-store.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/save-store.ts",
-        "line": 25,
+        "line": 26,
         "column": 8
       },
       "origin": "project",
@@ -1674,7 +1674,7 @@
       "path": "effects/save-unit-config.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/save-unit-config.ts",
-        "line": 23,
+        "line": 24,
         "column": 8
       },
       "origin": "project",
@@ -2143,6 +2143,18 @@
       "loc": {
         "file": "apps/part-editor/metadata/helpers/palette-nesting.ts",
         "line": 110,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "helper:refused-text",
+      "kind": "helper",
+      "id": "refused-text",
+      "path": "helpers/refused-text.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/helpers/refused-text.ts",
+        "line": 16,
         "column": 16
       },
       "origin": "project"
@@ -26051,6 +26063,11 @@
       "type": "calls"
     },
     {
+      "from": "effect:create-unit",
+      "to": "helper:refused-text",
+      "type": "uses-helper"
+    },
+    {
       "from": "effect:graph-clear-focus",
       "to": "store:project",
       "type": "reads"
@@ -26084,6 +26101,11 @@
       "from": "effect:switch-router",
       "to": "resource:dev-server",
       "type": "calls"
+    },
+    {
+      "from": "effect:switch-router",
+      "to": "helper:refused-text",
+      "type": "uses-helper"
     },
     {
       "from": "effect:add-event",
@@ -26406,6 +26428,11 @@
       "type": "uses-helper"
     },
     {
+      "from": "effect:save-resource-request",
+      "to": "helper:refused-text",
+      "type": "uses-helper"
+    },
+    {
       "from": "effect:load-studio",
       "to": "store:draft",
       "type": "writes"
@@ -26611,6 +26638,11 @@
       "type": "uses-helper"
     },
     {
+      "from": "effect:switch-http",
+      "to": "helper:refused-text",
+      "type": "uses-helper"
+    },
+    {
       "from": "effect:record-paint",
       "to": "store:ui",
       "type": "writes"
@@ -26773,6 +26805,11 @@
     {
       "from": "effect:save-store",
       "to": "helper:store-config",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:save-store",
+      "to": "helper:refused-text",
       "type": "uses-helper"
     },
     {
@@ -27029,6 +27066,11 @@
       "from": "effect:save-unit-config",
       "to": "resource:dev-server",
       "type": "calls"
+    },
+    {
+      "from": "effect:save-unit-config",
+      "to": "helper:refused-text",
+      "type": "uses-helper"
     },
     {
       "from": "effect:record-palette-drag",

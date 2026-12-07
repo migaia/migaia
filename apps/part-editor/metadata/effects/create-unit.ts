@@ -5,6 +5,7 @@
  */
 import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
+import { refusedText } from '../helpers/refused-text.ts'
 import { studioMessages } from '../messages/studio.ts'
 import type { IProjectState } from '../stores/project.ts'
 import type { IUiState } from '../stores/ui.ts'
@@ -47,7 +48,7 @@ export async function createUnit(ctx: IProjectEffectContext<'create-unit'>): Pro
   if (!res.ok) {
     ctx.stores.project.update((s) => ({
       ...s,
-      storeMsg: res.error ?? `${catalog.errCreateUnit}: ${kind}:${id}`
+      storeMsg: refusedText(catalog, `${catalog.errCreateUnit}: ${kind}:${id}`, res.error)
     }))
     return
   }

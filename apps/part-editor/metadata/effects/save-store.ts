@@ -5,6 +5,7 @@
 import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { nextStoreConfig, type IStoreConfigChange } from '../helpers/store-config.ts'
+import { refusedText } from '../helpers/refused-text.ts'
 import { studioMessages } from '../messages/studio.ts'
 import type { IProjectState } from '../stores/project.ts'
 import type { IUiState } from '../stores/ui.ts'
@@ -50,7 +51,10 @@ export async function saveStore(ctx: IProjectEffectContext<'save-store'>): Promi
     create
   })) as { readonly ok: boolean; readonly error?: string }
   if (!res.ok) {
-    ctx.stores.project.update((s) => ({ ...s, storeMsg: res.error ?? catalog.errSaveStore }))
+    ctx.stores.project.update((s) => ({
+      ...s,
+      storeMsg: refusedText(catalog, catalog.errSaveStore, res.error)
+    }))
     return
   }
   const nextState = (await ctx.resources['dev-server'].getState({

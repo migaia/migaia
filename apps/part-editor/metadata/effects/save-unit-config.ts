@@ -5,6 +5,7 @@
  */
 import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
+import { refusedText } from '../helpers/refused-text.ts'
 import { studioMessages } from '../messages/studio.ts'
 import type { IProjectState } from '../stores/project.ts'
 import type { IUiState } from '../stores/ui.ts'
@@ -47,7 +48,11 @@ export async function saveUnitConfig(
   if (!res.ok) {
     ctx.stores.project.update((s) => ({
       ...s,
-      storeMsg: res.error ?? `${catalog.errSaveUnit}: ${detail.kind}:${detail.id}`
+      storeMsg: refusedText(
+        catalog,
+        `${catalog.errSaveUnit}: ${detail.kind}:${detail.id}`,
+        res.error
+      )
     }))
     return
   }
