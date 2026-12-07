@@ -139,7 +139,8 @@ export default defineModel({ fields: {
   qty: { type: 'number' },
   done: { type: 'boolean' },
   due: { type: 'date' },
-  tags: { type: 'array' }
+  tags: { type: 'array' },
+  plan: { type: 'enum', options: ['free', 'pro'] }
 } })
 `
   )
@@ -466,12 +467,28 @@ describe('generate-form', () => {
       ['name', 'shadcn:input', undefined],
       ['qty', 'shadcn:input', 'number'],
       ['done', 'shadcn:switch', undefined],
-      ['due', 'shadcn:input', 'date']
+      ['due', 'shadcn:input', 'date'],
+      ['plan', 'shadcn:select', undefined]
     ])
+    // The enum control is a select: a trigger, then one item per option whose text is a message.
+    /** Select of the plan field. */
+    const select = controls[4] as IPageNode
+    expect(select.children?.map((n) => n.part)).toEqual([
+      'shadcn:select-trigger',
+      'shadcn:select-content'
+    ])
+    /** Option items. */
+    const items = select.children?.[1]?.children ?? []
+    expect(items.map((n) => [n.part, n.props?.value])).toEqual([
+      ['shadcn:select-item', 'free'],
+      ['shadcn:select-item', 'pro']
+    ])
+    expect(items[0]?.props?.text).toEqual({ $t: 'home.draft-form.plan.free' })
     /** Messages after the edit. */
     const messages = readFileSync(join(root, 'messages/common.ts'), 'utf8')
     expect(messages).toContain('"home.draft-form.qty": "qty"')
     expect(messages).toContain('"home.draft-form.submit": "提交"')
+    expect(messages).toContain('"home.draft-form.plan.pro": "pro"')
     /** Groups of the qty control. */
     const scope = typesOf((await groupsOf(controls[1]?.id ?? '')) ?? [])
     expect(scope['$field:qty']).toBe('number')
