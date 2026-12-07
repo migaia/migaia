@@ -483,6 +483,11 @@ export const OrgText = {
    * tenant or the platform; the console shows it under the preset picker.
    */
   presetUnknown: 'no built-in or saved preset has this id',
+  /**
+   * Issue of a preset save when a default plugin is not a plugin id; the id is written into the
+   * generated `part.config.ts` of every project started from the preset.
+   */
+  presetPluginInvalid: 'default plugins must be plugin ids',
   assetNotFound: 'the asset does not exist',
   /** Input issue message when `governance.ship` names a channel that is not a delivery environment. */
   shipChannelInvalid: 'channel must be one of dev, staging or prod',

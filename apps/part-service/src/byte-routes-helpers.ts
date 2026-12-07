@@ -5,7 +5,7 @@ import { CatalogFailure, Code } from './failure.ts'
 import type { IPresetShadcnConfig, IPresetTailwindConfig } from './presets/index.ts'
 import type { IProjectRef } from './project-core.ts'
 import type { ITreeChangeInput } from './project-tree/index.ts'
-import { ByteHeader, ENVIRONMENTS, type IEnvironment } from './text.ts'
+import { ByteHeader, ENVIRONMENTS, OrgText, type IEnvironment } from './text.ts'
 
 /** Valid shadcn base libraries accepted by preset creation. */
 const SHADCN_BASES = ['radix', 'base', 'aria'] as const
@@ -329,6 +329,15 @@ export function parsePresetBody(body: Record<string, unknown>): IParsedPresetInp
     shadcn,
     tailwind,
     components: parseStringArray(body.components, 'components'),
-    defaultPlugins: parseStringArray(body.defaultPlugins, 'defaultPlugins')
+    defaultPlugins: parsePluginIds(body.defaultPlugins)
   }
+}
+
+/** Default plugins of a preset body; each must be a plugin id, as projects write them into source. */
+function parsePluginIds(value: unknown): readonly string[] {
+  /** Listed plugins. */
+  const plugins = parseStringArray(value, 'defaultPlugins')
+  for (const id of plugins)
+    if (!isPlatformId(id)) throw inputIssue('defaultPlugins', OrgText.presetPluginInvalid)
+  return plugins
 }
