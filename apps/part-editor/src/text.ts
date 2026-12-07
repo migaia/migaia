@@ -163,6 +163,11 @@ export const ServerText = {
    * one; names the page by id so the server file path stays private.
    */
   pageExists: (id: string): string => `Page already exists: ${id}`,
+  /**
+   * JSON `error` returned with HTTP 409 (`UNIT_EXISTS`) when a new unit would replace an existing
+   * unit of the same kind and id; names the unit so the server file path stays private.
+   */
+  unitExists: (kind: string, id: string): string => `Unit already exists: ${kind}:${id}`,
   /** Log prefix reporting a caught server-side failure with its original `cause`. */
   operationFailed: (operation: string): string => `part-editor: ${operation} failed`
 } as const

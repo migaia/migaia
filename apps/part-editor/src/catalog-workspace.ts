@@ -1288,6 +1288,12 @@ export class CatalogWorkspaceManager {
         return json({ ok: false, error: extracted.error }, 400)
       }
       const absPath = join(slot.projectDir, relPath)
+      if (existsSync(absPath)) {
+        return json(
+          { ok: false, code: HostErrorCode.UNIT_EXISTS, error: ServerText.unitExists(kind, id) },
+          409
+        )
+      }
       const backup = snapshotFiles(slot.projectDir, [relPath])
       mkdirSync(dirname(absPath), { recursive: true })
       writeFileSync(absPath, `${source.trimEnd()}\n`)

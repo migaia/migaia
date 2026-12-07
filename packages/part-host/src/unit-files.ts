@@ -8,27 +8,14 @@ import { join } from 'node:path'
 import { createHostError, HostErrorCode } from './error-code.ts'
 import { LAYOUT_PAGE_PREFIX } from './node-layout.ts'
 import { isValidUnitId } from './scan-plugins.ts'
-import type { IPageNode } from './scan-types.ts'
+import { KIND_FOLDERS, type IPageNode } from './scan-types.ts'
 import { hostErrorText } from './text.ts'
 import { LayoutTreeSource } from './tree-rewrite.ts'
 
-/** Mapping from unit kind to project subdirectory. */
-export const UNIT_KIND_TO_FOLDER: Readonly<Record<string, string>> = {
-  store: 'stores',
-  derive: 'derives',
-  resource: 'resources',
-  effect: 'effects',
-  errors: 'errors',
-  context: 'contexts',
-  model: 'models',
-  hook: 'hooks',
-  helper: 'helpers',
-  messages: 'messages',
-  layout: 'layouts',
-  theme: 'themes',
-  flow: 'flows',
-  part: 'parts'
-}
+/** Mapping from unit kind to project subdirectory: the scanner's folder table turned around. */
+export const UNIT_KIND_TO_FOLDER: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(KIND_FOLDERS).map(([folder, kind]) => [kind, folder])
+)
 
 /**
  * Resolves an existing unit file path under `<projectRoot>/<folder>/<id>` (`.ts`, `.tsx`, or folder

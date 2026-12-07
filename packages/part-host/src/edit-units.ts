@@ -28,13 +28,9 @@ import { rewriteConfig } from './config-rewrite.ts'
 import { createHostError, HostErrorCode } from './error-code.ts'
 import { buildGraph, queryImpact } from './graph.ts'
 import { DEFINE_OF, isValidUnitId } from './scan-plugins.ts'
-import { KIND_FOLDERS, scanProject, unitKey } from './scan.ts'
+import { scanProject, unitKey } from './scan.ts'
 import { hostErrorText } from './text.ts'
-
-/** Reverse map from unit kind -> project directory name (`store` -> `stores`). */
-const FOLDER_OF_KIND: Readonly<Record<string, string>> = Object.fromEntries(
-  Object.entries(KIND_FOLDERS).map(([folder, kind]) => [kind, folder])
-)
+import { UNIT_KIND_TO_FOLDER } from './unit-files.ts'
 
 /** One file-level diff entry returned by `dryRun` edits. */
 export type IDryRunFileDiff = {
@@ -228,7 +224,7 @@ export function createUnit(projectRoot: string, input: ICreateUnitInput) {
     }
     return createPage(projectRoot, input)
   }
-  const folder = FOLDER_OF_KIND[input.kind]
+  const folder = UNIT_KIND_TO_FOLDER[input.kind]
   if (folder === undefined) {
     throw createHostError(
       HostErrorCode.EDIT_INVALID_COMMAND,
@@ -443,7 +439,7 @@ export async function renameAddress(projectRoot: string, fromRaw: string, toRaw:
     )
   }
   const ext = unit.file.endsWith('.tsx') ? '.tsx' : '.ts'
-  const folder = FOLDER_OF_KIND[from.kind]
+  const folder = UNIT_KIND_TO_FOLDER[from.kind]
   const destFile = join(projectRoot, folder, `${to.id}${ext}`)
   if (existsSync(destFile)) {
     throw createHostError(HostErrorCode.UNIT_EXISTS, hostErrorText.unitExists(destFile))
