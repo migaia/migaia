@@ -4,7 +4,7 @@
  * page JSON nodes, events, bindings, layers, and columns in strictly O(fileSize) time.
  */
 import { existsSync, readFileSync } from 'node:fs'
-import { dirname, relative, resolve } from 'node:path'
+import { basename, dirname, relative, resolve } from 'node:path'
 
 /** Exact source location attached to every addressable entity, graph node, and finding. */
 export type ILocation = {
@@ -50,12 +50,46 @@ export function findWorkspaceRoot(startDir: string): string {
   }
 }
 
-/** Converts an absolute file path into a clean forward-slash path relative to the workspace root. */
+/**
+ * Converts an absolute file path into a clean forward-slash path relative to the workspace root, or
+ * to `fallbackRoot` when the file is outside any workspace. A file outside both (a plugin package
+ * next to a hosted project's temp copy) is named by its package (`@acme/parts/src/x.tsx`), so no
+ * answer carries a `../` path that spells the server's directory layout.
+ */
 export function toRepoRelativePath(absFile: string, fallbackRoot: string): string {
   const wsRoot = findWorkspaceRoot(fallbackRoot)
   const rel = relative(wsRoot, resolve(absFile)).replace(/\\/g, '/')
   if (!rel.startsWith('..')) return rel
-  return relative(resolve(fallbackRoot), resolve(absFile)).replace(/\\/g, '/')
+  /** Path relative to the project. */
+  const projectRel = relative(resolve(fallbackRoot), resolve(absFile)).replace(/\\/g, '/')
+  if (!projectRel.startsWith('..')) return projectRel
+  return packageRelativePath(resolve(absFile))
+}
+
+/**
+ * Names `absFile` by the nearest enclosing package: its `package.json` name, then the path inside
+ * the package; only the file name when no named package encloses it.
+ */
+function packageRelativePath(absFile: string): string {
+  let cur = dirname(absFile)
+  while (true) {
+    /** Package name declared in `cur`, when `cur` holds a named package. */
+    const name = packageName(cur)
+    if (name !== undefined) return `${name}/${relative(cur, absFile).replace(/\\/g, '/')}`
+    const parent = dirname(cur)
+    if (parent === cur) return basename(absFile)
+    cur = parent
+  }
+}
+
+/** Name declared by `dir/package.json`, or undefined when there is none or it has no name. */
+function packageName(dir: string): string | undefined {
+  /** Manifest path in `dir`. */
+  const manifest = resolve(dir, 'package.json')
+  if (!existsSync(manifest)) return undefined
+  /** Parsed manifest; a malformed one throws, as the plugin scan that reads it would. */
+  const parsed = JSON.parse(readFileSync(manifest, 'utf8')) as { readonly name?: unknown }
+  return typeof parsed.name === 'string' && parsed.name.length > 0 ? parsed.name : undefined
 }
 
 /** Builds an ascending array of 0-based byte/char offsets where each 1-based line starts. */
