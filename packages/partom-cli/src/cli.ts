@@ -40,7 +40,9 @@ import { linkCommand, statusCommand } from './sync/workspace-config.ts'
 export { seedDemoCatalog, type ISeedDemoOptions, type ISeedDemoResult }
 export {
   handleMcpJsonRpcRequest,
+  MCP_LOCAL_TOOLS,
   MCP_READ_TOOLS,
+  MCP_WRITE_TOOLS,
   type IMcpJsonRpcRequest,
   type IMcpJsonRpcResponse,
   type IMcpServeOptions

@@ -49,8 +49,30 @@ export const MCP_READ_TOOLS: ReadonlySet<string> = new Set([
   'project_check'
 ])
 
-/** How `handleMcpJsonRpcRequest` serves: `readOnly` offers and runs only `MCP_READ_TOOLS`. */
-export type IMcpServeOptions = { readonly readOnly?: boolean }
+/** Tools that change project files; a writer on a remote server may run them. */
+export const MCP_WRITE_TOOLS: ReadonlySet<string> = new Set([
+  'edit_node',
+  'edit_unit_config',
+  'create_unit',
+  'remove_unit',
+  'rename',
+  'edit_integration'
+])
+
+/** Tools that only make sense next to a local dev server (`graph_focus` reads the editor focus). */
+export const MCP_LOCAL_TOOLS: ReadonlySet<string> = new Set(['graph_focus'])
+
+/**
+ * How `handleMcpJsonRpcRequest` serves: `readOnly` offers and runs only `MCP_READ_TOOLS`; `local:
+ * false` (a server apart from any dev server) neither offers nor runs `MCP_LOCAL_TOOLS`.
+ */
+export type IMcpServeOptions = { readonly readOnly?: boolean; readonly local?: boolean }
+
+/** True when `name` is offered under `options`. */
+function isOffered(name: string, options: IMcpServeOptions): boolean {
+  if (options.readOnly === true && !MCP_READ_TOOLS.has(name)) return false
+  return options.local !== false || !MCP_LOCAL_TOOLS.has(name)
+}
 
 /** Incoming JSON-RPC 2.0 request envelope over stdio. */
 export type IMcpJsonRpcRequest = {
@@ -105,7 +127,8 @@ function toolErrorResult(id: string | number | null, error: unknown): IMcpJsonRp
 /**
  * Handles one JSON-RPC 2.0 MCP request and returns a response (or `undefined` for notifications).
  * With `options.readOnly` only `MCP_READ_TOOLS` are listed and run; another tool returns the tool
- * error `MCP_TOOL_READ_ONLY` without running.
+ * error `MCP_TOOL_READ_ONLY` without running. With `options.local === false` the local-only tools
+ * are not listed and return `MCP_TOOL_LOCAL_ONLY`.
  */
 export async function handleMcpJsonRpcRequest(
   projectRoot: string,
@@ -130,10 +153,7 @@ export async function handleMcpJsonRpcRequest(
   if (req.method === 'ping') return { jsonrpc: '2.0', id, result: {} }
   if (req.method === 'tools/list') {
     /** Tools offered in this mode. */
-    const tools =
-      options.readOnly === true
-        ? MCP_TOOL_DEFS.filter((tool) => MCP_READ_TOOLS.has(tool.name))
-        : MCP_TOOL_DEFS
+    const tools = MCP_TOOL_DEFS.filter((tool) => isOffered(tool.name, options))
     return { jsonrpc: '2.0', id, result: { tools } }
   }
   if (req.method === 'resources/list') {
@@ -184,6 +204,14 @@ export async function handleMcpJsonRpcRequest(
       return toolErrorResult(
         id,
         createPartCliError(PartCliErrorCode.mcpToolReadOnly, PartCliText.mcpToolReadOnly(toolName))
+      )
+    if (!isOffered(toolName, options))
+      return toolErrorResult(
+        id,
+        createPartCliError(
+          PartCliErrorCode.mcpToolLocalOnly,
+          PartCliText.mcpToolLocalOnly(toolName)
+        )
       )
     try {
       const data = await executeMcpTool(projectRoot, toolName, toolArgs)

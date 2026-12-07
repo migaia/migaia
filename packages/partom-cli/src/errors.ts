@@ -87,6 +87,9 @@ export const PartCliText = {
   /** Read-only MCP server asked to run write tool `name`. */
   mcpToolReadOnly: (name: string): string =>
     `MCP tool "${name}" writes to the project; this server is read-only`,
+  /** MCP server that runs apart from a local dev server asked to run tool `name` that needs one. */
+  mcpToolLocalOnly: (name: string): string =>
+    `MCP tool "${name}" needs a local dev server; this server runs apart from one`,
   /** Unknown command. */
   usageInvalid: 'invalid arguments'
 } as const

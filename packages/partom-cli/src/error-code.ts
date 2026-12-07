@@ -79,7 +79,13 @@ export const PartCliErrorCode = {
    * that writes. Returned as a tool error; nothing runs. Change the project through drafts and tree
    * pushes, or use `partom mcp` on a local checkout.
    */
-  mcpToolReadOnly: 'MCP_TOOL_READ_ONLY'
+  mcpToolReadOnly: 'MCP_TOOL_READ_ONLY',
+  /**
+   * An MCP server that does not run next to a local dev server (the hosted project endpoint of
+   * part-service) was asked to run a tool that needs one, such as `graph_focus`. Returned as a tool
+   * error; nothing runs. Use `partom mcp` beside `partom dev` for these tools.
+   */
+  mcpToolLocalOnly: 'MCP_TOOL_LOCAL_ONLY'
 } as const
 
 /** Value union of every `part.cli` error code. */
