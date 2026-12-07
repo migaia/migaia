@@ -360,6 +360,9 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
       newProjectId: 'billing-app',
       newProjectTitle: 'Billing App',
       newProjectPreset: 'nova-zinc',
+      newProjectScope: '@billing',
+      newProjectThemeMode: 'hybrid',
+      newProjectEntryCss: 'main.css',
       projectIdError: ''
     }
     const mutations: {
@@ -404,6 +407,9 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
     expect(mutations).toHaveLength(2)
     expect(mutations[0]?.path).toBe('/api/t/acme/w/main/cmd/org.createProject')
     expect(mutations[1]?.path).toBe('/api/t/acme/w/main/p/billing-app/cmd/project.applyScaffold')
+    // The scaffold payload uses the service contract: `packageScope` and a theme strategy object.
+    expect(mutations[1]?.payload.packageScope).toBe('billing')
+    expect(mutations[1]?.payload.themeStrategy).toEqual({ mode: 'hybrid', entryCss: 'main.css' })
     expect(sessionState.statusMessage).toBe('项目已创建')
 
     /** Generated console app written cleanly via canonical `partom generate` CLI. */

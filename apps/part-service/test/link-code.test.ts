@@ -253,6 +253,37 @@ describe('governance.sync, project.applyScaffold, and one-time linkCode', () => 
     expect(await packageDependencies(h, trees, prefix)).toEqual(starter)
   })
 
+  test('project.applyScaffold names the package with the chosen scope and applies the theme mode', async () => {
+    const { h, session, tenant, workspace, project } = await setupProject()
+    /** Scaffold application response, in the shape the console sends. */
+    const res = await postJson(
+      h,
+      session,
+      `/t/${tenant}/w/${workspace}/p/${project}/cmd/project.applyScaffold`,
+      {
+        input: {
+          presetId: 'admin',
+          projectKind: 'app',
+          packageScope: '@acme',
+          themeStrategy: { mode: 'hybrid', entryCss: 'main.css' }
+        }
+      }
+    )
+    expect(res.status).toBe(200)
+    expect((res.body as { files: string[] }).files).toContain('themes/main.css')
+    /** Project tree store reader. */
+    const trees = new ProjectTreeStore()
+    /** Project scope prefix. */
+    const prefix = StoreKey.projectScope(tenant, workspace, project)
+    /** Committed project head. */
+    const head = await trees.readHead(h.store.kv, prefix)
+    /** Serialized package.json bytes. */
+    const bytes = await trees.readBlob(h.store.kv, prefix, head.files['package.json']!.hash)
+    expect((JSON.parse(new TextDecoder().decode(bytes!)) as { name: string }).name).toBe(
+      `@acme/${project}`
+    )
+  })
+
   test('link.mintCode -> POST /link/redeem succeeds once, rejects replay with LINK_CODE_CONSUMED, and rejects expired with LINK_CODE_EXPIRED', async () => {
     const { h, session, tenant, workspace, project } = await setupProject()
     /** Mint code response. */
