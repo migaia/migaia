@@ -26,6 +26,7 @@ export const ADDRESS_KINDS = {
   messages: 'messages',
   layout: 'layout',
   theme: 'theme',
+  flow: 'flow',
   part: 'part',
   fragment: 'fragment',
   page: 'page',
