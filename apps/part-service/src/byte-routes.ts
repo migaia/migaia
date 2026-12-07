@@ -348,7 +348,29 @@ export class ProjectBytes {
     /** Project reference. */
     const ref = refOf(context)
     await this.#assertProjectActive(this.#options.store.kv, prefixOf(ref))
-    return this.#mcp.handle(this.#options.store.kv, ref, context.request)
+    return this.#mcp.handle(this.#options.store.kv, ref, context.request, {
+      canWrite: () => this.#canPushTree(context, ref),
+      commit: (base, changes, deletes) => {
+        this.#admitTreePush(context)
+        return this.#commitTree(context, ref, { base, changes, deletes })
+      }
+    })
+  }
+
+  /**
+   * True when the caller of `context` may push the tree of `ref`: the project write permission the
+   * `treePush` route requires (its credential kinds are the readers of the MCP route).
+   */
+  async #canPushTree(context: IByteContext, ref: IProjectRef): Promise<boolean> {
+    /** Permission result. */
+    const allowed = await this.#options.gate.check(
+      this.#options.store.kv,
+      context.principal,
+      { kind: 'project', access: 'write' },
+      { level: 'workspace', tenant: ref.tenant, workspace: ref.workspace, command: 'treePush' },
+      { project: ref.project }
+    )
+    return allowed.ok
   }
 
   /** `GET …/tree/blobs/:hash`: reads one content-addressed blob from the project tree. */
@@ -374,14 +396,26 @@ export class ProjectBytes {
     this.#admitTreePush(context)
     /** Validated push payload. */
     const parsed = parseTreePushBody(await readJsonObject(context.request))
-    /** Project reference and key prefix. */
-    const ref = refOf(context)
+    return ok(await this.#commitTree(context, refOf(context), parsed))
+  }
+
+  /**
+   * Commits `parsed` to the tree of `ref` in the project queue: one transaction with the active
+   * check, the tenant library permission, the revision check and the audit entry. Shared by tree
+   * pushes and MCP write tools; the caller has already admitted the push budget.
+   */
+  #commitTree(
+    context: IByteContext,
+    ref: IProjectRef,
+    parsed: IParsedTreePush
+  ): Promise<{
+    readonly rev: number
+    readonly changed: readonly string[]
+    readonly deleted: readonly string[]
+  }> {
+    /** Key prefix of the project. */
     const prefix = prefixOf(ref)
-    /** Committed push result. */
-    const pushed = await this.#options.queue.run([prefix], () =>
-      this.#putTreeInTx(context, ref, prefix, parsed)
-    )
-    return ok(pushed)
+    return this.#options.queue.run([prefix], () => this.#putTreeInTx(context, ref, prefix, parsed))
   }
 
   /** Runs project-active check, tenant-library permission check, `putTree`, and audit in one tx. */

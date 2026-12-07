@@ -1,16 +1,25 @@
 /**
- * Read-only MCP endpoint of a hosted project (`POST …/p/:project/mcp`). Each request carries one
- * JSON-RPC 2.0 message; the `partom` MCP router answers it in read-only mode against a staged copy
- * of the project's current tree. Writes stay on drafts and tree pushes.
+ * MCP endpoint of a hosted project (`POST …/p/:project/mcp`). Each request carries one JSON-RPC 2.0
+ * message; the `partom` MCP router answers it against a staged copy of the project's current tree.
+ * Read tools are open to every reader. Write tools are offered to callers who may push the tree:
+ * they run on the staged copy, and the files they changed are committed through the same path as a
+ * tree push (revision check, audit, push budget), with the staged revision as the base.
  */
+import { readdirSync, readFileSync } from 'node:fs'
+import { join, relative } from 'node:path'
 import {
   handleMcpJsonRpcRequest,
   MCP_READ_TOOLS,
-  type IMcpJsonRpcRequest
+  MCP_WRITE_TOOLS,
+  type IMcpJsonRpcRequest,
+  type IMcpJsonRpcResponse
 } from '@migaia/partom-cli'
 import { jsonResponse } from './byte-routes-helpers.ts'
+import { ERROR_SOURCE } from './error-code.ts'
+import { CatalogFailure, Code } from './failure.ts'
 import type { IProjectRef } from './project-core.ts'
 import { dropStage, stageProject } from './project-stage.ts'
+import type { ITreeChangeInput } from './project-tree/index.ts'
 import type { ICatalogKv } from './store.ts'
 
 /** JSON-RPC 2.0 codes this endpoint answers itself, before the router runs. */
@@ -26,6 +35,32 @@ const JsonRpcText = {
   parseError: 'Parse error',
   invalidRequest: 'Invalid Request'
 } as const
+
+/** Folder names never read back from a staged copy: generated output and installed packages. */
+const SKIPPED_DIRS: ReadonlySet<string> = new Set(['node_modules', 'dist'])
+
+/** UTF-8 encoder of changed file contents. */
+const ENCODER = new TextEncoder()
+
+/** What a write commit changed, as the tree push path reports it. */
+export type IMcpCommit = {
+  readonly rev: number
+  readonly changed: readonly string[]
+  readonly deleted: readonly string[]
+}
+
+/**
+ * Write access of the caller of one request, bound by the route: whether the caller may push the
+ * tree, and the commit through the tree push path (throws `CatalogFailure`).
+ */
+export type IMcpTreeWriter = {
+  readonly canWrite: () => Promise<boolean>
+  readonly commit: (
+    base: number,
+    changes: readonly ITreeChangeInput[],
+    deletes: readonly string[]
+  ) => Promise<IMcpCommit>
+}
 
 /** JSON-RPC error response with no request id. */
 function rpcError(code: number, message: string): Response {
@@ -46,22 +81,118 @@ function parseMessage(text: string): Record<string, unknown> | undefined {
   }
 }
 
+/** Tool name of a `tools/call` request, or `''`. */
+function toolNameOf(req: IMcpJsonRpcRequest): string {
+  return req.method === 'tools/call' ? String(req.params?.name ?? '') : ''
+}
+
+/** Arguments of a `tools/call` request, or an empty record. */
+function toolArgsOf(req: IMcpJsonRpcRequest): Readonly<Record<string, unknown>> {
+  /** Raw arguments. */
+  const args = req.params?.arguments
+  return args !== null && typeof args === 'object' && !Array.isArray(args)
+    ? (args as Record<string, unknown>)
+    : {}
+}
+
 /**
  * True when answering `req` reads the project: a read tool call, or a resource list or read. Other
- * methods (initialize, lists, prompts, refused write tools) never touch the project folder.
+ * methods (initialize, lists, prompts, refused tools) never touch the project folder.
  */
 function needsProject(req: IMcpJsonRpcRequest): boolean {
   if (req.method.startsWith('resources/')) return true
-  return req.method === 'tools/call' && MCP_READ_TOOLS.has(String(req.params?.name ?? ''))
+  return MCP_READ_TOOLS.has(toolNameOf(req))
+}
+
+/**
+ * Text of every file under `dir` by POSIX path relative to it, leaving out entries whose names
+ * start with a dot, installed packages and build output. Iterative and linear in files.
+ */
+function readFiles(dir: string): Map<string, string> {
+  /** Files by relative path. */
+  const files = new Map<string, string>()
+  /** Folders left to read. */
+  const pending = [dir]
+  for (let at = 0; at < pending.length; at += 1) {
+    /** Folder read now. */
+    const folder = pending[at] as string
+    for (const entry of readdirSync(folder, { withFileTypes: true })) {
+      if (entry.name.startsWith('.') || SKIPPED_DIRS.has(entry.name)) continue
+      /** Entry path. */
+      const path = join(folder, entry.name)
+      if (entry.isDirectory()) pending.push(path)
+      else if (entry.isFile())
+        files.set(relative(dir, path).split('\\').join('/'), readFileSync(path, 'utf8'))
+    }
+  }
+  return files
+}
+
+/** Files of `after` that are new or differ from `before`, and paths of `before` gone from `after`. */
+function diffFiles(
+  before: ReadonlyMap<string, string>,
+  after: ReadonlyMap<string, string>
+): { readonly changes: ITreeChangeInput[]; readonly deletes: string[] } {
+  /** Created or changed files. */
+  const changes: ITreeChangeInput[] = []
+  for (const [path, text] of after)
+    if (before.get(path) !== text) changes.push({ path, bytes: ENCODER.encode(text) })
+  /** Removed paths. */
+  const deletes: string[] = []
+  for (const path of before.keys()) if (!after.has(path)) deletes.push(path)
+  return { changes, deletes }
+}
+
+/** Tool error response carrying the coded catalog refusal `failure`. */
+function failureResult(id: IMcpJsonRpcResponse['id'], failure: CatalogFailure): Response {
+  /** Error payload, with the extra fields (`currentRev`, `conflicts`, …). */
+  const payload = {
+    source: ERROR_SOURCE,
+    code: failure.code,
+    message: failure.message,
+    ...failure.extra
+  }
+  return jsonResponse({
+    jsonrpc: '2.0',
+    id,
+    result: { isError: true, content: [{ type: 'text', text: JSON.stringify(payload, null, 2) }] }
+  })
+}
+
+/** `response` with one more text block holding the commit. */
+function withCommit(response: IMcpJsonRpcResponse, commit: IMcpCommit): IMcpJsonRpcResponse {
+  /** Tool result of the response. */
+  const result = response.result as { readonly content: readonly unknown[] }
+  return {
+    ...response,
+    result: {
+      ...result,
+      content: [
+        ...result.content,
+        { type: 'text', text: JSON.stringify({ committed: commit }, null, 2) }
+      ]
+    }
+  }
+}
+
+/** True when `response` is a tool error. */
+function isToolError(response: IMcpJsonRpcResponse): boolean {
+  return (response.result as { readonly isError?: boolean } | undefined)?.isError === true
 }
 
 /** Answers MCP requests for hosted projects. */
 export class ProjectMcpService {
   /**
    * Answers the JSON-RPC message in `request` for project `ref`: `200` with the JSON-RPC response,
-   * `202` without a body for a notification. The staged copy is removed after the answer.
+   * `202` without a body for a notification. Write tools run only when `writer` allows them. A
+   * staged copy is removed after the answer.
    */
-  async handle(kv: ICatalogKv, ref: IProjectRef, request: Request): Promise<Response> {
+  async handle(
+    kv: ICatalogKv,
+    ref: IProjectRef,
+    request: Request,
+    writer: IMcpTreeWriter
+  ): Promise<Response> {
     /** Message. */
     const message = parseMessage(await request.text())
     if (message === undefined) return rpcError(JsonRpcCode.parseError, JsonRpcText.parseError)
@@ -69,20 +200,68 @@ export class ProjectMcpService {
       return rpcError(JsonRpcCode.invalidRequest, JsonRpcText.invalidRequest)
     /** Typed request. */
     const req = message as IMcpJsonRpcRequest
-    if (!needsProject(req)) return this.#answer('', req)
+    /** Whether this request may write: a write tool call or a tool list of a writer. */
+    const wantsWrite = req.method === 'tools/list' || MCP_WRITE_TOOLS.has(toolNameOf(req))
+    /** Whether the caller may push the tree. */
+    const canWrite = wantsWrite && (await writer.canWrite())
+    if (canWrite && req.method === 'tools/call') return this.#write(kv, ref, req, writer)
+    if (!needsProject(req)) return this.#answer('', req, !canWrite)
     /** Staged project tree. */
     const staged = await stageProject(kv, ref, true)
     try {
-      return await this.#answer(staged.dir, req)
+      return await this.#answer(staged.dir, req, true)
     } finally {
       dropStage(staged)
     }
   }
 
-  /** Runs the read-only router on `dir` and turns its answer into a response. */
-  async #answer(dir: string, req: IMcpJsonRpcRequest): Promise<Response> {
+  /** Runs the router on `dir` (read-only or not, never local-only tools) and answers. */
+  async #answer(dir: string, req: IMcpJsonRpcRequest, readOnly: boolean): Promise<Response> {
     /** Router response; undefined for a notification. */
-    const response = await handleMcpJsonRpcRequest(dir, req, { readOnly: true })
+    const response = await handleMcpJsonRpcRequest(dir, req, { readOnly, local: false })
     return response === undefined ? new Response(null, { status: 202 }) : jsonResponse(response)
+  }
+
+  /**
+   * Runs write tool `req` on a staged copy and commits the files it changed with the staged
+   * revision as the base. A `baseRev` argument other than the staged revision, and every refusal of
+   * the commit, is a tool error; the project is then unchanged.
+   */
+  async #write(
+    kv: ICatalogKv,
+    ref: IProjectRef,
+    req: IMcpJsonRpcRequest,
+    writer: IMcpTreeWriter
+  ): Promise<Response> {
+    /** Staged project tree. */
+    const staged = await stageProject(kv, ref, true)
+    try {
+      /** Revision the agent read, when it gave one. */
+      const baseRev = toolArgsOf(req).baseRev
+      if (baseRev !== undefined && baseRev !== staged.rev)
+        return failureResult(
+          req.id ?? null,
+          new CatalogFailure(Code.projectRevisionConflict, {
+            extra: { currentRev: staged.rev, base: baseRev }
+          })
+        )
+      /** Files before the tool. */
+      const before = readFiles(staged.dir)
+      /** Router response. */
+      const response = await handleMcpJsonRpcRequest(staged.dir, req, { local: false })
+      if (response === undefined) return new Response(null, { status: 202 })
+      if (isToolError(response)) return jsonResponse(response)
+      /** Files the tool changed. */
+      const diff = diffFiles(before, readFiles(staged.dir))
+      if (diff.changes.length === 0 && diff.deletes.length === 0) return jsonResponse(response)
+      return jsonResponse(
+        withCommit(response, await writer.commit(staged.rev, diff.changes, diff.deletes))
+      )
+    } catch (error) {
+      if (error instanceof CatalogFailure) return failureResult(req.id ?? null, error)
+      throw error
+    } finally {
+      dropStage(staged)
+    }
   }
 }
