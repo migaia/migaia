@@ -18876,7 +18876,7 @@ const Node_unit_id_trigger = memo(function Node_unit_id_trigger() {
       size={'sm'}
       testId={'unit-id-select'}
       placeholder={bind_placeholder}
-      className={'h-7 flex-1 text-[11px]'}
+      className={'h-7 flex-1 font-mono text-[11px]'}
     />
   )
 })
@@ -19878,7 +19878,11 @@ const Node_request_pick_trigger = memo(function Node_request_pick_trigger() {
     [attr_aria_label]
   )
   return (
-    <Part_shadcn_select_trigger size={'default'} attrs={attrs} className={'h-8 w-full text-xs'} />
+    <Part_shadcn_select_trigger
+      size={'default'}
+      attrs={attrs}
+      className={'h-8 w-full font-mono text-xs'}
+    />
   )
 })
 
@@ -19894,7 +19898,7 @@ const Node_request_pick_option = memo(function Node_request_pick_option(nodeProp
     <Part_shadcn_select_item
       value={(item as any)?.['value'] as any}
       text={(item as any)?.['label'] as any}
-      className={'text-xs'}
+      className={'font-mono text-xs'}
     />
   )
 })
@@ -19965,7 +19969,11 @@ const Node_request_resource_trigger = memo(function Node_request_resource_trigge
     [attr_aria_label]
   )
   return (
-    <Part_shadcn_select_trigger size={'default'} attrs={attrs} className={'h-8 w-full text-xs'} />
+    <Part_shadcn_select_trigger
+      size={'default'}
+      attrs={attrs}
+      className={'h-8 w-full font-mono text-xs'}
+    />
   )
 })
 
@@ -19981,7 +19989,7 @@ const Node_request_resource_option = memo(function Node_request_resource_option(
     <Part_shadcn_select_item
       value={(item as any)?.['value'] as any}
       text={(item as any)?.['label'] as any}
-      className={'text-xs'}
+      className={'font-mono text-xs'}
     />
   )
 })
@@ -20079,7 +20087,11 @@ const Node_request_method_trigger = memo(function Node_request_method_trigger() 
     [attr_aria_label]
   )
   return (
-    <Part_shadcn_select_trigger size={'default'} attrs={attrs} className={'h-8 w-full text-xs'} />
+    <Part_shadcn_select_trigger
+      size={'default'}
+      attrs={attrs}
+      className={'h-8 w-full font-mono text-xs'}
+    />
   )
 })
 
@@ -20095,7 +20107,7 @@ const Node_request_method_option = memo(function Node_request_method_option(node
     <Part_shadcn_select_item
       value={(item as any)?.['value'] as any}
       text={(item as any)?.['label'] as any}
-      className={'text-xs'}
+      className={'font-mono text-xs'}
     />
   )
 })

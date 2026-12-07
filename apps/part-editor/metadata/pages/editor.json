@@ -17574,7 +17574,7 @@
                                       {
                                         "id": "unit-id-trigger",
                                         "part": "shadcn:select-trigger",
-                                        "className": "h-7 flex-1 text-[11px]",
+                                        "className": "h-7 flex-1 font-mono text-[11px]",
                                         "props": {
                                           "size": "sm",
                                           "testId": "unit-id-select"
@@ -18425,7 +18425,7 @@
                                   {
                                     "id": "request-pick-trigger",
                                     "part": "shadcn:select-trigger",
-                                    "className": "h-8 w-full text-xs",
+                                    "className": "h-8 w-full font-mono text-xs",
                                     "data": {
                                       "testid": "request-pick"
                                     },
@@ -18452,7 +18452,7 @@
                                       {
                                         "id": "request-pick-option",
                                         "part": "shadcn:select-item",
-                                        "className": "text-xs",
+                                        "className": "font-mono text-xs",
                                         "props": {
                                           "value": {
                                             "$item": "value"
@@ -18509,7 +18509,7 @@
                                   {
                                     "id": "request-resource-trigger",
                                     "part": "shadcn:select-trigger",
-                                    "className": "h-8 w-full text-xs",
+                                    "className": "h-8 w-full font-mono text-xs",
                                     "data": {
                                       "testid": "request-resource"
                                     },
@@ -18536,7 +18536,7 @@
                                       {
                                         "id": "request-resource-option",
                                         "part": "shadcn:select-item",
-                                        "className": "text-xs",
+                                        "className": "font-mono text-xs",
                                         "props": {
                                           "value": {
                                             "$item": "value"
@@ -18644,7 +18644,7 @@
                                   {
                                     "id": "request-method-trigger",
                                     "part": "shadcn:select-trigger",
-                                    "className": "h-8 w-full text-xs",
+                                    "className": "h-8 w-full font-mono text-xs",
                                     "data": {
                                       "testid": "request-method"
                                     },
@@ -18671,7 +18671,7 @@
                                       {
                                         "id": "request-method-option",
                                         "part": "shadcn:select-item",
-                                        "className": "text-xs",
+                                        "className": "font-mono text-xs",
                                         "props": {
                                           "value": {
                                             "$item": "value"
