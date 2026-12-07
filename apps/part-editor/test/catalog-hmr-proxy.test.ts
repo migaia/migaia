@@ -358,10 +358,11 @@ describe('EditorServer catalog Vite HMR proxy and rollback', () => {
     expect(activity.cursor).toBe(2)
     expect(activity.items[0]?.addresses).toEqual(['1'])
     // The page and selection the person views, and problems the preview (same origin) reports,
-    // reach the catalog, where the hosted MCP reads them.
+    // reach the catalog, where the hosted MCP reads them. A problem names the app route, not the
+    // editor's preview proxy path.
     for (const [path, body] of [
       ['/__part/agent/viewing', { page: 'home', selected: ['node:home/home-banner'] }],
-      ['/__part/preview/problem', { kind: 'error', message: 'boom' }]
+      ['/__part/preview/problem', { kind: 'error', message: 'boom', page: '/__preview/orders' }]
     ] as const) {
       /** Forward answer. */
       const forwarded = await fetch(`${origin}${path}`, {
@@ -373,7 +374,7 @@ describe('EditorServer catalog Vite HMR proxy and rollback', () => {
     }
     expect(presencePosts).toEqual([
       ['agent/viewing', { page: 'home', selected: ['node:home/home-banner'] }],
-      ['preview/problem', { kind: 'error', message: 'boom' }]
+      ['preview/problem', { kind: 'error', message: 'boom', page: '/orders' }]
     ])
     expect(
       await (
