@@ -99,12 +99,27 @@ function renderUnitStub(
         ? cleanCfg.initial
         : 'initial'
     cleanCfg.initial = initialName
+    /** Reducer export the config names, which `dispatch` calls with each action. */
+    const reducerName =
+      typeof cleanCfg.reducer === 'string' && cleanCfg.reducer.length > 0
+        ? cleanCfg.reducer
+        : undefined
     return [
       `import { defineStore } from '@migaia/part-host'`,
       '',
       `/** Initial state for store "${id}". */`,
       `export const ${initialName} = {}`,
       '',
+      ...(reducerName === undefined
+        ? []
+        : [
+            `/** Next state of store "${id}" after \`action\`; unknown actions keep the state. */`,
+            `export function ${reducerName}(state: typeof ${initialName}, action: { readonly type: string; readonly payload?: unknown }): typeof ${initialName} {`,
+            `  void action`,
+            `  return state`,
+            `}`,
+            ''
+          ]),
       `export default ${callee}(${JSON.stringify(cleanCfg, null, 2)})`,
       ''
     ].join('\n')
