@@ -220,6 +220,9 @@ describe('service MCP write tools', () => {
     )
     expect(edit.isError).toBeUndefined()
     expect(committedOf(edit)?.rev).toBe(rev + 1)
+    // Files are named inside the project, never by the server's staging folder.
+    expect(edit.content[0]?.text).toContain('"file": "pages/home.json"')
+    expect(JSON.stringify(edit)).not.toContain('part-service-stage-')
     expect(await treeRev(org, base, writer.session)).toBe(rev + 1)
     expect(await treeText(org, base, writer.session, 'pages/home.json')).toContain('Changed')
     /** Tree pushes in the audit trail. */
