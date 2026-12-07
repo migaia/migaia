@@ -4,6 +4,8 @@
  * cell keys become `col-*`/`row-*` placement classes, so a generated layout positions its regions
  * with CSS grid alone (no inline style, no script). Pure and browser-safe.
  */
+import type { ILayoutConfig } from './define.ts'
+import { childNodesOf } from './page-tree.ts'
 import type {
   INodeResponsiveLayoutSpec,
   INodeResponsiveSpec,
@@ -29,6 +31,42 @@ export function layoutTreePage(unit: IUnit): IPage | undefined {
     root: unit.config.root as unknown as IPageNode,
     ...(unit.treeLocs === undefined ? {} : { pointerLocs: unit.treeLocs })
   }
+}
+
+/**
+ * Slot of a layout that receives the page root: `content`, else `default`, else the first
+ * declared slot (`content` when none is declared). Codegen and the graph place the page root
+ * there.
+ */
+export function layoutPrimarySlot(config: ILayoutConfig): string {
+  /** Declared slot names. */
+  const names = Array.isArray(config.slots)
+    ? config.slots
+    : config.slots !== undefined
+      ? Object.keys(config.slots)
+      : []
+  if (names.includes('content')) return 'content'
+  if (names.includes('default')) return 'default'
+  return names[0] ?? 'content'
+}
+
+/**
+ * Records in `out`, for each slot placeholder under `node`, the contexts provided on its ancestors
+ * (`scope` plus every `context` from `node` down to the slot). Page content placed in a slot sees
+ * these contexts at run time, so the graph starts its walk with them. Linear in the tree size.
+ */
+export function collectSlotContexts(
+  node: IPageNode,
+  scope: ReadonlySet<string>,
+  out: Map<string, ReadonlySet<string>>
+): void {
+  /** Contexts in scope below `node`. */
+  const here = node.context === undefined ? scope : new Set([...scope, node.context])
+  if (node.slot !== undefined) {
+    out.set(node.slot, here)
+    return
+  }
+  for (const child of childNodesOf(node)) collectSlotContexts(child, here, out)
 }
 
 /** Every key the layout layer accepts (fixed by `INodeResponsiveLayoutSpec`). */

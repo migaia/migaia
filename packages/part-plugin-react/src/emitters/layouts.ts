@@ -13,6 +13,7 @@ import {
   isBinding,
   isI18nRef,
   LAYOUT_PAGE_PREFIX,
+  layoutPrimarySlot,
   unitKey,
   type IBinding,
   childNodesOf,
@@ -53,18 +54,6 @@ export type IResolvedPageLayout =
       readonly config: ILayoutConfig
       readonly slotNodes: Readonly<Record<string, IPageNode>>
     }
-
-/** Picks the primary content slot name for a layout (`content` -> `default` -> first declared). */
-function resolvePrimarySlotName(cfg: ILayoutConfig): string {
-  const names = Array.isArray(cfg.slots)
-    ? cfg.slots
-    : cfg.slots !== undefined
-      ? Object.keys(cfg.slots)
-      : []
-  if (names.includes('content')) return 'content'
-  if (names.includes('default')) return 'default'
-  return names[0] ?? 'content'
-}
 
 /**
  * Records the owner of every node of a layout tree under the id it gets when expanded with `prefix`
@@ -122,7 +111,7 @@ export function resolvePageLayout(
 
   if (cfg.root !== undefined) {
     /** Primary slot name receiving `page.root`. */
-    const primarySlot = resolvePrimarySlotName(cfg)
+    const primarySlot = layoutPrimarySlot(cfg)
     /** Combined slot map: page `root` fills primary slot, `page.layoutSlots` fills extra slots. */
     const slots: Record<string, IPageNode | IPartSlotOverride> = {
       [primarySlot]: page.root,

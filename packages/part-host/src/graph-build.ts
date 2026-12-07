@@ -15,7 +15,12 @@ import {
 import { HostErrorCode } from './error-code.ts'
 import { addFlowEdges, flowNodeFields } from './part-flow.ts'
 import { toRepoRelativePath, type ILocation } from './loc.ts'
-import { LAYOUT_PAGE_PREFIX, layoutTreePage } from './node-layout.ts'
+import {
+  collectSlotContexts,
+  LAYOUT_PAGE_PREFIX,
+  layoutPrimarySlot,
+  layoutTreePage
+} from './node-layout.ts'
 import {
   buildErrorCodeOwnerMap,
   buildResourceTagOwnerMap,
@@ -647,6 +652,35 @@ function walkNode(
 }
 
 /**
+ * Contexts in scope for the page content placed in each slot of `page`'s metadata-tree layout:
+ * those provided on the layout nodes above that slot. Empty when the page has no such layout.
+ */
+function pageSlotContexts(project: IProject, page: IPage): Map<string, ReadonlySet<string>> {
+  /** Contexts per slot name. */
+  const out = new Map<string, ReadonlySet<string>>()
+  if (page.layout === undefined) return out
+  /** Layout unit of the page. */
+  const unit = project.units.get(unitKey('layout', page.layout))
+  if (unit === undefined || unit.config.kind !== 'layout' || unit.config.root === undefined)
+    return out
+  collectSlotContexts(unit.config.root as unknown as IPageNode, new Set(), out)
+  return out
+}
+
+/** Contexts in scope for the page root: those of the layout's primary slot. */
+function pageRootContexts(
+  project: IProject,
+  page: IPage,
+  slotContexts: ReadonlyMap<string, ReadonlySet<string>>
+): ReadonlySet<string> | undefined {
+  if (page.layout === undefined) return undefined
+  /** Layout unit of the page. */
+  const unit = project.units.get(unitKey('layout', page.layout))
+  if (unit === undefined || unit.config.kind !== 'layout') return undefined
+  return slotContexts.get(layoutPrimarySlot(unit.config))
+}
+
+/**
  * Builds the graph and records metadata problems (unknown/ambiguous ids, props, events, missing
  * context).
  */
@@ -949,6 +983,8 @@ export function buildGraph(project: IProject): IGraph {
       pointer: '/'
     }
     nodes.push({ key: `page:${page.id}`, kind: 'page', id: page.id, path: page.path, loc: pageLoc })
+    /** Contexts the page's layout provides to each slot. */
+    const slotContexts = pageSlotContexts(project, page)
     edges.push({ from: `page:${page.id}`, to: nodeKey(page.id, page.root.id), type: 'contains' })
     if (page.layout !== undefined) {
       addRef(
@@ -978,7 +1014,7 @@ export function buildGraph(project: IProject): IGraph {
             page,
             override,
             `/layoutSlots/${slotName}`,
-            emptyScope,
+            slotContexts.get(slotName) ?? emptyScope,
             false,
             errorOwners,
             resourceTagOwners,
@@ -1006,7 +1042,7 @@ export function buildGraph(project: IProject): IGraph {
       page,
       page.root,
       '/root',
-      emptyScope,
+      pageRootContexts(project, page, slotContexts) ?? emptyScope,
       false,
       errorOwners,
       resourceTagOwners,
