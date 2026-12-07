@@ -3,11 +3,13 @@
  * agent's calls after its cursor and shows them on the graph (trail, pulse on edited addresses,
  * recent activity), advancing the cursor; local dev (no catalog revision) is not asked. Pointing
  * the agent at an address that the server refuses shows the refusal instead of a silent success.
+ * The page and nodes the person has open reach the agent once per change.
  */
 import { describe, expect, it } from 'vitest'
 import { graphClearFocus } from '../metadata/effects/graph-clear-focus.ts'
 import { graphPointAgent } from '../metadata/effects/graph-point-agent.ts'
 import { pullAgentActivity } from '../metadata/effects/pull-agent-activity.ts'
+import { reportViewing } from '../metadata/effects/report-viewing.ts'
 
 /** Minimal store holding `value`. */
 class Box<T> {
@@ -30,6 +32,7 @@ class Box<T> {
 /** UI store fields the effects touch. */
 type IUi = {
   agentCursor?: number
+  viewingSent?: string
   agentTrail: readonly string[]
   agentPulse: readonly string[]
   agentFocus: readonly string[]
@@ -166,5 +169,44 @@ describe('point agent here', () => {
     expect(sent).toEqual([{ project: 'acme/shop', address: '' }])
     expect(store.value.writeStatus).toEqual({ phase: 'error', error: 'forbidden' })
     expect(store.value.agentFocus).toEqual(['node:home/a'])
+  })
+})
+
+describe('what the person views', () => {
+  it('tells the agent the open page and selection once per change', async () => {
+    /** Views sent. */
+    const sent: unknown[] = []
+    /** Answer the server gives next. */
+    let ok = true
+    /** UI store. */
+    const store = ui()
+    /** Draft store. */
+    const draft = new Box({
+      page: { id: 'home' },
+      selected: 'hero' as string | undefined,
+      multiSelectMode: false,
+      selectedIds: [] as readonly string[]
+    })
+    /** Effect context. */
+    const ctx = {
+      stores: { project: new Box({ projectId: 'acme/shop', state: {} }), ui: store, draft },
+      resources: {
+        'dev-server': { reportViewing: async (args: unknown) => (sent.push(args), { ok }) }
+      }
+    } as never
+    await reportViewing(ctx)
+    await reportViewing(ctx)
+    expect(sent).toEqual([{ project: 'acme/shop', page: 'home', selected: ['node:home/hero'] }])
+
+    // A refused report is sent again on the next check.
+    draft.value = { ...draft.value, multiSelectMode: true, selectedIds: ['a', 'b'] }
+    ok = false
+    await reportViewing(ctx)
+    ok = true
+    await reportViewing(ctx)
+    expect(sent.slice(1)).toEqual([
+      { project: 'acme/shop', page: 'home', selected: ['node:home/a', 'node:home/b'] },
+      { project: 'acme/shop', page: 'home', selected: ['node:home/a', 'node:home/b'] }
+    ])
   })
 })
