@@ -3,7 +3,8 @@
  * `graph_focus`); a dry run changes nothing; an edit is committed through the tree push path (new
  * revision, audit entry, readable by later reads); a stale `baseRev` is refused with
  * `PROJECT_REVISION_CONFLICT` and leaves the tree as it was; a read-only member is offered no
- * editing tool.
+ * editing tool. Creating, renaming and removing units commit new, moved and deleted files the same
+ * way; removing a referenced unit and any write by a read-only member leave the tree unchanged.
  */
 import { afterEach, describe, expect, it } from 'vitest'
 import { Org } from './org.ts'
@@ -30,6 +31,29 @@ const FILES = [
       id: 'home',
       route: '/',
       root: { id: 'hero-1', part: 'hero', props: { title: 'Hi' } }
+    })
+  }
+] as const
+
+/** Project files of the unit tests: a part, a store bound by the page, and the page. */
+const UNIT_FILES = [
+  FILES[0],
+  FILES[1],
+  {
+    path: 'stores/filters.ts',
+    content:
+      "import { defineStore } from '@migaia/part-host'\nexport default defineStore({ initial: 'initial' })\nexport const initial = { title: 'Hi' }\n"
+  },
+  {
+    path: 'pages/home.json',
+    content: JSON.stringify({
+      id: 'home',
+      route: '/',
+      root: {
+        id: 'hero-1',
+        part: 'hero',
+        bind: { title: { store: 'filters', select: 'title' } }
+      }
     })
   }
 ] as const
@@ -128,6 +152,16 @@ async function treeText(org: Org, base: string, session: string, path: string): 
   return blob.text
 }
 
+/** Paths of the tree files of the project at `base`, read as `session`. */
+async function treePaths(org: Org, base: string, session: string): Promise<string[]> {
+  /** Tree listing. */
+  const listing = await org.h.request('GET', `${base}/tree`, undefined, { session })
+  /** Paths in listed order. */
+  const paths: string[] = []
+  for (const file of listing.body.files as readonly { path: string }[]) paths.push(file.path)
+  return paths
+}
+
 /** Current tree revision of the project at `base`, read as `session`. */
 async function treeRev(org: Org, base: string, session: string): Promise<number> {
   return (await org.h.request('GET', `${base}/tree`, undefined, { session })).body.rev as number
@@ -208,5 +242,86 @@ describe('service MCP write tools', () => {
     /** Tools offered to the reader. */
     const readerTools = await toolNames(org, base, reader.session)
     expect(readerTools).not.toContain('edit_node')
+  })
+
+  it('commits created, renamed and removed units and refuses referenced or read-only removals', async () => {
+    /** Tenant fixture. */
+    const org = await Org.open()
+    open.push(org)
+    /** Writing member. */
+    const writer = await org.member('mcp-units@x.io', [
+      { scope: { workspace: 'shop', project: 'site' }, access: 'write' }
+    ])
+    /** Read-only member. */
+    const reader = await org.member('mcp-units-viewer@x.io', [
+      { scope: { workspace: 'shop', project: 'site' }, access: 'read' }
+    ])
+    /** Project base path. */
+    const base = `/t/${org.tenant}/w/shop/p/site`
+    /** Pushed tree. */
+    const pushed = await org.h.request(
+      'PUT',
+      `${base}/tree`,
+      { base: 0, changes: UNIT_FILES.map((file) => ({ path: file.path, content: file.content })) },
+      { session: org.owner.session, origin: CONSOLE }
+    )
+    expect(pushed.status).toBe(200)
+    /** Revision after the push. */
+    const rev = pushed.body.rev as number
+
+    /** New model unit. */
+    const created = await callTool(org, base, writer.session, 'create_unit', {
+      address: 'model:report',
+      config: { fields: { range: { type: 'string' } } },
+      baseRev: rev
+    })
+    expect(created.isError).toBeUndefined()
+    expect(committedOf(created)?.rev).toBe(rev + 1)
+    expect(await treePaths(org, base, writer.session)).toContain('models/report.ts')
+    expect(await treeText(org, base, writer.session, 'models/report.ts')).toContain('defineModel')
+
+    /** Store renamed; the page binding follows. */
+    const renamed = await callTool(org, base, writer.session, 'rename', {
+      address: 'store:filters',
+      to: 'store:view-state',
+      baseRev: rev + 1
+    })
+    expect(renamed.isError).toBeUndefined()
+    expect(committedOf(renamed)?.rev).toBe(rev + 2)
+    /** Paths after the rename. */
+    const afterRename = await treePaths(org, base, writer.session)
+    expect(afterRename).toContain('stores/view-state.ts')
+    expect(afterRename).not.toContain('stores/filters.ts')
+    expect(await treeText(org, base, writer.session, 'pages/home.json')).toContain('view-state')
+
+    /** Removal of the store the page still binds. */
+    const referenced = await callTool(org, base, writer.session, 'remove_unit', {
+      address: 'store:view-state'
+    })
+    expect(referenced.isError).toBe(true)
+    expect(referenced.content[0]?.text).toContain('UNIT_REFERENCED')
+    expect(await treeRev(org, base, writer.session)).toBe(rev + 2)
+
+    /** Removal by a read-only member. */
+    const refused = await callTool(org, base, reader.session, 'remove_unit', {
+      address: 'model:report'
+    })
+    expect(refused.isError).toBe(true)
+    expect(refused.content[0]?.text).toContain('MCP_TOOL_READ_ONLY')
+    expect(await treeRev(org, base, writer.session)).toBe(rev + 2)
+
+    /** Removal of the unreferenced model. */
+    const removed = await callTool(org, base, writer.session, 'remove_unit', {
+      address: 'model:report',
+      baseRev: rev + 2
+    })
+    expect(removed.isError).toBeUndefined()
+    expect(committedOf(removed)?.rev).toBe(rev + 3)
+    expect(await treePaths(org, base, writer.session)).not.toContain('models/report.ts')
+    /** Tree pushes in the audit trail: the initial push and three tool commits. */
+    const audits = treePushes((await org.read('audit.list', { project: 'site' })).items)
+    expect(audits).toHaveLength(4)
+    expect(touches(audits, 'models/report.ts')).toBe(true)
+    expect(touches(audits, 'stores/view-state.ts')).toBe(true)
   })
 })
