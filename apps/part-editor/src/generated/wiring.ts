@@ -21,6 +21,8 @@ import {
   getState as op_dev_server_getState,
   remoteRevision as op_dev_server_remoteRevision,
   isWriting as op_dev_server_isWriting,
+  adoptedRevision as op_dev_server_adoptedRevision,
+  adoptRevision as op_dev_server_adoptRevision,
   agentActivity as op_dev_server_agentActivity,
   pointAgent as op_dev_server_pointAgent,
   writePage as op_dev_server_writePage,
@@ -181,6 +183,8 @@ export const resource_dev_server = {
   getState: (args?: unknown) => runResourceWrite([], op_dev_server_getState, args),
   remoteRevision: (args?: unknown) => runResourceWrite([], op_dev_server_remoteRevision, args),
   isWriting: (args?: unknown) => runResourceWrite([], op_dev_server_isWriting, args),
+  adoptedRevision: (args?: unknown) => runResourceWrite([], op_dev_server_adoptedRevision, args),
+  adoptRevision: (args?: unknown) => runResourceWrite([], op_dev_server_adoptRevision, args),
   agentActivity: (args?: unknown) => runResourceWrite([], op_dev_server_agentActivity, args),
   pointAgent: (args?: unknown) => runResourceWrite([], op_dev_server_pointAgent, args),
   writePage: (args?: unknown) => runResourceWrite([], op_dev_server_writePage, args),
@@ -2163,7 +2167,8 @@ export const model_studio_project = {
     relPath: { type: 'string', default: '' },
     page: { type: 'object', default: {} },
     immediate: { type: 'boolean', default: false },
-    after: { type: 'number', default: 0 }
+    after: { type: 'number', default: 0 },
+    rev: { type: 'number', default: 0 }
   }
 } as const
 export const modelOptions_studio_project = {} as const

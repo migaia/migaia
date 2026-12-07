@@ -28,7 +28,7 @@ class ProjectWriteSlot {
       debounceMs: 120,
       urlFor: (page) =>
         partApiUrl(
-          `/__part/page/${encodeURIComponent(page.id)}?project=${encodeURIComponent(this.#projectId)}`
+          `/__part/page/${encodeURIComponent(page.id)}?project=${encodeURIComponent(this.#projectId)}${this.#baseQuery()}`
         ),
       onStatus: this.#handleStatus,
       onWritten: this.#handleWritten,
@@ -68,6 +68,17 @@ class ProjectWriteSlot {
     for (const resolve of list) resolve(result)
   }
 
+  /**
+   * Catalog revision the open page was loaded at; page writes name it so the server can refuse one
+   * based on a page another author changed since. Unset before the first load and in local dev.
+   */
+  base: number | undefined
+
+  /** `&base=<rev>` for page write URLs, empty while no revision is known. */
+  #baseQuery(): string {
+    return this.base === undefined ? '' : `&base=${this.base}`
+  }
+
   /** True while a page write is scheduled or in flight (its callers still wait). */
   get writing(): boolean {
     return this.#waiters.length > 0
@@ -91,15 +102,20 @@ class ProjectWriterPool {
   /** Per-project write slots keyed by project id. */
   readonly #slots = new Map<string, ProjectWriteSlot>()
 
-  /** Dispatches a serialized page write for `projectId`. */
-  write(projectId: string, page: IPage, immediate: boolean): Promise<IWritePageResult> {
-    /** Existing or newly created write slot for `projectId`. */
+  /** Write slot of `projectId`, created on first use. */
+  slot(projectId: string): ProjectWriteSlot {
+    /** Existing write slot. */
     let slot = this.#slots.get(projectId)
     if (slot === undefined) {
       slot = new ProjectWriteSlot(projectId)
       this.#slots.set(projectId, slot)
     }
-    return slot.write(page, immediate)
+    return slot
+  }
+
+  /** Dispatches a serialized page write for `projectId`. */
+  write(projectId: string, page: IPage, immediate: boolean): Promise<IWritePageResult> {
+    return this.slot(projectId).write(page, immediate)
   }
 
   /** True while a page write of `projectId` is scheduled or in flight. */
@@ -129,7 +145,27 @@ export async function getState(
 ): Promise<IState> {
   const url = partApiUrl(`/__part/state?project=${encodeURIComponent(args.project)}`)
   const res = await opCtx.http.request<IState>(url, { signal: opCtx.signal })
+  /** Write slot of the project. */
+  const slot = writerPool.slot(args.project)
+  // The first state is the one the editor opens its page from; later loads move the base only
+  // through `adoptRevision`, where the open page is reloaded too.
+  if (slot.base === undefined && typeof res.data.rev === 'number') slot.base = res.data.rev
   return res.data
+}
+
+/** Revision page writes of `args.project` are based on (`rev` absent before the first load). */
+export async function adoptedRevision(args: {
+  readonly project: string
+}): Promise<{ readonly rev?: number }> {
+  return { rev: writerPool.slot(args.project).base }
+}
+
+/** Makes `args.rev` the base of later page writes, once the open page was reloaded at it. */
+export async function adoptRevision(args: {
+  readonly project: string
+  readonly rev: number
+}): Promise<void> {
+  writerPool.slot(args.project).base = args.rev
 }
 
 /**
@@ -567,6 +603,8 @@ export default defineResource({
     getState: 'getState',
     remoteRevision: 'remoteRevision',
     isWriting: 'isWriting',
+    adoptedRevision: 'adoptedRevision',
+    adoptRevision: 'adoptRevision',
     agentActivity: 'agentActivity',
     pointAgent: 'pointAgent',
     writePage: 'writePage',
@@ -587,6 +625,8 @@ export default defineResource({
     getState: { input: 'studio-project', output: 'studio-result' },
     remoteRevision: { input: 'studio-project', output: 'studio-result' },
     isWriting: { input: 'studio-project', output: 'studio-result' },
+    adoptedRevision: { input: 'studio-project', output: 'studio-result' },
+    adoptRevision: { input: 'studio-project', output: 'studio-void' },
     agentActivity: { input: 'studio-project', output: 'studio-result' },
     pointAgent: { input: 'studio-action', output: 'studio-result' },
     writePage: { input: 'studio-project', output: 'studio-result' },

@@ -584,7 +584,7 @@
       "path": "resources/dev-server.ts",
       "loc": {
         "file": "apps/part-editor/metadata/resources/dev-server.ts",
-        "line": 564,
+        "line": 600,
         "column": 16
       },
       "origin": "project"
@@ -622,6 +622,24 @@
       "id": "dev-server#isWriting",
       "path": "resources/dev-server.ts",
       "material": "isWriting",
+      "origin": "project",
+      "opKind": "write"
+    },
+    {
+      "key": "resource:dev-server#adoptedRevision",
+      "kind": "resource-op",
+      "id": "dev-server#adoptedRevision",
+      "path": "resources/dev-server.ts",
+      "material": "adoptedRevision",
+      "origin": "project",
+      "opKind": "write"
+    },
+    {
+      "key": "resource:dev-server#adoptRevision",
+      "kind": "resource-op",
+      "id": "dev-server#adoptRevision",
+      "path": "resources/dev-server.ts",
+      "material": "adoptRevision",
       "origin": "project",
       "opKind": "write"
     },
@@ -797,7 +815,7 @@
       "path": "effects/sync-remote.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/sync-remote.ts",
-        "line": 27,
+        "line": 28,
         "column": 8
       },
       "origin": "project",
@@ -927,7 +945,7 @@
       "path": "effects/graph-clear-focus.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/graph-clear-focus.ts",
-        "line": 19,
+        "line": 20,
         "column": 8
       },
       "origin": "project",
@@ -24739,6 +24757,18 @@
       "to": "resource:dev-server#isWriting",
       "type": "has-operation",
       "label": "isWriting"
+    },
+    {
+      "from": "resource:dev-server",
+      "to": "resource:dev-server#adoptedRevision",
+      "type": "has-operation",
+      "label": "adoptedRevision"
+    },
+    {
+      "from": "resource:dev-server",
+      "to": "resource:dev-server#adoptRevision",
+      "type": "has-operation",
+      "label": "adoptRevision"
     },
     {
       "from": "resource:dev-server",

@@ -335,6 +335,7 @@ export type IProjectModel_studio_project = {
   readonly page?: Readonly<Record<string, unknown>>
   readonly immediate?: boolean
   readonly after?: number
+  readonly rev?: number
 }
 export type IProjectModel_studio_result = {
   readonly ok?: boolean
@@ -388,6 +389,12 @@ export type IProjectResourceMap = {
     readonly isWriting: (
       args?: IProjectModel_studio_project
     ) => Promise<IProjectModel_studio_result>
+    readonly adoptedRevision: (
+      args?: IProjectModel_studio_project
+    ) => Promise<IProjectModel_studio_result>
+    readonly adoptRevision: (
+      args?: IProjectModel_studio_project
+    ) => Promise<IProjectModel_studio_void>
     readonly agentActivity: (
       args?: IProjectModel_studio_project
     ) => Promise<IProjectModel_studio_result>
@@ -478,6 +485,8 @@ export type IProjectUnitExports = {
   readonly 'resource:dev-server':
     | 'listProjects'
     | 'getState'
+    | 'adoptedRevision'
+    | 'adoptRevision'
     | 'remoteRevision'
     | 'agentActivity'
     | 'pointAgent'

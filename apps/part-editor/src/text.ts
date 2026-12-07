@@ -153,6 +153,11 @@ export const ServerText = {
   localDevOriginNotLoopback: 'Local devOrigin must be loopback',
   /** JSON `error` returned with HTTP 400 when `mode=local` passes an unparseable URL. */
   localDevOriginInvalid: 'Invalid local devOrigin URL',
+  /**
+   * JSON `error` returned with HTTP 409 (`PAGE_CONFLICT`) when a whole page write is based on a
+   * revision older than another author's change to that page; the editor reloads the page instead.
+   */
+  pageConflict: 'The page changed since it was loaded; reload it before editing',
   /** Log prefix reporting a caught server-side failure with its original `cause`. */
   operationFailed: (operation: string): string => `part-editor: ${operation} failed`
 } as const

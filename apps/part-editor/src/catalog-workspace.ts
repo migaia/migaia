@@ -16,6 +16,7 @@ import {
   symlinkSync,
   writeFileSync
 } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import type { IEditorBinding } from '@migaia/part-contract/commands'
@@ -94,6 +95,26 @@ type ITreeEntry = {
 }
 
 /** One materialized catalog project workspace backed by a live Vite dev server. */
+/** Code of a refused page write based before another author changed the page (HTTP 409). */
+const PAGE_CONFLICT = 'PAGE_CONFLICT'
+
+/** Hex SHA-256 of UTF-8 `text`, the digest the catalog tree names blobs by. */
+function sha256Hex(text: string): string {
+  return createHash('sha256').update(text, 'utf8').digest('hex')
+}
+
+/**
+ * True when a write of `relPath` based on revision `base` would erase a change another author made
+ * after it. A write without a numeric base (local tools, older clients) is not checked.
+ */
+function staleBase(slot: IWorkspaceSlot, relPath: string, base: string | null): boolean {
+  if (base === null || base === '') return false
+  /** Base revision the editor loaded the page at. */
+  const baseRev = Number(base)
+  if (!Number.isFinite(baseRev)) return false
+  return (slot.remoteRevs.get(relPath) ?? 0) > baseRev
+}
+
 type IWorkspaceSlot = {
   readonly key: string
   readonly binding: IEditorBinding
@@ -105,6 +126,11 @@ type IWorkspaceSlot = {
   readonly title: string
   readonly readOnly: boolean
   readonly fileHashes: Map<string, string>
+  /**
+   * Revision at which another author (not a push of this server) last changed each path; a whole
+   * page write based before it is refused instead of erasing that change.
+   */
+  readonly remoteRevs: Map<string, number>
   readonly devServer: IRunningProjectViteDevServer
   readonly close: () => Promise<void>
   writeChain: Promise<void>
@@ -422,7 +448,7 @@ export class CatalogWorkspaceManager {
       if (existing.rev === parsed.rev && existing.project !== undefined) {
         return existing
       }
-      await this.#syncSlotFilesInPlace(existing, parsed.files, sessionId, address)
+      await this.#syncSlotFilesInPlace(existing, parsed, sessionId, address)
       existing.rev = parsed.rev
       await this.#refreshSlot(existing)
       return existing
@@ -566,6 +592,7 @@ export class CatalogWorkspaceManager {
       title,
       readOnly,
       fileHashes,
+      remoteRevs: new Map(),
       devServer,
       writeChain: Promise.resolve(),
       rev: parsed.rev,
@@ -587,10 +614,12 @@ export class CatalogWorkspaceManager {
   /** Incrementally syncs changed/added/deleted remote tree files into an existing warm slot. */
   async #syncSlotFilesInPlace(
     slot: IWorkspaceSlot,
-    files: readonly ITreeEntry[],
+    tree: { readonly rev: number; readonly files: readonly ITreeEntry[] },
     sessionId: string,
     address: string
   ): Promise<void> {
+    /** Remote tree entries. */
+    const files = tree.files
     /** Set of paths present in the latest remote tree. */
     const nextPaths = new Set<string>()
     for (const entry of files) {
@@ -602,11 +631,13 @@ export class CatalogWorkspaceManager {
       mkdirSync(dirname(dest), { recursive: true })
       writeFileSync(dest, bytes)
       slot.fileHashes.set(entry.path, entry.hash)
+      slot.remoteRevs.set(entry.path, tree.rev)
     }
     for (const existingPath of slot.fileHashes.keys()) {
       if (nextPaths.has(existingPath)) continue
       rmSync(join(slot.projectDir, existingPath), { force: true })
       slot.fileHashes.delete(existingPath)
+      slot.remoteRevs.set(existingPath, tree.rev)
     }
   }
 
@@ -1042,6 +1073,8 @@ export class CatalogWorkspaceManager {
       | undefined
     const nextRev = pushBody?.output?.rev ?? pushBody?.rev
     if (typeof nextRev === 'number') slot.rev = nextRev
+    // Own writes are known by content, so the next sync does not count them as another author's.
+    for (const change of changes) slot.fileHashes.set(change.path, sha256Hex(change.content))
     for (const del of deletedPaths) slot.fileHashes.delete(del)
     await this.#refreshSlot(slot)
     return {}
@@ -1207,6 +1240,9 @@ export class CatalogWorkspaceManager {
       const pageId = decodeURIComponent(pageMatch[1] as string)
       const body = await request.text()
       const relPath = pageSourcePath(pageId)
+      if (staleBase(slot, relPath, url.searchParams.get('base'))) {
+        return json({ ok: false, code: PAGE_CONFLICT, error: ServerText.pageConflict }, 409)
+      }
       backup = snapshotFiles(slot.projectDir, [relPath])
       if (pageId.startsWith(LAYOUT_PAGE_PREFIX)) {
         try {

@@ -1,8 +1,9 @@
 /**
  * Follows edits another author (an agent through the catalog MCP) makes while the editor is open:
- * on each `studio:remote-watch` check it compares the catalog revision with the one the loaded
- * state was read at and, when they differ, reloads the state and the open page. The editor server
- * syncs its workspace while answering the revision, so the preview reloads too.
+ * on each `studio:remote-watch` check it compares the catalog revision with the one the open page
+ * was loaded at and, when they differ, reloads the state and the open page and adopts the revision
+ * as the base of later page writes. The editor server syncs its workspace while answering the
+ * revision, so the preview reloads too.
  */
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
@@ -26,9 +27,14 @@ export default defineEffect({
  */
 export async function syncRemote(ctx: IProjectEffectContext<'sync-remote'>): Promise<void> {
   const project = ctx.stores.project.get() as IProjectState
-  const held = project.state?.rev
-  if (typeof held !== 'number') return
+  if (typeof project.state?.rev !== 'number') return
   const devServer = ctx.resources['dev-server']
+  // Compared with the revision the open page was loaded at, not the state's: another effect may
+  // have reloaded the state alone, leaving the page behind.
+  /** Revision the open page was loaded at. */
+  const held = (
+    (await devServer.adoptedRevision({ project: project.projectId })) as { readonly rev?: number }
+  ).rev
   const remote = (await devServer.remoteRevision({ project: project.projectId })) as {
     readonly rev?: number
   }
@@ -38,6 +44,8 @@ export async function syncRemote(ctx: IProjectEffectContext<'sync-remote'>): Pro
   if (await devServer.isWriting({ project: project.projectId })) return
   ctx.stores.project.update((s) => ({ ...s, state: next }))
   ctx.stores.draft.update((d) => refreshDraft(d as IDraftState, next))
+  if (typeof next.rev === 'number')
+    await devServer.adoptRevision({ project: project.projectId, rev: next.rev })
 }
 
 /** Empty undo and redo history, page and message entries alike. */
