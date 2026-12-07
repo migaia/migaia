@@ -25,8 +25,10 @@ export function conditionRef(word: string): Readonly<Record<string, string>> | u
     if (derive === '') return undefined
     return select === '' ? { derive } : { derive, select }
   }
-  if (select === '' || !/^[\w$-]+$/.test(source)) return undefined
-  return FORM_REFS.includes(source as never) ? { [source]: select } : { store: source, select }
+  if (select === '') return undefined
+  if (FORM_REFS.includes(source as never)) return { [source]: select }
+  // Other `$` sources (`$item`, `$route`) are not visibility reads; a store id is a plain word.
+  return /^[\w-]+$/.test(source) ? { store: source, select } : undefined
 }
 
 /** Reference word of `binding`, or undefined when it is not a plain store, derive or form read. */

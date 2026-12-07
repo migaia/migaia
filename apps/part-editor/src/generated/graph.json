@@ -2894,7 +2894,7 @@
       "path": "helpers/condition-text.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/condition-text.ts",
-        "line": 98,
+        "line": 100,
         "column": 16
       },
       "origin": "project"
