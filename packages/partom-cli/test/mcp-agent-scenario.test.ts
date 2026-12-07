@@ -162,10 +162,21 @@ describe('live stdio partom mcp scenario against examples/product-admin', () => 
     expect(statusHit?.loc.line).toBeGreaterThan(1)
     expect(statusHit?.loc.pointer).toContain('/root/children/')
 
-    // Plugin part returns a real file that exists on disk.
+    // Plugin part outside the cloned project is named by its package (no `../` path that climbs
+    // out of the project), and that package path names a real file.
     const btnData = parseToolJson(responses[2]) as { part: { loc?: { file: string } } }
-    expect(btnData.part.loc?.file).toBeDefined()
-    expect(existsSync(resolve(REPO_ROOT, btnData.part.loc!.file))).toBe(true)
+    /** Package-anchored location of the plugin part. */
+    const btnFile = btnData.part.loc?.file ?? ''
+    expect(btnFile.startsWith('@migaia/part-plugin-shadcn/')).toBe(true)
+    expect(
+      existsSync(
+        join(
+          REPO_ROOT,
+          'packages/part-plugin-shadcn',
+          btnFile.slice('@migaia/part-plugin-shadcn/'.length)
+        )
+      )
+    ).toBe(true)
 
     // Unknown address returns isError + coded UNKNOWN_ADDRESS + suggestions.
     const errResult = responses[3].result as { isError?: boolean; content: { text: string }[] }
