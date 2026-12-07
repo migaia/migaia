@@ -1,0 +1,106 @@
+/**
+ * Another author (an agent through the catalog MCP) edits the project while a human has the editor
+ * open. The editor checks the catalog revision; on a new one it reloads the state and the open
+ * page, and drops a selection the change removed. It leaves the state alone when the revision is
+ * unchanged, when the project has no catalog revision (local dev), and while the human's own page
+ * write is still pending, so a remote reload never replaces a draft not yet saved.
+ */
+import { describe, expect, it } from 'vitest'
+import { syncRemote } from '../metadata/effects/sync-remote.ts'
+
+/** Minimal store holding `value`. */
+class Box<T> {
+  /** Current value. */
+  value: T
+  /** Creates a store holding `value`. */
+  constructor(value: T) {
+    this.value = value
+  }
+  /** Current value. */
+  get(): T {
+    return this.value
+  }
+  /** Replaces the value with `fn(value)`. */
+  update(fn: (value: T) => T): void {
+    this.value = fn(this.value)
+  }
+}
+
+/** Page as loaded before the remote edit: the human selected `old-text`. */
+const PAGE = {
+  id: 'home',
+  route: '/',
+  root: { id: 'root', part: 'stack', children: [{ id: 'old-text', part: 'text' }] }
+}
+
+/** Same page after the agent replaced `old-text` with `agent-text`. */
+const AGENT_PAGE = {
+  id: 'home',
+  route: '/',
+  root: { id: 'root', part: 'stack', children: [{ id: 'agent-text', part: 'text' }] }
+}
+
+/** Runs `syncRemote` against stub stores and a stub dev server. */
+async function run(options: {
+  readonly stateRev?: number
+  readonly remoteRev?: number
+  readonly writing?: boolean
+}) {
+  /** Dev-server calls in order. */
+  const calls: string[] = []
+  /** Project store. */
+  const project = new Box({
+    projectId: 'acme/shop',
+    state: { rev: options.stateRev, pages: [PAGE] } as Record<string, unknown>
+  })
+  /** Draft store: the home page open with `old-text` selected. */
+  const draft = new Box({
+    page: PAGE as unknown,
+    selected: 'old-text' as string | undefined,
+    selectedIds: ['old-text'] as readonly string[]
+  })
+  await syncRemote({
+    stores: { project, draft },
+    resources: {
+      'dev-server': {
+        remoteRevision: async () => (calls.push('remoteRevision'), { rev: options.remoteRev }),
+        isWriting: () => (calls.push('isWriting'), options.writing === true),
+        getState: async () => (
+          calls.push('getState'),
+          { rev: options.remoteRev, pages: [AGENT_PAGE] }
+        )
+      }
+    }
+  } as never)
+  return { calls, project: project.value, draft: draft.value }
+}
+
+describe('remote edits reach an open editor', () => {
+  it('reloads state and the open page on a new catalog revision', async () => {
+    /** Result of one sync. */
+    const out = await run({ stateRev: 3, remoteRev: 4 })
+    expect(out.project.state).toEqual({ rev: 4, pages: [AGENT_PAGE] })
+    expect(out.draft.page).toEqual(AGENT_PAGE)
+    expect(out.draft.selected).toBeUndefined()
+    expect(out.draft.selectedIds).toEqual([])
+  })
+
+  it('does nothing when the revision is unchanged', async () => {
+    /** Result of one sync. */
+    const out = await run({ stateRev: 3, remoteRev: 3 })
+    expect(out.calls).toEqual(['remoteRevision'])
+    expect(out.draft.page).toBe(PAGE)
+  })
+
+  it('does not check a project without a catalog revision', async () => {
+    expect((await run({ remoteRev: 4 })).calls).toEqual([])
+  })
+
+  it('keeps a pending human draft', async () => {
+    /** Result of one sync while a page write is pending. */
+    const out = await run({ stateRev: 3, remoteRev: 4, writing: true })
+    expect(out.calls).not.toContain('getState')
+    expect(out.draft.page).toBe(PAGE)
+    expect(out.draft.selected).toBe('old-text')
+  })
+})

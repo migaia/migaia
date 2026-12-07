@@ -254,10 +254,38 @@ describe('EditorServer catalog Vite HMR proxy and rollback', () => {
     const stateBody = (await stateRes.json()) as {
       readonly pages: readonly { readonly root: { readonly props?: { readonly title?: string } } }[]
       readonly routers?: readonly string[]
+      readonly rev?: number
     }
     expect(stateBody.pages[0]?.root.props?.title).toBe('Hot Updated Title')
     // The catalog state reports router engines like the local dev state; this project's plugins
     // register none, so the editor offers no router switch.
     expect(stateBody.routers).toEqual([])
+    expect(stateBody.rev).toBe(rev)
+
+    // 7. Another author (an agent through the catalog MCP) edits the tree. The editor's revision
+    // check reports the new revision, syncs the workspace, and the preview receives an HMR frame;
+    // the next state carries the agent's page and revision.
+    files.set(
+      'pages/home.json',
+      JSON.stringify({
+        id: 'home',
+        route: '/',
+        root: { id: 'home-banner', part: 'banner', props: { title: 'Agent Title' } }
+      })
+    )
+    rev += 1
+    const agentUpdate = waitForWsFrame(
+      ws,
+      (msg) => msg.type === 'update' || msg.type === 'full-reload'
+    )
+    const revRes = await fetch(`${origin}/__part/rev`, { headers: { cookie } })
+    expect(revRes.status).toBe(200)
+    expect(await revRes.json()).toEqual({ rev })
+    await agentUpdate
+    const agentState = (await (
+      await fetch(`${origin}/__part/state`, { headers: { cookie } })
+    ).json()) as typeof stateBody
+    expect(agentState.rev).toBe(rev)
+    expect(agentState.pages[0]?.root.props?.title).toBe('Agent Title')
   }, 30_000)
 })
