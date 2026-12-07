@@ -115,6 +115,19 @@ async function toolNames(org: Org, base: string, session: string): Promise<strin
   return names
 }
 
+/** Text of tree file `path` of the project at `base`, read as `session`. */
+async function treeText(org: Org, base: string, session: string, path: string): Promise<string> {
+  /** Tree listing. */
+  const listing = await org.h.request('GET', `${base}/tree`, undefined, { session })
+  /** Hash of the file. */
+  let hash = ''
+  for (const file of listing.body.files as readonly { path: string; hash: string }[])
+    if (file.path === path) hash = file.hash
+  /** Blob answer. */
+  const blob = await org.h.request('GET', `${base}/tree/blobs/${hash}`, undefined, { session })
+  return blob.text
+}
+
 /** Current tree revision of the project at `base`, read as `session`. */
 async function treeRev(org: Org, base: string, session: string): Promise<number> {
   return (await org.h.request('GET', `${base}/tree`, undefined, { session })).body.rev as number
@@ -174,11 +187,7 @@ describe('service MCP write tools', () => {
     expect(edit.isError).toBeUndefined()
     expect(committedOf(edit)?.rev).toBe(rev + 1)
     expect(await treeRev(org, base, writer.session)).toBe(rev + 1)
-    /** Node read after the edit. */
-    const node = await callTool(org, base, writer.session, 'graph_node', {
-      address: 'node:home/hero-1'
-    })
-    expect(node.content[0]?.text).toContain('Changed')
+    expect(await treeText(org, base, writer.session, 'pages/home.json')).toContain('Changed')
     /** Tree pushes in the audit trail. */
     const audits = treePushes((await org.read('audit.list', { project: 'site' })).items)
     expect(audits).toHaveLength(2)
