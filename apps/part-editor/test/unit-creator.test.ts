@@ -133,12 +133,13 @@ describe('unit creator', () => {
     ])
   })
 
-  it('refills the source when the kind or the id changes', async () => {
+  it('refills the source and drops the last failure when the kind or the id changes', async () => {
     /** UI store holding a draft. */
     const store = new FakeStore({
       unitDraftKind: 'model',
       unitDraftId: '',
-      unitDraftSource: 'edited'
+      unitDraftSource: 'edited',
+      unitDraftError: 'Unit already exists: model:x'
     })
     /** Effect context over `detail`. */
     const run = (detail: unknown) =>
@@ -151,17 +152,20 @@ describe('unit creator', () => {
       {
         unitDraftKind: 'store',
         unitDraftId: '',
-        unitDraftSource: buildDefineTemplate('store', 'new-store')
+        unitDraftSource: buildDefineTemplate('store', 'new-store'),
+        unitDraftError: ''
       },
       {
         unitDraftKind: 'store',
         unitDraftId: 'cart',
-        unitDraftSource: buildDefineTemplate('store', 'cart')
+        unitDraftSource: buildDefineTemplate('store', 'cart'),
+        unitDraftError: ''
       },
       {
         unitDraftKind: 'store',
         unitDraftId: ' ',
-        unitDraftSource: buildDefineTemplate('store', 'new-store')
+        unitDraftSource: buildDefineTemplate('store', 'new-store'),
+        unitDraftError: ''
       }
     ])
   })
