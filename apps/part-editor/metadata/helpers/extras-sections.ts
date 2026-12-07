@@ -5,7 +5,12 @@
  */
 import { defineHelper } from '@migaia/part-host'
 import type { studioMessages } from '../messages/studio.ts'
-import { EXTRAS_DEFAULTS, MOTION_PRESETS, type IExtrasFields } from './extras-fields.ts'
+import {
+  EXTRAS_DEFAULTS,
+  FORM_ENGINE_BUILTIN,
+  MOTION_PRESETS,
+  type IExtrasFields
+} from './extras-fields.ts'
 import {
   SECTIONS,
   type IFieldSpec,
@@ -28,6 +33,7 @@ const PRESET_LABELS = {
 function fieldChoices(field: string, catalog: ICatalog) {
   if (field === 'formEngine')
     return [
+      { value: FORM_ENGINE_BUILTIN, label: catalog.formBuiltin },
       { value: 'rhf', label: catalog.formStandard },
       { value: 'mini', label: catalog.formLightweight }
     ]

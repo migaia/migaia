@@ -1708,13 +1708,25 @@
       "origin": "project"
     },
     {
+      "key": "helper:extras-when",
+      "kind": "helper",
+      "id": "extras-when",
+      "path": "helpers/extras-when.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/helpers/extras-when.ts",
+        "line": 37,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
       "key": "helper:extras-sections",
       "kind": "helper",
       "id": "extras-sections",
       "path": "helpers/extras-sections.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/extras-sections.ts",
-        "line": 90,
+        "line": 96,
         "column": 16
       },
       "origin": "project"
@@ -2554,7 +2566,7 @@
       "path": "helpers/extras-patch.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/extras-patch.ts",
-        "line": 105,
+        "line": 101,
         "column": 16
       },
       "origin": "project"
@@ -2686,7 +2698,7 @@
       "path": "helpers/extras-fields.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/extras-fields.ts",
-        "line": 87,
+        "line": 93,
         "column": 16
       },
       "origin": "project"
@@ -25731,6 +25743,11 @@
       "type": "uses-helper"
     },
     {
+      "from": "helper:extras-when",
+      "to": "helper:extras-fields",
+      "type": "uses-helper"
+    },
+    {
       "from": "helper:extras-sections",
       "to": "helper:extras-fields",
       "type": "uses-helper"
@@ -26003,6 +26020,11 @@
     {
       "from": "helper:extras-patch",
       "to": "helper:extras-fields",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:extras-patch",
+      "to": "helper:extras-when",
       "type": "uses-helper"
     },
     {

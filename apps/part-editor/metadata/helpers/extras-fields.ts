@@ -19,6 +19,12 @@ export const EXTRAS_DEFAULTS = {
   hookInterval: '1000'
 } as const
 
+/**
+ * Engine choice for a form without an `engine`: the built-in form runtime. Applying it writes no
+ * engine, so a generated or agent-written form keeps the runtime its branches need.
+ */
+export const FORM_ENGINE_BUILTIN = 'builtin'
+
 /** Prefix that marks a derive binding typed into a store field. */
 export const DERIVE_PREFIX = 'derive:'
 
@@ -64,7 +70,7 @@ export function nodeExtrasFields(node: INode): IExtrasFields {
     hookName: '',
     hookInterval: EXTRAS_DEFAULTS.hookInterval,
     formModel: typeof node.form?.model === 'string' ? node.form.model : '',
-    formEngine: node.form?.engine === 'mini' ? 'mini' : 'rhf',
+    formEngine: typeof node.form?.engine === 'string' ? node.form.engine : FORM_ENGINE_BUILTIN,
     formLeavePrompt: node.form?.leavePrompt !== undefined && node.form.leavePrompt !== false,
     whenStore: bindingSource(node.when),
     whenField: bindingSelect(node.when),

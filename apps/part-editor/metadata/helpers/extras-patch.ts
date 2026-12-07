@@ -3,10 +3,11 @@
  * layer the inspector does not edit (form discriminator, virtual list settings) are kept.
  */
 import { defineHelper } from '@migaia/part-host'
-import type { IBinding, INode, INodePatch } from '../types.ts'
+import type { INode, INodePatch } from '../types.ts'
 import { agentValue } from './agent-layer.ts'
-import { DERIVE_PREFIX, EXTRAS_DEFAULTS, type IExtrasFields } from './extras-fields.ts'
+import { EXTRAS_DEFAULTS, FORM_ENGINE_BUILTIN, type IExtrasFields } from './extras-fields.ts'
 import type { ExtrasSection } from './extras-apply.ts'
+import { whenValue } from './extras-when.ts'
 
 /** Node patch of one layer extras section. */
 export type IExtrasPatch = Extract<INodePatch, { readonly op: ExtrasSection }>
@@ -25,26 +26,20 @@ function count(fields: IExtrasFields, name: string, fallback: number): number {
   return Number.isFinite(value) && value > 0 ? value : fallback
 }
 
-/** Binding typed as a source and a field; undefined while either is blank. */
-function typedBinding(source: string, select: string): IBinding | undefined {
-  if (source === '' || select === '') return undefined
-  return source.startsWith(DERIVE_PREFIX)
-    ? { derive: source.slice(DERIVE_PREFIX.length), select }
-    : { store: source, select }
-}
-
 /** Form layer of `fields` over the stored one; undefined for a blank model. */
 function formValue(fields: IExtrasFields, node: INode): Record<string, unknown> | undefined {
   /** Model id. */
   const model = text(fields, 'formModel')
   if (model === '') return undefined
-  const { leavePrompt, ...rest } = node.form ?? {}
+  const { leavePrompt, engine: _stored, ...rest } = node.form ?? {}
+  /** Engine chosen; the built-in runtime is written as no engine. */
+  const engine = text(fields, 'formEngine')
   /** Leave prompt kept: the stored one while it is on, else `true`. */
   const prompt = leavePrompt !== undefined && leavePrompt !== false ? leavePrompt : true
   return {
     ...rest,
     model,
-    engine: text(fields, 'formEngine') === 'mini' ? 'mini' : 'rhf',
+    ...(engine === '' || engine === FORM_ENGINE_BUILTIN ? {} : { engine }),
     ...(fields.formLeavePrompt === true ? { leavePrompt: prompt } : {})
   }
 }
@@ -83,7 +78,8 @@ function sectionValue(section: ExtrasSection, fields: IExtrasFields, node: INode
     ]
   }
   if (section === 'form') return formValue(fields, node)
-  if (section === 'when') return typedBinding(text(fields, 'whenStore'), text(fields, 'whenField'))
+  if (section === 'when')
+    return whenValue(text(fields, 'whenStore'), text(fields, 'whenField'), node)
   if (section === 'agent')
     return agentValue(text(fields, 'agentEvents'), text(fields, 'agentDescribe'))
   return templateValue(fields, node)

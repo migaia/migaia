@@ -201,7 +201,7 @@ describe('layer extras view', () => {
     expect(valuesOf(extrasView({ selected: 'other' }))).toMatchObject({
       motionPreset: 'none',
       motionDuration: '180',
-      formEngine: 'rhf',
+      formEngine: 'builtin',
       tplRowSubscribe: false,
       agentEvents: '',
       agentDescribe: ''
@@ -247,7 +247,11 @@ describe('layer extras view', () => {
       commits: true
     })
     expect(fields.get('hookInterval')).toMatchObject({ placeholder: '1000', commits: false })
-    expect(fields.get('formEngine')!.choices.map((choice) => choice.value)).toEqual(['rhf', 'mini'])
+    expect(fields.get('formEngine')!.choices.map((choice) => choice.value)).toEqual([
+      'builtin',
+      'rhf',
+      'mini'
+    ])
     expect([
       fields.get('formLeavePrompt')!.isSwitch,
       fields.get('tplRowSubscribe')!.isSwitch
