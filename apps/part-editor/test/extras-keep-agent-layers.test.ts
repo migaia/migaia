@@ -1,8 +1,8 @@
 /**
  * Applying an inspector section the human did not change keeps what another author (an agent, a
  * generated form) stored on the node: a form without an engine uses the built-in form runtime and
- * stays engine-less, and a visibility condition the inspector cannot show (`$eq` on a form field)
- * is not erased by applying the empty visibility fields.
+ * stays engine-less, and a visibility condition on a form field (`$eq`, shown as condition text) is
+ * not erased by applying the empty visibility fields.
  */
 import { describe, expect, it } from 'vitest'
 import { extrasPatch } from '../metadata/helpers/extras-patch.ts'
@@ -43,7 +43,7 @@ describe('applying unchanged inspector sections', () => {
     })
   })
 
-  it('keeps a visibility condition the inspector cannot show', () => {
+  it('keeps a visibility condition on a form field', () => {
     expect(extrasPatch('when', nodeExtrasFields(COMPANY), COMPANY).value).toEqual(COMPANY.when)
   })
 })

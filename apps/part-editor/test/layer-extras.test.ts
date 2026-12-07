@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest'
 import { computeLayerExtrasView } from '../metadata/derives/layer-extras-view.ts'
 import { editExtras } from '../metadata/effects/edit-extras.ts'
 import { patchNode } from '../metadata/effects/patch-node.ts'
+import { selectedExtrasPatch } from '../metadata/helpers/extras-apply.ts'
 import { extrasPatch } from '../metadata/helpers/extras-patch.ts'
 import { initial as uiInitial, type IExtrasDraft } from '../metadata/stores/ui.ts'
 import type { INode, IPage, IState } from '../metadata/types.ts'
@@ -194,6 +195,7 @@ describe('layer extras view', () => {
       formBranches: '',
       whenStore: 'derive:flags',
       whenField: 'show',
+      whenExpr: '',
       tplRowSubscribe: true,
       agentEvents: 'press, change',
       agentDescribe: '$t:orders:advance'
@@ -404,6 +406,50 @@ describe('layer extras patches', () => {
       formDiscriminator: 'kind',
       formBranches: 'card: number, cvv; cash:'
     })
+  })
+
+  it('write a typed condition and clear one shown as text', () => {
+    expect(
+      extrasPatch('when', fieldsWith({ whenExpr: ' ui.open && $field.kind == "card" ' }), LIST)
+        .value
+    ).toEqual({
+      $and: [{ store: 'ui', select: 'open' }, { $eq: [{ $field: 'kind' }, 'card'] }]
+    })
+    /** Node shown only while two store fields are on. */
+    const both: INode = {
+      ...LIST,
+      when: {
+        $and: [
+          { store: 'ui', select: 'a' },
+          { store: 'ui', select: 'b' }
+        ]
+      }
+    }
+    /** Fields shown for it. */
+    const shown = valuesOf(extrasView({ page: pageWith(both) }))
+    expect(shown).toMatchObject({ whenStore: '', whenField: '', whenExpr: 'ui.a && ui.b' })
+    expect(extrasPatch('when', { ...(shown as never), whenExpr: '' }, both).value).toBeUndefined()
+  })
+
+  it('refuse to apply text that is not a condition and say so at the field', () => {
+    /** Draft holding a broken condition. */
+    const draft = { nodeId: 'list', fields: { whenExpr: 'ui.open &&' } }
+    /** Condition field of the visibility section. */
+    const field = extrasView({ draft })
+      .sections.find((section) => section.key === 'when')
+      ?.fields.find((entry) => entry.field === 'whenExpr')
+    expect(field?.error).toBe('Not a condition. Example: ui.open && $field.kind == "card"')
+    expect(
+      extrasView({ draft: { nodeId: 'list', fields: { whenExpr: 'ui.open' } } })
+        .sections.find((section) => section.key === 'when')
+        ?.fields.find((entry) => entry.field === 'whenExpr')?.error
+    ).toBe('')
+    expect(
+      selectedExtrasPatch(pageWith(), 'list', { ...uiInitial, extrasDraft: draft } as never, {
+        op: 'extras-apply',
+        section: 'when'
+      })
+    ).toBeUndefined()
   })
 
   it('bind visibility to a store or a derive, none while a part is blank', () => {
