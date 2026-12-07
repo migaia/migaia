@@ -101,7 +101,6 @@ import { switchHttp as effect_switch_http } from '../../metadata/effects/switch-
 import { toggleAddPage as effect_toggle_add_page } from '../../metadata/effects/toggle-add-page.ts'
 import { editAddPage as effect_edit_add_page } from '../../metadata/effects/edit-add-page.ts'
 import { createPage as effect_create_page } from '../../metadata/effects/create-page.ts'
-import { jumpToProblem as effect_jump_to_problem } from '../../metadata/effects/jump-to-problem.ts'
 import { reloadFrame as effect_reload_frame } from '../../metadata/effects/reload-frame.ts'
 import { publishBuild as effect_publish_build } from '../../metadata/effects/publish-build.ts'
 import { setTheme as effect_set_theme } from '../../metadata/effects/set-theme.ts'
@@ -2529,15 +2528,6 @@ export const run_create_page = (detail?: unknown, signal?: AbortSignal) => {
   return effect_create_page({
     detail: detail as never,
     stores: { ui: store_ui, draft: store_draft, project: store_project },
-    resources: { 'dev-server': resource_dev_server } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_jump_to_problem = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_jump_to_problem({
-    detail: detail as never,
-    stores: { draft: store_draft, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
     raise: raiseAppError,
     signal

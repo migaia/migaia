@@ -21,7 +21,7 @@ import {
   store_ui,
   run_undo,
   run_redo,
-  run_jump_to_problem,
+  run_select_node,
   run_reload_frame,
   run_publish_build,
   type IState_ui,
@@ -32,7 +32,6 @@ import {
   store_draft,
   type IState_draft,
   run_insert_node,
-  run_select_node,
   run_structure_op,
   run_remove_node,
   useDerive_fragment_save_view,
@@ -2322,10 +2321,9 @@ const Node_bar_problem_jump = memo(function Node_bar_problem_jump(nodeProps: {
     async (_detail?: unknown) => {
       const __gen = ++genRef_press.current
       try {
-        await run_jump_to_problem({
-          pageId: (item as any)?.['pageId'],
-          nodeId: (item as any)?.['nodeId']
-        })
+        await run_switch_page({ pageId: (item as any)?.['pageId'] })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        await run_select_node({ id: (item as any)?.['nodeId'], scroll: true })
         if (!mountedRef.current || genRef_press.current !== __gen) return
       } catch (__unhandled) {
         if (!mountedRef.current || genRef_press.current !== __gen) return

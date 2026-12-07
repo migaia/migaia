@@ -1804,14 +1804,20 @@
                               "press": {
                                 "steps": [
                                   {
-                                    "effect": "jump-to-problem",
+                                    "effect": "switch-page",
                                     "args": {
                                       "pageId": {
                                         "$item": "pageId"
-                                      },
-                                      "nodeId": {
-                                        "$item": "nodeId"
                                       }
+                                    }
+                                  },
+                                  {
+                                    "effect": "select-node",
+                                    "args": {
+                                      "id": {
+                                        "$item": "nodeId"
+                                      },
+                                      "scroll": true
                                     }
                                   }
                                 ]

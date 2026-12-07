@@ -55,7 +55,6 @@ export type IProjectEffectId =
   | 'apply-i18n-text'
   | 'remove-node'
   | 'graph-point-agent'
-  | 'jump-to-problem'
   | 'sync-remote'
   | 'integrations-action'
   | 'graph-agent-event'
@@ -528,7 +527,6 @@ export type IProjectUnitExports = {
   readonly 'effect:apply-i18n-text': 'executeI18nTextCommit' | 'applyI18nText'
   readonly 'effect:remove-node': 'removeNode'
   readonly 'effect:graph-point-agent': 'graphPointAgent'
-  readonly 'effect:jump-to-problem': 'jumpToProblem'
   readonly 'effect:sync-remote': 'syncRemote'
   readonly 'effect:integrations-action': 'toggleProjectIntegration'
   readonly 'effect:graph-agent-event': 'graphAgentEvent'
@@ -1071,18 +1069,6 @@ export type IProjectEffectContextMap = {
   readonly 'graph-point-agent': {
     readonly detail: IProjectModel_studio_action
     readonly stores: {
-      readonly project: IStoreHandle<IProjectStoreState_project>
-      readonly ui: IStoreHandle<IProjectStoreState_ui>
-    }
-    readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
-    readonly features?: {}
-    readonly raise: IErrorRaiser<string>
-    readonly signal?: AbortSignal
-  }
-  readonly 'jump-to-problem': {
-    readonly detail: IProjectModel_studio_action
-    readonly stores: {
-      readonly draft: IStoreHandle<IProjectStoreState_draft>
       readonly project: IStoreHandle<IProjectStoreState_project>
       readonly ui: IStoreHandle<IProjectStoreState_ui>
     }

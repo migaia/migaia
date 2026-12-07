@@ -30,28 +30,33 @@ export default defineEffect({
 export async function syncRemote(ctx: IProjectEffectContext<'sync-remote'>): Promise<void> {
   const project = ctx.stores.project.get() as IProjectState
   if (typeof project.state?.rev !== 'number') return
-  const devServer = ctx.resources['dev-server']
   // Compared with the revision the open page was loaded at, not the state's: another effect may
   // have reloaded the state alone, leaving the page behind.
   /** Revision the open page was loaded at. */
   const held = (
-    (await devServer.adoptedRevision({ project: project.projectId })) as { readonly rev?: number }
+    (await ctx.resources['dev-server'].adoptedRevision({ project: project.projectId })) as {
+      readonly rev?: number
+    }
   ).rev
-  const remote = (await devServer.remoteRevision({ project: project.projectId })) as {
+  const remote = (await ctx.resources['dev-server'].remoteRevision({
+    project: project.projectId
+  })) as {
     readonly rev?: number
   }
   if (typeof remote.rev !== 'number' || remote.rev === held) return
-  if (await devServer.isWriting({ project: project.projectId })) return
-  const next = (await devServer.getState({ project: project.projectId })) as IState
-  if (await devServer.isWriting({ project: project.projectId })) return
+  if (await ctx.resources['dev-server'].isWriting({ project: project.projectId })) return
+  const next = (await ctx.resources['dev-server'].getState({
+    project: project.projectId
+  })) as IState
+  if (await ctx.resources['dev-server'].isWriting({ project: project.projectId })) return
   ctx.stores.project.update((s) => ({ ...s, state: next }))
   ctx.stores.draft.update((d) => refreshDraft(d as IDraftState, next))
   if (typeof next.rev === 'number')
-    await devServer.adoptRevision({ project: project.projectId, rev: next.rev })
+    await ctx.resources['dev-server'].adoptRevision({ project: project.projectId, rev: next.rev })
   /** Open page and selection after the reload. */
   const draft = ctx.stores.draft.get() as IDraftState
   if (draft.page === undefined) return
-  const codeData = (await devServer.getNodeCode({
+  const codeData = (await ctx.resources['dev-server'].getNodeCode({
     project: project.projectId,
     pageId: draft.page.id,
     nodeId: draft.selected ?? draft.page.root.id
