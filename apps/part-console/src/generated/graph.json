@@ -7523,7 +7523,7 @@
       "path": "packages/part-layouts/src/parts/drag-scale-region/index.tsx",
       "loc": {
         "file": "packages/part-layouts/src/parts/drag-scale-region/index.tsx",
-        "line": 89,
+        "line": 94,
         "column": 8
       },
       "origin": "plugin",
@@ -7584,7 +7584,7 @@
       "path": "packages/part-layouts/src/parts/drag-region/index.tsx",
       "loc": {
         "file": "packages/part-layouts/src/parts/drag-region/index.tsx",
-        "line": 52,
+        "line": 57,
         "column": 8
       },
       "origin": "plugin",
