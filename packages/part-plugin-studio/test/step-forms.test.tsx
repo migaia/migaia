@@ -35,6 +35,14 @@ describe('step catalog helpers', () => {
     expect(newStep('submitForm', {})).toEqual({ submitForm: true })
   })
 
+  it('starts a dispatch step on the store with a reducer and its first action', () => {
+    expect(
+      newStep('dispatch', { store: 'ui', reducerStore: 'cart', reducerAction: 'add' })
+    ).toEqual({ dispatch: { store: 'cart', type: 'add' } })
+    // Without a reducer store the step falls back to the first store.
+    expect(newStep('dispatch', { store: 'ui' })).toEqual({ dispatch: { store: 'ui' } })
+  })
+
   it('reads and writes dotted argument names and drops emptied parents', () => {
     const step = { scrollTo: { top: 0 } }
     expect(readStepArg(step, 'scrollTo.top')).toBe(0)

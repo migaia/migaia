@@ -47,4 +47,20 @@ describe('resource step operation choices', () => {
   it('starts a new step on the first operation', () => {
     expect(firstUnitIds({ units: [ORDERS] } as unknown as IState).resource).toBe('orders.list')
   })
+
+  it('offers a new dispatch step the first store with a reducer and its first action', () => {
+    /** Ids of a project whose first store has no reducer. */
+    const ids = firstUnitIds({
+      units: [
+        { kind: 'store', id: 'ui', path: 'stores/ui.ts', config: { kind: 'store' } },
+        {
+          kind: 'store',
+          id: 'cart',
+          path: 'stores/cart.ts',
+          config: { kind: 'store', reducer: 'reduceCart', actions: { add: ['id'], clear: [] } }
+        }
+      ]
+    } as unknown as IState)
+    expect([ids.store, ids.reducerStore, ids.reducerAction]).toEqual(['ui', 'cart', 'add'])
+  })
 })
