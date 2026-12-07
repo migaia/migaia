@@ -1,6 +1,10 @@
 /** Governance, scaffold, and one-time CLI link-code HTTP route handlers split from `byte-routes.ts`. */
 import type { AuditAction, IAuditTarget } from '@migaia/part-contract'
-import { extractDefineMetadataWithOxc, setDefineConfigText } from '@migaia/part-host'
+import {
+  extractDefineMetadataWithOxc,
+  readModuleSource,
+  setDefineConfigText
+} from '@migaia/part-host'
 import type { IByteContext } from './command-http.ts'
 import type { IPermissionGate } from './commands/engine.ts'
 import { DevSessionService } from './dev-sessions.ts'
@@ -26,6 +30,42 @@ import {
   refOf,
   unwrapCommandPayload
 } from './byte-routes-helpers.ts'
+
+/** UTF-8 decoder of project config bytes. */
+const DECODER = new TextDecoder()
+
+/**
+ * Plugin ids the `part.config.ts` source `text` enables: the string entries of the literal
+ * `plugins` array of its `defineProjectConfig({ … })` call; none when the file has no such
+ * literal.
+ */
+function configuredPlugins(text: string): string[] {
+  /** Literal `plugins` value. */
+  const plugins = readModuleSource('part.config.ts', text).define?.config.plugins
+  /** String entries. */
+  const out: string[] = []
+  if (Array.isArray(plugins)) for (const id of plugins) if (typeof id === 'string') out.push(id)
+  return out
+}
+
+/** Scaffold files of `ref` for `input`; a locked Org override refusal becomes `RULE_LOCKED`. */
+function scaffoldChanges(
+  ref: IProjectRef,
+  input: IProjectScaffoldInput
+): ReturnType<typeof buildScaffoldTreeChanges> {
+  try {
+    return buildScaffoldTreeChanges(ref, input)
+  } catch (error) {
+    /** Host error code of the refusal. */
+    const hostCode =
+      error !== null && typeof error === 'object' && 'code' in error
+        ? (error as { code?: unknown }).code
+        : undefined
+    if (hostCode === 'PRESET_OVERRIDE_LOCKED')
+      throw new CatalogFailure(Code.ruleLocked, { cause: error })
+    throw error
+  }
+}
 
 /** Persisted per-project governance sync lock & 3-way merge base hashes. */
 type IGovernanceSyncLock = {
@@ -708,33 +748,50 @@ export class GovernanceRoutes {
         ? { projectOverrides: payload.projectOverrides as Readonly<Record<string, string>> }
         : {})
     }
-    let changes: ReturnType<typeof buildScaffoldTreeChanges>
-    try {
-      changes = buildScaffoldTreeChanges(ref, scaffoldInput)
-    } catch (error) {
-      const hostCode =
-        error !== null && typeof error === 'object' && 'code' in error
-          ? (error as { code?: unknown }).code
-          : undefined
-      if (hostCode === 'PRESET_OVERRIDE_LOCKED') {
-        throw new CatalogFailure(Code.ruleLocked, { cause: error })
-      }
-      throw error
-    }
-    const files = changes.map((c) => c.path)
-    const pushed = await this.#deps.queue.run([prefix], async () => {
-      const head = await this.#deps.tree.readHead(this.#deps.store.kv, prefix)
-      return this.#deps.store.transaction((tx) =>
-        this.#deps.tree.putTree(tx, prefix, {
-          base: head.rev,
-          changes,
-          actor: context.principal.actor,
-          now: context.now(),
-          reason: 'project.applyScaffold'
-        })
-      )
+    /** Committed revision and written paths. */
+    const { rev, files } = await this.#deps.queue.run([prefix], () =>
+      this.#commitScaffold(context, ref, scaffoldInput)
+    )
+    return ok({ output: { rev, files }, rev, files })
+  }
+
+  /**
+   * Derives the scaffold of `ref` from `input` and the plugins its current `part.config.ts`
+   * enables, and commits it on the current head. Runs inside the project queue, so the plugins and
+   * the base revision come from the same head.
+   */
+  async #commitScaffold(
+    context: IByteContext,
+    ref: IProjectRef,
+    input: IProjectScaffoldInput
+  ): Promise<{ readonly rev: number; readonly files: readonly string[] }> {
+    /** Project scope prefix. */
+    const prefix = prefixOf(ref)
+    /** Current head. */
+    const head = await this.#deps.tree.readHead(this.#deps.store.kv, prefix)
+    /** Hash of the project config, when the tree has one. */
+    const configHash = head.files['part.config.ts']?.hash
+    /** Project config bytes. */
+    const configBytes =
+      configHash === undefined
+        ? undefined
+        : await this.#deps.tree.readBlob(this.#deps.store.kv, prefix, configHash)
+    /** Files to write. */
+    const changes = scaffoldChanges(ref, {
+      ...input,
+      plugins: configBytes === undefined ? [] : configuredPlugins(DECODER.decode(configBytes))
     })
-    return ok({ output: { rev: pushed.rev, files }, rev: pushed.rev, files })
+    /** Committed tree. */
+    const pushed = await this.#deps.store.transaction((tx) =>
+      this.#deps.tree.putTree(tx, prefix, {
+        base: head.rev,
+        changes,
+        actor: context.principal.actor,
+        now: context.now(),
+        reason: 'project.applyScaffold'
+      })
+    )
+    return { rev: pushed.rev, files: changes.map((c) => c.path) }
   }
 
   /** `POST /t/:t/w/:w/p/:p/cmd/link.mintCode`: mints a 5-minute one-time CLI link code. */

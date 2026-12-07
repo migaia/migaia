@@ -47,6 +47,8 @@ const DEFAULT_ORG_OVERRIDES = [] as const
 /** Optional scaffold customization accepted by `project.applyScaffold`. */
 export type IProjectScaffoldInput = {
   readonly presetId?: string
+  /** Plugins the project enables; their dependencies go into `package.json`. */
+  readonly plugins?: readonly string[]
   readonly packageScope?: string
   readonly projectKind?: 'app' | 'library'
   readonly themeStrategy?: {
@@ -96,6 +98,7 @@ export function buildScaffoldTreeChanges(
     version: '0.1.0',
     projectKind: input.projectKind === 'library' ? 'library' : 'app',
     presetId: input.presetId ?? 'admin',
+    plugins: input.plugins ?? [],
     themeStrategy,
     private: input.private ?? input.projectKind !== 'library',
     sideEffects: input.sideEffects ?? ['*.css'],
