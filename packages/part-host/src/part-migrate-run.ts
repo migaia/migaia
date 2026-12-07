@@ -78,8 +78,8 @@ type IMigrationRun = {
   readonly migrated: string[]
   /** Addresses that cannot be migrated, with their reasons. */
   readonly failures: Map<string, IFinding[]>
-  /** Findings of the unmigrated project, used to explain refusals. */
-  readonly before: readonly IFinding[]
+  /** Findings of the unmigrated project that explain refusals, by address or path (`refusalKey`). */
+  readonly reasons: ReadonlyMap<string, readonly IFinding[]>
   /** Migration steps by unit address (`part:<id>`, `hook:<id>`), built once per unit. */
   readonly steps: Map<string, ReadonlyMap<number, IPartMigration>>
 }
@@ -157,20 +157,44 @@ function stepsByFrom(
   return steps
 }
 
-/** Records a refusal of `address` with the findings in `before` that explain it. */
-function refuse(run: IMigrationRun, address: string, path: string): void {
-  /** Findings naming the node or its part file. */
-  const reasons: IFinding[] = []
-  for (const finding of run.before)
-    if (finding.address === address || (finding.address === undefined && finding.path === path))
-      if (
-        finding.code === HostErrorCode.PART_MAJOR_UNKNOWN ||
-        finding.code === HostErrorCode.PART_MIGRATION_INVALID ||
-        finding.code === HostErrorCode.HOOK_MAJOR_UNKNOWN ||
-        finding.code === HostErrorCode.HOOK_MIGRATION_INVALID
-      )
-        reasons.push(finding)
-  run.failures.set(address, reasons)
+/** Codes of the findings that explain why a usage cannot be migrated. */
+const REFUSAL_CODES: ReadonlySet<string> = new Set([
+  HostErrorCode.PART_MAJOR_UNKNOWN,
+  HostErrorCode.PART_MIGRATION_INVALID,
+  HostErrorCode.HOOK_MAJOR_UNKNOWN,
+  HostErrorCode.HOOK_MIGRATION_INVALID
+])
+
+/** Index key of a finding: its address, or its file path when it names no address. */
+function refusalKey(address: string | undefined, path: string): string {
+  return address === undefined ? `path:${path}` : `address:${address}`
+}
+
+/** Findings of `before` that can explain a refusal, indexed once by `refusalKey`. */
+function refusalReasons(before: readonly IFinding[]): Map<string, IFinding[]> {
+  /** Findings by key. */
+  const reasons = new Map<string, IFinding[]>()
+  for (const finding of before) {
+    if (finding.code === undefined || !REFUSAL_CODES.has(finding.code)) continue
+    /** Key of the finding. */
+    const key = refusalKey(finding.address, finding.path)
+    /** Findings under the key so far. */
+    const list = reasons.get(key)
+    if (list === undefined) reasons.set(key, [finding])
+    else list.push(finding)
+  }
+  return reasons
+}
+
+/**
+ * Records a refusal of `address`, explained by the findings on that address and, when `path` is
+ * given, the address-less findings on the material file `path`.
+ */
+function refuse(run: IMigrationRun, address: string, path?: string): void {
+  run.failures.set(address, [
+    ...(run.reasons.get(refusalKey(address, '')) ?? []),
+    ...(path === undefined ? [] : (run.reasons.get(refusalKey(undefined, path)) ?? []))
+  ])
 }
 
 /** Migrates `node` when it is behind its part, then walks its children. */
@@ -207,7 +231,7 @@ function migrateIfOutdated(run: IMigrationRun, node: IMutableNode, pageNode: IPa
     written < 1 ||
     written > current
   ) {
-    refuse(run, address, run.pageId)
+    refuse(run, address)
     return
   }
   if (written === current) return
@@ -259,7 +283,7 @@ function migrateHookEntry(run: IMigrationRun, pageNode: IPageNode, raw: unknown)
     written < 1 ||
     written > current
   ) {
-    refuse(run, address, run.pageId)
+    refuse(run, address)
     return
   }
   if (written === current) return
@@ -281,6 +305,8 @@ type ITreeRewrite = {
 type IProjectRun = {
   readonly project: IProject
   readonly before: readonly IFinding[]
+  /** Refusal reasons of `before`, indexed once (see `refusalReasons`). */
+  readonly reasons: ReadonlyMap<string, readonly IFinding[]>
   readonly failures: Map<string, IFinding[]>
   readonly steps: Map<string, ReadonlyMap<number, IPartMigration>>
 }
@@ -404,10 +430,13 @@ function blockingErrors(
  * Usages beyond their material or using a material with invalid migrations are failures.
  */
 export function migrateProject(project: IProject): IMigrateResult {
+  /** Findings of the unmigrated project. */
+  const before = checkProject(project)
   /** State shared by every tree. */
   const state: IProjectRun = {
     project,
-    before: checkProject(project),
+    before,
+    reasons: refusalReasons(before),
     failures: new Map(),
     steps: new Map()
   }
