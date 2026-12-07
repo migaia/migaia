@@ -842,7 +842,7 @@
       "path": "effects/sync-remote.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/sync-remote.ts",
-        "line": 28,
+        "line": 30,
         "column": 8
       },
       "origin": "project",
@@ -25183,6 +25183,11 @@
       "from": "effect:sync-remote",
       "to": "resource:dev-server",
       "type": "calls"
+    },
+    {
+      "from": "effect:sync-remote",
+      "to": "helper:layout-page",
+      "type": "uses-helper"
     },
     {
       "from": "effect:sync-remote",

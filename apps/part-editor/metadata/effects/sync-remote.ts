@@ -3,10 +3,12 @@
  * on each `studio:remote-watch` check it compares the catalog revision with the one the open page
  * was loaded at and, when they differ, reloads the state and the open page and adopts the revision
  * as the base of later page writes. The editor server syncs its workspace while answering the
- * revision, so the preview reloads too.
+ * revision, so the preview reloads too. An open layout tree is reloaded from its layout unit, and
+ * the code panel is read again for the node the inspector shows.
  */
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
+import { refreshedPage } from '../helpers/layout-page.ts'
 import { collectIds } from '../helpers/tree.ts'
 import type { IDraftState } from '../stores/draft.ts'
 import type { IProjectState } from '../stores/project.ts'
@@ -46,6 +48,15 @@ export async function syncRemote(ctx: IProjectEffectContext<'sync-remote'>): Pro
   ctx.stores.draft.update((d) => refreshDraft(d as IDraftState, next))
   if (typeof next.rev === 'number')
     await devServer.adoptRevision({ project: project.projectId, rev: next.rev })
+  /** Open page and selection after the reload. */
+  const draft = ctx.stores.draft.get() as IDraftState
+  if (draft.page === undefined) return
+  const codeData = (await devServer.getNodeCode({
+    project: project.projectId,
+    pageId: draft.page.id,
+    nodeId: draft.selected ?? draft.page.root.id
+  })) as IProjectState['codeData']
+  ctx.stores.project.update((s) => ({ ...s, codeData }))
 }
 
 /** Empty undo and redo history, page and message entries alike. */
@@ -53,9 +64,9 @@ const NO_HISTORY = { past: [], future: [], i18nPast: [], i18nFuture: [] } as con
 
 /** Open page and selection after a remote reload: nodes the change removed are deselected. */
 function refreshDraft(draft: IDraftState, next: IState): IDraftState {
-  /** Open page as the reload reports it; a page the state does not list (a layout) stays. */
-  const page = next.pages.find((p) => p.id === draft.page?.id) ?? draft.page
-  if (page === undefined) return draft
+  if (draft.page === undefined) return draft
+  /** Open page as the reload reports it (a layout tree from its unit); an unsaved layout stays. */
+  const page = refreshedPage(next, draft.page.id, draft.page)
   /** Ids still on the page, collected once. */
   const ids = collectIds(page.root)
   /** Selected node, kept only while it is still on the page. */
