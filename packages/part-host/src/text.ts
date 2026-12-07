@@ -143,6 +143,11 @@ export const resourceRequestText = {
   nameTaken: (name: string): string => `the module already exports "${name}"`
 } as const
 
+/** How a dispatch step is named in its problems: by its action type, or plainly without one. */
+function dispatchLabel(type: string | undefined): string {
+  return type === undefined || type === '' ? 'dispatch' : `dispatch "${type}"`
+}
+
 /** Canonical error and diagnostic text factories owned by `part.host`. */
 export const hostErrorText = {
   /** Contract check message for part `partId` whose `major`/`migrations` break rule `detail`. */
@@ -337,9 +342,16 @@ export const hostErrorText = {
   resourceOpUnknown(resource: string, op: string, declared: readonly string[]): string {
     return `resource step "${op === '' ? resource : `${resource}.${op}`}" must name one operation of the resource: ${declared.map((name) => `${resource}.${name}`).join(', ')}`
   },
-  /** Reported when a `dispatch` step targets store `store`, which has no reducer. */
-  storeReducerMissing(store: string, type: string): string {
-    return `dispatch "${type}" targets store "${store}", which declares no reducer`
+  /**
+   * Reported when a `dispatch` step targets store `store`, which has no reducer; a step without an
+   * action type is named as a dispatch only.
+   */
+  storeReducerMissing(store: string, type: string | undefined): string {
+    return `${dispatchLabel(type)} targets store "${store}", which declares no reducer`
+  },
+  /** Reported when a `dispatch` step names no action type for store `store`. */
+  storeActionMissing(store: string, declared: readonly string[]): string {
+    return `dispatch must name an action of store "${store}"${declared.length > 0 ? `: ${declared.join(', ')}` : ''}`
   },
   /** Reported when a `dispatch` step sends an action type store `store` does not declare. */
   storeActionUnknown(store: string, type: string, declared: readonly string[]): string {

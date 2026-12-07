@@ -194,7 +194,7 @@ export function walkEventSteps(gctx: IGraphStepCtx, steps: readonly IStep[], eve
         'store',
         step.dispatch.store,
         'writes',
-        `${event} → dispatch:${step.dispatch.type}`
+        `${event} → dispatch:${step.dispatch.type ?? ''}`
       )
       /** Problem when the store cannot handle the action. */
       const actionProblem = dispatchStepProblem(project, step.dispatch.store, step.dispatch.type)

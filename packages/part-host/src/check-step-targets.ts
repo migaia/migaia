@@ -35,7 +35,7 @@ export function resourceStepProblem(project: IProject, reference: string): strin
 export function dispatchStepProblem(
   project: IProject,
   store: string,
-  type: string
+  type: string | undefined
 ): string | undefined {
   /** Store config, when the unit exists. */
   const config = project.units.get(unitKey('store', store))?.config
@@ -43,6 +43,11 @@ export function dispatchStepProblem(
   if (config.reducer === undefined) {
     return `[${HostErrorCode.STORE_ACTION_UNKNOWN}] ${hostErrorText.storeReducerMissing(store, type)}`
   }
+  /** Declared action types. */
+  const declared = Object.keys(config.actions ?? {})
+  if (type === undefined || type === '') {
+    return `[${HostErrorCode.STORE_ACTION_UNKNOWN}] ${hostErrorText.storeActionMissing(store, declared)}`
+  }
   if (config.actions === undefined || Object.hasOwn(config.actions, type)) return undefined
-  return `[${HostErrorCode.STORE_ACTION_UNKNOWN}] ${hostErrorText.storeActionUnknown(store, type, Object.keys(config.actions))}`
+  return `[${HostErrorCode.STORE_ACTION_UNKNOWN}] ${hostErrorText.storeActionUnknown(store, type, declared)}`
 }
