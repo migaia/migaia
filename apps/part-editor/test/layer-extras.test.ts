@@ -190,6 +190,8 @@ describe('layer extras view', () => {
       formModel: 'order',
       formEngine: 'mini',
       formLeavePrompt: false,
+      formDiscriminator: 'kind',
+      formBranches: '',
       whenStore: 'derive:flags',
       whenField: 'show',
       tplRowSubscribe: true,
@@ -369,6 +371,39 @@ describe('layer extras patches', () => {
       discriminator: 'kind'
     })
     expect(extrasPatch('form', fieldsWith({ formModel: ' ' }), LIST).value).toBeUndefined()
+  })
+
+  it('write the discriminator and its branches typed as "branch: field, field; …"', () => {
+    expect(
+      extrasPatch('form', fieldsWith({ formBranches: ' card: number, cvv ;paypal: email; ' }), LIST)
+        .value
+    ).toEqual({
+      model: 'order',
+      engine: 'mini',
+      discriminator: 'kind',
+      branches: { card: ['number', 'cvv'], paypal: ['email'] }
+    })
+    // A blank discriminator drops the branches too: they switch on it.
+    expect(
+      extrasPatch(
+        'form',
+        fieldsWith({ formDiscriminator: ' ', formBranches: 'card: number' }),
+        LIST
+      ).value
+    ).toEqual({ model: 'order', engine: 'mini' })
+    /** Node whose form switches between a card and a branch with no fields of its own. */
+    const branched: INode = {
+      ...LIST,
+      form: {
+        model: 'order',
+        discriminator: 'kind',
+        branches: { card: ['number', 'cvv'], cash: [] }
+      }
+    }
+    expect(valuesOf(extrasView({ page: pageWith(branched) }))).toMatchObject({
+      formDiscriminator: 'kind',
+      formBranches: 'card: number, cvv; cash:'
+    })
   })
 
   it('bind visibility to a store or a derive, none while a part is blank', () => {
