@@ -59,7 +59,7 @@ describe('projects from a custom preset', () => {
           darkVars: { '--accent': 'oklch(0.8 0.15 30)' }
         },
         components: [],
-        defaultPlugins: ['chart']
+        defaultPlugins: ['chart-recharts']
       },
       { session: org.owner.session }
     )
@@ -72,9 +72,9 @@ describe('projects from a custom preset', () => {
       preset: 'brand'
     })
     expect(created.project.preset).toEqual({ id: 'brand', version: 1 })
-    expect(await fileText(org, 'branded', 'part.config.ts')).toContain("'chart'")
+    expect(await fileText(org, 'branded', 'part.config.ts')).toContain("'chart-recharts'")
     expect(JSON.parse(await fileText(org, 'branded', 'package.json')).dependencies).toHaveProperty(
-      '@migaia/part-plugin-chart'
+      'recharts'
     )
     /** Theme unit. */
     const theme = await fileText(org, 'branded', 'themes/tianshu.ts')
