@@ -70,9 +70,11 @@ export async function runCreateProject(ctx: ICtx): Promise<void> {
     payload: {
       presetId: preset || 'nova-zinc',
       projectKind,
-      ...(rawScope !== '' ? { scope: rawScope } : {}),
-      themeStrategy: String(f.newProjectThemeMode || 'hybrid'),
-      entryCss: String(f.newProjectEntryCss || 'root.css'),
+      ...(rawScope !== '' ? { packageScope: rawScope } : {}),
+      themeStrategy: {
+        mode: String(f.newProjectThemeMode || 'hybrid'),
+        entryCss: String(f.newProjectEntryCss || 'root.css')
+      },
       private: projectKind !== 'library' && projectKind !== 'lib',
       sideEffects: false,
       ...(repository !== '' ? { repository } : {}),

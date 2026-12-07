@@ -715,6 +715,7 @@ export class GovernanceRoutes {
         : undefined
     const scaffoldInput: IProjectScaffoldInput = {
       ...(typeof payload.presetId === 'string' ? { presetId: payload.presetId } : {}),
+      ...(typeof payload.packageScope === 'string' ? { packageScope: payload.packageScope } : {}),
       ...(payload.projectKind === 'library' || payload.projectKind === 'app'
         ? { projectKind: payload.projectKind }
         : {}),
