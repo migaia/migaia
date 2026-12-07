@@ -160,6 +160,19 @@ describe('movable layout regions', () => {
       pointer(dom, section(dom, 'a'), 'pointerover')
       pointer(dom, dom.window, 'pointerup')
       expect(starts(dom)).toEqual(['a=col-start-9', 'b=col-start-1', 'c=col-start-5'])
+      // Released after leaving the region it passed over: no trade.
+      pointer(dom, handle(dom, 'b'), 'pointerdown')
+      pointer(dom, section(dom, 'c'), 'pointerover')
+      act(() => {
+        section(dom, 'c').dispatchEvent(
+          new dom.window.MouseEvent('pointerout', {
+            bubbles: true,
+            relatedTarget: section(dom, 'c').parentElement
+          })
+        )
+      })
+      pointer(dom, dom.window, 'pointerup')
+      expect(starts(dom)).toEqual(['a=col-start-9', 'b=col-start-1', 'c=col-start-5'])
       for (const id of ['a', 'b', 'c']) expect(section(dom, id).hasAttribute('style')).toBe(false)
       act(() => root.unmount())
       root = createRoot(container)
