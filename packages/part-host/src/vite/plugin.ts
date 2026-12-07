@@ -34,6 +34,7 @@ import {
   sendJson
 } from './http.ts'
 import { unitSourceAnswer, unitSourceUrl, vscodeFileUrl } from '../unit-source.ts'
+import { baseRevision, NO_OWN_PAGES, PageRevisions, readPageFiles } from './page-revisions.ts'
 import { attachDevHtmlMiddleware, type IViteDevServerLike } from './spa.ts'
 import { partReactRefresh } from './react-refresh.ts'
 import { injectShadcnThemeImport, partTailwind, projectUsesShadcn } from './tailwind.ts'
@@ -140,6 +141,19 @@ type IProjectSlot = {
   lastError?: string
   /** Runtime export names of the slot's generated `wiring.ts` after the last successful pass. */
   wiringExports?: ReadonlySet<string>
+  /** Revisions of the slot's pages: followed by the editor, checked on page writes. */
+  readonly revisions: PageRevisions
+}
+
+/** Absolute paths of the files an edit command wrote (its main file and any others). */
+function editedFiles(
+  root: string,
+  result: { readonly file: string; readonly files?: readonly string[] }
+): ReadonlySet<string> {
+  /** Files written. */
+  const files = new Set<string>([resolve(root, result.file)])
+  for (const file of result.files ?? []) files.add(resolve(root, file))
+  return files
 }
 
 /** Matches one exported runtime binding of generated `wiring.ts`; type-only exports are skipped. */
@@ -283,7 +297,8 @@ class PartCodegenHost {
     const activeIds = new Set<string>()
     for (const info of discovered) {
       activeIds.add(info.id)
-      if (!this.#slots.has(info.id)) this.#slots.set(info.id, { info })
+      if (!this.#slots.has(info.id))
+        this.#slots.set(info.id, { info, revisions: new PageRevisions() })
     }
     for (const existingId of this.#slots.keys()) {
       if (!activeIds.has(existingId)) this.#slots.delete(existingId)
@@ -369,10 +384,17 @@ class PartCodegenHost {
   }
 
   /** Executes one unqueued regeneration pass for `slot` (must be called inside `#enqueueSlot`). */
-  async #runRefreshSlot(slot: IProjectSlot, server?: IViteDevServerLike): Promise<void> {
+  async #runRefreshSlot(
+    slot: IProjectSlot,
+    server?: IViteDevServerLike,
+    own: ReadonlySet<string> = NO_OWN_PAGES
+  ): Promise<void> {
     if (!existsSync(slot.info.root)) return
     /** Whether the previous refresh had an active error (for overlay recovery reload). */
     const hadError = slot.lastError !== undefined
+    // Read before the scan: a change landing during the scan is then seen as new next time.
+    /** Page files the new state is built from. */
+    const pages = readPageFiles(join(slot.info.root, 'pages'))
     try {
       slot.last = await runOne(
         slot.info.root,
@@ -382,6 +404,7 @@ class PartCodegenHost {
         this.#options.target,
         server === undefined ? undefined : serverPluginLoader(server)
       )
+      slot.revisions.commit(pages, own)
       await pushWrittenModules(server, invalidateWrittenModules(server, slot.last.written))
       slot.lastError =
         slot.last.graph.problems.length > 0 ? slot.last.graph.problems.join('\n') : undefined
@@ -537,6 +560,7 @@ class PartCodegenHost {
       units,
       fragments,
       storeShapes: project ? Object.fromEntries(project.storeShapes) : {},
+      rev: slot.revisions.rev,
       unitTypes: project ? projectUnitTypes(project) : {},
       ...(project ? projectRouterState(project) : {}),
       ...(project ? projectHttpState(project) : {})
@@ -583,6 +607,11 @@ class PartCodegenHost {
 
     if (url.pathname === '/__part/state') {
       sendJson(res, 200, this.#buildStatePayload(slot))
+      return
+    }
+
+    if (url.pathname === '/__part/rev') {
+      sendJson(res, 200, { rev: slot.revisions.rev })
       return
     }
 
@@ -667,13 +696,25 @@ class PartCodegenHost {
     if (pageWrite && req.method === 'POST') {
       const page = JSON.parse(await readRequestBody(req)) as Record<string, unknown>
       delete page.path
-      await this.#enqueueSlot(slot.info.id, async () => {
-        writeFileSync(
-          join(slot.info.root, 'pages', `${pageWrite[1]}.json`),
-          `${JSON.stringify(page, null, 2)}\n`
-        )
-        await this.#runRefreshSlot(slot, server)
+      /** Page file written. */
+      const file = join(slot.info.root, 'pages', `${pageWrite[1]}.json`)
+      /** Revision the editor loaded the page at. */
+      const base = baseRevision(url.searchParams.get('base'))
+      /** False when the write was refused as based on an outdated page. */
+      const written = await this.#enqueueSlot(slot.info.id, async () => {
+        if (slot.revisions.stale(file, base)) return false
+        writeFileSync(file, `${JSON.stringify(page, null, 2)}\n`)
+        await this.#runRefreshSlot(slot, server, new Set([file]))
+        return true
       })
+      if (!written) {
+        sendJson(res, 409, {
+          ok: false,
+          code: HostErrorCode.PAGE_CONFLICT,
+          error: hostErrorText.pageConflict(pageWrite[1] as string)
+        })
+        return
+      }
       sendJson(res, 200, { ok: slot.lastError === undefined, error: slot.lastError })
       return
     }
@@ -715,7 +756,7 @@ class PartCodegenHost {
           payload,
           await editOptionsFor(slot.info.root, command, payload)
         )
-        await this.#runRefreshSlot(slot, server)
+        await this.#runRefreshSlot(slot, server, editedFiles(slot.info.root, editRes))
         return editRes
       })
       sendJson(res, 200, {
@@ -895,7 +936,9 @@ export function partCodegen(options: IPartCodegenOptions): readonly IVitePluginL
           reqUrl === '/__part/agent/event' ||
           reqUrl.startsWith('/__part/agent/event?') ||
           reqUrl === '/__part/agent/focus' ||
-          reqUrl.startsWith('/__part/agent/focus?')
+          reqUrl.startsWith('/__part/agent/focus?') ||
+          reqUrl === '/__part/agent/activity' ||
+          reqUrl.startsWith('/__part/agent/activity?')
         ) {
           void host.handleAgentMapRequest(req, res, server)
           return

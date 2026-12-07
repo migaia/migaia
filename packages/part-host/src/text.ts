@@ -439,6 +439,10 @@ export const hostErrorText = {
   agentDevServerUnreachable(url: string): string {
     return `agent-map dev server unreachable at "${url}"`
   },
+  /** Answer of a page write refused because the page changed outside since its base revision. */
+  pageConflict(pageId: string): string {
+    return `page "${pageId}" changed since it was loaded; reload it before editing`
+  },
   /** Thrown when `POST /__part/agent/focus` targets an address missing from the project graph. */
   agentFocusUnknownAddress(address: string): string {
     return `agent focus target "${address}" does not exist in the project graph`

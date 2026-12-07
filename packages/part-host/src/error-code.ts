@@ -243,6 +243,12 @@ export const HostErrorCode = {
   /** `POST /__part/agent/focus` received an address that does not exist in the project graph. */
   AGENT_FOCUS_UNKNOWN_ADDRESS: 'AGENT_FOCUS_UNKNOWN_ADDRESS',
   /**
+   * `POST /__part/page/<id>?base=<rev>` was based on a revision older than an outside change of
+   * that page (an agent editing the file). The write is refused so it cannot erase the change; the
+   * editor reloads the page and the person edits again.
+   */
+  PAGE_CONFLICT: 'PAGE_CONFLICT',
+  /**
    * An effect material uses generic `IEffectContext` in a project that has generated per-unit types
    * (`IProjectEffectContext<'id'>`).
    */

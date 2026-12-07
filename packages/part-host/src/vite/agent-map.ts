@@ -4,6 +4,8 @@
  *
  * - `POST /__part/agent/event`: stores bounded recent MCP tool activity and broadcasts
  *   `tianshu:agent-map` via Vite's existing HMR channel (zero new WebSocket/SSE transport).
+ * - `GET /__part/agent/activity?after=<seq>`: the stored calls after a cursor, for an editor that
+ *   cannot receive this server's HMR events (local mode serves the editor from another origin).
  * - `POST /__part/agent/focus` & `GET /__part/agent/focus`: validates and stores the user's "point
  *   agent here" focus target, broadcasting updates on `tianshu:agent-map`.
  * - Project-local dev-server discovery file (`.part/dev-server.json`) with cleanup on close.
@@ -42,6 +44,14 @@ export type IAgentMapActivityEvent = {
   readonly edited?: readonly string[]
   readonly detail?: string
   readonly ts: number
+  /** Feed position of the call in its project, from 1; an editor reads the calls after a cursor. */
+  readonly seq?: number
+}
+
+/** Agent calls after a cursor and the cursor to read from next (`GET /__part/agent/activity`). */
+export type IAgentMapActivityPage = {
+  readonly cursor: number
+  readonly items: readonly IAgentMapActivityEvent[]
 }
 
 /** People-to-agent focus target stored on the dev server and returned by `graph_focus`. */
@@ -97,6 +107,8 @@ export class AgentMapController {
   readonly #trails = new Map<string, IAgentMapActivityEvent[]>()
   /** Current user-selected focus per project id. */
   readonly #focus = new Map<string, IAgentMapFocus | null>()
+  /** Feed position of the newest call per project id. */
+  readonly #seq = new Map<string, number>()
 
   /** Records one MCP tool activity event for `projectId` and broadcasts it over Vite HMR. */
   recordActivity(
@@ -113,7 +125,8 @@ export class AgentMapController {
       ...(raw.impact === undefined ? {} : { impact: [...raw.impact] }),
       ...(raw.edited === undefined ? {} : { edited: [...raw.edited] }),
       ...(raw.detail === undefined ? {} : { detail: raw.detail }),
-      ts: typeof raw.ts === 'number' ? raw.ts : Date.now()
+      ts: typeof raw.ts === 'number' ? raw.ts : Date.now(),
+      seq: this.#nextSeq(projectId)
     }
     let list = this.#trails.get(projectId)
     if (list === undefined) {
@@ -185,6 +198,24 @@ export class AgentMapController {
     return focus
   }
 
+  /** Next feed position of `projectId`. */
+  #nextSeq(projectId: string): number {
+    /** Position of the new call. */
+    const seq = (this.#seq.get(projectId) ?? 0) + 1
+    this.#seq.set(projectId, seq)
+    return seq
+  }
+
+  /** Calls of `projectId` after feed position `after` (at most the retained trail), oldest first. */
+  activity(projectId: string, after: number): IAgentMapActivityPage {
+    /** Retained calls after the cursor. */
+    const items: IAgentMapActivityEvent[] = []
+    // Bounded by MAX_TRAIL_EVENTS (50).
+    for (const event of this.#trails.get(projectId) ?? [])
+      if ((event.seq ?? 0) > after) items.push(event)
+    return { cursor: this.#seq.get(projectId) ?? 0, items }
+  }
+
   /** Returns the current focus and recent activity trail for `projectId`. */
   getState(projectId: string): {
     readonly focus: IAgentMapFocus | null
@@ -196,7 +227,10 @@ export class AgentMapController {
     }
   }
 
-  /** Handles `POST /__part/agent/event` and `GET|POST /__part/agent/focus`. */
+  /**
+   * Handles `POST /__part/agent/event`, `GET /__part/agent/activity` and `GET|POST
+   * /__part/agent/focus`.
+   */
   async handleHttpRequest(
     req: IncomingMessage,
     res: ServerResponse,
@@ -244,6 +278,15 @@ export class AgentMapController {
           error: error instanceof Error ? error.message : String(error)
         })
       }
+      return
+    }
+
+    if (pathname === '/__part/agent/activity') {
+      /** Cursor the editor read up to. */
+      const after = Number(
+        new URL(req.url ?? '/', 'http://localhost').searchParams.get('after') ?? 0
+      )
+      sendJson(res, 200, this.activity(projectId, Number.isFinite(after) ? after : 0))
       return
     }
 
