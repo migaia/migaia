@@ -444,7 +444,10 @@ describe('layer extras patches', () => {
     /** Fields shown for it. */
     const shown = valuesOf(extrasView({ page: pageWith(both) }))
     expect(shown).toMatchObject({ whenStore: '', whenField: '', whenExpr: 'ui.a && ui.b' })
-    expect(extrasPatch('when', { ...(shown as never), whenExpr: '' }, both).value).toBeUndefined()
+    expect(
+      extrasPatch('when', { ...(shown as Record<string, string>), whenExpr: '' } as never, both)
+        .value
+    ).toBeUndefined()
   })
 
   it('refuse to apply text that is not a condition and say so at the field', () => {
