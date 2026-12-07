@@ -103,9 +103,11 @@ export default definePart({
 
 /** Shared typography span rendering formatted text with an optional prefix. */
 export function ShadcnText(props: IShadcnTextProps) {
+  /** Bound text as shown; a number bound from a store field (a count of 0) is shown as is. */
+  const text = props.text === undefined || props.text === null ? '' : String(props.text)
   /** Combined display text with optional leading prefix. */
-  const content = props.prefix ? `${props.prefix} ${props.text ?? ''}` : (props.text ?? '')
-  if (!content) return null
+  const content = props.prefix ? `${props.prefix} ${text}` : text
+  if (content === '') return null
   /** Resolved typography variant key. */
   const variant: ITextVariant =
     ownEntry(VARIANT_BASE_CLASSES, props.variant) !== undefined
