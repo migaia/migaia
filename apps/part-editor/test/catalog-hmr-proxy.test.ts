@@ -317,6 +317,11 @@ describe('EditorServer catalog Vite HMR proxy and rollback', () => {
     }
     expect(stateBody.pages[0]?.root.props?.title).toBe('Hot Updated Title')
 
+    // 6a. An unknown studio API route answers JSON, not the preview fallback page.
+    const unknownRes = await fetch(`${origin}/__part/no-such-route`, { headers: { cookie } })
+    expect(unknownRes.status).toBe(404)
+    expect(unknownRes.headers.get('content-type') ?? '').toContain('application/json')
+
     // 6b. Creating a page that exists is refused and leaves it as it was.
     const dupRes = await fetch(`${origin}/__part/page`, {
       method: 'POST',
