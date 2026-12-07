@@ -349,6 +349,10 @@ export const hostErrorText = {
   storeReducerMissing(store: string, type: string | undefined): string {
     return `${dispatchLabel(type)} targets store "${store}", which declares no reducer`
   },
+  /** Edit detail when config key `key` names `name`, which the unit module does not export. */
+  configExportMissing(key: string, name: string): string {
+    return `${key} names "${name}", which the module does not export`
+  },
   /** Reported when a `dispatch` step names no action type for store `store`. */
   storeActionMissing(store: string, declared: readonly string[]): string {
     return `dispatch must name an action of store "${store}"${declared.length > 0 ? `: ${declared.join(', ')}` : ''}`

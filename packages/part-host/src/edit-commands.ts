@@ -31,7 +31,7 @@ import { executeSetPage } from './edit-page.ts'
 import { slotNamesOf, type IEditCommandOptions } from './edit-slots.ts'
 import { stampPartMajors } from './part-migrate.ts'
 import { executeSetResourceRequest } from './edit-resource-request.ts'
-import { executeSetUnitSource } from './edit-unit-source.ts'
+import { assertConfigExports, executeSetUnitSource } from './edit-unit-source.ts'
 import { createHostError, HostErrorCode } from './error-code.ts'
 import { LAYOUT_PAGE_PREFIX } from './node-layout.ts'
 import type { IPage, IProject } from './scan.ts'
@@ -164,14 +164,15 @@ function executeSetUnitConfig(
   /** Config patch with redundant `kind` stripped because `defineXXX(...)` injects `kind`. */
   const incoming: Record<string, unknown> = { ...(rawConfig as Record<string, unknown>) }
   delete incoming.kind
+  /** Static facts of the unit module. */
+  const facts = readModule(file)
   /** Final config object written into `defineXXX(...)`. */
   let nextConfig: Record<string, unknown> = incoming
   if (payload.merge === true) {
-    /** Statically read existing config literal for shallow merging. */
-    const current = readModule(file).define?.config ?? {}
-    nextConfig = { ...current, ...incoming }
+    nextConfig = { ...facts.define?.config, ...incoming }
     delete nextConfig.kind
   }
+  assertConfigExports('set-unit-config', nextConfig, facts.exports)
   rewriteConfig(file, nextConfig)
   return { ok: true, command: 'set-unit-config', kind, id, file, files: [file] }
 }

@@ -14,11 +14,12 @@ import { resolveUnitSourceFile, UNIT_KIND_TO_FOLDER } from './unit-files.ts'
 
 /**
  * Config keys whose string value names an export of the same module: `run` of an effect, `compute`
- * of a derive, `reducer` of a store.
+ * of a derive, `initial` and `reducer` of a store.
  */
 const EXPORT_NAME_KEYS = {
   run: 'run',
   compute: 'compute',
+  initial: 'initial',
   reducer: 'reducer'
 } as const
 
@@ -78,20 +79,23 @@ function assertDefineKind(kind: string, facts: IModuleFacts): void {
   )
 }
 
-/** Refuses a config whose `run`/`compute`/`reducer` names a function the module does not export. */
-function assertNamedExports(facts: IModuleFacts): void {
-  /** Literal config of the define call. */
-  const config = facts.define?.config ?? {}
+/**
+ * Refuses `config` when its `run`/`compute`/`initial`/`reducer` names something `exports` does not
+ * hold, with `EDIT_INVALID_COMMAND` of `command`; shared by source and settings edits.
+ */
+export function assertConfigExports(
+  command: string,
+  config: Readonly<Record<string, unknown>>,
+  exports: ReadonlySet<string>
+): void {
+  // Bounded: EXPORT_NAME_KEYS is a fixed 4-entry `as const` table.
   for (const key of Object.keys(EXPORT_NAME_KEYS)) {
     /** Export the key names. */
     const name = config[key]
-    if (typeof name === 'string' && !facts.exports.has(name)) {
+    if (typeof name === 'string' && !exports.has(name)) {
       throw createHostError(
         HostErrorCode.EDIT_INVALID_COMMAND,
-        hostErrorText.editInvalidCommand(
-          'set-unit-source',
-          `${key} names "${name}", which the module does not export`
-        )
+        hostErrorText.editInvalidCommand(command, hostErrorText.configExportMissing(key, name))
       )
     }
   }
@@ -129,7 +133,7 @@ export function executeSetUnitSource(
   /** Static facts of the new source. */
   const facts = readModuleSource(file, source)
   assertDefineKind(kind, facts)
-  assertNamedExports(facts)
+  assertConfigExports('set-unit-source', facts.define?.config ?? {}, facts.exports)
   /** Source before the edit. */
   const previousValue = readFileSync(file, 'utf8')
   writeFileSync(file, source)
