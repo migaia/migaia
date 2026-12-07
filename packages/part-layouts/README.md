@@ -42,4 +42,15 @@ host.mount(document.getElementById('root'), 'orders')
 
 区域标签默认是英文（`Main navigation`、`Contents`），用蓝图的 `props.labels` 本地化。
 
+## 自定义布局区块
+
+布局设计器生成的布局树用 `layout:grid` 做网格，每个区块是下面五种部件之一：
+
+- `layout:card-region`：卡片外观；`layout:native-region`：普通 `<section>`。两者没有脚本。
+- `layout:scale-region`：终端用户沿 `axis` 拖动或用方向键调整大小，邻区经网格轨道让位，尺寸按 `storageKey` 记在浏览器里。
+- `layout:drag-region`：左上角的移动把手可以拖到同一网格的另一个可移动区块上，两者交换格位；把手获得焦点时方向键与阅读顺序中前一个或后一个可移动区块交换。只交换生成的格位类，不写内联定位；各区块占用的格位按网格记在浏览器里，发出 `move` 事件（`{ regionId, cell }`）。
+- `layout:drag-scale-region`：同上可移动，并带可伸缩区块的分隔条；它只改自身尺寸，不改网格轨道，因为它会离开原格位。
+
+`storageKey` 由生成器传入（`layout:<布局 id>/<节点 id>`），用户拖出的位置与尺寸从不写回元数据。窄屏单列时区块按阅读顺序堆叠，移动不改变堆叠顺序。
+
 更多用法见 [USEGUIDE.md](./USEGUIDE.md)。

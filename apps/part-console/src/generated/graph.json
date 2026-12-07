@@ -7509,6 +7509,94 @@
       }
     },
     {
+      "key": "part:layout:drag-scale-region",
+      "kind": "part",
+      "id": "layout:drag-scale-region",
+      "title": {
+        "zh": "拖动伸缩区块",
+        "en": "Drag & scale region"
+      },
+      "description": {
+        "zh": "用户可拖到其他格位并调整大小的布局区块",
+        "en": "Layout region the user moves to another cell and resizes"
+      },
+      "path": "packages/part-layouts/src/parts/drag-scale-region/index.tsx",
+      "loc": {
+        "file": "packages/part-layouts/src/parts/drag-scale-region/index.tsx",
+        "line": 89,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "layout",
+      "material": "LayoutDragScaleRegion",
+      "propSpec": {
+        "axis": {
+          "type": "string",
+          "options": ["x", "y"],
+          "optionLabels": {
+            "x": {
+              "zh": "水平",
+              "en": "Horizontal"
+            },
+            "y": {
+              "zh": "垂直",
+              "en": "Vertical"
+            }
+          }
+        },
+        "edge": {
+          "type": "string",
+          "options": ["end", "start"],
+          "optionLabels": {
+            "end": {
+              "zh": "末端（右侧或下方）",
+              "en": "End (right or bottom)"
+            },
+            "start": {
+              "zh": "起始端（左侧或上方）",
+              "en": "Start (left or top)"
+            }
+          }
+        },
+        "minWidth": "number",
+        "minHeight": "number",
+        "maxWidth": "number",
+        "maxHeight": "number",
+        "step": "number",
+        "defaultSize": "number",
+        "storageKey": "string",
+        "moveLabel": "string",
+        "className": "string"
+      }
+    },
+    {
+      "key": "part:layout:drag-region",
+      "kind": "part",
+      "id": "layout:drag-region",
+      "title": {
+        "zh": "可拖动区块",
+        "en": "Draggable region"
+      },
+      "description": {
+        "zh": "用户可拖到其他格位的布局区块",
+        "en": "Layout region the user moves to another cell"
+      },
+      "path": "packages/part-layouts/src/parts/drag-region/index.tsx",
+      "loc": {
+        "file": "packages/part-layouts/src/parts/drag-region/index.tsx",
+        "line": 52,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "layout",
+      "material": "LayoutDragRegion",
+      "propSpec": {
+        "storageKey": "string",
+        "moveLabel": "string",
+        "className": "string"
+      }
+    },
+    {
       "key": "part:layout:scale-region",
       "kind": "part",
       "id": "layout:scale-region",
@@ -7523,7 +7611,7 @@
       "path": "packages/part-layouts/src/parts/scale-region/index.tsx",
       "loc": {
         "file": "packages/part-layouts/src/parts/scale-region/index.tsx",
-        "line": 75,
+        "line": 77,
         "column": 8
       },
       "origin": "plugin",

@@ -41,7 +41,8 @@ class LayoutPlanBuilder {
    * props on the way. A node rendered per list item (`template`) keeps its children as they are.
    */
   visit(node: IPageNode): IPageNode {
-    if (this.#isResizable(node)) this.#addRegionProps(node.id, { storageKey: this.#ownerKey(node) })
+    if (this.#isResizable(node) || this.#isMovable(node))
+      this.#addRegionProps(node.id, { storageKey: this.#ownerKey(node) })
     /** Source children. */
     const children = node.children
     if (children === undefined || children.length === 0) return node
@@ -81,6 +82,14 @@ class LayoutPlanBuilder {
     /** Resolved part unit. */
     const part = requirePart(this.#project, node.part)
     return part.config.kind === 'part' && part.config.resizableRegion === true
+  }
+
+  /** True when the node's part is a region the end user moves to another cell. */
+  #isMovable(node: IPageNode): boolean {
+    if (typeof node.part !== 'string' || node.part.length === 0) return false
+    /** Resolved part unit. */
+    const part = requirePart(this.#project, node.part)
+    return part.config.kind === 'part' && part.config.movableRegion === true
   }
 
   /** Id of a node inside its owner (the metadata id, not the id it was expanded under). */

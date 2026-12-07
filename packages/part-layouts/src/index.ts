@@ -15,9 +15,15 @@ export {
   type ISplitterResizeHandler
 } from './drag.ts'
 export { LayoutCardRegion, type ILayoutCardRegionProps } from './parts/card-region/index.tsx'
+export { LayoutDragRegion, type ILayoutDragRegionProps } from './parts/drag-region/index.tsx'
+export {
+  LayoutDragScaleRegion,
+  type ILayoutDragScaleRegionProps
+} from './parts/drag-scale-region/index.tsx'
 export { LayoutGrid, type ILayoutGridProps } from './parts/grid/index.tsx'
 export { LayoutNativeRegion, type ILayoutNativeRegionProps } from './parts/native-region/index.tsx'
 export { LayoutScaleRegion, type ILayoutScaleRegionProps } from './parts/scale-region/index.tsx'
+export type { IRegionMoveDetail, IRegionMoveHandler } from './region-move-input.ts'
 export { SHELL_GRID_REGIONS, type IShellGridRegionInfo } from './shell-grid-regions.ts'
 export {
   createLayoutController,

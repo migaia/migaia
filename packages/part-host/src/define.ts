@@ -685,6 +685,12 @@ export type IPartConfig = {
    * follow) and `edge="start"` when the region is docked to the grid's far side.
    */
   readonly resizableRegion?: boolean
+  /**
+   * True for a region the end user moves to another grid cell at run time. The generator passes
+   * `storageKey` (`<owner>/<nodeId>`) as for a resizable region, but never `trackVar`: a moved
+   * region leaves the cells whose tracks a `trackVar` sizes.
+   */
+  readonly movableRegion?: boolean
   /** Optional typed style hooks (mapped to CSS custom properties `--<hook>`). */
   readonly styleHooks?: Readonly<Record<string, 'color' | 'length' | 'token' | 'number' | 'string'>>
 }

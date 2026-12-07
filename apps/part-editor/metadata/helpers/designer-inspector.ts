@@ -16,8 +16,8 @@ const KIND_SPECS: Readonly<Record<LayoutRegionKind, readonly [ITextKey, boolean]
   card: ['kindCard', true],
   native: ['kindNative', true],
   scale: ['kindScale', true],
-  draggable: ['kindDraggable', false],
-  dragScale: ['kindDragScale', false]
+  draggable: ['kindDraggable', true],
+  dragScale: ['kindDragScale', true]
 }
 
 /** Kind choices of the region kind select. */

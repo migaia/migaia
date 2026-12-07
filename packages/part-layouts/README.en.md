@@ -42,4 +42,15 @@ host.mount(document.getElementById('root'), 'orders')
 
 Region labels default to English (`Main navigation`, `Contents`); a blueprint localises them with `props.labels`.
 
+## Custom layout regions
+
+A layout tree from the layout designer uses `layout:grid` as its grid, and each region is one of these five parts:
+
+- `layout:card-region`: a card surface; `layout:native-region`: a plain `<section>`. Neither has a script.
+- `layout:scale-region`: the end user resizes it along `axis` by drag or arrow keys, neighbours give way through the grid tracks, and the size is remembered per `storageKey` in the browser.
+- `layout:drag-region`: its move handle at the top left can be dragged onto another movable region of the same grid, and the two trade cells; with the handle focused, arrow keys trade with the previous or next movable region in reading order. Only the generated cell classes change hands, never an inline position; the cells each region holds are remembered per grid in the browser, and a `move` event (`{ regionId, cell }`) reports each trade.
+- `layout:drag-scale-region`: moves the same way and has the separator of a scale region; it resizes only itself, never the grid tracks, because it can leave its cells.
+
+The generator passes `storageKey` (`layout:<layout id>/<node id>`); positions and sizes the user sets are never written back to metadata. On narrow one-column screens regions stack in reading order, and moves do not change that order.
+
 See [USEGUIDE.en.md](./USEGUIDE.en.md) for more.

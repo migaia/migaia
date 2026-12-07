@@ -26,6 +26,11 @@ export type IPersistedLayoutState = {
   readonly sizes?: Readonly<Record<string, number>>
   readonly collapsed?: Readonly<Record<string, boolean>>
   readonly drawerOpen?: boolean
+  /**
+   * Cells held by the movable regions of one grid: region id to the id of the region whose
+   * generated cell it holds. Only regions away from their own cell are listed.
+   */
+  readonly cells?: Readonly<Record<string, string>>
 }
 
 /** Prefix applied to every layout persistence key in `localStorage`. */
@@ -105,7 +110,30 @@ function parsePersistedPayload(raw: unknown): IPersistedLayoutState {
   }
   /** Optional persisted drawer open boolean. */
   const drawerOpen = typeof obj.drawerOpen === 'boolean' ? obj.drawerOpen : undefined
-  return { sizes, collapsed, drawerOpen }
+  /** Validated region cells. */
+  const cells = parseCells(obj.cells)
+  return Object.keys(cells).length === 0
+    ? { sizes, collapsed, drawerOpen }
+    : { sizes, collapsed, drawerOpen, cells }
+}
+
+/**
+ * Validated region cells: string ids only, and a permutation (no cell held twice, every held cell's
+ * region listed too), so restored regions never overlap; anything else restores no cells.
+ */
+function parseCells(raw: unknown): Readonly<Record<string, string>> {
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return {}
+  /** Cells read so far. */
+  const cells: Record<string, string> = {}
+  /** Held cells, to find one held twice. */
+  const held = new Set<string>()
+  for (const [region, cell] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof cell !== 'string' || held.has(cell)) return {}
+    held.add(cell)
+    cells[region] = cell
+  }
+  for (const cell of held) if (!Object.hasOwn(cells, cell)) return {}
+  return cells
 }
 
 /**

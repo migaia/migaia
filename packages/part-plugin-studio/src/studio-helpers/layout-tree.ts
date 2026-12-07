@@ -18,17 +18,25 @@ import {
 /** Slot that receives the page content; the region holding it is the primary region. */
 export const CONTENT_SLOT = 'content'
 
-/** Part id of each supported region kind; the kinds not listed are not supported yet. */
+/** Part id of each region kind. */
 const REGION_PART: Readonly<Partial<Record<LayoutRegionKind, string>>> = {
   card: 'layout:card-region',
   native: 'layout:native-region',
-  scale: 'layout:scale-region'
+  scale: 'layout:scale-region',
+  draggable: 'layout:drag-region',
+  dragScale: 'layout:drag-scale-region'
 }
+
+/** Kinds whose region the end user resizes; they keep the scale props. */
+const SCALE_KINDS: ReadonlySet<LayoutRegionKind> = new Set([
+  LayoutRegionKind.scale,
+  LayoutRegionKind.dragScale
+])
 
 /** Part id of the grid container of a custom layout. */
 const GRID_PART = 'layout:grid'
 
-/** Props owned by a scale region; they are dropped when the region changes kind. */
+/** Props owned by a scale or drag-scale region; they are dropped for the other kinds. */
 const SCALE_PROPS = ['axis', 'minWidth', 'minHeight'] as const
 
 /** Cell keys of a region layout layer. */
@@ -114,7 +122,7 @@ function slotsOf(region: INode): readonly string[] {
 
 /** Designer kind of a region part, or empty for a part the designer does not know. */
 function kindOfPart(part: string): LayoutRegionKind | '' {
-  // Bounded by the fixed `REGION_PART` table (three entries).
+  // Bounded by the fixed `REGION_PART` table (five entries).
   for (const [kind, id] of Object.entries(REGION_PART))
     if (id === part) return kind as LayoutRegionKind
   return ''
@@ -324,14 +332,14 @@ function removedRegions(
     )
 }
 
-/** Region with a new part for `kind`; scale props are kept only on scale regions. */
+/** Region with a new part for `kind`; scale props are kept only on scale and drag-scale regions. */
 function withKind(region: INode, kind: LayoutRegionKind): INode | undefined {
   /** Part of the new kind. */
   const part = REGION_PART[kind]
   if (part === undefined) return undefined
   /** Props without the scale settings. */
   const props: Record<string, unknown> = { ...region.props }
-  if (kind === LayoutRegionKind.scale) props.axis = props.axis === 'y' ? 'y' : 'x'
+  if (SCALE_KINDS.has(kind)) props.axis = props.axis === 'y' ? 'y' : 'x'
   else for (const key of SCALE_PROPS) delete props[key]
   /** Region with the new part. */
   const next: INode = { ...region, part, props }

@@ -37,7 +37,7 @@ export function inspectorView(
     kindValue: region?.kind ?? '',
     kindOptions: kindOptions(catalog),
     ...primaryToggle(catalog, region),
-    isScale: region?.kind === LayoutRegionKind.scale,
+    isScale: region?.kind === LayoutRegionKind.scale || region?.kind === LayoutRegionKind.dragScale,
     axisRows: axisRows(catalog, region),
     scaleRows:
       region === undefined
