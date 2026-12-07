@@ -1,23 +1,22 @@
 /**
  * Node patch of one applied layer extras section, built from the shown field values; the parts of a
- * layer the inspector does not edit (form discriminator, virtual list settings) are kept.
+ * layer the inspector does not edit (form dependencies, virtual list settings) are kept.
  */
 import { defineHelper } from '@migaia/part-host'
 import type { INode, INodePatch } from '../types.ts'
 import { agentValue } from './agent-layer.ts'
-import { EXTRAS_DEFAULTS, FORM_ENGINE_BUILTIN, type IExtrasFields } from './extras-fields.ts'
+import {
+  EXTRAS_DEFAULTS,
+  FORM_ENGINE_BUILTIN,
+  fieldText as text,
+  type IExtrasFields
+} from './extras-fields.ts'
 import type { ExtrasSection } from './extras-apply.ts'
+import { formSwitch } from './extras-form.ts'
 import { whenValue } from './extras-when.ts'
 
 /** Node patch of one layer extras section. */
 export type IExtrasPatch = Extract<INodePatch, { readonly op: ExtrasSection }>
-
-/** Trimmed text of field `name`. */
-function text(fields: IExtrasFields, name: string): string {
-  /** Stored value. */
-  const value = fields[name]
-  return typeof value === 'string' ? value.trim() : ''
-}
 
 /** Number typed into field `name`, or `fallback` when it is not a positive number. */
 function count(fields: IExtrasFields, name: string, fallback: number): number {
@@ -31,7 +30,13 @@ function formValue(fields: IExtrasFields, node: INode): Record<string, unknown> 
   /** Model id. */
   const model = text(fields, 'formModel')
   if (model === '') return undefined
-  const { leavePrompt, engine: _stored, ...rest } = node.form ?? {}
+  const {
+    leavePrompt,
+    engine: _stored,
+    discriminator: _discriminator,
+    branches: _branches,
+    ...rest
+  } = node.form ?? {}
   /** Engine chosen; the built-in runtime is written as no engine. */
   const engine = text(fields, 'formEngine')
   /** Leave prompt kept: the stored one while it is on, else `true`. */
@@ -40,6 +45,7 @@ function formValue(fields: IExtrasFields, node: INode): Record<string, unknown> 
     ...rest,
     model,
     ...(engine === '' || engine === FORM_ENGINE_BUILTIN ? {} : { engine }),
+    ...formSwitch(fields),
     ...(fields.formLeavePrompt === true ? { leavePrompt: prompt } : {})
   }
 }

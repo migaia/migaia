@@ -2312,6 +2312,18 @@
       "origin": "project"
     },
     {
+      "key": "helper:extras-form",
+      "kind": "helper",
+      "id": "extras-form",
+      "path": "helpers/extras-form.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/helpers/extras-form.ts",
+        "line": 68,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
       "key": "helper:fragment-param-commit",
       "kind": "helper",
       "id": "fragment-param-commit",
@@ -2498,7 +2510,7 @@
       "path": "helpers/extras-section-specs.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/extras-section-specs.ts",
-        "line": 93,
+        "line": 84,
         "column": 16
       },
       "origin": "project"
@@ -2762,7 +2774,7 @@
       "path": "helpers/extras-patch.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/extras-patch.ts",
-        "line": 101,
+        "line": 107,
         "column": 16
       },
       "origin": "project"
@@ -2894,7 +2906,7 @@
       "path": "helpers/extras-fields.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/extras-fields.ts",
-        "line": 93,
+        "line": 121,
         "column": 16
       },
       "origin": "project"
@@ -26535,6 +26547,11 @@
       "type": "uses-helper"
     },
     {
+      "from": "helper:extras-form",
+      "to": "helper:extras-fields",
+      "type": "uses-helper"
+    },
+    {
       "from": "helper:fragment-param-commit",
       "to": "helper:fragment-param-fields",
       "type": "uses-helper"
@@ -26597,6 +26614,11 @@
     {
       "from": "helper:extras-section-specs",
       "to": "helper:agent-layer",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:extras-section-specs",
+      "to": "helper:extras-form",
       "type": "uses-helper"
     },
     {
@@ -26697,6 +26719,11 @@
     {
       "from": "helper:extras-patch",
       "to": "helper:extras-fields",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:extras-patch",
+      "to": "helper:extras-form",
       "type": "uses-helper"
     },
     {

@@ -13,6 +13,13 @@ export type IExtrasValue = string | boolean
 /** Layer extras field values keyed by field name. */
 export type IExtrasFields = Readonly<Record<string, IExtrasValue>>
 
+/** Trimmed text of field `name`; empty for a switch or a missing field. */
+export function fieldText(fields: IExtrasFields, name: string): string {
+  /** Stored value. */
+  const value = fields[name]
+  return typeof value === 'string' ? value.trim() : ''
+}
+
 /** Field defaults: a motion lasts 180 ms, a hook runs every 1000 ms. */
 export const EXTRAS_DEFAULTS = {
   motionDuration: '180',
@@ -39,6 +46,26 @@ function bindingSource(binding: unknown): string {
   if (typeof record.store === 'string') return record.store
   if (typeof record.derive === 'string') return `${DERIVE_PREFIX}${record.derive}`
   return ''
+}
+
+/** Fields shown by each branch of a form, keyed by branch name. */
+type IFormBranches = Readonly<Record<string, readonly string[]>>
+
+/** Text of `branches` as typed: `branch: field, field; branch:`. */
+function branchesText(branches: IFormBranches | undefined): string {
+  return Object.entries(branches ?? {})
+    .map(([branch, names]) => `${branch}:${names.length > 0 ? ` ${names.join(', ')}` : ''}`)
+    .join('; ')
+}
+
+/** Discriminator and branch fields of `node` as the inspector shows them. */
+export function formSwitchFields(node: INode): IExtrasFields {
+  /** Stored discriminator. */
+  const discriminator = node.form?.discriminator
+  return {
+    formDiscriminator: typeof discriminator === 'string' ? discriminator : '',
+    formBranches: branchesText(node.form?.branches as IFormBranches | undefined)
+  }
 }
 
 /** Selected field of a binding, or an empty text. */
@@ -72,6 +99,7 @@ export function nodeExtrasFields(node: INode): IExtrasFields {
     formModel: typeof node.form?.model === 'string' ? node.form.model : '',
     formEngine: typeof node.form?.engine === 'string' ? node.form.engine : FORM_ENGINE_BUILTIN,
     formLeavePrompt: node.form?.leavePrompt !== undefined && node.form.leavePrompt !== false,
+    ...formSwitchFields(node),
     whenStore: bindingSource(node.when),
     whenField: bindingSelect(node.when),
     tplRowSubscribe: node.template?.rowSubscribe === true,

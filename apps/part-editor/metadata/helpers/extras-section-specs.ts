@@ -5,6 +5,7 @@
 import { defineHelper } from '@migaia/part-host'
 import type { studioMessages } from '../messages/studio.ts'
 import { AGENT_SECTION } from './agent-layer.ts'
+import { FORM_SECTION } from './extras-form.ts'
 import type { ExtrasSection } from './extras-apply.ts'
 
 /** Message key of a catalog text (both locales share the keys). */
@@ -59,17 +60,7 @@ export const SECTIONS: readonly ISectionSpec[] = [
       { field: 'hookInterval', control: 'number', label: 'hookInterval' }
     ]
   },
-  {
-    key: 'form',
-    testId: 'inspector-form',
-    title: 'formTitle',
-    hasApply: true,
-    fields: [
-      { field: 'formModel', control: 'text', label: 'formModel', hint: 'formModelPlaceholder' },
-      { field: 'formEngine', control: 'select', label: 'formEngine' },
-      { field: 'formLeavePrompt', control: 'switch', label: 'formLeavePrompt' }
-    ]
-  },
+  FORM_SECTION,
   {
     key: 'when',
     testId: 'inspector-when',
