@@ -5,6 +5,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { switchPage } from '../metadata/effects/switch-page.ts'
 import { barProblems } from '../metadata/helpers/bar-status.ts'
 import { studioMessages } from '../metadata/messages/studio.ts'
 import type { IPage } from '../metadata/types.ts'
@@ -44,9 +45,44 @@ describe('problem rows', () => {
     ])
   })
 
-  it('jump through their effect', () => {
+  it('open the page, then select the node, as two declared steps', () => {
     /** Editor page source. */
     const source = readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
-    expect(source).toContain('"effect": "jump-to-problem"')
+    /** Steps of the jump button. */
+    const steps = JSON.parse(
+      source
+        .slice(source.indexOf('"testId": "editor-problem-jump"'))
+        .match(/"steps": (\[[\s\S]*?\n\s*\])/)?.[1] ?? '[]'
+    ) as readonly { readonly effect?: string }[]
+    expect(steps.map((step) => step.effect)).toEqual(['switch-page', 'select-node'])
+  })
+
+  it('keep the open page and its undo history when the problem is on it', async () => {
+    /** Draft of the open page, with one undo entry. */
+    let draft = {
+      page: { id: 'orders', root: { id: 'root' } },
+      selected: 'root',
+      past: [1],
+      future: []
+    }
+    /** Calls the effect makes to the dev server. */
+    const calls: string[] = []
+    await switchPage({
+      detail: { pageId: 'orders' },
+      stores: {
+        draft: {
+          get: () => draft,
+          update: (next: (d: typeof draft) => typeof draft) => (draft = next(draft))
+        },
+        project: {
+          get: () => ({ projectId: 'p', state: { pages: [draft.page] } }),
+          update: () => {}
+        },
+        ui: { get: () => ({}), update: () => {} }
+      },
+      resources: { 'dev-server': { getNodeCode: async () => (calls.push('code'), { code: '' }) } }
+    } as never)
+    expect(draft.past).toEqual([1])
+    expect(calls).toEqual([])
   })
 })
