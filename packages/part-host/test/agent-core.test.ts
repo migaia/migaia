@@ -338,6 +338,8 @@ describe('agent-first core: addresses, loc, find, catalog, contracts, schema, an
       true
     )
     expect(existsSync(join(root, 'effects/new-action.ts'))).toBe(false)
+    // The dry-run result names the file in the real project, not in the discarded copy.
+    expect((dry.result as { readonly file: string }).file).toBe(join(root, 'effects/new-action.ts'))
 
     // 2. Real createUnit writes typed stub.
     const created = createUnit(root, {
