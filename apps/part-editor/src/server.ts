@@ -30,6 +30,7 @@ import { AssetSigner, expiryOf } from './asset-url.ts'
 import { CatalogWorkspaceManager } from './catalog-workspace.ts'
 import { CatalogLink, isForwardable, originAllowed, type ICatalogAnswer } from './forward.ts'
 import { notFound } from './not-found.ts'
+import { previewUnavailable } from './preview-fallback.ts'
 import { clearCookie, sessionOf, setCookie, slideHeaders } from './session.ts'
 import {
   API_PREFIX,
@@ -44,7 +45,6 @@ import {
   LOCALE_STORAGE_KEY,
   OPENING_EDITOR_TEXT,
   PREVIEW_PREFIX,
-  PREVIEW_UNAVAILABLE_HTML,
   ServerText,
   devPageHtml,
   pageHtml
@@ -793,7 +793,7 @@ export class EditorServer {
         address
       )
       if (livePreview !== null) return livePreview
-      return this.#proxyCatalogPreview(url, session, address)
+      return this.#proxyCatalogPreview(request, url, session, address)
     }
     return notFound()
   }
@@ -959,14 +959,16 @@ export class EditorServer {
   }
 
   /** Proxies `/__preview/*` to the catalog-hosted project preview when no `--dev-server` is set. */
-  async #proxyCatalogPreview(url: URL, session: ISession, address: string): Promise<Response> {
+  async #proxyCatalogPreview(
+    request: Request,
+    url: URL,
+    session: ISession,
+    address: string
+  ): Promise<Response> {
     /** Upstream preview URL configured for the project in the catalog. */
     const base = await this.#resolveCatalogPreviewUrl(session, address)
     if (base === null) {
-      return new Response(PREVIEW_UNAVAILABLE_HTML, {
-        status: 200,
-        headers: { 'content-type': 'text/html; charset=utf-8' }
-      })
+      return previewUnavailable(request)
     }
     /** Sub-path below `/__preview`. */
     const suffix =
@@ -980,10 +982,7 @@ export class EditorServer {
       upstream = await fetch(target)
     } catch (error) {
       this.#reportError('proxyCatalogPreview', error)
-      return new Response(PREVIEW_UNAVAILABLE_HTML, {
-        status: 200,
-        headers: { 'content-type': 'text/html; charset=utf-8' }
-      })
+      return previewUnavailable(request)
     }
     /** Filtered response headers returned to the browser. */
     const responseHeaders = new Headers()

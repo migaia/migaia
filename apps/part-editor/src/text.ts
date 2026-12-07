@@ -117,6 +117,13 @@ export const PAGE_CSS =
 export const PREVIEW_UNAVAILABLE_HTML =
   '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Preview unavailable</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:oklch(0.17 0.02 260);color:oklch(0.95 0.006 250)}main{max-width:420px;padding:24px;border:1px solid oklch(0.28 0.02 260);border-radius:10px;background:oklch(0.2 0.02 260)}h1{margin:0 0 8px;font-size:15px}p{margin:0;font-size:13px;color:oklch(0.7 0.015 255)}</style></head><body><main data-testid="preview-unavailable"><h1>Project preview not running</h1><p>Start a project dev server or publish a dev build to preview live pages.</p></main></body></html>'
 
+/**
+ * Plain answer to a preview script, style or module request while the project preview is down. It
+ * is not HTML, so the browser reports a load failure the preview client retries, not a MIME type
+ * error. Read by `previewUnavailable`.
+ */
+export const PREVIEW_UNAVAILABLE_TEXT = 'Project preview not running'
+
 /** Inline zero-FOUC bootstrap script applying persisted theme before first paint. */
 const THEME_INIT_SCRIPT = `(function(){try{var k='${THEME_STORAGE_KEY}';var v=localStorage.getItem(k)||'system';var d=v==='dark'||(v==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);var t=d?'dark':'light';document.documentElement.dataset.theme=t;document.documentElement.classList.toggle('dark',d)}catch(e){}})()`
 
