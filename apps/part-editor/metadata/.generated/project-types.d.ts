@@ -56,6 +56,7 @@ export type IProjectEffectId =
   | 'sync-remote'
   | 'integrations-action'
   | 'graph-agent-event'
+  | 'undo-change'
   | 'select-node'
   | 'hover-node'
   | 'set-theme'
@@ -102,6 +103,7 @@ export type IProjectEffectId =
   | 'set-fragment-param'
   | 'report-viewing'
   | 'save-store'
+  | 'pull-changes'
   | 'apply-preset-block'
   | 'data-generate'
   | 'apply-state'
@@ -406,6 +408,12 @@ export type IProjectResourceMap = {
     readonly reportViewing: (
       args?: IProjectModel_studio_project
     ) => Promise<IProjectModel_studio_result>
+    readonly listChanges: (
+      args?: IProjectModel_studio_project
+    ) => Promise<IProjectModel_studio_result>
+    readonly undoChange: (
+      args?: IProjectModel_studio_project
+    ) => Promise<IProjectModel_studio_result>
     readonly writePage: (
       args?: IProjectModel_studio_project
     ) => Promise<IProjectModel_studio_result>
@@ -494,6 +502,8 @@ export type IProjectUnitExports = {
     | 'adoptRevision'
     | 'remoteRevision'
     | 'agentActivity'
+    | 'listChanges'
+    | 'undoChange'
     | 'reportViewing'
     | 'pointAgent'
     | 'isWriting'
@@ -515,6 +525,7 @@ export type IProjectUnitExports = {
   readonly 'effect:sync-remote': 'syncRemote'
   readonly 'effect:integrations-action': 'toggleProjectIntegration'
   readonly 'effect:graph-agent-event': 'graphAgentEvent'
+  readonly 'effect:undo-change': 'undoChange'
   readonly 'effect:select-node': 'selectNode'
   readonly 'effect:hover-node': 'hoverNode'
   readonly 'effect:set-theme': 'resolveThemeMode' | 'applyThemeToDocument' | 'setTheme'
@@ -561,6 +572,7 @@ export type IProjectUnitExports = {
   readonly 'effect:set-fragment-param': 'setFragmentParam'
   readonly 'effect:report-viewing': 'reportViewing'
   readonly 'effect:save-store': 'saveStore'
+  readonly 'effect:pull-changes': 'pullChanges'
   readonly 'effect:apply-preset-block': 'applyPresetBlock'
   readonly 'effect:data-generate': 'dataGenerate'
   readonly 'effect:apply-state': 'applyState'
@@ -1072,6 +1084,17 @@ export type IProjectEffectContextMap = {
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
   }
+  readonly 'undo-change': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: {
+      readonly project: IStoreHandle<IProjectStoreState_project>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+    }
+    readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
   readonly 'select-node': {
     readonly detail: IProjectModel_studio_action
     readonly stores: {
@@ -1533,6 +1556,17 @@ export type IProjectEffectContextMap = {
     readonly signal?: AbortSignal
   }
   readonly 'save-store': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: {
+      readonly project: IStoreHandle<IProjectStoreState_project>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+    }
+    readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
+  readonly 'pull-changes': {
     readonly detail: IProjectModel_studio_action
     readonly stores: {
       readonly project: IStoreHandle<IProjectStoreState_project>

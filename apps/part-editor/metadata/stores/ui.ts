@@ -51,6 +51,21 @@ export type IAgentActivityItem = {
   readonly ts: number
 }
 
+/** One revision of a hosted project as the catalog lists it (`GET …/tree/changes`). */
+export type IProjectChange = {
+  readonly rev: number
+  /** `human`, `agent` or `generator`; null on revisions stored before it was kept. */
+  readonly authorKind: string | null
+  readonly actor: string
+  readonly at: string
+  readonly changed: readonly string[]
+  readonly deleted: readonly string[]
+  /** True while undo still applies: no later revision touched the same files. */
+  readonly undoable: boolean
+  /** Revision this one undid, when it is an undo. */
+  readonly undoOf?: number
+}
+
 /** JSON cell props typed for one column of one table, not yet written. */
 export type IColumnCellDraft = {
   readonly nodeId: string
@@ -176,6 +191,10 @@ export type IUiState = {
   readonly agentCursor?: number
   /** Page and selection last told to the agent, as a key; absent before the first report. */
   readonly viewingSent?: string
+  /** Latest revisions of a hosted project, newest first; empty in local dev. */
+  readonly changes: readonly IProjectChange[]
+  /** Catalog revision `changes` was read at; absent until read, or after an undo to read again. */
+  readonly changesRev?: number
   readonly writeStatus: IWriteStatus
   readonly pendingWrites: number
   readonly pendingWriteAt: number | undefined
@@ -292,6 +311,7 @@ export const initial: IUiState = {
   agentPulse: [],
   agentFocus: [],
   agentActivity: [],
+  changes: [],
   writeStatus: { phase: 'idle' },
   pendingWrites: 0,
   pendingWriteAt: undefined,

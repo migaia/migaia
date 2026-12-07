@@ -90,10 +90,11 @@ describe('agent map controls', () => {
           agentActivity: [
             { type: 'read', tool: 'read_page', addresses: ['page:orders'], ts: 1 },
             { type: 'edit', tool: 'set_prop', addresses: ['node:a', 'node:b'], ts: 1 }
-          ]
+          ],
+          changes: []
         }
       }),
-      computeAgentMapView({ ui: { agentFocus: [], agentActivity: [] } })
+      computeAgentMapView({ ui: { agentFocus: [], agentActivity: [], changes: [] } })
     ]).toEqual([
       {
         hasFocus: true,
@@ -102,9 +103,18 @@ describe('agent map controls', () => {
         activityRows: [
           { key: 'read_page-1-0', tool: 'read_page', addresses: 'page:orders' },
           { key: 'set_prop-1-1', tool: 'set_prop', addresses: 'node:a, node:b' }
-        ]
+        ],
+        hasChanges: false,
+        changeRows: []
       },
-      { hasFocus: false, focusText: '', hasActivity: false, activityRows: [] }
+      {
+        hasFocus: false,
+        focusText: '',
+        hasActivity: false,
+        activityRows: [],
+        hasChanges: false,
+        changeRows: []
+      }
     ])
   })
 
@@ -162,6 +172,41 @@ describe('agent map controls', () => {
                     [
                       ['shadcn:text', 'truncate text-foreground', []],
                       ['shadcn:text', 'truncate text-muted-foreground', []]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            'shadcn:stack',
+            'grid',
+            [
+              ['shadcn:text', 'text-[11px] font-medium text-muted-foreground', []],
+              [
+                'shadcn:stack',
+                'grid text-[11px]',
+                [
+                  [
+                    'shadcn:stack',
+                    'rounded border border-border bg-card px-2 py-1 font-mono',
+                    [
+                      [
+                        'shadcn:stack',
+                        'grid min-w-0',
+                        [
+                          [
+                            'shadcn:stack',
+                            undefined,
+                            [
+                              ['shadcn:text', 'rounded bg-primary/15 px-1 text-primary', []],
+                              ['shadcn:text', 'truncate text-foreground', []]
+                            ]
+                          ],
+                          ['shadcn:text', 'truncate text-muted-foreground', []]
+                        ]
+                      ],
+                      ['shadcn:button', undefined, []]
                     ]
                   ]
                 ]

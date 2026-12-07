@@ -26,6 +26,9 @@
               },
               {
                 "effect": "report-viewing"
+              },
+              {
+                "effect": "pull-changes"
               }
             ]
           }
@@ -19503,6 +19506,159 @@
                                           "variant": "inherit",
                                           "text": {
                                             "$item": "addresses"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "id": "agent-map-changes",
+                            "part": "shadcn:stack",
+                            "className": "grid",
+                            "data": {
+                              "testid": "graph-changes"
+                            },
+                            "when": {
+                              "derive": "agent-map-view",
+                              "select": "hasChanges"
+                            },
+                            "props": {
+                              "gap": "1"
+                            },
+                            "children": [
+                              {
+                                "id": "agent-map-changes-title",
+                                "part": "shadcn:text",
+                                "className": "text-[11px] font-medium text-muted-foreground",
+                                "props": {
+                                  "variant": "inherit",
+                                  "text": {
+                                    "$t": "studio:graphChanges"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "agent-map-change-list",
+                                "part": "shadcn:stack",
+                                "className": "grid text-[11px]",
+                                "aria": {
+                                  "role": "list"
+                                },
+                                "props": {
+                                  "gap": "1"
+                                },
+                                "template": {
+                                  "rows": {
+                                    "derive": "agent-map-view",
+                                    "select": "changeRows"
+                                  },
+                                  "itemKey": "key"
+                                },
+                                "children": [
+                                  {
+                                    "id": "agent-map-change",
+                                    "part": "shadcn:stack",
+                                    "className": "rounded border border-border bg-card px-2 py-1 font-mono",
+                                    "aria": {
+                                      "role": "listitem"
+                                    },
+                                    "data": {
+                                      "testid": "graph-change"
+                                    },
+                                    "props": {
+                                      "direction": "row",
+                                      "align": "center",
+                                      "justify": "between",
+                                      "gap": "2"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "agent-map-change-text",
+                                        "part": "shadcn:stack",
+                                        "className": "grid min-w-0",
+                                        "props": {
+                                          "gap": "0"
+                                        },
+                                        "children": [
+                                          {
+                                            "id": "agent-map-change-head",
+                                            "part": "shadcn:stack",
+                                            "props": {
+                                              "direction": "row",
+                                              "align": "center",
+                                              "gap": "1"
+                                            },
+                                            "children": [
+                                              {
+                                                "id": "agent-map-change-agent",
+                                                "part": "shadcn:text",
+                                                "className": "rounded bg-primary/15 px-1 text-primary",
+                                                "when": {
+                                                  "$item": "agent"
+                                                },
+                                                "props": {
+                                                  "variant": "inherit",
+                                                  "text": {
+                                                    "$t": "studio:graphChangeByAgent"
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "id": "agent-map-change-title",
+                                                "part": "shadcn:text",
+                                                "className": "truncate text-foreground",
+                                                "props": {
+                                                  "variant": "inherit",
+                                                  "text": {
+                                                    "$item": "title"
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "id": "agent-map-change-files",
+                                            "part": "shadcn:text",
+                                            "className": "truncate text-muted-foreground",
+                                            "props": {
+                                              "variant": "inherit",
+                                              "text": {
+                                                "$item": "files"
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "id": "agent-map-change-undo",
+                                        "part": "shadcn:button",
+                                        "when": {
+                                          "$item": "undoable"
+                                        },
+                                        "props": {
+                                          "size": "xs",
+                                          "variant": "outline",
+                                          "testId": "graph-change-undo",
+                                          "label": {
+                                            "$t": "studio:graphUndoChange"
+                                          }
+                                        },
+                                        "on": {
+                                          "press": {
+                                            "steps": [
+                                              {
+                                                "effect": "undo-change",
+                                                "args": {
+                                                  "rev": {
+                                                    "$item": "rev"
+                                                  }
+                                                }
+                                              }
+                                            ]
                                           }
                                         }
                                       }

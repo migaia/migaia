@@ -203,6 +203,44 @@ export async function agentActivity(
 }
 
 /**
+ * Latest revisions of the hosted project with their author kind, newest first (`GET
+ * /__part/changes`); the editor server reads them from the catalog.
+ */
+export async function listChanges(
+  args: { readonly project: string },
+  opCtx: IResourceOpContext
+): Promise<{ readonly items?: readonly unknown[] }> {
+  const url = partApiUrl(`/__part/changes?project=${encodeURIComponent(args.project)}`)
+  const res = await opCtx.http.request<{ readonly items?: readonly unknown[] }>(url, {
+    signal: opCtx.signal
+  })
+  return res.data
+}
+
+/**
+ * Takes back revision `args.rev` (`POST /__part/changes/undo`): the catalog commits a revision
+ * giving back what it changed. A refusal (a later revision touched the same files, or no write
+ * permission) comes back as `ok: false` with its reason.
+ */
+export async function undoChange(args: {
+  readonly project: string
+  readonly rev: number
+}): Promise<{ readonly ok: boolean; readonly error?: string }> {
+  const res = await fetch(
+    partApiUrl(`/__part/changes/undo?project=${encodeURIComponent(args.project)}`),
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ rev: args.rev })
+    }
+  )
+  if (res.ok) return { ok: true }
+  /** Refusal body, when the server sent one. */
+  const body = (await res.json().catch(() => ({}))) as { readonly error?: unknown }
+  return { ok: false, error: refusalText(body.error, res.status) }
+}
+
+/**
  * Tells the agent the page and selected addresses the person views (`POST /__part/agent/viewing`):
  * kept by the local dev server or, for a hosted project, by the catalog. `ok` is false when the
  * server did not keep it, so the caller sends it again.
@@ -629,6 +667,8 @@ export default defineResource({
     agentActivity: 'agentActivity',
     pointAgent: 'pointAgent',
     reportViewing: 'reportViewing',
+    listChanges: 'listChanges',
+    undoChange: 'undoChange',
     writePage: 'writePage',
     writeStore: 'writeStore',
     getNodeCode: 'getNodeCode',
@@ -652,6 +692,8 @@ export default defineResource({
     agentActivity: { input: 'studio-project', output: 'studio-result' },
     pointAgent: { input: 'studio-action', output: 'studio-result' },
     reportViewing: { input: 'studio-project', output: 'studio-result' },
+    listChanges: { input: 'studio-project', output: 'studio-result' },
+    undoChange: { input: 'studio-project', output: 'studio-result' },
     writePage: { input: 'studio-project', output: 'studio-result' },
     writeStore: { input: 'studio-action', output: 'studio-result' },
     getNodeCode: { input: 'studio-project', output: 'studio-result' },

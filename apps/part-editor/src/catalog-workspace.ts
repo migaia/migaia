@@ -98,17 +98,25 @@ type ITreeEntry = {
 /** Code of a refused page write based before another author changed the page (HTTP 409). */
 const PAGE_CONFLICT = 'PAGE_CONFLICT'
 
-/** Presence notes the editor and its preview post, by local path, to their catalog route. */
+/**
+ * Requests the catalog answers for the editor, by local path, to their catalog route: presence
+ * notes the editor and its preview post, and the undo of one revision.
+ */
 const PRESENCE_POSTS: ReadonlyMap<string, string> = new Map([
   ['/__part/agent/focus', 'agent/focus'],
   ['/__part/agent/viewing', 'agent/viewing'],
-  ['/__part/preview/problem', 'preview/problem']
+  ['/__part/preview/problem', 'preview/problem'],
+  ['/__part/changes/undo', 'tree/undo']
 ])
 
-/** Presence feeds the editor reads from a cursor, by local path, to their catalog route. */
+/**
+ * Feeds the editor reads from the catalog, by local path, to their catalog route: presence read
+ * from a cursor, and the latest changes with their author.
+ */
 const PRESENCE_READS: ReadonlyMap<string, string> = new Map([
   ['/__part/agent/activity', 'agent/activity'],
-  ['/__part/preview/problems', 'preview/problems']
+  ['/__part/preview/problems', 'preview/problems'],
+  ['/__part/changes', 'tree/changes']
 ])
 
 /**

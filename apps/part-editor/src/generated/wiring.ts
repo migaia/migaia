@@ -26,6 +26,8 @@ import {
   agentActivity as op_dev_server_agentActivity,
   pointAgent as op_dev_server_pointAgent,
   reportViewing as op_dev_server_reportViewing,
+  listChanges as op_dev_server_listChanges,
+  undoChange as op_dev_server_undoChange,
   writePage as op_dev_server_writePage,
   writeStore as op_dev_server_writeStore,
   getNodeCode as op_dev_server_getNodeCode,
@@ -89,6 +91,7 @@ import { selectNode as effect_select_node } from '../../metadata/effects/select-
 import { syncRemote as effect_sync_remote } from '../../metadata/effects/sync-remote.ts'
 import { pullAgentActivity as effect_pull_agent_activity } from '../../metadata/effects/pull-agent-activity.ts'
 import { reportViewing as effect_report_viewing } from '../../metadata/effects/report-viewing.ts'
+import { pullChanges as effect_pull_changes } from '../../metadata/effects/pull-changes.ts'
 import { switchTarget as effect_switch_target } from '../../metadata/effects/switch-target.ts'
 import { switchPage as effect_switch_page } from '../../metadata/effects/switch-page.ts'
 import { switchRouter as effect_switch_router } from '../../metadata/effects/switch-router.ts'
@@ -146,6 +149,7 @@ import { graphCopyAddress as effect_graph_copy_address } from '../../metadata/ef
 import { graphDepthChange as effect_graph_depth_change } from '../../metadata/effects/graph-depth-change.ts'
 import { graphPointAgent as effect_graph_point_agent } from '../../metadata/effects/graph-point-agent.ts'
 import { graphClearFocus as effect_graph_clear_focus } from '../../metadata/effects/graph-clear-focus.ts'
+import { undoChange as effect_undo_change } from '../../metadata/effects/undo-change.ts'
 import { graphAgentEvent as effect_graph_agent_event } from '../../metadata/effects/graph-agent-event.ts'
 import { setGraphQuery as effect_set_graph_query } from '../../metadata/effects/set-graph-query.ts'
 import { applyI18nText as effect_apply_i18n_text } from '../../metadata/effects/apply-i18n-text.ts'
@@ -190,6 +194,8 @@ export const resource_dev_server = {
   agentActivity: (args?: unknown) => runResourceWrite([], op_dev_server_agentActivity, args),
   pointAgent: (args?: unknown) => runResourceWrite([], op_dev_server_pointAgent, args),
   reportViewing: (args?: unknown) => runResourceWrite([], op_dev_server_reportViewing, args),
+  listChanges: (args?: unknown) => runResourceWrite([], op_dev_server_listChanges, args),
+  undoChange: (args?: unknown) => runResourceWrite([], op_dev_server_undoChange, args),
   writePage: (args?: unknown) => runResourceWrite([], op_dev_server_writePage, args),
   writeStore: (args?: unknown) => runResourceWrite([], op_dev_server_writeStore, args),
   getNodeCode: (args?: unknown) => runResourceWrite([], op_dev_server_getNodeCode, args),
@@ -283,6 +289,7 @@ const sel_ui_agentPulse = (s: IState_ui) => s.agentPulse
 const sel_ui_agentFocus = (s: IState_ui) => s.agentFocus
 const sel_ui_agentActivity = (s: IState_ui) => s.agentActivity
 const sel_ui_resolvedTheme = (s: IState_ui) => s.resolvedTheme
+const sel_ui_changes = (s: IState_ui) => s.changes
 const sel_ui_bindingPicker = (s: IState_ui) => s.bindingPicker
 const sharedDerive_presets_view = new SharedDeriveResult()
 export function useDerive_presets_view(params?: Readonly<Record<string, unknown>>) {
@@ -2075,19 +2082,32 @@ const sharedDerive_agent_map_view = new SharedDeriveResult()
 export function useDerive_agent_map_view(params?: Readonly<Record<string, unknown>>) {
   const read_ui_agentFocus = useSelect(store_ui, sel_ui_agentFocus)
   const read_ui_agentActivity = useSelect(store_ui, sel_ui_agentActivity)
+  const read_ui_changes = useSelect(store_ui, sel_ui_changes)
   return useMemo(
     () =>
       params === undefined
         ? sharedDerive_agent_map_view.read(
-            [read_ui_agentFocus, read_ui_agentActivity],
-            { ui: { agentFocus: read_ui_agentFocus, agentActivity: read_ui_agentActivity } },
+            [read_ui_agentFocus, read_ui_agentActivity, read_ui_changes],
+            {
+              ui: {
+                agentFocus: read_ui_agentFocus,
+                agentActivity: read_ui_agentActivity,
+                changes: read_ui_changes
+              }
+            },
             compute_agent_map_view as any
           )
         : (compute_agent_map_view as any)(
-            { ui: { agentFocus: read_ui_agentFocus, agentActivity: read_ui_agentActivity } },
+            {
+              ui: {
+                agentFocus: read_ui_agentFocus,
+                agentActivity: read_ui_agentActivity,
+                changes: read_ui_changes
+              }
+            },
             params
           ),
-    [read_ui_agentFocus, read_ui_agentActivity, params]
+    [read_ui_agentFocus, read_ui_agentActivity, read_ui_changes, params]
   )
 }
 const sharedDerive_binding_picker_view = new SharedDeriveResult()
@@ -2311,6 +2331,15 @@ export const run_report_viewing = (detail?: unknown, signal?: AbortSignal) => {
   return effect_report_viewing({
     detail: detail as never,
     stores: { project: store_project, draft: store_draft, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_pull_changes = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_pull_changes({
+    detail: detail as never,
+    stores: { project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
     raise: raiseAppError,
     signal
@@ -2822,6 +2851,15 @@ export const run_graph_point_agent = (detail?: unknown, signal?: AbortSignal) =>
 }
 export const run_graph_clear_focus = (detail?: unknown, signal?: AbortSignal) => {
   return effect_graph_clear_focus({
+    detail: detail as never,
+    stores: { project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_undo_change = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_undo_change({
     detail: detail as never,
     stores: { project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,

@@ -5,6 +5,7 @@ import {
   run_sync_remote,
   run_pull_agent_activity,
   run_report_viewing,
+  run_pull_changes,
   i18n,
   useDerive_toolbar_view,
   useDerive_editor_bar_view,
@@ -110,6 +111,7 @@ import {
   run_graph_point_agent,
   useDerive_agent_map_view,
   run_graph_clear_focus,
+  run_undo_change,
   run_graph_agent_event,
   run_set_graph_query,
   useDerive_binding_picker_view,
@@ -240,6 +242,8 @@ const Node_remote_watch = memo(function Node_remote_watch() {
       await run_pull_agent_activity(detail)
       if (!mountedRef.current || genRef_check.current !== __gen) return
       await run_report_viewing(detail)
+      if (!mountedRef.current || genRef_check.current !== __gen) return
+      await run_pull_changes(detail)
       if (!mountedRef.current || genRef_check.current !== __gen) return
     } catch (__unhandled) {
       if (!mountedRef.current || genRef_check.current !== __gen) return
@@ -21195,6 +21199,199 @@ const Node_agent_map_activity = memo(function Node_agent_map_activity() {
   )
 })
 
+/** Node "agent-map-changes-title" · part shadcn:text · pages/editor.json */
+const Node_agent_map_changes_title = memo(function Node_agent_map_changes_title() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:graphChanges')}
+      className={'text-[11px] font-medium text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "agent-map-change-agent" · part shadcn:text · pages/editor.json */
+const Node_agent_map_change_agent = memo(function Node_agent_map_change_agent(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  if (!(item as any)?.['agent']) return null
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:graphChangeByAgent')}
+      className={'rounded bg-primary/15 px-1 text-primary'}
+    />
+  )
+})
+
+/** Node "agent-map-change-title" · part shadcn:text · pages/editor.json */
+const Node_agent_map_change_title = memo(function Node_agent_map_change_title(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['title'] as any}
+      className={'truncate text-foreground'}
+    />
+  )
+})
+
+/** Node "agent-map-change-head" · part shadcn:stack · pages/editor.json */
+const Node_agent_map_change_head = memo(function Node_agent_map_change_head(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack direction={'row'} align={'center'} gap={'1'}>
+      <Node_agent_map_change_agent item={item} itemIndex={itemIndex} />
+      <Node_agent_map_change_title item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "agent-map-change-files" · part shadcn:text · pages/editor.json */
+const Node_agent_map_change_files = memo(function Node_agent_map_change_files(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['files'] as any}
+      className={'truncate text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "agent-map-change-text" · part shadcn:stack · pages/editor.json */
+const Node_agent_map_change_text = memo(function Node_agent_map_change_text(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack gap={'0'} className={'grid min-w-0'}>
+      <Node_agent_map_change_head item={item} itemIndex={itemIndex} />
+      <Node_agent_map_change_files item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "agent-map-change-undo" · part shadcn:button · pages/editor.json */
+const Node_agent_map_change_undo = memo(function Node_agent_map_change_undo(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_undo_change({ rev: (item as any)?.['rev'] })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  if (!(item as any)?.['undoable']) return null
+  return (
+    <Part_shadcn_button
+      size={'xs'}
+      variant={'outline'}
+      testId={'graph-change-undo'}
+      label={t('studio:graphUndoChange')}
+      onPress={onPress}
+    />
+  )
+})
+
+const ATTRS_agent_map_change = { role: 'listitem', 'data-testid': 'graph-change' } as const
+/** Node "agent-map-change" · part shadcn:stack · pages/editor.json */
+const Node_agent_map_change = memo(function Node_agent_map_change(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      align={'center'}
+      justify={'between'}
+      gap={'2'}
+      attrs={ATTRS_agent_map_change}
+      className={'rounded border border-border bg-card px-2 py-1 font-mono'}
+    >
+      <Node_agent_map_change_text item={item} itemIndex={itemIndex} />
+      <Node_agent_map_change_undo item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+const ATTRS_agent_map_change_list = { role: 'list' } as const
+/** Node "agent-map-change-list" · part shadcn:stack · pages/editor.json */
+const Node_agent_map_change_list = memo(function Node_agent_map_change_list() {
+  const tplRows = (useDerive_agent_map_view() as any)?.['changeRows']
+  return (
+    <Part_shadcn_stack gap={'1'} attrs={ATTRS_agent_map_change_list} className={'grid text-[11px]'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_agent_map_change
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+const ATTRS_agent_map_changes = { 'data-testid': 'graph-changes' } as const
+/** Node "agent-map-changes" · part shadcn:stack · pages/editor.json */
+const Node_agent_map_changes = memo(function Node_agent_map_changes() {
+  const cond_0 = (useDerive_agent_map_view() as any)?.['hasChanges']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack gap={'1'} attrs={ATTRS_agent_map_changes} className={'grid'}>
+      <Node_agent_map_changes_title />
+      <Node_agent_map_change_list />
+    </Part_shadcn_stack>
+  )
+})
+
 /** Node "agent-map-bridge" · part studio:agent-map-bridge · pages/editor.json */
 const Node_agent_map_bridge = memo(function Node_agent_map_bridge() {
   const mountedRef = useRef(true)
@@ -21225,6 +21422,7 @@ const Node_agent_map_panel = memo(function Node_agent_map_panel() {
       <Node_agent_map_actions />
       <Node_agent_map_focus />
       <Node_agent_map_activity />
+      <Node_agent_map_changes />
       <Node_agent_map_bridge />
     </Part_shadcn_stack>
   )
