@@ -516,6 +516,15 @@ function snapshotProjectFiles(root: string, dir: string, out: Map<string, string
 }
 
 /**
+ * Returns the edit result `value` with paths under the dry-run copy `tempRoot` pointing into the
+ * real `projectRoot`, so the agent never sees the discarded copy. The result is plain JSON data.
+ */
+function inProject(value: unknown, tempRoot: string, projectRoot: string): unknown {
+  if (value === undefined) return value
+  return JSON.parse(JSON.stringify(value).replaceAll(tempRoot, projectRoot))
+}
+
+/**
  * Executes `action(tempProjectRoot)` inside an isolated temporary copy of `projectRoot`, returning
  * exact file diffs plus `checkProject` results without touching the original project.
  */
@@ -557,7 +566,7 @@ export async function runDryRunEdit(
     return {
       ok: checkOk,
       dryRun: true,
-      result,
+      result: inProject(result, tempRoot, projectRoot),
       diffs,
       check: { ok: checkOk, problems: graph.problems, findings }
     }
