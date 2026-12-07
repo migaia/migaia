@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 import { readAppClient } from './app-client.ts'
 import { EditorServer } from './server.ts'
+import { stopOnSignal } from './stop-on-signal.ts'
 import { USAGE } from './text.ts'
 
 /** Value after a flag, or undefined. */
@@ -27,14 +28,17 @@ async function main(argv: readonly string[]): Promise<number> {
     console.error(USAGE)
     return 2
   }
-  /** Started server URL. */
-  const url = await new EditorServer({
+  /** Editor server, stopped on Ctrl+C or a kill signal. */
+  const server = new EditorServer({
     service,
     editorOrigin: editorOrigin.replace(/\/$/, ''),
     appClient: readAppClient(flag(argv, '--app-client-file')),
     ...(devServer === undefined ? {} : { devServer: devServer.replace(/\/$/, '') }),
     ...(dev ? { dev: true } : {})
-  }).start(Number(flag(argv, '--port') ?? 0))
+  })
+  /** Started server URL. */
+  const url = await server.start(Number(flag(argv, '--port') ?? 0))
+  stopOnSignal(server, process)
   console.log(JSON.stringify({ url }))
   return 0
 }
