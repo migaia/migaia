@@ -23,6 +23,9 @@
               },
               {
                 "effect": "pull-agent-activity"
+              },
+              {
+                "effect": "report-viewing"
               }
             ]
           }

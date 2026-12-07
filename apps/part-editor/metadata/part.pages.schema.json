@@ -91,6 +91,7 @@
         "edit-add-page",
         "toggle-palette-parent",
         "set-fragment-param",
+        "report-viewing",
         "save-store",
         "apply-preset-block",
         "data-generate",

@@ -196,7 +196,7 @@ describe('what the person views', () => {
     } as never
     await reportViewing(ctx)
     await reportViewing(ctx)
-    expect(sent).toEqual([{ project: 'acme/shop', page: 'home', selected: ['node:home/hero'] }])
+    expect(sent).toEqual([{ project: 'acme/shop', pageId: 'home', selected: ['node:home/hero'] }])
 
     // A refused report is sent again on the next check.
     draft.value = { ...draft.value, multiSelectMode: true, selectedIds: ['a', 'b'] }
@@ -205,8 +205,8 @@ describe('what the person views', () => {
     ok = true
     await reportViewing(ctx)
     expect(sent.slice(1)).toEqual([
-      { project: 'acme/shop', page: 'home', selected: ['node:home/a', 'node:home/b'] },
-      { project: 'acme/shop', page: 'home', selected: ['node:home/a', 'node:home/b'] }
+      { project: 'acme/shop', pageId: 'home', selected: ['node:home/a', 'node:home/b'] },
+      { project: 'acme/shop', pageId: 'home', selected: ['node:home/a', 'node:home/b'] }
     ])
   })
 })

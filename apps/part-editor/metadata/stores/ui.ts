@@ -174,6 +174,8 @@ export type IUiState = {
   readonly agentActivity: readonly IAgentActivityItem[]
   /** Cursor of the hosted agent feed: the last call shown; absent before the first read. */
   readonly agentCursor?: number
+  /** Page and selection last told to the agent, as a key; absent before the first report. */
+  readonly viewingSent?: string
   readonly writeStatus: IWriteStatus
   readonly pendingWrites: number
   readonly pendingWriteAt: number | undefined

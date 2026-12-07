@@ -25,6 +25,7 @@ import {
   adoptRevision as op_dev_server_adoptRevision,
   agentActivity as op_dev_server_agentActivity,
   pointAgent as op_dev_server_pointAgent,
+  reportViewing as op_dev_server_reportViewing,
   writePage as op_dev_server_writePage,
   writeStore as op_dev_server_writeStore,
   getNodeCode as op_dev_server_getNodeCode,
@@ -87,6 +88,7 @@ import { redoDraft as effect_redo } from '../../metadata/effects/redo.ts'
 import { selectNode as effect_select_node } from '../../metadata/effects/select-node.ts'
 import { syncRemote as effect_sync_remote } from '../../metadata/effects/sync-remote.ts'
 import { pullAgentActivity as effect_pull_agent_activity } from '../../metadata/effects/pull-agent-activity.ts'
+import { reportViewing as effect_report_viewing } from '../../metadata/effects/report-viewing.ts'
 import { switchTarget as effect_switch_target } from '../../metadata/effects/switch-target.ts'
 import { switchPage as effect_switch_page } from '../../metadata/effects/switch-page.ts'
 import { switchRouter as effect_switch_router } from '../../metadata/effects/switch-router.ts'
@@ -187,6 +189,7 @@ export const resource_dev_server = {
   adoptRevision: (args?: unknown) => runResourceWrite([], op_dev_server_adoptRevision, args),
   agentActivity: (args?: unknown) => runResourceWrite([], op_dev_server_agentActivity, args),
   pointAgent: (args?: unknown) => runResourceWrite([], op_dev_server_pointAgent, args),
+  reportViewing: (args?: unknown) => runResourceWrite([], op_dev_server_reportViewing, args),
   writePage: (args?: unknown) => runResourceWrite([], op_dev_server_writePage, args),
   writeStore: (args?: unknown) => runResourceWrite([], op_dev_server_writeStore, args),
   getNodeCode: (args?: unknown) => runResourceWrite([], op_dev_server_getNodeCode, args),
@@ -2168,7 +2171,8 @@ export const model_studio_project = {
     page: { type: 'object', default: {} },
     immediate: { type: 'boolean', default: false },
     after: { type: 'number', default: 0 },
-    rev: { type: 'number', default: 0 }
+    rev: { type: 'number', default: 0 },
+    selected: { type: 'array', default: [] }
   }
 } as const
 export const modelOptions_studio_project = {} as const
@@ -2298,6 +2302,15 @@ export const run_pull_agent_activity = (detail?: unknown, signal?: AbortSignal) 
   return effect_pull_agent_activity({
     detail: detail as never,
     stores: { project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_report_viewing = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_report_viewing({
+    detail: detail as never,
+    stores: { project: store_project, draft: store_draft, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
     raise: raiseAppError,
     signal

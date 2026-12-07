@@ -100,6 +100,7 @@ export type IProjectEffectId =
   | 'edit-add-page'
   | 'toggle-palette-parent'
   | 'set-fragment-param'
+  | 'report-viewing'
   | 'save-store'
   | 'apply-preset-block'
   | 'data-generate'
@@ -336,6 +337,7 @@ export type IProjectModel_studio_project = {
   readonly immediate?: boolean
   readonly after?: number
   readonly rev?: number
+  readonly selected?: readonly unknown[]
 }
 export type IProjectModel_studio_result = {
   readonly ok?: boolean
@@ -400,6 +402,9 @@ export type IProjectResourceMap = {
     ) => Promise<IProjectModel_studio_result>
     readonly pointAgent: (
       args?: IProjectModel_studio_action
+    ) => Promise<IProjectModel_studio_result>
+    readonly reportViewing: (
+      args?: IProjectModel_studio_project
     ) => Promise<IProjectModel_studio_result>
     readonly writePage: (
       args?: IProjectModel_studio_project
@@ -489,6 +494,7 @@ export type IProjectUnitExports = {
     | 'adoptRevision'
     | 'remoteRevision'
     | 'agentActivity'
+    | 'reportViewing'
     | 'pointAgent'
     | 'isWriting'
     | 'writePage'
@@ -553,6 +559,7 @@ export type IProjectUnitExports = {
   readonly 'effect:edit-add-page': 'editAddPage'
   readonly 'effect:toggle-palette-parent': 'togglePaletteParent'
   readonly 'effect:set-fragment-param': 'setFragmentParam'
+  readonly 'effect:report-viewing': 'reportViewing'
   readonly 'effect:save-store': 'saveStore'
   readonly 'effect:apply-preset-block': 'applyPresetBlock'
   readonly 'effect:data-generate': 'dataGenerate'
@@ -1506,6 +1513,18 @@ export type IProjectEffectContextMap = {
     readonly stores: {
       readonly draft: IStoreHandle<IProjectStoreState_draft>
       readonly project: IStoreHandle<IProjectStoreState_project>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+    }
+    readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
+  readonly 'report-viewing': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: {
+      readonly project: IStoreHandle<IProjectStoreState_project>
+      readonly draft: IStoreHandle<IProjectStoreState_draft>
       readonly ui: IStoreHandle<IProjectStoreState_ui>
     }
     readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }

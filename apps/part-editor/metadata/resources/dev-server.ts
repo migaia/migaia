@@ -203,6 +203,27 @@ export async function agentActivity(
 }
 
 /**
+ * Tells the agent the page and selected addresses the person views (`POST /__part/agent/viewing`):
+ * kept by the local dev server or, for a hosted project, by the catalog. `ok` is false when the
+ * server did not keep it, so the caller sends it again.
+ */
+export async function reportViewing(args: {
+  readonly project: string
+  readonly pageId: string
+  readonly selected: readonly string[]
+}): Promise<{ readonly ok: boolean }> {
+  const res = await fetch(
+    partApiUrl(`/__part/agent/viewing?project=${encodeURIComponent(args.project)}`),
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ page: args.pageId, selected: args.selected })
+    }
+  )
+  return { ok: res.ok }
+}
+
+/**
  * Points the agent at `args.address` (`POST /__part/agent/focus`), or clears the focus when the
  * address is empty: kept by the local dev server or, for a hosted project, by the catalog. A
  * refusal comes back as `ok: false` with its reason.
@@ -607,6 +628,7 @@ export default defineResource({
     adoptRevision: 'adoptRevision',
     agentActivity: 'agentActivity',
     pointAgent: 'pointAgent',
+    reportViewing: 'reportViewing',
     writePage: 'writePage',
     writeStore: 'writeStore',
     getNodeCode: 'getNodeCode',
@@ -629,6 +651,7 @@ export default defineResource({
     adoptRevision: { input: 'studio-project', output: 'studio-void' },
     agentActivity: { input: 'studio-project', output: 'studio-result' },
     pointAgent: { input: 'studio-action', output: 'studio-result' },
+    reportViewing: { input: 'studio-project', output: 'studio-result' },
     writePage: { input: 'studio-project', output: 'studio-result' },
     writeStore: { input: 'studio-action', output: 'studio-result' },
     getNodeCode: { input: 'studio-project', output: 'studio-result' },
