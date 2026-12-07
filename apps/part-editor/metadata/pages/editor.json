@@ -37,7 +37,7 @@
       {
         "id": "toolbar",
         "part": "shadcn:stack",
-        "className": "relative col-span-3 h-12 overflow-visible border-b border-border bg-sidebar px-3 text-xs",
+        "className": "relative col-span-3 h-12 overflow-x-auto overflow-y-hidden border-b border-border bg-sidebar px-3 text-xs [scrollbar-width:none]",
         "props": {
           "direction": "row",
           "gap": "2",
@@ -67,7 +67,7 @@
           {
             "id": "bar-crumbs",
             "part": "shadcn:stack",
-            "className": "min-w-0",
+            "className": "shrink-0",
             "aria": {
               "label": {
                 "$t": "studio:brand"
@@ -1140,7 +1140,7 @@
           {
             "id": "bar-snap-group",
             "part": "shadcn:stack",
-            "className": "shrink-0",
+            "className": "hidden shrink-0 min-[1400px]:flex",
             "props": {
               "testId": "seg-snap"
             },
@@ -1507,7 +1507,7 @@
           {
             "id": "bar-device-width-group",
             "part": "shadcn:stack",
-            "className": "shrink-0",
+            "className": "hidden shrink-0 xl:flex",
             "props": {
               "testId": "seg-device-width"
             },

@@ -1,7 +1,7 @@
 /**
  * Problems in the top bar lead to the node they are about: a graph problem starts with the page
- * file and the node id (`pages/orders.json › orders-table: …`), so its row names that page and
- * node and jumps there on click. A problem that names no page node of the project stays plain text.
+ * file and the node id (`pages/orders.json › orders-table: …`), so its row names that page and node
+ * and jumps there on click. A problem that names no page node of the project stays plain text.
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'

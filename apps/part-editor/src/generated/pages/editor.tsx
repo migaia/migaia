@@ -1339,7 +1339,7 @@ const Node_bar_crumbs = memo(function Node_bar_crumbs() {
       align={'center'}
       element={'nav'}
       attrs={attrs}
-      className={'min-w-0'}
+      className={'shrink-0'}
     >
       <Node_bar_project />
       <Node_bar_project_label />
@@ -1717,7 +1717,7 @@ const Node_bar_snap = memo(function Node_bar_snap() {
 /** Node "bar-snap-group" · part shadcn:stack · pages/editor.json */
 const Node_bar_snap_group = memo(function Node_bar_snap_group() {
   return (
-    <Part_shadcn_stack testId={'seg-snap'} className={'shrink-0'}>
+    <Part_shadcn_stack testId={'seg-snap'} className={'hidden shrink-0 min-[1400px]:flex'}>
       <Node_bar_snap />
     </Part_shadcn_stack>
   )
@@ -2179,7 +2179,7 @@ const Node_bar_device_width = memo(function Node_bar_device_width() {
 /** Node "bar-device-width-group" · part shadcn:stack · pages/editor.json */
 const Node_bar_device_width_group = memo(function Node_bar_device_width_group() {
   return (
-    <Part_shadcn_stack testId={'seg-device-width'} className={'shrink-0'}>
+    <Part_shadcn_stack testId={'seg-device-width'} className={'hidden shrink-0 xl:flex'}>
       <Node_bar_device_width />
     </Part_shadcn_stack>
   )
@@ -3426,7 +3426,7 @@ const Node_toolbar = memo(function Node_toolbar() {
       element={'header'}
       testId={'editor-topbar'}
       className={
-        'relative col-span-3 h-12 overflow-visible border-b border-border bg-sidebar px-3 text-xs'
+        'relative col-span-3 h-12 overflow-x-auto overflow-y-hidden border-b border-border bg-sidebar px-3 text-xs [scrollbar-width:none]'
       }
     >
       <Node_bar_mark />
