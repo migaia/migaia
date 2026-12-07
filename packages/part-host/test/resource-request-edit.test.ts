@@ -80,6 +80,10 @@ describe('set-resource-request', () => {
     expect(config.reads).toEqual(['list', 'recent'])
     expect(config.requests).toEqual({ recent: { method: 'GET', path: '/orders/recent' } })
     expect(exports.has('recentRequest')).toBe(true)
+    // The generated function names its context type, so the module imports it once.
+    expect(
+      orders().match(/import type \{ IResourceOpContext \} from '@migaia\/part-runtime'/g)
+    ).toHaveLength(1)
     expect(orders()).toContain("opCtx.http.request('/orders/recent', { method: 'GET'")
   })
 
