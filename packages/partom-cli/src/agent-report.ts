@@ -123,3 +123,33 @@ export async function fetchDevServerFocus(projectRoot: string): Promise<IDevServ
     )
   }
 }
+
+/**
+ * Two-way agent channel between an MCP server and the people editing the project: `report` sends
+ * one tool call's activity to them (never throws, never blocks the tool), and `focus` reads the
+ * target a person pointed the agent at. A local server uses the project's dev server; a hosted
+ * server passes its own channel.
+ */
+export type IAgentChannel = {
+  readonly report: (activity: IMcpActivityReport) => void
+  readonly focus: () => Promise<IDevServerFocusResponse>
+}
+
+/** Agent channel through the dev server the project names (local MCP next to `partom dev`). */
+export class DevServerAgentChannel implements IAgentChannel {
+  /** Project root whose dev server discovery file or env names the target. */
+  readonly #projectRoot: string
+
+  /** Creates a channel for the dev server of `projectRoot`. */
+  constructor(projectRoot: string) {
+    this.#projectRoot = projectRoot
+  }
+
+  /** Reports one tool call to the dev server, fire-and-forget. */
+  report = (activity: IMcpActivityReport): void => {
+    reportMcpActivity(this.#projectRoot, activity)
+  }
+
+  /** Reads the focus from the dev server; throws `AGENT_DEV_SERVER_UNREACHABLE` without one. */
+  focus = (): Promise<IDevServerFocusResponse> => fetchDevServerFocus(this.#projectRoot)
+}

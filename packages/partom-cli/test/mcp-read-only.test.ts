@@ -66,9 +66,15 @@ describe('read-only MCP serving', () => {
     const root = project()
     /** Read-only tool names. */
     const readOnly = await listed(root, true)
-    for (const name of ['edit_node', 'create_unit', 'remove_unit', 'rename', 'graph_focus'])
+    for (const name of ['edit_node', 'create_unit', 'remove_unit', 'rename'])
       expect(readOnly).not.toContain(name)
-    for (const name of ['graph_overview', 'graph_find', 'catalog_parts', 'project_check'])
+    for (const name of [
+      'graph_overview',
+      'graph_find',
+      'catalog_parts',
+      'project_check',
+      'graph_focus'
+    ])
       expect(readOnly).toContain(name)
     expect(await listed(root, false)).toContain('edit_node')
   })

@@ -45,7 +45,9 @@ import {
   scanProject,
   unitKey
 } from '@migaia/part-host'
-import { fetchDevServerFocus, reportMcpActivity } from './agent-report.ts'
+import { DevServerAgentChannel, type IAgentChannel } from './agent-report.ts'
+import { PartCliErrorCode } from './error-code.ts'
+import { createPartCliError, PartCliText } from './errors.ts'
 
 /** Declarative MCP tool specification returned by `tools/list`. */
 export type IMcpToolDef = {
@@ -411,20 +413,21 @@ function extractActivityAddresses(
 }
 
 /**
- * Executes one named MCP tool against `projectRoot` and, when `report` holds, reports activity
- * fire-and-forget to the dev server the project names. A server apart from any dev server passes
- * `report: false`: the project files then decide no outgoing request.
+ * Executes one named MCP tool against `projectRoot` and reports its activity to `channel`
+ * (fire-and-forget); `graph_focus` reads the channel. The default channel is the dev server the
+ * project names. A server apart from any dev server passes its own channel, or `null` for none: the
+ * project files then decide no outgoing request.
  */
 export async function executeMcpTool(
   projectRoot: string,
   name: string,
   rawArgs: Readonly<Record<string, unknown>> = {},
-  report = true
+  channel: IAgentChannel | null = new DevServerAgentChannel(projectRoot)
 ): Promise<unknown> {
-  const out = await runMcpToolCore(projectRoot, name, rawArgs)
-  if (report && name !== 'graph_focus' && rawArgs.dryRun !== true) {
+  const out = await runMcpToolCore(projectRoot, name, rawArgs, channel)
+  if (channel !== null && name !== 'graph_focus' && rawArgs.dryRun !== true) {
     const extracted = extractActivityAddresses(name, rawArgs, out)
-    reportMcpActivity(projectRoot, {
+    channel.report({
       type: activityKindOfTool(name),
       tool: name,
       addresses: extracted.addresses,
@@ -435,11 +438,12 @@ export async function executeMcpTool(
   return out
 }
 
-/** Core MCP tool dispatcher invoked by `executeMcpTool`. */
+/** Core MCP tool dispatcher invoked by `executeMcpTool`; `graph_focus` reads `channel`. */
 async function runMcpToolCore(
   projectRoot: string,
   name: string,
-  rawArgs: Readonly<Record<string, unknown>>
+  rawArgs: Readonly<Record<string, unknown>>,
+  channel: IAgentChannel | null
 ): Promise<unknown> {
   const dryRun = rawArgs.dryRun === true
 
@@ -581,7 +585,12 @@ async function runMcpToolCore(
     return { ...impact, groupedDirect: groupImpactEdges(impact.direct) }
   }
   if (name === 'graph_focus') {
-    const focusRes = await fetchDevServerFocus(projectRoot)
+    if (channel === null)
+      throw createPartCliError(
+        PartCliErrorCode.mcpToolLocalOnly,
+        PartCliText.mcpToolLocalOnly(name)
+      )
+    const focusRes = await channel.focus()
     if (focusRes.focus === null) return { focus: null, trail: focusRes.trail }
     const impacts: Record<string, unknown> = {}
     for (const addr of focusRes.focus.addresses) {

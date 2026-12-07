@@ -3,6 +3,7 @@
  * `tools/*`, `resources/*`, and `prompts/*` backed by `mcp-tools.ts`.
  */
 import { PartCliErrorCode } from './error-code.ts'
+import { DevServerAgentChannel, type IAgentChannel } from './agent-report.ts'
 import { createPartCliError, PartCliText } from './errors.ts'
 import {
   executeMcpTool,
@@ -25,9 +26,9 @@ export {
 }
 
 /**
- * Tools a read-only server offers: catalog, graph queries, contracts, the project check and the
- * integration list. Writing tools are left out, and so is `graph_focus`, which pushes focus to a
- * local dev server.
+ * Tools a read-only server offers: catalog, graph queries, contracts, the project check, the
+ * integration list, and `graph_focus`, which reads where a person pointed the agent. Writing tools
+ * are left out.
  */
 export const MCP_READ_TOOLS: ReadonlySet<string> = new Set([
   'graph_overview',
@@ -46,7 +47,8 @@ export const MCP_READ_TOOLS: ReadonlySet<string> = new Set([
   'catalog_integrations',
   'project_integrations',
   'contract_get',
-  'project_check'
+  'project_check',
+  'graph_focus'
 ])
 
 /** Tools that change project files; a writer on a remote server may run them. */
@@ -59,19 +61,34 @@ export const MCP_WRITE_TOOLS: ReadonlySet<string> = new Set([
   'edit_integration'
 ])
 
-/** Tools that only make sense next to a local dev server (`graph_focus` reads the editor focus). */
+/**
+ * Tools that need a channel to the editing people: a local dev server, or a channel a hosted server
+ * passes.
+ */
 export const MCP_LOCAL_TOOLS: ReadonlySet<string> = new Set(['graph_focus'])
 
 /**
  * How `handleMcpJsonRpcRequest` serves: `readOnly` offers and runs only `MCP_READ_TOOLS`; `local:
- * false` (a server apart from any dev server) neither offers nor runs `MCP_LOCAL_TOOLS`.
+ * false` (a server apart from any dev server) neither offers nor runs `MCP_LOCAL_TOOLS` unless it
+ * passes `channel`, its own way to exchange focus and activity with the people editing the
+ * project.
  */
-export type IMcpServeOptions = { readonly readOnly?: boolean; readonly local?: boolean }
+export type IMcpServeOptions = {
+  readonly readOnly?: boolean
+  readonly local?: boolean
+  readonly channel?: IAgentChannel
+}
+
+/** Agent channel of a request: the given one, the dev server when local, else none. */
+function channelOf(projectRoot: string, options: IMcpServeOptions): IAgentChannel | null {
+  if (options.channel !== undefined) return options.channel
+  return options.local === false ? null : new DevServerAgentChannel(projectRoot)
+}
 
 /** True when `name` is offered under `options`. */
 function isOffered(name: string, options: IMcpServeOptions): boolean {
   if (options.readOnly === true && !MCP_READ_TOOLS.has(name)) return false
-  return options.local !== false || !MCP_LOCAL_TOOLS.has(name)
+  return options.local !== false || options.channel !== undefined || !MCP_LOCAL_TOOLS.has(name)
 }
 
 /** Incoming JSON-RPC 2.0 request envelope over stdio. */
@@ -214,7 +231,12 @@ export async function handleMcpJsonRpcRequest(
         )
       )
     try {
-      const data = await executeMcpTool(projectRoot, toolName, toolArgs, options.local !== false)
+      const data = await executeMcpTool(
+        projectRoot,
+        toolName,
+        toolArgs,
+        channelOf(projectRoot, options)
+      )
       return {
         jsonrpc: '2.0',
         id,
