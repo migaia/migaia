@@ -17,10 +17,12 @@ export type IErrorCodeSpec = {
 
 /**
  * Field types a `defineModel` field may declare: the values the form runtime knows how to default,
- * parse and validate. Project checks reject any other type.
+ * parse and validate. `enum` holds one of the field's `options`, as text. Project checks reject any
+ * other type.
  */
 export const ModelFieldType = {
   string: 'string',
+  enum: 'enum',
   number: 'number',
   boolean: 'boolean',
   date: 'date',
@@ -42,6 +44,8 @@ export type IModelFieldSpec = {
   readonly min?: number
   readonly max?: number
   readonly pattern?: string
+  /** Values an `enum` field may hold; a form shows them as the items of a select. */
+  readonly options?: readonly string[]
   /** Optional named field validator export `(value, values) => string | undefined`. */
   readonly validator?: string
   /** Optional named display formatter export `(value) => string`. */

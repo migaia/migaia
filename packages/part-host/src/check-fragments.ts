@@ -133,14 +133,26 @@ export function checkModelSchemaContract(
   }
 }
 
-/** Reports each model field whose `type` is not one of `ModelFieldType`. */
+/**
+ * Reports each model field whose `type` is not one of `ModelFieldType`, and each `enum` field that
+ * lists no options.
+ */
 function checkModelFieldTypes(unit: IUnit, findings: IFinding[]): void {
   /** Declared fields of the model. */
-  const fields = (unit.config as { readonly fields?: Readonly<Record<string, { type?: unknown }>> })
-    .fields
+  const fields = (
+    unit.config as {
+      readonly fields?: Readonly<Record<string, { type?: unknown; options?: unknown }>>
+    }
+  ).fields
   for (const [field, spec] of Object.entries(fields ?? {})) {
     /** Declared type of the field. */
     const type = String(spec?.type)
+    if (type === ModelFieldType.enum && !(Array.isArray(spec?.options) && spec.options.length > 0))
+      findings.push({
+        level: 'error',
+        path: unit.path,
+        message: `[${HostErrorCode.MODEL_ENUM_OPTIONS_MISSING}] ${hostErrorText.modelEnumOptionsMissing(field)}`
+      })
     if (Object.hasOwn(ModelFieldType, type)) continue
     findings.push({
       level: 'error',

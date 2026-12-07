@@ -142,8 +142,8 @@ export const coreErrorText = {
 
 /**
  * Messages of the built-in model field rules, per language. A form shows them when a field breaks
- * `required`, `minLength`, `maxLength`, `pattern`, `min` or `max` and the field declares no
- * `message`; `label` is the field label as the page shows it. English is used for any language
+ * `required`, `minLength`, `maxLength`, `pattern`, `min`, `max` or an enum's `options` and declares
+ * no `message`; `label` is the field label as the page shows it. English is used for any language
  * without its own table. Read by `validateModelField`.
  */
 export const formRuleText = {
@@ -159,7 +159,10 @@ export const formRuleText = {
     /** Number below `min`. */
     min: (label: string, n: number): string => `${label} must be at least ${n}`,
     /** Number above `max`. */
-    max: (label: string, n: number): string => `${label} must be at most ${n}`
+    max: (label: string, n: number): string => `${label} must be at most ${n}`,
+    /** Enum value outside `options`. */
+    oneOf: (label: string, options: readonly string[]): string =>
+      `${label} must be one of: ${options.join(', ')}`
   },
   zh: {
     /** Field left empty. */
@@ -173,6 +176,9 @@ export const formRuleText = {
     /** Number below `min`. */
     min: (label: string, n: number): string => `${label}不能小于${n}`,
     /** Number above `max`. */
-    max: (label: string, n: number): string => `${label}不能大于${n}`
+    max: (label: string, n: number): string => `${label}不能大于${n}`,
+    /** Enum value outside `options`. */
+    oneOf: (label: string, options: readonly string[]): string =>
+      `${label}只能是以下之一：${options.join(', ')}`
   }
 } as const

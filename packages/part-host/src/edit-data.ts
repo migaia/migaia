@@ -37,8 +37,8 @@ type IGeneratedNode = Record<string, unknown> & { id: string; part: string }
 type IControlSpec = { readonly part: string; readonly props?: Readonly<Record<string, string>> }
 
 /**
- * Control per model field type. `array` and `object` fields have no single control and are skipped;
- * the result lists them.
+ * Control per model field type. `enum` fields get a select built by `enumControl`; `array` and
+ * `object` fields have no single control and are skipped; the result lists them.
  */
 const CONTROL_BY_TYPE: Readonly<Record<string, IControlSpec>> = {
   string: { part: 'shadcn:input' },
@@ -180,11 +180,12 @@ function fieldGroup(
   used: Set<string>,
   field: string,
   spec: IModelFieldSpec,
-  labelKey: string
+  labelKey: string,
+  optionKeys: readonly string[]
 ): IGeneratedNode | undefined {
   /** Control of the field type. */
   const control = CONTROL_BY_TYPE[spec.type]
-  if (control === undefined) return undefined
+  if (control === undefined && spec.type !== 'enum') return undefined
   return {
     id: allocateId(used, `${field}-group`),
     part: 'shadcn:stack',
@@ -196,12 +197,14 @@ function fieldGroup(
         props: { text: { $t: labelKey } },
         bind: { htmlFor: { $field: field, select: 'controlId' } }
       },
-      {
-        id: allocateId(used, `${field}-control`),
-        field,
-        part: control.part,
-        ...(control.props === undefined ? {} : { props: { ...control.props } })
-      },
+      control === undefined
+        ? enumControl(used, field, spec.options ?? [], optionKeys)
+        : {
+            id: allocateId(used, `${field}-control`),
+            field,
+            part: control.part,
+            ...(control.props === undefined ? {} : { props: { ...control.props } })
+          },
       {
         id: allocateId(used, `${field}-error`),
         part: 'shadcn:field-error',
@@ -209,6 +212,35 @@ function fieldGroup(
           message: { $field: field, select: 'error' },
           errorId: { $field: field, select: 'errorId' }
         }
+      }
+    ]
+  }
+}
+
+/**
+ * Select control of enum field `field`: a trigger, then a list holding one item per option, each
+ * item's text the message key in `optionKeys` at the same index.
+ */
+function enumControl(
+  used: Set<string>,
+  field: string,
+  options: readonly string[],
+  optionKeys: readonly string[]
+): IGeneratedNode {
+  return {
+    id: allocateId(used, `${field}-control`),
+    field,
+    part: 'shadcn:select',
+    children: [
+      { id: allocateId(used, `${field}-trigger`), part: 'shadcn:select-trigger' },
+      {
+        id: allocateId(used, `${field}-options`),
+        part: 'shadcn:select-content',
+        children: options.map((value, i) => ({
+          id: allocateId(used, `${field}-option`),
+          part: 'shadcn:select-item',
+          props: { value, text: { $t: optionKeys[i] } }
+        }))
       }
     ]
   }
@@ -297,11 +329,19 @@ export function executeGenerateForm(
   const unlabelled = Object.keys(request.fields).filter(
     (f) => request.fields[f]?.label === undefined
   )
-  /** Messages to add: the unlabelled fields, then the submit text. */
+  /** Enum fields and each option, in order, whose texts become messages. */
+  const options = Object.entries(request.fields).flatMap(([field, spec]) =>
+    spec.type === 'enum' ? (spec.options ?? []).map((option) => ({ field, option })) : []
+  )
+  /** Messages to add: the unlabelled fields, the enum options, then the submit text. */
   const messages: IGeneratedMessage[] = [
     ...unlabelled.map((field) => ({
       baseKey: `${request.pageId}.${formId}.${field}`,
       text: { en: field }
+    })),
+    ...options.map(({ field, option }) => ({
+      baseKey: `${request.pageId}.${formId}.${field}.${option}`,
+      text: { en: option }
     })),
     { baseKey: `${request.pageId}.${formId}.submit`, text: generatedText.submitLabel }
   ]
@@ -309,6 +349,14 @@ export function executeGenerateForm(
   const written = addGeneratedMessages(projectRoot, messages)
   /** Label key of each unlabelled field. */
   const newKeys = new Map(unlabelled.map((field, i) => [field, written.keys[i] as string]))
+  /** Option message keys of each enum field, in option order. */
+  const optionKeys = new Map<string, string[]>()
+  for (const [i, { field }] of options.entries()) {
+    /** Keys of the field so far. */
+    const keys = optionKeys.get(field) ?? []
+    keys.push(written.keys[unlabelled.length + i] as string)
+    optionKeys.set(field, keys)
+  }
   /** Field groups. */
   const groups: IGeneratedNode[] = []
   /** Fields without a control. */
@@ -319,7 +367,8 @@ export function executeGenerateForm(
       request.used,
       field,
       spec,
-      spec.label ?? (newKeys.get(field) as string)
+      spec.label ?? (newKeys.get(field) as string),
+      optionKeys.get(field) ?? []
     )
     if (group === undefined) skipped.push(field)
     else groups.push(group)

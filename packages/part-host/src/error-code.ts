@@ -192,10 +192,15 @@ export const HostErrorCode = {
    */
   INVALID_MODEL_SCHEMA: 'INVALID_MODEL_SCHEMA',
   /**
-   * A model field declares a `type` the form runtime does not support (for example `enum`). The
+   * A model field declares a `type` the form runtime does not support (for example `color`). The
    * runtime would give it no default, parser or control; the author picks one of the listed types.
    */
   MODEL_FIELD_TYPE_UNKNOWN: 'MODEL_FIELD_TYPE_UNKNOWN',
+  /**
+   * A model field of type `enum` lists no `options`: its select would offer nothing and every
+   * non-empty value would fail validation. The author lists the values the field may hold.
+   */
+  MODEL_ENUM_OPTIONS_MISSING: 'MODEL_ENUM_OPTIONS_MISSING',
   /** A node supplied a named slot not declared on the target fragment. */
   UNKNOWN_SLOT: 'UNKNOWN_SLOT',
   /** A node omitted a slot marked `required: true` on the target fragment. */

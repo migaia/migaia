@@ -342,6 +342,11 @@ export function validateModelField(
   /** Message the field declares for any broken rule, as the page shows it. */
   const declared = spec.message === undefined ? undefined : shownText(text, spec.message)
   if (spec.required === true && isEmptyValue(value)) return declared ?? rules.required(label)
+  if (spec.type === 'enum' && typeof value === 'string' && value !== '') {
+    /** Listed values. */
+    const options = spec.options ?? []
+    if (!options.includes(value)) return declared ?? rules.oneOf(label, options)
+  }
   if (typeof value === 'string' && value.length > 0) {
     if (spec.minLength !== undefined && value.length < spec.minLength) {
       return declared ?? rules.minLength(label, spec.minLength)
