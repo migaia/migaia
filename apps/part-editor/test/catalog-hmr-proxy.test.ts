@@ -189,6 +189,13 @@ describe('EditorServer catalog Vite HMR proxy and rollback', () => {
           ])
           return Response.json({ ok: true })
         }
+        if (url.pathname === '/t/t1/w/acme/p/hmr-app/tree/changes' && req.method === 'GET') {
+          return Response.json({ items: [{ rev: 2, authorKind: 'agent', undoable: true }] })
+        }
+        if (url.pathname === '/t/t1/w/acme/p/hmr-app/tree/undo' && req.method === 'POST') {
+          presencePosts.push(['tree/undo', await req.json()])
+          return Response.json({ code: 'PROJECT_REVISION_CONFLICT' }, { status: 409 })
+        }
         if (url.pathname === '/t/t1/w/acme/p/hmr-app/preview/problems' && req.method === 'GET') {
           return Response.json({ cursor: 1, items: [], after: url.searchParams.get('after') })
         }
@@ -381,6 +388,19 @@ describe('EditorServer catalog Vite HMR proxy and rollback', () => {
         await fetch(`${origin}/__part/preview/problems?after=3`, { headers: { cookie } })
       ).json()
     ).toEqual({ cursor: 1, items: [], after: '3' })
+    // Who changed what, and undo of one revision, come from the catalog too; a refusal keeps its
+    // status.
+    expect(await (await fetch(`${origin}/__part/changes`, { headers: { cookie } })).json()).toEqual(
+      { items: [{ rev: 2, authorKind: 'agent', undoable: true }] }
+    )
+    /** Refused undo. */
+    const undo = await fetch(`${origin}/__part/changes/undo`, {
+      method: 'POST',
+      headers: { cookie, origin: 'http://127.0.0.1', 'content-type': 'application/json' },
+      body: JSON.stringify({ rev: 2 })
+    })
+    expect(undo.status).toBe(409)
+    expect(presencePosts.at(-1)).toEqual(['tree/undo', { rev: 2 }])
 
     // 9. A page write names the revision the editor last adopted. A write based before the agent
     // changed that page is refused and leaves the agent page; one based on it, or a later write
