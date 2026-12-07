@@ -44,6 +44,7 @@
         "apply-i18n-text",
         "remove-node",
         "graph-point-agent",
+        "sync-remote",
         "integrations-action",
         "graph-agent-event",
         "select-node",
@@ -80,6 +81,7 @@
         "apply-layout",
         "insert-node",
         "designer-close",
+        "switch-http",
         "record-paint",
         "publish-build",
         "graph-depth-change",
@@ -169,6 +171,7 @@
                 "surface-view",
                 "palette",
                 "data-builder-view",
+                "project-http-view",
                 "event-chains-view",
                 "editor-bar-view",
                 "code-view",
@@ -610,6 +613,8 @@
             "template-banner",
             "studio:source-row",
             "source-row",
+            "studio:remote-watch",
+            "remote-watch",
             "router:outlet",
             "outlet",
             "router:link",
@@ -678,6 +683,24 @@
         },
         "on": {
           "type": "object"
+        },
+        "partMajor": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "agent": {
+          "type": "object",
+          "required": ["events"],
+          "properties": {
+            "events": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              }
+            },
+            "describe": {}
+          }
         },
         "form": {
           "type": "object",

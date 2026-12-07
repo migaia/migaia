@@ -33,6 +33,7 @@ export type IProjectDeriveId =
   | 'surface-view'
   | 'palette'
   | 'data-builder-view'
+  | 'project-http-view'
   | 'event-chains-view'
   | 'editor-bar-view'
   | 'code-view'
@@ -52,6 +53,7 @@ export type IProjectEffectId =
   | 'apply-i18n-text'
   | 'remove-node'
   | 'graph-point-agent'
+  | 'sync-remote'
   | 'integrations-action'
   | 'graph-agent-event'
   | 'select-node'
@@ -88,6 +90,7 @@ export type IProjectEffectId =
   | 'apply-layout'
   | 'insert-node'
   | 'designer-close'
+  | 'switch-http'
   | 'record-paint'
   | 'publish-build'
   | 'graph-depth-change'
@@ -280,6 +283,7 @@ export type IProjectPartId =
   | 'studio:drop-target'
   | 'studio:template-banner'
   | 'studio:source-row'
+  | 'studio:remote-watch'
   | 'router:outlet'
   | 'router:link'
   | 'graphics:transition'
@@ -376,6 +380,12 @@ export type IProjectResourceMap = {
       args?: IProjectModel_studio_void
     ) => Promise<IProjectModel_studio_project>
     readonly getState: (args?: IProjectModel_studio_project) => Promise<IProjectModel_studio_result>
+    readonly remoteRevision: (
+      args?: IProjectModel_studio_project
+    ) => Promise<IProjectModel_studio_result>
+    readonly isWriting: (
+      args?: IProjectModel_studio_project
+    ) => Promise<IProjectModel_studio_result>
     readonly writePage: (
       args?: IProjectModel_studio_project
     ) => Promise<IProjectModel_studio_result>
@@ -442,6 +452,7 @@ export type IProjectUnitExports = {
   readonly 'derive:surface-view': 'computeSurfaceView'
   readonly 'derive:palette': 'computePalette'
   readonly 'derive:data-builder-view': 'computeDataBuilderView'
+  readonly 'derive:project-http-view': 'computeProjectHttpView'
   readonly 'derive:event-chains-view': 'computeEventChainsView'
   readonly 'derive:editor-bar-view': 'computeEditorBarView'
   readonly 'derive:code-view': 'computeCodeView'
@@ -459,6 +470,8 @@ export type IProjectUnitExports = {
   readonly 'resource:dev-server':
     | 'listProjects'
     | 'getState'
+    | 'remoteRevision'
+    | 'isWriting'
     | 'writePage'
     | 'writeStore'
     | 'getNodeCode'
@@ -474,6 +487,7 @@ export type IProjectUnitExports = {
   readonly 'effect:apply-i18n-text': 'executeI18nTextCommit' | 'applyI18nText'
   readonly 'effect:remove-node': 'removeNode'
   readonly 'effect:graph-point-agent': 'graphPointAgent'
+  readonly 'effect:sync-remote': 'syncRemote'
   readonly 'effect:integrations-action': 'toggleProjectIntegration'
   readonly 'effect:graph-agent-event': 'graphAgentEvent'
   readonly 'effect:select-node': 'selectNode'
@@ -510,6 +524,7 @@ export type IProjectUnitExports = {
   readonly 'effect:apply-layout': 'applyLayout'
   readonly 'effect:insert-node': 'insertNode'
   readonly 'effect:designer-close': 'designerClose'
+  readonly 'effect:switch-http': 'switchHttp'
   readonly 'effect:record-paint': 'recordPaint'
   readonly 'effect:publish-build': 'publishBuild'
   readonly 'effect:graph-depth-change': 'graphDepthChange'
@@ -549,6 +564,7 @@ export type IProjectUnitExports = {
   readonly 'helper:canvas-tool-specs': 'TOOLS'
   readonly 'helper:designer-status': 'writingStatus' | 'writtenStatus'
   readonly 'helper:dataset-keys': 'isDatasetKeyAllowed' | 'datasetRows'
+  readonly 'helper:extras-when': 'whenValue'
   readonly 'helper:extras-sections': 'extrasSections'
   readonly 'helper:step-fields': 'FLOW_FIELDS' | 'argLabel' | 'stepArgs' | 'stepFields'
   readonly 'helper:step-arg-choices': 'unitsFor' | 'unitLabel' | 'argChoices'
@@ -651,6 +667,7 @@ export type IProjectUnitExports = {
   readonly 'helper:step-lists': 'stepListView'
   readonly 'helper:step-row': 'stepRow'
   readonly 'helper:prop-field-patch': 'normalizePropFieldPatch'
+  readonly 'helper:agent-layer': 'MESSAGE_PREFIX' | 'AGENT_SECTION' | 'describeText' | 'agentValue'
   readonly 'helper:graph-projection':
     | 'buildContractRows'
     | 'collectTraceAndImpact'
@@ -669,6 +686,7 @@ export type IProjectUnitExports = {
     | 'routeOf'
     | 'editedDraft'
     | 'submittedRoute'
+  readonly 'helper:http-controller': 'HttpController' | 'httpLabel'
   readonly 'helper:canvas-path': 'breadcrumbRows' | 'partsOnPath'
   readonly 'helper:extras-section-specs': 'SECTIONS'
   readonly 'helper:step-arg-items': 'argItem'
@@ -712,6 +730,7 @@ export type IProjectUnitExports = {
     | 'stepOwner'
     | 'toggledStepMore'
     | 'remapStepMore'
+  readonly 'helper:step-resource-ops': 'resourceOperations' | 'operationChoices'
   readonly 'helper:page-settings-patch':
     | 'pageStoreIds'
     | 'normalizePageSettingsChange'
@@ -754,6 +773,7 @@ export type IProjectUnitExports = {
   readonly 'helper:column-header-patch': 'columnHeaderFields' | 'columnHeaderPatch'
   readonly 'helper:extras-fields':
     | 'EXTRAS_DEFAULTS'
+    | 'FORM_ENGINE_BUILTIN'
     | 'DERIVE_PREFIX'
     | 'MOTION_PRESETS'
     | 'nodeExtrasFields'
@@ -930,6 +950,7 @@ export type IProjectUnitExports = {
   readonly 'part:studio:drop-target': 'StudioDropTarget'
   readonly 'part:studio:template-banner': 'StudioTemplateBanner'
   readonly 'part:studio:source-row': 'StudioSourceRow'
+  readonly 'part:studio:remote-watch': 'RemoteWatch'
   readonly 'part:router:outlet': 'RouterOutlet'
   readonly 'part:router:link': 'RouterLink'
   readonly 'part:graphics:transition': 'GraphicsTransition'
@@ -989,6 +1010,17 @@ export type IProjectEffectContextMap = {
     readonly detail: IProjectModel_studio_action
     readonly stores: { readonly ui: IStoreHandle<IProjectStoreState_ui> }
     readonly resources: {}
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
+  readonly 'sync-remote': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: {
+      readonly project: IStoreHandle<IProjectStoreState_project>
+      readonly draft: IStoreHandle<IProjectStoreState_draft>
+    }
+    readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
     readonly features?: {}
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
@@ -1352,6 +1384,17 @@ export type IProjectEffectContextMap = {
       readonly draft: IStoreHandle<IProjectStoreState_draft>
     }
     readonly resources: {}
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
+  readonly 'switch-http': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: {
+      readonly project: IStoreHandle<IProjectStoreState_project>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+    }
+    readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
     readonly features?: {}
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
@@ -1739,6 +1782,10 @@ export type IProjectDeriveDepsMap = {
   }
   readonly 'data-builder-view': {
     readonly draft: IProjectStoreState_draft
+    readonly project: IProjectStoreState_project
+    readonly ui: IProjectStoreState_ui
+  }
+  readonly 'project-http-view': {
     readonly project: IProjectStoreState_project
     readonly ui: IProjectStoreState_ui
   }

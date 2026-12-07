@@ -68,6 +68,11 @@ class ProjectWriteSlot {
     for (const resolve of list) resolve(result)
   }
 
+  /** True while a page write is scheduled or in flight (its callers still wait). */
+  get writing(): boolean {
+    return this.#waiters.length > 0
+  }
+
   /** Enqueues a debounced or immediate page write, resolving superseded waiters as coalesced. */
   write(page: IPage, immediate: boolean): Promise<IWritePageResult> {
     if (this.#waiters.length > 0) {
@@ -96,6 +101,11 @@ class ProjectWriterPool {
     }
     return slot.write(page, immediate)
   }
+
+  /** True while a page write of `projectId` is scheduled or in flight. */
+  writing(projectId: string): boolean {
+    return this.#slots.get(projectId)?.writing === true
+  }
 }
 
 /** Stateless pool allocating one `DraftWriter` slot per opened project id. */
@@ -120,6 +130,25 @@ export async function getState(
   const url = partApiUrl(`/__part/state?project=${encodeURIComponent(args.project)}`)
   const res = await opCtx.http.request<IState>(url, { signal: opCtx.signal })
   return res.data
+}
+
+/**
+ * Reads the catalog revision of the hosted project (`GET /__part/rev`). The editor server syncs its
+ * workspace before answering, so edits another author made reach the preview; the caller reloads
+ * the state when the revision differs from the one it holds.
+ */
+export async function remoteRevision(
+  args: { readonly project: string },
+  opCtx: IResourceOpContext
+): Promise<{ readonly rev?: number }> {
+  const url = partApiUrl(`/__part/rev?project=${encodeURIComponent(args.project)}`)
+  const res = await opCtx.http.request<{ readonly rev?: number }>(url, { signal: opCtx.signal })
+  return res.data
+}
+
+/** True while a page write of `args.project` is scheduled or in flight (no request is sent). */
+export async function isWriting(args: { readonly project: string }): Promise<boolean> {
+  return writerPool.writing(args.project)
 }
 
 /**
@@ -479,6 +508,8 @@ export default defineResource({
   operations: {
     listProjects: 'listProjects',
     getState: 'getState',
+    remoteRevision: 'remoteRevision',
+    isWriting: 'isWriting',
     writePage: 'writePage',
     writeStore: 'writeStore',
     getNodeCode: 'getNodeCode',
@@ -495,6 +526,8 @@ export default defineResource({
   io: {
     listProjects: { input: 'studio-void', output: 'studio-project' },
     getState: { input: 'studio-project', output: 'studio-result' },
+    remoteRevision: { input: 'studio-project', output: 'studio-result' },
+    isWriting: { input: 'studio-project', output: 'studio-result' },
     writePage: { input: 'studio-project', output: 'studio-result' },
     writeStore: { input: 'studio-action', output: 'studio-result' },
     getNodeCode: { input: 'studio-project', output: 'studio-result' },

@@ -1,0 +1,56 @@
+/**
+ * Follows edits another author (an agent through the catalog MCP) makes while the editor is open:
+ * on each `studio:remote-watch` check it compares the catalog revision with the one the loaded
+ * state was read at and, when they differ, reloads the state and the open page. The editor server
+ * syncs its workspace while answering the revision, so the preview reloads too.
+ */
+import { defineEffect } from '@migaia/part-host'
+import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
+import { collectIds } from '../helpers/tree.ts'
+import type { IDraftState } from '../stores/draft.ts'
+import type { IProjectState } from '../stores/project.ts'
+import type { IState } from '../types.ts'
+
+export default defineEffect({
+  run: 'syncRemote',
+  writes: ['project', 'draft'],
+  resources: ['dev-server'],
+  input: 'studio-action',
+  result: 'studio-void'
+})
+
+/**
+ * Reloads state when the catalog revision moved. A project without a revision (local dev) is not
+ * checked, and a pending human page write skips the reload so it never replaces an unsaved draft;
+ * the next check picks the change up.
+ */
+export async function syncRemote(ctx: IProjectEffectContext<'sync-remote'>): Promise<void> {
+  const project = ctx.stores.project.get() as IProjectState
+  const held = project.state?.rev
+  if (typeof held !== 'number') return
+  const devServer = ctx.resources['dev-server']
+  const remote = (await devServer.remoteRevision({ project: project.projectId })) as {
+    readonly rev?: number
+  }
+  if (typeof remote.rev !== 'number' || remote.rev === held) return
+  if (await devServer.isWriting({ project: project.projectId })) return
+  const next = (await devServer.getState({ project: project.projectId })) as IState
+  if (await devServer.isWriting({ project: project.projectId })) return
+  ctx.stores.project.update((s) => ({ ...s, state: next }))
+  ctx.stores.draft.update((d) => refreshDraft(d as IDraftState, next))
+}
+
+/** Open page and selection after a remote reload: nodes the change removed are deselected. */
+function refreshDraft(draft: IDraftState, next: IState): IDraftState {
+  /** Open page as the reload reports it; a page the state does not list (a layout) stays. */
+  const page = next.pages.find((p) => p.id === draft.page?.id) ?? draft.page
+  if (page === undefined) return draft
+  /** Ids still on the page, collected once. */
+  const ids = collectIds(page.root)
+  /** Selected node, kept only while it is still on the page. */
+  const selected =
+    draft.selected !== undefined && ids.has(draft.selected) ? draft.selected : undefined
+  /** Multi-selection without the removed nodes. */
+  const selectedIds = draft.selectedIds.filter((id) => ids.has(id))
+  return { ...draft, page, selected, selectedIds }
+}

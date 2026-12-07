@@ -177,6 +177,8 @@ export type IState = {
   readonly http?: string
   /** Request controllers the project can switch to: built-in fetch and xhr, then plugin ones. */
   readonly httpFeatures?: readonly string[]
+  /** Catalog revision the state was read at (hosted editor only; absent in local dev). */
+  readonly rev?: number
 }
 
 /** One scanned fragment as the dev server reports it. */

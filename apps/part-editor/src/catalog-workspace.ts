@@ -767,6 +767,7 @@ export class CatalogWorkspaceManager {
       workspace: slot.binding.workspace,
       title: slot.title,
       readOnly: slot.readOnly,
+      rev: slot.rev,
       previewUrl: `${PREVIEW_PREFIX}/`,
       projects: [summary],
       error: slot.lastError,
@@ -853,6 +854,13 @@ export class CatalogWorkspaceManager {
           }
         ]
       })
+    }
+
+    // Revision of the synced catalog tree. Answering it syncs the workspace first, so an edit by
+    // another author (an agent through the catalog MCP) reaches the preview, and the editor reloads
+    // its state when the revision differs from the one it holds.
+    if (url.pathname === '/__part/rev' && request.method === 'GET') {
+      return json({ rev: slot.rev })
     }
 
     if (url.pathname === '/__part/state' && request.method === 'GET') {

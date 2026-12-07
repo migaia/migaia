@@ -13,6 +13,13 @@
     },
     "children": [
       {
+        "id": "remote-watch",
+        "part": "studio:remote-watch",
+        "on": {
+          "check": "sync-remote"
+        }
+      },
+      {
         "id": "toolbar",
         "part": "shadcn:stack",
         "className": "relative col-span-3 h-12 overflow-visible border-b border-border bg-sidebar px-3 text-xs",

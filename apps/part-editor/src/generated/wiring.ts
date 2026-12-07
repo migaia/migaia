@@ -19,6 +19,8 @@ import { studioMessages as messages_studio } from '../../metadata/messages/studi
 import {
   listProjects as op_dev_server_listProjects,
   getState as op_dev_server_getState,
+  remoteRevision as op_dev_server_remoteRevision,
+  isWriting as op_dev_server_isWriting,
   writePage as op_dev_server_writePage,
   writeStore as op_dev_server_writeStore,
   getNodeCode as op_dev_server_getNodeCode,
@@ -79,6 +81,7 @@ import { loadStudio as effect_load_studio } from '../../metadata/effects/load-st
 import { undoDraft as effect_undo } from '../../metadata/effects/undo.ts'
 import { redoDraft as effect_redo } from '../../metadata/effects/redo.ts'
 import { selectNode as effect_select_node } from '../../metadata/effects/select-node.ts'
+import { syncRemote as effect_sync_remote } from '../../metadata/effects/sync-remote.ts'
 import { switchTarget as effect_switch_target } from '../../metadata/effects/switch-target.ts'
 import { switchPage as effect_switch_page } from '../../metadata/effects/switch-page.ts'
 import { switchRouter as effect_switch_router } from '../../metadata/effects/switch-router.ts'
@@ -173,6 +176,8 @@ export const i18n = new I18nRuntime(
 export const resource_dev_server = {
   listProjects: (args?: unknown) => runResourceWrite([], op_dev_server_listProjects, args),
   getState: (args?: unknown) => runResourceWrite([], op_dev_server_getState, args),
+  remoteRevision: (args?: unknown) => runResourceWrite([], op_dev_server_remoteRevision, args),
+  isWriting: (args?: unknown) => runResourceWrite([], op_dev_server_isWriting, args),
   writePage: (args?: unknown) => runResourceWrite([], op_dev_server_writePage, args),
   writeStore: (args?: unknown) => runResourceWrite([], op_dev_server_writeStore, args),
   getNodeCode: (args?: unknown) => runResourceWrite([], op_dev_server_getNodeCode, args),
@@ -2264,6 +2269,15 @@ export const run_select_node = (detail?: unknown, signal?: AbortSignal) => {
   return effect_select_node({
     detail: detail as never,
     stores: { draft: store_draft, project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_sync_remote = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_sync_remote({
+    detail: detail as never,
+    stores: { project: store_project, draft: store_draft },
     resources: { 'dev-server': resource_dev_server } as never,
     raise: raiseAppError,
     signal
