@@ -98,20 +98,22 @@ describe('refused writes in a zh editor', () => {
     expect(ctx.stores.project.get().storeMsg).toBe('')
   })
 
-  it('show a refused unit creation next to the create form, with one separator', async () => {
+  it('show a refused unit creation next to the create form, with one separator, keeping the id', async () => {
     /** Context under test. */
     const ctx = refusingContext(undefined)
     await createUnit(ctx as never)
     expect(ctx.stores.ui.get().unitDraftError).toBe(`${studioMessages.zh.errCreateUnit}：${REASON}`)
     expect(ctx.stores.project.get().storeMsg).toBe('')
+    expect(ctx.stores.ui.get().unitDraftId).toBe('orders-state')
   })
 
-  it('show a non-kebab unit id next to the create form', async () => {
+  it('show a non-kebab unit id next to the create form, keeping it to correct', async () => {
     /** Context under test. */
     const ctx = refusingContext(undefined)
     ctx.stores.ui.update((u) => ({ ...u, unitDraftId: 'Orders' }))
     await createUnit(ctx as never)
     expect(ctx.stores.ui.get().unitDraftError).toBe(studioMessages.zh.errIdKebab)
+    expect(ctx.stores.ui.get().unitDraftId).toBe('Orders')
   })
 
   it('lead a refused unit config save with what failed and one separator', async () => {
