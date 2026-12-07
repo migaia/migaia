@@ -34,9 +34,8 @@ export function layoutTreePage(unit: IUnit): IPage | undefined {
 }
 
 /**
- * Slot of a layout that receives the page root: `content`, else `default`, else the first
- * declared slot (`content` when none is declared). Codegen and the graph place the page root
- * there.
+ * Slot of a layout that receives the page root: `content`, else `default`, else the first declared
+ * slot (`content` when none is declared). Codegen and the graph place the page root there.
  */
 export function layoutPrimarySlot(config: ILayoutConfig): string {
   /** Declared slot names. */

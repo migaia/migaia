@@ -3,6 +3,7 @@
  * (`framework/graph-steps.ts`). Extracted from `graph-build.ts` to keep every module under the 300
  * code-line ceiling.
  */
+import { resourceStepProblem } from './check-resource-steps.ts'
 import { streamStepProblem } from './check-streams.ts'
 import type { IEdge, IEdgeType } from './graph-types.ts'
 import {
@@ -209,6 +210,9 @@ export function walkEventSteps(gctx: IGraphStepCtx, steps: readonly IStep[], eve
         'calls',
         `${event} → ${step.resource}`
       )
+      /** Problem when the step names no declared operation. */
+      const opProblem = resourceStepProblem(project, step.resource)
+      if (opProblem !== undefined) problems.push(`${where}: ${opProblem}`)
       /** Problem when the step calls a stream operation. */
       const streamProblem = streamStepProblem(project, step.resource)
       if (streamProblem !== undefined) problems.push(`${where}: ${streamProblem}`)

@@ -94,6 +94,11 @@ export const HostErrorCode = {
    * resource or page config.
    */
   STREAM_OP_INVALID: 'STREAM_OP_INVALID',
+  /**
+   * A page `resource` step names no operation, or one its resource does not declare. Write the step
+   * as `<resource>.<operation>` with a declared operation.
+   */
+  RESOURCE_OP_UNKNOWN: 'RESOURCE_OP_UNKNOWN',
   /** TSX file declares more than one top-level React component. */
   TOO_MANY_COMPONENTS: 'TOO_MANY_COMPONENTS',
   /** Two or more `errors/*.ts` units declared the same application error code. */
