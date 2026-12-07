@@ -68,6 +68,17 @@ function insertWrapperOrdered(
 }
 
 /**
+ * Dev-only wrapper every preview gets, whatever plugins the project enables: it sends the preview's
+ * problems to the dev server for the agent. Outermost, so it sees errors of every other wrapper.
+ */
+const DEV_PROBLEM_WRAPPER: IAppRootWrapper = {
+  modulePath: '@migaia/part-plugin-react/shell',
+  component: 'DevProblemReporter',
+  order: 0,
+  devOnly: true
+}
+
+/**
  * Collects deduplicated root Provider wrappers in ascending `order`, stripping `devOnly` wrappers
  * when `!dev`.
  */
@@ -76,6 +87,7 @@ function collectActiveRootWrappers(project: IProject, dev: boolean): readonly IA
   const out: IAppRootWrapper[] = []
   /** Dedup set keyed by `<modulePath>#<component>`. */
   const seen = new Set<string>()
+  if (dev) insertWrapperOrdered(out, seen, DEV_PROBLEM_WRAPPER)
   for (const wrapper of project.pluginRegistry.appRootWrappers) {
     if (wrapper.devOnly === true && !dev) continue
     insertWrapperOrdered(out, seen, wrapper)

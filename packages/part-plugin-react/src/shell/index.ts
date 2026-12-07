@@ -23,6 +23,14 @@ export {
   type IShellDialogHostProviderProps,
   type IShellDialogStyle
 } from './dialog-host-provider.tsx'
+export {
+  DevProblemReporter,
+  PreviewProblemKind,
+  PreviewProblemReporter,
+  type IDevProblemReporterProps,
+  type IPreviewProblem,
+  type IPreviewProblemReporterOptions
+} from './dev-problem-reporter.tsx'
 export { ShellErrorBoundary, type IShellErrorBoundaryProps } from './error-boundary.tsx'
 export {
   classifyErrorSeverity,
