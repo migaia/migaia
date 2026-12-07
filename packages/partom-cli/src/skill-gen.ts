@@ -4,8 +4,30 @@
  * tools/resources, and the locate -> contract -> dry-run -> check workflow without dumping every
  * unit into one unbounded file.
  */
-import { EDIT_COMMANDS, scanProject, type IProject } from '@migaia/part-host'
+import {
+  buildGraph,
+  buildUnitContractSchema,
+  EDIT_COMMANDS,
+  extractUnitDescription,
+  extractUnitTitle,
+  resolveLocalizedText,
+  scanProject,
+  unitKey,
+  type IGraph,
+  type IProject,
+  type IUnit
+} from '@migaia/part-host'
 import { MCP_TOOL_DEFS } from './mcp-tools.ts'
+import { skillText } from './skill/command.ts'
+
+/** Files of a project skill folder: path relative to the folder, then text. */
+export type IProjectSkillFiles = Readonly<Record<string, string>>
+
+/** Folder of the generated references inside a skill folder; the generator owns it. */
+export const SKILL_REFERENCES_DIR = 'references'
+
+/** Locale the skill text resolves localized titles and descriptions in. */
+const SKILL_LOCALE = 'en'
 
 /** Generates a compact, bounded workflow skill markdown document from a scanned `IProject`. */
 export function renderProjectSkillMarkdown(project: IProject): string {
@@ -27,7 +49,7 @@ export function renderProjectSkillMarkdown(project: IProject): string {
     `- **Plugins:** ${(project.config.plugins ?? []).join(', ') || '(none)'}`,
     '',
     '## Canonical Address Grammar',
-    '- Units: `store:<id>`, `derive:<id>`, `resource:<id>`, `effect:<id>`, `model:<id>`, `context:<id>`, `theme:<id>`, `part:<id>`, `errors:<id>#<CODE>`, `messages:<id>#<key>`',
+    '- Units: `store:<id>`, `derive:<id>`, `resource:<id>`, `effect:<id>`, `model:<id>`, `context:<id>`, `theme:<id>`, `flow:<id>`, `part:<id>`, `errors:<id>#<CODE>`, `messages:<id>#<key>`',
     '- Pages & Nodes: `page:<id>`, `node:<page>/<id>`, `node:<page>/<id>#on.<event>`, `node:<page>/<id>#bind.<prop>`, `node:<page>/<id>#col.<field>`',
     '',
     '## Progressive-Disclosure Workflow',
@@ -50,6 +72,129 @@ export function renderProjectSkillMarkdown(project: IProject): string {
     ''
   ]
   return out.join('\n')
+}
+
+/** Skill name: `<org>-<project>`, lowercased, characters outside `[a-z0-9-]` replaced by `-`. */
+function skillNameOf(project: IProject): string {
+  return `${project.info.org}-${project.info.project}`.toLowerCase().replace(/[^a-z0-9-]+/g, '-')
+}
+
+/** Units of `project` grouped by kind; kinds and units keep scan order. */
+function unitsByKind(project: IProject): Map<string, IUnit[]> {
+  /** Units per kind. */
+  const groups = new Map<string, IUnit[]>()
+  for (const unit of project.units.values()) {
+    /** Units of this kind so far. */
+    const group = groups.get(unit.kind)
+    if (group === undefined) groups.set(unit.kind, [unit])
+    else group.push(unit)
+  }
+  return groups
+}
+
+/**
+ * One reference section of `unit`: address, title, description, origin, file, and its contract as
+ * `contract_get` returns it: the input and output (`io`) when the kind has one, else the declared
+ * config.
+ */
+function unitSection(project: IProject, graph: IGraph, unit: IUnit): string {
+  /** Canonical address. */
+  const address = unitKey(unit.kind, unit.id)
+  /** Config as a plain record, for the title and description readers. */
+  const config = unit.config as unknown as Readonly<Record<string, unknown>>
+  /** Resolved title. */
+  const title = resolveLocalizedText(extractUnitTitle(config), SKILL_LOCALE)
+  /** Resolved description. */
+  const description = resolveLocalizedText(extractUnitDescription(config), SKILL_LOCALE)
+  /** Contract of the unit, as `contract_get` returns it. */
+  const contract = buildUnitContractSchema(project, graph, address)
+  /** Label and value shown: the input and output, else the declared config. */
+  const [label, value] =
+    contract.io === undefined ? ['Config', contract.config] : ['Input and output', contract.io]
+  return [
+    `## \`${address}\``,
+    '',
+    ...(title === '' ? [] : [`- **Title:** ${title}`]),
+    ...(description === '' ? [] : [`- **Description:** ${description}`]),
+    `- **Origin:** ${unit.origin}${unit.source === undefined ? '' : ` (${unit.source})`}`,
+    `- **File:** \`${unit.path}\``,
+    ...(value === undefined
+      ? []
+      : ['', `${label}:`, '', '```json', JSON.stringify(value, null, 2), '```']),
+    ''
+  ].join('\n')
+}
+
+/** Reference file text of one unit kind. */
+function kindReference(
+  project: IProject,
+  graph: IGraph,
+  kind: string,
+  units: readonly IUnit[]
+): string {
+  return [
+    `# ${kind} units (${units.length})`,
+    '',
+    'Contracts as the MCP tool `contract_get` returns them: input and output when the kind has them, else the declared config.',
+    '',
+    ...units.map((unit) => unitSection(project, graph, unit))
+  ].join('\n')
+}
+
+/** `llms.txt` (llmstxt.org layout) linking the entry and every reference. */
+function llmsText(project: IProject, references: readonly string[]): string {
+  return [
+    `# ${project.info.title ?? `${project.info.org}/${project.info.project}`}`,
+    '',
+    `> Part project \`${project.info.org}/${project.info.project}\`: workflow skill and unit contracts for coding agents.`,
+    '',
+    '## Docs',
+    '',
+    '- [SKILL.md](SKILL.md): workflow, address grammar, MCP tools and CLI commands',
+    ...references.map((rel) => `- [${rel}](${rel})`),
+    ''
+  ].join('\n')
+}
+
+/**
+ * Every file of the project skill folder: `SKILL.md` (frontmatter, the workflow summary and the
+ * reference list), one `references/<kind>.md` per unit kind present, `references/commands.md`
+ * (catalog commands) and `llms.txt`. Linear in units; equal projects give identical files.
+ */
+export function renderProjectSkillFiles(project: IProject): IProjectSkillFiles {
+  /** Graph the contracts resolve addresses against. */
+  const graph = buildGraph(project)
+  /** Files by relative path. */
+  const files: Record<string, string> = {}
+  /** Reference lines of the entry. */
+  const listed: string[] = []
+  for (const [kind, units] of unitsByKind(project)) {
+    /** Reference path. */
+    const rel = `${SKILL_REFERENCES_DIR}/${kind}.md`
+    files[rel] = kindReference(project, graph, kind, units)
+    listed.push(`- [\`${rel}\`](${rel}): ${units.length} ${kind} units`)
+  }
+  /** Command reference path. */
+  const commands = `${SKILL_REFERENCES_DIR}/commands.md`
+  files[commands] = skillText()
+  listed.push(`- [\`${commands}\`](${commands}): catalog service commands`)
+  files['SKILL.md'] = [
+    '---',
+    `name: ${skillNameOf(project)}`,
+    `description: Work on the part project ${project.info.org}/${project.info.project}: find units and nodes, read their contracts, edit through dry runs, then check.`,
+    '---',
+    '',
+    renderProjectSkillMarkdown(project),
+    '## References',
+    '',
+    ...listed,
+    ''
+  ].join('\n')
+  files['llms.txt'] = llmsText(
+    project,
+    Object.keys(files).filter((rel) => rel.startsWith(`${SKILL_REFERENCES_DIR}/`))
+  )
+  return files
 }
 
 /** Scans `projectRoot` and generates its compact workflow skill markdown document. */

@@ -1,11 +1,6 @@
-/** `partom skill --out <file>`: a Markdown skill describing every catalog command. */
-import { writeFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+/** Catalog command reference of the project skill: a Markdown section per catalog command. */
 import { toCatalogSchema } from '@migaia/part-contract'
 import { commandRoutes, Commands, type ICommandDefinition } from '@migaia/part-contract/commands'
-import { ExitCode, flag, type IArgs } from '../args.ts'
-import { PartCliErrorCode } from '../error-code.ts'
-import { createPartCliError, PartCliText } from '../errors.ts'
 import { SkillText } from './text.ts'
 
 /** Fenced JSON block of a schema. */
@@ -55,15 +50,4 @@ export function skillText(): string {
     a.name < b.name ? -1 : a.name > b.name ? 1 : 0
   )
   return [SkillText.header, ...definitions.map(section)].join('\n')
-}
-
-/** Runs `partom skill --out <file>`; a missing `--out` is USAGE_INVALID. */
-export function skillCommand(args: IArgs): number {
-  /** Output path. */
-  const out = flag(args, '--out')
-  if (out === undefined || out === '')
-    throw createPartCliError(PartCliErrorCode.usageInvalid, PartCliText.usage)
-  writeFileSync(resolve(out), skillText())
-  console.log(JSON.stringify({ out, commands: Object.keys(Commands).length }))
-  return ExitCode.ok
 }

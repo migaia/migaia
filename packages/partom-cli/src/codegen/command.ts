@@ -7,7 +7,7 @@ import { transportFromArgs } from '../sync/command.ts'
 import { LocalLinkSyncController } from '../sync/dev-link.ts'
 import { loadWorkspaceConfig } from '../sync/workspace-config.ts'
 import { startLocalProjectDevServer, type IRunningLocalDevServer } from './dev-server.ts'
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import {
   buildGraph,
@@ -30,7 +30,11 @@ import { runMcpStdioServer } from '../mcp.ts'
 import { DEFAULT_PRESETS_DIR, loadPresetSpec } from '../presets/blocks.ts'
 import { diffPresetAgainstDir } from '../presets/diff.ts'
 import { initProjectFromPreset } from '../presets/init.ts'
-import { generateProjectSkill } from '../skill-gen.ts'
+import {
+  generateProjectSkill,
+  renderProjectSkillFiles,
+  SKILL_REFERENCES_DIR
+} from '../skill-gen.ts'
 import { executeCliGraphQuery, executeSourcesQuery } from './graph-query.ts'
 
 /** Resolves the target project root (`--project` or cwd, plus optional `--studio` subpath). */
@@ -91,7 +95,9 @@ function runProjectTypecheckProcess(root: string): {
   let hasTypecheckScript = false
   if (existsSync(pkgPath)) {
     try {
-      const pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as { scripts?: Record<string, string> }
+      const pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as {
+        scripts?: Record<string, string>
+      }
       hasTypecheckScript = typeof pkg.scripts?.typecheck === 'string'
     } catch {
       hasTypecheckScript = false
@@ -115,7 +121,11 @@ export async function checkCommand(args: IArgs): Promise<number> {
   const graph = buildGraph(project)
   /** Combined graph problems and AST/contract findings. */
   const findings = [
-    ...graph.problems.map((p) => ({ level: 'error' as const, path: root, message: p })),
+    ...graph.problems.map((p) => ({
+      level: 'error' as const,
+      path: root,
+      message: p
+    })),
     ...checkProject(project, {
       ...(args.flags.has('--strict') ? { strict: true } : {}),
       appRoot: flag(args, '--app-root')
@@ -177,7 +187,11 @@ export async function codegenCommand(args: IArgs): Promise<number> {
     return ExitCode.ok
   }
   console.log(
-    JSON.stringify({ ok: true, outDir: result.outDir ?? outDir, written: result.written })
+    JSON.stringify({
+      ok: true,
+      outDir: result.outDir ?? outDir,
+      written: result.written
+    })
   )
   return ExitCode.ok
 }
@@ -225,20 +239,45 @@ export async function mcpCommand(args: IArgs): Promise<number> {
   return ExitCode.ok
 }
 
-/** Runs `partom skill [--project <dir>] [--out <file>]`. */
+/**
+ * Runs `partom skill [--project <dir>] [--out <file> | --dir <folder>]`: prints or writes the
+ * workflow summary, or writes the whole skill folder; `--out` with `--dir` is USAGE_INVALID.
+ */
 export async function skillGenCommand(args: IArgs): Promise<number> {
   /** Target project directory. */
   const root = resolveTargetRoot(args)
-  /** Generated SKILL.md markdown text. */
-  const md = await generateProjectSkill(root)
   /** Optional destination file path. */
   const outFile = flag(args, '--out')
+  /** Optional skill folder. */
+  const dir = flag(args, '--dir')
+  if (dir !== undefined && outFile !== undefined)
+    throw createPartCliError(PartCliErrorCode.usageInvalid, PartCliText.usage)
+  if (dir !== undefined) return writeSkillFolder(root, resolve(dir))
+  /** Generated SKILL.md markdown text. */
+  const md = await generateProjectSkill(root)
   if (outFile !== undefined) {
     writeFileSync(resolve(outFile), md, 'utf8')
     console.log(JSON.stringify({ ok: true, out: resolve(outFile) }))
   } else {
     console.log(md)
   }
+  return ExitCode.ok
+}
+
+/**
+ * Writes the project skill folder of `root` into `dir`: rebuilds `references/` (the generator owns
+ * it, so kinds that disappeared leave no file) and overwrites the entry and `llms.txt`; other files
+ * in `dir` stay.
+ */
+async function writeSkillFolder(root: string, dir: string): Promise<number> {
+  /** Files to write. */
+  const files = renderProjectSkillFiles(await scanProject(root))
+  rmSync(join(dir, SKILL_REFERENCES_DIR), { recursive: true, force: true })
+  for (const [rel, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(dir, rel)), { recursive: true })
+    writeFileSync(join(dir, rel), text, 'utf8')
+  }
+  console.log(JSON.stringify({ ok: true, dir, files: Object.keys(files) }))
   return ExitCode.ok
 }
 
@@ -272,7 +311,11 @@ export async function devCommand(args: IArgs): Promise<number> {
     readonly dir: string
     readonly serviceUrl?: string
     readonly allowedOrigins?: readonly string[]
-    readonly ref?: { readonly tenant: string; readonly workspace: string; readonly project: string }
+    readonly ref?: {
+      readonly tenant: string
+      readonly workspace: string
+      readonly project: string
+    }
   }[] = []
 
   try {
@@ -307,7 +350,11 @@ export async function devCommand(args: IArgs): Promise<number> {
   } catch {
     const manifestPath = join(cwd, 'part.project.json')
     let ref:
-      | { readonly tenant: string; readonly workspace: string; readonly project: string }
+      | {
+          readonly tenant: string
+          readonly workspace: string
+          readonly project: string
+        }
       | undefined
     if (existsSync(manifestPath)) {
       try {

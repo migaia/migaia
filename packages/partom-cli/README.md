@@ -48,6 +48,10 @@ export default defineProject({
 
 `partom eject [--project <dir>] --out <dir>` 把项目导出为普通的 React + Vite 项目（规则见 `@migaia/part-host` README 的“导出为普通代码”），输出 `{ ok, outDir, files, dependencies, devDependencies }`。输出目录必须不存在或为空；缺 `--out` 报 `USAGE_INVALID`。导出后在输出目录运行 `npm install` 与 `npm run build`。
 
+## skill
+
+`partom skill [--project <dir>]` 打印给 Coding Agent 的项目工作流摘要（地址写法、MCP 工具、CLI 命令）；`--out <文件>` 把它写进文件。`--dir <目录>` 写出完整的 skill 目录：`SKILL.md`（带 `name`、`description` 头的入口与参考清单）、`references/<类型>.md`（每类单元一份，每个单元给出地址、标题、来源文件与契约：有输入输出时给输入输出，否则给声明的配置，与 MCP `contract_get` 相同）、`references/commands.md`（目录服务全部命令的说明）和 `llms.txt`。`references/` 每次整体重建，目录里的其他文件不动；`--out` 与 `--dir` 不能同时给出（`USAGE_INVALID`）。项目改动后重新运行即可更新。
+
 ## flows
 
 `partom flows [--project <dir>]` 以 JSON 列出每个流程是否启用，以及哪一步缺少哪个 Feature（规则见 `@migaia/part-host` README 的“流程与 Feature 提供方”）。流程未启用不算失败，退出码为 0。
@@ -78,7 +82,7 @@ export default defineProject({
 
 ## build、manifest、publish、pull
 
-`partom.release` 启用发布链路：`partom build` 从打了 tag 的提交构建版本快照与远端模块；`partom manifest` 生成客户端模块（能力清单、共享运行时、按需加载的 part 与内联蓝图，可检查体积预算）；`publish`、`promote`、`rollback`、`history` 操作目录服务的环境；`pull`、`push` 与编辑器草稿同步。`build` 与 `manifest` 默认只装项目的 `plugins`，加 `--dev` 时连同 `dev` 成员一起装（演示站这样构建）。发布配置需要 `release.tenant`、`release.workspace` 与 `release.project`，命令经目录服务的命令出口执行；`partom build` 另写出完整描述清单 `descriptors.json`，由 `publish` 上传；`partom env set --env <env> --public-read true|false` 调用 `release.setPublicRead`；`partom skill --out <文件>` 不连目录服务，写出全部命令的 Markdown 说明。令牌（个人访问令牌）只从 `PARTOM_TOKEN` 读取。见 [USEGUIDE](./USEGUIDE.md#发布与同步)。
+`partom.release` 启用发布链路：`partom build` 从打了 tag 的提交构建版本快照与远端模块；`partom manifest` 生成客户端模块（能力清单、共享运行时、按需加载的 part 与内联蓝图，可检查体积预算）；`publish`、`promote`、`rollback`、`history` 操作目录服务的环境；`pull`、`push` 与编辑器草稿同步。`build` 与 `manifest` 默认只装项目的 `plugins`，加 `--dev` 时连同 `dev` 成员一起装（演示站这样构建）。发布配置需要 `release.tenant`、`release.workspace` 与 `release.project`，命令经目录服务的命令出口执行；`partom build` 另写出完整描述清单 `descriptors.json`，由 `publish` 上传；`partom env set --env <env> --public-read true|false` 调用 `release.setPublicRead`。令牌（个人访问令牌）只从 `PARTOM_TOKEN` 读取。见 [USEGUIDE](./USEGUIDE.md#发布与同步)。
 
 ## 单文件可执行
 

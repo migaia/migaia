@@ -48,6 +48,10 @@ export default defineProject({
 
 `partom eject [--project <dir>] --out <dir>` exports the project as a plain React + Vite project (rules in the "Export as plain code" section of the `@migaia/part-host` README) and prints `{ ok, outDir, files, dependencies, devDependencies }`. The output folder must not exist or be empty; a missing `--out` reports `USAGE_INVALID`. Run `npm install` and `npm run build` in the output folder afterwards.
 
+## skill
+
+`partom skill [--project <dir>]` prints the project workflow summary for coding agents (address forms, MCP tools, CLI commands); `--out <file>` writes it to a file. `--dir <folder>` writes the whole skill folder: `SKILL.md` (the entry with a `name` and `description` header and the list of references), `references/<kind>.md` (one per unit kind; each unit has its address, title, source file and contract: its input and output when it has them, else its declared config, as the MCP tool `contract_get` returns), `references/commands.md` (every catalog service command) and `llms.txt`. `references/` is rebuilt as a whole each time and other files in the folder stay; `--out` and `--dir` together are `USAGE_INVALID`. Run it again after the project changes.
+
 ## flows
 
 `partom flows [--project <dir>]` prints, as JSON, whether each flow is enabled and which step lacks which Feature (rules in the "Flows and Feature providers" section of the `@migaia/part-host` README). A disabled flow is not a failure; the exit code is 0.
@@ -78,7 +82,7 @@ See the [request layer section of the USEGUIDE](./USEGUIDE.en.md#request-layer).
 
 ## build, manifest, publish, pull
 
-`partom.release` enables the release chain: `partom build` builds the version snapshot and remote modules from a tagged commit; `partom manifest` generates the client module (capability manifest, shared runtime, on-demand parts and inlined blueprints, with optional size budgets); `publish`, `promote`, `rollback` and `history` work on catalog environments; `pull` and `push` sync with the editor draft. `build` and `manifest` install only the project's `plugins` by default and add the `dev` members with `--dev` (as a demo site builds). The release config needs `release.tenant`, `release.workspace` and `release.project`, and the commands go through the catalog's command exit; `partom build` also writes the complete descriptor manifest `descriptors.json`, which `publish` uploads; `partom env set --env <env> --public-read true|false` calls `release.setPublicRead`; `partom skill --out <file>` writes a Markdown description of every command without contacting the catalog. The token (a personal access token) comes only from `PARTOM_TOKEN`. See the [guide](./USEGUIDE.en.md#release-and-sync).
+`partom.release` enables the release chain: `partom build` builds the version snapshot and remote modules from a tagged commit; `partom manifest` generates the client module (capability manifest, shared runtime, on-demand parts and inlined blueprints, with optional size budgets); `publish`, `promote`, `rollback` and `history` work on catalog environments; `pull` and `push` sync with the editor draft. `build` and `manifest` install only the project's `plugins` by default and add the `dev` members with `--dev` (as a demo site builds). The release config needs `release.tenant`, `release.workspace` and `release.project`, and the commands go through the catalog's command exit; `partom build` also writes the complete descriptor manifest `descriptors.json`, which `publish` uploads; `partom env set --env <env> --public-read true|false` calls `release.setPublicRead`. The token (a personal access token) comes only from `PARTOM_TOKEN`. See the [guide](./USEGUIDE.en.md#release-and-sync).
 
 ## Single executable
 
