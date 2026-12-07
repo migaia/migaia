@@ -316,6 +316,38 @@ describe('editor entry', () => {
         })
       ).body.error?.code
     ).toBe('SCOPE_NOT_FOUND')
+    // The person in the editor reads who changed the bound project, takes a change back, and tells
+    // its agent what they view and what the preview reported.
+    expect(
+      (
+        await h.request('GET', `/t/${tenant}/w/shop/p/p1/tree/changes`, undefined, {
+          session,
+          origin: null
+        })
+      ).status
+    ).toBe(200)
+    expect(
+      (
+        await h.request(
+          'POST',
+          `/t/${tenant}/w/shop/p/p1/tree/undo`,
+          { rev: 1 },
+          { session, origin: EDITOR }
+        )
+      ).body.error?.code
+    ).toBe('COMMAND_INPUT_INVALID')
+    for (const [route, body] of [
+      ['agent/viewing', { page: 'home', selected: [] }],
+      ['preview/problem', { kind: 'error', message: 'boom' }]
+    ] as const)
+      expect(
+        (
+          await h.request('POST', `/t/${tenant}/w/shop/p/p1/${route}`, body, {
+            session,
+            origin: EDITOR
+          })
+        ).status
+      ).toBe(200)
     // Without an app client, the console origin is not the editor session's origin.
     expect(codeOf(await h.call('auth.me', {}, { session }))).toBe('ORIGIN_REJECTED')
   })
