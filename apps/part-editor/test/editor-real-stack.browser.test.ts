@@ -9,9 +9,9 @@
  *    populated, live styled dashboard preview rendered in the iframe (never `"Project preview not
  *    running"`), read-only badge active, write rejected with 403.
  * 2. Fresh console-created preset project (`orders-admin` via `org.createProject` with `preset:
- *    'ecommerce-admin'`): zero toolbar errors, outline populated, live styled preview rendered in
- *    the iframe, and editing a prop persists via `PUT /t/:t/w/:w/p/:p/tree` and updates the
- *    rendered preview.
+ *    'nova-zinc'`, the console admin card): zero toolbar errors, outline populated, live styled
+ *    preview rendered in the iframe, and editing a prop persists via `PUT /t/:t/w/:w/p/:p/tree` and
+ *    updates the rendered preview.
  */
 import { spawn, type ChildProcess } from 'node:child_process'
 import { mkdirSync, mkdtempSync, realpathSync, rmSync } from 'node:fs'
@@ -477,7 +477,7 @@ describe('Addendum 15 F-R1: real catalog + editor stack in Chromium', () => {
         idempotencyKey: 'proj-orders-1',
         id: 'orders-admin',
         title: 'Orders Admin',
-        preset: 'ecommerce-admin'
+        preset: 'nova-zinc'
       },
       authedConsoleHeaders
     )
