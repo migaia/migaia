@@ -18,7 +18,10 @@ export default defineEffect({
   result: 'studio-result'
 })
 
-/** Writes `detail.router` as the project's router engine; a refused edit shows its error. */
+/**
+ * Writes `detail.router` as the project's router engine; a refused edit shows its error in the top
+ * bar, next to the switch.
+ */
 export async function switchRouter(ctx: IProjectEffectContext<'switch-router'>): Promise<void> {
   const detail = ctx.detail as { readonly router?: string } | undefined
   const project = ctx.stores.project.get() as IProjectState
@@ -31,9 +34,12 @@ export async function switchRouter(ctx: IProjectEffectContext<'switch-router'>):
   if (!res.ok) {
     /** Localized message catalog. */
     const catalog = studioMessages[normalizeUiLocale((ctx.stores.ui.get() as IUiState).locale)]
-    ctx.stores.project.update((s) => ({
-      ...s,
-      storeMsg: refusedText(catalog, catalog.errSwitchRouter, res.error)
+    ctx.stores.ui.update((u) => ({
+      ...u,
+      writeStatus: {
+        phase: 'error',
+        error: refusedText(catalog, catalog.errSwitchRouter, res.error)
+      }
     }))
     return
   }

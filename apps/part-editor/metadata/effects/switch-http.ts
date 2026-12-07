@@ -20,7 +20,10 @@ export default defineEffect({
   result: 'studio-result'
 })
 
-/** Writes `detail.http` as the project's controller; a refused edit shows its error. */
+/**
+ * Writes `detail.http` as the project's controller; a refused edit shows its error in the top bar,
+ * next to the switch.
+ */
 export async function switchHttp(ctx: IProjectEffectContext<'switch-http'>): Promise<void> {
   const detail = ctx.detail as { readonly http?: string } | undefined
   const project = ctx.stores.project.get() as IProjectState
@@ -33,9 +36,9 @@ export async function switchHttp(ctx: IProjectEffectContext<'switch-http'>): Pro
   if (!res.ok) {
     /** Localized message catalog. */
     const catalog = studioMessages[normalizeUiLocale((ctx.stores.ui.get() as IUiState).locale)]
-    ctx.stores.project.update((s) => ({
-      ...s,
-      storeMsg: refusedText(catalog, catalog.errSwitchHttp, res.error)
+    ctx.stores.ui.update((u) => ({
+      ...u,
+      writeStatus: { phase: 'error', error: refusedText(catalog, catalog.errSwitchHttp, res.error) }
     }))
     return
   }

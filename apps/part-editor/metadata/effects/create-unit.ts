@@ -21,7 +21,8 @@ export default defineEffect({
 
 /**
  * Submits the unit creator draft from the UI store to `POST /__part/unit` and refreshes studio
- * state. The draft id is cleared as soon as the draft is read, as the creator form did on submit.
+ * state. The draft id is cleared once the unit exists; a bad id or a refusal keeps it and shows why
+ * under the form.
  */
 export async function createUnit(ctx: IProjectEffectContext<'create-unit'>): Promise<void> {
   /** UI state holding the draft. */
@@ -31,11 +32,11 @@ export async function createUnit(ctx: IProjectEffectContext<'create-unit'>): Pro
   /** Unit id to create, without surrounding blanks. */
   const id = draft.unitDraftId.trim()
   if (!kind || !id) return
-  ctx.stores.ui.update((u) => ({ ...u, unitDraftId: '' }))
+  ctx.stores.ui.update((u) => ({ ...u, unitDraftError: '' }))
   const locale = normalizeUiLocale(draft.locale)
   const catalog = studioMessages[locale]
   if (!/^[a-z][a-z0-9-]*$/.test(id)) {
-    ctx.stores.project.update((s) => ({ ...s, storeMsg: catalog.errIdKebab }))
+    ctx.stores.ui.update((u) => ({ ...u, unitDraftError: catalog.errIdKebab }))
     return
   }
   const project = ctx.stores.project.get() as IProjectState
@@ -46,9 +47,9 @@ export async function createUnit(ctx: IProjectEffectContext<'create-unit'>): Pro
     source: draft.unitDraftSource.trim() || undefined
   } as never)) as { readonly ok: boolean; readonly path?: string; readonly error?: string }
   if (!res.ok) {
-    ctx.stores.project.update((s) => ({
-      ...s,
-      storeMsg: refusedText(catalog, `${catalog.errCreateUnit}: ${kind}:${id}`, res.error)
+    ctx.stores.ui.update((u) => ({
+      ...u,
+      unitDraftError: refusedText(catalog, catalog.errCreateUnit, res.error ?? `${kind}:${id}`)
     }))
     return
   }
@@ -60,5 +61,5 @@ export async function createUnit(ctx: IProjectEffectContext<'create-unit'>): Pro
     state: nextState,
     storeMsg: `${catalog.msgCreatedUnit} ${res.path ?? `${kind}:${id}`}`
   }))
-  ctx.stores.ui.update((u) => ({ ...u, writeStatus: { phase: 'saved' } }))
+  ctx.stores.ui.update((u) => ({ ...u, unitDraftId: '', writeStatus: { phase: 'saved' } }))
 }

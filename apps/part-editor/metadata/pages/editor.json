@@ -17251,6 +17251,25 @@
                                     ]
                                   }
                                 }
+                              },
+                              {
+                                "id": "create-unit-error",
+                                "part": "shadcn:text",
+                                "className": "text-[11px] text-destructive",
+                                "when": {
+                                  "store": "ui",
+                                  "select": "unitDraftError"
+                                },
+                                "data": {
+                                  "testid": "create-unit-error"
+                                },
+                                "props": {},
+                                "bind": {
+                                  "text": {
+                                    "store": "ui",
+                                    "select": "unitDraftError"
+                                  }
+                                }
                               }
                             ]
                           }

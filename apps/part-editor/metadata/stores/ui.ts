@@ -233,6 +233,11 @@ export type IUiState = {
   readonly unitDraftId: string
   /** Editable `defineXXX` source of the new unit, refilled when the kind or the id changes. */
   readonly unitDraftSource: string
+  /**
+   * Why the last unit creation failed (bad id or the host's refusal), shown under the creator form;
+   * empty while there is nothing to report.
+   */
+  readonly unitDraftError: string
   /** Key typed in the advanced section dataset editor; empty until the user types one. */
   readonly datasetDraftKey: string
   /** Value typed in the dataset editor for the typed key. */
@@ -363,6 +368,7 @@ export const initial: IUiState = {
   unitDraftKind: 'model',
   unitDraftId: '',
   unitDraftSource: buildDefineTemplate('model', 'new-model'),
+  unitDraftError: '',
   datasetDraftKey: '',
   datasetDraftValue: '',
   fragmentParamDrafts: {},

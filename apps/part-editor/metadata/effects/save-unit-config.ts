@@ -50,8 +50,8 @@ export async function saveUnitConfig(
       ...s,
       storeMsg: refusedText(
         catalog,
-        `${catalog.errSaveUnit}: ${detail.kind}:${detail.id}`,
-        res.error
+        catalog.errSaveUnit,
+        res.error ?? `${detail.kind}:${detail.id}`
       )
     }))
     return

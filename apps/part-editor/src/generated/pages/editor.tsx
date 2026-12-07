@@ -219,6 +219,7 @@ const sel_behaviour_draft = (s: IState_behaviour) => s.draft
 const sel_ui_unitDraftKind = (s: IState_ui) => s.unitDraftKind
 const sel_ui_unitDraftId = (s: IState_ui) => s.unitDraftId
 const sel_ui_unitDraftSource = (s: IState_ui) => s.unitDraftSource
+const sel_ui_unitDraftError = (s: IState_ui) => s.unitDraftError
 const sel_ui_assetPropName = (s: IState_ui) => s.assetPropName
 const sel_ui_assetHash = (s: IState_ui) => s.assetHash
 const sel_project_newStoreId = (s: IState_project) => s.newStoreId
@@ -18592,6 +18593,21 @@ const Node_create_unit_submit = memo(function Node_create_unit_submit() {
   )
 })
 
+const ATTRS_create_unit_error = { 'data-testid': 'create-unit-error' } as const
+/** Node "create-unit-error" · part shadcn:text · pages/editor.json */
+const Node_create_unit_error = memo(function Node_create_unit_error() {
+  const cond_0 = useSelect(store_ui, sel_ui_unitDraftError)
+  const bind_text = useSelect(store_ui, sel_ui_unitDraftError)
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_text
+      text={bind_text}
+      attrs={ATTRS_create_unit_error}
+      className={'text-[11px] text-destructive'}
+    />
+  )
+})
+
 /** Node "create-unit-form" · part shadcn:stack · pages/editor.json */
 const Node_create_unit_form = memo(function Node_create_unit_form() {
   return (
@@ -18603,6 +18619,7 @@ const Node_create_unit_form = memo(function Node_create_unit_form() {
       <Node_create_unit_row />
       <Node_create_unit_source />
       <Node_create_unit_submit />
+      <Node_create_unit_error />
     </Part_shadcn_stack>
   )
 })
