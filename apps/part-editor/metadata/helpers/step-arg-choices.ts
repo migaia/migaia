@@ -10,6 +10,7 @@ import { studioMessages } from '../messages/studio.ts'
 import type { IStepInputDraft, ITextDraft } from '../stores/ui.ts'
 import type { IUnit } from '../types.ts'
 import type { IStepListContext } from './step-lists.ts'
+import { operationChoices } from './step-resource-ops.ts'
 import { ARG_NONE } from './step-values.ts'
 
 /** What the argument controls of one chain share. */
@@ -37,7 +38,7 @@ export function unitLabel(unit: IUnit, locale: 'en' | 'zh'): string {
 }
 
 /** One select choice. */
-type IArgChoice = { readonly value: string; readonly label: string }
+export type IArgChoice = { readonly value: string; readonly label: string }
 
 /** Name of the sibling `store` argument of a store field argument (`set.select` → `set.store`). */
 function siblingStoreArg(name: string): string {
@@ -52,7 +53,8 @@ function ownChoices(
   step: IStepRecord,
   ctx: IStepArgContext
 ): readonly IArgChoice[] | undefined {
-  if (arg.kind === 'effect' || arg.kind === 'resource' || arg.kind === 'store') {
+  if (arg.kind === 'resource') return operationChoices(ctx.resources, ctx.locale)
+  if (arg.kind === 'effect' || arg.kind === 'store') {
     return unitsFor(ctx, arg.kind).map((unit) => ({
       value: unit.id,
       label: unitLabel(unit, ctx.locale)

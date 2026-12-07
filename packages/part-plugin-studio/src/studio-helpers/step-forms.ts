@@ -14,7 +14,10 @@ import {
 /** A step as stored in metadata: one discriminant key plus its arguments. */
 export type IStepRecord = Readonly<Record<string, unknown>>
 
-/** First project unit ids, used to fill required unit arguments of a new step. */
+/**
+ * First project unit ids, used to fill required unit arguments of a new step. `resource` is a
+ * resource operation (`<resource>.<operation>`), the form a resource step calls.
+ */
 export type IStepUnitDefaults = {
   readonly effect?: string
   readonly store?: string

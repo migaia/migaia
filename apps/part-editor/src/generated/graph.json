@@ -1666,7 +1666,7 @@
       "path": "helpers/step-edit-ui.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/step-edit-ui.ts",
-        "line": 81,
+        "line": 89,
         "column": 16
       },
       "origin": "project"
@@ -1738,7 +1738,7 @@
       "path": "helpers/step-arg-choices.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/step-arg-choices.ts",
-        "line": 100,
+        "line": 102,
         "column": 16
       },
       "origin": "project"
@@ -2567,6 +2567,18 @@
       "loc": {
         "file": "apps/part-editor/metadata/helpers/step-path.ts",
         "line": 93,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "helper:step-resource-ops",
+      "kind": "helper",
+      "id": "step-resource-ops",
+      "path": "helpers/step-resource-ops.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/helpers/step-resource-ops.ts",
+        "line": 30,
         "column": 16
       },
       "origin": "project"
@@ -25705,6 +25717,11 @@
     },
     {
       "from": "helper:step-edit-ui",
+      "to": "helper:step-resource-ops",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:step-edit-ui",
       "to": "helper:step-path",
       "type": "uses-helper"
     },
@@ -25726,6 +25743,11 @@
     {
       "from": "helper:step-fields",
       "to": "helper:step-arg-items",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:step-arg-choices",
+      "to": "helper:step-resource-ops",
       "type": "uses-helper"
     },
     {
@@ -25981,6 +26003,11 @@
     {
       "from": "helper:extras-patch",
       "to": "helper:extras-fields",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:step-resource-ops",
+      "to": "helper:step-arg-choices",
       "type": "uses-helper"
     },
     {
