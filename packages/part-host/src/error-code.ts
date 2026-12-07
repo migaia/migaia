@@ -413,7 +413,30 @@ export const HostErrorCode = {
    * The same slot placeholder appears twice in one layout tree, so page content would render twice.
    * The finding addresses the second region holding it; keep each slot in one region.
    */
-  LAYOUT_SLOT_DUPLICATE: 'LAYOUT_SLOT_DUPLICATE'
+  LAYOUT_SLOT_DUPLICATE: 'LAYOUT_SLOT_DUPLICATE',
+  /**
+   * `ejectProject` was given an output directory that exists and is not empty. Nothing is written;
+   * the caller picks an empty or new directory, so an eject never overwrites files.
+   */
+  EJECT_OUT_NOT_EMPTY: 'EJECT_OUT_NOT_EMPTY',
+  /**
+   * A kept source file of an ejected project imports a relative path outside the output directory
+   * (for example a workspace source link). The message lists each file and import; the output is
+   * removed. Import the code through its package name, or move it into the project.
+   */
+  EJECT_IMPORT_OUTSIDE: 'EJECT_IMPORT_OUTSIDE',
+  /**
+   * The ejected code imports packages whose installed version cannot be found from the project, the
+   * host package or the workspace. The message lists the package names; the output is removed.
+   * Install the packages in the project and eject again.
+   */
+  EJECT_DEPENDENCY_UNRESOLVED: 'EJECT_DEPENDENCY_UNRESOLVED',
+  /**
+   * The modules generated for the ejected copy differ from a production generation of the original
+   * project, so the export would not render the same pages. The message lists the modules; the
+   * output is removed. This points to a generator that depends on the project location.
+   */
+  EJECT_OUTPUT_DIVERGED: 'EJECT_OUTPUT_DIVERGED'
 } as const
 
 /** Union of all host toolchain error code strings. */

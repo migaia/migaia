@@ -47,7 +47,7 @@ export type IWorkspaceDepResolverOptions = {
 }
 
 /** Package directory of `@migaia/part-host` (`dist/vite/resolve.js` or `src/vite/resolve.ts`). */
-const HOST_PACKAGE_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
+export const HOST_PACKAGE_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 /** Monorepo workspace root derived from `packages/part-host`. */
 export const WORKSPACE_ROOT_DIR = resolve(HOST_PACKAGE_DIR, '..', '..')

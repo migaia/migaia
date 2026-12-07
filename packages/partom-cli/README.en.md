@@ -44,6 +44,10 @@ export default defineProject({
 
 `partom migrate [--project <dir>] [--write]` rewrites nodes in pages, project fragments and layout trees, and hook entries, written for an older major to the current major (rules in the "Part majors and migration" section of the `@migaia/part-host` README). Without `--write` it only lists the files and nodes it would rewrite; with `--write` it writes them. When the result fails the check it prints `PART_MIGRATION_FAILED` with the failing addresses, writes no file and exits with 1. Rewritten pages use the editor's layout (JSON with two-space indent); projects that use a formatter should run it afterwards.
 
+## eject
+
+`partom eject [--project <dir>] --out <dir>` exports the project as a plain React + Vite project (rules in the "Export as plain code" section of the `@migaia/part-host` README) and prints `{ ok, outDir, files, dependencies, devDependencies }`. The output folder must not exist or be empty; a missing `--out` reports `USAGE_INVALID`. Run `npm install` and `npm run build` in the output folder afterwards.
+
 ## flows
 
 `partom flows [--project <dir>]` prints, as JSON, whether each flow is enabled and which step lacks which Feature (rules in the "Flows and Feature providers" section of the `@migaia/part-host` README). A disabled flow is not a failure; the exit code is 0.

@@ -155,6 +155,22 @@ export const hostErrorText = {
   featureNotProvided(effectId: string, feature: string): string {
     return `effect "${effectId}" declares feature "${feature}", which no enabled plugin provides`
   },
+  /** Thrown by `ejectProject` when output directory `dir` exists and is not empty. */
+  ejectOutNotEmpty(dir: string): string {
+    return `eject output directory is not empty: ${dir}`
+  },
+  /** Thrown by `ejectProject` for kept files importing outside the output (`file -> import`). */
+  ejectImportOutside(imports: readonly string[]): string {
+    return `ejected files import paths outside the output directory: ${imports.join(', ')}`
+  },
+  /** Thrown by `ejectProject` when the versions of packages `names` cannot be found. */
+  ejectDependencyUnresolved(names: readonly string[]): string {
+    return `cannot find the installed version of: ${names.join(', ')}`
+  },
+  /** Thrown by `ejectProject` when generated modules `files` differ from the original project's. */
+  ejectOutputDiverged(files: readonly string[]): string {
+    return `ejected generated modules differ from the original project: ${files.join(', ')}`
+  },
   /** Contract check message for node `nodeId` whose `agent` declaration breaks rule `detail`. */
   agentEventInvalid(nodeId: string, detail: string): string {
     return `node "${nodeId}" ${detail}`

@@ -44,6 +44,10 @@ export default defineProject({
 
 `partom migrate [--project <dir>] [--write]` 把按旧主版本写成的页面、项目片段与布局树节点及 hook 条目改写到当前主版本（规则见 `@migaia/part-host` README 的“part 主版本与迁移”）。不带 `--write` 只列出将改写的文件与节点；带 `--write` 写文件。改写结果没通过检查时输出 `PART_MIGRATION_FAILED` 与失败地址，不写任何文件，退出码为 1。改写后的页面按编辑器的写法输出（两空格缩进的 JSON），项目若用格式化工具，写完再格式化一次。
 
+## eject
+
+`partom eject [--project <dir>] --out <dir>` 把项目导出为普通的 React + Vite 项目（规则见 `@migaia/part-host` README 的“导出为普通代码”），输出 `{ ok, outDir, files, dependencies, devDependencies }`。输出目录必须不存在或为空；缺 `--out` 报 `USAGE_INVALID`。导出后在输出目录运行 `npm install` 与 `npm run build`。
+
 ## flows
 
 `partom flows [--project <dir>]` 以 JSON 列出每个流程是否启用，以及哪一步缺少哪个 Feature（规则见 `@migaia/part-host` README 的“流程与 Feature 提供方”）。流程未启用不算失败，退出码为 0。

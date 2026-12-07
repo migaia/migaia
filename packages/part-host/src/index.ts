@@ -55,6 +55,7 @@ export {
 } from './part-migrate-run.ts'
 export * from './plugin-registry.ts'
 export * from './prod-build.ts'
+export { ejectProject, type IEjectOptions, type IEjectResult } from './eject.ts'
 export {
   loadPluginModuleNative,
   readProjectConfig,

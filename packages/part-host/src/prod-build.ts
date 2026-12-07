@@ -87,7 +87,7 @@ const CONTENT_TYPES: Readonly<Record<string, string>> = {
 }
 
 /** Escapes HTML special characters for safe `<title>` interpolation. */
-function escapeHtmlTitle(raw: string): string {
+export function escapeHtmlTitle(raw: string): string {
   return raw
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
@@ -102,7 +102,7 @@ function contentTypeForPath(filePath: string): string {
 }
 
 /** Loads `reactTarget` from `@migaia/part-plugin-react` when caller did not pass a custom target. */
-async function loadDefaultReactTarget(projectDir: string): Promise<IGenerateTarget> {
+export async function loadDefaultReactTarget(projectDir: string): Promise<IGenerateTarget> {
   /** Candidate paths/specifiers to resolve `@migaia/part-plugin-react`. */
   const candidates: string[] = []
   /** Project-local `package.json` anchor checked before calling `createRequire`. */
@@ -373,6 +373,43 @@ function collectOutputFiles(outDir: string): IProdBuildFile[] {
   return files
 }
 
+/**
+ * Compiles the Tailwind CSS of a production app: the classes used in `sourceRoot` (the project
+ * source), `genDir` (the generated modules), the shadcn parts and every part loaded from a plugin
+ * or library. Package imports resolve from `projectDir`.
+ */
+export async function compileProdCss(
+  project: IProject,
+  projectDir: string,
+  sourceRoot: string,
+  genDir: string
+): Promise<string> {
+  /** Shadcn theme and part sources. */
+  const shadcnCss = resolveShadcnCssInputs()
+  return compileProjectTailwindCss({
+    roots: [sourceRoot, genDir, ...shadcnCss.extraRoots, ...externalPartRoots(project)],
+    baseCss: shadcnCss.baseCss,
+    baseDir: shadcnCss.baseDir,
+    resolveFrom: projectDir
+  })
+}
+
+/** HTML document of a production app: `lang` and `title` already escaped, `entry` the module URL. */
+export function prodIndexHtml(lang: string, title: string, entry: string): string {
+  return `<!doctype html>\n<html lang="${lang}">\n<head>\n  <meta charset="utf-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1" />\n  <title>${title}</title>\n</head>\n<body>\n  <div id="root"></div>\n  <script type="module" src="${entry}"></script>\n</body>\n</html>\n`
+}
+
+/**
+ * Entry module of a production app, beside `app.css` and the generated `.generated/` folder: it
+ * loads the styles, runs the declarative client boot when the target emitted `boot.ts`, sets the
+ * router base from the module URL and mounts the generated `App` on `#root`.
+ */
+export function prodMainModule(hasBoot: boolean): string {
+  /** Boot import and call. */
+  const bootImport = hasBoot ? "import { bootApp } from './.generated/boot.ts'\nbootApp()\n" : ''
+  return `import './app.css'\nimport { createRoot } from 'react-dom/client'\nimport { App } from './.generated/app.tsx'\n${bootImport}const mountBase = new URL('..', import.meta.url).pathname.replace(/\\/+$/, '')\n;(globalThis as Record<string, unknown>).__PART_ROUTER_BASENAME__ = mountBase\nconst el = document.getElementById('root')\nif (el !== null) createRoot(el).render(<App />)\n`
+}
+
 /** Extracts a plain literal string from an `IDocumentTitleSpec` or `IDocumentText` value. */
 function literalDocText(spec: unknown): string | undefined {
   if (typeof spec === 'string' && spec.trim().length > 0) return spec.trim()
@@ -416,7 +453,7 @@ function readProjectManifestMeta(projectDir: string): {
  * Resolves the HTML `<title>` from explicit option, `part.project.json`, `project.config.document`,
  * or first page metadata — never from a temporary directory basename.
  */
-function resolveDocumentTitle(
+export function resolveDocumentTitle(
   projectDir: string,
   project: IProject,
   explicitTitle: string | undefined
@@ -438,7 +475,7 @@ function resolveDocumentTitle(
  * Resolves `<html lang="...">` from `project.config.document.html.lang` or the project's primary
  * `messages/*.ts` `defaultLocale` (`zh` -> `zh-CN`, `en` -> `en`, or exact BCP-47 tag).
  */
-function resolveDocumentLang(project: IProject): string {
+export function resolveDocumentLang(project: IProject): string {
   const explicitLang = literalDocText(project.config?.document?.html?.lang)
   if (explicitLang !== undefined) return explicitLang
   for (const unit of project.units.values()) {
@@ -483,31 +520,23 @@ export async function buildProdStaticApp(options: IProdBuildOptions): Promise<IP
     const genDir = join(buildRoot, '.generated')
     generate(project, graph, { outDir: genDir, dev: false }, target)
 
-    /** Compile canonical Tailwind CSS covering project metadata, generated files, and loaded parts. */
-    const shadcnCss = resolveShadcnCssInputs()
-    const compiledCss = await compileProjectTailwindCss({
-      roots: [projectDir, genDir, ...shadcnCss.extraRoots, ...externalPartRoots(project)],
-      baseCss: shadcnCss.baseCss,
-      baseDir: shadcnCss.baseDir,
-      resolveFrom: projectDir
-    })
-    writeFileSync(join(buildRoot, 'app.css'), compiledCss, 'utf8')
+    writeFileSync(
+      join(buildRoot, 'app.css'),
+      await compileProdCss(project, projectDir, projectDir, genDir),
+      'utf8'
+    )
 
     /** Resolved HTML document `<title>` and `<html lang>` from project metadata. */
     const docTitle = escapeHtmlTitle(resolveDocumentTitle(projectDir, project, options.title))
     const docLang = escapeHtmlTitle(resolveDocumentLang(project))
     writeFileSync(
       join(buildRoot, 'index.html'),
-      `<!doctype html>\n<html lang="${docLang}">\n<head>\n  <meta charset="utf-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1" />\n  <title>${docTitle}</title>\n</head>\n<body>\n  <div id="root"></div>\n  <script type="module" src="/main.tsx"></script>\n</body>\n</html>\n`,
+      prodIndexHtml(docLang, docTitle, '/main.tsx'),
       'utf8'
     )
-    /** Optional declarative client boot import + call when target emitted `boot.ts`. */
-    const bootImport = existsSync(join(genDir, 'boot.ts'))
-      ? "import { bootApp } from './.generated/boot.ts'\nbootApp()\n"
-      : ''
     writeFileSync(
       join(buildRoot, 'main.tsx'),
-      `import './app.css'\nimport { createRoot } from 'react-dom/client'\nimport { App } from './.generated/app.tsx'\n${bootImport}const mountBase = new URL('..', import.meta.url).pathname.replace(/\\/+$/, '')\n;(globalThis as Record<string, unknown>).__PART_ROUTER_BASENAME__ = mountBase\nconst el = document.getElementById('root')\nif (el !== null) createRoot(el).render(<App />)\n`,
+      prodMainModule(existsSync(join(genDir, 'boot.ts'))),
       'utf8'
     )
 

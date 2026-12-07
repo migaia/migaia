@@ -96,6 +96,10 @@ const { tree, issues } = await host.blueprint.load(blueprint)
 
 `definePart` 的 `major`（省略为 1）记录 props 结构的主版本；升主版本时，`migrations` 为每个旧主版本写一步声明式操作（`rename`、`remove`、`default`、`mapValue`、`renameEvent`），不执行项目代码。页面节点的 `partMajor`（省略为 1）记录写它时的主版本：落后报告 `PART_MAJOR_OUTDATED`，超出报告 `PART_MAJOR_UNKNOWN`，定义不合法报告 `PART_MIGRATION_INVALID`。`migrateProject` 把落后的节点逐步改写到当前主版本；只要被改写的节点没通过检查，就不返回任何页面，只返回失败地址。项目片段（`fragments/<id>.json`）与布局树（`defineLayout({ root })`）里的节点同样检查和迁移：片段按编辑器写法重写 JSON，布局只改写树字面量，其余源码不动；库与插件里的片段只读，不迁移。`defineHook` 也可写 `major` 与 `migrations`，操作作用于 `args`（不允许 `renameEvent`）；节点 `hooks` 条目的 `major`（省略为 1）记录写它时的主版本，地址为 `<节点地址>#hook:<as>`，对应 `HOOK_MAJOR_OUTDATED`、`HOOK_MAJOR_UNKNOWN`、`HOOK_MIGRATION_INVALID`。编辑器 `add-node` 插入的节点与 hook 条目自动写入当前主版本。`materialMajors(project)` 给出每个 part 与 hook 的当前主版本和落后用法数，素材中心显示这两个值。命令行用 `partom migrate [--write]`。
 
+## 导出为普通代码
+
+`ejectProject({ projectDir, outDir })` 把项目导出为普通的 React + Vite 项目：复制项目，在副本的 `src/.generated` 里生成生产代码与 `project-types.d.ts`，从 `src/main.tsx` 沿相对导入找出用到的源码，删掉其余文件（页面 JSON、`part.config.ts`、`part.project.json` 等蓝图文件因此消失）；再写编译好的 `src/app.css`、`index.html`、`vite.config.ts`、`tsconfig.json`，以及列出已安装版本的 `package.json`。store、推导、effect、资源、消息和自有 part 的源码原样保留；生成代码仍从 npm 引用 `@migaia/part-runtime` 与插件运行时。导出的生成模块必须与原项目的生产生成逐字相同，否则报 `EJECT_OUTPUT_DIVERGED`。输出目录非空报 `EJECT_OUT_NOT_EMPTY`，项目有错误报 `METADATA_PROBLEMS`，两者都不写文件；保留的文件以相对路径导入项目外的文件报 `EJECT_IMPORT_OUTSIDE`，包的版本找不到报 `EJECT_DEPENDENCY_UNRESOLVED`，这时删除已写的输出。命令行用 `partom eject --out <dir>`。
+
 ## 流程与 Feature 提供方
 
 `defineFlow`（`flows/<id>.ts`）写下流程框架：`start` 起始步骤、`steps` 中每一步需要的 Feature（`features`）与迁移（`next: [{ to, when? }]`，`when` 是 derive id，按顺序取第一条成立的）。插件在 `features: { 名称: { modulePath, exportName } }` 里提供 Feature；项目内插件写成 `plugins: ['./plugins/<名称>']`。流程需要的 Feature 全部被提供时启用；`flowStatus(project, unit)` 返回 `{ enabled, missing: [{ step, feature }] }`，图谱的 `flow:<id>` 节点带同样信息，编辑器的检查器显示“缺少的能力”。未启用是状态，不是检查错误；流程写错（没有步骤、目标或条件不存在、Feature 重复）报告 `FLOW_INVALID`。effect 声明的 Feature 由生成代码从提供方导入，放进 `ctx.features`；没有提供方时报告警告 `FEATURE_NOT_PROVIDED`。本版只做框架，不含执行引擎。
