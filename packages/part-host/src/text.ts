@@ -117,6 +117,32 @@ export const flowRuleText = {
   }
 } as const
 
+/**
+ * Reasons `set-resource-request` refuses a request; each is the detail of an `EDIT_INVALID_COMMAND`
+ * the editor shows next to its request form.
+ */
+export const resourceRequestText = {
+  /** Operation name that is not a plain identifier. */
+  opInvalid: (op: string): string =>
+    `operation "${op}" must start with a lowercase letter and use letters and digits`,
+  /** Method outside the supported list. */
+  methodInvalid: (method: string, methods: readonly string[]): string =>
+    `method "${method}" must be one of: ${methods.join(', ')}`,
+  /** Address that is not a plain path or http(s) address. */
+  pathInvalid: (path: string): string =>
+    `address "${path}" must start with / or http(s):// and hold no spaces, quotes or \${`,
+  /** Parameter that is not a plain identifier. */
+  paramInvalid: (param: string): string => `parameter "${param}" must be a plain name`,
+  /** A read that would need parameters. */
+  readParams: (op: string): string =>
+    `read "${op}" takes no parameters; make it a write or remove its parameters`,
+  /** Operation whose function was written by hand. */
+  handWritten: (op: string): string =>
+    `operation "${op}" is written by hand; change it in its code`,
+  /** Generated function name already exported by other code. */
+  nameTaken: (name: string): string => `the module already exports "${name}"`
+} as const
+
 /** Canonical error and diagnostic text factories owned by `part.host`. */
 export const hostErrorText = {
   /** Contract check message for part `partId` whose `major`/`migrations` break rule `detail`. */

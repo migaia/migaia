@@ -300,6 +300,17 @@ export type IResourceStreamConfig = {
   readonly send?: string
 }
 
+/**
+ * HTTP request of an operation the editor writes: the method, the address (`:name` segments are
+ * filled from the call's parameters) and the parameters a call passes. The operation's function is
+ * generated from it.
+ */
+export type IResourceRequestSpec = {
+  readonly method: string
+  readonly path: string
+  readonly params?: readonly string[]
+}
+
 /** Resource config: async read/write operations using the active replaceable `http` Feature. */
 export type IResourceConfig = IMaterialDisplayMeta & {
   readonly kind: 'resource'
@@ -320,6 +331,8 @@ export type IResourceConfig = IMaterialDisplayMeta & {
   readonly paginate?: IPaginateConfig
   /** Stream operations keyed by operation name; they are neither reads nor writes. */
   readonly streams?: Readonly<Record<string, IResourceStreamConfig>>
+  /** Requests the editor wrote, keyed by operation; each operation's function is generated from it. */
+  readonly requests?: Readonly<Record<string, IResourceRequestSpec>>
 }
 
 /**

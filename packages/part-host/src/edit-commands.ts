@@ -30,6 +30,7 @@ import {
 import { executeSetPage } from './edit-page.ts'
 import { slotNamesOf, type IEditCommandOptions } from './edit-slots.ts'
 import { stampPartMajors } from './part-migrate.ts'
+import { executeSetResourceRequest } from './edit-resource-request.ts'
 import { executeSetUnitSource } from './edit-unit-source.ts'
 import { createHostError, HostErrorCode } from './error-code.ts'
 import { LAYOUT_PAGE_PREFIX } from './node-layout.ts'
@@ -61,6 +62,7 @@ export const EDIT_COMMANDS = {
   'set-project-config': 'set-project-config',
   'set-page': 'set-page',
   'set-unit-source': 'set-unit-source',
+  'set-resource-request': 'set-resource-request',
   'columns-from-source': 'columns-from-source',
   'generate-form': 'generate-form'
 } as const
@@ -216,6 +218,9 @@ export function executeEditCommand(
   }
   if (command === 'set-unit-source') {
     return executeSetUnitSource(projectRoot, payload)
+  }
+  if (command === 'set-resource-request') {
+    return executeSetResourceRequest(projectRoot, payload)
   }
   // A node the editor inserts is written for the current major of its part.
   if (command === 'add-node' && options.project !== undefined && payload.node !== undefined)

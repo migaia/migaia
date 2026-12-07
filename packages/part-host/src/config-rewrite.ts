@@ -56,8 +56,19 @@ export function isPlain(node: any): boolean {
 
 /** Replaces the default export's config object with `next`; throws `CONFIG_NOT_LITERAL` when unsafe. */
 export function rewriteConfig(file: string, next: Record<string, unknown>): void {
-  /** Current file text. */
-  const source = readFileSync(file, 'utf8')
+  writeFileSync(file, configRewriteText(file, readFileSync(file, 'utf8'), next))
+}
+
+/**
+ * Text of module `source` (read from `file`) with its default export's config object replaced by
+ * `next`. Throws `PARSE_FAILED` for a source that does not parse and `CONFIG_NOT_LITERAL` when the
+ * config is not a plain literal.
+ */
+export function configRewriteText(
+  file: string,
+  source: string,
+  next: Record<string, unknown>
+): string {
   const { program, errors } = parseSync(file, source)
   if (errors.length > 0) {
     throw createHostError(
@@ -74,7 +85,7 @@ export function rewriteConfig(file: string, next: Record<string, unknown>): void
   if (!arg || arg.type !== 'ObjectExpression' || !isPlain(arg)) {
     throw createHostError(HostErrorCode.CONFIG_NOT_LITERAL, hostErrorText.configNotLiteral(file))
   }
-  writeFileSync(file, source.slice(0, arg.start) + literal(next) + source.slice(arg.end))
+  return source.slice(0, arg.start) + literal(next) + source.slice(arg.end)
 }
 
 /** Creates a new store unit with an empty initial value (the material) and the given config. */
