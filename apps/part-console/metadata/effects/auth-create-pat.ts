@@ -1,7 +1,8 @@
 /** Creates a personal access token via `auth.createPersonalToken`. */
 import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
-import { succeedAction, type IMutableStore } from '../helpers/action-utils.ts'
+import { failAction, succeedAction, type IMutableStore } from '../helpers/action-utils.ts'
+import { readLastTenant } from '../helpers/nav.ts'
 import { localizeCatalogError, type ICatalogErrorEnvelope } from '../helpers/error-messages.ts'
 import { tConsole } from '../messages/console.ts'
 
@@ -20,27 +21,49 @@ type IAuthCreatePatCtx = {
   readonly signal?: AbortSignal
 }
 
-/** Submits `auth.createPersonalToken` for the active tenant. */
+/** Days a token issued from the profile page stays valid. */
+const TOKEN_LIFETIME_DAYS = 30
+
+/** Service answer to `auth.createPersonalToken`: the secret, present only in this response. */
+type ICreatePatAnswer = ICatalogErrorEnvelope & { readonly output?: { readonly token?: string } }
+
+/**
+ * Submits `auth.createPersonalToken` for the active tenant, or the last one used when the route
+ * names none (the profile page). Keeps the returned secret in `forms.createdToken` for the page to
+ * show once; without a known tenant nothing is sent.
+ */
 export async function runAuthCreatePat(ctx: IAuthCreatePatCtx): Promise<void> {
   const s = ctx.stores.session.get()
   const f = ctx.stores.forms.get()
   const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
-  const res = (await ctx.resources.catalog.mutate({
-    path: `/api/t/${encodeURIComponent(String(s.activeTenant ?? ''))}/cmd/auth.createPersonalToken`,
-    payload: { name: String(f.tokenName ?? '') }
-  })) as ICatalogErrorEnvelope | undefined
-  const err = localizeCatalogError(res, locale)
-  if (err !== undefined) {
-    ctx.stores.session.setField('errorMessage', err)
+  /** Tenant the token belongs to. */
+  const tenant = String(s.activeTenant ?? '') || readLastTenant()
+  if (tenant === '') {
+    failAction(ctx.stores.session, tConsole(locale, 'profile.tokenNoTenant'))
     return
   }
+  const res = (await ctx.resources.catalog.mutate({
+    path: `/api/t/${encodeURIComponent(tenant)}/cmd/auth.createPersonalToken`,
+    payload: {
+      label: String(f.tokenName ?? ''),
+      access: f.tokenAccess === 'write' ? 'write' : 'read',
+      expiresInDays: TOKEN_LIFETIME_DAYS
+    }
+  })) as ICreatePatAnswer | undefined
+  const err = localizeCatalogError(res, locale)
+  if (err !== undefined) {
+    failAction(ctx.stores.session, err)
+    return
+  }
+  ctx.stores.forms.setField('createdToken', String(res?.output?.token ?? ''))
+  ctx.stores.forms.setField('tokenName', '')
   succeedAction(ctx.stores.session, tConsole(locale, 'profile.tokenCreated'))
 }
 
 export default defineEffect({
   run: 'runAuthCreatePat',
   reads: ['session', 'forms'],
-  writes: ['session'],
+  writes: ['session', 'forms'],
   resources: ['catalog'],
   input: 'auth-action-input',
   result: 'action-result'

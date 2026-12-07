@@ -148,6 +148,58 @@
                         }
                       },
                       {
+                        "id": "profile-pat-access",
+                        "part": "shadcn:segmented",
+                        "props": {
+                          "ariaLabel": {
+                            "$t": "console:profile.tokenAccessLabel"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "tokenAccess"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "tokenAccess"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "children": [
+                          {
+                            "id": "profile-pat-access-read",
+                            "part": "shadcn:segment",
+                            "props": {
+                              "value": "read",
+                              "text": {
+                                "$t": "console:profile.tokenAccessRead"
+                              }
+                            }
+                          },
+                          {
+                            "id": "profile-pat-access-write",
+                            "part": "shadcn:segment",
+                            "props": {
+                              "value": "write",
+                              "text": {
+                                "$t": "console:profile.tokenAccessWrite"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
                         "id": "profile-pat-submit",
                         "part": "console-action-btn",
                         "props": {
@@ -156,6 +208,42 @@
                           },
                           "variant": "primary",
                           "type": "submit"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "profile-pat-secret",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "gap": "2"
+                    },
+                    "when": {
+                      "store": "forms",
+                      "select": "createdToken"
+                    },
+                    "children": [
+                      {
+                        "id": "profile-pat-secret-label",
+                        "part": "shadcn:text",
+                        "props": {
+                          "text": {
+                            "$t": "console:profile.tokenSecretLabel"
+                          }
+                        }
+                      },
+                      {
+                        "id": "profile-pat-secret-value",
+                        "part": "shadcn:input",
+                        "props": {
+                          "readOnly": true,
+                          "testId": "profile-pat-secret"
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "createdToken"
+                          }
                         }
                       }
                     ]

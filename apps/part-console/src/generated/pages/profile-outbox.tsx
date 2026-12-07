@@ -61,6 +61,7 @@ import { ShadcnSegmented as Part_shadcn_segmented } from '@migaia/part-plugin-sh
 import { ShadcnHeading as Part_shadcn_heading } from '@migaia/part-plugin-shadcn/parts/heading'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
+import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
 import { ShadcnTableHead as Part_shadcn_table_head } from '@migaia/part-plugin-shadcn/parts/table-head'
 import { ShadcnTableRow as Part_shadcn_table_row } from '@migaia/part-plugin-shadcn/parts/table-row'
 import { ShadcnTableHeader as Part_shadcn_table_header } from '@migaia/part-plugin-shadcn/parts/table-header'
@@ -81,6 +82,8 @@ const sel_session_theme = (s: IState_session) => s.theme
 const sel_session_locale = (s: IState_session) => s.locale
 const sel_ui_menuOpen = (s: IState_ui) => s.menuOpen
 const sel_forms_tokenName = (s: IState_forms) => s.tokenName
+const sel_forms_tokenAccess = (s: IState_forms) => s.tokenAccess
+const sel_forms_createdToken = (s: IState_forms) => s.createdToken
 const sel_ui_paletteQuery = (s: IState_ui) => s.paletteQuery
 const sel_ui_paletteOpen = (s: IState_ui) => s.paletteOpen
 const sel_forms_newWorkspaceTitle = (s: IState_forms) => s.newWorkspaceTitle
@@ -2004,6 +2007,45 @@ const Node_profile_pat_name = memo(function Node_profile_pat_name() {
   )
 })
 
+/** Node "profile-pat-access-read" · part shadcn:segment · pages/profile-outbox.json */
+const Node_profile_pat_access_read = memo(function Node_profile_pat_access_read() {
+  const t = useT(i18n)
+  return <Part_shadcn_segment value={'read'} text={t('console:profile.tokenAccessRead')} />
+})
+
+/** Node "profile-pat-access-write" · part shadcn:segment · pages/profile-outbox.json */
+const Node_profile_pat_access_write = memo(function Node_profile_pat_access_write() {
+  const t = useT(i18n)
+  return <Part_shadcn_segment value={'write'} text={t('console:profile.tokenAccessWrite')} />
+})
+
+/** Node "profile-pat-access" · part shadcn:segmented · pages/profile-outbox.json */
+const Node_profile_pat_access = memo(function Node_profile_pat_access() {
+  const t = useT(i18n)
+  const store_forms = useStore_forms()
+  const bind_value = useSelect(store_forms, sel_forms_tokenAccess)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_forms.setField('tokenAccess', detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return (
+    <Part_shadcn_segmented
+      ariaLabel={t('console:profile.tokenAccessLabel')}
+      value={bind_value}
+      onChange={onChange}
+    >
+      <Node_profile_pat_access_read />
+      <Node_profile_pat_access_write />
+    </Part_shadcn_segmented>
+  )
+})
+
 /** Node "profile-pat-submit" · part console-action-btn · pages/profile-outbox.json */
 const Node_profile_pat_submit = memo(function Node_profile_pat_submit() {
   const t = useT(i18n)
@@ -2043,8 +2085,35 @@ const Node_profile_pat_form = memo(function Node_profile_pat_form() {
   return (
     <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
       <Node_profile_pat_name />
+      <Node_profile_pat_access />
       <Node_profile_pat_submit />
     </Part_console_form_box>
+  )
+})
+
+/** Node "profile-pat-secret-label" · part shadcn:text · pages/profile-outbox.json */
+const Node_profile_pat_secret_label = memo(function Node_profile_pat_secret_label() {
+  const t = useT(i18n)
+  return <Part_shadcn_text text={t('console:profile.tokenSecretLabel')} />
+})
+
+/** Node "profile-pat-secret-value" · part shadcn:input · pages/profile-outbox.json */
+const Node_profile_pat_secret_value = memo(function Node_profile_pat_secret_value() {
+  const store_forms = useStore_forms()
+  const bind_value = useSelect(store_forms, sel_forms_createdToken)
+  return <Part_shadcn_input readOnly={true} testId={'profile-pat-secret'} value={bind_value} />
+})
+
+/** Node "profile-pat-secret" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_pat_secret = memo(function Node_profile_pat_secret() {
+  const store_forms = useStore_forms()
+  const cond_0 = useSelect(store_forms, sel_forms_createdToken)
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack gap={'2'}>
+      <Node_profile_pat_secret_label />
+      <Node_profile_pat_secret_value />
+    </Part_shadcn_stack>
   )
 })
 
@@ -2053,6 +2122,7 @@ const Node_profile_pat_section_body = memo(function Node_profile_pat_section_bod
   return (
     <Part_shadcn_stack gap={'0'}>
       <Node_profile_pat_form />
+      <Node_profile_pat_secret />
     </Part_shadcn_stack>
   )
 })

@@ -7,7 +7,7 @@
       "path": "stores/forms.ts",
       "loc": {
         "file": "apps/part-console/metadata/stores/forms.ts",
-        "line": 42,
+        "line": 46,
         "column": 16
       },
       "origin": "project"
@@ -1315,7 +1315,7 @@
       "path": "effects/auth-create-pat.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/auth-create-pat.ts",
-        "line": 24,
+        "line": 35,
         "column": 8
       },
       "origin": "project",
@@ -12829,9 +12829,9 @@
       }
     },
     {
-      "key": "node:profile-outbox/profile-pat-submit",
+      "key": "node:profile-outbox/profile-pat-access",
       "kind": "node",
-      "id": "profile-outbox/profile-pat-submit",
+      "id": "profile-outbox/profile-pat-access",
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
@@ -12841,13 +12841,85 @@
       }
     },
     {
+      "key": "node:profile-outbox/profile-pat-access-read",
+      "kind": "node",
+      "id": "profile-outbox/profile-pat-access-read",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 180,
+        "column": 27,
+        "pointer": "/root/slots/content/children/1/children/1/children/0/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-pat-access-write",
+      "kind": "node",
+      "id": "profile-outbox/profile-pat-access-write",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 190,
+        "column": 27,
+        "pointer": "/root/slots/content/children/1/children/1/children/0/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-pat-submit",
+      "kind": "node",
+      "id": "profile-outbox/profile-pat-submit",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 202,
+        "column": 23,
+        "pointer": "/root/slots/content/children/1/children/1/children/0/children/2"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-pat-secret",
+      "kind": "node",
+      "id": "profile-outbox/profile-pat-secret",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 215,
+        "column": 19,
+        "pointer": "/root/slots/content/children/1/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-pat-secret-label",
+      "kind": "node",
+      "id": "profile-outbox/profile-pat-secret-label",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 226,
+        "column": 23,
+        "pointer": "/root/slots/content/children/1/children/1/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-pat-secret-value",
+      "kind": "node",
+      "id": "profile-outbox/profile-pat-secret-value",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 235,
+        "column": 23,
+        "pointer": "/root/slots/content/children/1/children/1/children/1/children/1"
+      }
+    },
+    {
       "key": "node:profile-outbox/profile-outbox-section",
       "kind": "node",
       "id": "profile-outbox/profile-outbox-section",
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 167,
+        "line": 255,
         "column": 11,
         "pointer": "/root/slots/content/children/2"
       }
@@ -12859,7 +12931,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 175,
+        "line": 263,
         "column": 15,
         "pointer": "/root/slots/content/children/2/children/0"
       }
@@ -12871,7 +12943,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 182,
+        "line": 270,
         "column": 19,
         "pointer": "/root/slots/content/children/2/children/0/children/0"
       }
@@ -12883,7 +12955,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 194,
+        "line": 282,
         "column": 15,
         "pointer": "/root/slots/content/children/2/children/1"
       }
@@ -12895,7 +12967,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 201,
+        "line": 289,
         "column": 19,
         "pointer": "/root/slots/content/children/2/children/1/children/0"
       }
@@ -12907,7 +12979,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 206,
+        "line": 294,
         "column": 23,
         "pointer": "/root/slots/content/children/2/children/1/children/0/children/0"
       }
@@ -12919,7 +12991,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 210,
+        "line": 298,
         "column": 27,
         "pointer": "/root/slots/content/children/2/children/1/children/0/children/0/children/0"
       }
@@ -12931,7 +13003,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 214,
+        "line": 302,
         "column": 31,
         "pointer": "/root/slots/content/children/2/children/1/children/0/children/0/children/0/children/0"
       }
@@ -12943,7 +13015,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 223,
+        "line": 311,
         "column": 31,
         "pointer": "/root/slots/content/children/2/children/1/children/0/children/0/children/0/children/1"
       }
@@ -12955,7 +13027,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 232,
+        "line": 320,
         "column": 31,
         "pointer": "/root/slots/content/children/2/children/1/children/0/children/0/children/0/children/2"
       }
@@ -12967,7 +13039,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 247,
+        "line": 335,
         "column": 23,
         "pointer": "/root/slots/content/children/2/children/1/children/0/children/1"
       }
@@ -12979,7 +13051,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 258,
+        "line": 346,
         "column": 27,
         "pointer": "/root/slots/content/children/2/children/1/children/0/children/1/children/0"
       }
@@ -12991,7 +13063,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 262,
+        "line": 350,
         "column": 31,
         "pointer": "/root/slots/content/children/2/children/1/children/0/children/1/children/0/children/0"
       }
@@ -13003,7 +13075,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 267,
+        "line": 355,
         "column": 35,
         "pointer": "/root/slots/content/children/2/children/1/children/0/children/1/children/0/children/0/children/0"
       }
@@ -13015,7 +13087,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 280,
+        "line": 368,
         "column": 31,
         "pointer": "/root/slots/content/children/2/children/1/children/0/children/1/children/0/children/1"
       }
@@ -13027,7 +13099,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 290,
+        "line": 378,
         "column": 31,
         "pointer": "/root/slots/content/children/2/children/1/children/0/children/1/children/0/children/2"
       }
@@ -13039,7 +13111,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 312,
+        "line": 400,
         "column": 19,
         "pointer": "/root/slots/content/children/2/children/1/children/1"
       }
@@ -13051,7 +13123,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 321,
+        "line": 409,
         "column": 23,
         "pointer": "/root/slots/content/children/2/children/1/children/1/children/0"
       }
@@ -13063,7 +13135,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 331,
+        "line": 419,
         "column": 23,
         "pointer": "/root/slots/content/children/2/children/1/children/1/children/1"
       }
@@ -13075,7 +13147,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 353,
+        "line": 441,
         "column": 11,
         "pointer": "/root/slots/content/children/3"
       }
@@ -13087,7 +13159,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 361,
+        "line": 449,
         "column": 15,
         "pointer": "/root/slots/content/children/3/children/0"
       }
@@ -13099,7 +13171,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 368,
+        "line": 456,
         "column": 19,
         "pointer": "/root/slots/content/children/3/children/0/children/0"
       }
@@ -13111,7 +13183,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 378,
+        "line": 466,
         "column": 19,
         "pointer": "/root/slots/content/children/3/children/0/children/1"
       }
@@ -13123,7 +13195,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 390,
+        "line": 478,
         "column": 15,
         "pointer": "/root/slots/content/children/3/children/1"
       }
@@ -13135,7 +13207,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 397,
+        "line": 485,
         "column": 19,
         "pointer": "/root/slots/content/children/3/children/1/children/0"
       }
@@ -25459,6 +25531,11 @@
     },
     {
       "from": "effect:auth-create-pat",
+      "to": "store:forms",
+      "type": "writes"
+    },
+    {
+      "from": "effect:auth-create-pat",
       "to": "resource:catalog",
       "type": "calls"
     },
@@ -25470,6 +25547,11 @@
     {
       "from": "effect:auth-create-pat",
       "to": "helper:action-utils",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:auth-create-pat",
+      "to": "helper:nav",
       "type": "uses-helper"
     },
     {
@@ -29954,6 +30036,51 @@
       "label": "placeholder"
     },
     {
+      "from": "node:profile-outbox/profile-pat-access",
+      "to": "part:shadcn:segmented",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-pat-access",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:profile-outbox/profile-pat-access",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → tokenAccess"
+    },
+    {
+      "from": "node:profile-outbox/profile-pat-access",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "ariaLabel"
+    },
+    {
+      "from": "node:profile-outbox/profile-pat-access-read",
+      "to": "part:shadcn:segment",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-pat-access-read",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:profile-outbox/profile-pat-access-write",
+      "to": "part:shadcn:segment",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-pat-access-write",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
       "from": "node:profile-outbox/profile-pat-submit",
       "to": "part:console-action-btn",
       "type": "instance-of"
@@ -29963,6 +30090,39 @@
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "label"
+    },
+    {
+      "from": "node:profile-outbox/profile-pat-secret",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-pat-secret",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:profile-outbox/profile-pat-secret-label",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-pat-secret-label",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:profile-outbox/profile-pat-secret-value",
+      "to": "part:shadcn:input",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-pat-secret-value",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
     },
     {
       "from": "node:profile-outbox/profile-outbox-section",

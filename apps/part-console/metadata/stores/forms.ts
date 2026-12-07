@@ -36,7 +36,11 @@ export const initialConsoleForms = {
   promoteFromEnv: 'staging',
   promoteToEnv: 'prod',
   rollbackEnv: 'prod',
-  tokenName: ''
+  tokenName: '',
+  /** Access of the next personal token: `read` or `write`. */
+  tokenAccess: 'read',
+  /** Secret of the token just issued; the service returns it once and the profile page shows it. */
+  createdToken: ''
 }
 
 export default defineStore({ initial: 'initialConsoleForms', scope: 'page' })
