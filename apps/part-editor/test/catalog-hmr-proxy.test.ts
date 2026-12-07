@@ -105,6 +105,8 @@ describe('EditorServer catalog Vite HMR proxy and rollback', () => {
     let rev = 1
     /** Bodies the catalog received on `POST .../agent/focus`. */
     const focusBodies: unknown[] = []
+    /** Path and body of each view and preview problem the catalog received. */
+    const presencePosts: [string, unknown][] = []
     /** When true, `PUT .../tree` returns 409 to test rollback. */
     let rejectNextPush = false
 
@@ -175,6 +177,20 @@ describe('EditorServer catalog Vite HMR proxy and rollback', () => {
         if (url.pathname === '/t/t1/w/acme/p/hmr-app/agent/focus' && req.method === 'POST') {
           focusBodies.push(await req.json())
           return Response.json({ ok: true })
+        }
+        if (
+          (url.pathname === '/t/t1/w/acme/p/hmr-app/agent/viewing' ||
+            url.pathname === '/t/t1/w/acme/p/hmr-app/preview/problem') &&
+          req.method === 'POST'
+        ) {
+          presencePosts.push([
+            url.pathname.slice('/t/t1/w/acme/p/hmr-app/'.length),
+            await req.json()
+          ])
+          return Response.json({ ok: true })
+        }
+        if (url.pathname === '/t/t1/w/acme/p/hmr-app/preview/problems' && req.method === 'GET') {
+          return Response.json({ cursor: 1, items: [], after: url.searchParams.get('after') })
         }
         if (url.pathname === '/t/t1/w/acme/p/hmr-app/agent/activity' && req.method === 'GET') {
           return Response.json({
@@ -341,6 +357,29 @@ describe('EditorServer catalog Vite HMR proxy and rollback', () => {
     }
     expect(activity.cursor).toBe(2)
     expect(activity.items[0]?.addresses).toEqual(['1'])
+    // The page and selection the person views, and problems the preview (same origin) reports,
+    // reach the catalog, where the hosted MCP reads them.
+    for (const [path, body] of [
+      ['/__part/agent/viewing', { page: 'home', selected: ['node:home/home-banner'] }],
+      ['/__part/preview/problem', { kind: 'error', message: 'boom' }]
+    ] as const) {
+      /** Forward answer. */
+      const forwarded = await fetch(`${origin}${path}`, {
+        method: 'POST',
+        headers: { cookie, origin: 'http://127.0.0.1', 'content-type': 'application/json' },
+        body: JSON.stringify(body)
+      })
+      expect(forwarded.status).toBe(200)
+    }
+    expect(presencePosts).toEqual([
+      ['agent/viewing', { page: 'home', selected: ['node:home/home-banner'] }],
+      ['preview/problem', { kind: 'error', message: 'boom' }]
+    ])
+    expect(
+      await (
+        await fetch(`${origin}/__part/preview/problems?after=3`, { headers: { cookie } })
+      ).json()
+    ).toEqual({ cursor: 1, items: [], after: '3' })
 
     // 9. A page write names the revision the editor last adopted. A write based before the agent
     // changed that page is refused and leaves the agent page; one based on it, or a later write
