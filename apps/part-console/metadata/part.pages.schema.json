@@ -1,0 +1,746 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "partom://migaia/part-console/part.pages.schema.json",
+  "title": "Tianshu Page Schema (migaia/part-console)",
+  "type": "object",
+  "required": ["id", "root"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "route": {
+      "type": "string"
+    },
+    "title": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "required": ["$t"],
+          "properties": {
+            "$t": {
+              "type": "string"
+            },
+            "args": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "layout": {
+      "type": "string",
+      "enum": ["auth-stage"]
+    },
+    "onMount": {
+      "type": "string",
+      "enum": [
+        "toggle-advanced",
+        "close-dialog",
+        "copy-address",
+        "create-project",
+        "load-copy-workspaces",
+        "copy-title-change",
+        "navigate-home",
+        "set-local-depth",
+        "validate-proj",
+        "gov-preview-ship",
+        "remove-member",
+        "set-theme",
+        "set-member-role",
+        "gov-confirm-ship",
+        "open-palette",
+        "open-edit-role",
+        "toggle-rail-domain",
+        "create-tenant",
+        "enqueue-build",
+        "gov-save-asset",
+        "close-dialog-if-ok",
+        "gov-open-create",
+        "rename-tenant",
+        "select-tenant",
+        "rollback-env",
+        "open-link-folder",
+        "copy-token-name",
+        "set-locale",
+        "close-menus",
+        "auth-login",
+        "sync-project-governance",
+        "auth-forgot",
+        "open-governance-domain",
+        "validate-ws",
+        "open-dialog",
+        "create-preset",
+        "set-data-tab",
+        "gov-open-edit",
+        "toggle-menu",
+        "open-edit-grant",
+        "auth-signup",
+        "dismiss-toast",
+        "open-editor",
+        "copy-text",
+        "navigate",
+        "proj-title-change",
+        "gov-delete-asset",
+        "select-map-node",
+        "promote-env",
+        "set-sync-decision",
+        "open-build-log",
+        "toggle-tenant-menu",
+        "auth-logout",
+        "revoke-workspace",
+        "open-governance-kind",
+        "invite-member",
+        "toggle-rail",
+        "gov-open-ship",
+        "close-palette",
+        "auth-reset",
+        "gov-inspect-draft",
+        "gov-edit-structured-text",
+        "navigate-project-tab",
+        "confirm-sync-governance",
+        "auth-accept-invite",
+        "ws-title-change",
+        "auth-create-pat",
+        "validate-copy",
+        "navigate-demo",
+        "copy-project",
+        "gov-open-preview",
+        "grant-workspace",
+        "create-workspace"
+      ]
+    },
+    "root": {
+      "$ref": "#/$defs/PageNode"
+    }
+  },
+  "$defs": {
+    "Binding": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["store", "select"],
+          "properties": {
+            "store": {
+              "type": "string",
+              "enum": ["forms", "session", "ui", "catalog"]
+            },
+            "select": {
+              "type": "string"
+            },
+            "key": {}
+          }
+        },
+        {
+          "type": "object",
+          "required": ["derive"],
+          "properties": {
+            "derive": {
+              "type": "string",
+              "enum": [
+                "workspace-wizard-view",
+                "shell-nav-view",
+                "command-palette-view",
+                "data-view",
+                "project-map-view",
+                "members-outbox-view",
+                "workspace-view",
+                "materials-integrations-view",
+                "shell-view",
+                "data-materials-view",
+                "platform-catalog-view",
+                "governance-view",
+                "project-view",
+                "project-dialogs-view",
+                "platform-admin-view",
+                "presets-audit-view",
+                "governance-editor-view",
+                "materials-tokens-view",
+                "session-summary",
+                "home-view",
+                "builds-audit-view"
+              ]
+            },
+            "select": {
+              "type": "string"
+            },
+            "params": {
+              "type": "object"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["resource"],
+          "properties": {
+            "resource": {
+              "type": "string"
+            },
+            "select": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["context", "field"],
+          "properties": {
+            "context": {
+              "type": "string"
+            },
+            "field": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["$asset"],
+          "properties": {
+            "$asset": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["$t"],
+          "properties": {
+            "$t": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["$item"],
+          "properties": {
+            "$item": {}
+          }
+        },
+        {
+          "type": "object",
+          "required": ["$route"],
+          "properties": {
+            "$route": {}
+          }
+        },
+        {
+          "type": "object",
+          "required": ["$field"],
+          "properties": {
+            "$field": {
+              "type": "string"
+            },
+            "select": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["$form"],
+          "properties": {
+            "$form": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "PageNode": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "part": {
+          "type": "string",
+          "enum": [
+            "",
+            "console-auth-field",
+            "status-pill",
+            "console-mini-map",
+            "console-form-box",
+            "console-action-btn",
+            "console-theme-preview",
+            "console-code-editor",
+            "shadcn:command-empty",
+            "command-empty",
+            "shadcn:calendar-heading",
+            "calendar-heading",
+            "shadcn:carousel-next",
+            "carousel-next",
+            "shadcn:select-trigger",
+            "select-trigger",
+            "shadcn:tabs",
+            "tabs",
+            "shadcn:kbd",
+            "kbd",
+            "shadcn:section-badge",
+            "section-badge",
+            "shadcn:live-region",
+            "live-region",
+            "shadcn:card-title",
+            "card-title",
+            "shadcn:alert-dialog-description",
+            "alert-dialog-description",
+            "shadcn:breadcrumb-separator",
+            "breadcrumb-separator",
+            "shadcn:pagination",
+            "pagination",
+            "shadcn:radio-card",
+            "radio-card",
+            "shadcn:calendar-previous",
+            "calendar-previous",
+            "shadcn:collapsible-content",
+            "collapsible-content",
+            "shadcn:tooltip",
+            "tooltip",
+            "shadcn:card-header",
+            "card-header",
+            "shadcn:input-otp",
+            "input-otp",
+            "shadcn:swatch",
+            "swatch",
+            "shadcn:pagination-previous",
+            "pagination-previous",
+            "shadcn:dropdown-menu-separator",
+            "dropdown-menu-separator",
+            "shadcn:table-caption",
+            "table-caption",
+            "shadcn:hover-card-content",
+            "hover-card-content",
+            "shadcn:section",
+            "section",
+            "shadcn:pagination-content",
+            "pagination-content",
+            "shadcn:calendar",
+            "calendar",
+            "shadcn:accordion-content",
+            "accordion-content",
+            "shadcn:card",
+            "card",
+            "shadcn:navigation-menu",
+            "navigation-menu",
+            "shadcn:calendar-weekday",
+            "calendar-weekday",
+            "shadcn:cell-input",
+            "cell-input",
+            "shadcn:empty",
+            "empty",
+            "shadcn:menubar",
+            "menubar",
+            "shadcn:progress",
+            "progress",
+            "shadcn:alert-dialog-content",
+            "alert-dialog-content",
+            "shadcn:sheet-content",
+            "sheet-content",
+            "shadcn:alert-dialog",
+            "alert-dialog",
+            "shadcn:dropdown-menu-trigger",
+            "dropdown-menu-trigger",
+            "shadcn:section-header",
+            "section-header",
+            "shadcn:input",
+            "input",
+            "shadcn:breadcrumb-link",
+            "breadcrumb-link",
+            "shadcn:pagination-next",
+            "pagination-next",
+            "shadcn:calendar-next",
+            "calendar-next",
+            "shadcn:alert",
+            "alert",
+            "shadcn:dropdown-menu-item",
+            "dropdown-menu-item",
+            "shadcn:accordion",
+            "accordion",
+            "shadcn:skeleton",
+            "skeleton",
+            "shadcn:select-content",
+            "select-content",
+            "shadcn:segmented",
+            "segmented",
+            "shadcn:separator",
+            "separator",
+            "shadcn:heading",
+            "heading",
+            "shadcn:input-otp-separator",
+            "input-otp-separator",
+            "shadcn:toast",
+            "toast",
+            "shadcn:collapsible-trigger",
+            "collapsible-trigger",
+            "shadcn:dialog-header",
+            "dialog-header",
+            "shadcn:segment",
+            "segment",
+            "shadcn:hover-card",
+            "hover-card",
+            "shadcn:carousel-dot",
+            "carousel-dot",
+            "shadcn:checkbox",
+            "checkbox",
+            "shadcn:mark",
+            "mark",
+            "shadcn:table-header",
+            "table-header",
+            "shadcn:label",
+            "label",
+            "shadcn:alert-dialog-title",
+            "alert-dialog-title",
+            "shadcn:dropdown-menu",
+            "dropdown-menu",
+            "shadcn:accordion-trigger",
+            "accordion-trigger",
+            "shadcn:slider",
+            "slider",
+            "shadcn:hover-card-trigger",
+            "hover-card-trigger",
+            "shadcn:command-input",
+            "command-input",
+            "shadcn:alert-title",
+            "alert-title",
+            "shadcn:alert-dialog-close",
+            "alert-dialog-close",
+            "shadcn:spinner",
+            "spinner",
+            "shadcn:carousel-content",
+            "carousel-content",
+            "shadcn:radio-group-item",
+            "radio-group-item",
+            "shadcn:carousel-previous",
+            "carousel-previous",
+            "shadcn:dropdown-menu-content",
+            "dropdown-menu-content",
+            "shadcn:carousel",
+            "carousel",
+            "shadcn:alert-dialog-trigger",
+            "alert-dialog-trigger",
+            "shadcn:alert-dialog-cancel",
+            "alert-dialog-cancel",
+            "shadcn:breadcrumb-item",
+            "breadcrumb-item",
+            "shadcn:table-body",
+            "table-body",
+            "shadcn:toggle-group",
+            "toggle-group",
+            "shadcn:context-menu",
+            "context-menu",
+            "shadcn:dialog-title",
+            "dialog-title",
+            "shadcn:popover-content",
+            "popover-content",
+            "shadcn:toggle",
+            "toggle",
+            "shadcn:dialog",
+            "dialog",
+            "shadcn:popover",
+            "popover",
+            "shadcn:toast-close",
+            "toast-close",
+            "shadcn:cell-select-option",
+            "cell-select-option",
+            "shadcn:accordion-item",
+            "accordion-item",
+            "shadcn:textarea",
+            "textarea",
+            "shadcn:dialog-close",
+            "dialog-close",
+            "shadcn:button",
+            "button",
+            "shadcn:tabs-list",
+            "tabs-list",
+            "shadcn:dialog-content",
+            "dialog-content",
+            "shadcn:toast-title",
+            "toast-title",
+            "shadcn:scroll-area",
+            "scroll-area",
+            "shadcn:table",
+            "table",
+            "shadcn:collapsible",
+            "collapsible",
+            "shadcn:table-head",
+            "table-head",
+            "shadcn:dialog-footer",
+            "dialog-footer",
+            "shadcn:calendar-grid",
+            "calendar-grid",
+            "shadcn:table-cell",
+            "table-cell",
+            "shadcn:avatar",
+            "avatar",
+            "shadcn:command-list",
+            "command-list",
+            "shadcn:aspect-ratio",
+            "aspect-ratio",
+            "shadcn:carousel-item",
+            "carousel-item",
+            "shadcn:switch",
+            "switch",
+            "shadcn:tabs-trigger",
+            "tabs-trigger",
+            "shadcn:alert-description",
+            "alert-description",
+            "shadcn:cell-number",
+            "cell-number",
+            "shadcn:dropdown-menu-shortcut",
+            "dropdown-menu-shortcut",
+            "shadcn:tooltip-trigger",
+            "tooltip-trigger",
+            "shadcn:dialog-description",
+            "dialog-description",
+            "shadcn:command-item",
+            "command-item",
+            "shadcn:resizable",
+            "resizable",
+            "shadcn:navigation-menu-item",
+            "navigation-menu-item",
+            "shadcn:cell-date",
+            "cell-date",
+            "shadcn:field-error",
+            "field-error",
+            "shadcn:command",
+            "command",
+            "shadcn:radio-group",
+            "radio-group",
+            "shadcn:popover-trigger",
+            "popover-trigger",
+            "shadcn:section-title",
+            "section-title",
+            "shadcn:text",
+            "text",
+            "shadcn:toast-action",
+            "toast-action",
+            "shadcn:select",
+            "select",
+            "shadcn:stack",
+            "stack",
+            "shadcn:breadcrumb-page",
+            "breadcrumb-page",
+            "shadcn:pagination-link",
+            "pagination-link",
+            "shadcn:breadcrumb",
+            "breadcrumb",
+            "shadcn:icon",
+            "icon",
+            "shadcn:resizable-panel",
+            "resizable-panel",
+            "shadcn:toast-description",
+            "toast-description",
+            "shadcn:dialog-trigger",
+            "dialog-trigger",
+            "shadcn:input-otp-slot",
+            "input-otp-slot",
+            "shadcn:drawer-content",
+            "drawer-content",
+            "shadcn:select-item",
+            "select-item",
+            "shadcn:resizable-handle",
+            "resizable-handle",
+            "shadcn:alert-dialog-action",
+            "alert-dialog-action",
+            "shadcn:table-row",
+            "table-row",
+            "shadcn:card-content",
+            "card-content",
+            "shadcn:calendar-day",
+            "calendar-day",
+            "shadcn:pagination-ellipsis",
+            "pagination-ellipsis",
+            "shadcn:link-button",
+            "link-button",
+            "shadcn:card-description",
+            "card-description",
+            "shadcn:tooltip-content",
+            "tooltip-content",
+            "shadcn:cell-select",
+            "cell-select",
+            "shadcn:toggle-group-item",
+            "toggle-group-item",
+            "shadcn:tabs-content",
+            "tabs-content",
+            "shadcn:badge",
+            "badge",
+            "graphics:transition",
+            "transition",
+            "graphics:dot-grid",
+            "dot-grid",
+            "graphics:trail",
+            "trail",
+            "graphics:chart-glow",
+            "chart-glow",
+            "graphics:backdrop-blur",
+            "backdrop-blur",
+            "graphics:graph-map-3d",
+            "graph-map-3d",
+            "graphics:focus-glow",
+            "focus-glow",
+            "graphics:three-scene",
+            "three-scene",
+            "graphics:pulse",
+            "pulse",
+            "graphics:graph-control",
+            "graph-control",
+            "graphics:ripple",
+            "ripple",
+            "graphics:graph-map",
+            "graph-map",
+            "graphics:grain",
+            "grain",
+            "graphics:noise-field",
+            "noise-field",
+            "graphics:orbital-field",
+            "orbital-field",
+            "graphics:gradient-field",
+            "gradient-field",
+            "graphics:radial-map",
+            "radial-map",
+            "graphics:shader",
+            "shader",
+            "graphics:sheen",
+            "sheen",
+            "graphics:pivot-glow",
+            "pivot-glow",
+            "graphics:vignette",
+            "vignette",
+            "graphics:star-field",
+            "star-field",
+            "graphics:scene",
+            "scene",
+            "graphics:shimmer",
+            "shimmer",
+            "layout:drag-scale-region",
+            "drag-scale-region",
+            "layout:drag-region",
+            "drag-region",
+            "layout:scale-region",
+            "scale-region",
+            "layout:splitter",
+            "splitter",
+            "layout:native-region",
+            "native-region",
+            "layout:card-region",
+            "card-region",
+            "layout:region",
+            "region",
+            "layout:shell-grid",
+            "shell-grid",
+            "layout:control",
+            "control",
+            "layout:grid",
+            "grid",
+            "router:outlet",
+            "outlet",
+            "router:link",
+            "link",
+            "studio:code-editor",
+            "code-editor",
+            "studio:code-block",
+            "code-block",
+            "studio:shell",
+            "shell",
+            "studio:agent-map-bridge",
+            "agent-map-bridge",
+            "studio:toolbar",
+            "toolbar",
+            "studio:layer-kv-row",
+            "layer-kv-row",
+            "studio:canvas",
+            "canvas",
+            "studio:drag-source",
+            "drag-source",
+            "studio:part-preview",
+            "part-preview",
+            "studio:layout-board",
+            "layout-board",
+            "studio:drop-target",
+            "drop-target",
+            "studio:template-banner",
+            "template-banner",
+            "studio:source-row",
+            "source-row",
+            "studio:remote-watch",
+            "remote-watch"
+          ]
+        },
+        "fragment": {
+          "type": "string"
+        },
+        "props": {
+          "type": "object"
+        },
+        "bind": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Binding"
+          }
+        },
+        "on": {
+          "type": "object"
+        },
+        "partMajor": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "agent": {
+          "type": "object",
+          "required": ["events"],
+          "properties": {
+            "events": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              }
+            },
+            "describe": {}
+          }
+        },
+        "form": {
+          "type": "object",
+          "required": ["model"],
+          "properties": {
+            "model": {
+              "type": "string",
+              "enum": [
+                "console-action-input",
+                "project-model",
+                "catalog-scope-query",
+                "login-model",
+                "auth-action-input",
+                "catalog-mutation-result",
+                "catalog-mutation-input",
+                "catalog-list-result",
+                "catalog-me-result",
+                "catalog-map-result",
+                "action-result"
+              ]
+            },
+            "engine": {
+              "type": "string"
+            }
+          }
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PageNode"
+          }
+        }
+      }
+    }
+  }
+}

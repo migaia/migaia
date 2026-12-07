@@ -176,26 +176,18 @@
                             ]
                           }
                         },
+                        "template": {
+                          "rows": {
+                            "derive": "members-outbox-view",
+                            "select": "tokenAccessOptions"
+                          },
+                          "itemKey": "id"
+                        },
                         "children": [
                           {
-                            "id": "profile-pat-access-read",
+                            "id": "profile-pat-access-segment",
                             "part": "shadcn:segment",
-                            "props": {
-                              "value": "read",
-                              "text": {
-                                "$t": "console:profile.tokenAccessRead"
-                              }
-                            }
-                          },
-                          {
-                            "id": "profile-pat-access-write",
-                            "part": "shadcn:segment",
-                            "props": {
-                              "value": "write",
-                              "text": {
-                                "$t": "console:profile.tokenAccessWrite"
-                              }
-                            }
+                            "bind": { "value": { "$item": "id" }, "text": { "$item": "label" } }
                           }
                         ]
                       },

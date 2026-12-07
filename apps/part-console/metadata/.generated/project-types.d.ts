@@ -5,7 +5,6 @@ export type IProjectStoreId = 'forms' | 'session' | 'ui' | 'catalog'
 export type IProjectDeriveId =
   | 'workspace-wizard-view'
   | 'shell-nav-view'
-  | 'history-view'
   | 'command-palette-view'
   | 'data-view'
   | 'project-map-view'
@@ -30,13 +29,13 @@ export type IProjectEffectId =
   | 'toggle-advanced'
   | 'close-dialog'
   | 'copy-address'
-  | 'restore-version'
   | 'create-project'
   | 'load-copy-workspaces'
   | 'copy-title-change'
   | 'navigate-home'
   | 'set-local-depth'
   | 'validate-proj'
+  | 'gov-preview-ship'
   | 'remove-member'
   | 'set-theme'
   | 'set-member-role'
@@ -87,6 +86,8 @@ export type IProjectEffectId =
   | 'gov-open-ship'
   | 'close-palette'
   | 'auth-reset'
+  | 'gov-inspect-draft'
+  | 'gov-edit-structured-text'
   | 'navigate-project-tab'
   | 'confirm-sync-governance'
   | 'auth-accept-invite'
@@ -104,6 +105,7 @@ export type IProjectPartId =
   | 'console-mini-map'
   | 'console-form-box'
   | 'console-action-btn'
+  | 'console-theme-preview'
   | 'console-code-editor'
   | 'shadcn:command-empty'
   | 'shadcn:calendar-heading'
@@ -279,6 +281,8 @@ export type IProjectPartId =
   | 'graphics:star-field'
   | 'graphics:scene'
   | 'graphics:shimmer'
+  | 'layout:drag-scale-region'
+  | 'layout:drag-region'
   | 'layout:scale-region'
   | 'layout:splitter'
   | 'layout:native-region'
@@ -302,6 +306,7 @@ export type IProjectPartId =
   | 'studio:drop-target'
   | 'studio:template-banner'
   | 'studio:source-row'
+  | 'studio:remote-watch'
 export type IProjectContextId = never
 
 export type IProjectModel_console_action_input = {
@@ -396,6 +401,8 @@ export type IProjectStoreState_forms = {
   readonly promoteToEnv: string
   readonly rollbackEnv: string
   readonly tokenName: string
+  readonly tokenAccess: string
+  readonly createdToken: string
 }
 export type IProjectStoreState_session = Record<string, unknown>
 export type IProjectStoreState_ui = {
@@ -422,7 +429,6 @@ export type IProjectStoreState_ui = {
   readonly buildLogText: string
   readonly rollbackConfirmOpen: boolean
   readonly saveVersionOpen: boolean
-  readonly restoreVersionId: string
   readonly uploadAssetOpen: boolean
   readonly createLibOpen: boolean
   readonly inviteMemberOpen: boolean
@@ -452,7 +458,6 @@ export type IProjectStoreState_ui = {
   readonly pointerY: number
   readonly railCollapsed: boolean
   readonly tenantQuery: string
-  readonly assetScope: string
   readonly assetDomain: string
   readonly assetKindFilter: string
   readonly assetSearch: string
@@ -471,11 +476,16 @@ export type IProjectStoreState_ui = {
   readonly govDraftKind: string
   readonly govDraftVersion: string
   readonly govDraftSpec: string
+  readonly govDraftMeta: Record<string, unknown>
+  readonly govDraftMetaError: string
   readonly govShipBump: string
   readonly govShipChannel: string
   readonly govShipChangelog: string
+  readonly govShipDiff: string
+  readonly govShipSummary: string
   readonly govDetailTab: string
   readonly govActiveAssetKey: string
+  readonly govActiveAssetScope: string
   readonly govActiveAssetName: string
   readonly govActiveAssetMeta: string
   readonly govActiveAssetSpec: string
@@ -544,7 +554,6 @@ export type IProjectUnitExports = {
   readonly 'store:catalog': 'initialCatalog'
   readonly 'derive:workspace-wizard-view': 'computeWorkspaceWizardView'
   readonly 'derive:shell-nav-view': 'computeShellNavView'
-  readonly 'derive:history-view': 'computeHistoryView'
   readonly 'derive:command-palette-view': 'computeCommandPaletteView'
   readonly 'derive:data-view': 'computeDataView'
   readonly 'derive:project-map-view': 'computeProjectMapView'
@@ -587,13 +596,13 @@ export type IProjectUnitExports = {
   readonly 'effect:toggle-advanced': 'runToggleAdvanced'
   readonly 'effect:close-dialog': 'runCloseDialog'
   readonly 'effect:copy-address': 'runCopyAddress'
-  readonly 'effect:restore-version': 'runRestoreVersion'
   readonly 'effect:create-project': 'runCreateProject'
   readonly 'effect:load-copy-workspaces': 'runLoadCopyWorkspaces'
   readonly 'effect:copy-title-change': 'runCopyTitleChange'
   readonly 'effect:navigate-home': 'runNavigateHome'
   readonly 'effect:set-local-depth': 'runSetLocalDepth'
   readonly 'effect:validate-proj': 'runValidateProj'
+  readonly 'effect:gov-preview-ship': 'runGovPreviewShip'
   readonly 'effect:remove-member': 'runRemoveMember'
   readonly 'effect:set-theme': 'runSetTheme'
   readonly 'effect:set-member-role': 'runSetMemberRole'
@@ -644,6 +653,8 @@ export type IProjectUnitExports = {
   readonly 'effect:gov-open-ship': 'runGovOpenShip'
   readonly 'effect:close-palette': 'runClosePalette'
   readonly 'effect:auth-reset': 'runAuthReset'
+  readonly 'effect:gov-inspect-draft': 'runGovInspectDraft'
+  readonly 'effect:gov-edit-structured-text': 'runGovEditStructuredText'
   readonly 'effect:navigate-project-tab': 'runNavigateProjectTab'
   readonly 'effect:confirm-sync-governance': 'runConfirmSyncGovernance'
   readonly 'effect:auth-accept-invite': 'runAuthAcceptInvite'
@@ -676,8 +687,11 @@ export type IProjectUnitExports = {
     | 'releaseAuthLock'
     | 'hydrateUserPreferences'
   readonly 'helper:client-title': 'parseConsoleRoute' | 'resolveConsoleDocumentTitle'
+  readonly 'helper:gov-contract-rows': 'contractRowsOf'
   readonly 'helper:rail-scope': 'buildScopedRail'
+  readonly 'helper:gov-permission': 'canWriteTenant'
   readonly 'helper:gov-records': 'collectGovernanceRecords'
+  readonly 'helper:gov-overrides': 'collectGovernanceOverrides'
   readonly 'helper:shell-nav-helpers': 'buildDomainNavItems'
   readonly 'helper:project-manifest': 'buildProjectManifestPreview'
   readonly 'helper:map-relations': 'buildMapRelations'
@@ -699,7 +713,9 @@ export type IProjectUnitExports = {
   readonly 'helper:rail-org': 'buildOrgRail'
   readonly 'helper:audit-format': 'formatAuditSentence'
   readonly 'helper:map-contract': 'sanitizeLocationPath' | 'buildContractRows'
-  readonly 'helper:part-props': 'buildActionBtnAttrs' | 'buildAuthInputProps'
+  readonly 'helper:gov-text-edit': 'GovEditTable' | 'govTextPath' | 'withMetaText'
+  readonly 'helper:part-props': 'buildAuthInputProps'
+  readonly 'helper:gov-target': 'govTarget'
   readonly 'helper:map-inspector-summary':
     | 'resolveNodeLocation'
     | 'buildMapDepthOptions'
@@ -709,6 +725,7 @@ export type IProjectUnitExports = {
     | 'bcp47Locale'
     | 'formatDateTime'
     | 'formatRelativeTime'
+    | 'shortBuildToken'
     | 'formatNumber'
     | 'formatBytes'
   readonly 'helper:preferences':
@@ -724,13 +741,15 @@ export type IProjectUnitExports = {
     | 'saveLocalePreference'
   readonly 'helper:client-sync-boot': 'startConsoleClientSync'
   readonly 'helper:client-shortcuts': 'bindConsoleShortcuts' | 'MapNodeSelectionSync'
+  readonly 'helper:action-btn-props': 'buildActionBtnAttrs'
   readonly 'helper:token-labels': 'tokenDisplayLabel'
   readonly 'helper:gov-structured': 'buildGovStructuredModel'
+  readonly 'helper:theme-palette': 'themePalette'
   readonly 'helper:ws-health': 'buildWsHealth'
   readonly 'helper:map-filter': 'filterUnusedParts'
   readonly 'helper:shell-tenant-nav': 'buildTenantPages'
   readonly 'helper:rail-ws': 'buildWsRail'
-  readonly 'helper:gov-labels': 'govScopeLabel' | 'govKindLabel'
+  readonly 'helper:gov-labels': 'channelLabel' | 'channelSuffix' | 'govScopeLabel' | 'govKindLabel'
   readonly 'helper:org-summary': 'buildOrgMatrix'
   readonly 'helper:action-utils':
     | 'writeField'
@@ -749,6 +768,7 @@ export type IProjectUnitExports = {
   readonly 'part:console-mini-map': 'ConsoleMiniMap'
   readonly 'part:console-form-box': 'ConsoleFormBox'
   readonly 'part:console-action-btn': 'ConsoleActionBtn'
+  readonly 'part:console-theme-preview': 'ConsoleThemePreview'
   readonly 'part:console-code-editor': 'ConsoleCodeEditor'
   readonly 'part:shadcn:command-empty': 'ShadcnCommandEmpty'
   readonly 'part:shadcn:calendar-heading': 'ShadcnCalendarHeading'
@@ -924,6 +944,8 @@ export type IProjectUnitExports = {
   readonly 'part:graphics:star-field': 'GraphicsStarField'
   readonly 'part:graphics:scene': 'GraphicsScene'
   readonly 'part:graphics:shimmer': 'GraphicsShimmer'
+  readonly 'part:layout:drag-scale-region': 'LayoutDragScaleRegion'
+  readonly 'part:layout:drag-region': 'LayoutDragRegion'
   readonly 'part:layout:scale-region': 'LayoutScaleRegion'
   readonly 'part:layout:splitter': 'LayoutSplitter'
   readonly 'part:layout:native-region': 'LayoutNativeRegion'
@@ -947,6 +969,7 @@ export type IProjectUnitExports = {
   readonly 'part:studio:drop-target': 'StudioDropTarget'
   readonly 'part:studio:template-banner': 'StudioTemplateBanner'
   readonly 'part:studio:source-row': 'StudioSourceRow'
+  readonly 'part:studio:remote-watch': 'RemoteWatch'
 }
 
 export type IMaterialExport<K extends keyof IProjectUnitExports> = IProjectUnitExports[K]
@@ -970,14 +993,6 @@ export type IProjectEffectContextMap = {
   }
   readonly 'copy-address': {
     readonly detail: unknown
-    readonly stores: { readonly session: IStoreHandle<IProjectStoreState_session> }
-    readonly resources: {}
-    readonly features?: {}
-    readonly raise: IErrorRaiser<string>
-    readonly signal?: AbortSignal
-  }
-  readonly 'restore-version': {
-    readonly detail: IProjectModel_console_action_input
     readonly stores: { readonly session: IStoreHandle<IProjectStoreState_session> }
     readonly resources: {}
     readonly features?: {}
@@ -1042,6 +1057,17 @@ export type IProjectEffectContextMap = {
       readonly ui: IStoreHandle<IProjectStoreState_ui>
     }
     readonly resources: {}
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
+  readonly 'gov-preview-ship': {
+    readonly detail: unknown
+    readonly stores: {
+      readonly session: IStoreHandle<IProjectStoreState_session>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+    }
+    readonly resources: { readonly catalog: IProjectResourceMap['catalog'] }
     readonly features?: {}
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
@@ -1405,7 +1431,6 @@ export type IProjectEffectContextMap = {
     readonly detail: unknown
     readonly stores: {
       readonly session: IStoreHandle<IProjectStoreState_session>
-      readonly ui: IStoreHandle<IProjectStoreState_ui>
       readonly catalog: IStoreHandle<IProjectStoreState_catalog>
     }
     readonly resources: { readonly catalog: IProjectResourceMap['catalog'] }
@@ -1533,6 +1558,28 @@ export type IProjectEffectContextMap = {
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
   }
+  readonly 'gov-inspect-draft': {
+    readonly detail: unknown
+    readonly stores: {
+      readonly session: IStoreHandle<IProjectStoreState_session>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+    }
+    readonly resources: { readonly catalog: IProjectResourceMap['catalog'] }
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
+  readonly 'gov-edit-structured-text': {
+    readonly detail: unknown
+    readonly stores: {
+      readonly session: IStoreHandle<IProjectStoreState_session>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+    }
+    readonly resources: { readonly catalog: IProjectResourceMap['catalog'] }
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
   readonly 'navigate-project-tab': {
     readonly detail: unknown
     readonly stores: { readonly session: IStoreHandle<IProjectStoreState_session> }
@@ -1618,8 +1665,8 @@ export type IProjectEffectContextMap = {
   readonly 'gov-open-preview': {
     readonly detail: unknown
     readonly stores: {
-      readonly ui: IStoreHandle<IProjectStoreState_ui>
       readonly catalog: IStoreHandle<IProjectStoreState_catalog>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
     }
     readonly resources: {}
     readonly features?: {}
@@ -1665,7 +1712,6 @@ export type IProjectDeriveDepsMap = {
     readonly ui: IProjectStoreState_ui
     readonly catalog: IProjectStoreState_catalog
   }
-  readonly 'history-view': { readonly ui: IProjectStoreState_ui }
   readonly 'command-palette-view': {
     readonly session: IProjectStoreState_session
     readonly ui: IProjectStoreState_ui

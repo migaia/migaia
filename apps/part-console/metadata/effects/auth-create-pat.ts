@@ -42,6 +42,8 @@ export async function runAuthCreatePat(ctx: IAuthCreatePatCtx): Promise<void> {
     failAction(ctx.stores.session, tConsole(locale, 'profile.tokenNoTenant'))
     return
   }
+  // A new request starts without the previous attempt's error.
+  ctx.stores.session.setField('errorMessage', '')
   const res = (await ctx.resources.catalog.mutate({
     path: `/api/t/${encodeURIComponent(tenant)}/cmd/auth.createPersonalToken`,
     payload: {

@@ -8181,6 +8181,23 @@
       }
     },
     {
+      "key": "part:studio:remote-watch",
+      "kind": "part",
+      "id": "studio:remote-watch",
+      "path": "packages/part-plugin-studio/src/parts/remote-watch/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-studio/src/parts/remote-watch/index.tsx",
+        "line": 71,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "studio",
+      "material": "RemoteWatch",
+      "propSpec": {
+        "intervalMs": "number"
+      }
+    },
+    {
       "key": "fragment:create-tenant-dialog",
       "kind": "fragment",
       "id": "create-tenant-dialog",
@@ -12841,27 +12858,15 @@
       }
     },
     {
-      "key": "node:profile-outbox/profile-pat-access-read",
+      "key": "node:profile-outbox/profile-pat-access-segment",
       "kind": "node",
-      "id": "profile-outbox/profile-pat-access-read",
+      "id": "profile-outbox/profile-pat-access-segment",
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 180,
+        "line": 187,
         "column": 27,
         "pointer": "/root/slots/content/children/1/children/1/children/0/children/1/children/0"
-      }
-    },
-    {
-      "key": "node:profile-outbox/profile-pat-access-write",
-      "kind": "node",
-      "id": "profile-outbox/profile-pat-access-write",
-      "path": "pages/profile-outbox.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 190,
-        "column": 27,
-        "pointer": "/root/slots/content/children/1/children/1/children/0/children/1/children/1"
       }
     },
     {
@@ -12871,7 +12876,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 202,
+        "line": 194,
         "column": 23,
         "pointer": "/root/slots/content/children/1/children/1/children/0/children/2"
       }
@@ -12883,7 +12888,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 215,
+        "line": 207,
         "column": 19,
         "pointer": "/root/slots/content/children/1/children/1/children/1"
       }
@@ -12895,7 +12900,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 226,
+        "line": 218,
         "column": 23,
         "pointer": "/root/slots/content/children/1/children/1/children/1/children/0"
       }
@@ -12907,7 +12912,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 235,
+        "line": 227,
         "column": 23,
         "pointer": "/root/slots/content/children/1/children/1/children/1/children/1"
       }
@@ -12919,7 +12924,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 255,
+        "line": 247,
         "column": 11,
         "pointer": "/root/slots/content/children/2"
       }
@@ -12931,7 +12936,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 263,
+        "line": 255,
         "column": 15,
         "pointer": "/root/slots/content/children/2/children/0"
       }
@@ -12943,7 +12948,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 270,
+        "line": 262,
         "column": 19,
         "pointer": "/root/slots/content/children/2/children/0/children/0"
       }
@@ -12955,7 +12960,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 282,
+        "line": 274,
         "column": 15,
         "pointer": "/root/slots/content/children/2/children/1"
       }
@@ -12967,7 +12972,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 289,
+        "line": 281,
         "column": 19,
         "pointer": "/root/slots/content/children/2/children/1/children/0"
       }
@@ -12979,7 +12984,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 294,
+        "line": 286,
         "column": 23,
         "pointer": "/root/slots/content/children/2/children/1/children/0/children/0"
       }
@@ -12991,7 +12996,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 298,
+        "line": 290,
         "column": 27,
         "pointer": "/root/slots/content/children/2/children/1/children/0/children/0/children/0"
       }
@@ -13003,7 +13008,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 302,
+        "line": 294,
         "column": 31,
         "pointer": "/root/slots/content/children/2/children/1/children/0/children/0/children/0/children/0"
       }
@@ -13015,7 +13020,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 311,
+        "line": 303,
         "column": 31,
         "pointer": "/root/slots/content/children/2/children/1/children/0/children/0/children/0/children/1"
       }
@@ -13027,7 +13032,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 320,
+        "line": 312,
         "column": 31,
         "pointer": "/root/slots/content/children/2/children/1/children/0/children/0/children/0/children/2"
       }
@@ -13039,7 +13044,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 335,
+        "line": 327,
         "column": 23,
         "pointer": "/root/slots/content/children/2/children/1/children/0/children/1"
       }
@@ -13051,7 +13056,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 346,
+        "line": 338,
         "column": 27,
         "pointer": "/root/slots/content/children/2/children/1/children/0/children/1/children/0"
       }
@@ -13063,7 +13068,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 350,
+        "line": 342,
         "column": 31,
         "pointer": "/root/slots/content/children/2/children/1/children/0/children/1/children/0/children/0"
       }
@@ -13075,7 +13080,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 355,
+        "line": 347,
         "column": 35,
         "pointer": "/root/slots/content/children/2/children/1/children/0/children/1/children/0/children/0/children/0"
       }
@@ -13087,7 +13092,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 368,
+        "line": 360,
         "column": 31,
         "pointer": "/root/slots/content/children/2/children/1/children/0/children/1/children/0/children/1"
       }
@@ -13099,7 +13104,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 378,
+        "line": 370,
         "column": 31,
         "pointer": "/root/slots/content/children/2/children/1/children/0/children/1/children/0/children/2"
       }
@@ -13111,7 +13116,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 400,
+        "line": 392,
         "column": 19,
         "pointer": "/root/slots/content/children/2/children/1/children/1"
       }
@@ -13123,7 +13128,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 409,
+        "line": 401,
         "column": 23,
         "pointer": "/root/slots/content/children/2/children/1/children/1/children/0"
       }
@@ -13135,7 +13140,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 419,
+        "line": 411,
         "column": 23,
         "pointer": "/root/slots/content/children/2/children/1/children/1/children/1"
       }
@@ -13147,7 +13152,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 441,
+        "line": 433,
         "column": 11,
         "pointer": "/root/slots/content/children/3"
       }
@@ -13159,7 +13164,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 449,
+        "line": 441,
         "column": 15,
         "pointer": "/root/slots/content/children/3/children/0"
       }
@@ -13171,7 +13176,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 456,
+        "line": 448,
         "column": 19,
         "pointer": "/root/slots/content/children/3/children/0/children/0"
       }
@@ -13183,7 +13188,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 466,
+        "line": 458,
         "column": 19,
         "pointer": "/root/slots/content/children/3/children/0/children/1"
       }
@@ -13195,7 +13200,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 478,
+        "line": 470,
         "column": 15,
         "pointer": "/root/slots/content/children/3/children/1"
       }
@@ -13207,7 +13212,7 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 485,
+        "line": 477,
         "column": 19,
         "pointer": "/root/slots/content/children/3/children/1/children/0"
       }
@@ -30042,6 +30047,12 @@
     },
     {
       "from": "node:profile-outbox/profile-pat-access",
+      "to": "derive:members-outbox-view",
+      "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:profile-outbox/profile-pat-access",
       "to": "store:forms",
       "type": "reads",
       "label": "value"
@@ -30059,26 +30070,9 @@
       "label": "ariaLabel"
     },
     {
-      "from": "node:profile-outbox/profile-pat-access-read",
+      "from": "node:profile-outbox/profile-pat-access-segment",
       "to": "part:shadcn:segment",
       "type": "instance-of"
-    },
-    {
-      "from": "node:profile-outbox/profile-pat-access-read",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "text"
-    },
-    {
-      "from": "node:profile-outbox/profile-pat-access-write",
-      "to": "part:shadcn:segment",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:profile-outbox/profile-pat-access-write",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "text"
     },
     {
       "from": "node:profile-outbox/profile-pat-submit",

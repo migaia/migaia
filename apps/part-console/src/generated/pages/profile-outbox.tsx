@@ -30,8 +30,8 @@ import {
   run_set_locale,
   run_auth_logout,
   type IState_forms,
-  run_auth_create_pat,
   useDerive_members_outbox_view,
+  run_auth_create_pat,
   run_dismiss_toast,
   useDerive_command_palette_view,
   run_close_palette,
@@ -2007,16 +2007,17 @@ const Node_profile_pat_name = memo(function Node_profile_pat_name() {
   )
 })
 
-/** Node "profile-pat-access-read" · part shadcn:segment · pages/profile-outbox.json */
-const Node_profile_pat_access_read = memo(function Node_profile_pat_access_read() {
-  const t = useT(i18n)
-  return <Part_shadcn_segment value={'read'} text={t('console:profile.tokenAccessRead')} />
-})
-
-/** Node "profile-pat-access-write" · part shadcn:segment · pages/profile-outbox.json */
-const Node_profile_pat_access_write = memo(function Node_profile_pat_access_write() {
-  const t = useT(i18n)
-  return <Part_shadcn_segment value={'write'} text={t('console:profile.tokenAccessWrite')} />
+/** Node "profile-pat-access-segment" · part shadcn:segment · pages/profile-outbox.json */
+const Node_profile_pat_access_segment = memo(function Node_profile_pat_access_segment(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const bind_value = (item as any)?.['id']
+  const bind_text = (item as any)?.['label']
+  return <Part_shadcn_segment value={bind_value} text={bind_text} />
 })
 
 /** Node "profile-pat-access" · part shadcn:segmented · pages/profile-outbox.json */
@@ -2034,14 +2035,20 @@ const Node_profile_pat_access = memo(function Node_profile_pat_access() {
     },
     [store_forms]
   )
+  const tplRows = (useDerive_members_outbox_view() as any)?.['tokenAccessOptions']
   return (
     <Part_shadcn_segmented
       ariaLabel={t('console:profile.tokenAccessLabel')}
       value={bind_value}
       onChange={onChange}
     >
-      <Node_profile_pat_access_read />
-      <Node_profile_pat_access_write />
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_profile_pat_access_segment
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
     </Part_shadcn_segmented>
   )
 })

@@ -87,6 +87,11 @@ export function computeMembersOutboxView(stores: {
     { id: 'admin', label: tConsole(locale, 'grant.admin') },
     { id: 'publish', label: tConsole(locale, 'grant.publish') }
   ]
+  /** Access choices of a new personal token on the profile page. */
+  const tokenAccessOptions: readonly ITianshuSegmentOption[] = [
+    { id: 'read', label: tConsole(locale, 'profile.tokenAccessRead') },
+    { id: 'write', label: tConsole(locale, 'profile.tokenAccessWrite') }
+  ]
   const memberColumns: readonly IRowCol[] = [
     { id: 'name', header: tConsole(locale, 'common.name'), field: 'name', bold: true },
     { id: 'email', header: tConsole(locale, 'auth.email'), field: 'email' },
@@ -107,6 +112,7 @@ export function computeMembersOutboxView(stores: {
     roleFilterOptions,
     roleEditOptions,
     grantAccessOptions,
+    tokenAccessOptions,
     hasMembers: memberRows.length > 0,
     isEmptyMembers: memberRows.length === 0,
     outboxRows,
