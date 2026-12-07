@@ -19,6 +19,7 @@ import type { IGraph } from '../graph-types.ts'
 import type { IProject } from '../scan.ts'
 import { hostErrorText } from '../text.ts'
 import { readRequestBody, sendJson } from './http.ts'
+import { feedCursor, SequencedFeed, type IFeedPage } from './sequenced-feed.ts'
 import type { IViteDevServerLike } from './spa.ts'
 
 /** Canonical Vite HMR custom event name shared between `part-host`, `partom-cli`, and `part-editor`. */
@@ -49,10 +50,7 @@ export type IAgentMapActivityEvent = {
 }
 
 /** Agent calls after a cursor and the cursor to read from next (`GET /__part/agent/activity`). */
-export type IAgentMapActivityPage = {
-  readonly cursor: number
-  readonly items: readonly IAgentMapActivityEvent[]
-}
+export type IAgentMapActivityPage = IFeedPage<IAgentMapActivityEvent>
 
 /** People-to-agent focus target stored on the dev server and returned by `graph_focus`. */
 export type IAgentMapFocus = {
@@ -101,14 +99,92 @@ export function removeDevServerDiscovery(projectRoot: string): void {
   if (existsSync(file)) rmSync(file, { force: true })
 }
 
+/** Preview problems kept per project: the latest of a preview session is what the agent needs. */
+const MAX_PROBLEMS = 50
+
+/** Longest problem message kept; a stack-sized message would crowd the agent's answer. */
+const MAX_PROBLEM_MESSAGE = 2000
+
+/** One problem a dev preview reported (`POST /__part/preview/problem`). */
+export type IPreviewProblemReport = {
+  readonly kind: string
+  readonly message: string
+  readonly name?: string
+  readonly source?: string
+  readonly code?: string
+  readonly page?: string
+  readonly ts: number
+}
+
+/** Page and selection the person views in the editor (`POST /__part/agent/viewing`). */
+export type IAgentMapViewing = {
+  readonly page: string
+  readonly selected: readonly string[]
+  readonly ts: number
+}
+
+/** JSON object parsed from `text`, or undefined when it is not one. */
+function parseJsonRecord(text: string): Readonly<Record<string, unknown>> | undefined {
+  try {
+    /** Parsed value. */
+    const value: unknown = JSON.parse(text)
+    return value !== null && typeof value === 'object' && !Array.isArray(value)
+      ? (value as Readonly<Record<string, unknown>>)
+      : undefined
+  } catch {
+    // Not JSON: the caller answers 400 with the edit-invalid code, which reports it.
+    return undefined
+  }
+}
+
+/** String field `key` of `body`, if it is one. */
+function textField(body: Readonly<Record<string, unknown>>, key: string): string | undefined {
+  return typeof body[key] === 'string' ? (body[key] as string) : undefined
+}
+
+/** Optional text fields a problem keeps when the preview sent them. */
+const PROBLEM_TEXT_FIELDS = ['name', 'source', 'code', 'page'] as const
+
+/** Problem kept for a posted body at time `now` (its own `ts` when it sent a number). */
+export function problemOf(
+  body: Readonly<Record<string, unknown>>,
+  now: number
+): IPreviewProblemReport {
+  /** Optional text fields present in the body. */
+  const optional: Record<string, string> = {}
+  // Bounded by PROBLEM_TEXT_FIELDS (4 keys, a module constant).
+  for (const key of PROBLEM_TEXT_FIELDS) {
+    /** Field value. */
+    const value = textField(body, key)
+    if (value !== undefined) optional[key] = value
+  }
+  return {
+    kind: textField(body, 'kind') ?? 'error',
+    message: (textField(body, 'message') ?? '').slice(0, MAX_PROBLEM_MESSAGE),
+    ...optional,
+    ts: typeof body.ts === 'number' ? body.ts : now
+  }
+}
+
+/** View kept for a posted body at time `now`: the page id and the selected addresses. */
+export function viewingOf(body: Readonly<Record<string, unknown>>, now: number): IAgentMapViewing {
+  /** Selected addresses given. */
+  const selected: string[] = []
+  if (Array.isArray(body.selected))
+    for (const entry of body.selected) if (typeof entry === 'string') selected.push(entry)
+  return { page: textField(body, 'page') ?? '', selected, ts: now }
+}
+
 /** Per-project in-memory controller for agent activity trail and user-selected focus. */
 export class AgentMapController {
-  /** Bounded recent MCP activity events per project id. */
-  readonly #trails = new Map<string, IAgentMapActivityEvent[]>()
+  /** Bounded recent MCP activity events per project id, numbered for cursor reads. */
+  readonly #trails = new SequencedFeed<IAgentMapActivityEvent>(MAX_TRAIL_EVENTS)
+  /** Bounded recent preview problems per project id, numbered for cursor reads. */
+  readonly #problems = new SequencedFeed<IPreviewProblemReport>(MAX_PROBLEMS)
   /** Current user-selected focus per project id. */
   readonly #focus = new Map<string, IAgentMapFocus | null>()
-  /** Feed position of the newest call per project id. */
-  readonly #seq = new Map<string, number>()
+  /** Page and selection the person views, per project id. */
+  readonly #viewing = new Map<string, IAgentMapViewing>()
 
   /** Records one MCP tool activity event for `projectId` and broadcasts it over Vite HMR. */
   recordActivity(
@@ -125,19 +201,12 @@ export class AgentMapController {
       ...(raw.impact === undefined ? {} : { impact: [...raw.impact] }),
       ...(raw.edited === undefined ? {} : { edited: [...raw.edited] }),
       ...(raw.detail === undefined ? {} : { detail: raw.detail }),
-      ts: typeof raw.ts === 'number' ? raw.ts : Date.now(),
-      seq: this.#nextSeq(projectId)
+      ts: typeof raw.ts === 'number' ? raw.ts : Date.now()
     }
-    let list = this.#trails.get(projectId)
-    if (list === undefined) {
-      list = []
-      this.#trails.set(projectId, list)
-    }
-    list.push(event)
-    // Bounded by compile-time constant MAX_TRAIL_EVENTS (50); O(1) eviction.
-    if (list.length > MAX_TRAIL_EVENTS) list.shift()
-    broadcastAgentMap(server, event)
-    return event
+    /** Event as kept, with its feed number. */
+    const kept = this.#trails.push(projectId, event)
+    broadcastAgentMap(server, kept)
+    return kept
   }
 
   /**
@@ -198,32 +267,36 @@ export class AgentMapController {
     return focus
   }
 
-  /** Next feed position of `projectId`. */
-  #nextSeq(projectId: string): number {
-    /** Position of the new call. */
-    const seq = (this.#seq.get(projectId) ?? 0) + 1
-    this.#seq.set(projectId, seq)
-    return seq
-  }
-
   /** Calls of `projectId` after feed position `after` (at most the retained trail), oldest first. */
   activity(projectId: string, after: number): IAgentMapActivityPage {
-    /** Retained calls after the cursor. */
-    const items: IAgentMapActivityEvent[] = []
-    // Bounded by MAX_TRAIL_EVENTS (50).
-    for (const event of this.#trails.get(projectId) ?? [])
-      if ((event.seq ?? 0) > after) items.push(event)
-    return { cursor: this.#seq.get(projectId) ?? 0, items }
+    return this.#trails.after(projectId, after)
+  }
+
+  /** Records one problem the preview of `projectId` reported. */
+  recordProblem(projectId: string, body: Readonly<Record<string, unknown>>, now: number): void {
+    this.#problems.push(projectId, problemOf(body, now))
+  }
+
+  /** Preview problems of `projectId` after feed position `after`, oldest first. */
+  problems(projectId: string, after: number): IFeedPage<IPreviewProblemReport> {
+    return this.#problems.after(projectId, after)
+  }
+
+  /** Sets the page and selection the person views in `projectId`. */
+  setViewing(projectId: string, body: Readonly<Record<string, unknown>>, now: number): void {
+    this.#viewing.set(projectId, viewingOf(body, now))
   }
 
   /** Returns the current focus and recent activity trail for `projectId`. */
   getState(projectId: string): {
     readonly focus: IAgentMapFocus | null
     readonly trail: readonly IAgentMapActivityEvent[]
+    readonly viewing: IAgentMapViewing | null
   } {
     return {
       focus: this.#focus.get(projectId) ?? null,
-      trail: [...(this.#trails.get(projectId) ?? [])]
+      trail: this.#trails.all(projectId),
+      viewing: this.#viewing.get(projectId) ?? null
     }
   }
 
@@ -281,12 +354,31 @@ export class AgentMapController {
       return
     }
 
+    /** Query of the request. */
+    const query = new URL(req.url ?? '/', 'http://localhost').searchParams
     if (pathname === '/__part/agent/activity') {
-      /** Cursor the editor read up to. */
-      const after = Number(
-        new URL(req.url ?? '/', 'http://localhost').searchParams.get('after') ?? 0
-      )
-      sendJson(res, 200, this.activity(projectId, Number.isFinite(after) ? after : 0))
+      sendJson(res, 200, this.activity(projectId, feedCursor(query.get('after'))))
+      return
+    }
+
+    if (pathname === '/__part/preview/problems') {
+      sendJson(res, 200, this.problems(projectId, feedCursor(query.get('after'))))
+      return
+    }
+
+    if (
+      req.method === 'POST' &&
+      (pathname === '/__part/preview/problem' || pathname === '/__part/agent/viewing')
+    ) {
+      /** Posted body. */
+      const body = parseJsonRecord(await readRequestBody(req))
+      if (body === undefined) {
+        sendJson(res, 400, { ok: false, code: HostErrorCode.EDIT_INVALID_COMMAND })
+        return
+      }
+      if (pathname === '/__part/preview/problem') this.recordProblem(projectId, body, Date.now())
+      else this.setViewing(projectId, body, Date.now())
+      sendJson(res, 200, { ok: true })
       return
     }
 

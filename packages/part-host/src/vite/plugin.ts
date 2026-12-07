@@ -932,14 +932,7 @@ export function partCodegen(options: IPartCodegenOptions): readonly IVitePluginL
           void host.handleEditRequest(req, res, server)
           return
         }
-        if (
-          reqUrl === '/__part/agent/event' ||
-          reqUrl.startsWith('/__part/agent/event?') ||
-          reqUrl === '/__part/agent/focus' ||
-          reqUrl.startsWith('/__part/agent/focus?') ||
-          reqUrl === '/__part/agent/activity' ||
-          reqUrl.startsWith('/__part/agent/activity?')
-        ) {
+        if (reqUrl.startsWith('/__part/agent/') || reqUrl.startsWith('/__part/preview/problem')) {
           void host.handleAgentMapRequest(req, res, server)
           return
         }
