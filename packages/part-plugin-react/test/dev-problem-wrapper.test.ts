@@ -1,6 +1,7 @@
 /**
  * Every dev preview wraps the app in the problem reporter, whatever plugins the project enables, so
- * the agent can read preview errors; a production build never includes it.
+ * the agent can read preview errors; a production build never includes it. The wrapper encloses the
+ * returned page of an app without a router, leaving the history listener intact.
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -42,7 +43,12 @@ export default definePart({ component: 'Home', props: {}, events: [] })
 
 describe('dev problem reporter wrapper', () => {
   it('wraps the dev app only', async () => {
-    expect(await appSource(true)).toContain('DevProblemReporter')
+    /** Dev app source. */
+    const dev = await appSource(true)
+    expect(dev).toContain('DevProblemReporter')
+    // The wrapper goes around the returned page, not into the history listener cleanup.
+    expect(dev).toContain("return () => removeEventListener('popstate', onPop)")
+    expect(dev).toMatch(/<PluginRoot_0_DevProblemReporter>\s*\{?\s*Page \?/)
     expect(await appSource(false)).not.toContain('DevProblemReporter')
   })
 })
