@@ -115,11 +115,14 @@ describe('EditorServer catalog Vite HMR proxy and rollback', () => {
       async fetch(req) {
         const url = new URL(req.url)
         if (url.pathname === '/cmd/editor.redeem') {
+          /** Ticket redeemed: each person launches with their own. */
+          const ticket = ((await req.json()) as { readonly input?: { readonly ticket?: string } })
+            .input?.ticket
           return Response.json(
             { output: { tenant: 't1', workspace: 'acme', project: 'hmr-app' } },
             {
               headers: {
-                [CatalogHeader.sessionSet]: 'sid-hmr-1',
+                [CatalogHeader.sessionSet]: ticket === 'tkt-hmr-2' ? 'sid-hmr-2' : 'sid-hmr-1',
                 [CatalogHeader.sessionMaxAge]: '3600'
               }
             }
@@ -353,5 +356,20 @@ describe('EditorServer catalog Vite HMR proxy and rollback', () => {
     rev += 1
     expect((await writePage(origin, cookie, agentRev, 'Human Title 2')).status).toBe(200)
     expect(JSON.parse(files.get('pages/home.json') ?? '{}').root.props.title).toBe('Human Title 2')
+
+    // 10. Another person on the same editor server counts as another author too.
+    const otherLaunch = await fetch(`${origin}/launch`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin: 'http://127.0.0.1' },
+      body: JSON.stringify({ ticket: 'tkt-hmr-2' })
+    })
+    /** Cookie of the second person. */
+    const otherCookie = (otherLaunch.headers.get('set-cookie') ?? '').split(';')[0] ?? ''
+    expect(otherCookie).not.toBe(cookie)
+    expect((await writePage(origin, otherCookie, rev, 'Other Person Title')).status).toBe(200)
+    expect((await writePage(origin, cookie, agentRev, 'Human Title 3')).status).toBe(409)
+    expect(JSON.parse(files.get('pages/home.json') ?? '{}').root.props.title).toBe(
+      'Other Person Title'
+    )
   }, 30_000)
 })
