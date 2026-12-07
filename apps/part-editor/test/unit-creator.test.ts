@@ -39,6 +39,7 @@ type IPageNode = {
   readonly aria?: Readonly<Record<string, unknown>>
   readonly template?: Readonly<Record<string, unknown>>
   readonly on?: Readonly<Record<string, unknown>>
+  readonly when?: unknown
   readonly props?: Readonly<Record<string, unknown>>
   readonly bind?: Readonly<Record<string, unknown>>
   readonly children?: readonly IPageNode[]
