@@ -4,6 +4,7 @@
  */
 import { defineHelper } from '@migaia/part-host'
 import type { IBinding, INode, INodePatch } from '../types.ts'
+import { agentValue } from './agent-layer.ts'
 import { DERIVE_PREFIX, EXTRAS_DEFAULTS, type IExtrasFields } from './extras-fields.ts'
 import type { ExtrasSection } from './extras-apply.ts'
 
@@ -83,6 +84,8 @@ function sectionValue(section: ExtrasSection, fields: IExtrasFields, node: INode
   }
   if (section === 'form') return formValue(fields, node)
   if (section === 'when') return typedBinding(text(fields, 'whenStore'), text(fields, 'whenField'))
+  if (section === 'agent')
+    return agentValue(text(fields, 'agentEvents'), text(fields, 'agentDescribe'))
   return templateValue(fields, node)
 }
 

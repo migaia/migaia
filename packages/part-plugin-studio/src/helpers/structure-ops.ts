@@ -46,8 +46,8 @@ function cloneSubtreeWithFreshIds(node: INode, taken: Set<string>): INode {
 }
 
 /**
- * Applies layer-extras patches (`motion`, `hooks`, `form`, `when`, `template`, `chain-when`) to
- * `node`.
+ * Applies layer-extras patches (`motion`, `hooks`, `form`, `when`, `template`, `agent`,
+ * `chain-when`) to `node`.
  */
 export function applyNodeExtrasPatch(node: INode, patch: INodePatch): boolean {
   if (patch.op === 'motion') {
@@ -68,6 +68,11 @@ export function applyNodeExtrasPatch(node: INode, patch: INodePatch): boolean {
   if (patch.op === 'when') {
     if (patch.value === undefined) delete node.when
     else node.when = patch.value
+    return true
+  }
+  if (patch.op === 'agent') {
+    if (patch.value === undefined) delete node.agent
+    else node.agent = patch.value
     return true
   }
   if (patch.op === 'template') {

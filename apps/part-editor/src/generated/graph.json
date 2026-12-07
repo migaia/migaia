@@ -1966,7 +1966,7 @@
       "path": "helpers/extras-apply.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/extras-apply.ts",
-        "line": 59,
+        "line": 60,
         "column": 16
       },
       "origin": "project"
@@ -2236,6 +2236,18 @@
       "origin": "project"
     },
     {
+      "key": "helper:agent-layer",
+      "kind": "helper",
+      "id": "agent-layer",
+      "path": "helpers/agent-layer.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/helpers/agent-layer.ts",
+        "line": 60,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
       "key": "helper:graph-projection",
       "kind": "helper",
       "id": "graph-projection",
@@ -2278,7 +2290,7 @@
       "path": "helpers/extras-section-specs.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/extras-section-specs.ts",
-        "line": 91,
+        "line": 93,
         "column": 16
       },
       "origin": "project"
@@ -2542,7 +2554,7 @@
       "path": "helpers/extras-patch.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/extras-patch.ts",
-        "line": 102,
+        "line": 105,
         "column": 16
       },
       "origin": "project"
@@ -2662,7 +2674,7 @@
       "path": "helpers/extras-fields.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/extras-fields.ts",
-        "line": 84,
+        "line": 87,
         "column": 16
       },
       "origin": "project"
@@ -25867,6 +25879,11 @@
       "type": "uses-helper"
     },
     {
+      "from": "helper:extras-section-specs",
+      "to": "helper:agent-layer",
+      "type": "uses-helper"
+    },
+    {
       "from": "helper:step-arg-items",
       "to": "helper:step-arg-choices",
       "type": "uses-helper"
@@ -25958,6 +25975,11 @@
     },
     {
       "from": "helper:extras-patch",
+      "to": "helper:agent-layer",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:extras-patch",
       "to": "helper:extras-fields",
       "type": "uses-helper"
     },
@@ -25974,6 +25996,11 @@
     {
       "from": "helper:designer-region-edit",
       "to": "helper:designer-fields",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:extras-fields",
+      "to": "helper:agent-layer",
       "type": "uses-helper"
     },
     {

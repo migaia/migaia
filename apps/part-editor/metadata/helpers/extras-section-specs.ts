@@ -4,6 +4,7 @@
  */
 import { defineHelper } from '@migaia/part-host'
 import type { studioMessages } from '../messages/studio.ts'
+import { AGENT_SECTION } from './agent-layer.ts'
 import type { ExtrasSection } from './extras-apply.ts'
 
 /** Message key of a catalog text (both locales share the keys). */
@@ -85,7 +86,8 @@ export const SECTIONS: readonly ISectionSpec[] = [
     title: 'templateTitle',
     hasApply: true,
     fields: [{ field: 'tplRowSubscribe', control: 'switch', label: 'tplRowSubscribe' }]
-  }
+  },
+  AGENT_SECTION
 ]
 
 export default defineHelper({})

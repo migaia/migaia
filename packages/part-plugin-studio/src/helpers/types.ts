@@ -89,6 +89,8 @@ export type INode = {
   hooks?: readonly Record<string, unknown>[]
   form?: Record<string, unknown>
   when?: unknown
+  /** End-user agent declaration: the events an agent may trigger and the sentence it reads. */
+  agent?: { events: readonly string[]; describe?: string | { readonly $t: string } }
   /** Layout layer: container settings or the grid cell of a custom layout region. */
   layout?: Record<string, unknown>
   template?: {
@@ -354,6 +356,12 @@ export type INodePatch =
       readonly immediate?: boolean
     }
   | { readonly op: 'when'; readonly value: unknown; readonly immediate?: boolean }
+  /** Sets the end-user agent declaration of the node, or removes it when `value` is `undefined`. */
+  | {
+      readonly op: 'agent'
+      readonly value: INode['agent'] | undefined
+      readonly immediate?: boolean
+    }
   /** Sets one `data-*` entry of the node, or removes it when `value` is `undefined`. */
   | {
       readonly op: 'data'

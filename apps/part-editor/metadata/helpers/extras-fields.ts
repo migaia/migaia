@@ -1,10 +1,11 @@
 /**
  * Layer extras fields of a node: the values the inspector shows for its motion, hook, form,
- * visibility and list template layers, read from the node, with the draft typed for that node laid
- * over them.
+ * visibility, list template and end-user agent layers, read from the node, with the draft typed for
+ * that node laid over them.
  */
 import { defineHelper } from '@migaia/part-host'
 import type { INode } from '../types.ts'
+import { describeText } from './agent-layer.ts'
 
 /** Value of one layer extras field: typed text, or the state of a switch. */
 export type IExtrasValue = string | boolean
@@ -67,7 +68,9 @@ export function nodeExtrasFields(node: INode): IExtrasFields {
     formLeavePrompt: node.form?.leavePrompt !== undefined && node.form.leavePrompt !== false,
     whenStore: bindingSource(node.when),
     whenField: bindingSelect(node.when),
-    tplRowSubscribe: node.template?.rowSubscribe === true
+    tplRowSubscribe: node.template?.rowSubscribe === true,
+    agentEvents: (node.agent?.events ?? []).join(', '),
+    agentDescribe: describeText(node.agent?.describe)
   }
 }
 

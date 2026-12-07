@@ -76,7 +76,7 @@ function fieldView(
 
 /** Sections of the shown field values `fields` in the UI language of `catalog`. */
 export function extrasSections(fields: IExtrasFields, catalog: ICatalog) {
-  // Bounded: SECTIONS is a fixed 5-section table of at most 4 fields each.
+  // Bounded: SECTIONS is a fixed 6-section table of at most 4 fields each.
   return SECTIONS.map((section) => ({
     key: section.key,
     testId: section.testId,

@@ -16,7 +16,8 @@ export const ExtrasSection = {
   hooks: 'hooks',
   form: 'form',
   when: 'when',
-  template: 'template'
+  template: 'template',
+  agent: 'agent'
 } as const
 
 export type ExtrasSection = keyof typeof ExtrasSection
@@ -50,7 +51,7 @@ export function selectedExtrasPatch(
 export function withoutSectionDraft(ui: IUiState, section: ExtrasSection): IUiState {
   /** Draft fields kept. */
   const fields = { ...ui.extrasDraft.fields }
-  // Bounded: SECTIONS is a fixed 5-section table of at most 4 fields each.
+  // Bounded: SECTIONS is a fixed 6-section table of at most 4 fields each.
   for (const spec of SECTIONS.find((entry) => entry.key === section)?.fields ?? [])
     delete fields[spec.field]
   return { ...ui, extrasDraft: { nodeId: ui.extrasDraft.nodeId, fields } }
