@@ -300,7 +300,7 @@ export const MCP_TOOL_DEFS: readonly IMcpToolDef[] = [
   {
     name: 'create_unit',
     description:
-      'Create a new unit file at canonical `address` (`<kind>:<id>`) with typed material stubs from its contract, supporting `dryRun`.',
+      'Create a new unit file at canonical `address` (`<kind>:<id>`) with typed material stubs from its contract, or a new page at `page:<id>` (config `{ route, title }`; the route defaults to `/<id>`, the root is an empty column stack), supporting `dryRun`.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -314,7 +314,7 @@ export const MCP_TOOL_DEFS: readonly IMcpToolDef[] = [
   {
     name: 'remove_unit',
     description:
-      'Remove an unreferenced unit by canonical `address` (refuses with `UNIT_REFERENCED` + referrers if referenced), supporting `dryRun`.',
+      'Remove an unreferenced unit or page by canonical `address` (refuses with `UNIT_REFERENCED` + referrers if referenced; the last page is never removed), supporting `dryRun`.',
     inputSchema: {
       type: 'object',
       properties: { address: { type: 'string' }, dryRun: { type: 'boolean' } },
