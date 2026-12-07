@@ -446,5 +446,21 @@ describe('EditorServer catalog Vite HMR proxy and rollback', () => {
     expect(JSON.parse(files.get('pages/home.json') ?? '{}').root.props.title).toBe(
       'Other Person Title'
     )
+
+    // Creating a unit whose id is taken is refused and leaves the existing unit as it was.
+    /** Source of the first errors unit. */
+    const firstErrors = `import { defineErrors } from '@migaia/part-host'\n\nexport default defineErrors({ source: 'shop.orders', codes: { LOCKED: 'Locked' } })\n`
+    /** Sends `source` as new errors unit `orders`. */
+    const createErrors = (source: string) =>
+      fetch(`${origin}/__part/unit`, {
+        method: 'POST',
+        headers: { cookie, origin: 'http://127.0.0.1', 'content-type': 'application/json' },
+        body: JSON.stringify({ kind: 'errors', id: 'orders', source })
+      })
+    expect((await createErrors(firstErrors)).status).toBe(200)
+    /** Answer to the second create of the same id. */
+    const again = await createErrors(firstErrors.replace('Locked', 'Replaced'))
+    expect(again.status).toBe(409)
+    expect(files.get('errors/orders.ts')).toContain("'Locked'")
   }, 30_000)
 })
