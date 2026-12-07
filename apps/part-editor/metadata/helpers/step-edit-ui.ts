@@ -32,16 +32,29 @@ export function markDraftCommitted(
 }
 
 /**
- * First effect and store ids and first resource operation (`<resource>.<operation>`) of the
- * project, which a new step takes.
+ * First effect and store ids, first resource operation (`<resource>.<operation>`), and first store
+ * with a reducer with its first action, which a new step takes.
  */
 export function firstUnitIds(state: IState | undefined) {
   /** First id per unit kind. */
-  const ids: { effect?: string; store?: string; resource?: string } = {}
+  const ids: {
+    effect?: string
+    store?: string
+    resource?: string
+    reducerStore?: string
+    reducerAction?: string
+  } = {}
   for (const unit of state?.units ?? []) {
     if (unit.kind === 'effect') ids.effect ??= unit.id
-    else if (unit.kind === 'store') ids.store ??= unit.id
-    else if (unit.kind === 'resource' && ids.resource === undefined) {
+    else if (unit.kind === 'store') {
+      ids.store ??= unit.id
+      if (ids.reducerStore === undefined && typeof unit.config?.reducer === 'string') {
+        ids.reducerStore = unit.id
+        /** First declared action of the reducer store. */
+        const action = Object.keys((unit.config.actions ?? {}) as object)[0]
+        if (action !== undefined) ids.reducerAction = action
+      }
+    } else if (unit.kind === 'resource' && ids.resource === undefined) {
       /** First operation of the resource; a resource step calls an operation. */
       const op = resourceOperations(unit)[0]
       if (op !== undefined) ids.resource = `${unit.id}.${op}`

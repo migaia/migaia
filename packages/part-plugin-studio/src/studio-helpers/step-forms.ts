@@ -22,6 +22,10 @@ export type IStepUnitDefaults = {
   readonly effect?: string
   readonly store?: string
   readonly resource?: string
+  /** First store with a reducer; a new `dispatch` step sends its action there. */
+  readonly reducerStore?: string
+  /** First action the reducer store declares, the `type` of a new `dispatch` step. */
+  readonly reducerAction?: string
 }
 
 /**
@@ -77,6 +81,9 @@ export function writeStepArg(step: IStepRecord, name: string, value: unknown): I
 function initialArg(arg: IStepArgSpec, ids: IStepUnitDefaults): unknown {
   if (arg.default !== undefined) return arg.default
   if (arg.required !== true) return undefined
+  // Only a store with a reducer takes dispatched actions.
+  if (arg.name === 'dispatch.store') return ids.reducerStore ?? ids.store
+  if (arg.name === 'dispatch.type') return ids.reducerAction
   if (arg.kind === 'effect') return ids.effect
   if (arg.kind === 'store') return ids.store
   if (arg.kind === 'resource') return ids.resource
