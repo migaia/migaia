@@ -52,7 +52,7 @@ export function computeEditorBarView(stores: {
   /** Catalog of the UI language. */
   const catalog = studioMessages[normalizeUiLocale(ui.locale)]
   /** Problem rows of the scan errors. */
-  const problems = barProblems(bar.errorText, catalog)
+  const problems = barProblems(bar.errorText, catalog, stores.project.state?.pages ?? [])
   /** Reasons each lockable control is disabled. */
   const reasons = {
     undoReason: reason(bar.undoDisabled, catalog.undoEmpty),

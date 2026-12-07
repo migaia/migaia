@@ -44,6 +44,7 @@
         "apply-i18n-text",
         "remove-node",
         "graph-point-agent",
+        "jump-to-problem",
         "sync-remote",
         "integrations-action",
         "graph-agent-event",

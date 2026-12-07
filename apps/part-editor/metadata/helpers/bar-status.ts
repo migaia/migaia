@@ -4,7 +4,7 @@
  */
 import { defineHelper } from '@migaia/part-host'
 import type { studioMessages } from '../messages/studio.ts'
-import type { IWriteStatus } from '../types.ts'
+import type { IPage, IWriteStatus } from '../types.ts'
 
 /** Message catalog of one UI locale. */
 type ICatalog = (typeof studioMessages)[keyof typeof studioMessages]
@@ -21,8 +21,26 @@ const PHASE_DOTS = {
 const SYNC_CLASS =
   'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground'
 
-/** Problem rows of the scan error text: one per non-empty trimmed line. */
-export function barProblems(errorText: string, catalog: ICatalog) {
+/**
+ * Start of a graph problem: the page file, then the node id (`pages/orders.json › orders-table`),
+ * as the host's graph check writes where a problem is.
+ */
+const PROBLEM_WHERE = /^(.+?) › ([^\s:›]+)/
+
+/** Page and node a problem line is about, when it names a node of one of `pages`. */
+function problemTarget(message: string, pages: readonly IPage[]) {
+  /** Page file and node id at the start of the line. */
+  const match = PROBLEM_WHERE.exec(message)
+  /** Page of the file. */
+  const page = match === null ? undefined : pages.find((p) => p.path === match[1])
+  return page === undefined ? undefined : { pageId: page.id, nodeId: match?.[2] ?? '' }
+}
+
+/**
+ * Problem rows of the scan error text: one per non-empty trimmed line; a row about a node of
+ * `pages` names its page and node so a click can jump there.
+ */
+export function barProblems(errorText: string, catalog: ICatalog, pages: readonly IPage[] = []) {
   /** Non-empty error lines. */
   const lines = errorText
     .split('\n')
@@ -31,7 +49,18 @@ export function barProblems(errorText: string, catalog: ICatalog) {
   return {
     hasProblems: lines.length > 0,
     problemCount: `${lines.length} ${catalog.problemsUnit}`,
-    problems: lines.map((message, index) => ({ key: `${index}:${message}`, message }))
+    problems: lines.map((message, index) => {
+      /** Node the line is about. */
+      const target = problemTarget(message, pages)
+      return {
+        key: `${index}:${message}`,
+        message,
+        pageId: target?.pageId ?? '',
+        nodeId: target?.nodeId ?? '',
+        jumpable: target !== undefined,
+        plain: target === undefined
+      }
+    })
   }
 }
 

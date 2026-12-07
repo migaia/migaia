@@ -1780,6 +1780,42 @@
                               "text": {
                                 "$item": "message"
                               }
+                            },
+                            "when": {
+                              "$item": "plain"
+                            }
+                          },
+                          {
+                            "id": "bar-problem-jump",
+                            "part": "shadcn:button",
+                            "className": "h-auto justify-start whitespace-normal rounded bg-muted/50 px-2 py-1 text-left text-[11px] font-normal text-muted-foreground hover:text-foreground",
+                            "when": {
+                              "$item": "jumpable"
+                            },
+                            "props": {
+                              "size": "sm",
+                              "variant": "ghost",
+                              "testId": "editor-problem-jump",
+                              "label": {
+                                "$item": "message"
+                              }
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "effect": "jump-to-problem",
+                                    "args": {
+                                      "pageId": {
+                                        "$item": "pageId"
+                                      },
+                                      "nodeId": {
+                                        "$item": "nodeId"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
                             }
                           }
                         ]

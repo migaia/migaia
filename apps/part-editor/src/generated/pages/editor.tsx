@@ -21,6 +21,7 @@ import {
   store_ui,
   run_undo,
   run_redo,
+  run_jump_to_problem,
   run_reload_frame,
   run_publish_build,
   type IState_ui,
@@ -2291,11 +2292,59 @@ const Node_bar_problem = memo(function Node_bar_problem(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
+  if (!(item as any)?.['plain']) return null
   return (
     <Part_shadcn_text
       variant={'inherit'}
       text={(item as any)?.['message'] as any}
       className={'rounded bg-muted/50 px-2 py-1'}
+    />
+  )
+})
+
+/** Node "bar-problem-jump" · part shadcn:button · pages/editor.json */
+const Node_bar_problem_jump = memo(function Node_bar_problem_jump(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_jump_to_problem({
+          pageId: (item as any)?.['pageId'],
+          nodeId: (item as any)?.['nodeId']
+        })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  if (!(item as any)?.['jumpable']) return null
+  return (
+    <Part_shadcn_button
+      size={'sm'}
+      variant={'ghost'}
+      testId={'editor-problem-jump'}
+      label={(item as any)?.['message'] as any}
+      className={
+        'h-auto justify-start whitespace-normal rounded bg-muted/50 px-2 py-1 text-left text-[11px] font-normal text-muted-foreground hover:text-foreground'
+      }
+      onPress={onPress}
     />
   )
 })
@@ -2309,11 +2358,10 @@ const Node_bar_problems_rows = memo(function Node_bar_problems_rows() {
       className={'max-h-48 overflow-y-auto text-[11px] text-muted-foreground'}
     >
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_bar_problem
-          key={String((item as any)?.['key'] ?? itemIndex)}
-          item={item}
-          itemIndex={itemIndex}
-        />
+        <Fragment key={String((item as any)?.['key'] ?? itemIndex)}>
+          <Node_bar_problem item={item} itemIndex={itemIndex} />
+          <Node_bar_problem_jump item={item} itemIndex={itemIndex} />
+        </Fragment>
       ))}
     </Part_shadcn_stack>
   )
