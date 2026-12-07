@@ -14,7 +14,8 @@ export default defineEffect({
 /**
  * Stores `detail.kind` or `detail.id` in the draft, then replaces the draft source with the
  * template of the draft kind for the draft id (or `new-<kind>` while the id is blank). An edited
- * source is replaced, as it was when the creator kept its draft locally.
+ * source is replaced, as it was when the creator kept its draft locally. The last creation failure
+ * is dropped, since it was about the draft before this change.
  */
 export async function unitDraftChange(
   ctx: IProjectEffectContext<'unit-draft-change'>
@@ -31,7 +32,8 @@ export async function unitDraftChange(
       ...state,
       unitDraftKind: kind,
       unitDraftId: id,
-      unitDraftSource: buildDefineTemplate(kind, draftTemplateId(kind, id))
+      unitDraftSource: buildDefineTemplate(kind, draftTemplateId(kind, id)),
+      unitDraftError: ''
     }
   })
 }
