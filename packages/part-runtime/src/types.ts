@@ -15,8 +15,21 @@ export type IErrorCodeSpec = {
   readonly report: boolean
 }
 
+/**
+ * Field types a `defineModel` field may declare: the values the form runtime knows how to default,
+ * parse and validate. Project checks reject any other type.
+ */
+export const ModelFieldType = {
+  string: 'string',
+  number: 'number',
+  boolean: 'boolean',
+  date: 'date',
+  array: 'array',
+  object: 'object'
+} as const
+
 /** Field primitive/composite types supported by `defineModel`. */
-export type IModelFieldType = 'string' | 'number' | 'boolean' | 'date' | 'array' | 'object'
+export type IModelFieldType = keyof typeof ModelFieldType
 
 /** Declarative field schema and validation rule inside `defineModel`. */
 export type IModelFieldSpec = {

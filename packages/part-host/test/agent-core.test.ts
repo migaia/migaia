@@ -82,7 +82,7 @@ export default defineStore({ initial: 'initial' })
 export default defineModel({
   fields: {
     id: { type: 'string', required: true },
-    status: { type: 'enum', options: ['open', 'paid'] }
+    status: { type: 'string' }
   }
 })
 `

@@ -348,6 +348,10 @@ export const hostErrorText = {
   invalidModelSchema(schemaExport: string, detail: string): string {
     return `model schema "${schemaExport}" is invalid: ${detail}`
   },
+  /** Reported when a model field declares a type outside the supported field types. */
+  modelFieldTypeUnknown(field: string, type: string, supported: readonly string[]): string {
+    return `model field "${field}" has unsupported type "${type}"; use one of: ${supported.join(', ')}`
+  },
   /** Reported when a node passes an undeclared slot name to a fragment. */
   unknownSlot(fragmentId: string, slotName: string): string {
     return `fragment "${fragmentId}" does not declare slot "${slotName}"`

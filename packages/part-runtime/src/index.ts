@@ -45,6 +45,7 @@ export {
   type ICodedError,
   type IRuntimeErrorListener
 } from './error-code.ts'
+export { ModelFieldType } from './types.ts'
 export type {
   IAppErrorSeverity,
   IErrorCodeSpec,

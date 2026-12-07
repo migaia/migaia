@@ -2,6 +2,7 @@
  * Plugin conflict, model Standard Schema, form engine, and fragment slot contract checker
  * (`framework/check-fragments.ts`).
  */
+import { ModelFieldType } from '@migaia/part-runtime'
 import { childNodesOf, isSlotNode } from './page-tree.ts'
 import type { IFinding } from './check.ts'
 import { HostErrorCode } from './error-code.ts'
@@ -92,6 +93,7 @@ export function checkModelSchemaContract(
 ): void {
   if (unit.config.kind !== 'model') return
   const cfg = unit.config
+  checkModelFieldTypes(unit, findings)
   if (cfg.adapter !== undefined && !project.pluginRegistry.schemaAdapters.has(cfg.adapter)) {
     findings.push({
       level: 'error',
@@ -127,6 +129,23 @@ export function checkModelSchemaContract(
       level: 'error',
       path: unit.path,
       message: `[${HostErrorCode.INVALID_MODEL_SCHEMA}] ${hostErrorText.invalidModelSchema(cfg.schema, 'object literal is missing "~standard" and no adapter is declared')}`
+    })
+  }
+}
+
+/** Reports each model field whose `type` is not one of `ModelFieldType`. */
+function checkModelFieldTypes(unit: IUnit, findings: IFinding[]): void {
+  /** Declared fields of the model. */
+  const fields = (unit.config as { readonly fields?: Readonly<Record<string, { type?: unknown }>> })
+    .fields
+  for (const [field, spec] of Object.entries(fields ?? {})) {
+    /** Declared type of the field. */
+    const type = String(spec?.type)
+    if (Object.hasOwn(ModelFieldType, type)) continue
+    findings.push({
+      level: 'error',
+      path: unit.path,
+      message: `[${HostErrorCode.MODEL_FIELD_TYPE_UNKNOWN}] ${hostErrorText.modelFieldTypeUnknown(field, type, Object.keys(ModelFieldType))}`
     })
   }
 }
