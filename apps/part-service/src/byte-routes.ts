@@ -37,7 +37,11 @@ import { PresetService } from './presets/index.ts'
 import { factOf, prefixOf, type IProjectRef } from './project-core.ts'
 import { checkDemoPrivacyScope } from './identity/demo-access.ts'
 import { ProjectMapService } from './project-map.ts'
-import { ProjectTreeStore } from './project-tree/index.ts'
+import {
+  ProjectTreeStore,
+  type ITreePushResult,
+  type ITreeRevisionDelta
+} from './project-tree/index.ts'
 import type { IProjectRecord } from './records.ts'
 import type { ScopeQueue } from './scope-queue.ts'
 import type { CatalogStore, ICatalogKv } from './store.ts'
@@ -64,6 +68,12 @@ export type IProjectBytesOptions = {
   /** Service log for reporting best-effort failure-audit errors. */
   readonly log?: (message: string, fields: Readonly<Record<string, unknown>>) => void
 }
+
+/**
+ * Revisions `GET …/tree/changes` lists: enough for a person to find and undo a recent agent change;
+ * older history is in the audit trail.
+ */
+const CHANGES_WINDOW = 20
 
 /**
  * Handlers of the project delivery and preset HTTP routes: project tree sync, atomic copy, isolated
@@ -140,6 +150,8 @@ export class ProjectBytes {
       agentFocusRead: (c) => this.#agentFocusRead(c),
       agentFocusSet: (c) => this.#agentFocusSet(c),
       agentActivityRead: (c) => this.#agentActivityRead(c),
+      treeChanges: (c) => this.#treeChanges(c),
+      treeUndo: (c) => this.#treeUndo(c),
       agentViewingSet: (c) => this.#agentViewingSet(c),
       previewProblemReport: (c) => this.#previewProblemReport(c),
       previewProblemsRead: (c) => this.#previewProblemsRead(c),
@@ -505,12 +517,24 @@ export class ProjectBytes {
     ref: IProjectRef,
     prefix: string,
     parsed: IParsedTreePush
-  ): Promise<{
-    readonly rev: number
-    readonly changed: readonly string[]
-    readonly deleted: readonly string[]
-  }> {
-    return this.#options.store.transaction(async (tx) => {
+  ): Promise<ITreePushResult> {
+    return this.#options.store.transaction((tx) =>
+      this.#writeTree(tx, context, ref, prefix, parsed)
+    )
+  }
+
+  /**
+   * Inside transaction `tx`: checks the project is active and, for a tenant library, the tenant
+   * permission; commits `parsed` (an undo when it names `undoOf`) with its author kind; audits it.
+   */
+  async #writeTree(
+    tx: ICatalogKv,
+    context: IByteContext,
+    ref: IProjectRef,
+    prefix: string,
+    parsed: IParsedTreePush & { readonly undoOf?: number }
+  ): Promise<ITreePushResult> {
+    {
       /** Active target project or library record. */
       const record = await this.#assertProjectActive(tx, prefix)
       if (record.kind === 'library' && record.libraryScope === 'tenant') {
@@ -526,26 +550,28 @@ export class ProjectBytes {
       }
       /** Timestamp shared by tree delta and audit entry. */
       const now = context.now()
+      /** Resolved author identity for the revision and the audit trail. */
+      const author = authorOf(context.principal)
       /** Committed push result. */
       const result = await this.#tree.putTree(tx, prefix, {
         base: parsed.base,
         changes: parsed.changes,
         deletes: parsed.deletes,
         actor: context.principal.actor,
-        now
+        now,
+        authorKind: author.kind,
+        ...(parsed.undoOf === undefined ? {} : { undoOf: parsed.undoOf })
       })
       /** Audited file targets recorded without source contents. */
       const targets: IAuditTarget[] = []
       for (const path of result.changed) targets.push({ module: path })
       for (const path of result.deleted) targets.push({ module: path })
-      /** Resolved author identity for audit trail. */
-      const author = authorOf(context.principal)
       await this.#options.audit.append(tx, ref, {
         at: now,
         principal: author.id,
         actor: context.principal.actor,
         authorKind: author.kind,
-        command: 'tree.push',
+        command: parsed.undoOf === undefined ? 'tree.push' : 'tree.undo',
         action: 'upload',
         targets,
         outcome: 'ok',
@@ -554,7 +580,75 @@ export class ProjectBytes {
           : { credential: context.principal.credential })
       })
       return result
-    })
+    }
+  }
+
+  /**
+   * `GET …/tree/changes`: the latest revisions, newest first, each with its author kind and whether
+   * undo still applies (it kept its prior content and no later revision touched its files).
+   */
+  async #treeChanges(context: IByteContext): Promise<Response> {
+    /** Project prefix. */
+    const prefix = prefixOf(refOf(context))
+    /** Latest revisions, oldest first. */
+    const deltas = await this.#tree.recentRevisions(this.#options.store.kv, prefix, CHANGES_WINDOW)
+    /** Paths a newer listed revision touched. */
+    const touchedLater = new Set<string>()
+    /** Listed changes, newest first. */
+    const items: Record<string, unknown>[] = []
+    // Bounded by CHANGES_WINDOW (a module constant).
+    for (let index = deltas.length - 1; index >= 0; index -= 1) {
+      /** Revision delta. */
+      const delta = deltas[index] as ITreeRevisionDelta
+      /** Paths the revision touched. */
+      const paths = [...delta.changed, ...delta.deleted]
+      items.push({
+        rev: delta.rev,
+        at: delta.at,
+        actor: delta.actor,
+        authorKind: delta.authorKind ?? null,
+        changed: delta.changed,
+        deleted: delta.deleted,
+        undoable: delta.before !== undefined && !paths.some((path) => touchedLater.has(path)),
+        ...(delta.undoOf === undefined ? {} : { undoOf: delta.undoOf })
+      })
+      for (const path of paths) touchedLater.add(path)
+    }
+    return jsonResponse({ items })
+  }
+
+  /**
+   * `POST …/tree/undo` `{ rev }`: commits a revision giving back what revision `rev` changed. `409
+   * PROJECT_REVISION_CONFLICT` when a later revision touched the same files.
+   */
+  async #treeUndo(context: IByteContext): Promise<Response> {
+    this.#admitTreePush(context)
+    /** Project reference. */
+    const ref = refOf(context)
+    /** Revision to undo. */
+    const rev = (await readJsonObject(context.request)).rev
+    if (typeof rev !== 'number' || !Number.isSafeInteger(rev) || rev < 1)
+      throw inputIssue('rev', 'rev must be a positive integer')
+    /** Key prefix of the project. */
+    const prefix = prefixOf(ref)
+    return ok(await this.#options.queue.run([prefix], () => this.#undoInTx(context, ref, rev)))
+  }
+
+  /** Undoes revision `rev` of `ref` in one transaction, so no revision lands in between. */
+  #undoInTx(context: IByteContext, ref: IProjectRef, rev: number): Promise<ITreePushResult> {
+    return this.#options.store.transaction((tx) => this.#undoTx(tx, context, ref, rev))
+  }
+
+  /** Inside `tx`: builds the push undoing `rev` and commits it like any tree push. */
+  async #undoTx(
+    tx: ICatalogKv,
+    context: IByteContext,
+    ref: IProjectRef,
+    rev: number
+  ): Promise<ITreePushResult> {
+    /** Key prefix of the project. */
+    const prefix = prefixOf(ref)
+    return this.#writeTree(tx, context, ref, prefix, await this.#tree.undoPush(tx, prefix, rev))
   }
 
   /** `POST …/copy`: atomically copies a project into a writable target workspace. */

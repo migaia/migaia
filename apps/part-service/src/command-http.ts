@@ -70,6 +70,10 @@ export const ByteRouteId = {
   agentFocusSet: 'agentFocusSet',
   /** Recent MCP calls of the project's agent after a cursor (`GET .../agent/activity`). */
   agentActivityRead: 'agentActivityRead',
+  /** Latest revisions with their author kind (`GET .../tree/changes`). */
+  treeChanges: 'treeChanges',
+  /** Commit a revision giving back what one revision changed (`POST .../tree/undo`). */
+  treeUndo: 'treeUndo',
   /** Page and selection a person views, for the agent (`POST .../agent/viewing`). */
   agentViewingSet: 'agentViewingSet',
   /** One problem the project's preview reported (`POST .../preview/problem`). */
@@ -257,6 +261,21 @@ const BYTE_ROUTES: readonly IByteRouteSpec[] = [
     id: 'treePush',
     method: 'PUT',
     pattern: [...PROJECT, 'tree'],
+    accepts: [...DELIVERY_WRITERS, ByteCredential.editorSession],
+    access: 'write'
+  },
+  {
+    id: 'treeChanges',
+    method: 'GET',
+    pattern: [...PROJECT, 'tree', 'changes'],
+    accepts: READERS,
+    access: 'read',
+    readOnly: true
+  },
+  {
+    id: 'treeUndo',
+    method: 'POST',
+    pattern: [...PROJECT, 'tree', 'undo'],
     accepts: [...DELIVERY_WRITERS, ByteCredential.editorSession],
     access: 'write'
   },

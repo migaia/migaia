@@ -113,7 +113,8 @@ describe('hosted change list and undo', () => {
     const before = await changes(org, base, org.owner.session)
     expect(before.map((c) => [c.rev, c.authorKind, c.undoable])).toEqual([
       [2, 'agent', true],
-      [1, 'human', true]
+      // The agent revision touched the page after it, so the first push cannot be undone.
+      [1, 'human', false]
     ])
     expect(before[0]?.changed).toEqual(['pages/home.json'])
 
