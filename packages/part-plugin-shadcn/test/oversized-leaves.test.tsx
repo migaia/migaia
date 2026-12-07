@@ -297,7 +297,7 @@ describe('oversized leaves', () => {
         'div',
         null,
         h(ShadcnButton, { label: 'Save', variant: 'outline', testId: 'save', onPress }),
-        h(ShadcnLinkButton, { label: 'Docs', href: 'https://example.com/docs', testId: 'docs' })
+        h(ShadcnLinkButton, { label: 'Docs', href: 'https://example.com/guide', testId: 'guide' })
       )
     )
     act(() => {
@@ -305,10 +305,10 @@ describe('oversized leaves', () => {
     })
     expect(onPress).toHaveBeenCalledTimes(1)
     /** Link element. */
-    const link = host.querySelector<HTMLAnchorElement>('[data-testid="docs"]')
+    const link = host.querySelector<HTMLAnchorElement>('[data-testid="guide"]')
     expect([link?.tagName, link?.getAttribute('href'), link?.target, link?.textContent]).toEqual([
       'A',
-      'https://example.com/docs',
+      'https://example.com/guide',
       '_blank',
       'Docs'
     ])
