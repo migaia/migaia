@@ -197,6 +197,17 @@ describe('ejectProject', () => {
       )
   })
 
+  it('keeps declaration files nobody imports, such as global types', async () => {
+    /** Project with a global declaration file. */
+    const root = project({ 'env.d.ts': `declare const APP_FLAG: boolean\n` })
+    /** Output directory. */
+    const out = join(tempDir('tianshu-eject-dts-'), 'app')
+    await ejectProject({ projectDir: root, outDir: out, target: reactTarget })
+    expect(readFileSync(join(out, 'src/env.d.ts'), 'utf8')).toBe(
+      `declare const APP_FLAG: boolean\n`
+    )
+  })
+
   it('refuses a non-empty output directory and leaves it unchanged', async () => {
     /** Output with a file in it. */
     const out = tempDir('tianshu-eject-busy-')
@@ -210,10 +221,10 @@ describe('ejectProject', () => {
   it('fails on a relative import leaving the output and removes what it wrote', async () => {
     /** Directory beside the project holding the imported file. */
     const shared = tempDir('tianshu-eject-shared-')
-    put(shared, 'tone.ts', `export const tone = 'calm'\n`)
-    /** Project whose store imports the outside file. */
+    put(shared, 'tone.ts', `export type ITone = { readonly heading: string }\n`)
+    /** Project whose store imports a type from the outside file. */
     const root = project({
-      'stores/counter.ts': `import { defineStore } from '@migaia/part-host'\nimport { tone } from '../../${basename(shared)}/tone.ts'\nexport default defineStore({ initial: 'initial' })\nexport const initial = { heading: tone }\n`
+      'stores/counter.ts': `import { defineStore } from '@migaia/part-host'\nimport type { ITone } from '../../${basename(shared)}/tone.ts'\nexport default defineStore({ initial: 'initial' })\nexport const initial: ITone = { heading: 'calm' }\n`
     })
     /** Output directory. */
     const out = join(tempDir('tianshu-eject-out-'), 'app')
