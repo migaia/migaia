@@ -83,6 +83,62 @@ describe('projects from a custom preset', () => {
     expect(await fileText(org, 'branded', 'themes/token.css')).toContain('oklch(0.6 0.2 30)')
   })
 
+  it('keep the preset colors when the console applies its scaffold', async () => {
+    /** Fixture with owner and workspace `shop`. */
+    const org = await Org.open()
+    open.push(org)
+    await org.h.request(
+      'POST',
+      `/t/${org.tenant}/presets`,
+      {
+        id: 'brand',
+        name: 'Brand',
+        shadcn: {
+          style: 'radix-nova',
+          base: 'radix',
+          baseColor: 'zinc',
+          iconLibrary: 'lucide',
+          radius: '0.5rem'
+        },
+        tailwind: { lightVars: { '--accent': 'oklch(0.6 0.2 30)' }, darkVars: {} },
+        components: [],
+        defaultPlugins: []
+      },
+      { session: org.owner.session }
+    )
+    await org.ok('org.createProject', { id: 'branded', title: 'Branded', preset: 'brand' })
+    /** Scaffold answer, as the console create dialog sends it. */
+    const scaffold = await org.h.request(
+      'POST',
+      `/t/${org.tenant}/w/shop/p/branded/cmd/project.applyScaffold`,
+      {
+        input: {
+          presetId: 'brand',
+          projectKind: 'app',
+          themeStrategy: { mode: 'hybrid', entryCss: 'root.css' }
+        }
+      },
+      { session: org.owner.session }
+    )
+    expect(scaffold.status).toBe(200)
+    expect(await fileText(org, 'branded', 'themes/token.css')).toContain('oklch(0.6 0.2 30)')
+  })
+
+  it('accept the starter cards the console offers', async () => {
+    /** Fixture with owner and workspace `shop`. */
+    const org = await Org.open()
+    open.push(org)
+    await org.ok('org.createProject', { id: 'admin-card', title: 'Admin', preset: 'nova-zinc' })
+    expect(await fileText(org, 'admin-card', 'part.config.ts')).toContain("'devtools'")
+    await org.ok('org.createProject', {
+      id: 'landing-card',
+      title: 'Landing',
+      preset: 'tianshu-default'
+    })
+    // The landing card starts the landing starter, which has no devtools plugin.
+    expect(await fileText(org, 'landing-card', 'part.config.ts')).not.toContain("'devtools'")
+  })
+
   it('refuses a preset id that names no preset', async () => {
     /** Fixture with owner and workspace `shop`. */
     const org = await Org.open()
