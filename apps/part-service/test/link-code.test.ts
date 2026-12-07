@@ -1,7 +1,8 @@
 /**
  * Unit tests covering upstream `governance.sync` (dry-run + apply), `project.applyScaffold` (custom
- * library + main.css + customScripts + repository + locked Org overrides), and `link.mintCode` /
- * `POST /link/redeem` (single-use + `LINK_CODE_CONSUMED` + `LINK_CODE_EXPIRED`).
+ * library + main.css + customScripts + repository + locked Org overrides; an app scaffold keeps the
+ * dependencies of the plugins the project enables), and `link.mintCode` / `POST /link/redeem`
+ * (single-use + `LINK_CODE_CONSUMED` + `LINK_CODE_EXPIRED`).
  */
 import { afterEach, describe, expect, test } from 'vitest'
 import { PartCatalogErrorCode } from '../src/error-code.ts'
@@ -25,6 +26,20 @@ function postJson(
   auth = true
 ): Promise<IAnswer> {
   return h.request('POST', path, body, auth ? { session } : { origin: null })
+}
+
+/** Dependencies of the project's current `package.json`. */
+async function packageDependencies(
+  h: Harness,
+  trees: ProjectTreeStore,
+  prefix: string
+): Promise<Record<string, string>> {
+  /** Committed project head. */
+  const head = await trees.readHead(h.store.kv, prefix)
+  /** Serialized package.json bytes. */
+  const bytes = await trees.readBlob(h.store.kv, prefix, head.files['package.json']!.hash)
+  return (JSON.parse(new TextDecoder().decode(bytes!)) as { dependencies: Record<string, string> })
+    .dependencies
 }
 
 /** Opens a fresh catalog harness and creates one owner user, workspace, and starter project. */
@@ -216,6 +231,26 @@ describe('governance.sync, project.applyScaffold, and one-time linkCode', () => 
       head.files['themes/main.css']!.hash
     )
     expect(new TextDecoder().decode(mainCssBytes!)).toContain("@import './token.css'")
+  })
+
+  test('project.applyScaffold keeps the dependencies of the plugins the project enables', async () => {
+    const { h, session, tenant, workspace, project } = await setupProject()
+    /** Project tree store reader. */
+    const trees = new ProjectTreeStore()
+    /** Project scope prefix. */
+    const prefix = StoreKey.projectScope(tenant, workspace, project)
+    /** Dependencies of the starter's package.json, derived from the preset's plugins. */
+    const starter = await packageDependencies(h, trees, prefix)
+    expect(Object.keys(starter)).toContain('react-router')
+    /** Scaffold application response, as the console sends it after creating the project. */
+    const res = await postJson(
+      h,
+      session,
+      `/t/${tenant}/w/${workspace}/p/${project}/cmd/project.applyScaffold`,
+      { input: { presetId: 'tianshu-web', projectKind: 'app' } }
+    )
+    expect(res.status).toBe(200)
+    expect(await packageDependencies(h, trees, prefix)).toEqual(starter)
   })
 
   test('link.mintCode -> POST /link/redeem succeeds once, rejects replay with LINK_CODE_CONSUMED, and rejects expired with LINK_CODE_EXPIRED', async () => {
