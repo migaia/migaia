@@ -51,7 +51,15 @@ const EDITOR_PAGE: unknown = JSON.parse(
 
 /** Project with one part. */
 const STATE = {
-  units: [{ kind: 'part', id: 'shadcn:stack', path: 'x', config: { kind: 'part' } }]
+  units: [
+    { kind: 'part', id: 'shadcn:stack', path: 'x', config: { kind: 'part' } },
+    {
+      kind: 'context',
+      id: 'cart-info',
+      path: 'contexts/cart-info',
+      config: { kind: 'context', title: { en: 'Cart info', zh: '购物车信息' }, fields: {} }
+    }
+  ]
 } as unknown as IState
 
 /** Node `list` carrying every layer the inspector edits, plus parts it does not edit. */
@@ -61,6 +69,7 @@ const LIST: INode = {
   motion: { preset: 'slide', duration: 250 },
   hooks: [{ use: 'poll', ms: 500 }],
   form: { model: 'order', engine: 'mini', discriminator: 'kind' },
+  context: 'cart-info',
   when: { derive: 'flags', select: 'show' },
   template: {
     rows: { store: 'orders', select: 'rows' },
@@ -197,6 +206,7 @@ describe('layer extras view', () => {
       whenField: 'show',
       whenExpr: '',
       tplRowSubscribe: true,
+      contextId: 'cart-info',
       agentEvents: 'press, change',
       agentDescribe: '$t:orders:advance'
     })
@@ -207,6 +217,7 @@ describe('layer extras view', () => {
       motionDuration: '180',
       formEngine: 'builtin',
       tplRowSubscribe: false,
+      contextId: '__none__',
       agentEvents: '',
       agentDescribe: ''
     })
@@ -222,6 +233,7 @@ describe('layer extras view', () => {
         ['form', 'inspector-form', true],
         ['when', 'inspector-when', true],
         ['template', 'inspector-template', true],
+        ['context', 'inspector-context', true],
         ['agent', 'inspector-agent', true]
       ]
     )
@@ -251,6 +263,10 @@ describe('layer extras view', () => {
       commits: true
     })
     expect(fields.get('hookInterval')).toMatchObject({ placeholder: '1000', commits: false })
+    expect(fields.get('contextId')!.choices).toEqual([
+      { value: '__none__', label: 'None' },
+      { value: 'cart-info', label: 'Cart info' }
+    ])
     expect(fields.get('formEngine')!.choices.map((choice) => choice.value)).toEqual([
       'builtin',
       'rhf',
@@ -541,6 +557,27 @@ describe('layer extras patches', () => {
     expect(written.map((page) => page.root.children?.[0]?.motion)).toEqual([
       { preset: 'slide', duration: 400 }
     ])
+  })
+
+  it('share a context with the subtree, none removing it', async () => {
+    expect(extrasPatch('context', fieldsWith(), LIST)).toEqual({
+      op: 'context',
+      value: 'cart-info',
+      immediate: true
+    })
+    expect(
+      extrasPatch('context', fieldsWith({ contextId: '__none__' }), LIST).value
+    ).toBeUndefined()
+    /** Pages written. */
+    const written: IPage[] = []
+    /** Context applying the picked context to the plain node. */
+    const ctx = effectContext(
+      { op: 'extras-apply', section: 'context' },
+      { extrasDraft: { nodeId: 'list', fields: { contextId: '__none__' } } },
+      written
+    )
+    await patchNode(ctx as never)
+    expect(written.map((page) => page.root.children?.[0]?.context)).toEqual([undefined])
   })
 
   it('drop the draft of an applied section only, so the node shows what was written', async () => {
