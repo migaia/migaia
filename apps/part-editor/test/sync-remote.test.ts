@@ -45,6 +45,8 @@ async function run(options: {
   readonly stateRev?: number
   readonly remoteRev?: number
   readonly writing?: boolean
+  /** Page the server reports; the agent-edited page when unset. */
+  readonly serverPage?: unknown
 }) {
   /** Dev-server calls in order. */
   const calls: string[] = []
@@ -57,7 +59,11 @@ async function run(options: {
   const draft = new Box({
     page: PAGE as unknown,
     selected: 'old-text' as string | undefined,
-    selectedIds: ['old-text'] as readonly string[]
+    selectedIds: ['old-text'] as readonly string[],
+    past: [{ id: 'home' }] as readonly unknown[],
+    future: [] as readonly unknown[],
+    i18nPast: [null] as readonly unknown[],
+    i18nFuture: [] as readonly unknown[]
   })
   await syncRemote({
     stores: { project, draft },
@@ -67,7 +73,7 @@ async function run(options: {
         isWriting: () => (calls.push('isWriting'), options.writing === true),
         getState: async () => (
           calls.push('getState'),
-          { rev: options.remoteRev, pages: [AGENT_PAGE] }
+          { rev: options.remoteRev, pages: [options.serverPage ?? AGENT_PAGE] }
         )
       }
     }
@@ -83,6 +89,19 @@ describe('remote edits reach an open editor', () => {
     expect(out.draft.page).toEqual(AGENT_PAGE)
     expect(out.draft.selected).toBeUndefined()
     expect(out.draft.selectedIds).toEqual([])
+  })
+
+  it('drops undo history the agent edit made stale, so undo cannot write it back', async () => {
+    /** Result of one sync. */
+    const out = await run({ stateRev: 3, remoteRev: 4 })
+    expect([out.draft.past, out.draft.i18nPast]).toEqual([[], []])
+  })
+
+  it('keeps undo history when the open page is unchanged (a write of the human)', async () => {
+    /** Result of one sync where the server page equals the draft. */
+    const out = await run({ stateRev: 3, remoteRev: 4, serverPage: structuredClone(PAGE) })
+    expect(out.draft.past).toEqual([{ id: 'home' }])
+    expect(out.draft.selected).toBe('old-text')
   })
 
   it('does nothing when the revision is unchanged', async () => {
