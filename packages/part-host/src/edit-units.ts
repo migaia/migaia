@@ -1,8 +1,10 @@
 /**
  * Contract-driven unit editing (`@migaia/part-host`):
  *
- * - `createUnit`: scaffolds a new `defineXXX` file with typed material stubs from its contract.
- * - `removeUnit`: refuses while referenced (listing all referrers with `UNIT_REFERENCED`).
+ * - `createUnit`: scaffolds a new `defineXXX` file with typed material stubs from its contract, or a
+ *   new page (`page` kind: `pages/<id>.json` with its route and an empty root).
+ * - `removeUnit`: refuses while referenced (listing all referrers with `UNIT_REFERENCED`); a page is
+ *   removed the same way, except the last page of a project.
  * - `renameAddress`: atomically renames a unit file and updates every reference across pages and
  *   units.
  * - `runDryRunEdit`: executes any edit in an isolated temporary clone, returning unified file diffs
@@ -169,8 +171,63 @@ function renderUnitStub(
   ].join('\n')
 }
 
-/** Creates a new unit module with typed material stubs under `<projectRoot>/<folder>/<id>.ts`. */
+/** Text field `key` of `config` trimmed, when it is a non-empty string. */
+function trimmedText(config: Readonly<Record<string, unknown>>, key: string): string | undefined {
+  /** Raw value. */
+  const value = config[key]
+  return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined
+}
+
+/**
+ * Page document of a new page `id`: `config.route` (`/<id>` when absent), an optional
+ * `config.title`, and an empty column stack as root, the starting point people and agents fill.
+ */
+export function newPageDocument(
+  id: string,
+  config: Readonly<Record<string, unknown>> = {}
+): Record<string, unknown> {
+  /** Title given. */
+  const title = trimmedText(config, 'title')
+  return {
+    id,
+    route: trimmedText(config, 'route') ?? `/${id}`,
+    ...(title === undefined ? {} : { title }),
+    root: {
+      id: `${id}-root`,
+      part: 'shadcn:stack',
+      props: { direction: 'column', gap: '4' },
+      children: []
+    }
+  }
+}
+
+/** Creates page `input.id` at `<projectRoot>/pages/<id>.json`; refuses an existing page. */
+function createPage(projectRoot: string, input: ICreateUnitInput) {
+  const file = join(projectRoot, 'pages', `${input.id}.json`)
+  if (existsSync(file)) {
+    throw createHostError(HostErrorCode.UNIT_EXISTS, hostErrorText.unitExists(file))
+  }
+  mkdirSync(dirname(file), { recursive: true })
+  writeFileSync(file, `${JSON.stringify(newPageDocument(input.id, input.config), null, 2)}\n`)
+  return {
+    ok: true as const,
+    command: 'create-unit' as const,
+    address: `page:${input.id}`,
+    file
+  }
+}
+
+/**
+ * Creates a new unit module with typed material stubs under `<projectRoot>/<folder>/<id>.ts`, or a
+ * page (`kind: 'page'`) at `<projectRoot>/pages/<id>.json`.
+ */
 export function createUnit(projectRoot: string, input: ICreateUnitInput) {
+  if (input.kind === 'page') {
+    if (!isValidUnitId(input.id)) {
+      throw createHostError(HostErrorCode.INVALID_UNIT_ID, hostErrorText.invalidUnitId(input.id))
+    }
+    return createPage(projectRoot, input)
+  }
   const folder = FOLDER_OF_KIND[input.kind]
   if (folder === undefined) {
     throw createHostError(
@@ -205,6 +262,7 @@ export async function removeUnit(projectRoot: string, rawAddress: string) {
   const project = await scanProject(projectRoot)
   const graph = buildGraph(project)
   const key = unitKey(parsed.kind, parsed.id)
+  if (parsed.kind === 'page') return removePage(project, graph, key, parsed.id)
   const unit = project.units.get(key)
   if (unit === undefined) {
     throw createHostError(
@@ -223,6 +281,45 @@ export async function removeUnit(projectRoot: string, rawAddress: string) {
   }
   unlinkSync(unit.file)
   return { ok: true as const, command: 'remove-unit' as const, address: key, file: unit.file }
+}
+
+/**
+ * Removes page `id` (graph key `key`) of `project`. Refuses a missing page, the last page (a
+ * project always has one to open), and a page something still references (`UNIT_REFERENCED`).
+ */
+function removePage(
+  project: Awaited<ReturnType<typeof scanProject>>,
+  graph: ReturnType<typeof buildGraph>,
+  key: string,
+  id: string
+) {
+  /** Page to remove. */
+  const page = project.pages.find((candidate) => candidate.id === id)
+  if (page === undefined) {
+    throw createHostError(
+      HostErrorCode.EDIT_TARGET_NOT_FOUND,
+      hostErrorText.editTargetNotFound('page', id)
+    )
+  }
+  if (project.pages.length <= 1) {
+    throw createHostError(
+      HostErrorCode.EDIT_INVALID_COMMAND,
+      hostErrorText.editInvalidCommand('remove-unit', `page "${id}" is the last page`)
+    )
+  }
+  /** Units and pages that still point at the page. */
+  const referrers = (queryImpact(graph, key)?.direct ?? []).map((d) => d.unit.key)
+  if (referrers.length > 0) {
+    const err = createHostError(
+      HostErrorCode.UNIT_REFERENCED,
+      hostErrorText.unitReferenced(key, referrers)
+    )
+    throw Object.assign(err, { address: key, referrers })
+  }
+  /** Page file; scanned pages name it relative to the project root. */
+  const file = join(project.root, page.path)
+  unlinkSync(file)
+  return { ok: true as const, command: 'remove-unit' as const, address: key, file }
 }
 
 /** Recursively rewrites store/effect/resource/derive/context/model/part references in a JSON value. */
