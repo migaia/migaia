@@ -44,7 +44,7 @@ const AUTHORING_RULES: readonly IAuthoringRule[] = [
   },
   {
     code: 'APP_PART_TEXT',
-    text: 'Parts render no literal user-facing text and call no message function; they receive text through props bound with `{ "$t": "<ns>:<key>" }`.'
+    text: 'Parts render no literal user-facing text and call no message function; the page sets their text props to `{ "$t": "<ns>:<key>" }`.'
   },
   {
     code: 'PART_FETCHES',
@@ -182,13 +182,13 @@ function pageSection(project: IProject): string[] {
     'A page is a JSON file in `pages/*.json` holding a tree of nodes; it never holds code.',
     '',
     `- **Page fields:** ${propertyList(schema)}. \`id\` and \`root\` are required.`,
-    `- **Node fields:** ${propertyList(defs.PageNode)}. Each node needs an \`id\` unique in the page; \`part\` names a part, \`props\` holds literal values, \`bind\` maps a prop to a binding, \`on\` maps an event to steps.`,
+    `- **Node fields:** ${propertyList(defs.PageNode)}. Each node needs an \`id\` unique in the page; \`part\` names a part, \`props\` holds literal values and \`{ "$t" }\` text keys, \`bind\` maps a prop to a binding, \`on\` maps an event to steps.`,
     '- **Events:** `"on": { "press": { "steps": [{ "effect": "<effect-id>", "args": { … } }] } }`; a step is one of the event steps below.',
     '- **Node vocabularies:**',
     ...vocabularyLines(),
     '- **Binding forms** (required keys):',
     ...bindingForms(defs),
-    '- **Text:** bind user-facing text as `{ "$t": "<ns>:<key>" }` and declare the key in `messages/<ns>.ts` with `zh` and `en` values.',
+    '- **Text:** set a user-facing prop in `props` to `{ "$t": "<ns>:<key>" }`, e.g. `"props": { "text": { "$t": "orders:title" } }`, and declare the key in `messages/<ns>.ts` with `zh` and `en` values.',
     '- **Schema:** the exact schema with this project’s part, store and effect ids is the MCP resource `partom://page-schema` (also `partom types`).',
     ...(firstPage === undefined ? [] : [`- **Example:** \`${firstPage}\`.`]),
     ''
