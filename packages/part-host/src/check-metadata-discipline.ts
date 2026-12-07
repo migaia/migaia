@@ -140,6 +140,8 @@ const ALLOWED_APP_SRC_TS_EXACT: ReadonlySet<string> = new Set([
   'catalog-workspace-preview.ts',
   'edit-backup.ts',
   'edit-response.ts',
+  'preview-fallback.ts',
+  'stop-on-signal.ts',
   'client/router-init.ts'
 ])
 
