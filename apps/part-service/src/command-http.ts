@@ -70,6 +70,12 @@ export const ByteRouteId = {
   agentFocusSet: 'agentFocusSet',
   /** Recent MCP calls of the project's agent after a cursor (`GET .../agent/activity`). */
   agentActivityRead: 'agentActivityRead',
+  /** Page and selection a person views, for the agent (`POST .../agent/viewing`). */
+  agentViewingSet: 'agentViewingSet',
+  /** One problem the project's preview reported (`POST .../preview/problem`). */
+  previewProblemReport: 'previewProblemReport',
+  /** Problems the project's preview reported after a cursor (`GET .../preview/problems`). */
+  previewProblemsRead: 'previewProblemsRead',
   /** Atomic project copy (`POST .../copy`). */
   projectCopy: 'projectCopy',
   /** Isolated project build listing (`GET .../builds`). */
@@ -343,6 +349,32 @@ const BYTE_ROUTES: readonly IByteRouteSpec[] = [
     id: 'agentActivityRead',
     method: 'GET',
     pattern: [...PROJECT, 'agent', 'activity'],
+    accepts: READERS,
+    access: 'read',
+    readOnly: true
+  },
+  {
+    // Like the focus: what a person views changes no project content.
+    id: 'agentViewingSet',
+    method: 'POST',
+    pattern: [...PROJECT, 'agent', 'viewing'],
+    accepts: READERS,
+    access: 'read',
+    readOnly: true
+  },
+  {
+    // A preview problem is a note for the agent, not project content; any reader's preview sends it.
+    id: 'previewProblemReport',
+    method: 'POST',
+    pattern: [...PROJECT, 'preview', 'problem'],
+    accepts: READERS,
+    access: 'read',
+    readOnly: true
+  },
+  {
+    id: 'previewProblemsRead',
+    method: 'GET',
+    pattern: [...PROJECT, 'preview', 'problems'],
     accepts: READERS,
     access: 'read',
     readOnly: true

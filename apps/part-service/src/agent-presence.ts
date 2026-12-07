@@ -1,10 +1,22 @@
 /**
  * Live presence between the people editing a hosted project and its agent: the focus a person
- * pointed the agent at, and a short feed of the agent's MCP tool calls. Held in memory per project
- * (a restart clears it; nothing here is project content), and handed to the hosted MCP as its agent
- * channel.
+ * pointed the agent at, a short feed of the agent's MCP tool calls, the page and selection a person
+ * views, and the problems the project's preview reported. Held in memory per project (a restart
+ * clears it; nothing here is project content), and handed to the hosted MCP as its agent channel.
  */
-import type { IAgentChannel, IDevServerFocusResponse, IMcpActivityReport } from '@migaia/partom-cli'
+import {
+  MAX_PROBLEMS,
+  SequencedFeed,
+  type IAgentMapViewing,
+  type IFeedPage,
+  type IPreviewProblemReport
+} from '@migaia/part-host'
+import type {
+  IAgentChannel,
+  IDevServerFocusResponse,
+  IMcpActivityReport,
+  IPreviewProblemsPage
+} from '@migaia/partom-cli'
 import { prefixOf, type IProjectRef } from './project-core.ts'
 
 /** Focus a person set: the primary address, every address it covers, an optional note. */
@@ -30,10 +42,12 @@ export type IAgentActivityPage = {
  */
 const FEED_CAPACITY = 50
 
-/** Presence of one project: focus and a ring buffer of recent agent calls. */
+/** Presence of one project: focus, view and a ring buffer of recent agent calls. */
 class ProjectPresence {
   /** Focus a person set; null until one is set. */
   #focus: IAgentFocus | null = null
+  /** Page and selection a person last reported viewing; null until one reports. */
+  viewing: IAgentMapViewing | null = null
   /** Ring buffer of the last `FEED_CAPACITY` calls, oldest overwritten first. */
   readonly #ring: (IAgentActivityItem | undefined)[] = Array.from({ length: FEED_CAPACITY })
   /** Sequence number of the newest call; 0 before any call. */
@@ -71,33 +85,46 @@ class ProjectPresence {
   }
 }
 
-/** Agent channel of one project, bound to its presence. */
+/** Agent channel of one project, bound to the presence service and the project. */
 class PresenceChannel implements IAgentChannel {
-  /** Presence the channel reads and writes. */
-  readonly #presence: ProjectPresence
+  /** Presence service the channel reads and writes. */
+  readonly #service: AgentPresenceService
+  /** Project the channel serves. */
+  readonly #ref: IProjectRef
 
-  /** Binds the channel to `presence`. */
-  constructor(presence: ProjectPresence) {
-    this.#presence = presence
+  /** Binds the channel to project `ref` of `service`. */
+  constructor(service: AgentPresenceService, ref: IProjectRef) {
+    this.#service = service
+    this.#ref = ref
   }
 
   /** Records one agent call in the feed. */
   report = (activity: IMcpActivityReport): void => {
-    this.#presence.push(activity)
+    this.#service.report(this.#ref, activity)
   }
 
-  /** Focus a person set, with the recent calls as the trail. */
+  /** Focus a person set, the recent calls as the trail, and what a person views. */
   focus = async (): Promise<IDevServerFocusResponse> => ({
     ok: true,
-    focus: this.#presence.focus,
-    trail: this.#presence.after(0).items as unknown as readonly Record<string, unknown>[]
+    focus: this.#service.focus(this.#ref),
+    trail: this.#service.activity(this.#ref, 0).items as unknown as readonly Record<
+      string,
+      unknown
+    >[],
+    viewing: this.#service.viewing(this.#ref)
   })
+
+  /** Problems the project's preview reported after `after`. */
+  problems = async (after: number): Promise<IPreviewProblemsPage> =>
+    this.#service.problems(this.#ref, after)
 }
 
 /** Presence of every hosted project, created on first use. */
 export class AgentPresenceService {
   /** Presence by project storage prefix. */
   readonly #projects = new Map<string, ProjectPresence>()
+  /** Problems each project's preview reported, keyed by project storage prefix. */
+  readonly #problems = new SequencedFeed<IPreviewProblemReport>(MAX_PROBLEMS)
 
   /** Presence of `ref`, created on first use. */
   #of(ref: IProjectRef): ProjectPresence {
@@ -114,7 +141,35 @@ export class AgentPresenceService {
 
   /** Agent channel the hosted MCP of `ref` uses. */
   channel(ref: IProjectRef): IAgentChannel {
-    return new PresenceChannel(this.#of(ref))
+    return new PresenceChannel(this, ref)
+  }
+
+  /** Records one agent call of `ref` in its feed. */
+  report(ref: IProjectRef, activity: IMcpActivityReport): void {
+    this.#of(ref).push(activity)
+  }
+
+  /** Records what a person of `ref` views; replaces the earlier view. */
+  setViewing(ref: IProjectRef, viewing: IAgentMapViewing): void {
+    this.#of(ref).viewing = viewing
+  }
+
+  /** Page and selection a person of `ref` last reported, null when none did. */
+  viewing(ref: IProjectRef): IAgentMapViewing | null {
+    return this.#of(ref).viewing
+  }
+
+  /** Records one problem the preview of `ref` reported. */
+  recordProblem(ref: IProjectRef, problem: IPreviewProblemReport): void {
+    this.#problems.push(prefixOf(ref), problem)
+  }
+
+  /** Problems the preview of `ref` reported after cursor `after`. */
+  problems(
+    ref: IProjectRef,
+    after: number
+  ): IFeedPage<IPreviewProblemReport & { readonly seq: number }> {
+    return this.#problems.after(prefixOf(ref), after)
   }
 
   /** Sets the focus of `ref`; null clears it. */

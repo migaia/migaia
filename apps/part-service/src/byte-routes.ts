@@ -30,6 +30,7 @@ import { IntegrationsService } from './integrations-service.ts'
 import { LibraryService } from './libraries.ts'
 import { LinkCodeService } from './link-code.ts'
 import { MaterialCenterService } from './material-center.ts'
+import { feedCursor, problemOf, viewingOf } from '@migaia/part-host'
 import { AgentPresenceService, focusOf } from './agent-presence.ts'
 import { ProjectMcpService } from './project-mcp.ts'
 import { PresetService } from './presets/index.ts'
@@ -139,6 +140,9 @@ export class ProjectBytes {
       agentFocusRead: (c) => this.#agentFocusRead(c),
       agentFocusSet: (c) => this.#agentFocusSet(c),
       agentActivityRead: (c) => this.#agentActivityRead(c),
+      agentViewingSet: (c) => this.#agentViewingSet(c),
+      previewProblemReport: (c) => this.#previewProblemReport(c),
+      previewProblemsRead: (c) => this.#previewProblemsRead(c),
       projectCopy: (c) => this.#projectCopy(c),
       buildsList: (c) => this.#buildsList(c),
       buildCreate: (c) => this.#buildCreate(c),
@@ -395,6 +399,43 @@ export class ProjectBytes {
     /** Cursor the caller last read; 0 for all held calls. */
     const after = Number(new URL(context.request.url).searchParams.get('after') ?? 0)
     return jsonResponse(this.#presence.activity(ref, Number.isFinite(after) ? after : 0))
+  }
+
+  /** `POST …/agent/viewing`: records the page and selection a person views, for the agent. */
+  async #agentViewingSet(context: IByteContext): Promise<Response> {
+    /** Project reference. */
+    const ref = refOf(context)
+    await this.#assertProjectActive(this.#options.store.kv, prefixOf(ref))
+    this.#presence.setViewing(
+      ref,
+      viewingOf(await readJsonObject(context.request), this.#options.clock())
+    )
+    return jsonResponse({ ok: true })
+  }
+
+  /** `POST …/preview/problem`: records one problem the project's preview reported. */
+  async #previewProblemReport(context: IByteContext): Promise<Response> {
+    /** Project reference. */
+    const ref = refOf(context)
+    await this.#assertProjectActive(this.#options.store.kv, prefixOf(ref))
+    this.#presence.recordProblem(
+      ref,
+      problemOf(await readJsonObject(context.request), this.#options.clock())
+    )
+    return jsonResponse({ ok: true })
+  }
+
+  /** `GET …/preview/problems?after=<cursor>`: problems the preview reported after the cursor. */
+  async #previewProblemsRead(context: IByteContext): Promise<Response> {
+    /** Project reference. */
+    const ref = refOf(context)
+    await this.#assertProjectActive(this.#options.store.kv, prefixOf(ref))
+    return jsonResponse(
+      this.#presence.problems(
+        ref,
+        feedCursor(new URL(context.request.url).searchParams.get('after'))
+      )
+    )
   }
 
   /**
