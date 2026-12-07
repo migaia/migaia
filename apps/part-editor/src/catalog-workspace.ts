@@ -111,6 +111,15 @@ const PRESENCE_READS: ReadonlyMap<string, string> = new Map([
   ['/__part/preview/problems', 'preview/problems']
 ])
 
+/**
+ * `body` with a `page` under the editor's preview proxy (`/__preview/orders`) named by its app
+ * route (`/orders`): the agent matches problems to the project's routes, not to this proxy.
+ */
+function appRoutePage(body: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>> {
+  if (typeof body.page !== 'string' || !body.page.startsWith(`${PREVIEW_PREFIX}/`)) return body
+  return { ...body, page: body.page.slice(PREVIEW_PREFIX.length) }
+}
+
 /** Hex SHA-256 of UTF-8 `text`, the digest the catalog tree names blobs by. */
 function sha256Hex(text: string): string {
   return createHash('sha256').update(text, 'utf8').digest('hex')
@@ -979,8 +988,8 @@ export class CatalogWorkspaceManager {
     /** Catalog route of a presence note posted here. */
     const presencePost = request.method === 'POST' ? PRESENCE_POSTS.get(url.pathname) : undefined
     if (presencePost !== undefined) {
-      /** Body as the editor or its preview sent it. */
-      const payload = (await request.json()) as Readonly<Record<string, unknown>>
+      /** Body as the editor or its preview sent it, with the preview page as its app route. */
+      const payload = appRoutePage((await request.json()) as Readonly<Record<string, unknown>>)
       /** Catalog answer. */
       const answer = await this.#catalog.presencePost(
         binding,
