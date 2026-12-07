@@ -139,6 +139,34 @@ describe('projects from a custom preset', () => {
     expect(await fileText(org, 'landing-card', 'part.config.ts')).not.toContain("'devtools'")
   })
 
+  it('refuses a preset whose plugin is not a plugin id', async () => {
+    /** Fixture with owner and workspace `shop`. */
+    const org = await Org.open()
+    open.push(org)
+    /** Answer for a plugin name that would break the generated project config. */
+    const answer = await org.h.request(
+      'POST',
+      `/t/${org.tenant}/presets`,
+      {
+        id: 'broken',
+        name: 'Broken',
+        shadcn: {
+          style: 'radix-nova',
+          base: 'radix',
+          baseColor: 'zinc',
+          iconLibrary: 'lucide',
+          radius: '0.5rem'
+        },
+        tailwind: { lightVars: {}, darkVars: {} },
+        components: [],
+        defaultPlugins: ["chart', 'x"]
+      },
+      { session: org.owner.session }
+    )
+    expect(answer.status).toBe(422)
+    expect(codeOf(answer)).toBe(PartCatalogErrorCode.commandInputInvalid)
+  })
+
   it('refuses a preset id that names no preset', async () => {
     /** Fixture with owner and workspace `shop`. */
     const org = await Org.open()
