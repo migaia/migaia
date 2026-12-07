@@ -146,6 +146,17 @@ export type IPageRouteDraft = {
 }
 
 /**
+ * Value typed into the page settings row of layout prop `name` of page `pageId`, over the stored
+ * value `base`; shown only while the stored value is still `base`.
+ */
+export type ILayoutParamDraft = {
+  readonly pageId: string
+  readonly name: string
+  readonly base: string
+  readonly text: string
+}
+
+/**
  * Names and id typed into the save-as-fragment dialog; `idEdited` once the id was typed, so the
  * English name no longer fills it.
  */
@@ -263,6 +274,8 @@ export type IUiState = {
   readonly pageRouteDraft: IPageRouteDraft
   /** Bilingual page title or description typed into the page settings panel. */
   readonly pageTextDraft: ITextDraft
+  /** Value typed into one layout prop row of the page settings panel. */
+  readonly layoutParamDraft: ILayoutParamDraft
   /** True while the save-as-fragment dialog is open. */
   readonly fragmentSaveOpen: boolean
   /** Overlay node previewed open in the canvas frame only; empty when none is. Nothing is saved. */
@@ -344,6 +357,7 @@ export const initial: IUiState = {
   ariaTextDraft: { nodeId: '', name: '', zh: '', en: '', committed: false },
   pageRouteDraft: { pageId: '', base: '', text: '' },
   pageTextDraft: { nodeId: '', name: '', zh: '', en: '', committed: false },
+  layoutParamDraft: { pageId: '', name: '', base: '', text: '' },
   fragmentSaveOpen: false,
   overlayPreview: '',
   fragmentDraft: { zh: '', en: '', id: '', idEdited: false },

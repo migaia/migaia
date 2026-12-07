@@ -11,6 +11,7 @@ export type IProjectStoreId =
   | 'presets'
   | 'ui'
 export type IProjectDeriveId =
+  | 'layout-params-view'
   | 'canvas-view'
   | 'data-view'
   | 'layer-extras-view'
@@ -458,6 +459,7 @@ export type IProjectUnitExports = {
   readonly 'store:palette': 'initial'
   readonly 'store:presets': 'initial'
   readonly 'store:ui': 'initial'
+  readonly 'derive:layout-params-view': 'computeLayoutParamsView'
   readonly 'derive:canvas-view': 'computeCanvasView'
   readonly 'derive:data-view': 'computeDataView'
   readonly 'derive:layer-extras-view': 'computeLayerExtrasView'
@@ -777,6 +779,7 @@ export type IProjectUnitExports = {
     | 'pageStoreIds'
     | 'normalizePageSettingsChange'
     | 'routeDraftAfterWrite'
+    | 'layoutDraftAfterWrite'
   readonly 'helper:step-unit-list': 'isUnitKind' | 'addChoices' | 'unitChips'
   readonly 'helper:canvas-tools': 'toolRows'
   readonly 'helper:palette-category': 'resolvePaletteCategory'
@@ -788,6 +791,7 @@ export type IProjectUnitExports = {
     | 'countChoices'
   readonly 'helper:designer-region-edit': 'wholeOf' | 'regionAction'
   readonly 'helper:condition-text': 'DERIVE_PREFIX' | 'conditionRef' | 'conditionText'
+  readonly 'helper:layout-params': 'layoutParamRows' | 'layoutParamChange'
   readonly 'helper:tree':
     | 'ARIA_KEYS'
     | 'BASELINE'
@@ -1788,6 +1792,11 @@ export type IProjectEffectContext<Id extends keyof IProjectEffectContextMap> =
   IProjectEffectContextMap[Id]
 
 export type IProjectDeriveDepsMap = {
+  readonly 'layout-params-view': {
+    readonly draft: IProjectStoreState_draft
+    readonly project: IProjectStoreState_project
+    readonly ui: IProjectStoreState_ui
+  }
   readonly 'canvas-view': {
     readonly draft: IProjectStoreState_draft
     readonly project: IProjectStoreState_project

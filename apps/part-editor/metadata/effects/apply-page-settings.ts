@@ -10,6 +10,7 @@ import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { appendHistoryStep } from '../helpers/e4-ops.ts'
 import { refreshedPage } from '../helpers/layout-page.ts'
 import {
+  layoutDraftAfterWrite,
   normalizePageSettingsChange,
   routeDraftAfterWrite,
   type IPageSettingsInput
@@ -131,7 +132,8 @@ export async function applyPageSettings(
   ctx.stores.project.update((s) => ({ ...s, state: nextState }))
   ctx.stores.ui.update((u) => ({
     ...u,
-    pageRouteDraft: routeDraftAfterWrite((u as unknown as IUiState).pageRouteDraft, change)
+    pageRouteDraft: routeDraftAfterWrite((u as unknown as IUiState).pageRouteDraft, change),
+    layoutParamDraft: layoutDraftAfterWrite((u as unknown as IUiState).layoutParamDraft, change)
   }))
   if (change.op === 'text' && input.op === 'text' && input.draft === true) {
     ctx.stores.ui.update((u) => ({

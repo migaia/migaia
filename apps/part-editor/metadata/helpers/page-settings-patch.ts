@@ -5,7 +5,8 @@
  */
 import { defineHelper } from '@migaia/part-host'
 import { pageFieldChange, routeCommit, type IPageSettingsChange } from '@migaia/part-plugin-studio'
-import type { IPageRouteDraft } from '../stores/ui.ts'
+import type { ILayoutParamDraft, IPageRouteDraft } from '../stores/ui.ts'
+import { layoutParamChange } from './layout-params.ts'
 import type { IPage } from '../types.ts'
 
 /** Page text write; `draft` marks the panel's typed text committed once written. */
@@ -26,6 +27,13 @@ export type IPageSettingsInput =
       /** Sets page field `field` to a picked unit id; the none choice deletes it. */
       readonly op: 'pick'
       readonly field: string
+      readonly value: string
+    }
+  | {
+      /** Sets layout prop `name` (declared type `type`) to typed `value`; blank removes it. */
+      readonly op: 'layout-param'
+      readonly name: string
+      readonly type: string
       readonly value: string
     }
   | {
@@ -67,6 +75,8 @@ export function normalizePageSettingsChange(
     return routeCommit(change.text, typeof route === 'string' ? route : '')
   }
   if (change.op === 'pick') return pageFieldChange(change.field, change.value)
+  if (change.op === 'layout-param')
+    return layoutParamChange(page, change.name, change.type, change.value)
   if (change.op === 'store-add') {
     return change.id === ''
       ? undefined
@@ -87,6 +97,16 @@ export function routeDraftAfterWrite(
 ): IPageRouteDraft {
   if (written.op !== 'field' || written.field !== 'route') return draft
   return { pageId: '', base: '', text: '' }
+}
+
+/** Layout prop draft after `written`: cleared by a write of the layout props, else kept. */
+export function layoutDraftAfterWrite(
+  draft: ILayoutParamDraft,
+  written: IPageSettingsChange
+): ILayoutParamDraft {
+  return written.op === 'field' && written.field === 'layoutProps'
+    ? { pageId: '', name: '', base: '', text: '' }
+    : draft
 }
 
 export default defineHelper({})

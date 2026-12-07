@@ -84,6 +84,7 @@ import {
   useDerive_code_view,
   useDerive_page_settings_view,
   run_apply_page_settings,
+  useDerive_layout_params_view,
   store_behaviour,
   type IState_behaviour,
   useDerive_behaviour_view,
@@ -17435,6 +17436,165 @@ const Node_page_hooks_row = memo(function Node_page_hooks_row() {
   )
 })
 
+/** Node "page-layout-params-label" · part shadcn:text · pages/editor.json */
+const Node_page_layout_params_label = memo(function Node_page_layout_params_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:pageLayoutParams')}
+      className={'text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "page-layout-param-name" · part shadcn:text · pages/editor.json */
+const Node_page_layout_param_name = memo(function Node_page_layout_param_name(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['name'] as any}
+      className={'w-24 shrink-0 truncate font-mono text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "page-layout-param-input" · part shadcn:input · pages/editor.json */
+const Node_page_layout_param_input = memo(function Node_page_layout_param_input(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const attr_aria_label = (item as any)?.['name']
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const stepVal_0 = (useDerive_page_settings_view() as any)?.['pageId']
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_ui.setField('layoutParamDraft', {
+          pageId: stepVal_0,
+          name: (item as any)?.['name'],
+          base: (item as any)?.['stored'],
+          text: detail
+        })
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex, stepVal_0]
+  )
+  const genRef_blur = useRef(0)
+  const onBlur = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        await run_apply_page_settings({
+          op: 'layout-param',
+          name: (item as any)?.['name'],
+          type: (item as any)?.['type'],
+          value: (item as any)?.['value']
+        })
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  const genRef_submit = useRef(0)
+  const onSubmit = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_submit.current
+      try {
+        await run_apply_page_settings({
+          op: 'layout-param',
+          name: (item as any)?.['name'],
+          type: (item as any)?.['type'],
+          value: (item as any)?.['value']
+        })
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_input
+      testId={'page-layout-param'}
+      value={(item as any)?.['value'] as any}
+      placeholder={(item as any)?.['placeholder'] as any}
+      disabled={(item as any)?.['bound'] as any}
+      attrs={attrs}
+      className={'h-7 min-w-0 flex-1 text-xs'}
+      onChange={onChange}
+      onBlur={onBlur}
+      onSubmit={onSubmit}
+    />
+  )
+})
+
+/** Node "page-layout-param" · part shadcn:stack · pages/editor.json */
+const Node_page_layout_param = memo(function Node_page_layout_param(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack direction={'row'} gap={'2'} align={'center'}>
+      <Node_page_layout_param_name item={item} itemIndex={itemIndex} />
+      <Node_page_layout_param_input item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "page-layout-param-rows" · part shadcn:stack · pages/editor.json */
+const Node_page_layout_param_rows = memo(function Node_page_layout_param_rows() {
+  const tplRows = (useDerive_layout_params_view() as any)?.['rows']
+  return (
+    <Part_shadcn_stack gap={'1'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_page_layout_param
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "page-layout-params" · part shadcn:stack · pages/editor.json */
+const Node_page_layout_params = memo(function Node_page_layout_params() {
+  const cond_0 = (useDerive_layout_params_view() as any)?.['hasRows']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack gap={'1'}>
+      <Node_page_layout_params_label />
+      <Node_page_layout_param_rows />
+    </Part_shadcn_stack>
+  )
+})
+
 /** Node "page-stores-label" · part shadcn:text · pages/editor.json */
 const Node_page_stores_label = memo(function Node_page_stores_label() {
   const t = useT(i18n)
@@ -17674,6 +17834,7 @@ const Node_page_settings_panel = memo(function Node_page_settings_panel() {
       <Node_page_description_field />
       <Node_page_units_row />
       <Node_page_hooks_row />
+      <Node_page_layout_params />
       <Node_page_stores_field />
       <Node_page_metadata />
     </Part_shadcn_stack>

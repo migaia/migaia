@@ -153,6 +153,7 @@
             "derive": {
               "type": "string",
               "enum": [
+                "layout-params-view",
                 "canvas-view",
                 "data-view",
                 "layer-extras-view",

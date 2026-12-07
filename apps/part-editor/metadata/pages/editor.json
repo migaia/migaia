@@ -16097,6 +16097,155 @@
                         ]
                       },
                       {
+                        "id": "page-layout-params",
+                        "part": "shadcn:stack",
+                        "when": {
+                          "derive": "layout-params-view",
+                          "select": "hasRows"
+                        },
+                        "props": {
+                          "gap": "1"
+                        },
+                        "children": [
+                          {
+                            "id": "page-layout-params-label",
+                            "part": "shadcn:text",
+                            "className": "text-muted-foreground",
+                            "props": {
+                              "variant": "inherit",
+                              "text": {
+                                "$t": "studio:pageLayoutParams"
+                              }
+                            }
+                          },
+                          {
+                            "id": "page-layout-param-rows",
+                            "part": "shadcn:stack",
+                            "template": {
+                              "rows": {
+                                "derive": "layout-params-view",
+                                "select": "rows"
+                              },
+                              "itemKey": "key"
+                            },
+                            "props": {
+                              "gap": "1"
+                            },
+                            "children": [
+                              {
+                                "id": "page-layout-param",
+                                "part": "shadcn:stack",
+                                "props": {
+                                  "direction": "row",
+                                  "gap": "2",
+                                  "align": "center"
+                                },
+                                "children": [
+                                  {
+                                    "id": "page-layout-param-name",
+                                    "part": "shadcn:text",
+                                    "className": "w-24 shrink-0 truncate font-mono text-muted-foreground",
+                                    "props": {
+                                      "variant": "inherit",
+                                      "text": {
+                                        "$item": "name"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "page-layout-param-input",
+                                    "part": "shadcn:input",
+                                    "className": "h-7 min-w-0 flex-1 text-xs",
+                                    "aria": {
+                                      "label": {
+                                        "$item": "name"
+                                      }
+                                    },
+                                    "props": {
+                                      "testId": "page-layout-param",
+                                      "value": {
+                                        "$item": "value"
+                                      },
+                                      "placeholder": {
+                                        "$item": "placeholder"
+                                      },
+                                      "disabled": {
+                                        "$item": "bound"
+                                      }
+                                    },
+                                    "on": {
+                                      "change": {
+                                        "steps": [
+                                          {
+                                            "set": {
+                                              "store": "ui",
+                                              "select": "layoutParamDraft"
+                                            },
+                                            "value": {
+                                              "pageId": {
+                                                "derive": "page-settings-view",
+                                                "select": "pageId"
+                                              },
+                                              "name": {
+                                                "$item": "name"
+                                              },
+                                              "base": {
+                                                "$item": "stored"
+                                              },
+                                              "text": {
+                                                "$event": true
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      "blur": {
+                                        "steps": [
+                                          {
+                                            "effect": "apply-page-settings",
+                                            "args": {
+                                              "op": "layout-param",
+                                              "name": {
+                                                "$item": "name"
+                                              },
+                                              "type": {
+                                                "$item": "type"
+                                              },
+                                              "value": {
+                                                "$item": "value"
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      "submit": {
+                                        "steps": [
+                                          {
+                                            "effect": "apply-page-settings",
+                                            "args": {
+                                              "op": "layout-param",
+                                              "name": {
+                                                "$item": "name"
+                                              },
+                                              "type": {
+                                                "$item": "type"
+                                              },
+                                              "value": {
+                                                "$item": "value"
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
                         "id": "page-stores-field",
                         "part": "shadcn:stack",
                         "className": "min-w-0 flex-1",

@@ -71,6 +71,7 @@ import { computeBoundaryView as compute_boundary_view } from '../../metadata/der
 import { computeLayerExtrasView as compute_layer_extras_view } from '../../metadata/derives/layer-extras-view.ts'
 import { computeCodeView as compute_code_view } from '../../metadata/derives/code-view.ts'
 import { computePageSettingsView as compute_page_settings_view } from '../../metadata/derives/page-settings-view.ts'
+import { computeLayoutParamsView as compute_layout_params_view } from '../../metadata/derives/layout-params-view.ts'
 import { computeBehaviourView as compute_behaviour_view } from '../../metadata/derives/behaviour-view.ts'
 import { computeUnitDraftView as compute_unit_draft_view } from '../../metadata/derives/unit-draft-view.ts'
 import { computeAssetView as compute_asset_view } from '../../metadata/derives/asset-view.ts'
@@ -268,6 +269,7 @@ const sel_ui_boundaryDraft = (s: IState_ui) => s.boundaryDraft
 const sel_ui_extrasDraft = (s: IState_ui) => s.extrasDraft
 const sel_ui_pageRouteDraft = (s: IState_ui) => s.pageRouteDraft
 const sel_ui_pageTextDraft = (s: IState_ui) => s.pageTextDraft
+const sel_ui_layoutParamDraft = (s: IState_ui) => s.layoutParamDraft
 const sel_ui_unitDraftId = (s: IState_ui) => s.unitDraftId
 const sel_ui_assetPropName = (s: IState_ui) => s.assetPropName
 const sel_ui_assetHash = (s: IState_ui) => s.assetHash
@@ -1718,6 +1720,35 @@ export function useDerive_page_settings_view(params?: Readonly<Record<string, un
       read_ui_pageTextDraft,
       params
     ]
+  )
+}
+const sharedDerive_layout_params_view = new SharedDeriveResult()
+export function useDerive_layout_params_view(params?: Readonly<Record<string, unknown>>) {
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_layoutParamDraft = useSelect(store_ui, sel_ui_layoutParamDraft)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_layout_params_view.read(
+            [read_draft_page, read_project_state, read_ui_locale, read_ui_layoutParamDraft],
+            {
+              draft: { page: read_draft_page },
+              project: { state: read_project_state },
+              ui: { locale: read_ui_locale, layoutParamDraft: read_ui_layoutParamDraft }
+            },
+            compute_layout_params_view as any
+          )
+        : (compute_layout_params_view as any)(
+            {
+              draft: { page: read_draft_page },
+              project: { state: read_project_state },
+              ui: { locale: read_ui_locale, layoutParamDraft: read_ui_layoutParamDraft }
+            },
+            params
+          ),
+    [read_draft_page, read_project_state, read_ui_locale, read_ui_layoutParamDraft, params]
   )
 }
 const sharedDerive_behaviour_view = new SharedDeriveResult()
