@@ -38,7 +38,13 @@ export const EDITOR_BYTE_ROUTES: ReadonlySet<string> = new Set([
   // Presence of the bound project: the person points its agent and follows its calls.
   'agentFocusRead',
   'agentFocusSet',
-  'agentActivityRead'
+  'agentActivityRead',
+  'agentViewingSet',
+  'previewProblemReport',
+  'previewProblemsRead',
+  // Who changed the bound project, and taking one change back (a write, like a push).
+  'treeChanges',
+  'treeUndo'
 ])
 
 /** Byte routes where an editor session may also read sibling library projects in `bound.workspace`. */
@@ -67,6 +73,10 @@ export const BYTE_READS: ReadonlySet<string> = new Set([
   'agentFocusRead',
   'agentFocusSet',
   'agentActivityRead',
+  'agentViewingSet',
+  'previewProblemReport',
+  'previewProblemsRead',
+  'treeChanges',
   'buildsList',
   'libraryRead',
   'presetList',

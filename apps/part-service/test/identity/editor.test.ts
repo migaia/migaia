@@ -317,7 +317,8 @@ describe('editor entry', () => {
       ).body.error?.code
     ).toBe('SCOPE_NOT_FOUND')
     // The person in the editor reads who changed the bound project, takes a change back, and tells
-    // its agent what they view and what the preview reported.
+    // its agent what they view and what the preview reported. This fixture stores no project
+    // record, so reaching the project check (SCOPE_NOT_FOUND) shows the route let the session in.
     expect(
       (
         await h.request('GET', `/t/${tenant}/w/shop/p/p1/tree/changes`, undefined, {
@@ -346,8 +347,8 @@ describe('editor entry', () => {
             session,
             origin: EDITOR
           })
-        ).status
-      ).toBe(200)
+        ).body.error?.code
+      ).toBe('SCOPE_NOT_FOUND')
     // Without an app client, the console origin is not the editor session's origin.
     expect(codeOf(await h.call('auth.me', {}, { session }))).toBe('ORIGIN_REJECTED')
   })
