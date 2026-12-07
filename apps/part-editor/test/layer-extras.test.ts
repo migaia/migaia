@@ -414,6 +414,10 @@ describe('layer extras patches', () => {
       events: ['press', 'change']
     })
     expect(extrasPatch('agent', fieldsWith({ agentEvents: ' , ' }), LIST).value).toBeUndefined()
+    // A bare prefix names no message: no description, not an empty key.
+    expect(extrasPatch('agent', fieldsWith({ agentDescribe: ' $t: ' }), LIST).value).toEqual({
+      events: ['press', 'change']
+    })
   })
 
   it('write and remove the agent layer through patch-node', async () => {
