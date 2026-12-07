@@ -110,6 +110,36 @@ describe('set-unit-source', () => {
     expect(read('derives/total.ts')).toBe(TOTAL)
   })
 
+  it('writes a store reducer and refuses a reducer name without its export', () => {
+    /** Store with a reducer and its actions. */
+    const cart = `import { defineStore } from '@migaia/part-host'
+
+/** Empty cart. */
+export const initial = { items: [] as string[] }
+
+/** Adds an item. */
+export function reduce(state: typeof initial, action: { type: string; id?: string }) {
+  return action.type === 'add' ? { items: [...state.items, String(action.id)] } : state
+}
+
+export default defineStore({ initial: 'initial', reducer: 'reduce', actions: { add: ['id'] } })
+`
+    put(
+      'stores/cart.ts',
+      "import { defineStore } from '@migaia/part-host'\nexport const initial = { items: [] }\nexport default defineStore({ initial: 'initial' })\n"
+    )
+    executeEditCommand(root, 'set-unit-source', { kind: 'store', id: 'cart', source: cart })
+    expect(read('stores/cart.ts')).toBe(cart)
+    expect(
+      (
+        failure('store', 'cart', cart.replace('export function reduce(', 'function reduce(')) as {
+          code?: string
+        }
+      )?.code
+    ).toBe('EDIT_INVALID_COMMAND')
+    expect(read('stores/cart.ts')).toBe(cart)
+  })
+
   it('refuses unknown kinds and missing units', () => {
     expect((failure('widget', 'ping', PING) as { code?: string }).code).toBe('EDIT_INVALID_COMMAND')
     expect((failure('effect', 'nope', PING) as { code?: string }).code).toBe(
