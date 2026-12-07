@@ -158,6 +158,11 @@ export const ServerText = {
    * revision older than another author's change to that page; the editor reloads the page instead.
    */
   pageConflict: 'The page changed since it was loaded; reload it before editing',
+  /**
+   * JSON `error` returned with HTTP 409 (`UNIT_EXISTS`) when a new page would replace an existing
+   * one; names the page by id so the server file path stays private.
+   */
+  pageExists: (id: string): string => `Page already exists: ${id}`,
   /** Log prefix reporting a caught server-side failure with its original `cause`. */
   operationFailed: (operation: string): string => `part-editor: ${operation} failed`
 } as const

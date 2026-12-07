@@ -24,16 +24,19 @@ import {
   buildDefineTemplate,
   checkProject,
   createStore,
+  createUnit,
   editOptionsFor,
   executeEditCommand,
   extractDefineMetadata,
   extractUnitMessageCatalogs,
+  HostErrorCode,
   LAYOUT_PAGE_PREFIX,
   literal,
   openLayoutTreePage,
   projectHttpState,
   projectRouterState,
   projectUnitTypes,
+  removeUnit,
   rewriteConfig,
   unitSourceAnswer,
   unitSourceUrl,
@@ -352,6 +355,40 @@ function json(body: unknown, status = 200): Response {
 export type ICatalogWorkspaceManagerOptions = IViteDevServerPoolOptions & {
   /** Optional sink receiving caught catalog/preview errors with their original `cause`. */
   readonly onError?: (operation: string, cause: unknown) => void
+}
+
+/** HTTP status of each part-host refusal the page create and delete routes pass on. */
+const PAGE_REFUSAL_STATUS: Readonly<Record<string, number>> = {
+  [HostErrorCode.UNIT_EXISTS]: 409,
+  [HostErrorCode.UNIT_REFERENCED]: 409,
+  [HostErrorCode.EDIT_TARGET_NOT_FOUND]: 404,
+  [HostErrorCode.INVALID_UNIT_ID]: 400,
+  [HostErrorCode.EDIT_INVALID_COMMAND]: 400
+}
+
+/**
+ * Answers a part-host refusal to create or remove page `pageId` with its HTTP status and code. An
+ * existing page is named by id, not by the server file path. Rethrows any other failure.
+ */
+function pageRefusal(error: unknown, pageId: string): Response {
+  /** Host error code, when the failure is a host refusal. */
+  const code = (error as { readonly code?: unknown }).code
+  /** Status mapped from the code. */
+  const status = typeof code === 'string' ? PAGE_REFUSAL_STATUS[code] : undefined
+  if (status === undefined) throw error
+  /** Message the editor shows. */
+  const message =
+    code === HostErrorCode.UNIT_EXISTS ? ServerText.pageExists(pageId) : (error as Error).message
+  return json({ ok: false, code, error: message }, status)
+}
+
+/** Route and title of a page create request, trimmed; blank values are left out. */
+function pageConfig(body: { readonly route?: unknown; readonly title?: unknown }) {
+  /** Trimmed route, when given. */
+  const route = typeof body.route === 'string' ? body.route.trim() : ''
+  /** Trimmed title, when given. */
+  const title = typeof body.title === 'string' ? body.title.trim() : ''
+  return { ...(route ? { route } : {}), ...(title ? { title } : {}) }
 }
 
 /**
@@ -1152,19 +1189,15 @@ export class CatalogWorkspaceManager {
     }
     /** Target page slug. */
     const pageId = pageMatch[1] as string
-    /** Existing pages in the scanned project. */
-    const pages = slot.project?.pages ?? []
-    if (!pages.some((p) => p.id === pageId)) {
-      return json({ ok: false, error: `Page not found: ${pageId}` }, 404)
-    }
-    if (pages.length <= 1) {
-      return json({ ok: false, error: 'Cannot delete the last remaining page' }, 400)
-    }
     /** Relative path of the deleted page file. */
     const relPath = `pages/${pageId}.json`
     /** Pre-delete file snapshot for rollback if catalog push fails. */
     const backup = snapshotFiles(slot.projectDir, [relPath])
-    rmSync(join(slot.projectDir, relPath), { force: true })
+    try {
+      await removeUnit(slot.projectDir, `page:${pageId}`)
+    } catch (error) {
+      return pageRefusal(error, pageId)
+    }
     /** Tree push and slot refresh result. */
     const pushed = await this.#pushAndRefresh(slot, [], [relPath], backup, sessionId, address)
     if (pushed.errorResponse !== undefined) return pushed.errorResponse
@@ -1199,32 +1232,17 @@ export class CatalogWorkspaceManager {
         readonly route?: unknown
         readonly title?: unknown
       }
-      if (typeof body.id !== 'string' || !SLUG_PATTERN.test(body.id)) {
-        return json({ ok: false, error: 'Page id must be kebab-case ([a-z0-9-])' }, 400)
-      }
-      const id = body.id
-      const route =
-        typeof body.route === 'string' && body.route.trim().length > 0
-          ? body.route.trim()
-          : `/${id}`
+      /** Requested page id; part-host checks its form. */
+      const id = typeof body.id === 'string' ? body.id : ''
+      /** Relative path of the new page file. */
       const relPath = `pages/${id}.json`
-      const absPath = join(slot.projectDir, relPath)
+      /** Pre-create file snapshot for rollback if catalog push fails. */
       const backup = snapshotFiles(slot.projectDir, [relPath])
-      mkdirSync(dirname(absPath), { recursive: true })
-      const pageDoc = {
-        id,
-        route,
-        ...(typeof body.title === 'string' && body.title.trim().length > 0
-          ? { title: body.title.trim() }
-          : {}),
-        root: {
-          id: `${id}-root`,
-          part: 'shadcn:stack',
-          props: { direction: 'column', gap: '4' },
-          children: []
-        }
+      try {
+        createUnit(slot.projectDir, { kind: 'page', id, config: pageConfig(body) })
+      } catch (error) {
+        return pageRefusal(error, id)
       }
-      writeFileSync(absPath, `${JSON.stringify(pageDoc, null, 2)}\n`)
       const pushed = await this.#pushAndRefresh(slot, [relPath], [], backup, sessionId, address)
       if (pushed.errorResponse !== undefined) return pushed.errorResponse
       return json({
