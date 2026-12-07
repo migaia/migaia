@@ -126,6 +126,7 @@ export async function projectSummary(
     archived: record.archived === true,
     deleted: record.deletedAt !== undefined,
     ...(record.purgeAt === undefined ? {} : { purgeInSeconds: secondsUntil(record.purgeAt, now) }),
+    ...(record.preset === undefined ? {} : { preset: record.preset }),
     version: record.version,
     can: await core.identity.checker.projectCan(
       kv,

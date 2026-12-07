@@ -212,6 +212,8 @@ export type IProjectSummary = {
   readonly archived: boolean
   readonly deleted: boolean
   readonly purgeInSeconds?: number
+  /** Saved preset the project started from and its version; absent for built-in starters. */
+  readonly preset?: { readonly id: string; readonly version: number }
   readonly version: number
   readonly can: {
     readonly write: boolean

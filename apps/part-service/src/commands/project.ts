@@ -2,7 +2,8 @@ import type { ICommandInput, IRuleSetting } from '@migaia/part-contract/commands
 import { emptyDraft } from '../drafts.ts'
 import { CatalogFailure, Code } from '../failure.ts'
 import { GovernanceService } from '../governance.ts'
-import { buildStarterTreeChanges } from '../project-starter.ts'
+import { findPreset, type IPresetRecord } from '../presets/index.ts'
+import { buildStarterTreeChanges, isBuiltInPreset } from '../project-starter.ts'
 import { ProjectTreeStore } from '../project-tree/index.ts'
 import {
   factOf,
@@ -67,6 +68,25 @@ function validateEnvironments(environments: IProjectRecord['environments'] | und
       issues.push({ path: `environments.${env}.previewUrl`, message: OrgText.urlInvalid })
   }
   if (issues.length > 0) throw new CatalogFailure(Code.commandInputInvalid, { extra: { issues } })
+}
+
+/**
+ * Saved preset `presetId` of `tenant` (or of the platform) a new project starts from; undefined for
+ * no preset or a built-in starter. Throws `COMMAND_INPUT_INVALID` when the id names neither, so a
+ * mistyped id never falls back to the admin starter.
+ */
+async function savedPreset(
+  context: ICommandContext,
+  tenant: string,
+  presetId: string
+): Promise<IPresetRecord | undefined> {
+  if (presetId === '' || isBuiltInPreset(presetId)) return undefined
+  /** Stored preset. */
+  const found = await findPreset(context.tx, tenant, presetId)
+  if (found !== undefined) return found
+  throw new CatalogFailure(Code.commandInputInvalid, {
+    extra: { issues: [{ path: 'preset', message: OrgText.presetUnknown }] }
+  })
 }
 
 /**
@@ -168,6 +188,10 @@ export class ProjectCommands {
       )
     }
     validateEnvironments(input.environments)
+    /** Chosen preset id, when one is named. */
+    const presetId = input.preset?.trim() ?? ''
+    /** Saved preset the project starts from, when the id is not a built-in starter. */
+    const saved = await savedPreset(context, ref.tenant, presetId)
     /** New record. */
     const record: IProjectRecord = {
       id: input.id,
@@ -177,12 +201,13 @@ export class ProjectCommands {
       settings: { saveRetention: DEFAULT_SAVE_RETENTION },
       createdBy: context.principal.id,
       createdAt: context.now(),
-      version: 1
+      version: 1,
+      ...(saved === undefined ? {} : { preset: { id: saved.id, version: saved.version } })
     }
     await writeProject(context.tx, ref, record)
     await context.tx.put(StoreKey.p.state(prefixOf(ref)), { envs: {}, publicRead: {} })
     await context.tx.put(StoreKey.p.draft(prefixOf(ref)), emptyDraft())
-    if (typeof input.preset === 'string' && input.preset.trim().length > 0) {
+    if (presetId.length > 0) {
       /**
        * Starter tree store used to seed initial rev 1 from the chosen preset + inherited governance
        * assets.
@@ -197,10 +222,22 @@ export class ProjectCommands {
       )
       await tree.putTree(context.tx, prefixOf(ref), {
         base: 0,
-        changes: buildStarterTreeChanges(ref, input.title, input.preset.trim(), inherited),
+        changes: buildStarterTreeChanges(
+          ref,
+          input.title,
+          presetId,
+          inherited,
+          saved === undefined
+            ? undefined
+            : {
+                plugins: saved.defaultPlugins,
+                lightVars: saved.tailwind.lightVars,
+                darkVars: saved.tailwind.darkVars
+              }
+        ),
         actor: context.principal.actor,
         now: context.now(),
-        reason: `preset:${input.preset.trim()}`
+        reason: `preset:${presetId}`
       })
     }
     return this.#output(context, ref, record)

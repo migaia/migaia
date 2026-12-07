@@ -47,6 +47,8 @@ const DEFAULT_ORG_OVERRIDES = [] as const
 /** Optional scaffold customization accepted by `project.applyScaffold`. */
 export type IProjectScaffoldInput = {
   readonly presetId?: string
+  /** Light color variables of the project's saved preset, laid over the default tokens. */
+  readonly lightVars?: Readonly<Record<string, string>>
   /** Plugins the project enables; their dependencies go into `package.json`. */
   readonly plugins?: readonly string[]
   readonly packageScope?: string
@@ -115,7 +117,7 @@ export function buildScaffoldTreeChanges(
   /** Derived theme stylesheets (`token.css` and `<entryCss>`). */
   const themeCssEntries = deriveThemeCssEntries({
     strategy: themeStrategy,
-    tokens: DEFAULT_LIGHT_TOKENS
+    tokens: { ...DEFAULT_LIGHT_TOKENS, ...input.lightVars }
   })
   /** Tree changes emitted for `ProjectTreeStore.putTree`. */
   const out: ITreeChangeInput[] = [
@@ -183,22 +185,61 @@ const ORDER_COLUMNS = [
 ] as const
 
 /**
+ * Built-in starters by preset id: `admin`, `landing` and `blank`, the platform `tianshu-web` preset
+ * (admin), and the ids of the console's starter cards (`nova-zinc` admin, `tianshu-default`
+ * landing). Any other id names a saved tenant or platform preset.
+ */
+const BUILT_IN_PRESETS: ReadonlyMap<string, 'admin' | 'landing' | 'blank'> = new Map([
+  ['admin', 'admin'],
+  ['landing', 'landing'],
+  ['blank', 'blank'],
+  ['tianshu-web', 'admin'],
+  ['nova-zinc', 'admin'],
+  ['tianshu-default', 'landing']
+])
+
+/** True when `preset` names a built-in starter rather than a saved preset. */
+export function isBuiltInPreset(preset: string): boolean {
+  return BUILT_IN_PRESETS.has(preset)
+}
+
+/**
+ * What a saved preset adds to the admin starter: plugins enabled on top of the admin ones, and
+ * light and dark color variables laid over the default theme tokens.
+ */
+export type IStarterPreset = {
+  readonly plugins: readonly string[]
+  readonly lightVars: Readonly<Record<string, string>>
+  readonly darkVars: Readonly<Record<string, string>>
+}
+
+/**
  * Builds a valid, zero-strict-diagnostic starter Tianshu project tree for `ref` using `title`,
- * `preset` (`admin`, `landing`, `blank`, or `tianshu-web`), and inherited governance assets.
+ * `preset` (`admin`, `landing`, `blank`, `tianshu-web`, or a saved preset id), and inherited
+ * governance assets. A saved preset starts from the admin starter with `custom` laid over it.
  */
 export function buildStarterTreeChanges(
   ref: IProjectRef,
   title: string,
   preset: string,
-  inheritedAssets: readonly IResolvedProjectAssetFile[] = []
+  inheritedAssets: readonly IResolvedProjectAssetFile[] = [],
+  custom?: IStarterPreset
 ): readonly ITreeChangeInput[] {
-  /** Normalized preset kind (`admin` | `landing` | `blank`). */
-  const normalizedPreset = preset === 'blank' ? 'blank' : preset === 'landing' ? 'landing' : 'admin'
+  /** Starter kind; a saved preset starts from the admin starter. */
+  const normalizedPreset = BUILT_IN_PRESETS.get(preset) ?? 'admin'
   /** Enabled plugins for this preset (no `graphics`/`three` in `admin`, `landing`, or `blank`). */
-  const presetPlugins =
-    normalizedPreset === 'admin'
-      ? (['shadcn', 'layout', 'router', 'shell', 'devtools', 'context-react'] as const)
-      : (['shadcn', 'layout', 'router', 'shell', 'context-react'] as const)
+  const presetPlugins = [
+    ...new Set([
+      ...(normalizedPreset === 'admin'
+        ? ['shadcn', 'layout', 'router', 'shell', 'devtools', 'context-react']
+        : ['shadcn', 'layout', 'router', 'shell', 'context-react']),
+      ...(custom?.plugins ?? [])
+    ])
+  ]
+  /** Light theme tokens: the defaults with the preset's light variables laid over them. */
+  const lightTokens = { ...DEFAULT_LIGHT_TOKENS, ...custom?.lightVars }
+  /** Dark theme tokens: the defaults with the preset's dark variables laid over them. */
+  const darkTokens = { ...DEFAULT_DARK_TOKENS, ...custom?.darkVars }
   /** Theme styling strategy governed by the preset (`token.css` imported by `root.css`). */
   const themeStrategy = {
     mode: 'global-style' as const,
@@ -228,7 +269,7 @@ export function buildStarterTreeChanges(
   /** Derived `token.css` and `root.css` theme stylesheets. */
   const themeCssEntries = deriveThemeCssEntries({
     strategy: themeStrategy,
-    tokens: DEFAULT_LIGHT_TOKENS
+    tokens: lightTokens
   })
 
   /**
@@ -291,8 +332,8 @@ export function buildStarterTreeChanges(
       "  default: 'dark',",
       '  system: true,',
       '  tokens: {',
-      `    dark: ${JSON.stringify(DEFAULT_DARK_TOKENS, null, 6)},`,
-      `    light: ${JSON.stringify(DEFAULT_LIGHT_TOKENS, null, 6)}`,
+      `    dark: ${JSON.stringify(darkTokens, null, 6)},`,
+      `    light: ${JSON.stringify(lightTokens, null, 6)}`,
       '  }',
       '})',
       ''

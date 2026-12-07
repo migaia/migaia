@@ -31,7 +31,7 @@ describe('Addendum 17 & 18 catalog endpoints: Material Center + Integration Regi
     expect(ws.status).toBe(200)
     const proj = await h.call(
       'org.createProject',
-      { idempotencyKey: key(), id: 'bi', title: 'BI App', preset: 'ecommerce-admin' },
+      { idempotencyKey: key(), id: 'bi', title: 'BI App', preset: 'admin' },
       { session: owner.session, tenant: owner.id, workspace: 'shop' }
     )
     expect(proj.status).toBe(200)

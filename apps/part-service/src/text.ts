@@ -478,6 +478,11 @@ export const OrgText = {
   assetTypeUnsupported: 'the asset type is not accepted',
   assetTooLarge: 'the asset exceeds its size limit',
   projectExists: 'a project with this id already exists',
+  /**
+   * Issue of `org.createProject` when `preset` names neither a built-in starter nor a preset of the
+   * tenant or the platform; the console shows it under the preset picker.
+   */
+  presetUnknown: 'no built-in or saved preset has this id',
   assetNotFound: 'the asset does not exist',
   /** Input issue message when `governance.ship` names a channel that is not a delivery environment. */
   shipChannelInvalid: 'channel must be one of dev, staging or prod',

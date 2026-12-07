@@ -336,6 +336,7 @@ export const PROJECT_SUMMARY: IJsonSchema = obj(
     archived: BOOL,
     deleted: BOOL,
     purgeInSeconds: SECONDS,
+    preset: obj({ id: TEXT, version: int(1) }, ['id', 'version']),
     version: int(0),
     can: obj({ write: BOOL, publish: BOOL, admin: BOOL, archive: BOOL, delete: BOOL }, [
       'write',

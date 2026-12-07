@@ -93,7 +93,7 @@ describe('catalog backend signup session, concurrent login, tenant audit.list, a
         idempotencyKey: key(),
         id: 'portal',
         title: 'Admin Portal',
-        preset: 'tianshu-starter'
+        preset: 'admin'
       },
       { session: user.session, tenant, workspace: 'core' }
     )

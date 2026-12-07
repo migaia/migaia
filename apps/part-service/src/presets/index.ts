@@ -14,7 +14,7 @@ import {
   type ITreePushResult,
   type ITreeRevisionDelta
 } from '../project-tree/index.ts'
-import type { CatalogStore } from '../store.ts'
+import type { CatalogStore, ICatalogKv } from '../store.ts'
 
 /** Scope where a preset is owned (platform-wide or tenant-specific). */
 export type IPresetScope =
@@ -75,6 +75,21 @@ const PresetKey = {
 /** Resolves the storage key for `scope` + `id`. */
 function keyOf(scope: IPresetScope, id: string): string {
   return scope.level === 'platform' ? PresetKey.platform(id) : PresetKey.tenant(scope.tenant, id)
+}
+
+/**
+ * Preset `id` a project of `tenant` starts from: the tenant's own preset first, then the
+ * platform's; undefined when neither stores one.
+ */
+export async function findPreset(
+  tx: ICatalogKv,
+  tenant: string,
+  id: string
+): Promise<IPresetRecord | undefined> {
+  return (
+    (await tx.json<IPresetRecord>(PresetKey.tenant(tenant, id))) ??
+    tx.json<IPresetRecord>(PresetKey.platform(id))
+  )
 }
 
 /** Renders the deterministic project files generated from `preset`. */

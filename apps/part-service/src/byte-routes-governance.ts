@@ -16,7 +16,8 @@ import {
   type IGovernanceProjectHead
 } from './governance.ts'
 import { LinkCodeService } from './link-code.ts'
-import { prefixOf, type IProjectRef } from './project-core.ts'
+import { findPreset } from './presets/index.ts'
+import { prefixOf, readProject, type IProjectRef } from './project-core.ts'
 import { buildScaffoldTreeChanges, type IProjectScaffoldInput } from './project-starter.ts'
 import { ProjectTreeStore, sha256Bytes, type ITreeChangeInput } from './project-tree/index.ts'
 import type { IProjectRecord } from './records.ts'
@@ -777,9 +778,17 @@ export class GovernanceRoutes {
       configHash === undefined
         ? undefined
         : await this.#deps.tree.readBlob(this.#deps.store.kv, prefix, configHash)
+    /** Saved preset the project started from, whose colors the theme keeps. */
+    const preset = (await readProject(this.#deps.store.kv, prefix)).preset
+    /** Stored record of that preset. */
+    const saved =
+      preset === undefined
+        ? undefined
+        : await findPreset(this.#deps.store.kv, ref.tenant, preset.id)
     /** Files to write. */
     const changes = scaffoldChanges(ref, {
       ...input,
+      ...(saved === undefined ? {} : { lightVars: saved.tailwind.lightVars }),
       plugins: configBytes === undefined ? [] : configuredPlugins(DECODER.decode(configBytes))
     })
     /** Committed tree. */
