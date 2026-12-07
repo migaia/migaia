@@ -4,8 +4,11 @@
  * editor showed only that English text.
  */
 import { describe, expect, it } from 'vitest'
+import { createUnit } from '../metadata/effects/create-unit.ts'
 import { saveResourceRequest } from '../metadata/effects/save-resource-request.ts'
+import { saveUnitConfig } from '../metadata/effects/save-unit-config.ts'
 import { switchHttp } from '../metadata/effects/switch-http.ts'
+import { switchRouter } from '../metadata/effects/switch-router.ts'
 import { studioMessages } from '../metadata/messages/studio.ts'
 
 /** Reason the fake host gives for every refused write. */
@@ -47,12 +50,18 @@ function refusingContext(detail: unknown) {
         requestPath: '/api/orders',
         requestParams: '',
         requestRead: false,
-        requestError: ''
+        requestError: '',
+        unitDraftKind: 'store',
+        unitDraftId: 'orders-state',
+        unitDraftSource: '',
+        unitDraftError: '',
+        writeStatus: { phase: 'idle' }
       })
     },
     resources: {
       'dev-server': {
         runEditCommand: async () => ({ ok: false, error: REASON }),
+        createUnit: async () => ({ ok: false, error: REASON }),
         getState: async () => ({})
       }
     }
@@ -67,10 +76,48 @@ describe('refused writes in a zh editor', () => {
     expect(ctx.stores.ui.get().requestError).toBe(`${studioMessages.zh.errSaveRequest}：${REASON}`)
   })
 
-  it('lead the controller switch error with what failed, then the host reason', async () => {
+  it('show a refused controller switch in the top bar, where the switch is', async () => {
     /** Context under test. */
     const ctx = refusingContext({ http: 'xhr' })
     await switchHttp(ctx as never)
-    expect(ctx.stores.project.get().storeMsg).toBe(`${studioMessages.zh.errSwitchHttp}：${REASON}`)
+    expect(ctx.stores.ui.get().writeStatus).toEqual({
+      phase: 'error',
+      error: `${studioMessages.zh.errSwitchHttp}：${REASON}`
+    })
+    expect(ctx.stores.project.get().storeMsg).toBe('')
+  })
+
+  it('show a refused router switch in the top bar, where the switch is', async () => {
+    /** Context under test. */
+    const ctx = refusingContext({ router: 'tanstack' })
+    await switchRouter(ctx as never)
+    expect(ctx.stores.ui.get().writeStatus).toEqual({
+      phase: 'error',
+      error: `${studioMessages.zh.errSwitchRouter}：${REASON}`
+    })
+    expect(ctx.stores.project.get().storeMsg).toBe('')
+  })
+
+  it('show a refused unit creation next to the create form, with one separator', async () => {
+    /** Context under test. */
+    const ctx = refusingContext(undefined)
+    await createUnit(ctx as never)
+    expect(ctx.stores.ui.get().unitDraftError).toBe(`${studioMessages.zh.errCreateUnit}：${REASON}`)
+    expect(ctx.stores.project.get().storeMsg).toBe('')
+  })
+
+  it('show a non-kebab unit id next to the create form', async () => {
+    /** Context under test. */
+    const ctx = refusingContext(undefined)
+    ctx.stores.ui.update((u) => ({ ...u, unitDraftId: 'Orders' }))
+    await createUnit(ctx as never)
+    expect(ctx.stores.ui.get().unitDraftError).toBe(studioMessages.zh.errIdKebab)
+  })
+
+  it('lead a refused unit config save with what failed and one separator', async () => {
+    /** Context under test. */
+    const ctx = refusingContext({ kind: 'derive', id: 'visible-orders', config: {} })
+    await saveUnitConfig(ctx as never)
+    expect(ctx.stores.project.get().storeMsg).toBe(`${studioMessages.zh.errSaveUnit}：${REASON}`)
   })
 })
