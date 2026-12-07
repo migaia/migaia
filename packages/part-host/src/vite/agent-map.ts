@@ -19,7 +19,16 @@ import type { IGraph } from '../graph-types.ts'
 import type { IProject } from '../scan.ts'
 import { hostErrorText } from '../text.ts'
 import { readRequestBody, sendJson } from './http.ts'
-import { feedCursor, SequencedFeed, type IFeedPage } from './sequenced-feed.ts'
+import {
+  feedCursor,
+  MAX_PROBLEMS,
+  problemOf,
+  SequencedFeed,
+  viewingOf,
+  type IAgentMapViewing,
+  type IFeedPage,
+  type IPreviewProblemReport
+} from '../presence.ts'
 import type { IViteDevServerLike } from './spa.ts'
 
 /** Canonical Vite HMR custom event name shared between `part-host`, `partom-cli`, and `part-editor`. */
@@ -99,30 +108,6 @@ export function removeDevServerDiscovery(projectRoot: string): void {
   if (existsSync(file)) rmSync(file, { force: true })
 }
 
-/** Preview problems kept per project: the latest of a preview session is what the agent needs. */
-const MAX_PROBLEMS = 50
-
-/** Longest problem message kept; a stack-sized message would crowd the agent's answer. */
-const MAX_PROBLEM_MESSAGE = 2000
-
-/** One problem a dev preview reported (`POST /__part/preview/problem`). */
-export type IPreviewProblemReport = {
-  readonly kind: string
-  readonly message: string
-  readonly name?: string
-  readonly source?: string
-  readonly code?: string
-  readonly page?: string
-  readonly ts: number
-}
-
-/** Page and selection the person views in the editor (`POST /__part/agent/viewing`). */
-export type IAgentMapViewing = {
-  readonly page: string
-  readonly selected: readonly string[]
-  readonly ts: number
-}
-
 /** JSON object parsed from `text`, or undefined when it is not one. */
 function parseJsonRecord(text: string): Readonly<Record<string, unknown>> | undefined {
   try {
@@ -135,44 +120,6 @@ function parseJsonRecord(text: string): Readonly<Record<string, unknown>> | unde
     // Not JSON: the caller answers 400 with the edit-invalid code, which reports it.
     return undefined
   }
-}
-
-/** String field `key` of `body`, if it is one. */
-function textField(body: Readonly<Record<string, unknown>>, key: string): string | undefined {
-  return typeof body[key] === 'string' ? (body[key] as string) : undefined
-}
-
-/** Optional text fields a problem keeps when the preview sent them. */
-const PROBLEM_TEXT_FIELDS = ['name', 'source', 'code', 'page'] as const
-
-/** Problem kept for a posted body at time `now` (its own `ts` when it sent a number). */
-export function problemOf(
-  body: Readonly<Record<string, unknown>>,
-  now: number
-): IPreviewProblemReport {
-  /** Optional text fields present in the body. */
-  const optional: Record<string, string> = {}
-  // Bounded by PROBLEM_TEXT_FIELDS (4 keys, a module constant).
-  for (const key of PROBLEM_TEXT_FIELDS) {
-    /** Field value. */
-    const value = textField(body, key)
-    if (value !== undefined) optional[key] = value
-  }
-  return {
-    kind: textField(body, 'kind') ?? 'error',
-    message: (textField(body, 'message') ?? '').slice(0, MAX_PROBLEM_MESSAGE),
-    ...optional,
-    ts: typeof body.ts === 'number' ? body.ts : now
-  }
-}
-
-/** View kept for a posted body at time `now`: the page id and the selected addresses. */
-export function viewingOf(body: Readonly<Record<string, unknown>>, now: number): IAgentMapViewing {
-  /** Selected addresses given. */
-  const selected: string[] = []
-  if (Array.isArray(body.selected))
-    for (const entry of body.selected) if (typeof entry === 'string') selected.push(entry)
-  return { page: textField(body, 'page') ?? '', selected, ts: now }
 }
 
 /** Per-project in-memory controller for agent activity trail and user-selected focus. */

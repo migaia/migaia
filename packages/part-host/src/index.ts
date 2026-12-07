@@ -115,3 +115,13 @@ export {
   extractDefineMetadataWithOxc as extractDefineMetadata,
   extractDefineMetadataWithOxc
 } from './static-read.ts'
+export {
+  feedCursor,
+  MAX_PROBLEMS,
+  problemOf,
+  SequencedFeed,
+  viewingOf,
+  type IAgentMapViewing,
+  type IFeedPage,
+  type IPreviewProblemReport
+} from './presence.ts'
