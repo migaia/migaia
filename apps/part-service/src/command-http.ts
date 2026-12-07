@@ -62,6 +62,8 @@ export const ByteRouteId = {
   projectIntegrationMutate: 'projectIntegrationMutate',
   materialCenterList: 'materialCenterList',
   materialCenterDetail: 'materialCenterDetail',
+  /** Read-only MCP endpoint of the project (`POST .../mcp`). */
+  projectMcp: 'projectMcp',
   /** Atomic project copy (`POST .../copy`). */
   projectCopy: 'projectCopy',
   /** Isolated project build listing (`GET .../builds`). */
@@ -302,6 +304,14 @@ const BYTE_ROUTES: readonly IByteRouteSpec[] = [
     id: 'materialCenterDetail',
     method: 'GET',
     pattern: [...PROJECT, 'material-center', 'detail'],
+    accepts: READERS,
+    access: 'read',
+    readOnly: true
+  },
+  {
+    id: 'projectMcp',
+    method: 'POST',
+    pattern: [...PROJECT, 'mcp'],
     accepts: READERS,
     access: 'read',
     readOnly: true

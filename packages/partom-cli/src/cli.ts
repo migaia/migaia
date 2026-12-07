@@ -38,6 +38,13 @@ import {
 import { linkCommand, statusCommand } from './sync/workspace-config.ts'
 
 export { seedDemoCatalog, type ISeedDemoOptions, type ISeedDemoResult }
+export {
+  handleMcpJsonRpcRequest,
+  MCP_READ_TOOLS,
+  type IMcpJsonRpcRequest,
+  type IMcpJsonRpcResponse,
+  type IMcpServeOptions
+} from './mcp.ts'
 
 /**
  * Dispatches `partom` CLI commands (`generate`, `codegen`, `check`, `migrate`, `eject`, `flows`,

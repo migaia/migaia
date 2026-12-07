@@ -84,6 +84,9 @@ export const PartCliText = {
   /** `partom graph <subcommand>` received an unsupported query kind. */
   graphQueryUnknownSubcommand: (subcommand: string): string =>
     `partom graph: unknown query "${subcommand}"; expected one of: overview, node, part, resource, store, context, feature, event, trace, impact, steps, sources`,
+  /** Read-only MCP server asked to run write tool `name`. */
+  mcpToolReadOnly: (name: string): string =>
+    `MCP tool "${name}" writes to the project; this server is read-only`,
   /** Unknown command. */
   usageInvalid: 'invalid arguments'
 } as const

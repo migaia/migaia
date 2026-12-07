@@ -20,6 +20,7 @@ printf '%s\n' "$PASSWORD" | bun src/main.ts bootstrap --data ./catalog-data --em
 | `POST …/p/:project/builds`、`GET …/p/:project/env/:env/artifact` | 隔离构建与环境产物读取（`release.setPublicRead` 打开后无需凭据） |
 | `GET …/p/:project/m/:file`、`GET …/p/:project/drafts/m/:file` | 已发布（公开）与草稿的模块字节 |
 | `PUT\|GET …/p/:project/assets/:hash` | 素材上传（`TS-Asset-Name`）与项目内读取 |
+| `POST …/p/:project/mcp` | 只读 MCP：请求体是一条 JSON-RPC 2.0 消息，读者可用；只提供目录、关系图、契约、检查等读工具，在项目当前树的暂存副本上执行，写工具返回 `MCP_TOOL_READ_ONLY`；通知返回 `202` |
 | `GET /public/t/:tenant/a/:hash` | 已发布快照引用的素材的公开读取 |
 | `GET /openapi.json` | 本服务的 OpenAPI 3.1 文档，无需凭据；由命令定义和路由表生成 |
 | `GET\|POST\|PUT /demo/admin/…` | 仅 `--dev`：演示用的商品后台数据接口，示例项目 `product-admin` 请求它 |

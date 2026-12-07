@@ -73,7 +73,13 @@ export const PartCliErrorCode = {
   /** Attempted to read or write a workspace config outside `<workspace>/.partom/config.{ts,json}`. */
   invalidWorkspaceConfigPath: 'INVALID_WORKSPACE_CONFIG_PATH',
   /** Local Vite dev server failed to listen or answer `/__part/health` within timeout. Exit 2. */
-  devServerStartFailed: 'DEV_SERVER_START_FAILED'
+  devServerStartFailed: 'DEV_SERVER_START_FAILED',
+  /**
+   * A read-only MCP server (the hosted project endpoint of part-service) was asked to run a tool
+   * that writes. Returned as a tool error; nothing runs. Change the project through drafts and tree
+   * pushes, or use `partom mcp` on a local checkout.
+   */
+  mcpToolReadOnly: 'MCP_TOOL_READ_ONLY'
 } as const
 
 /** Value union of every `part.cli` error code. */

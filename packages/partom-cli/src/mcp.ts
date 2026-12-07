@@ -2,6 +2,8 @@
  * Model Context Protocol (MCP) JSON-RPC 2.0 router and stdio server (`@migaia/partom-cli`): Exposes
  * `tools/*`, `resources/*`, and `prompts/*` backed by `mcp-tools.ts`.
  */
+import { PartCliErrorCode } from './error-code.ts'
+import { createPartCliError, PartCliText } from './errors.ts'
 import {
   executeMcpTool,
   listMcpResources,
@@ -21,6 +23,34 @@ export {
   type IMcpPromptDef,
   type IMcpToolDef
 }
+
+/**
+ * Tools a read-only server offers: catalog, graph queries, contracts, the project check and the
+ * integration list. Writing tools are left out, and so is `graph_focus`, which pushes focus to a
+ * local dev server.
+ */
+export const MCP_READ_TOOLS: ReadonlySet<string> = new Set([
+  'graph_overview',
+  'graph_find',
+  'graph_node',
+  'graph_part',
+  'graph_store',
+  'graph_resource',
+  'graph_context',
+  'graph_event',
+  'graph_trace',
+  'graph_impact',
+  'catalog_parts',
+  'catalog_steps',
+  'catalog_units',
+  'catalog_integrations',
+  'project_integrations',
+  'contract_get',
+  'project_check'
+])
+
+/** How `handleMcpJsonRpcRequest` serves: `readOnly` offers and runs only `MCP_READ_TOOLS`. */
+export type IMcpServeOptions = { readonly readOnly?: boolean }
 
 /** Incoming JSON-RPC 2.0 request envelope over stdio. */
 export type IMcpJsonRpcRequest = {
@@ -63,12 +93,27 @@ function formatMcpErrorPayload(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
-/** Handles one JSON-RPC 2.0 MCP request and returns a response (or `undefined` for notifications). */
+/** Tool error result of `error`, as `tools/call` returns a failed tool. */
+function toolErrorResult(id: string | number | null, error: unknown): IMcpJsonRpcResponse {
+  return {
+    jsonrpc: '2.0',
+    id,
+    result: { isError: true, content: [{ type: 'text', text: formatMcpErrorPayload(error) }] }
+  }
+}
+
+/**
+ * Handles one JSON-RPC 2.0 MCP request and returns a response (or `undefined` for notifications).
+ * With `options.readOnly` only `MCP_READ_TOOLS` are listed and run; another tool returns the tool
+ * error `MCP_TOOL_READ_ONLY` without running.
+ */
 export async function handleMcpJsonRpcRequest(
   projectRoot: string,
-  req: IMcpJsonRpcRequest
+  req: IMcpJsonRpcRequest,
+  options: IMcpServeOptions = {}
 ): Promise<IMcpJsonRpcResponse | undefined> {
-  if (req.method === 'notifications/initialized') return undefined
+  // JSON-RPC notifications get no response.
+  if (req.method.startsWith('notifications/')) return undefined
   /** JSON-RPC request correlation id. */
   const id = req.id ?? null
   if (req.method === 'initialize') {
@@ -83,7 +128,14 @@ export async function handleMcpJsonRpcRequest(
     }
   }
   if (req.method === 'ping') return { jsonrpc: '2.0', id, result: {} }
-  if (req.method === 'tools/list') return { jsonrpc: '2.0', id, result: { tools: MCP_TOOL_DEFS } }
+  if (req.method === 'tools/list') {
+    /** Tools offered in this mode. */
+    const tools =
+      options.readOnly === true
+        ? MCP_TOOL_DEFS.filter((tool) => MCP_READ_TOOLS.has(tool.name))
+        : MCP_TOOL_DEFS
+    return { jsonrpc: '2.0', id, result: { tools } }
+  }
   if (req.method === 'resources/list') {
     const resources = await listMcpResources(projectRoot)
     return { jsonrpc: '2.0', id, result: { resources } }
@@ -128,6 +180,11 @@ export async function handleMcpJsonRpcRequest(
       !Array.isArray(req.params?.arguments)
         ? (req.params.arguments as Record<string, unknown>)
         : {}
+    if (options.readOnly === true && !MCP_READ_TOOLS.has(toolName))
+      return toolErrorResult(
+        id,
+        createPartCliError(PartCliErrorCode.mcpToolReadOnly, PartCliText.mcpToolReadOnly(toolName))
+      )
     try {
       const data = await executeMcpTool(projectRoot, toolName, toolArgs)
       return {
@@ -136,14 +193,7 @@ export async function handleMcpJsonRpcRequest(
         result: { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] }
       }
     } catch (error) {
-      return {
-        jsonrpc: '2.0',
-        id,
-        result: {
-          isError: true,
-          content: [{ type: 'text', text: formatMcpErrorPayload(error) }]
-        }
-      }
+      return toolErrorResult(id, error)
     }
   }
   return { jsonrpc: '2.0', id, error: { code: -32601, message: `Method not found: ${req.method}` } }

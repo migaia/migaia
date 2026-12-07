@@ -19,6 +19,7 @@ Upgrading from the project-only layout needs a new data directory; old keys are 
 | `GET/PUT …/p/:project/tree`, `GET …/tree/blobs/:hash` | Project source tree sync and incremental pull (`partom pull` / `partom push`) |
 | `POST …/p/:project/builds`, `GET …/p/:project/env/:env/artifact` | Isolated builds and environment artifact reads (public when `release.setPublicRead` allows) |
 | `PUT\|GET …/p/:project/assets/:hash` | Asset upload (`TS-Asset-Name`) and project read |
+| `POST …/p/:project/mcp` | Read-only MCP: the body is one JSON-RPC 2.0 message, open to readers; offers only the read tools (catalog, graph, contracts, check) run on a staged copy of the current tree, write tools return `MCP_TOOL_READ_ONLY`; notifications get `202` |
 | `GET /public/t/:tenant/a/:hash` | Public read of tenant assets |
 | `GET /openapi.json` | OpenAPI 3.1 document of this service, no credential; generated from the command definitions and the route table |
 | `GET\|POST\|PUT /demo/admin/…` | `--dev` only: sample back office data API that the `product-admin` example requests |

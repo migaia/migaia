@@ -58,6 +58,7 @@ export const BYTE_READS: ReadonlySet<string> = new Set([
   'projectIntegrationsList',
   'materialCenterList',
   'materialCenterDetail',
+  'projectMcp',
   'buildsList',
   'libraryRead',
   'presetList',

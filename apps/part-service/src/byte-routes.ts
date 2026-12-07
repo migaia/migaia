@@ -30,6 +30,7 @@ import { IntegrationsService } from './integrations-service.ts'
 import { LibraryService } from './libraries.ts'
 import { LinkCodeService } from './link-code.ts'
 import { MaterialCenterService } from './material-center.ts'
+import { ProjectMcpService } from './project-mcp.ts'
 import { PresetService } from './presets/index.ts'
 import { factOf, prefixOf, type IProjectRef } from './project-core.ts'
 import { checkDemoPrivacyScope } from './identity/demo-access.ts'
@@ -83,6 +84,8 @@ export class ProjectBytes {
   readonly #integrations = new IntegrationsService()
   /** Unified 26-kind Material Management Center service. */
   readonly #materialCenter = new MaterialCenterService()
+  /** Read-only MCP endpoint of hosted projects. */
+  readonly #mcp = new ProjectMcpService()
   /** Persisted four-tier governance asset service. */
   readonly #governance = new GovernanceService()
   /** Short-lived single-use CLI link authorization code service. */
@@ -129,6 +132,7 @@ export class ProjectBytes {
       projectIntegrationMutate: (c) => this.#projectIntegrationMutate(c),
       materialCenterList: (c) => this.#materialCenterList(c),
       materialCenterDetail: (c) => this.#materialCenterDetail(c),
+      projectMcp: (c) => this.#projectMcp(c),
       projectCopy: (c) => this.#projectCopy(c),
       buildsList: (c) => this.#buildsList(c),
       buildCreate: (c) => this.#buildCreate(c),
@@ -337,6 +341,14 @@ export class ProjectBytes {
     return jsonResponse(
       await this.#materialCenter.detail(this.#options.store.kv, this.#maps, ref, address)
     )
+  }
+
+  /** `POST …/mcp`: answers one MCP JSON-RPC message read-only against the project tree. */
+  async #projectMcp(context: IByteContext): Promise<Response> {
+    /** Project reference. */
+    const ref = refOf(context)
+    await this.#assertProjectActive(this.#options.store.kv, prefixOf(ref))
+    return this.#mcp.handle(this.#options.store.kv, ref, context.request)
   }
 
   /** `GET …/tree/blobs/:hash`: reads one content-addressed blob from the project tree. */
