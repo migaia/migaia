@@ -98,6 +98,19 @@ type ITreeEntry = {
 /** Code of a refused page write based before another author changed the page (HTTP 409). */
 const PAGE_CONFLICT = 'PAGE_CONFLICT'
 
+/** Presence notes the editor and its preview post, by local path, to their catalog route. */
+const PRESENCE_POSTS: ReadonlyMap<string, string> = new Map([
+  ['/__part/agent/focus', 'agent/focus'],
+  ['/__part/agent/viewing', 'agent/viewing'],
+  ['/__part/preview/problem', 'preview/problem']
+])
+
+/** Presence feeds the editor reads from a cursor, by local path, to their catalog route. */
+const PRESENCE_READS: ReadonlyMap<string, string> = new Map([
+  ['/__part/agent/activity', 'agent/activity'],
+  ['/__part/preview/problems', 'preview/problems']
+])
+
 /** Hex SHA-256 of UTF-8 `text`, the digest the catalog tree names blobs by. */
 function sha256Hex(text: string): string {
   return createHash('sha256').update(text, 'utf8').digest('hex')
@@ -961,19 +974,30 @@ export class CatalogWorkspaceManager {
       return json({ ok: true })
     }
 
-    // Presence lives in the catalog, where the hosted MCP reads the focus and records the calls.
-    if (url.pathname === '/__part/agent/focus' && request.method === 'POST') {
-      /** Focus body as the editor sent it. */
+    // Presence lives in the catalog, where the hosted MCP reads the focus, the view and the
+    // preview problems, and records the agent's calls.
+    /** Catalog route of a presence note posted here. */
+    const presencePost = request.method === 'POST' ? PRESENCE_POSTS.get(url.pathname) : undefined
+    if (presencePost !== undefined) {
+      /** Body as the editor or its preview sent it. */
       const payload = (await request.json()) as Readonly<Record<string, unknown>>
       /** Catalog answer. */
-      const answer = await this.#catalog.agentFocusSet(binding, payload, sessionId, address)
+      const answer = await this.#catalog.presencePost(
+        binding,
+        presencePost,
+        payload,
+        sessionId,
+        address
+      )
       return json(answer.body ?? {}, answer.response.status)
     }
-
-    if (url.pathname === '/__part/agent/activity' && request.method === 'GET') {
+    /** Catalog route of a presence feed read here. */
+    const presenceRead = request.method === 'GET' ? PRESENCE_READS.get(url.pathname) : undefined
+    if (presenceRead !== undefined) {
       /** Catalog answer. */
-      const answer = await this.#catalog.agentActivityRead(
+      const answer = await this.#catalog.presenceRead(
         binding,
+        presenceRead,
         url.searchParams.get('after') ?? '0',
         sessionId,
         address

@@ -249,14 +249,18 @@ export class CatalogLink {
     )
   }
 
-  /** Points the project's agent at an address via `POST /t/:t/w/:w/p/:p/agent/focus`. */
-  async agentFocusSet(
+  /**
+   * Posts a presence note (`agent/focus`, `agent/viewing` or `preview/problem`) to `POST
+   * /t/:t/w/:w/p/:p/<route>`. Presence lives in the catalog, where the hosted MCP reads it.
+   */
+  async presencePost(
     scope: { readonly tenant: string; readonly workspace: string; readonly project: string },
+    route: string,
     payload: Readonly<Record<string, unknown>>,
     session: string,
     address: string
   ): Promise<ICatalogAnswer> {
-    const path = `/t/${encodeURIComponent(scope.tenant)}/w/${encodeURIComponent(scope.workspace)}/p/${encodeURIComponent(scope.project)}/agent/focus`
+    const path = `/t/${encodeURIComponent(scope.tenant)}/w/${encodeURIComponent(scope.workspace)}/p/${encodeURIComponent(scope.project)}/${route}`
     return decode(
       await fetch(`${this.#service}${path}`, {
         method: 'POST',
@@ -266,14 +270,18 @@ export class CatalogLink {
     )
   }
 
-  /** Reads the agent's MCP calls after `after` via `GET /t/:t/w/:w/p/:p/agent/activity`. */
-  async agentActivityRead(
+  /**
+   * Reads a presence feed (`agent/activity` or `preview/problems`) after cursor `after` via `GET
+   * /t/:t/w/:w/p/:p/<route>?after=`.
+   */
+  async presenceRead(
     scope: { readonly tenant: string; readonly workspace: string; readonly project: string },
+    route: string,
     after: string,
     session: string,
     address: string
   ): Promise<ICatalogAnswer> {
-    const path = `/t/${encodeURIComponent(scope.tenant)}/w/${encodeURIComponent(scope.workspace)}/p/${encodeURIComponent(scope.project)}/agent/activity?after=${encodeURIComponent(after)}`
+    const path = `/t/${encodeURIComponent(scope.tenant)}/w/${encodeURIComponent(scope.workspace)}/p/${encodeURIComponent(scope.project)}/${route}?after=${encodeURIComponent(after)}`
     return decode(
       await fetch(`${this.#service}${path}`, {
         method: 'GET',
