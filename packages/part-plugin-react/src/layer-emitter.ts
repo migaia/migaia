@@ -122,9 +122,12 @@ export function wrapGeneratedAppRoot(
   /** Match the `export function App(...) { ... return (<expr>) }` body. */
   const appIdx = withImports.indexOf('export function App(')
   if (appIdx < 0) return withImports
-  /** Inner `return ` keyword inside `export function App`. */
-  const retIdx = withImports.indexOf('  return ', appIdx)
-  if (retIdx < 0) return withImports
+  // The top-level return of `App` sits at two spaces; deeper ones (a listener cleanup) do not.
+  /** Line break before the top-level `return ` of `export function App`. */
+  const retLine = withImports.indexOf('\n  return ', appIdx)
+  if (retLine < 0) return withImports
+  /** Top-level `return ` keyword inside `export function App`. */
+  const retIdx = retLine + 1
   /** Closing brace of `export function App` at column 0. */
   const endIdx = withImports.indexOf('\n}\n', retIdx)
   if (endIdx < 0) return withImports
