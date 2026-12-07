@@ -429,6 +429,35 @@ describe('page settings page', () => {
               fieldShape('layout', selectShape('layout'))
             ]
           ],
+          [
+            'page-layout-params',
+            'shadcn:stack',
+            undefined,
+            [
+              ['page-layout-params-label', 'shadcn:text', 'text-muted-foreground', []],
+              [
+                'page-layout-param-rows',
+                'shadcn:stack',
+                undefined,
+                [
+                  [
+                    'page-layout-param',
+                    'shadcn:stack',
+                    undefined,
+                    [
+                      [
+                        'page-layout-param-name',
+                        'shadcn:text',
+                        'w-24 shrink-0 truncate font-mono text-muted-foreground',
+                        []
+                      ],
+                      ['page-layout-param-input', 'shadcn:input', 'h-7 min-w-0 flex-1 text-xs', []]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
           fieldShape('stores', [
             'page-stores-body',
             'shadcn:stack',
