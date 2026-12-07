@@ -170,7 +170,11 @@ class WorkspaceDepResolver {
   readonly #devtoolsNoop: boolean
   /** Canonical `@migaia/part-plugin-shadcn/src/theme.css` path. */
   readonly #shadcnThemeCss: string
-  /** `@migaia/part-host` browser export (`dist/browser.js`), the module a browser build picks. */
+  /**
+   * `@migaia/part-host` browser export (`dist/browser.js`), the module a browser build picks. It is
+   * this package's own file, so it is returned even while a rebuild has cleaned `dist/`: the Node
+   * entry would pull native parsers into the browser and leave the preview blank.
+   */
   readonly #hostBrowserJs: string
   /** Canonical `@migaia/part-plugin-dom/dist/index.js` path. */
   readonly #domPluginJs: string
@@ -211,7 +215,7 @@ class WorkspaceDepResolver {
       'src',
       'theme.css'
     )
-    this.#hostBrowserJs = join(WORKSPACE_ROOT_DIR, 'packages', 'part-host', 'dist', 'browser.js')
+    this.#hostBrowserJs = join(HOST_PACKAGE_DIR, 'dist', 'browser.js')
     this.#domPluginJs = join(WORKSPACE_ROOT_DIR, 'packages', 'part-plugin-dom', 'dist', 'index.js')
     this.#runtimeJs = join(WORKSPACE_ROOT_DIR, 'packages', 'part-runtime', 'dist', 'index.js')
     this.#reactAnchor = packageJsonOf(
@@ -247,9 +251,7 @@ class WorkspaceDepResolver {
     ) {
       return DEVTOOLS_NOOP_VIRTUAL_ID
     }
-    if (source === '@migaia/part-host' && existsSync(this.#hostBrowserJs)) {
-      return this.#hostBrowserJs
-    }
+    if (source === '@migaia/part-host') return this.#hostBrowserJs
     if (
       source.includes('part-host/') &&
       source.endsWith('/browser/index.ts') &&
