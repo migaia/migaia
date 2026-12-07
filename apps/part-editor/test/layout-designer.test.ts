@@ -55,12 +55,43 @@ function view(selected: string, designer: Partial<IDesignerState> = {}) {
   })
 }
 
+/** Saved layout tree page whose side region is a drag-scale region. */
+const DRAG_SCALE_PAGE = {
+  ...TREE_PAGE,
+  root: {
+    ...TREE_PAGE.root,
+    children: [
+      TREE_PAGE.root.children?.[0],
+      { ...TREE_PAGE.root.children?.[1], part: 'layout:drag-scale-region' }
+    ]
+  }
+} as unknown as IPage
+
 /** Test ids of the rows `rows`. */
 function testIds(rows: readonly { readonly testId: string }[]): readonly string[] {
   return rows.map((row) => row.testId)
 }
 
 describe('designer view', () => {
+  it('shows the scale fields of a drag-scale region and offers every kind', () => {
+    /** View with the drag-scale region selected. */
+    const side = computeDesignerView({
+      designer: { ...designerInitial, open: true, layoutId: 'board' },
+      draft: { page: DRAG_SCALE_PAGE, selected: 'side' },
+      project: { state: STATE, codeData: { code: 'export default {}', path: 'layouts/board.ts' } },
+      ui: { locale: 'zh', deviceWidth: 'desktop' }
+    })
+    expect(side.kindValue).toBe('dragScale')
+    expect(side.isScale).toBe(true)
+    expect(side.kindOptions.map((o) => [o.value, o.disabled, o.label.includes('待支持')])).toEqual([
+      ['card', false, false],
+      ['native', false, false],
+      ['scale', false, false],
+      ['draggable', false, false],
+      ['dragScale', false, false]
+    ])
+  })
+
   it('lists the layout fields with their stored values, a typed value winning', () => {
     /** View while the column count is being typed. */
     const typed = view('main', { nameEn: 'Board', fields: { columns: '6' } })
@@ -86,10 +117,7 @@ describe('designer view', () => {
       ['region-h', '1']
     ])
     expect(side.kindValue).toBe('scale')
-    expect(side.kindOptions.filter((option) => option.disabled).map((o) => o.value)).toEqual([
-      'draggable',
-      'dragScale'
-    ])
+    expect(side.kindOptions.filter((option) => option.disabled).map((o) => o.value)).toEqual([])
     expect(side.isScale).toBe(true)
     expect(side.axisRows.map((row) => [row.testId, row.pressed])).toEqual([
       ['scale-axis-x', false],

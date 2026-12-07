@@ -181,6 +181,44 @@ describe('layout designer tree', () => {
     expect(regionsOf(carded)[1]?.props).toBeUndefined()
   })
 
+  it('maps the draggable kinds to their region parts and keeps scale props on drag-scale', () => {
+    const dragged = applyDesignerTreeAction(
+      board(),
+      { type: 'kind', id: 'log', kind: 'draggable' },
+      'desktop'
+    )
+    expect(regionsOf(dragged)[2]?.part).toBe('layout:drag-region')
+    expect(regionsOf(dragged)[2]?.props).toBeUndefined()
+    const both = applyDesignerTreeAction(
+      board(),
+      { type: 'kind', id: 'side', kind: 'dragScale' },
+      'desktop'
+    )
+    expect(regionsOf(both)[1]).toMatchObject({
+      part: 'layout:drag-scale-region',
+      props: { axis: 'x', minWidth: 200 }
+    })
+    expect(
+      designerRegions(both as INode, {
+        units: UNITS,
+        locale: 'en',
+        deviceWidth: 'desktop',
+        layoutId: 'board',
+        pages: []
+      }).map((r) => [r.id, r.kind, r.minWidth])
+    ).toEqual([
+      ['main', 'card', ''],
+      ['side', 'dragScale', '200'],
+      ['log', 'native', '']
+    ])
+    const carded = applyDesignerTreeAction(
+      both as INode,
+      { type: 'kind', id: 'side', kind: 'card' },
+      'desktop'
+    )
+    expect(regionsOf(carded)[1]?.props).toBeUndefined()
+  })
+
   it('moves the content slot to the chosen primary region', () => {
     const next = applyDesignerTreeAction(board(), { type: 'primary', id: 'log' }, 'desktop')
     expect(regionsOf(next).map((n) => n.children)).toEqual([
