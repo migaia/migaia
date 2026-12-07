@@ -1,11 +1,14 @@
 /**
  * `partom skill --dir`: writes a skill folder with an entry `SKILL.md`, one contract reference per
  * unit kind, the catalog command reference and `llms.txt`; regenerating rebuilds `references/` byte
- * for byte; `--dir` and `--out` together are a usage error.
+ * for byte; `--dir` and `--out` together are a usage error. The authoring reference teaches where
+ * each metadata kind lives, the page JSON fields and binding forms, the rules `partom check`
+ * enforces, and points at this project's own files as examples.
  */
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { MAX_PART_CODE_LINES, METADATA_TAXONOMY } from '@migaia/part-host'
 import { afterEach, describe, expect, it } from 'vitest'
 import { main } from '../src/cli.ts'
 
@@ -47,6 +50,28 @@ function project(): string {
   return root
 }
 
+/** Codes of the metadata rules `partom check` enforces; the authoring reference names each one. */
+const RULE_CODES = [
+  'APP_HANDWRITTEN_UI',
+  'APP_HELPER_UI',
+  'APP_PART_COMPOSES',
+  'APP_PART_STATE',
+  'APP_PART_TEXT',
+  'APP_PART_TOO_LARGE',
+  'APP_SRC_HANDWRITTEN_LOGIC',
+  'EFFECT_ACTION_SWITCH',
+  'INLINE_STYLE_LAYOUT',
+  'LOCALE_TERNARY_TEXT',
+  'MESSAGE_KEY_MISSING',
+  'MESSAGE_KEY_UNUSED',
+  'PAGE_TOO_COARSE',
+  'PART_EXAMPLE_MISSING',
+  'PART_FETCHES',
+  'THEME_RAW_CSS',
+  'UI_JARGON',
+  'UNIT_TOO_LARGE'
+] as const
+
 /** Text of `rel` under `dir`. */
 function read(dir: string, rel: string): string {
   return readFileSync(join(dir, rel), 'utf8')
@@ -76,6 +101,33 @@ describe('partom skill --dir', () => {
     expect(llms.startsWith('# ')).toBe(true)
     for (const rel of ['SKILL.md', 'references/part.md', 'references/store.md'])
       expect(llms).toContain(rel)
+  })
+
+  it('writes an authoring reference built from the metadata kinds, page schema and rules', async () => {
+    /** Project root. */
+    const root = project()
+    /** Skill folder. */
+    const out = join(tempDir('partom-skill-out-'), 'skill')
+    expect(await main(['skill', '--project', root, '--dir', out])).toBe(0)
+    /** Authoring reference. */
+    const authoring = read(out, 'references/authoring.md')
+    expect(authoring.startsWith('# Writing metadata\n')).toBe(true)
+    for (const entry of METADATA_TAXONOMY)
+      if (entry.group === 'authored') {
+        expect(authoring).toContain(entry.location)
+        expect(authoring).toContain(`\`${entry.factory}\``)
+      }
+    expect(authoring).toContain('pages/*.json')
+    expect(authoring).toContain('`stores/orders.ts`')
+    expect(authoring).toContain('`pages/home.json`')
+    expect(authoring).toContain('`bind`')
+    expect(authoring).toContain('`on`')
+    expect(authoring).toContain('{ "store", "select" }')
+    expect(authoring).toContain('{ "$t" }')
+    for (const code of RULE_CODES) expect(authoring).toContain(`\`${code}\``)
+    expect(authoring).toContain(`${MAX_PART_CODE_LINES} code lines`)
+    expect(read(out, 'SKILL.md')).toContain('references/authoring.md')
+    expect(read(out, 'llms.txt')).toContain('references/authoring.md')
   })
 
   it('rebuilds references byte for byte and drops stale ones', async () => {
