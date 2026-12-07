@@ -40,6 +40,9 @@ export async function syncRemote(ctx: IProjectEffectContext<'sync-remote'>): Pro
   ctx.stores.draft.update((d) => refreshDraft(d as IDraftState, next))
 }
 
+/** Empty undo and redo history, page and message entries alike. */
+const NO_HISTORY = { past: [], future: [], i18nPast: [], i18nFuture: [] } as const
+
 /** Open page and selection after a remote reload: nodes the change removed are deselected. */
 function refreshDraft(draft: IDraftState, next: IState): IDraftState {
   /** Open page as the reload reports it; a page the state does not list (a layout) stays. */
@@ -52,5 +55,9 @@ function refreshDraft(draft: IDraftState, next: IState): IDraftState {
     draft.selected !== undefined && ids.has(draft.selected) ? draft.selected : undefined
   /** Multi-selection without the removed nodes. */
   const selectedIds = draft.selectedIds.filter((id) => ids.has(id))
-  return { ...draft, page, selected, selectedIds }
+  // The human's own write comes back unchanged and keeps its history. Another author's edit makes
+  // the history stale: undo writes a page back whole and would erase that edit, so it is dropped.
+  /** True when the reloaded page differs from the open draft. */
+  const changed = JSON.stringify(page) !== JSON.stringify(draft.page)
+  return { ...draft, ...(changed ? NO_HISTORY : {}), page, selected, selectedIds }
 }
