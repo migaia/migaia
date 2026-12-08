@@ -1173,6 +1173,29 @@ export class CatalogWorkspaceManager {
     return {}
   }
 
+  /**
+   * Checks a whole-page write before it reaches the catalog. The page body comes from the editor as
+   * is, so it can name a part or unit the project does not have. Refreshes the workspace with the
+   * written files; when the project had no error before and has one now, restores `backup`,
+   * refreshes again and returns a `422` refusal naming the error. Returns `undefined` when the
+   * write may be pushed. A project that already had an error is not judged, so a write can still
+   * fix it.
+   */
+  async #refuseNewError(
+    slot: IWorkspaceSlot,
+    backup: ReadonlyMap<string, Buffer | null>
+  ): Promise<Response | undefined> {
+    /** Project error before the write. */
+    const errorBefore = slot.lastError
+    await this.#refreshSlot(slot)
+    /** Project error the write introduced. */
+    const introduced = errorBefore === undefined ? slot.lastError : undefined
+    if (introduced === undefined) return undefined
+    restoreSnapshot(slot.projectDir, backup)
+    await this.#refreshSlot(slot)
+    return json({ ok: false, error: introduced }, 422)
+  }
+
   /** Handles `DELETE /__part/page/:id`, refusing to remove the last remaining page. */
   async #handleDelete(
     url: URL,
@@ -1343,7 +1366,16 @@ export class CatalogWorkspaceManager {
         mkdirSync(dirname(absPath), { recursive: true })
         writeFileSync(absPath, body)
       }
-      changedPaths.push(relPath)
+      /** Refusal when the written page breaks the project check. */
+      const refused = await this.#refuseNewError(slot, backup)
+      if (refused !== undefined) return refused
+      const pushed = await this.#pushAndRefresh(slot, [relPath], [], backup, sessionId, address)
+      if (pushed.errorResponse !== undefined) {
+        // The check refreshed the workspace with the page the push then restored.
+        await this.#refreshSlot(slot)
+        return pushed.errorResponse
+      }
+      return json({ ok: slot.lastError === undefined, error: slot.lastError, rev: slot.rev })
     }
 
     const storeMatch = /^\/__part\/store\/([a-z0-9-]+)$/.exec(url.pathname)
