@@ -38,8 +38,8 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@migaia/part-service": "workspace:^",
     "@migaia/part-editor": "workspace:^",
+    "@migaia/part-service": "workspace:^",
     "@types/bun": "1.4.4",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
