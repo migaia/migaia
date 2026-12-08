@@ -4,9 +4,9 @@
  * revision, audit entry, readable by later reads); a stale `baseRev` is refused with
  * `PROJECT_REVISION_CONFLICT` and leaves the tree as it was; a read-only member is offered no
  * editing tool. Creating, renaming and removing units commit new, moved and deleted files the same
- * way; removing a referenced unit and any write by a read-only member leave the tree unchanged.
- * A write that adds a project check error is refused with `PROJECT_CHECK_FAILED`; one that adds
- * none commits even when the project already has an error.
+ * way; removing a referenced unit and any write by a read-only member leave the tree unchanged. A
+ * write that adds a project check error is refused with `PROJECT_CHECK_FAILED`; one that adds none
+ * commits even when the project already has an error.
  */
 import { afterEach, describe, expect, it } from 'vitest'
 import { Org } from './org.ts'
@@ -401,5 +401,43 @@ describe('service MCP write check', () => {
     expect(worse.isError).toBe(true)
     expect(worse.content[0]?.text).toContain('colz')
     expect(await treeRev(org, base, org.owner.session)).toBe(brokenRev + 1)
+  })
+})
+
+describe('service MCP write check across a rename', () => {
+  it('commits a part rename on a project whose error names that part', async () => {
+    /** Tenant fixture. */
+    const org = await Org.open()
+    open.push(org)
+    /** Project base path. */
+    const base = `/t/${org.tenant}/w/shop/p/site`
+    /** Project files whose page sets a prop the part does not declare. */
+    const files = FILES.map((file) =>
+      file.path === 'pages/home.json'
+        ? { path: file.path, content: file.content.replace('"props":{', '"props":{"rowz":"x",') }
+        : { path: file.path, content: file.content }
+    )
+    /** Pushed tree. */
+    const pushed = await org.h.request(
+      'PUT',
+      `${base}/tree`,
+      { base: 0, changes: files },
+      { session: org.owner.session, origin: CONSOLE }
+    )
+    expect(pushed.status).toBe(200)
+    /** Check before the rename: the error names the part. */
+    const check = await callTool(org, base, org.owner.session, 'project_check', {})
+    expect(check.content[0]?.text).toContain('\\"hero\\"')
+    expect(check.content[0]?.text).toContain('"ok": false')
+
+    /** Rename of the part the error names. */
+    const renamed = await callTool(org, base, org.owner.session, 'rename', {
+      address: 'part:hero',
+      to: 'part:banner'
+    })
+    expect(renamed.content[0]?.text).not.toContain('PROJECT_CHECK_FAILED')
+    expect(renamed.isError).toBeUndefined()
+    expect(committedOf(renamed)?.rev).toBe((pushed.body.rev as number) + 1)
+    expect(await treePaths(org, base, org.owner.session)).toContain('parts/banner/index.tsx')
   })
 })
