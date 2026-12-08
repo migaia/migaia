@@ -534,3 +534,55 @@ describe('service MCP write check across a rename of a unit an error names by pa
     expect(committedOf(renamed)?.rev).toBe((pushed.body.rev as number) + 1)
   })
 })
+
+describe('service MCP write check across a rename that trades one graph problem for another', () => {
+  it('refuses the rename because the new problem reads differently from the one it fixed', async () => {
+    /** Tenant fixture. */
+    const org = await Org.open()
+    open.push(org)
+    /** Project base path. */
+    const base = `/t/${org.tenant}/w/shop/p/site`
+    /** Page `about` whose root names a part `banner` that does not exist and has a child. */
+    const files = [
+      ...FILES.map((file) => ({ path: file.path, content: file.content })),
+      {
+        path: 'pages/about.json',
+        content: JSON.stringify({
+          id: 'about',
+          route: '/about',
+          root: {
+            id: 'about-banner',
+            part: 'banner',
+            children: [{ id: 'about-hero', part: 'hero', props: { title: 'Hi' } }]
+          }
+        })
+      }
+    ]
+    /** Pushed tree. */
+    const pushed = await org.h.request(
+      'PUT',
+      `${base}/tree`,
+      { base: 0, changes: files },
+      { session: org.owner.session, origin: CONSOLE }
+    )
+    expect(pushed.status).toBe(200)
+    /** Check before the rename: one graph problem, the missing part. */
+    const check = JSON.parse(
+      (await callTool(org, base, org.owner.session, 'project_check', {})).content[0]?.text ?? '{}'
+    ) as { readonly problems: readonly string[] }
+    expect(check.problems).toHaveLength(1)
+    expect(check.problems[0]).toContain('pages/about.json › about-banner')
+
+    // Renaming `hero` to `banner` resolves the missing part, and the same node now gives children
+    // to a part that takes none: one graph problem fixed, another one made.
+    /** Rename result. */
+    const renamed = await callTool(org, base, org.owner.session, 'rename', {
+      address: 'part:hero',
+      to: 'part:banner'
+    })
+    expect(renamed.isError).toBe(true)
+    expect(renamed.content[0]?.text).toContain('PROJECT_CHECK_FAILED')
+    expect(renamed.content[0]?.text).toContain('children')
+    expect(await treeRev(org, base, org.owner.session)).toBe(pushed.body.rev as number)
+  })
+})
