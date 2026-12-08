@@ -4,12 +4,12 @@
  * Read tools are open to every reader. Write tools are offered to callers who may push the tree:
  * they run on the staged copy, and the files they changed are committed through the same path as a
  * tree push (revision check, audit, push budget), with the staged revision as the base. A write
- * that leaves the project with a check error it did not have is refused with
- * `PROJECT_CHECK_FAILED` and commits nothing; errors already there do not block a write.
+ * that leaves the project with a check error it did not have is refused with `PROJECT_CHECK_FAILED`
+ * and commits nothing; errors already there do not block a write.
  */
-import { readdirSync, readFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
-import { buildGraph, checkProject, scanProject } from '@migaia/part-host'
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join, relative } from 'node:path'
+import { buildGraph, checkProject, parseAddress, scanProject } from '@migaia/part-host'
 import {
   handleMcpJsonRpcRequest,
   MCP_READ_TOOLS,
@@ -222,11 +222,77 @@ async function projectErrors(dir: string): Promise<Set<string>> {
   return errors
 }
 
-/** Lines of `after` that `before` does not have, in `after` order. */
-function newErrors(before: ReadonlySet<string>, after: ReadonlySet<string>): string[] {
+/** Old and new id of a `rename` call. */
+type IRenamedId = { readonly from: string; readonly to: string }
+
+/** Ids of the unit `req` renames, or undefined when it is not a `rename` call. */
+function renamedIdOf(req: IMcpJsonRpcRequest): IRenamedId | undefined {
+  if (toolNameOf(req) !== 'rename') return undefined
+  /** Call arguments; the router already refused a call whose addresses do not parse. */
+  const args = toolArgsOf(req)
+  return {
+    from: parseAddress(String(args.address)).id,
+    to: parseAddress(String(args.to)).id
+  }
+}
+
+/**
+ * `lines` with every whole-word occurrence of the renamed id replaced by its new id, so an error
+ * the project had before a rename matches the same error after it (`part "hero"` → `part "banner"`,
+ * `parts/hero/` → `parts/banner/`). Ids are kebab-case, so a word is a run of `[A-Za-z0-9_-]`.
+ */
+function withRenamedId(lines: ReadonlySet<string>, renamed: IRenamedId): Set<string> {
+  /** Whole-word match of the old id; ids hold no pattern characters other than `-`. */
+  const pattern = new RegExp(`(?<![A-Za-z0-9_-])${renamed.from}(?![A-Za-z0-9_-])`, 'g')
+  /** Rewritten lines. */
+  const out = new Set<string>()
+  for (const line of lines) out.add(line.replace(pattern, renamed.to))
+  return out
+}
+
+/** Puts the files of `before` that the tool changed (`diff`) back into `dir`. */
+function restoreFiles(
+  dir: string,
+  before: ReadonlyMap<string, string>,
+  diff: { readonly changes: readonly ITreeChangeInput[]; readonly deletes: readonly string[] }
+): void {
+  for (const change of diff.changes) {
+    /** Text before the tool; undefined for a file the tool created. */
+    const text = before.get(change.path)
+    if (text === undefined) rmSync(join(dir, change.path), { force: true })
+    else writeFileSync(join(dir, change.path), text)
+  }
+  for (const path of diff.deletes) {
+    mkdirSync(dirname(join(dir, path)), { recursive: true })
+    writeFileSync(join(dir, path), before.get(path) as string)
+  }
+}
+
+/**
+ * Check errors the write tool added to the staged project in `dir`, whose files before the tool
+ * were `before`. A project without errors after the tool costs one scan. Otherwise the changed
+ * files are put back to scan the project as it was, and the errors it already had (with a renamed
+ * id written as its new id) are left out. The stage is dropped after the answer, so the commit uses
+ * `diff` and never reads it again.
+ */
+async function addedErrors(
+  dir: string,
+  before: ReadonlyMap<string, string>,
+  diff: { readonly changes: readonly ITreeChangeInput[]; readonly deletes: readonly string[] },
+  renamed: IRenamedId | undefined
+): Promise<string[]> {
+  /** Errors after the tool. */
+  const after = await projectErrors(dir)
+  if (after.size === 0) return []
+  restoreFiles(dir, before, diff)
+  /** Errors before the tool, as they read after a rename. */
+  const known =
+    renamed === undefined
+      ? await projectErrors(dir)
+      : withRenamedId(await projectErrors(dir), renamed)
   /** New lines. */
   const added: string[] = []
-  for (const line of after) if (!before.has(line)) added.push(line)
+  for (const line of after) if (!known.has(line)) added.push(line)
   return added
 }
 
@@ -317,8 +383,6 @@ export class ProjectMcpService {
         )
       /** Files before the tool. */
       const before = readFiles(staged.dir)
-      /** Check errors before the tool; a write may keep these, never add one. */
-      const errorsBefore = await projectErrors(staged.dir)
       /** Router response. */
       const response = await handleMcpJsonRpcRequest(staged.dir, req, {
         local: false,
@@ -331,8 +395,8 @@ export class ProjectMcpService {
       /** Files the tool changed. */
       const diff = diffFiles(before, readFiles(staged.dir))
       if (diff.changes.length === 0 && diff.deletes.length === 0) return jsonResponse(answer)
-      /** Check errors the tool added. */
-      const added = newErrors(errorsBefore, await projectErrors(staged.dir))
+      /** Check errors the tool added; a write may keep the project's errors, never add one. */
+      const added = await addedErrors(staged.dir, before, diff, renamedIdOf(req))
       if (added.length > 0)
         return failureResult(
           req.id ?? null,

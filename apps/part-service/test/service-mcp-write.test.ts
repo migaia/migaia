@@ -438,6 +438,9 @@ describe('service MCP write check across a rename', () => {
     expect(renamed.content[0]?.text).not.toContain('PROJECT_CHECK_FAILED')
     expect(renamed.isError).toBeUndefined()
     expect(committedOf(renamed)?.rev).toBe((pushed.body.rev as number) + 1)
-    expect(await treePaths(org, base, org.owner.session)).toContain('parts/banner/index.tsx')
+    expect(await treePaths(org, base, org.owner.session)).not.toContain('parts/hero/index.tsx')
+    expect(await treeText(org, base, org.owner.session, 'pages/home.json')).toContain(
+      '"part": "banner"'
+    )
   })
 })
