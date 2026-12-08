@@ -444,3 +444,50 @@ describe('service MCP write check across a rename', () => {
     )
   })
 })
+
+describe('service MCP write check across a rename with a shared id', () => {
+  it('maps only the renamed kind, so an error of another unit with the same id still matches', async () => {
+    /** Tenant fixture. */
+    const org = await Org.open()
+    open.push(org)
+    /** Project base path. */
+    const base = `/t/${org.tenant}/w/shop/p/site`
+    /** Part `hero` and store `hero`, each with an error naming it. */
+    const files = [
+      ...FILES.map((file) =>
+        file.path === 'pages/home.json'
+          ? { path: file.path, content: file.content.replace('"props":{', '"props":{"rowz":"x",') }
+          : { path: file.path, content: file.content }
+      ),
+      {
+        path: 'stores/hero.ts',
+        content:
+          "import { defineStore } from '@migaia/part-host'\nexport default defineStore({ initial: 'initial' })\nexport const initial = { title: 'Hi' }\n"
+      },
+      {
+        path: 'effects/load.ts',
+        content:
+          "import { defineEffect } from '@migaia/part-host'\nexport function run(ctx: any) { return ctx.stores['hero'].get() }\nexport default defineEffect({ run: 'run', reads: [], writes: [], resources: [] })\n"
+      }
+    ]
+    /** Pushed tree. */
+    const pushed = await org.h.request(
+      'PUT',
+      `${base}/tree`,
+      { base: 0, changes: files },
+      { session: org.owner.session, origin: CONSOLE }
+    )
+    expect(pushed.status).toBe(200)
+    /** Check before the rename: the store error names store "hero". */
+    const check = await callTool(org, base, org.owner.session, 'project_check', {})
+    expect(check.content[0]?.text).toContain('reads store \\"hero\\"')
+
+    /** Rename of the part, not the store. */
+    const renamed = await callTool(org, base, org.owner.session, 'rename', {
+      address: 'part:hero',
+      to: 'part:banner'
+    })
+    expect(renamed.content[0]?.text).not.toContain('PROJECT_CHECK_FAILED')
+    expect(committedOf(renamed)?.rev).toBe((pushed.body.rev as number) + 1)
+  })
+})
