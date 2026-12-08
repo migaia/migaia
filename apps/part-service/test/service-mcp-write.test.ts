@@ -5,6 +5,8 @@
  * `PROJECT_REVISION_CONFLICT` and leaves the tree as it was; a read-only member is offered no
  * editing tool. Creating, renaming and removing units commit new, moved and deleted files the same
  * way; removing a referenced unit and any write by a read-only member leave the tree unchanged.
+ * A write that adds a project check error is refused with `PROJECT_CHECK_FAILED`; one that adds
+ * none commits even when the project already has an error.
  */
 import { afterEach, describe, expect, it } from 'vitest'
 import { Org } from './org.ts'

@@ -220,6 +220,12 @@ export const PartCatalogErrorCode = {
    */
   projectRevisionConflict: 'PROJECT_REVISION_CONFLICT',
   /**
+   * A hosted MCP write tool left the project with a check error it did not have before (HTTP 422);
+   * `errors` lists the new ones. Nothing is committed: change the edit so the project still passes
+   * `project_check`.
+   */
+  projectCheckFailed: 'PROJECT_CHECK_FAILED',
+  /**
    * A project-scoped CLI operation ran outside any directory containing `part.project.json` (HTTP
    * 400). Run from inside a project directory.
    */

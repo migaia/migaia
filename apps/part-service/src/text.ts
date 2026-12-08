@@ -346,6 +346,7 @@ export const CatalogText = {
   envUnpublished: (env: string): string => `environment ${env} has no published build`,
   requestInvalid: 'invalid request',
   projectRevisionConflict: 'project tree revision conflict; pull and merge before pushing',
+  projectCheckFailed: 'the edit adds a project check error; nothing was committed',
   projectDirRequired: 'part.project.json not found in current or parent directories',
   buildFailed: 'isolated project build failed',
   envNoPreviousBuild: 'environment has no previous build to roll back to',

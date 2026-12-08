@@ -3,10 +3,13 @@
  * message; the `partom` MCP router answers it against a staged copy of the project's current tree.
  * Read tools are open to every reader. Write tools are offered to callers who may push the tree:
  * they run on the staged copy, and the files they changed are committed through the same path as a
- * tree push (revision check, audit, push budget), with the staged revision as the base.
+ * tree push (revision check, audit, push budget), with the staged revision as the base. A write
+ * that leaves the project with a check error it did not have is refused with
+ * `PROJECT_CHECK_FAILED` and commits nothing; errors already there do not block a write.
  */
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
+import { buildGraph, checkProject, scanProject } from '@migaia/part-host'
 import {
   handleMcpJsonRpcRequest,
   MCP_READ_TOOLS,
@@ -191,9 +194,40 @@ function withoutStagePaths(
   /** Response as JSON text; folder names never need JSON escaping (temp folder of this server). */
   const text = JSON.stringify(response)
   if (!text.includes(root)) return response
-  return JSON.parse(
-    text.replaceAll(`${dir}/`, '').replaceAll(dir, '.').replaceAll(`${root}/`, '../')
-  ) as IMcpJsonRpcResponse
+  return JSON.parse(stageRelative(text, root, dir)) as IMcpJsonRpcResponse
+}
+
+/** `text` with paths under the staging folder `root` written relative to the project folder `dir`. */
+function stageRelative(text: string, root: string, dir: string): string {
+  return text.replaceAll(`${dir}/`, '').replaceAll(dir, '.').replaceAll(`${root}/`, '../')
+}
+
+/**
+ * Check errors of the project in `dir`, one line each: graph problems and error findings of
+ * `checkProject`, as `project_check` reports them. A project that does not scan at all has its scan
+ * error as its one line.
+ */
+async function projectErrors(dir: string): Promise<Set<string>> {
+  /** Error lines. */
+  const errors = new Set<string>()
+  try {
+    /** Scanned project. */
+    const project = await scanProject(dir)
+    for (const problem of buildGraph(project).problems) errors.add(problem)
+    for (const finding of checkProject(project))
+      if (finding.level === 'error') errors.add(`${finding.path}: ${finding.message}`)
+  } catch (error) {
+    errors.add(error instanceof Error ? error.message : String(error))
+  }
+  return errors
+}
+
+/** Lines of `after` that `before` does not have, in `after` order. */
+function newErrors(before: ReadonlySet<string>, after: ReadonlySet<string>): string[] {
+  /** New lines. */
+  const added: string[] = []
+  for (const line of after) if (!before.has(line)) added.push(line)
+  return added
 }
 
 /** True when `response` is a tool error. */
@@ -283,6 +317,8 @@ export class ProjectMcpService {
         )
       /** Files before the tool. */
       const before = readFiles(staged.dir)
+      /** Check errors before the tool; a write may keep these, never add one. */
+      const errorsBefore = await projectErrors(staged.dir)
       /** Router response. */
       const response = await handleMcpJsonRpcRequest(staged.dir, req, {
         local: false,
@@ -295,6 +331,15 @@ export class ProjectMcpService {
       /** Files the tool changed. */
       const diff = diffFiles(before, readFiles(staged.dir))
       if (diff.changes.length === 0 && diff.deletes.length === 0) return jsonResponse(answer)
+      /** Check errors the tool added. */
+      const added = newErrors(errorsBefore, await projectErrors(staged.dir))
+      if (added.length > 0)
+        return failureResult(
+          req.id ?? null,
+          new CatalogFailure(Code.projectCheckFailed, {
+            extra: { errors: added.map((line) => stageRelative(line, staged.root, staged.dir)) }
+          })
+        )
       return jsonResponse(
         withCommit(answer, await writer.commit(staged.rev, diff.changes, diff.deletes))
       )
