@@ -1117,7 +1117,8 @@ export class CatalogWorkspaceManager {
 
   /**
    * Pushes modified/deleted relative paths to the catalog; restores `backup` on failure so disk and
-   * catalog never diverge, and triggers incremental Vite HMR refresh on success.
+   * catalog never diverge, and triggers incremental Vite HMR refresh on success. `refreshed` says
+   * the workspace was already built from these files (the write check did it), so no second build.
    */
   async #pushAndRefresh(
     slot: IWorkspaceSlot,
@@ -1125,7 +1126,8 @@ export class CatalogWorkspaceManager {
     deletedPaths: readonly string[],
     backup: ReadonlyMap<string, Buffer | null>,
     sessionId: string,
-    address: string
+    address: string,
+    refreshed = false
   ): Promise<{ readonly errorResponse?: Response }> {
     /** Encoded file updates existing on disk. */
     const changes = changedPaths
@@ -1169,7 +1171,8 @@ export class CatalogWorkspaceManager {
     for (const del of deletedPaths) slot.fileHashes.delete(del)
     for (const path of [...changedPaths, ...deletedPaths])
       slot.changes.set(path, { rev: slot.rev, by: sessionId })
-    await this.#refreshSlot(slot)
+    // A write the check already built from these files needs no second build.
+    if (!refreshed) await this.#refreshSlot(slot)
     return {}
   }
 
@@ -1369,7 +1372,15 @@ export class CatalogWorkspaceManager {
       /** Refusal when the written page breaks the project check. */
       const refused = await this.#refuseNewError(slot, backup)
       if (refused !== undefined) return refused
-      const pushed = await this.#pushAndRefresh(slot, [relPath], [], backup, sessionId, address)
+      const pushed = await this.#pushAndRefresh(
+        slot,
+        [relPath],
+        [],
+        backup,
+        sessionId,
+        address,
+        true
+      )
       if (pushed.errorResponse !== undefined) {
         // The check refreshed the workspace with the page the push then restored.
         await this.#refreshSlot(slot)
