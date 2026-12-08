@@ -16,6 +16,14 @@ export type ICatalogErrorEnvelope = {
   readonly code?: string
 }
 
+/** Service codes effects branch on, beyond showing their text. */
+export const ServiceCode = {
+  /** Request without a signed-in user. */
+  authRequired: 'AUTH_REQUIRED',
+  /** Password reset link that is unknown, used or expired. */
+  resetLinkInvalid: 'RESET_LINK_INVALID'
+} as const
+
 /**
  * Console text keys of the codes the service and the console relay send, of the network failure the
  * catalog resource reports, and of HTTP statuses for an answer that names no code.
@@ -23,10 +31,10 @@ export type ICatalogErrorEnvelope = {
 const ERROR_CODE_KEYS: Readonly<Record<string, IConsoleMessageKey>> = {
   CREDENTIALS_INVALID: 'err.invalidCredentials',
   LOGIN_LOCKED: 'err.accountLocked',
-  AUTH_REQUIRED: 'err.unauthorized',
+  [ServiceCode.authRequired]: 'err.unauthorized',
   AUTH_FORBIDDEN: 'err.forbidden',
   EMAIL_TAKEN: 'err.emailTaken',
-  RESET_LINK_INVALID: 'err.tokenInvalid',
+  [ServiceCode.resetLinkInvalid]: 'err.tokenInvalid',
   INVITE_INVALID: 'err.tokenInvalid',
   EMAIL_CHANGE_LINK_INVALID: 'err.tokenInvalid',
   WORKSPACE_EXISTS: 'err.workspaceExists',

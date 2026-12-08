@@ -406,6 +406,7 @@ export const consoleMessages = {
     'auth.errTokenRequired': '请输入令牌',
     'auth.forgotSent': '如果该邮箱已注册，重置邮件已发出。打开邮件里的链接，或把令牌填到下方。',
     'auth.sendResetBtn': '发送重置邮件',
+    'auth.resetLinkOpening': '正在打开重置密码页…',
     'auth.resetStepHint': '已经有令牌？填写令牌和新密码。',
     'auth.inviteSignInFirst': '请先登录或注册，之后会自动回到这个邀请。',
     'auth.inviteJoined': '已加入 {name}',
@@ -1043,6 +1044,7 @@ export const consoleMessages = {
     'auth.forgotSent':
       'If this email is registered, a reset email is on its way. Open its link, or paste the token below.',
     'auth.sendResetBtn': 'Send reset email',
+    'auth.resetLinkOpening': 'Opening the password reset page…',
     'auth.resetStepHint': 'Already have a token? Enter it with your new password.',
     'auth.inviteSignInFirst': 'Sign in or sign up first; you will come back to this invitation.',
     'auth.inviteJoined': 'Joined {name}',

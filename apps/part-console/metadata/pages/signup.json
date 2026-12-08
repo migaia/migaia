@@ -253,6 +253,12 @@
           {
             "id": "signup-org-name",
             "part": "console-auth-field",
+            "when": {
+              "$not": {
+                "store": "session",
+                "select": "pendingInvite"
+              }
+            },
             "className": "auth-veil-field",
             "props": {
               "fieldId": "signup-org-name",

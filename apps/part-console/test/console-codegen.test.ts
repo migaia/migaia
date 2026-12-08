@@ -209,6 +209,7 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
       'platform-admin',
       'presets',
       'profile-outbox',
+      'reset-link',
       'select-tenant',
       'signup',
       'tenant-audit',

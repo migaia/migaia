@@ -11,7 +11,7 @@ import {
   run_auth_reset
 } from '../wiring.ts'
 import { useSelect, useT } from '@migaia/part-plugin-react/runtime'
-import { memo, useCallback, useRef, useEffect, useMemo } from 'react'
+import { memo, useCallback, useMemo, useRef, useEffect } from 'react'
 import { GraphicsVignette as Part_graphics_vignette } from '@migaia/part-plugin-graphics/parts/vignette'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
@@ -230,6 +230,7 @@ const Node_forgot_sent_message = memo(function Node_forgot_sent_message() {
 
 /** Node "forgot-request-form" · part console-form-box · pages/forgot-reset.json */
 const Node_forgot_request_form = memo(function Node_forgot_request_form() {
+  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -237,6 +238,8 @@ const Node_forgot_request_form = memo(function Node_forgot_request_form() {
       mountedRef.current = false
     }
   }, [])
+  const attr_aria_label = t('console:auth.sendResetBtn')
+  const attrs = useMemo(() => ({ role: 'form', 'aria-label': attr_aria_label }), [attr_aria_label])
   const genRef_submit = useRef(0)
   const onSubmit = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_submit.current
@@ -249,7 +252,7 @@ const Node_forgot_request_form = memo(function Node_forgot_request_form() {
     }
   }, [])
   return (
-    <Part_console_form_box onSubmit={onSubmit}>
+    <Part_console_form_box attrs={attrs} className={'auth-veil-form'} onSubmit={onSubmit}>
       <Node_forgot_email />
       <Node_forgot_request_btn />
       <Node_forgot_sent_message />

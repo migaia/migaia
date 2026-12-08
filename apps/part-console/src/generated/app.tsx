@@ -13,6 +13,7 @@ import { Page_workspace } from './pages/workspace.tsx'
 import { Page_select_tenant } from './pages/select-tenant.tsx'
 import { Page_profile_outbox } from './pages/profile-outbox.tsx'
 import { Page_workspaces_projects } from './pages/workspaces-projects.tsx'
+import { Page_reset_link } from './pages/reset-link.tsx'
 import { Page_presets } from './pages/presets.tsx'
 import { Page_invite_accept } from './pages/invite-accept.tsx'
 import { Page_history } from './pages/history.tsx'
@@ -77,6 +78,12 @@ export const ROUTES: readonly IRouteRecord[] = [
     component: Page_workspaces_projects,
     parent: 'console-layout',
     title: () => i18n.t('console:nav.projectMap')
+  },
+  {
+    id: 'reset-link',
+    path: '/reset/:token',
+    component: Page_reset_link,
+    title: () => i18n.t('console:auth.forgotTitle')
   },
   {
     id: 'presets',

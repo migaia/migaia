@@ -27,6 +27,7 @@ const sel_ui_pointerY = (s: IState_ui) => s.pointerY
 const sel_session_signupEmail = (s: IState_session) => s.signupEmail
 const sel_session_signupEmailError = (s: IState_session) => s.signupEmailError
 const sel_session_signupName = (s: IState_session) => s.signupName
+const sel_session_pendingInvite = (s: IState_session) => s.pendingInvite
 const sel_session_signupOrgName = (s: IState_session) => s.signupOrgName
 const sel_session_signupOrgNameError = (s: IState_session) => s.signupOrgNameError
 const sel_session_signupPassword = (s: IState_session) => s.signupPassword
@@ -228,6 +229,7 @@ const Node_signup_display_name = memo(function Node_signup_display_name() {
 /** Node "signup-org-name" · part console-auth-field · pages/signup.json */
 const Node_signup_org_name = memo(function Node_signup_org_name() {
   const t = useT(i18n)
+  const cond_0 = useSelect(store_session, sel_session_pendingInvite)
   const bind_value = useSelect(store_session, sel_session_signupOrgName)
   const bind_error = useSelect(store_session, sel_session_signupOrgNameError)
   const onChange = useCallback(async (detail?: unknown) => {
@@ -238,6 +240,7 @@ const Node_signup_org_name = memo(function Node_signup_org_name() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  if (cond_0) return null
   return (
     <Part_console_auth_field
       fieldId={'signup-org-name'}

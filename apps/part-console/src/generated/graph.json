@@ -19,7 +19,7 @@
       "path": "stores/session.ts",
       "loc": {
         "file": "apps/part-console/metadata/stores/session.ts",
-        "line": 46,
+        "line": 48,
         "column": 16
       },
       "origin": "project"
@@ -1224,7 +1224,7 @@
       "path": "effects/auth-reset.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/auth-reset.ts",
-        "line": 39,
+        "line": 40,
         "column": 8
       },
       "origin": "project",
@@ -1289,7 +1289,7 @@
       "path": "effects/auth-accept-invite.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/auth-accept-invite.ts",
-        "line": 41,
+        "line": 42,
         "column": 8
       },
       "origin": "project",
@@ -1550,7 +1550,7 @@
       "path": "helpers/error-messages.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/error-messages.ts",
-        "line": 81,
+        "line": 89,
         "column": 16
       },
       "origin": "project"
@@ -1586,7 +1586,7 @@
       "path": "helpers/auth-utils.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/auth-utils.ts",
-        "line": 101,
+        "line": 103,
         "column": 16
       },
       "origin": "project"
@@ -11068,7 +11068,7 @@
       "path": "pages/signup.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/signup.json",
-        "line": 302,
+        "line": 308,
         "column": 11,
         "pointer": "/root/children/3/children/3"
       }
@@ -11080,7 +11080,7 @@
       "path": "pages/signup.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/signup.json",
-        "line": 352,
+        "line": 358,
         "column": 11,
         "pointer": "/root/children/3/children/4"
       }
@@ -11092,7 +11092,7 @@
       "path": "pages/signup.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/signup.json",
-        "line": 379,
+        "line": 385,
         "column": 11,
         "pointer": "/root/children/3/children/5"
       }
@@ -11104,7 +11104,7 @@
       "path": "pages/signup.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/signup.json",
-        "line": 390,
+        "line": 396,
         "column": 15,
         "pointer": "/root/children/3/children/5/children/0"
       }
@@ -14810,6 +14810,53 @@
         "line": 2277,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/2/children/1"
+      }
+    },
+    {
+      "key": "page:reset-link",
+      "kind": "page",
+      "id": "reset-link",
+      "path": "pages/reset-link.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/reset-link.json",
+        "line": 1,
+        "pointer": "/"
+      }
+    },
+    {
+      "key": "node:reset-link/reset-link-card",
+      "kind": "node",
+      "id": "reset-link/reset-link-card",
+      "path": "pages/reset-link.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/reset-link.json",
+        "line": 24,
+        "column": 3,
+        "pointer": "/root"
+      }
+    },
+    {
+      "key": "node:reset-link/reset-link-brand",
+      "kind": "node",
+      "id": "reset-link/reset-link-brand",
+      "path": "pages/reset-link.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/reset-link.json",
+        "line": 32,
+        "column": 7,
+        "pointer": "/root/children/0"
+      }
+    },
+    {
+      "key": "node:reset-link/reset-link-note",
+      "kind": "node",
+      "id": "reset-link/reset-link-note",
+      "path": "pages/reset-link.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/reset-link.json",
+        "line": 41,
+        "column": 7,
+        "pointer": "/root/children/1"
       }
     },
     {
@@ -22292,7 +22339,7 @@
       "path": "pages/forgot-reset.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/forgot-reset.json",
-        "line": 159,
+        "line": 166,
         "column": 11,
         "pointer": "/root/children/3/children/0"
       }
@@ -22304,7 +22351,7 @@
       "path": "pages/forgot-reset.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/forgot-reset.json",
-        "line": 209,
+        "line": 216,
         "column": 11,
         "pointer": "/root/children/3/children/1"
       }
@@ -22316,7 +22363,7 @@
       "path": "pages/forgot-reset.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/forgot-reset.json",
-        "line": 235,
+        "line": 242,
         "column": 11,
         "pointer": "/root/children/3/children/2"
       }
@@ -22328,7 +22375,7 @@
       "path": "pages/forgot-reset.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/forgot-reset.json",
-        "line": 251,
+        "line": 258,
         "column": 7,
         "pointer": "/root/children/4"
       }
@@ -22340,7 +22387,7 @@
       "path": "pages/forgot-reset.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/forgot-reset.json",
-        "line": 261,
+        "line": 268,
         "column": 7,
         "pointer": "/root/children/5"
       }
@@ -22352,7 +22399,7 @@
       "path": "pages/forgot-reset.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/forgot-reset.json",
-        "line": 281,
+        "line": 288,
         "column": 11,
         "pointer": "/root/children/5/children/0"
       }
@@ -22364,7 +22411,7 @@
       "path": "pages/forgot-reset.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/forgot-reset.json",
-        "line": 329,
+        "line": 336,
         "column": 11,
         "pointer": "/root/children/5/children/1"
       }
@@ -22376,7 +22423,7 @@
       "path": "pages/forgot-reset.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/forgot-reset.json",
-        "line": 379,
+        "line": 386,
         "column": 11,
         "pointer": "/root/children/5/children/2"
       }
@@ -22388,7 +22435,7 @@
       "path": "pages/forgot-reset.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/forgot-reset.json",
-        "line": 406,
+        "line": 413,
         "column": 11,
         "pointer": "/root/children/5/children/3"
       }
@@ -22400,7 +22447,7 @@
       "path": "pages/forgot-reset.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/forgot-reset.json",
-        "line": 417,
+        "line": 424,
         "column": 15,
         "pointer": "/root/children/5/children/3/children/0"
       }
@@ -28295,6 +28342,12 @@
       "from": "node:signup/signup-org-name",
       "to": "store:session",
       "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:signup/signup-org-name",
+      "to": "store:session",
+      "type": "reads",
       "label": "value"
     },
     {
@@ -32068,6 +32121,43 @@
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "label"
+    },
+    {
+      "from": "page:reset-link",
+      "to": "node:reset-link/reset-link-card",
+      "type": "contains"
+    },
+    {
+      "from": "page:reset-link",
+      "to": "layout:auth-stage",
+      "type": "uses-layout"
+    },
+    {
+      "from": "node:reset-link/reset-link-card",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:reset-link/reset-link-brand",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:reset-link/reset-link-brand",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:reset-link/reset-link-note",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:reset-link/reset-link-note",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
     },
     {
       "from": "page:presets",
@@ -38298,6 +38388,12 @@
       "from": "node:forgot-reset/forgot-request-form",
       "to": "part:console-form-box",
       "type": "instance-of"
+    },
+    {
+      "from": "node:forgot-reset/forgot-request-form",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "aria-label"
     },
     {
       "from": "node:forgot-reset/forgot-request-form",

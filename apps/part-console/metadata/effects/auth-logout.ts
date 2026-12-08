@@ -31,6 +31,10 @@ export async function runAuthLogout(ctx: IAuthLogoutCtx): Promise<void> {
   ctx.stores.session.setField('activeProject', '')
   ctx.stores.session.setField('statusMessage', '')
   ctx.stores.session.setField('errorMessage', '')
+  // Tokens from mailed links belong to whoever opened them, not to the next account.
+  ctx.stores.session.setField('pendingInvite', '')
+  ctx.stores.session.setField('inviteToken', '')
+  ctx.stores.session.setField('resetToken', '')
   saveLastTenant('')
   navigateTo('/login')
 }

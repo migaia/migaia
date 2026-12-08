@@ -11,16 +11,17 @@ import {
   succeedAction,
   type IMutableStore
 } from '../helpers/action-utils.ts'
-import { localizeCatalogError, type ICatalogErrorEnvelope } from '../helpers/error-messages.ts'
+import {
+  localizeCatalogError,
+  ServiceCode,
+  type ICatalogErrorEnvelope
+} from '../helpers/error-messages.ts'
 import { tConsole } from '../messages/console.ts'
 
 /** Service answer of `org.acceptInvite`: the organization joined, or an error. */
 type IAcceptResponse = ICatalogErrorEnvelope & {
   readonly output?: { readonly tenant?: { readonly id?: string; readonly name?: string } }
 }
-
-/** Service code of a request without a signed-in user. */
-const AUTH_REQUIRED = 'AUTH_REQUIRED'
 
 type IAuthAcceptInviteCtx = {
   readonly stores: { readonly session: IMutableStore }
@@ -57,8 +58,9 @@ export async function runAuthAcceptInvite(ctx: IAuthAcceptInviteCtx): Promise<vo
       path: '/api/cmd/org.acceptInvite',
       payload: { token }
     })) as IAcceptResponse | undefined
-    if ((res?.error?.code ?? res?.code) === AUTH_REQUIRED) {
-      // The token stays in the session, so signing in returns to this invitation.
+    if ((res?.error?.code ?? res?.code) === ServiceCode.authRequired) {
+      // Signing in or up comes back to this invitation once.
+      ctx.stores.session.setField('pendingInvite', token)
       failAction(ctx.stores.session, tConsole(locale, 'auth.inviteSignInFirst'))
       return
     }
@@ -72,6 +74,7 @@ export async function runAuthAcceptInvite(ctx: IAuthAcceptInviteCtx): Promise<vo
     /** Organization joined. */
     const tenant = String(res?.output?.tenant?.id ?? '')
     ctx.stores.session.setField('inviteToken', '')
+    ctx.stores.session.setField('pendingInvite', '')
     if (tenant === '') {
       failAction(ctx.stores.session, tConsole(locale, 'common.actionFailed'))
       return

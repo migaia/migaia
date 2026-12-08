@@ -38,6 +38,8 @@ export const initialSession = {
   resetPasswordError: '',
   inviteToken: '',
   inviteTokenError: '',
+  /** Invitation opened before signing in; the next sign-in returns to it once. */
+  pendingInvite: '',
   statusMessage: '',
   errorMessage: '',
   authSubmitting: false

@@ -50,8 +50,8 @@ export function signedInTarget(
   session: Readonly<Record<string, unknown>>,
   tenantIds: readonly string[]
 ): string {
-  /** Invitation token kept from a link opened before signing in. */
-  const invite = String(session.inviteToken ?? '').trim()
+  /** Invitation opened before signing in. */
+  const invite = String(session.pendingInvite ?? '').trim()
   if (invite !== '') return `/invite/${encodeURIComponent(invite)}`
   if (tenantIds.length > 1) return '/select-tenant'
   return `/t/${encodeURIComponent(tenantIds[0] ?? '')}`
@@ -89,6 +89,8 @@ export async function enterSignedIn(
     if (typeof t?.id === 'string' && t.id !== '') tenantIds.push(t.id)
   /** Where to go. */
   const target = signedInTarget(session.get(), tenantIds.length > 0 ? tenantIds : [user.id])
+  // The return to an invitation happens once; the invitation page keeps its own token.
+  writeField(session, 'pendingInvite', '')
   if (target.startsWith('/t/')) {
     /** Only organization. */
     const only = tenantIds[0] ?? user.id

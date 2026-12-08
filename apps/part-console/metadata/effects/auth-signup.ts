@@ -46,7 +46,9 @@ export async function runAuthSignup(ctx: IAuthSignupCtx): Promise<void> {
       : EMAIL_PATTERN.test(email)
         ? ''
         : tConsole(locale, 'auth.errEmailInvalid')
-  const orgErr = orgName.length === 0 ? tConsole(locale, 'auth.errOrgNameRequired') : ''
+  /** True when the user signs up to accept an invitation: that organization is the one they join. */
+  const invited = String(s.pendingInvite ?? '') !== ''
+  const orgErr = !invited && orgName.length === 0 ? tConsole(locale, 'auth.errOrgNameRequired') : ''
   const passErr = password.length < 8 ? tConsole(locale, 'auth.errSignupPasswordShort') : ''
   ctx.stores.session.setField('signupEmailError', emailErr)
   ctx.stores.session.setField('signupOrgNameError', orgErr)
@@ -79,10 +81,12 @@ export async function runAuthSignup(ctx: IAuthSignupCtx): Promise<void> {
       failAction(ctx.stores.session, tConsole(locale, 'common.actionFailed'))
       return
     }
-    const tenantRes = (await ctx.resources.catalog.mutate({
-      path: '/api/cmd/org.createTenant',
-      payload: { name: orgName }
-    })) as { readonly output?: { readonly tenant?: { readonly id?: string } } } | undefined
+    const tenantRes = invited
+      ? undefined
+      : ((await ctx.resources.catalog.mutate({
+          path: '/api/cmd/org.createTenant',
+          payload: { name: orgName }
+        })) as { readonly output?: { readonly tenant?: { readonly id?: string } } } | undefined)
     const targetTenant = tenantRes?.output?.tenant?.id || uid
     ctx.stores.session.setField('userId', uid)
     ctx.stores.session.setField('activeTenant', targetTenant)
@@ -93,6 +97,7 @@ export async function runAuthSignup(ctx: IAuthSignupCtx): Promise<void> {
     saveLastTenant(targetTenant)
     ctx.stores.session.setField('statusMessage', '')
     navigateTo(signedInTarget(ctx.stores.session.get(), [targetTenant]))
+    ctx.stores.session.setField('pendingInvite', '')
   } finally {
     releaseAuthLock()
     ctx.stores.session.setField('authSubmitting', false)

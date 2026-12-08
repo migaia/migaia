@@ -1,0 +1,53 @@
+{
+  "id": "reset-link",
+  "route": "/reset/:token",
+  "lazy": false,
+  "title": {
+    "$t": "console:auth.forgotTitle"
+  },
+  "layout": "auth-stage",
+  "layoutAria": {
+    "label": {
+      "$t": "console:auth.forgotTitle"
+    }
+  },
+  "document": {
+    "title": {
+      "text": {
+        "$t": "console:auth.forgotTitle"
+      },
+      "data": {
+        "page": "reset-link"
+      }
+    }
+  },
+  "root": {
+    "id": "reset-link-card",
+    "part": "shadcn:stack",
+    "props": {
+      "direction": "column",
+      "gap": "3"
+    },
+    "children": [
+      {
+        "id": "reset-link-brand",
+        "part": "shadcn:text",
+        "props": {
+          "text": {
+            "$t": "console:app.brand"
+          }
+        }
+      },
+      {
+        "id": "reset-link-note",
+        "part": "shadcn:text",
+        "props": {
+          "variant": "muted",
+          "text": {
+            "$t": "console:auth.resetLinkOpening"
+          }
+        }
+      }
+    ]
+  }
+}

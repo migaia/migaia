@@ -5,7 +5,11 @@
 import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import { failAction, focusFieldById, type IMutableStore } from '../helpers/action-utils.ts'
 import { enterSignedIn } from '../helpers/auth-utils.ts'
-import { localizeCatalogError, type ICatalogErrorEnvelope } from '../helpers/error-messages.ts'
+import {
+  localizeCatalogError,
+  ServiceCode,
+  type ICatalogErrorEnvelope
+} from '../helpers/error-messages.ts'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import { tConsole } from '../messages/console.ts'
 
@@ -15,9 +19,6 @@ type IResetResponse = ICatalogErrorEnvelope & {
     readonly user?: { readonly id?: string; readonly displayName?: string; readonly email?: string }
   }
 }
-
-/** Service code of a reset link that is unknown, used or expired. */
-const RESET_LINK_INVALID = 'RESET_LINK_INVALID'
 
 type IAuthResetCtx = {
   readonly stores: { readonly session: IMutableStore }
@@ -61,7 +62,7 @@ export async function runAuthReset(ctx: IAuthResetCtx): Promise<void> {
     const err = localizeCatalogError(res, locale)
     if (err !== undefined) {
       // A rejected token is the link's fault: show it on the token field the user can fix.
-      if ((res?.error?.code ?? res?.code) === RESET_LINK_INVALID) {
+      if ((res?.error?.code ?? res?.code) === ServiceCode.resetLinkInvalid) {
         ctx.stores.session.setField('resetTokenError', err)
         ctx.stores.session.setField('errorMessage', '')
         focusFieldById('forgot-token')

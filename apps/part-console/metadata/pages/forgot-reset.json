@@ -145,6 +145,13 @@
       {
         "id": "forgot-request-form",
         "part": "console-form-box",
+        "className": "auth-veil-form",
+        "aria": {
+          "role": "form",
+          "label": {
+            "$t": "console:auth.sendResetBtn"
+          }
+        },
         "props": {},
         "on": {
           "submit": {
