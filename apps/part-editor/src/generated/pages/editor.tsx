@@ -427,6 +427,8 @@ const Node_bar_project_label = memo(function Node_bar_project_label() {
 const ATTRS_bar_page_link = { 'aria-hidden': true } as const
 /** Node "bar-page-link" · part shadcn:stack · pages/editor.json */
 const Node_bar_page_link = memo(function Node_bar_page_link() {
+  const cond_0 = (useDerive_editor_bar_view() as any)?.['showPage']
+  if (!cond_0) return null
   return <Part_shadcn_stack attrs={ATTRS_bar_page_link} className={'h-px w-4 shrink-0 bg-border'} />
 })
 
@@ -1299,7 +1301,7 @@ const Node_bar_add_page = memo(function Node_bar_add_page() {
 
 /** Node "bar-page" · part shadcn:stack · pages/editor.json */
 const Node_bar_page = memo(function Node_bar_page() {
-  const cond_0 = (useDerive_editor_bar_view() as any)?.['showPage']
+  const cond_0 = (useDerive_editor_bar_view() as any)?.['showPageBar']
   if (!cond_0) return null
   return (
     <Part_shadcn_stack direction={'row'} gap={'2'} align={'center'} className={'shrink-0'}>

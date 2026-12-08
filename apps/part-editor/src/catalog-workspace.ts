@@ -520,7 +520,8 @@ export class CatalogWorkspaceManager {
     if (treeAnswer.response.status !== 200) return null
     /** Parsed remote revision and file list. */
     const parsed = parseTreeResponse(treeAnswer.body)
-    if (parsed === null || parsed.files.length === 0) return null
+    // A project created empty has no files yet; it still opens so its first page can be added.
+    if (parsed === null) return null
 
     /** Existing warm slot in LRU pool (touches recency on hit). */
     const existing = this.#pool.get(key)

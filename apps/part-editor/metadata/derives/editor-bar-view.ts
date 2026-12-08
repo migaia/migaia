@@ -65,9 +65,11 @@ export function computeEditorBarView(stores: {
     showProjectSelect: bar.projectOptions.length > 1,
     showProjectLabel: bar.projectOptions.length <= 1,
     projectLabel: bar.projectTitle || bar.projectId,
+    // The page group (with Add page) shows once a project is open, even before its first page.
+    showPageBar: bar.projectId !== '',
     showPage: bar.pageId !== '',
     showPageSelect: bar.pageOptions.length > 0,
-    showPageLabel: bar.pageOptions.length === 0,
+    showPageLabel: bar.pageId !== '' && bar.pageOptions.length === 0,
     pageLabel: bar.pageTitle || bar.pageId,
     noPageId: bar.pageId === '',
     ...barSegments(ui, catalog),

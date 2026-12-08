@@ -213,7 +213,7 @@
                 "className": "shrink-0",
                 "when": {
                   "derive": "editor-bar-view",
-                  "select": "showPage"
+                  "select": "showPageBar"
                 },
                 "props": {
                   "direction": "row",
@@ -227,6 +227,10 @@
                     "className": "h-px w-4 shrink-0 bg-border",
                     "aria": {
                       "hidden": true
+                    },
+                    "when": {
+                      "derive": "editor-bar-view",
+                      "select": "showPage"
                     }
                   },
                   {

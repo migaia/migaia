@@ -20,6 +20,7 @@ type IPageNode = {
   readonly part?: string
   readonly props?: Readonly<Record<string, unknown>>
   readonly template?: unknown
+  readonly when?: unknown
   readonly children?: readonly IPageNode[]
 }
 
@@ -235,6 +236,32 @@ describe('editor bar view', () => {
     /** View of a project with no scanned pages. */
     const bare = barView({ state: { ...STATE, pages: [] } as IState })
     expect([bare.showPageSelect, bare.showPageLabel]).toEqual([false, true])
+  })
+
+  it('offers to add the first page of a project that has none', () => {
+    /** View of a project with no page open and none scanned. */
+    const empty = computeEditorBarView({
+      draft: { page: undefined, past: [], future: [] },
+      project: {
+        projectId: 'acme/shop',
+        projects: [{ id: 'acme/shop', project: 'shop', title: 'Shop Admin' }],
+        state: { ...STATE, pages: [] }
+      } as never,
+      ui: uiInitial
+    })
+    expect([empty.showPageBar, empty.showPage, empty.showPageLabel]).toEqual([true, false, false])
+    expect(findNode(EDITOR_PAGE, 'bar-page')?.when).toEqual({
+      derive: 'editor-bar-view',
+      select: 'showPageBar'
+    })
+    expect(findNode(EDITOR_PAGE, 'bar-page-label')?.when).toEqual({
+      derive: 'editor-bar-view',
+      select: 'showPageLabel'
+    })
+    expect(findNode(EDITOR_PAGE, 'bar-page-link')?.when).toEqual({
+      derive: 'editor-bar-view',
+      select: 'showPage'
+    })
   })
 
   it('puts the first letter of the user on the avatar and lists the two languages', () => {
