@@ -395,3 +395,13 @@ describe('members search', () => {
     )
   })
 })
+
+describe('page error banner', () => {
+  it('leads with the general wording, not the sign-in one', () => {
+    /** Lead text node of the shell's error banner. */
+    const lead = JSON.stringify(
+      findNode(rootOf('fragments/console-shell.json'), 'shell-error-alert-lead')
+    )
+    expect(lead).toContain('console:common.alertLead')
+  })
+})

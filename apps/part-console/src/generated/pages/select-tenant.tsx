@@ -40,6 +40,8 @@ const sel_session_statusMessage = (s: IState_session) => s.statusMessage
 const sel_ui_tenantQuery = (s: IState_ui) => s.tenantQuery
 const sel_forms_newTenantName = (s: IState_forms) => s.newTenantName
 const sel_ui_dialogNameError = (s: IState_ui) => s.dialogNameError
+const sel_ui_dialogError = (s: IState_ui) => s.dialogError
+const sel_ui_dialogBusy = (s: IState_ui) => s.dialogBusy
 const sel_ui_createTenantOpen = (s: IState_ui) => s.createTenantOpen
 
 /**
@@ -401,18 +403,68 @@ const Node_select_tenant_create_dialog__create_tenant_name = memo(
 )
 
 /**
+ * Node "select-tenant-create-dialog__create-tenant-form-error-lead" · part shadcn:text ·
+ * pages/select-tenant.json
+ */
+const Node_select_tenant_create_dialog__create_tenant_form_error_lead = memo(
+  function Node_select_tenant_create_dialog__create_tenant_form_error_lead() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
+  }
+)
+
+/**
+ * Node "select-tenant-create-dialog__create-tenant-form-error-message" · part shadcn:text ·
+ * pages/select-tenant.json
+ */
+const Node_select_tenant_create_dialog__create_tenant_form_error_message = memo(
+  function Node_select_tenant_create_dialog__create_tenant_form_error_message() {
+    const bind_text = useSelect(store_ui, sel_ui_dialogError)
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+  }
+)
+
+const ATTRS_select_tenant_create_dialog__create_tenant_form_error = { role: 'alert' } as const
+/**
+ * Node "select-tenant-create-dialog__create-tenant-form-error" · part shadcn:stack ·
+ * pages/select-tenant.json
+ */
+const Node_select_tenant_create_dialog__create_tenant_form_error = memo(
+  function Node_select_tenant_create_dialog__create_tenant_form_error() {
+    const cond_0 = useSelect(store_ui, sel_ui_dialogError)
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack
+        direction={'row'}
+        gap={'3'}
+        align={'start'}
+        attrs={ATTRS_select_tenant_create_dialog__create_tenant_form_error}
+        className={'ts-alert'}
+      >
+        <Node_select_tenant_create_dialog__create_tenant_form_error_lead />
+        <Node_select_tenant_create_dialog__create_tenant_form_error_message />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
  * Node "select-tenant-create-dialog__create-tenant-submit" · part console-action-btn ·
  * pages/select-tenant.json
  */
 const Node_select_tenant_create_dialog__create_tenant_submit = memo(
   function Node_select_tenant_create_dialog__create_tenant_submit() {
     const t = useT(i18n)
+    const bind_disabled = useSelect(store_ui, sel_ui_dialogBusy)
+    const bind_ariaBusy = useSelect(store_ui, sel_ui_dialogBusy)
     return (
       <Part_console_action_btn
         label={t('console:tenant.createAction')}
         variant={'primary'}
         type={'submit'}
         testId={'create-tenant-submit-btn'}
+        disabled={bind_disabled}
+        ariaBusy={bind_ariaBusy}
       />
     )
   }
@@ -451,6 +503,7 @@ const Node_select_tenant_create_dialog__create_tenant_form = memo(
     return (
       <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
         <Node_select_tenant_create_dialog__create_tenant_name />
+        <Node_select_tenant_create_dialog__create_tenant_form_error />
         <Node_select_tenant_create_dialog__create_tenant_submit />
       </Part_console_form_box>
     )

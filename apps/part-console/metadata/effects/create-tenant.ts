@@ -2,12 +2,17 @@
 import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import { succeedAction, type IMutableStore } from '../helpers/action-utils.ts'
-import { localizeCatalogError, type ICatalogErrorEnvelope } from '../helpers/error-messages.ts'
+import { type ICatalogErrorEnvelope } from '../helpers/error-messages.ts'
+import { sendInDialog } from '../helpers/dialog-send.ts'
 import { navigateTo, saveLastTenant } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
 
 type ICtx = {
-  readonly stores: { readonly session: IMutableStore; readonly forms: IMutableStore }
+  readonly stores: {
+    readonly session: IMutableStore
+    readonly ui: IMutableStore
+    readonly forms: IMutableStore
+  }
   readonly resources: {
     readonly catalog: {
       mutate(a: {
@@ -28,20 +33,21 @@ export async function runCreateTenant(ctx: ICtx): Promise<void> {
   const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
   const tenantName = String(f.newTenantName ?? '').trim()
   if (tenantName === '') {
-    ctx.stores.session.setField('errorMessage', tConsole(locale, 'workspace.nameRequired'))
+    ctx.stores.ui.setField('dialogNameError', tConsole(locale, 'tenant.nameRequired'))
     return
   }
-  const res = (await ctx.resources.catalog.mutate({
-    path: '/api/cmd/org.createTenant',
-    payload: { name: tenantName }
-  })) as
+  ctx.stores.ui.setField('dialogNameError', '')
+  /** Service answer; `undefined` when refused (shown inside the dialog). */
+  const res = (await sendInDialog(
+    ctx.stores.ui,
+    ctx.resources.catalog,
+    '/api/cmd/org.createTenant',
+    { name: tenantName },
+    locale
+  )) as
     | (ICatalogErrorEnvelope & { readonly output?: { readonly tenant?: { readonly id?: string } } })
     | undefined
-  const err = localizeCatalogError(res, locale)
-  if (err !== undefined) {
-    ctx.stores.session.setField('errorMessage', err)
-    return
-  }
+  if (res === undefined) return
   ctx.stores.forms.setField('newTenantName', '')
   const createdId = res?.output?.tenant?.id
   if (createdId) {
@@ -56,8 +62,8 @@ export async function runCreateTenant(ctx: ICtx): Promise<void> {
 
 export default defineEffect({
   run: 'runCreateTenant',
-  reads: ['session', 'forms'],
-  writes: ['session', 'forms'],
+  reads: ['session', 'forms', 'ui'],
+  writes: ['session', 'forms', 'ui'],
   resources: ['catalog'],
   input: 'console-action-input',
   result: 'action-result'

@@ -71,6 +71,7 @@ export async function runSyncProjectGovernance(ctx: ICtx): Promise<void> {
     ctx.stores.ui.setField('syncConflicts', conflicts)
     ctx.stores.ui.setField('syncLockedVersions', locked)
     ctx.stores.ui.setField('syncDecisions', decisions)
+    ctx.stores.ui.setField('dialogError', '')
     ctx.stores.ui.setField('syncConflictOpen', true)
     return
   }

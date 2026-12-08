@@ -172,7 +172,7 @@ describe('ship dialog preview', () => {
       error: { code: 'AUTH_FORBIDDEN', message: 'forbidden' }
     })
     await runGovPreviewShip({ stores: { session, ui }, resources: { catalog } })
-    expect(String(ui.get().dialogSlugError)).not.toBe('')
+    expect(String(ui.get().dialogError)).not.toBe('')
     expect(ui.get().govShipDiff).toBe('')
   })
 
@@ -239,9 +239,9 @@ describe('ship dialog layout', () => {
       store: 'ui',
       select: 'govShipDiff'
     })
-    expect(findNode(page, 'gov-ship-error')?.bind?.text).toEqual({
+    expect(findNode(page, 'gov-ship-error-message')?.bind?.text).toEqual({
       store: 'ui',
-      select: 'dialogSlugError'
+      select: 'dialogError'
     })
     expect(findNode(page, 'gov-ship-upgrade-summary')?.bind?.text).toEqual({
       store: 'ui',

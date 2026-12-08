@@ -40,6 +40,13 @@ export const initialUi = {
   saveVersionOpen: false,
   uploadAssetOpen: false,
   inviteMemberOpen: false,
+  /** Shared form-dialog state: busy while a dialog sends, and its refusal shown inside it. */
+  dialogBusy: false,
+  dialogError: '',
+  /** Problem with the invite email, shown on its field. */
+  inviteEmailError: '',
+  /** True while an invite resend is in flight; one resend at a time. */
+  inviteResending: false,
   createPresetOpen: false,
   dangerConfirmOpen: false,
   advancedSlugOpen: false,

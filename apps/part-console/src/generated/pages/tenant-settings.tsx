@@ -7,10 +7,10 @@ import {
   useStore_forms,
   run_rename_tenant,
   type IState_forms,
-  run_create_tenant,
   store_ui,
-  run_open_dialog,
   type IState_ui,
+  run_create_tenant,
+  run_open_dialog,
   run_close_dialog,
   run_delete_tenant,
   createStore_forms,
@@ -31,6 +31,9 @@ import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/p
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_forms_newTenantName = (s: IState_forms) => s.newTenantName
+const sel_ui_dialogNameError = (s: IState_ui) => s.dialogNameError
+const sel_ui_dialogError = (s: IState_ui) => s.dialogError
+const sel_ui_dialogBusy = (s: IState_ui) => s.dialogBusy
 const sel_ui_tenantDeleteName = (s: IState_ui) => s.tenantDeleteName
 const sel_ui_tenantDeleteNameError = (s: IState_ui) => s.tenantDeleteNameError
 const sel_ui_tenantDeleting = (s: IState_ui) => s.tenantDeleting
@@ -212,6 +215,7 @@ const Node_settings_new_team_name = memo(function Node_settings_new_team_name() 
   const t = useT(i18n)
   const store_forms = useStore_forms()
   const bind_value = useSelect(store_forms, sel_forms_newTenantName)
+  const bind_error = useSelect(store_ui, sel_ui_dialogNameError)
   const onChange = useCallback(
     async (detail?: unknown) => {
       try {
@@ -228,20 +232,58 @@ const Node_settings_new_team_name = memo(function Node_settings_new_team_name() 
       label={t('console:settings.newTeamLabel')}
       placeholder={t('console:settings.newTeamExample')}
       value={bind_value}
+      error={bind_error}
       onChange={onChange}
     />
+  )
+})
+
+/** Node "settings-team-form-error-lead" · part shadcn:text · pages/tenant-settings.json */
+const Node_settings_team_form_error_lead = memo(function Node_settings_team_form_error_lead() {
+  const t = useT(i18n)
+  return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
+})
+
+/** Node "settings-team-form-error-message" · part shadcn:text · pages/tenant-settings.json */
+const Node_settings_team_form_error_message = memo(
+  function Node_settings_team_form_error_message() {
+    const bind_text = useSelect(store_ui, sel_ui_dialogError)
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+  }
+)
+
+const ATTRS_settings_team_form_error = { role: 'alert' } as const
+/** Node "settings-team-form-error" · part shadcn:stack · pages/tenant-settings.json */
+const Node_settings_team_form_error = memo(function Node_settings_team_form_error() {
+  const cond_0 = useSelect(store_ui, sel_ui_dialogError)
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      gap={'3'}
+      align={'start'}
+      attrs={ATTRS_settings_team_form_error}
+      className={'ts-alert'}
+    >
+      <Node_settings_team_form_error_lead />
+      <Node_settings_team_form_error_message />
+    </Part_shadcn_stack>
   )
 })
 
 /** Node "settings-create-team-btn" · part console-action-btn · pages/tenant-settings.json */
 const Node_settings_create_team_btn = memo(function Node_settings_create_team_btn() {
   const t = useT(i18n)
+  const bind_disabled = useSelect(store_ui, sel_ui_dialogBusy)
+  const bind_ariaBusy = useSelect(store_ui, sel_ui_dialogBusy)
   return (
     <Part_console_action_btn
       label={t('console:tenant.createBtn')}
       variant={'default'}
       type={'submit'}
       testId={'tenant-create-team-btn'}
+      disabled={bind_disabled}
+      ariaBusy={bind_ariaBusy}
     />
   )
 })
@@ -273,6 +315,7 @@ const Node_settings_team_form = memo(function Node_settings_team_form() {
   return (
     <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
       <Node_settings_new_team_name />
+      <Node_settings_team_form_error />
       <Node_settings_create_team_btn />
     </Part_console_form_box>
   )

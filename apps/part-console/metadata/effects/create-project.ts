@@ -10,7 +10,7 @@ import {
   succeedAction,
   type IMutableStore
 } from '../helpers/action-utils.ts'
-import { localizeCatalogError, type ICatalogErrorEnvelope } from '../helpers/error-messages.ts'
+import { sendInDialog } from '../helpers/dialog-send.ts'
 import { navigateTo, SLUG_PATTERN } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
 
@@ -45,24 +45,23 @@ export async function runCreateProject(ctx: ICtx): Promise<void> {
   const pid = String(f.newProjectId ?? '').trim()
   if (!SLUG_PATTERN.test(pid)) {
     ctx.stores.forms.setField('projectIdError', tConsole(locale, 'project.errInvalidSlug'))
-    ctx.stores.session.setField('errorMessage', tConsole(locale, 'project.errInvalidSlug'))
     return
   }
   ctx.stores.forms.setField('projectIdError', '')
   const preset = String(f.newProjectPreset ?? '').trim()
-  const res = (await ctx.resources.catalog.mutate({
-    path: `${wBase}/cmd/org.createProject`,
-    payload: {
+  /** Service answer; `undefined` when refused (shown inside the dialog). */
+  const res = await sendInDialog(
+    ctx.stores.ui,
+    ctx.resources.catalog,
+    `${wBase}/cmd/org.createProject`,
+    {
       id: pid,
       title: String(f.newProjectTitle || pid),
       ...(preset !== '' ? { preset } : {})
-    }
-  })) as ICatalogErrorEnvelope | undefined
-  const err = localizeCatalogError(res, locale)
-  if (err !== undefined) {
-    ctx.stores.session.setField('errorMessage', err)
-    return
-  }
+    },
+    locale
+  )
+  if (res === undefined) return
   const projectKind = String(ctx.stores.ui.get().newProjectKind || 'app')
   const rawScope = String(f.newProjectScope ?? '')
     .trim()
@@ -98,7 +97,7 @@ export async function runCreateProject(ctx: ICtx): Promise<void> {
 export default defineEffect({
   run: 'runCreateProject',
   reads: ['session', 'forms', 'ui'],
-  writes: ['session', 'forms'],
+  writes: ['session', 'forms', 'ui'],
   resources: ['catalog'],
   input: 'console-action-input',
   result: 'action-result'

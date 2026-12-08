@@ -4,7 +4,7 @@ import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import { type IMutableStore } from '../helpers/action-utils.ts'
 import { govTarget } from '../helpers/gov-target.ts'
 import { readLastTenant } from '../helpers/nav.ts'
-import { localizeCatalogError } from '../helpers/error-messages.ts'
+import { sendInDialog } from '../helpers/dialog-send.ts'
 import { channelSuffix } from '../helpers/gov-labels.ts'
 import { tConsole } from '../messages/console.ts'
 
@@ -38,35 +38,26 @@ export async function runGovConfirmShip(ctx: ICtx): Promise<void> {
   if (!rawKind || !rawId || activeTenant === '') return
   const bump = String(u.govShipBump ?? 'patch')
   const channel = String(u.govShipChannel ?? 'staging')
-  const res = (await ctx.resources.catalog.mutate({
-    path: `/api/t/${encodeURIComponent(activeTenant)}/cmd/governance.ship`,
-    payload: {
+  /** Service answer; `undefined` when refused (shown inside the dialog). */
+  const res = (await sendInDialog(
+    ctx.stores.ui,
+    ctx.resources.catalog,
+    `/api/t/${encodeURIComponent(activeTenant)}/cmd/governance.ship`,
+    {
       id: rawId,
       kind: rawKind,
       ...govTarget(String(u.govActiveAssetScope ?? 'org'), s),
       bump,
       channel,
       changelog: String(u.govShipChangelog ?? '').trim()
-    }
-  })) as
-    | {
-        readonly ok?: boolean
-        readonly error?: { readonly message?: string }
-        readonly asset?: { readonly version?: string }
-      }
-    | undefined
-  if (res?.ok === false) {
-    /** Refusal text in the UI locale. */
-    const msg = localizeCatalogError(res, locale) ?? ''
-    ctx.stores.ui.setField('dialogSlugError', msg)
-    ctx.stores.session.setField('errorMessage', msg)
-    return
-  }
+    },
+    locale
+  )) as { readonly asset?: { readonly version?: string } } | undefined
+  if (res === undefined) return
   ctx.stores.catalog.setField(
     'governance',
     await ctx.resources.catalog.governance({ tenant: activeTenant })
   )
-  ctx.stores.ui.setField('dialogSlugError', '')
   ctx.stores.ui.setField('govShipChangelog', '')
   ctx.stores.ui.setField('govShipOpen', false)
   /** Version the service released. */

@@ -8,10 +8,11 @@ import {
   useStore_forms,
   useDerive_presets_audit_view,
   type IState_forms,
-  run_create_preset,
-  run_close_dialog,
   store_ui,
   type IState_ui,
+  run_create_preset,
+  run_close_dialog_if_ok,
+  run_close_dialog,
   createStore_forms,
   StoreContext_forms
 } from '../wiring.ts'
@@ -36,7 +37,11 @@ import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/p
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_forms_presetName = (s: IState_forms) => s.presetName
+const sel_ui_dialogNameError = (s: IState_ui) => s.dialogNameError
 const sel_forms_presetId = (s: IState_forms) => s.presetId
+const sel_ui_dialogSlugError = (s: IState_ui) => s.dialogSlugError
+const sel_ui_dialogError = (s: IState_ui) => s.dialogError
+const sel_ui_dialogBusy = (s: IState_ui) => s.dialogBusy
 const sel_ui_createPresetOpen = (s: IState_ui) => s.createPresetOpen
 
 /** Node "presets-head-title" · part shadcn:heading · pages/presets.json */
@@ -320,6 +325,7 @@ const Node_preset_name_field = memo(function Node_preset_name_field() {
   const t = useT(i18n)
   const store_forms = useStore_forms()
   const bind_value = useSelect(store_forms, sel_forms_presetName)
+  const bind_error = useSelect(store_ui, sel_ui_dialogNameError)
   const onChange = useCallback(
     async (detail?: unknown) => {
       try {
@@ -336,6 +342,7 @@ const Node_preset_name_field = memo(function Node_preset_name_field() {
       label={t('console:presets.nameLabel')}
       placeholder={t('console:presets.nameExample')}
       value={bind_value}
+      error={bind_error}
       onChange={onChange}
     />
   )
@@ -346,6 +353,7 @@ const Node_preset_id_field = memo(function Node_preset_id_field() {
   const t = useT(i18n)
   const store_forms = useStore_forms()
   const bind_value = useSelect(store_forms, sel_forms_presetId)
+  const bind_error = useSelect(store_ui, sel_ui_dialogSlugError)
   const onChange = useCallback(
     async (detail?: unknown) => {
       try {
@@ -362,19 +370,57 @@ const Node_preset_id_field = memo(function Node_preset_id_field() {
       label={t('console:presets.idLabel')}
       placeholder={t('console:presets.idExample')}
       value={bind_value}
+      error={bind_error}
       onChange={onChange}
     />
+  )
+})
+
+/** Node "presets-create-form-error-lead" · part shadcn:text · pages/presets.json */
+const Node_presets_create_form_error_lead = memo(function Node_presets_create_form_error_lead() {
+  const t = useT(i18n)
+  return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
+})
+
+/** Node "presets-create-form-error-message" · part shadcn:text · pages/presets.json */
+const Node_presets_create_form_error_message = memo(
+  function Node_presets_create_form_error_message() {
+    const bind_text = useSelect(store_ui, sel_ui_dialogError)
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+  }
+)
+
+const ATTRS_presets_create_form_error = { role: 'alert' } as const
+/** Node "presets-create-form-error" · part shadcn:stack · pages/presets.json */
+const Node_presets_create_form_error = memo(function Node_presets_create_form_error() {
+  const cond_0 = useSelect(store_ui, sel_ui_dialogError)
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      gap={'3'}
+      align={'start'}
+      attrs={ATTRS_presets_create_form_error}
+      className={'ts-alert'}
+    >
+      <Node_presets_create_form_error_lead />
+      <Node_presets_create_form_error_message />
+    </Part_shadcn_stack>
   )
 })
 
 /** Node "preset-submit-btn" · part console-action-btn · pages/presets.json */
 const Node_preset_submit_btn = memo(function Node_preset_submit_btn() {
   const t = useT(i18n)
+  const bind_disabled = useSelect(store_ui, sel_ui_dialogBusy)
+  const bind_ariaBusy = useSelect(store_ui, sel_ui_dialogBusy)
   return (
     <Part_console_action_btn
       label={t('console:preset.createBtn')}
       variant={'primary'}
       type={'submit'}
+      disabled={bind_disabled}
+      ariaBusy={bind_ariaBusy}
     />
   )
 })
@@ -396,7 +442,7 @@ const Node_presets_create_form = memo(function Node_presets_create_form() {
       try {
         await run_create_preset(detail, { forms: store_forms })
         if (!mountedRef.current || genRef_submit.current !== __gen) return
-        await run_close_dialog({ dialog: 'createPresetOpen' })
+        await run_close_dialog_if_ok({ dialog: 'createPresetOpen' })
         if (!mountedRef.current || genRef_submit.current !== __gen) return
       } catch (__unhandled) {
         if (!mountedRef.current || genRef_submit.current !== __gen) return
@@ -409,6 +455,7 @@ const Node_presets_create_form = memo(function Node_presets_create_form() {
     <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
       <Node_preset_name_field />
       <Node_preset_id_field />
+      <Node_presets_create_form_error />
       <Node_preset_submit_btn />
     </Part_console_form_box>
   )

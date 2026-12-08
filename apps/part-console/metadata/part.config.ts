@@ -50,6 +50,7 @@ export default defineProjectConfig({
         statusField: 'membersStatus',
         skipOnErrorResult: true
       },
+      { resource: 'catalog.invites', store: 'catalog', field: 'invites', skipOnErrorResult: true },
       {
         resource: 'catalog.presets',
         store: 'catalog',

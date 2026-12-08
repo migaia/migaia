@@ -100,6 +100,10 @@ export function computeMembersOutboxView(stores: {
     { id: 'admin', label: tConsole(locale, 'grant.admin') },
     { id: 'publish', label: tConsole(locale, 'grant.publish') }
   ]
+  /** Workspaces of the organization a member can be granted, labelled by title. */
+  const grantWorkspaceOptions = asRecords(c.workspaces)
+    .filter((w) => typeof w.id === 'string' && w.id !== '')
+    .map((w) => ({ id: String(w.id), label: String(w.title || w.id) }))
   /** Access choices of a new personal token on the profile page. */
   const tokenAccessOptions: readonly ITianshuSegmentOption[] = [
     { id: 'read', label: tConsole(locale, 'profile.tokenAccessRead') },
@@ -125,6 +129,7 @@ export function computeMembersOutboxView(stores: {
     roleFilterOptions,
     roleEditOptions,
     grantAccessOptions,
+    grantWorkspaceOptions,
     tokenAccessOptions,
     hasMembers: memberRows.length > 0,
     isEmptyMembers: memberRows.length === 0,

@@ -128,6 +128,48 @@
                     }
                   },
                   {
+                    "id": "create-tenant-form-error",
+                    "part": "shadcn:stack",
+                    "className": "ts-alert",
+                    "when": {
+                      "store": "ui",
+                      "select": "dialogError"
+                    },
+                    "aria": {
+                      "role": "alert"
+                    },
+                    "props": {
+                      "direction": "row",
+                      "gap": "3",
+                      "align": "start"
+                    },
+                    "children": [
+                      {
+                        "id": "create-tenant-form-error-lead",
+                        "part": "shadcn:text",
+                        "className": "ts-alert-lead",
+                        "props": {
+                          "text": {
+                            "$t": "console:common.alertLead"
+                          }
+                        }
+                      },
+                      {
+                        "id": "create-tenant-form-error-message",
+                        "part": "shadcn:text",
+                        "props": {
+                          "variant": "inherit"
+                        },
+                        "bind": {
+                          "text": {
+                            "store": "ui",
+                            "select": "dialogError"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
                     "id": "create-tenant-submit",
                     "part": "console-action-btn",
                     "props": {
@@ -137,6 +179,16 @@
                       "variant": "primary",
                       "type": "submit",
                       "testId": "create-tenant-submit-btn"
+                    },
+                    "bind": {
+                      "disabled": {
+                        "store": "ui",
+                        "select": "dialogBusy"
+                      },
+                      "ariaBusy": {
+                        "store": "ui",
+                        "select": "dialogBusy"
+                      }
                     }
                   }
                 ]

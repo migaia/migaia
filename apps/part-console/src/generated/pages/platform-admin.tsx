@@ -89,6 +89,8 @@ const sel_ui_dialogNameError = (s: IState_ui) => s.dialogNameError
 const sel_ui_advancedSlugOpen = (s: IState_ui) => s.advancedSlugOpen
 const sel_forms_newWorkspaceId = (s: IState_forms) => s.newWorkspaceId
 const sel_ui_dialogSlugError = (s: IState_ui) => s.dialogSlugError
+const sel_ui_dialogError = (s: IState_ui) => s.dialogError
+const sel_ui_dialogBusy = (s: IState_ui) => s.dialogBusy
 const sel_ui_createWsOpen = (s: IState_ui) => s.createWsOpen
 const sel_forms_newTenantName = (s: IState_forms) => s.newTenantName
 const sel_ui_createTenantOpen = (s: IState_ui) => s.createTenantOpen
@@ -2043,7 +2045,7 @@ const Node_platform_admin_shell__shell_topbar_wrap = memo(
 const Node_platform_admin_shell__shell_error_alert_lead = memo(
   function Node_platform_admin_shell__shell_error_alert_lead() {
     const t = useT(i18n)
-    return <Part_shadcn_text text={t('console:auth.alertLead')} className={'ts-alert-lead'} />
+    return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
   }
 )
 
@@ -3746,18 +3748,68 @@ const Node_platform_admin_shell__shell_create_ws_slug = memo(
 )
 
 /**
+ * Node "platform-admin-shell__shell-create-ws-form-error-lead" · part shadcn:text ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_create_ws_form_error_lead = memo(
+  function Node_platform_admin_shell__shell_create_ws_form_error_lead() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
+  }
+)
+
+/**
+ * Node "platform-admin-shell__shell-create-ws-form-error-message" · part shadcn:text ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_create_ws_form_error_message = memo(
+  function Node_platform_admin_shell__shell_create_ws_form_error_message() {
+    const bind_text = useSelect(store_ui, sel_ui_dialogError)
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+  }
+)
+
+const ATTRS_platform_admin_shell__shell_create_ws_form_error = { role: 'alert' } as const
+/**
+ * Node "platform-admin-shell__shell-create-ws-form-error" · part shadcn:stack ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_create_ws_form_error = memo(
+  function Node_platform_admin_shell__shell_create_ws_form_error() {
+    const cond_0 = useSelect(store_ui, sel_ui_dialogError)
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack
+        direction={'row'}
+        gap={'3'}
+        align={'start'}
+        attrs={ATTRS_platform_admin_shell__shell_create_ws_form_error}
+        className={'ts-alert'}
+      >
+        <Node_platform_admin_shell__shell_create_ws_form_error_lead />
+        <Node_platform_admin_shell__shell_create_ws_form_error_message />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
  * Node "platform-admin-shell__shell-create-ws-submit" · part console-action-btn ·
  * pages/platform-admin.json
  */
 const Node_platform_admin_shell__shell_create_ws_submit = memo(
   function Node_platform_admin_shell__shell_create_ws_submit() {
     const t = useT(i18n)
+    const bind_disabled = useSelect(store_ui, sel_ui_dialogBusy)
+    const bind_ariaBusy = useSelect(store_ui, sel_ui_dialogBusy)
     return (
       <Part_console_action_btn
         label={t('console:workspace.createBtn')}
         variant={'primary'}
         type={'submit'}
         testId={'create-workspace-submit-btn'}
+        disabled={bind_disabled}
+        ariaBusy={bind_ariaBusy}
       />
     )
   }
@@ -3800,6 +3852,7 @@ const Node_platform_admin_shell__shell_create_ws_form = memo(
         <Node_platform_admin_shell__shell_create_ws_name />
         <Node_platform_admin_shell__shell_create_ws_adv_btn />
         <Node_platform_admin_shell__shell_create_ws_slug />
+        <Node_platform_admin_shell__shell_create_ws_form_error />
         <Node_platform_admin_shell__shell_create_ws_submit />
       </Part_console_form_box>
     )
@@ -3950,18 +4003,71 @@ const Node_platform_admin_shell__shell_create_tenant_dialog__create_tenant_name 
 )
 
 /**
+ * Node "platform-admin-shell__shell-create-tenant-dialog__create-tenant-form-error-lead" · part
+ * shadcn:text · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_create_tenant_dialog__create_tenant_form_error_lead = memo(
+  function Node_platform_admin_shell__shell_create_tenant_dialog__create_tenant_form_error_lead() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
+  }
+)
+
+/**
+ * Node "platform-admin-shell__shell-create-tenant-dialog__create-tenant-form-error-message" · part
+ * shadcn:text · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_create_tenant_dialog__create_tenant_form_error_message =
+  memo(
+    function Node_platform_admin_shell__shell_create_tenant_dialog__create_tenant_form_error_message() {
+      const bind_text = useSelect(store_ui, sel_ui_dialogError)
+      return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+    }
+  )
+
+const ATTRS_platform_admin_shell__shell_create_tenant_dialog__create_tenant_form_error = {
+  role: 'alert'
+} as const
+/**
+ * Node "platform-admin-shell__shell-create-tenant-dialog__create-tenant-form-error" · part
+ * shadcn:stack · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_create_tenant_dialog__create_tenant_form_error = memo(
+  function Node_platform_admin_shell__shell_create_tenant_dialog__create_tenant_form_error() {
+    const cond_0 = useSelect(store_ui, sel_ui_dialogError)
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack
+        direction={'row'}
+        gap={'3'}
+        align={'start'}
+        attrs={ATTRS_platform_admin_shell__shell_create_tenant_dialog__create_tenant_form_error}
+        className={'ts-alert'}
+      >
+        <Node_platform_admin_shell__shell_create_tenant_dialog__create_tenant_form_error_lead />
+        <Node_platform_admin_shell__shell_create_tenant_dialog__create_tenant_form_error_message />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
  * Node "platform-admin-shell__shell-create-tenant-dialog__create-tenant-submit" · part
  * console-action-btn · pages/platform-admin.json
  */
 const Node_platform_admin_shell__shell_create_tenant_dialog__create_tenant_submit = memo(
   function Node_platform_admin_shell__shell_create_tenant_dialog__create_tenant_submit() {
     const t = useT(i18n)
+    const bind_disabled = useSelect(store_ui, sel_ui_dialogBusy)
+    const bind_ariaBusy = useSelect(store_ui, sel_ui_dialogBusy)
     return (
       <Part_console_action_btn
         label={t('console:tenant.createAction')}
         variant={'primary'}
         type={'submit'}
         testId={'create-tenant-submit-btn'}
+        disabled={bind_disabled}
+        ariaBusy={bind_ariaBusy}
       />
     )
   }
@@ -4000,6 +4106,7 @@ const Node_platform_admin_shell__shell_create_tenant_dialog__create_tenant_form 
     return (
       <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
         <Node_platform_admin_shell__shell_create_tenant_dialog__create_tenant_name />
+        <Node_platform_admin_shell__shell_create_tenant_dialog__create_tenant_form_error />
         <Node_platform_admin_shell__shell_create_tenant_dialog__create_tenant_submit />
       </Part_console_form_box>
     )

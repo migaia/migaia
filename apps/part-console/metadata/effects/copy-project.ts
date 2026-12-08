@@ -6,7 +6,7 @@ import {
   succeedAction,
   type IMutableStore
 } from '../helpers/action-utils.ts'
-import { localizeCatalogError, type ICatalogErrorEnvelope } from '../helpers/error-messages.ts'
+import { sendInDialog } from '../helpers/dialog-send.ts'
 import { navigateTo } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
 
@@ -44,22 +44,21 @@ export async function runCopyProject(ctx: ICtx): Promise<void> {
   const targetWorkspace = String(f.copyTargetWorkspace || sourceWorkspace || 'main').trim()
   const targetProject = String(f.copyTargetProject ?? '').trim()
   const targetTitle = String(f.copyTargetTitle || targetProject).trim()
-  const res = (await ctx.resources.catalog.mutate({
-    path: `/api/t/${encodeURIComponent(sourceTenant)}/w/${encodeURIComponent(sourceWorkspace)}/p/${encodeURIComponent(sourceProject)}/copy`,
-    payload: {
+  /** Service answer; `undefined` when refused (shown inside the dialog). */
+  const res = await sendInDialog(
+    ctx.stores.ui,
+    ctx.resources.catalog,
+    `/api/t/${encodeURIComponent(sourceTenant)}/w/${encodeURIComponent(sourceWorkspace)}/p/${encodeURIComponent(sourceProject)}/copy`,
+    {
       name: targetProject,
       title: targetTitle,
       workspace: targetWorkspace,
       targetTenantId: targetTenant,
       targetWorkspaceId: targetWorkspace
-    }
-  })) as ICatalogErrorEnvelope | undefined
-  const err = localizeCatalogError(res, locale)
-  if (err !== undefined) {
-    ctx.stores.ui.setField('dialogSlugError', err)
-    ctx.stores.session.setField('errorMessage', err)
-    return
-  }
+    },
+    locale
+  )
+  if (res === undefined) return
   ctx.stores.ui.setField('dialogNameError', '')
   ctx.stores.ui.setField('dialogSlugError', '')
   if (targetTenant !== '' && targetWorkspace !== '' && targetProject !== '') {

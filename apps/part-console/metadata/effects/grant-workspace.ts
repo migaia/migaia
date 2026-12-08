@@ -6,7 +6,7 @@ import {
   succeedAction,
   type IMutableStore
 } from '../helpers/action-utils.ts'
-import { localizeCatalogError, type ICatalogErrorEnvelope } from '../helpers/error-messages.ts'
+import { sendInDialog } from '../helpers/dialog-send.ts'
 import { tConsole } from '../messages/console.ts'
 
 type ICtx = {
@@ -33,25 +33,25 @@ export async function runGrantWorkspace(ctx: ICtx): Promise<void> {
   const principal = String(u.selectedMemberId ?? '').trim()
   const wsId = String(u.grantWorkspaceId ?? '').trim()
   if (principal === '' || wsId === '') {
-    ctx.stores.session.setField('errorMessage', tConsole(locale, 'workspace.nameRequired'))
+    ctx.stores.ui.setField('dialogError', tConsole(locale, 'member.grantWorkspaceRequired'))
     return
   }
-  const res = (await ctx.resources.catalog.mutate({
-    path: `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(wsId)}/cmd/org.grant`,
-    payload: { principal, scope: { workspace: wsId }, access: String(u.grantAccess ?? 'write') }
-  })) as ICatalogErrorEnvelope | undefined
-  const err = localizeCatalogError(res, locale)
-  if (err !== undefined) {
-    ctx.stores.session.setField('errorMessage', err)
-    return
-  }
+  /** Service answer; `undefined` when refused (shown inside the dialog). */
+  const res = await sendInDialog(
+    ctx.stores.ui,
+    ctx.resources.catalog,
+    `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(wsId)}/cmd/org.grant`,
+    { principal, scope: { workspace: wsId }, access: String(u.grantAccess ?? 'write') },
+    locale
+  )
+  if (res === undefined) return
   succeedAction(ctx.stores.session, tConsole(locale, 'member.grantUpdated'))
 }
 
 export default defineEffect({
   run: 'runGrantWorkspace',
   reads: ['session', 'ui'],
-  writes: ['session'],
+  writes: ['session', 'ui'],
   resources: ['catalog'],
   input: 'console-action-input',
   result: 'action-result'

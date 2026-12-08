@@ -19,9 +19,13 @@ const TENANT_READER_KEYS: readonly string[] = [
   'shelvedProjects',
   'audit',
   'members',
+  'invites',
   'presets',
   'governance'
 ]
+
+/** Dialog error fields (a fixed set of three) a page change clears. */
+const DIALOG_ERROR_KEYS = ['dialogError', 'dialogNameError', 'dialogSlugError'] as const
 
 /** Syncs active SPA route coordinates into stores and triggers scoped catalog refetches. */
 export function runConsoleRouteSync(
@@ -39,6 +43,8 @@ export function runConsoleRouteSync(
   }
   stores.session.setField('errorMessage', '')
   stores.ui.setField('tenantQuery', '')
+  // A new page shows no leftover refusal of a dialog closed on the previous one.
+  for (const key of DIALOG_ERROR_KEYS) stores.ui.setField(key, '')
   if (typeof globalThis.location !== 'object') return
   const p = globalThis.location.pathname
   stores.catalog.setField('currentPath', p)

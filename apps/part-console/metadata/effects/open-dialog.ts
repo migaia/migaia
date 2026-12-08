@@ -53,6 +53,7 @@ export async function runOpenDialog(ctx: ICtx): Promise<void> {
   ctx.stores.ui.setField('tenantMenuOpen', false)
   ctx.stores.ui.setField('dialogNameError', '')
   ctx.stores.ui.setField('dialogSlugError', '')
+  ctx.stores.ui.setField('dialogError', '')
   ctx.stores.ui.setField('advancedSlugOpen', false)
   ctx.stores.ui.setField('slugTouched', false)
   if (d === 'createProjOpen') {

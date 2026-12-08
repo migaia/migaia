@@ -26,7 +26,7 @@ export async function runGovOpenShip(ctx: ICtx): Promise<void> {
   ctx.stores.ui.setField('govActiveAssetScope', ctx.detail?.scope ?? 'org')
   ctx.stores.ui.setField('govShipBump', 'patch')
   ctx.stores.ui.setField('govShipChannel', 'staging')
-  ctx.stores.ui.setField('dialogSlugError', '')
+  ctx.stores.ui.setField('dialogError', '')
   ctx.stores.ui.setField('govShipOpen', true)
 }
 

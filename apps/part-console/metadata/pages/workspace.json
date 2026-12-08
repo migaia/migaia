@@ -1397,6 +1397,48 @@
                         ]
                       },
                       {
+                        "id": "create-proj-form-error",
+                        "part": "shadcn:stack",
+                        "className": "ts-alert",
+                        "when": {
+                          "store": "ui",
+                          "select": "dialogError"
+                        },
+                        "aria": {
+                          "role": "alert"
+                        },
+                        "props": {
+                          "direction": "row",
+                          "gap": "3",
+                          "align": "start"
+                        },
+                        "children": [
+                          {
+                            "id": "create-proj-form-error-lead",
+                            "part": "shadcn:text",
+                            "className": "ts-alert-lead",
+                            "props": {
+                              "text": {
+                                "$t": "console:common.alertLead"
+                              }
+                            }
+                          },
+                          {
+                            "id": "create-proj-form-error-message",
+                            "part": "shadcn:text",
+                            "props": {
+                              "variant": "inherit"
+                            },
+                            "bind": {
+                              "text": {
+                                "store": "ui",
+                                "select": "dialogError"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
                         "id": "create-proj-submit",
                         "part": "console-action-btn",
                         "when": {
@@ -1410,6 +1452,16 @@
                           "variant": "primary",
                           "type": "submit",
                           "testId": "create-project-submit-btn"
+                        },
+                        "bind": {
+                          "disabled": {
+                            "store": "ui",
+                            "select": "dialogBusy"
+                          },
+                          "ariaBusy": {
+                            "store": "ui",
+                            "select": "dialogBusy"
+                          }
                         }
                       }
                     ]

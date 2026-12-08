@@ -1805,14 +1805,45 @@
                       },
                       {
                         "id": "gov-ship-error",
-                        "part": "shadcn:text",
-                        "className": "text-xs text-[var(--danger)]",
-                        "bind": {
-                          "text": {
-                            "store": "ui",
-                            "select": "dialogSlugError"
+                        "part": "shadcn:stack",
+                        "className": "ts-alert",
+                        "when": {
+                          "store": "ui",
+                          "select": "dialogError"
+                        },
+                        "aria": {
+                          "role": "alert"
+                        },
+                        "props": {
+                          "direction": "row",
+                          "gap": "3",
+                          "align": "start"
+                        },
+                        "children": [
+                          {
+                            "id": "gov-ship-error-lead",
+                            "part": "shadcn:text",
+                            "className": "ts-alert-lead",
+                            "props": {
+                              "text": {
+                                "$t": "console:common.alertLead"
+                              }
+                            }
+                          },
+                          {
+                            "id": "gov-ship-error-message",
+                            "part": "shadcn:text",
+                            "props": {
+                              "variant": "inherit"
+                            },
+                            "bind": {
+                              "text": {
+                                "store": "ui",
+                                "select": "dialogError"
+                              }
+                            }
                           }
-                        }
+                        ]
                       },
                       {
                         "id": "gov-ship-submit",
@@ -1824,6 +1855,16 @@
                           "variant": "primary",
                           "type": "submit",
                           "testId": "gov-confirm-ship-btn"
+                        },
+                        "bind": {
+                          "disabled": {
+                            "store": "ui",
+                            "select": "dialogBusy"
+                          },
+                          "ariaBusy": {
+                            "store": "ui",
+                            "select": "dialogBusy"
+                          }
                         }
                       }
                     ]

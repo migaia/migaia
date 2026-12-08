@@ -23,6 +23,7 @@ export async function runOpenEditRole(ctx: ICtx): Promise<void> {
   ctx.stores.ui.setField('selectedMemberId', v)
   ctx.stores.ui.setField('selectedMemberName', ctx.detail?.name ?? v)
   ctx.stores.ui.setField('selectedMemberRole', ctx.detail?.role ?? 'member')
+  ctx.stores.ui.setField('dialogError', '')
   ctx.stores.ui.setField('editRoleOpen', true)
 }
 

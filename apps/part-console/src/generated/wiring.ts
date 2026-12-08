@@ -25,6 +25,7 @@ import {
   fetchProjects as op_catalog_projects,
   fetchShelvedProjects as op_catalog_shelvedProjects,
   fetchMembers as op_catalog_members,
+  fetchInvites as op_catalog_invites,
   fetchPresets as op_catalog_presets,
   fetchGovernanceAssets as op_catalog_governance,
   fetchMaterials as op_catalog_materials,
@@ -51,6 +52,7 @@ import { computeProjectDialogsView as compute_project_dialogs_view } from '../..
 import { computePresetsAuditView as compute_presets_audit_view } from '../../metadata/derives/presets-audit-view.ts'
 import { computeHistoryView as compute_history_view } from '../../metadata/derives/history-view.ts'
 import { computeBuildsAuditView as compute_builds_audit_view } from '../../metadata/derives/builds-audit-view.ts'
+import { computeInvitesView as compute_invites_view } from '../../metadata/derives/invites-view.ts'
 import { computeDataView as compute_data_view } from '../../metadata/derives/data-view.ts'
 import { computePlatformAdminView as compute_platform_admin_view } from '../../metadata/derives/platform-admin-view.ts'
 import { computePlatformCatalogView as compute_platform_catalog_view } from '../../metadata/derives/platform-catalog-view.ts'
@@ -105,6 +107,7 @@ import { runConfirmOpen as effect_confirm_open } from '../../metadata/effects/co
 import { runOpenBuildLog as effect_open_build_log } from '../../metadata/effects/open-build-log.ts'
 import { runOpenEditRole as effect_open_edit_role } from '../../metadata/effects/open-edit-role.ts'
 import { runOpenEditGrant as effect_open_edit_grant } from '../../metadata/effects/open-edit-grant.ts'
+import { runInviteResend as effect_invite_resend } from '../../metadata/effects/invite-resend.ts'
 import { runSetMemberRole as effect_set_member_role } from '../../metadata/effects/set-member-role.ts'
 import { runGrantWorkspace as effect_grant_workspace } from '../../metadata/effects/grant-workspace.ts'
 import { runInviteMember as effect_invite_member } from '../../metadata/effects/invite-member.ts'
@@ -192,6 +195,9 @@ export const read_catalog_shelvedProjects = new ResourceRead('catalog.shelvedPro
 export const read_catalog_members = new ResourceRead('catalog.members', (opCtx) =>
   callReadOp(op_catalog_members, opCtx)
 )
+export const read_catalog_invites = new ResourceRead('catalog.invites', (opCtx) =>
+  callReadOp(op_catalog_invites, opCtx)
+)
 export const read_catalog_presets = new ResourceRead('catalog.presets', (opCtx) =>
   callReadOp(op_catalog_presets, opCtx)
 )
@@ -225,6 +231,7 @@ export const resource_catalog = {
   projects: () => callReadOp(op_catalog_projects, createOpContext()),
   shelvedProjects: () => callReadOp(op_catalog_shelvedProjects, createOpContext()),
   members: () => callReadOp(op_catalog_members, createOpContext()),
+  invites: () => callReadOp(op_catalog_invites, createOpContext()),
   presets: () => callReadOp(op_catalog_presets, createOpContext()),
   governance: () => callReadOp(op_catalog_governance, createOpContext()),
   materials: () => callReadOp(op_catalog_materials, createOpContext()),
@@ -242,6 +249,7 @@ export const resource_catalog = {
         read_catalog_projects,
         read_catalog_shelvedProjects,
         read_catalog_members,
+        read_catalog_invites,
         read_catalog_presets,
         read_catalog_governance,
         read_catalog_materials,
@@ -263,6 +271,7 @@ export const resource_catalog = {
         read_catalog_projects,
         read_catalog_shelvedProjects,
         read_catalog_members,
+        read_catalog_invites,
         read_catalog_presets,
         read_catalog_governance,
         read_catalog_materials,
@@ -287,6 +296,7 @@ export const resource_catalog = {
         read_catalog_projects,
         read_catalog_shelvedProjects,
         read_catalog_members,
+        read_catalog_invites,
         read_catalog_presets,
         read_catalog_governance,
         read_catalog_materials,
@@ -305,6 +315,8 @@ export const resource_catalog = {
     void read_catalog_projects.refetch()
     void read_catalog_shelvedProjects.refetch()
     void read_catalog_members.refetch()
+    void read_catalog_invites.refetch()
+    void read_catalog_invites.refetch()
     void read_catalog_presets.refetch()
     void read_catalog_materials.refetch()
     void read_catalog_builds.refetch()
@@ -323,6 +335,7 @@ export const resource_catalog = {
         read_catalog_projects,
         read_catalog_shelvedProjects,
         read_catalog_members,
+        read_catalog_invites,
         read_catalog_presets,
         read_catalog_governance,
         read_catalog_materials,
@@ -342,6 +355,7 @@ export const resource_catalog = {
     read_catalog_projects.abort()
     read_catalog_shelvedProjects.abort()
     read_catalog_members.abort()
+    read_catalog_invites.abort()
     read_catalog_presets.abort()
     read_catalog_governance.abort()
     read_catalog_materials.abort()
@@ -574,6 +588,22 @@ export function useDerive_builds_audit_view(params?: Readonly<Record<string, unk
             params
           ),
     [read_session, read_ui, read_catalog, params]
+  )
+}
+const sharedDerive_invites_view = new SharedDeriveResult()
+export function useDerive_invites_view(params?: Readonly<Record<string, unknown>>) {
+  const read_session = useSelect(store_session, selectIdentity)
+  const read_catalog = useSelect(store_catalog, selectIdentity)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_invites_view.read(
+            [read_session, read_catalog],
+            { session: read_session, catalog: read_catalog },
+            compute_invites_view as any
+          )
+        : (compute_invites_view as any)({ session: read_session, catalog: read_catalog }, params),
+    [read_session, read_catalog, params]
   )
 }
 const sharedDerive_data_view = new SharedDeriveResult()
@@ -1172,7 +1202,7 @@ export const run_create_project = (
 export const run_close_dialog_if_ok = (detail?: unknown, signal?: AbortSignal) => {
   return effect_close_dialog_if_ok({
     detail: detail as never,
-    stores: { session: store_session, ui: store_ui },
+    stores: { ui: store_ui },
     resources: {} as never,
     raise: raiseAppError,
     signal
@@ -1398,7 +1428,7 @@ export const run_create_preset = (
 ) => {
   return effect_create_preset({
     detail: detail as never,
-    stores: { session: store_session, forms: scoped['forms'] },
+    stores: { session: store_session, forms: scoped['forms'], ui: store_ui },
     resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal
@@ -1476,6 +1506,15 @@ export const run_open_edit_grant = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
+export const run_invite_resend = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_invite_resend({
+    detail: detail as never,
+    stores: { session: store_session, ui: store_ui },
+    resources: { catalog: resource_catalog } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
 export const run_set_member_role = (detail?: unknown, signal?: AbortSignal) => {
   return effect_set_member_role({
     detail: detail as never,
@@ -1501,7 +1540,7 @@ export const run_invite_member = (
 ) => {
   return effect_invite_member({
     detail: detail as never,
-    stores: { session: store_session, forms: scoped['forms'] },
+    stores: { session: store_session, ui: store_ui, forms: scoped['forms'] },
     resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal
@@ -1554,7 +1593,7 @@ export const run_create_tenant = (
 ) => {
   return effect_create_tenant({
     detail: detail as never,
-    stores: { session: store_session, forms: scoped['forms'] },
+    stores: { session: store_session, forms: scoped['forms'], ui: store_ui },
     resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal
@@ -1872,7 +1911,7 @@ export const run_create_workspace = (
 ) => {
   return effect_create_workspace({
     detail: detail as never,
-    stores: { session: store_session, forms: scoped['forms'] },
+    stores: { session: store_session, forms: scoped['forms'], ui: store_ui },
     resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal

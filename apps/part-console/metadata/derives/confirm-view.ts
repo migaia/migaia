@@ -20,6 +20,11 @@ const TEXTS: Readonly<
     message: 'confirm.removeMemberMessage',
     label: 'member.removeBtn'
   },
+  [ConfirmKind.revokeInvite]: {
+    title: 'confirm.revokeInviteTitle',
+    message: 'confirm.revokeInviteMessage',
+    label: 'member.inviteRevokeBtn'
+  },
   [ConfirmKind.revokeGrant]: {
     title: 'confirm.revokeGrantTitle',
     message: 'confirm.revokeGrantMessage',

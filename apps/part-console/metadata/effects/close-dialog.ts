@@ -16,12 +16,13 @@ type ICtx = {
   readonly signal?: AbortSignal
 }
 
-/** Closes a named modal dialog and clears validation errors. */
+/** Closes a named modal dialog and clears validation errors; ignored while the dialog sends. */
 export async function runCloseDialog(ctx: ICtx): Promise<void> {
   const d = ctx.detail?.dialog
-  if (!d) return
+  if (!d || ctx.stores.ui.get().dialogBusy === true) return
   ctx.stores.ui.setField('dialogNameError', '')
   ctx.stores.ui.setField('dialogSlugError', '')
+  ctx.stores.ui.setField('dialogError', '')
   ctx.stores.ui.setField(d, false)
 }
 

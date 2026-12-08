@@ -313,7 +313,7 @@
                             "effect": "create-preset"
                           },
                           {
-                            "effect": "close-dialog",
+                            "effect": "close-dialog-if-ok",
                             "args": {
                               "dialog": "createPresetOpen"
                             }
@@ -338,6 +338,10 @@
                           "value": {
                             "store": "forms",
                             "select": "presetName"
+                          },
+                          "error": {
+                            "store": "ui",
+                            "select": "dialogNameError"
                           }
                         },
                         "on": {
@@ -372,6 +376,10 @@
                           "value": {
                             "store": "forms",
                             "select": "presetId"
+                          },
+                          "error": {
+                            "store": "ui",
+                            "select": "dialogSlugError"
                           }
                         },
                         "on": {
@@ -391,6 +399,48 @@
                         }
                       },
                       {
+                        "id": "presets-create-form-error",
+                        "part": "shadcn:stack",
+                        "className": "ts-alert",
+                        "when": {
+                          "store": "ui",
+                          "select": "dialogError"
+                        },
+                        "aria": {
+                          "role": "alert"
+                        },
+                        "props": {
+                          "direction": "row",
+                          "gap": "3",
+                          "align": "start"
+                        },
+                        "children": [
+                          {
+                            "id": "presets-create-form-error-lead",
+                            "part": "shadcn:text",
+                            "className": "ts-alert-lead",
+                            "props": {
+                              "text": {
+                                "$t": "console:common.alertLead"
+                              }
+                            }
+                          },
+                          {
+                            "id": "presets-create-form-error-message",
+                            "part": "shadcn:text",
+                            "props": {
+                              "variant": "inherit"
+                            },
+                            "bind": {
+                              "text": {
+                                "store": "ui",
+                                "select": "dialogError"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
                         "id": "preset-submit-btn",
                         "part": "console-action-btn",
                         "props": {
@@ -399,6 +449,16 @@
                           },
                           "variant": "primary",
                           "type": "submit"
+                        },
+                        "bind": {
+                          "disabled": {
+                            "store": "ui",
+                            "select": "dialogBusy"
+                          },
+                          "ariaBusy": {
+                            "store": "ui",
+                            "select": "dialogBusy"
+                          }
                         }
                       }
                     ]

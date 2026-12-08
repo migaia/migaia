@@ -1,27 +1,23 @@
 /** Destructive console actions behind the shared confirm dialog: what each one sends. */
 import { defineHelper } from '@migaia/part-host'
 import { projectCoords, workspaceCommandPath } from './action-utils.ts'
-import { ConfirmKind, type IConfirmState } from './confirm-kind.ts'
+import { deliveryRequest } from './confirm-delivery.ts'
+import { ConfirmKind, type IConfirmRequest, type IConfirmState } from './confirm-kind.ts'
 import { govTarget } from './gov-target.ts'
 import type { IConsoleMessageKey } from '../messages/console.ts'
 
-/** Request one confirmed action sends, and the toast its success shows. */
-export type IConfirmRequest = {
-  readonly path: string
-  readonly payload: Readonly<Record<string, unknown>>
-  readonly done: IConsoleMessageKey
-}
-
-/** Relay path of command `name` at organization level. */
-function tenantPath(session: Readonly<Record<string, unknown>>, name: string): string {
-  return `/api/t/${encodeURIComponent(projectCoords(session).tenant)}/cmd/${name}`
-}
-
-/** Relay path of environment action `action` on environment `env` of the open project. */
-function envPath(session: Readonly<Record<string, unknown>>, env: string, action: string): string {
-  /** Open project coordinates. */
-  const c = projectCoords(session)
-  return `/api/t/${encodeURIComponent(c.tenant)}/w/${encodeURIComponent(c.workspace)}/p/${encodeURIComponent(c.project)}/env/${encodeURIComponent(env)}/${action}`
+/** Organization-level command `name` with `payload`, toasting `done` on success. */
+function tenantRequest(
+  state: IConfirmState,
+  name: string,
+  payload: Readonly<Record<string, unknown>>,
+  done: IConsoleMessageKey
+): IConfirmRequest {
+  return {
+    path: `/api/t/${encodeURIComponent(projectCoords(state.session).tenant)}/cmd/${name}`,
+    payload,
+    done
+  }
 }
 
 /** Grant revocation request from the grant dialog's choice; `undefined` when nothing is chosen. */
@@ -51,9 +47,12 @@ function deleteAssetRequest(state: IConfirmState, target: string): IConfirmReque
   const [kind, id] = target.split(':')
   if (!kind || !id) return undefined
   return {
-    path: tenantPath(state.session, 'governance.delete'),
-    payload: { kind, id, ...govTarget(String(state.ui.confirmScope || 'org'), state.session) },
-    done: 'gov.deletedToast'
+    ...tenantRequest(
+      state,
+      'governance.delete',
+      { kind, id, ...govTarget(String(state.ui.confirmScope || 'org'), state.session) },
+      'gov.deletedToast'
+    )
   }
 }
 
@@ -68,27 +67,18 @@ export function confirmRequest(
     case ConfirmKind.removeMember:
       return target === ''
         ? undefined
-        : {
-            path: tenantPath(state.session, 'org.removeMember'),
-            payload: { principal: target },
-            done: 'member.removed'
-          }
+        : tenantRequest(state, 'org.removeMember', { principal: target }, 'member.removed')
+    case ConfirmKind.revokeInvite:
+      return target === ''
+        ? undefined
+        : tenantRequest(state, 'org.revokeInvite', { invite: target }, 'member.inviteRevoked')
     case ConfirmKind.revokeGrant:
       return revokeRequest(state)
     case ConfirmKind.deleteAsset:
       return deleteAssetRequest(state, target)
     case ConfirmKind.promote:
-      return {
-        path: envPath(state.session, String(state.forms.promoteToEnv || 'prod'), 'promote'),
-        payload: { from: String(state.forms.promoteFromEnv || 'staging') },
-        done: 'delivery.promoted'
-      }
     case ConfirmKind.rollback:
-      return {
-        path: envPath(state.session, String(state.forms.rollbackEnv || 'prod'), 'rollback'),
-        payload: {},
-        done: 'delivery.rolledBack'
-      }
+      return deliveryRequest(kind, state)
   }
 }
 

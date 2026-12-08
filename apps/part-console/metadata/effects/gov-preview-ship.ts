@@ -115,10 +115,10 @@ export async function runGovPreviewShip(ctx: ICtx): Promise<void> {
   })) as IShipPreview | undefined
   if (previewChoice(ctx.stores.ui.get()) !== previewChoice(u)) return
   if (preview === undefined || preview.ok === false) {
-    ctx.stores.ui.setField('dialogSlugError', localizeCatalogError(preview ?? {}, locale) ?? '')
+    ctx.stores.ui.setField('dialogError', localizeCatalogError(preview ?? {}, locale) ?? '')
     return
   }
-  ctx.stores.ui.setField('dialogSlugError', '')
+  ctx.stores.ui.setField('dialogError', '')
   ctx.stores.ui.setField('govShipDiff', diffText(preview, locale))
   ctx.stores.ui.setField('govShipSummary', summaryText(preview, channel, locale))
 }

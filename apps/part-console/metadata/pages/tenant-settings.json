@@ -239,6 +239,10 @@
                       "value": {
                         "store": "forms",
                         "select": "newTenantName"
+                      },
+                      "error": {
+                        "store": "ui",
+                        "select": "dialogNameError"
                       }
                     },
                     "on": {
@@ -258,6 +262,48 @@
                     }
                   },
                   {
+                    "id": "settings-team-form-error",
+                    "part": "shadcn:stack",
+                    "className": "ts-alert",
+                    "when": {
+                      "store": "ui",
+                      "select": "dialogError"
+                    },
+                    "aria": {
+                      "role": "alert"
+                    },
+                    "props": {
+                      "direction": "row",
+                      "gap": "3",
+                      "align": "start"
+                    },
+                    "children": [
+                      {
+                        "id": "settings-team-form-error-lead",
+                        "part": "shadcn:text",
+                        "className": "ts-alert-lead",
+                        "props": {
+                          "text": {
+                            "$t": "console:common.alertLead"
+                          }
+                        }
+                      },
+                      {
+                        "id": "settings-team-form-error-message",
+                        "part": "shadcn:text",
+                        "props": {
+                          "variant": "inherit"
+                        },
+                        "bind": {
+                          "text": {
+                            "store": "ui",
+                            "select": "dialogError"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
                     "id": "settings-create-team-btn",
                     "part": "console-action-btn",
                     "props": {
@@ -267,6 +313,16 @@
                       "variant": "default",
                       "type": "submit",
                       "testId": "tenant-create-team-btn"
+                    },
+                    "bind": {
+                      "disabled": {
+                        "store": "ui",
+                        "select": "dialogBusy"
+                      },
+                      "ariaBusy": {
+                        "store": "ui",
+                        "select": "dialogBusy"
+                      }
                     }
                   }
                 ]

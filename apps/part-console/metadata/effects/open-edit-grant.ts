@@ -37,6 +37,7 @@ export async function runOpenEditGrant(ctx: ICtx): Promise<void> {
     String(ctx.stores.session.get().activeWorkspace || firstWs)
   )
   ctx.stores.ui.setField('grantAccess', 'write')
+  ctx.stores.ui.setField('dialogError', '')
   ctx.stores.ui.setField('editGrantOpen', true)
 }
 

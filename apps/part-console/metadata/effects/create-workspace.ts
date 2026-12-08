@@ -6,12 +6,16 @@ import {
   succeedAction,
   type IMutableStore
 } from '../helpers/action-utils.ts'
-import { localizeCatalogError, type ICatalogErrorEnvelope } from '../helpers/error-messages.ts'
+import { sendInDialog } from '../helpers/dialog-send.ts'
 import { navigateTo, SLUG_PATTERN } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
 
 type ICtx = {
-  readonly stores: { readonly session: IMutableStore; readonly forms: IMutableStore }
+  readonly stores: {
+    readonly session: IMutableStore
+    readonly ui: IMutableStore
+    readonly forms: IMutableStore
+  }
   readonly resources: {
     readonly catalog: {
       mutate(a: {
@@ -34,18 +38,18 @@ export async function runCreateWorkspace(ctx: ICtx): Promise<void> {
   const wsId = String(f.newWorkspaceId ?? '').trim()
   const wsTitle = String(f.newWorkspaceTitle ?? '').trim()
   if (!SLUG_PATTERN.test(wsId)) {
-    ctx.stores.session.setField('errorMessage', tConsole(locale, 'workspace.slugInvalid'))
+    ctx.stores.ui.setField('dialogSlugError', tConsole(locale, 'workspace.slugInvalid'))
     return
   }
-  const res = (await ctx.resources.catalog.mutate({
-    path: `/api/t/${encodeURIComponent(tenant)}/cmd/org.createWorkspace`,
-    payload: { id: wsId, title: wsTitle || wsId }
-  })) as ICatalogErrorEnvelope | undefined
-  const err = localizeCatalogError(res, locale)
-  if (err !== undefined) {
-    ctx.stores.session.setField('errorMessage', err)
-    return
-  }
+  /** Service answer; `undefined` when refused (shown inside the dialog). */
+  const res = await sendInDialog(
+    ctx.stores.ui,
+    ctx.resources.catalog,
+    `/api/t/${encodeURIComponent(tenant)}/cmd/org.createWorkspace`,
+    { id: wsId, title: wsTitle || wsId },
+    locale
+  )
+  if (res === undefined) return
   ctx.stores.session.setField('activeWorkspace', wsId)
   if (tenant !== '') {
     navigateTo(`/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(wsId)}`, {
@@ -57,8 +61,8 @@ export async function runCreateWorkspace(ctx: ICtx): Promise<void> {
 
 export default defineEffect({
   run: 'runCreateWorkspace',
-  reads: ['session', 'forms'],
-  writes: ['session'],
+  reads: ['session', 'forms', 'ui'],
+  writes: ['session', 'ui'],
   resources: ['catalog'],
   input: 'console-action-input',
   result: 'action-result'

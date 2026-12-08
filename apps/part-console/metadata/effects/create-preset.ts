@@ -6,11 +6,16 @@ import {
   succeedAction,
   type IMutableStore
 } from '../helpers/action-utils.ts'
-import { localizeCatalogError, type ICatalogErrorEnvelope } from '../helpers/error-messages.ts'
+import { sendInDialog } from '../helpers/dialog-send.ts'
+import { SLUG_PATTERN } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
 
 type ICtx = {
-  readonly stores: { readonly session: IMutableStore; readonly forms: IMutableStore }
+  readonly stores: {
+    readonly session: IMutableStore
+    readonly ui: IMutableStore
+    readonly forms: IMutableStore
+  }
   readonly resources: {
     readonly catalog: {
       mutate(a: {
@@ -30,29 +35,42 @@ export async function runCreatePreset(ctx: ICtx): Promise<void> {
   const f = ctx.stores.forms.get()
   const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
   const tenant = String(routeCoordsFromLocation().tenant || s.activeTenant || '')
-  const res = (await ctx.resources.catalog.mutate({
-    path: `/api/t/${encodeURIComponent(tenant)}/cmd/preset.create`,
-    payload: {
-      id: String(f.presetId ?? ''),
-      name: String(f.presetName ?? ''),
+  /** Preset display name. */
+  const name = String(f.presetName ?? '').trim()
+  /** Preset identifier. */
+  const id = String(f.presetId ?? '').trim()
+  ctx.stores.ui.setField(
+    'dialogNameError',
+    name === '' ? tConsole(locale, 'presets.nameRequired') : ''
+  )
+  ctx.stores.ui.setField(
+    'dialogSlugError',
+    SLUG_PATTERN.test(id) ? '' : tConsole(locale, 'presets.idInvalid')
+  )
+  if (name === '' || !SLUG_PATTERN.test(id)) return
+  /** Service answer; `undefined` when refused (shown inside the dialog). */
+  const res = await sendInDialog(
+    ctx.stores.ui,
+    ctx.resources.catalog,
+    `/api/t/${encodeURIComponent(tenant)}/cmd/preset.create`,
+    {
+      id,
+      name,
       style: String(f.presetStyle ?? ''),
       baseColor: String(f.presetBaseColor ?? ''),
       radius: String(f.presetRadius ?? ''),
       tokens: Array.isArray(f.presetFields) ? f.presetFields : []
-    }
-  })) as ICatalogErrorEnvelope | undefined
-  const err = localizeCatalogError(res, locale)
-  if (err !== undefined) {
-    ctx.stores.session.setField('errorMessage', err)
-    return
-  }
+    },
+    locale
+  )
+  if (res === undefined) return
   succeedAction(ctx.stores.session, tConsole(locale, 'preset.created'))
 }
 
 export default defineEffect({
   run: 'runCreatePreset',
-  reads: ['session', 'forms'],
-  writes: ['session'],
+  reads: ['session', 'forms', 'ui'],
+  writes: ['session', 'ui'],
   resources: ['catalog'],
   input: 'console-action-input',
   result: 'action-result'

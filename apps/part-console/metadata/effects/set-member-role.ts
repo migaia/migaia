@@ -6,7 +6,7 @@ import {
   succeedAction,
   type IMutableStore
 } from '../helpers/action-utils.ts'
-import { localizeCatalogError, type ICatalogErrorEnvelope } from '../helpers/error-messages.ts'
+import { sendInDialog } from '../helpers/dialog-send.ts'
 import { tConsole } from '../messages/console.ts'
 
 type ICtx = {
@@ -32,22 +32,22 @@ export async function runSetMemberRole(ctx: ICtx): Promise<void> {
   const tenant = String(routeCoordsFromLocation().tenant || s.activeTenant || '')
   const principal = String(u.selectedMemberId ?? '').trim()
   if (principal === '') return
-  const res = (await ctx.resources.catalog.mutate({
-    path: `/api/t/${encodeURIComponent(tenant)}/cmd/org.setMemberRole`,
-    payload: { principal, role: String(u.selectedMemberRole ?? 'member') }
-  })) as ICatalogErrorEnvelope | undefined
-  const err = localizeCatalogError(res, locale)
-  if (err !== undefined) {
-    ctx.stores.session.setField('errorMessage', err)
-    return
-  }
+  /** Service answer; `undefined` when refused (shown inside the dialog). */
+  const res = await sendInDialog(
+    ctx.stores.ui,
+    ctx.resources.catalog,
+    `/api/t/${encodeURIComponent(tenant)}/cmd/org.setMemberRole`,
+    { principal, role: String(u.selectedMemberRole ?? 'member') },
+    locale
+  )
+  if (res === undefined) return
   succeedAction(ctx.stores.session, tConsole(locale, 'member.roleUpdated'))
 }
 
 export default defineEffect({
   run: 'runSetMemberRole',
   reads: ['session', 'ui'],
-  writes: ['session'],
+  writes: ['session', 'ui'],
   resources: ['catalog'],
   input: 'console-action-input',
   result: 'action-result'

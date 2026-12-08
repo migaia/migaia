@@ -67,6 +67,34 @@
                   "press": {
                     "steps": [
                       {
+                        "set": {
+                          "store": "forms",
+                          "select": "inviteEmail"
+                        },
+                        "value": ""
+                      },
+                      {
+                        "set": {
+                          "store": "forms",
+                          "select": "inviteRole"
+                        },
+                        "value": "member"
+                      },
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "inviteEmailError"
+                        },
+                        "value": ""
+                      },
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "dialogError"
+                        },
+                        "value": ""
+                      },
+                      {
                         "effect": "open-dialog",
                         "args": {
                           "dialog": "inviteMemberOpen"
@@ -349,6 +377,152 @@
         ]
       },
       {
+        "id": "members-invites",
+        "part": "shadcn:stack",
+        "className": "member-invites",
+        "when": {
+          "derive": "invites-view",
+          "select": "hasInvites"
+        },
+        "props": {
+          "gap": "2"
+        },
+        "children": [
+          {
+            "id": "members-invites-title",
+            "part": "shadcn:heading",
+            "props": {
+              "level": "3",
+              "text": {
+                "$t": "console:member.invitesTitle"
+              }
+            }
+          },
+          {
+            "id": "members-invites-list",
+            "part": "shadcn:stack",
+            "className": "member-list",
+            "props": {
+              "gap": "0"
+            },
+            "aria": {
+              "role": "list",
+              "label": {
+                "$t": "console:member.invitesTitle"
+              }
+            },
+            "template": {
+              "rows": {
+                "derive": "invites-view",
+                "select": "inviteRows"
+              },
+              "itemKey": "id"
+            },
+            "children": [
+              {
+                "id": "invite-row",
+                "part": "shadcn:stack",
+                "className": "member-row px-[14px] py-[10px] border-b border-[var(--line-soft)]",
+                "props": {
+                  "direction": "row",
+                  "align": "center",
+                  "justify": "between",
+                  "gap": "4"
+                },
+                "aria": {
+                  "role": "listitem"
+                },
+                "children": [
+                  {
+                    "id": "invite-row-summary",
+                    "part": "shadcn:text",
+                    "className": "member-row-summary",
+                    "bind": {
+                      "text": {
+                        "$item": "summary"
+                      }
+                    }
+                  },
+                  {
+                    "id": "invite-row-actions",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "direction": "row",
+                      "align": "center",
+                      "gap": "2"
+                    },
+                    "children": [
+                      {
+                        "id": "invite-resend-btn",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:member.inviteResendBtn"
+                          },
+                          "variant": "ghost",
+                          "size": "sm",
+                          "testId": "invite-resend-btn"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "invite-resend",
+                                "args": {
+                                  "value": {
+                                    "$item": "id"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "bind": {
+                          "disabled": {
+                            "store": "ui",
+                            "select": "inviteResending"
+                          }
+                        }
+                      },
+                      {
+                        "id": "invite-revoke-btn",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:member.inviteRevokeBtn"
+                          },
+                          "variant": "ghost",
+                          "size": "sm",
+                          "testId": "invite-revoke-btn"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "confirm-open",
+                                "args": {
+                                  "kind": "revokeInvite",
+                                  "value": {
+                                    "$item": "id"
+                                  },
+                                  "name": {
+                                    "$item": "email"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "members-empty",
         "part": "shadcn:stack",
         "when": {
@@ -532,6 +706,48 @@
                         ]
                       },
                       {
+                        "id": "members-role-form-error",
+                        "part": "shadcn:stack",
+                        "className": "ts-alert",
+                        "when": {
+                          "store": "ui",
+                          "select": "dialogError"
+                        },
+                        "aria": {
+                          "role": "alert"
+                        },
+                        "props": {
+                          "direction": "row",
+                          "gap": "3",
+                          "align": "start"
+                        },
+                        "children": [
+                          {
+                            "id": "members-role-form-error-lead",
+                            "part": "shadcn:text",
+                            "className": "ts-alert-lead",
+                            "props": {
+                              "text": {
+                                "$t": "console:common.alertLead"
+                              }
+                            }
+                          },
+                          {
+                            "id": "members-role-form-error-message",
+                            "part": "shadcn:text",
+                            "props": {
+                              "variant": "inherit"
+                            },
+                            "bind": {
+                              "text": {
+                                "store": "ui",
+                                "select": "dialogError"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
                         "id": "members-role-submit",
                         "part": "console-action-btn",
                         "props": {
@@ -541,6 +757,16 @@
                           "variant": "primary",
                           "type": "submit",
                           "testId": "member-save-role-btn"
+                        },
+                        "bind": {
+                          "disabled": {
+                            "store": "ui",
+                            "select": "dialogBusy"
+                          },
+                          "ariaBusy": {
+                            "store": "ui",
+                            "select": "dialogBusy"
+                          }
                         }
                       }
                     ]
@@ -647,37 +873,85 @@
                       },
                       {
                         "id": "members-grant-ws-field",
-                        "part": "console-auth-field",
+                        "part": "shadcn:stack",
                         "props": {
-                          "fieldId": "member-grant-ws-input",
-                          "label": {
-                            "$t": "console:member.workspaceIdLabel"
+                          "gap": "1"
+                        },
+                        "children": [
+                          {
+                            "id": "members-grant-ws-label",
+                            "part": "shadcn:label",
+                            "props": {
+                              "text": {
+                                "$t": "console:member.workspaceIdLabel"
+                              },
+                              "htmlFor": "member-grant-ws-select"
+                            }
                           },
-                          "placeholder": {
-                            "$t": "console:member.workspaceIdPlaceholder"
-                          }
-                        },
-                        "bind": {
-                          "value": {
-                            "store": "ui",
-                            "select": "grantWorkspaceId"
-                          }
-                        },
-                        "on": {
-                          "change": {
-                            "steps": [
+                          {
+                            "id": "members-grant-ws-select",
+                            "part": "shadcn:select",
+                            "bind": {
+                              "value": {
+                                "store": "ui",
+                                "select": "grantWorkspaceId"
+                              }
+                            },
+                            "on": {
+                              "change": {
+                                "steps": [
+                                  {
+                                    "set": {
+                                      "store": "ui",
+                                      "select": "grantWorkspaceId"
+                                    },
+                                    "value": {
+                                      "$event": true
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            "children": [
                               {
-                                "set": {
-                                  "store": "ui",
-                                  "select": "grantWorkspaceId"
-                                },
-                                "value": {
-                                  "$event": true
+                                "id": "members-grant-ws-trigger",
+                                "part": "shadcn:select-trigger",
+                                "props": {
+                                  "placeholder": {
+                                    "$t": "console:member.workspaceIdPlaceholder"
+                                  },
+                                  "testId": "member-grant-ws-select",
+                                  "id": "member-grant-ws-select"
                                 }
+                              },
+                              {
+                                "id": "members-grant-ws-options",
+                                "part": "shadcn:select-content",
+                                "template": {
+                                  "rows": {
+                                    "derive": "members-outbox-view",
+                                    "select": "grantWorkspaceOptions"
+                                  },
+                                  "itemKey": "id"
+                                },
+                                "children": [
+                                  {
+                                    "id": "members-grant-ws-option",
+                                    "part": "shadcn:select-item",
+                                    "bind": {
+                                      "value": {
+                                        "$item": "id"
+                                      },
+                                      "text": {
+                                        "$item": "label"
+                                      }
+                                    }
+                                  }
+                                ]
                               }
                             ]
                           }
-                        }
+                        ]
                       },
                       {
                         "id": "members-grant-access-picker",
@@ -734,6 +1008,48 @@
                         ]
                       },
                       {
+                        "id": "members-grant-form-error",
+                        "part": "shadcn:stack",
+                        "className": "ts-alert",
+                        "when": {
+                          "store": "ui",
+                          "select": "dialogError"
+                        },
+                        "aria": {
+                          "role": "alert"
+                        },
+                        "props": {
+                          "direction": "row",
+                          "gap": "3",
+                          "align": "start"
+                        },
+                        "children": [
+                          {
+                            "id": "members-grant-form-error-lead",
+                            "part": "shadcn:text",
+                            "className": "ts-alert-lead",
+                            "props": {
+                              "text": {
+                                "$t": "console:common.alertLead"
+                              }
+                            }
+                          },
+                          {
+                            "id": "members-grant-form-error-message",
+                            "part": "shadcn:text",
+                            "props": {
+                              "variant": "inherit"
+                            },
+                            "bind": {
+                              "text": {
+                                "store": "ui",
+                                "select": "dialogError"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
                         "id": "members-grant-actions",
                         "part": "shadcn:stack",
                         "props": {
@@ -751,6 +1067,16 @@
                               "variant": "primary",
                               "type": "submit",
                               "testId": "member-grant-submit-btn"
+                            },
+                            "bind": {
+                              "disabled": {
+                                "store": "ui",
+                                "select": "dialogBusy"
+                              },
+                              "ariaBusy": {
+                                "store": "ui",
+                                "select": "dialogBusy"
+                              }
                             }
                           },
                           {
@@ -859,12 +1185,6 @@
                         "steps": [
                           {
                             "effect": "invite-member"
-                          },
-                          {
-                            "effect": "close-dialog",
-                            "args": {
-                              "dialog": "inviteMemberOpen"
-                            }
                           }
                         ]
                       }
@@ -881,12 +1201,18 @@
                           },
                           "placeholder": {
                             "$t": "console:members.emailExample"
-                          }
+                          },
+                          "required": true,
+                          "autoFocus": true
                         },
                         "bind": {
                           "value": {
                             "store": "forms",
                             "select": "inviteEmail"
+                          },
+                          "error": {
+                            "store": "ui",
+                            "select": "inviteEmailError"
                           }
                         },
                         "on": {
@@ -900,21 +1226,192 @@
                                 "value": {
                                   "$event": true
                                 }
+                              },
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "inviteEmailError"
+                                },
+                                "value": ""
                               }
                             ]
                           }
                         }
                       },
                       {
-                        "id": "invite-submit-btn",
-                        "part": "console-action-btn",
+                        "id": "invite-role-field",
+                        "part": "shadcn:stack",
                         "props": {
-                          "label": {
-                            "$t": "console:member.inviteBtn"
+                          "gap": "2"
+                        },
+                        "children": [
+                          {
+                            "id": "invite-role-label",
+                            "part": "shadcn:text",
+                            "className": "ts-field-label",
+                            "props": {
+                              "text": {
+                                "$t": "console:members.roleLabel"
+                              }
+                            }
                           },
-                          "variant": "primary",
-                          "type": "submit"
-                        }
+                          {
+                            "id": "invite-role-picker",
+                            "part": "shadcn:segmented",
+                            "props": {
+                              "ariaLabel": {
+                                "$t": "console:members.roleLabel"
+                              }
+                            },
+                            "bind": {
+                              "value": {
+                                "store": "forms",
+                                "select": "inviteRole"
+                              }
+                            },
+                            "on": {
+                              "change": {
+                                "steps": [
+                                  {
+                                    "set": {
+                                      "store": "forms",
+                                      "select": "inviteRole"
+                                    },
+                                    "value": {
+                                      "$event": true
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            "template": {
+                              "rows": {
+                                "derive": "invites-view",
+                                "select": "inviteRoleOptions"
+                              },
+                              "itemKey": "id"
+                            },
+                            "children": [
+                              {
+                                "id": "invite-role-picker-segment",
+                                "part": "shadcn:segment",
+                                "bind": {
+                                  "value": {
+                                    "$item": "id"
+                                  },
+                                  "text": {
+                                    "$item": "label"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "invite-error",
+                        "part": "shadcn:stack",
+                        "className": "ts-alert",
+                        "when": {
+                          "store": "ui",
+                          "select": "dialogError"
+                        },
+                        "aria": {
+                          "role": "alert"
+                        },
+                        "props": {
+                          "direction": "row",
+                          "gap": "3",
+                          "align": "start"
+                        },
+                        "children": [
+                          {
+                            "id": "invite-error-lead",
+                            "part": "shadcn:text",
+                            "className": "ts-alert-lead",
+                            "props": {
+                              "text": {
+                                "$t": "console:common.alertLead"
+                              }
+                            }
+                          },
+                          {
+                            "id": "invite-error-message",
+                            "part": "shadcn:text",
+                            "props": {
+                              "variant": "inherit"
+                            },
+                            "bind": {
+                              "text": {
+                                "store": "ui",
+                                "select": "dialogError"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "invite-actions",
+                        "part": "shadcn:stack",
+                        "className": "ts-dialog-f",
+                        "props": {
+                          "direction": "row",
+                          "gap": "2",
+                          "justify": "end"
+                        },
+                        "children": [
+                          {
+                            "id": "invite-cancel-btn",
+                            "part": "console-action-btn",
+                            "props": {
+                              "label": {
+                                "$t": "console:delivery.cancel"
+                              },
+                              "variant": "ghost",
+                              "type": "button"
+                            },
+                            "bind": {
+                              "disabled": {
+                                "store": "ui",
+                                "select": "dialogBusy"
+                              }
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "effect": "close-dialog",
+                                    "args": {
+                                      "dialog": "inviteMemberOpen"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "id": "invite-submit-btn",
+                            "part": "console-action-btn",
+                            "props": {
+                              "label": {
+                                "$t": "console:member.inviteBtn"
+                              },
+                              "variant": "primary",
+                              "type": "submit",
+                              "testId": "invite-submit-btn"
+                            },
+                            "bind": {
+                              "disabled": {
+                                "store": "ui",
+                                "select": "dialogBusy"
+                              },
+                              "ariaBusy": {
+                                "store": "ui",
+                                "select": "dialogBusy"
+                              }
+                            }
+                          }
+                        ]
                       }
                     ]
                   }

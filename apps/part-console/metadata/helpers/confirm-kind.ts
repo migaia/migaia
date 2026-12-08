@@ -1,10 +1,13 @@
 /** Destructive console actions the shared confirm dialog can run. */
 import { defineHelper } from '@migaia/part-host'
+import type { IConsoleMessageKey } from '../messages/console.ts'
 
 /** Actions the confirm dialog runs; `ui.confirmKind` holds one of these values. */
 export const ConfirmKind = {
   /** Removes `confirmTarget` (a member principal) from the organization. */
   removeMember: 'removeMember',
+  /** Revokes pending invite `confirmTarget` (an invite id). */
+  revokeInvite: 'revokeInvite',
   /** Revokes the grant chosen in the grant dialog (`selectedMemberId` on `grantWorkspaceId`). */
   revokeGrant: 'revokeGrant',
   /** Deletes governance asset `confirmTarget` (`kind:id`) defined at scope `confirmScope`. */
@@ -22,6 +25,13 @@ export type IConfirmState = {
   readonly session: Readonly<Record<string, unknown>>
   readonly ui: Readonly<Record<string, unknown>>
   readonly forms: Readonly<Record<string, unknown>>
+}
+
+/** Request one confirmed action sends, and the toast its success shows. */
+export type IConfirmRequest = {
+  readonly path: string
+  readonly payload: Readonly<Record<string, unknown>>
+  readonly done: IConsoleMessageKey
 }
 
 /** Whether `value` names a confirm action. */

@@ -55,6 +55,8 @@ const sel_forms_newProjectThemeMode = (s: IState_forms) => s.newProjectThemeMode
 const sel_forms_newProjectEntryCss = (s: IState_forms) => s.newProjectEntryCss
 const sel_forms_newProjectRepoUrl = (s: IState_forms) => s.newProjectRepoUrl
 const sel_forms_newProjectCustomScript = (s: IState_forms) => s.newProjectCustomScript
+const sel_ui_dialogError = (s: IState_ui) => s.dialogError
+const sel_ui_dialogBusy = (s: IState_ui) => s.dialogBusy
 const sel_ui_createProjOpen = (s: IState_ui) => s.createProjOpen
 const sel_ui_projectManageBusy = (s: IState_ui) => s.projectManageBusy
 const sel_ui_projectDeleteConfirm = (s: IState_ui) => s.projectDeleteConfirm
@@ -1403,10 +1405,43 @@ const Node_wizard_step_3_pane = memo(function Node_wizard_step_3_pane() {
   )
 })
 
+/** Node "create-proj-form-error-lead" · part shadcn:text · pages/workspace.json */
+const Node_create_proj_form_error_lead = memo(function Node_create_proj_form_error_lead() {
+  const t = useT(i18n)
+  return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
+})
+
+/** Node "create-proj-form-error-message" · part shadcn:text · pages/workspace.json */
+const Node_create_proj_form_error_message = memo(function Node_create_proj_form_error_message() {
+  const bind_text = useSelect(store_ui, sel_ui_dialogError)
+  return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+})
+
+const ATTRS_create_proj_form_error = { role: 'alert' } as const
+/** Node "create-proj-form-error" · part shadcn:stack · pages/workspace.json */
+const Node_create_proj_form_error = memo(function Node_create_proj_form_error() {
+  const cond_0 = useSelect(store_ui, sel_ui_dialogError)
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      gap={'3'}
+      align={'start'}
+      attrs={ATTRS_create_proj_form_error}
+      className={'ts-alert'}
+    >
+      <Node_create_proj_form_error_lead />
+      <Node_create_proj_form_error_message />
+    </Part_shadcn_stack>
+  )
+})
+
 /** Node "create-proj-submit" · part console-action-btn · pages/workspace.json */
 const Node_create_proj_submit = memo(function Node_create_proj_submit() {
   const t = useT(i18n)
   const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep3']
+  const bind_disabled = useSelect(store_ui, sel_ui_dialogBusy)
+  const bind_ariaBusy = useSelect(store_ui, sel_ui_dialogBusy)
   if (!cond_0) return null
   return (
     <Part_console_action_btn
@@ -1414,6 +1449,8 @@ const Node_create_proj_submit = memo(function Node_create_proj_submit() {
       variant={'primary'}
       type={'submit'}
       testId={'create-project-submit-btn'}
+      disabled={bind_disabled}
+      ariaBusy={bind_ariaBusy}
     />
   )
 })
@@ -1452,6 +1489,7 @@ const Node_create_proj_form = memo(function Node_create_proj_form() {
       <Node_wizard_step_1_pane />
       <Node_wizard_step_2_pane />
       <Node_wizard_step_3_pane />
+      <Node_create_proj_form_error />
       <Node_create_proj_submit />
     </Part_console_form_box>
   )

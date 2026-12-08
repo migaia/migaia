@@ -64,6 +64,8 @@ const sel_ui_govShipChannel = (s: IState_ui) => s.govShipChannel
 const sel_ui_govShipChangelog = (s: IState_ui) => s.govShipChangelog
 const sel_ui_govShipDiff = (s: IState_ui) => s.govShipDiff
 const sel_ui_govShipSummary = (s: IState_ui) => s.govShipSummary
+const sel_ui_dialogError = (s: IState_ui) => s.dialogError
+const sel_ui_dialogBusy = (s: IState_ui) => s.dialogBusy
 const sel_ui_govShipOpen = (s: IState_ui) => s.govShipOpen
 
 /** Node "governance-head-title" · part shadcn:heading · pages/governance.json */
@@ -2085,21 +2087,50 @@ const Node_gov_ship_upgrade_summary = memo(function Node_gov_ship_upgrade_summar
   )
 })
 
-/** Node "gov-ship-error" · part shadcn:text · pages/governance.json */
+/** Node "gov-ship-error-lead" · part shadcn:text · pages/governance.json */
+const Node_gov_ship_error_lead = memo(function Node_gov_ship_error_lead() {
+  const t = useT(i18n)
+  return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
+})
+
+/** Node "gov-ship-error-message" · part shadcn:text · pages/governance.json */
+const Node_gov_ship_error_message = memo(function Node_gov_ship_error_message() {
+  const bind_text = useSelect(store_ui, sel_ui_dialogError)
+  return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+})
+
+const ATTRS_gov_ship_error = { role: 'alert' } as const
+/** Node "gov-ship-error" · part shadcn:stack · pages/governance.json */
 const Node_gov_ship_error = memo(function Node_gov_ship_error() {
-  const bind_text = useSelect(store_ui, sel_ui_dialogSlugError)
-  return <Part_shadcn_text text={bind_text} className={'text-xs text-[var(--danger)]'} />
+  const cond_0 = useSelect(store_ui, sel_ui_dialogError)
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      gap={'3'}
+      align={'start'}
+      attrs={ATTRS_gov_ship_error}
+      className={'ts-alert'}
+    >
+      <Node_gov_ship_error_lead />
+      <Node_gov_ship_error_message />
+    </Part_shadcn_stack>
+  )
 })
 
 /** Node "gov-ship-submit" · part console-action-btn · pages/governance.json */
 const Node_gov_ship_submit = memo(function Node_gov_ship_submit() {
   const t = useT(i18n)
+  const bind_disabled = useSelect(store_ui, sel_ui_dialogBusy)
+  const bind_ariaBusy = useSelect(store_ui, sel_ui_dialogBusy)
   return (
     <Part_console_action_btn
       label={t('console:gov.shipConfirmBtn')}
       variant={'primary'}
       type={'submit'}
       testId={'gov-confirm-ship-btn'}
+      disabled={bind_disabled}
+      ariaBusy={bind_ariaBusy}
     />
   )
 })

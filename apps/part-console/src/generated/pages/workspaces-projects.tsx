@@ -61,6 +61,8 @@ const sel_forms_copyTargetTitle = (s: IState_forms) => s.copyTargetTitle
 const sel_ui_dialogNameError = (s: IState_ui) => s.dialogNameError
 const sel_forms_copyTargetProject = (s: IState_forms) => s.copyTargetProject
 const sel_ui_dialogSlugError = (s: IState_ui) => s.dialogSlugError
+const sel_ui_dialogError = (s: IState_ui) => s.dialogError
+const sel_ui_dialogBusy = (s: IState_ui) => s.dialogBusy
 const sel_ui_copyProjOpen = (s: IState_ui) => s.copyProjOpen
 const sel_ui_linkLocalDir = (s: IState_ui) => s.linkLocalDir
 const sel_ui_linkLocalMetaDir = (s: IState_ui) => s.linkLocalMetaDir
@@ -1930,15 +1932,50 @@ const Node_copy_proj_slug = memo(function Node_copy_proj_slug() {
   )
 })
 
+/** Node "copy-proj-form-error-lead" · part shadcn:text · pages/workspaces-projects.json */
+const Node_copy_proj_form_error_lead = memo(function Node_copy_proj_form_error_lead() {
+  const t = useT(i18n)
+  return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
+})
+
+/** Node "copy-proj-form-error-message" · part shadcn:text · pages/workspaces-projects.json */
+const Node_copy_proj_form_error_message = memo(function Node_copy_proj_form_error_message() {
+  const bind_text = useSelect(store_ui, sel_ui_dialogError)
+  return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+})
+
+const ATTRS_copy_proj_form_error = { role: 'alert' } as const
+/** Node "copy-proj-form-error" · part shadcn:stack · pages/workspaces-projects.json */
+const Node_copy_proj_form_error = memo(function Node_copy_proj_form_error() {
+  const cond_0 = useSelect(store_ui, sel_ui_dialogError)
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      gap={'3'}
+      align={'start'}
+      attrs={ATTRS_copy_proj_form_error}
+      className={'ts-alert'}
+    >
+      <Node_copy_proj_form_error_lead />
+      <Node_copy_proj_form_error_message />
+    </Part_shadcn_stack>
+  )
+})
+
 /** Node "copy-proj-submit" · part console-action-btn · pages/workspaces-projects.json */
 const Node_copy_proj_submit = memo(function Node_copy_proj_submit() {
   const t = useT(i18n)
+  const bind_disabled = useSelect(store_ui, sel_ui_dialogBusy)
+  const bind_ariaBusy = useSelect(store_ui, sel_ui_dialogBusy)
   return (
     <Part_console_action_btn
       label={t('console:project.copySubmitBtn')}
       variant={'primary'}
       type={'submit'}
       testId={'copy-project-submit-btn'}
+      disabled={bind_disabled}
+      ariaBusy={bind_ariaBusy}
     />
   )
 })
@@ -1979,6 +2016,7 @@ const Node_copy_proj_form = memo(function Node_copy_proj_form() {
       <Node_copy_proj_ws_picker />
       <Node_copy_proj_title />
       <Node_copy_proj_slug />
+      <Node_copy_proj_form_error />
       <Node_copy_proj_submit />
     </Part_console_form_box>
   )
@@ -2542,6 +2580,37 @@ const Node_sync_conflict_list = memo(function Node_sync_conflict_list() {
   )
 })
 
+/** Node "sync-conflict-error-lead" · part shadcn:text · pages/workspaces-projects.json */
+const Node_sync_conflict_error_lead = memo(function Node_sync_conflict_error_lead() {
+  const t = useT(i18n)
+  return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
+})
+
+/** Node "sync-conflict-error-message" · part shadcn:text · pages/workspaces-projects.json */
+const Node_sync_conflict_error_message = memo(function Node_sync_conflict_error_message() {
+  const bind_text = useSelect(store_ui, sel_ui_dialogError)
+  return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+})
+
+const ATTRS_sync_conflict_error = { role: 'alert' } as const
+/** Node "sync-conflict-error" · part shadcn:stack · pages/workspaces-projects.json */
+const Node_sync_conflict_error = memo(function Node_sync_conflict_error() {
+  const cond_0 = useSelect(store_ui, sel_ui_dialogError)
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      gap={'3'}
+      align={'start'}
+      attrs={ATTRS_sync_conflict_error}
+      className={'ts-alert'}
+    >
+      <Node_sync_conflict_error_lead />
+      <Node_sync_conflict_error_message />
+    </Part_shadcn_stack>
+  )
+})
+
 /** Node "sync-conflict-cancel-btn" · part console-action-btn · pages/workspaces-projects.json */
 const Node_sync_conflict_cancel_btn = memo(function Node_sync_conflict_cancel_btn() {
   const t = useT(i18n)
@@ -2582,6 +2651,8 @@ const Node_sync_conflict_confirm_btn = memo(function Node_sync_conflict_confirm_
       mountedRef.current = false
     }
   }, [])
+  const bind_disabled = useSelect(store_ui, sel_ui_dialogBusy)
+  const bind_ariaBusy = useSelect(store_ui, sel_ui_dialogBusy)
   const genRef_press = useRef(0)
   const onPress = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_press.current
@@ -2598,6 +2669,8 @@ const Node_sync_conflict_confirm_btn = memo(function Node_sync_conflict_confirm_
       label={t('console:sync.confirmBtn')}
       variant={'primary'}
       testId={'sync-conflict-confirm-btn'}
+      disabled={bind_disabled}
+      ariaBusy={bind_ariaBusy}
       onPress={onPress}
     />
   )
@@ -2620,6 +2693,7 @@ const Node_project_sync_conflict_dialog_body = memo(
       <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
         <Node_sync_conflict_locked_note />
         <Node_sync_conflict_list />
+        <Node_sync_conflict_error />
         <Node_sync_conflict_actions />
       </Part_shadcn_stack>
     )

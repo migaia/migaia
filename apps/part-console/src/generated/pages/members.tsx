@@ -4,14 +4,16 @@ import { useT, useSelect, useStoreInstance } from '@migaia/part-plugin-react/run
 import {
   i18n,
   useDerive_shell_view,
-  run_open_dialog,
   useStore_forms,
   store_ui,
+  run_open_dialog,
   type IState_ui,
   useDerive_members_outbox_view,
   run_open_edit_role,
   run_open_edit_grant,
   run_confirm_open,
+  run_invite_resend,
+  useDerive_invites_view,
   run_set_member_role,
   run_close_dialog_if_ok,
   run_close_dialog,
@@ -35,17 +37,27 @@ import { ShadcnDialogHeader as Part_shadcn_dialog_header } from '@migaia/part-pl
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
 import { ShadcnDialogContent as Part_shadcn_dialog_content } from '@migaia/part-plugin-shadcn/parts/dialog-content'
 import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/parts/dialog'
+import { ShadcnLabel as Part_shadcn_label } from '@migaia/part-plugin-shadcn/parts/label'
+import { ShadcnSelectTrigger as Part_shadcn_select_trigger } from '@migaia/part-plugin-shadcn/parts/select-trigger'
+import { ShadcnSelectItem as Part_shadcn_select_item } from '@migaia/part-plugin-shadcn/parts/select-item'
+import { ShadcnSelectContent as Part_shadcn_select_content } from '@migaia/part-plugin-shadcn/parts/select-content'
+import { ShadcnSelect as Part_shadcn_select } from '@migaia/part-plugin-shadcn/parts/select'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_ui_searchQuery = (s: IState_ui) => s.searchQuery
 const sel_ui_roleFilter = (s: IState_ui) => s.roleFilter
+const sel_ui_inviteResending = (s: IState_ui) => s.inviteResending
 const sel_ui_selectedMemberName = (s: IState_ui) => s.selectedMemberName
 const sel_ui_selectedMemberRole = (s: IState_ui) => s.selectedMemberRole
+const sel_ui_dialogError = (s: IState_ui) => s.dialogError
+const sel_ui_dialogBusy = (s: IState_ui) => s.dialogBusy
 const sel_ui_editRoleOpen = (s: IState_ui) => s.editRoleOpen
 const sel_ui_grantWorkspaceId = (s: IState_ui) => s.grantWorkspaceId
 const sel_ui_grantAccess = (s: IState_ui) => s.grantAccess
 const sel_ui_editGrantOpen = (s: IState_ui) => s.editGrantOpen
 const sel_forms_inviteEmail = (s: IState_forms) => s.inviteEmail
+const sel_ui_inviteEmailError = (s: IState_ui) => s.inviteEmailError
+const sel_forms_inviteRole = (s: IState_forms) => s.inviteRole
 const sel_ui_inviteMemberOpen = (s: IState_ui) => s.inviteMemberOpen
 
 /** Node "members-head-title" · part shadcn:heading · pages/members.json */
@@ -80,6 +92,10 @@ const Node_members_invite_btn = memo(function Node_members_invite_btn() {
     async (_detail?: unknown) => {
       const __gen = ++genRef_press.current
       try {
+        store_forms.setField('inviteEmail', '')
+        store_forms.setField('inviteRole', 'member')
+        store_ui.setField('inviteEmailError', '')
+        store_ui.setField('dialogError', '')
         await run_open_dialog({ dialog: 'inviteMemberOpen' }, { forms: store_forms })
         if (!mountedRef.current || genRef_press.current !== __gen) return
       } catch (__unhandled) {
@@ -426,6 +442,183 @@ const Node_members_list = memo(function Node_members_list() {
   )
 })
 
+/** Node "members-invites-title" · part shadcn:heading · pages/members.json */
+const Node_members_invites_title = memo(function Node_members_invites_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_heading level={'3'} text={t('console:member.invitesTitle')} />
+})
+
+/** Node "invite-row-summary" · part shadcn:text · pages/members.json */
+const Node_invite_row_summary = memo(function Node_invite_row_summary(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const bind_text = (item as any)?.['summary']
+  return <Part_shadcn_text text={bind_text} className={'member-row-summary'} />
+})
+
+/** Node "invite-resend-btn" · part console-action-btn · pages/members.json */
+const Node_invite_resend_btn = memo(function Node_invite_resend_btn(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const bind_disabled = useSelect(store_ui, sel_ui_inviteResending)
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_invite_resend({ value: (item as any)?.['id'] })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_console_action_btn
+      label={t('console:member.inviteResendBtn')}
+      variant={'ghost'}
+      size={'sm'}
+      testId={'invite-resend-btn'}
+      disabled={bind_disabled}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "invite-revoke-btn" · part console-action-btn · pages/members.json */
+const Node_invite_revoke_btn = memo(function Node_invite_revoke_btn(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_confirm_open({
+          kind: 'revokeInvite',
+          value: (item as any)?.['id'],
+          name: (item as any)?.['email']
+        })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_console_action_btn
+      label={t('console:member.inviteRevokeBtn')}
+      variant={'ghost'}
+      size={'sm'}
+      testId={'invite-revoke-btn'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "invite-row-actions" · part shadcn:stack · pages/members.json */
+const Node_invite_row_actions = memo(function Node_invite_row_actions(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack direction={'row'} align={'center'} gap={'2'}>
+      <Node_invite_resend_btn item={item} itemIndex={itemIndex} />
+      <Node_invite_revoke_btn item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+const ATTRS_invite_row = { role: 'listitem' } as const
+/** Node "invite-row" · part shadcn:stack · pages/members.json */
+const Node_invite_row = memo(function Node_invite_row(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      align={'center'}
+      justify={'between'}
+      gap={'4'}
+      attrs={ATTRS_invite_row}
+      className={'member-row px-[14px] py-[10px] border-b border-[var(--line-soft)]'}
+    >
+      <Node_invite_row_summary item={item} itemIndex={itemIndex} />
+      <Node_invite_row_actions item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "members-invites-list" · part shadcn:stack · pages/members.json */
+const Node_members_invites_list = memo(function Node_members_invites_list() {
+  const t = useT(i18n)
+  const attr_aria_label = t('console:member.invitesTitle')
+  const attrs = useMemo(() => ({ role: 'list', 'aria-label': attr_aria_label }), [attr_aria_label])
+  const tplRows = (useDerive_invites_view() as any)?.['inviteRows']
+  return (
+    <Part_shadcn_stack gap={'0'} attrs={attrs} className={'member-list'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_invite_row
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "members-invites" · part shadcn:stack · pages/members.json */
+const Node_members_invites = memo(function Node_members_invites() {
+  const cond_0 = (useDerive_invites_view() as any)?.['hasInvites']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack gap={'2'} className={'member-invites'}>
+      <Node_members_invites_title />
+      <Node_members_invites_list />
+    </Part_shadcn_stack>
+  )
+})
+
 /** Node "members-empty-title" · part shadcn:heading · pages/members.json */
 const Node_members_empty_title = memo(function Node_members_empty_title() {
   const t = useT(i18n)
@@ -521,15 +714,50 @@ const Node_members_role_picker = memo(function Node_members_role_picker() {
   )
 })
 
+/** Node "members-role-form-error-lead" · part shadcn:text · pages/members.json */
+const Node_members_role_form_error_lead = memo(function Node_members_role_form_error_lead() {
+  const t = useT(i18n)
+  return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
+})
+
+/** Node "members-role-form-error-message" · part shadcn:text · pages/members.json */
+const Node_members_role_form_error_message = memo(function Node_members_role_form_error_message() {
+  const bind_text = useSelect(store_ui, sel_ui_dialogError)
+  return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+})
+
+const ATTRS_members_role_form_error = { role: 'alert' } as const
+/** Node "members-role-form-error" · part shadcn:stack · pages/members.json */
+const Node_members_role_form_error = memo(function Node_members_role_form_error() {
+  const cond_0 = useSelect(store_ui, sel_ui_dialogError)
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      gap={'3'}
+      align={'start'}
+      attrs={ATTRS_members_role_form_error}
+      className={'ts-alert'}
+    >
+      <Node_members_role_form_error_lead />
+      <Node_members_role_form_error_message />
+    </Part_shadcn_stack>
+  )
+})
+
 /** Node "members-role-submit" · part console-action-btn · pages/members.json */
 const Node_members_role_submit = memo(function Node_members_role_submit() {
   const t = useT(i18n)
+  const bind_disabled = useSelect(store_ui, sel_ui_dialogBusy)
+  const bind_ariaBusy = useSelect(store_ui, sel_ui_dialogBusy)
   return (
     <Part_console_action_btn
       label={t('console:member.saveRoleBtn')}
       variant={'primary'}
       type={'submit'}
       testId={'member-save-role-btn'}
+      disabled={bind_disabled}
+      ariaBusy={bind_ariaBusy}
     />
   )
 })
@@ -560,6 +788,7 @@ const Node_members_role_form = memo(function Node_members_role_form() {
     <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
       <Node_members_role_target />
       <Node_members_role_picker />
+      <Node_members_role_form_error />
       <Node_members_role_submit />
     </Part_console_form_box>
   )
@@ -644,9 +873,60 @@ const Node_members_grant_target = memo(function Node_members_grant_target() {
   return <Part_shadcn_text text={bind_text} />
 })
 
-/** Node "members-grant-ws-field" · part console-auth-field · pages/members.json */
-const Node_members_grant_ws_field = memo(function Node_members_grant_ws_field() {
+/** Node "members-grant-ws-label" · part shadcn:label · pages/members.json */
+const Node_members_grant_ws_label = memo(function Node_members_grant_ws_label() {
   const t = useT(i18n)
+  return (
+    <Part_shadcn_label
+      text={t('console:member.workspaceIdLabel')}
+      htmlFor={'member-grant-ws-select'}
+    />
+  )
+})
+
+/** Node "members-grant-ws-trigger" · part shadcn:select-trigger · pages/members.json */
+const Node_members_grant_ws_trigger = memo(function Node_members_grant_ws_trigger() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_select_trigger
+      placeholder={t('console:member.workspaceIdPlaceholder')}
+      testId={'member-grant-ws-select'}
+      id={'member-grant-ws-select'}
+    />
+  )
+})
+
+/** Node "members-grant-ws-option" · part shadcn:select-item · pages/members.json */
+const Node_members_grant_ws_option = memo(function Node_members_grant_ws_option(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const bind_value = (item as any)?.['id']
+  const bind_text = (item as any)?.['label']
+  return <Part_shadcn_select_item value={bind_value} text={bind_text} />
+})
+
+/** Node "members-grant-ws-options" · part shadcn:select-content · pages/members.json */
+const Node_members_grant_ws_options = memo(function Node_members_grant_ws_options() {
+  const tplRows = (useDerive_members_outbox_view() as any)?.['grantWorkspaceOptions']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_members_grant_ws_option
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "members-grant-ws-select" · part shadcn:select · pages/members.json */
+const Node_members_grant_ws_select = memo(function Node_members_grant_ws_select() {
   const bind_value = useSelect(store_ui, sel_ui_grantWorkspaceId)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
@@ -656,13 +936,20 @@ const Node_members_grant_ws_field = memo(function Node_members_grant_ws_field() 
     }
   }, [])
   return (
-    <Part_console_auth_field
-      fieldId={'member-grant-ws-input'}
-      label={t('console:member.workspaceIdLabel')}
-      placeholder={t('console:member.workspaceIdPlaceholder')}
-      value={bind_value}
-      onChange={onChange}
-    />
+    <Part_shadcn_select value={bind_value} onChange={onChange}>
+      <Node_members_grant_ws_trigger />
+      <Node_members_grant_ws_options />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "members-grant-ws-field" · part shadcn:stack · pages/members.json */
+const Node_members_grant_ws_field = memo(function Node_members_grant_ws_field() {
+  return (
+    <Part_shadcn_stack gap={'1'}>
+      <Node_members_grant_ws_label />
+      <Node_members_grant_ws_select />
+    </Part_shadcn_stack>
   )
 })
 
@@ -711,15 +998,52 @@ const Node_members_grant_access_picker = memo(function Node_members_grant_access
   )
 })
 
+/** Node "members-grant-form-error-lead" · part shadcn:text · pages/members.json */
+const Node_members_grant_form_error_lead = memo(function Node_members_grant_form_error_lead() {
+  const t = useT(i18n)
+  return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
+})
+
+/** Node "members-grant-form-error-message" · part shadcn:text · pages/members.json */
+const Node_members_grant_form_error_message = memo(
+  function Node_members_grant_form_error_message() {
+    const bind_text = useSelect(store_ui, sel_ui_dialogError)
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+  }
+)
+
+const ATTRS_members_grant_form_error = { role: 'alert' } as const
+/** Node "members-grant-form-error" · part shadcn:stack · pages/members.json */
+const Node_members_grant_form_error = memo(function Node_members_grant_form_error() {
+  const cond_0 = useSelect(store_ui, sel_ui_dialogError)
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      gap={'3'}
+      align={'start'}
+      attrs={ATTRS_members_grant_form_error}
+      className={'ts-alert'}
+    >
+      <Node_members_grant_form_error_lead />
+      <Node_members_grant_form_error_message />
+    </Part_shadcn_stack>
+  )
+})
+
 /** Node "members-grant-submit" · part console-action-btn · pages/members.json */
 const Node_members_grant_submit = memo(function Node_members_grant_submit() {
   const t = useT(i18n)
+  const bind_disabled = useSelect(store_ui, sel_ui_dialogBusy)
+  const bind_ariaBusy = useSelect(store_ui, sel_ui_dialogBusy)
   return (
     <Part_console_action_btn
       label={t('console:member.grantBtn')}
       variant={'primary'}
       type={'submit'}
       testId={'member-grant-submit-btn'}
+      disabled={bind_disabled}
+      ariaBusy={bind_ariaBusy}
     />
   )
 })
@@ -792,6 +1116,7 @@ const Node_members_grant_form = memo(function Node_members_grant_form() {
       <Node_members_grant_target />
       <Node_members_grant_ws_field />
       <Node_members_grant_access_picker />
+      <Node_members_grant_form_error />
       <Node_members_grant_actions />
     </Part_console_form_box>
   )
@@ -875,10 +1200,12 @@ const Node_invite_email_field = memo(function Node_invite_email_field() {
   const t = useT(i18n)
   const store_forms = useStore_forms()
   const bind_value = useSelect(store_forms, sel_forms_inviteEmail)
+  const bind_error = useSelect(store_ui, sel_ui_inviteEmailError)
   const onChange = useCallback(
     async (detail?: unknown) => {
       try {
         store_forms.setField('inviteEmail', detail)
+        store_ui.setField('inviteEmailError', '')
       } catch (__unhandled) {
         reportAppError(__unhandled, i18n)
       }
@@ -891,8 +1218,137 @@ const Node_invite_email_field = memo(function Node_invite_email_field() {
       type={'email'}
       label={t('console:members.emailLabel')}
       placeholder={t('console:members.emailExample')}
+      required={true}
+      autoFocus={true}
+      value={bind_value}
+      error={bind_error}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "invite-role-label" · part shadcn:text · pages/members.json */
+const Node_invite_role_label = memo(function Node_invite_role_label() {
+  const t = useT(i18n)
+  return <Part_shadcn_text text={t('console:members.roleLabel')} className={'ts-field-label'} />
+})
+
+/** Node "invite-role-picker-segment" · part shadcn:segment · pages/members.json */
+const Node_invite_role_picker_segment = memo(function Node_invite_role_picker_segment(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const bind_value = (item as any)?.['id']
+  const bind_text = (item as any)?.['label']
+  return <Part_shadcn_segment value={bind_value} text={bind_text} />
+})
+
+/** Node "invite-role-picker" · part shadcn:segmented · pages/members.json */
+const Node_invite_role_picker = memo(function Node_invite_role_picker() {
+  const t = useT(i18n)
+  const store_forms = useStore_forms()
+  const bind_value = useSelect(store_forms, sel_forms_inviteRole)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_forms.setField('inviteRole', detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  const tplRows = (useDerive_invites_view() as any)?.['inviteRoleOptions']
+  return (
+    <Part_shadcn_segmented
+      ariaLabel={t('console:members.roleLabel')}
       value={bind_value}
       onChange={onChange}
+    >
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_invite_role_picker_segment
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_segmented>
+  )
+})
+
+/** Node "invite-role-field" · part shadcn:stack · pages/members.json */
+const Node_invite_role_field = memo(function Node_invite_role_field() {
+  return (
+    <Part_shadcn_stack gap={'2'}>
+      <Node_invite_role_label />
+      <Node_invite_role_picker />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "invite-error-lead" · part shadcn:text · pages/members.json */
+const Node_invite_error_lead = memo(function Node_invite_error_lead() {
+  const t = useT(i18n)
+  return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
+})
+
+/** Node "invite-error-message" · part shadcn:text · pages/members.json */
+const Node_invite_error_message = memo(function Node_invite_error_message() {
+  const bind_text = useSelect(store_ui, sel_ui_dialogError)
+  return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+})
+
+const ATTRS_invite_error = { role: 'alert' } as const
+/** Node "invite-error" · part shadcn:stack · pages/members.json */
+const Node_invite_error = memo(function Node_invite_error() {
+  const cond_0 = useSelect(store_ui, sel_ui_dialogError)
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      gap={'3'}
+      align={'start'}
+      attrs={ATTRS_invite_error}
+      className={'ts-alert'}
+    >
+      <Node_invite_error_lead />
+      <Node_invite_error_message />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "invite-cancel-btn" · part console-action-btn · pages/members.json */
+const Node_invite_cancel_btn = memo(function Node_invite_cancel_btn() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const bind_disabled = useSelect(store_ui, sel_ui_dialogBusy)
+  const genRef_press = useRef(0)
+  const onPress = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_press.current
+    try {
+      await run_close_dialog({ dialog: 'inviteMemberOpen' })
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_console_action_btn
+      label={t('console:delivery.cancel')}
+      variant={'ghost'}
+      type={'button'}
+      disabled={bind_disabled}
+      onPress={onPress}
     />
   )
 })
@@ -900,12 +1356,27 @@ const Node_invite_email_field = memo(function Node_invite_email_field() {
 /** Node "invite-submit-btn" · part console-action-btn · pages/members.json */
 const Node_invite_submit_btn = memo(function Node_invite_submit_btn() {
   const t = useT(i18n)
+  const bind_disabled = useSelect(store_ui, sel_ui_dialogBusy)
+  const bind_ariaBusy = useSelect(store_ui, sel_ui_dialogBusy)
   return (
     <Part_console_action_btn
       label={t('console:member.inviteBtn')}
       variant={'primary'}
       type={'submit'}
+      testId={'invite-submit-btn'}
+      disabled={bind_disabled}
+      ariaBusy={bind_ariaBusy}
     />
+  )
+})
+
+/** Node "invite-actions" · part shadcn:stack · pages/members.json */
+const Node_invite_actions = memo(function Node_invite_actions() {
+  return (
+    <Part_shadcn_stack direction={'row'} gap={'2'} justify={'end'} className={'ts-dialog-f'}>
+      <Node_invite_cancel_btn />
+      <Node_invite_submit_btn />
+    </Part_shadcn_stack>
   )
 })
 
@@ -926,8 +1397,6 @@ const Node_members_invite_form = memo(function Node_members_invite_form() {
       try {
         await run_invite_member(detail, { forms: store_forms })
         if (!mountedRef.current || genRef_submit.current !== __gen) return
-        await run_close_dialog({ dialog: 'inviteMemberOpen' })
-        if (!mountedRef.current || genRef_submit.current !== __gen) return
       } catch (__unhandled) {
         if (!mountedRef.current || genRef_submit.current !== __gen) return
         reportAppError(__unhandled, i18n)
@@ -938,7 +1407,9 @@ const Node_members_invite_form = memo(function Node_members_invite_form() {
   return (
     <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
       <Node_invite_email_field />
-      <Node_invite_submit_btn />
+      <Node_invite_role_field />
+      <Node_invite_error />
+      <Node_invite_actions />
     </Part_console_form_box>
   )
 })
@@ -1000,6 +1471,7 @@ const Node_members_content = memo(function Node_members_content() {
       <Node_members_head />
       <Node_members_toolbar />
       <Node_members_list />
+      <Node_members_invites />
       <Node_members_empty />
       <Node_members_role_dialog />
       <Node_members_grant_dialog />

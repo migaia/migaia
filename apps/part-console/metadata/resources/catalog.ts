@@ -45,6 +45,8 @@ const IDEMPOTENT_COMMANDS: ReadonlySet<string> = new Set([
   'org.createTenant',
   'org.renameTenant',
   'org.invite',
+  'org.resendInvite',
+  'org.revokeInvite',
   'org.acceptInvite',
   'org.setMemberRole',
   'org.removeMember',
@@ -275,6 +277,18 @@ export async function fetchMembers(params?: {
     await postCommand(`/api/t/${encodeURIComponent(tenant)}/cmd/org.members`, {}),
     'items'
   )
+}
+
+/** Lists the pending invitations of the tenant (`org.listInvites`), every page. */
+export async function fetchInvites(params?: {
+  readonly tenant?: string
+}): Promise<readonly unknown[]> {
+  /** Resolved tenant id. */
+  const tenant = params?.tenant || routeCoords().tenant || ''
+  if (tenant === '') return []
+  return fetchAllPages(`/api/t/${encodeURIComponent(tenant)}/cmd/org.listInvites`, {
+    status: 'pending'
+  })
 }
 
 /** Lists versioned presets visible to the active tenant. */
@@ -670,6 +684,7 @@ export default defineResource({
     projects: 'fetchProjects',
     shelvedProjects: 'fetchShelvedProjects',
     members: 'fetchMembers',
+    invites: 'fetchInvites',
     presets: 'fetchPresets',
     governance: 'fetchGovernanceAssets',
     materials: 'fetchMaterials',
@@ -690,6 +705,7 @@ export default defineResource({
     projects: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     shelvedProjects: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     members: { input: 'catalog-scope-query', output: 'catalog-list-result' },
+    invites: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     presets: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     governance: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     materials: { input: 'catalog-scope-query', output: 'catalog-list-result' },
@@ -710,6 +726,7 @@ export default defineResource({
     'projects',
     'shelvedProjects',
     'members',
+    'invites',
     'presets',
     'governance',
     'materials',
@@ -728,6 +745,8 @@ export default defineResource({
       'projects',
       'shelvedProjects',
       'members',
+      'invites',
+      'invites',
       'presets',
       'materials',
       'builds',
