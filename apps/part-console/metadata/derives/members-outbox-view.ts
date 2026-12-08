@@ -3,6 +3,7 @@ import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import type { ITianshuSegmentOption, ITianshuTableColumn } from '@migaia/part-plugin-shadcn'
 import { formatRelativeTime } from '../helpers/format.ts'
+import { parseMe } from '../helpers/shell-parse.ts'
 import { tConsole } from '../messages/console.ts'
 
 type IRowCol = ITianshuTableColumn<Record<string, unknown>>
@@ -23,6 +24,13 @@ export function computeMembersOutboxView(stores: {
     .toLowerCase()
   const roleFilter = String(stores.ui.roleFilter ?? 'all')
   const c = stores.catalog
+  /** Signed-in user record. */
+  const me = parseMe(c.me)
+  /** Signed-in user id; after a reload only the loaded user record has it. */
+  const self = String(stores.session.userId ?? '') || me.userId
+  /** Whether the signed-in user owns the open organization (only owners may remove owners). */
+  const isOwner =
+    me.tenants.find((t) => t.id === String(stores.session.activeTenant ?? ''))?.role === 'owner'
 
   const memberRows = asRecords(c.members)
     .map((m, i) => {
@@ -58,6 +66,11 @@ export function computeMembersOutboxView(stores: {
         role,
         roleLabel,
         summary,
+        /**
+         * Not oneself (one leaves instead), and an owner only by an owner: the service refuses
+         * both.
+         */
+        canRemove: principal !== self && (role !== 'owner' || isOwner),
         status: typeof m.status === 'string' ? m.status : 'active'
       }
     })

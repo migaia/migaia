@@ -460,10 +460,14 @@
                           "press": {
                             "steps": [
                               {
-                                "effect": "gov-delete-asset",
+                                "effect": "confirm-open",
                                 "args": {
+                                  "kind": "deleteAsset",
                                   "value": {
                                     "$item": "key"
+                                  },
+                                  "name": {
+                                    "$item": "name"
                                   },
                                   "scope": {
                                     "$item": "definedAt"

@@ -17,12 +17,20 @@ function shortBuildId(rawId: unknown, index: number): string {
   return trimmed.length > 10 ? shortBuildToken(trimmed) : trimmed
 }
 
-/** Localizes build environment tokens (`dev`/`staging`/`prod`). */
-function localizeEnv(raw: unknown, locale: string): string {
-  const v = typeof raw === 'string' ? raw.toLowerCase() : 'staging'
-  if (v === 'prod' || v === 'production') return tConsole(locale, 'builds.envProd')
-  if (v === 'dev' || v === 'development') return tConsole(locale, 'builds.envDev')
-  return tConsole(locale, 'builds.envStaging')
+/** Environments serving a build (`envs` from the build list), localized and joined; none says so. */
+function localizeEnvs(raw: unknown, locale: string): string {
+  /** Environment names. */
+  const envs = Array.isArray(raw) ? (raw as readonly unknown[]) : []
+  if (envs.length === 0) return tConsole(locale, 'builds.envNone')
+  return envs
+    .map((v) =>
+      v === 'prod'
+        ? tConsole(locale, 'builds.envProd')
+        : v === 'dev'
+          ? tConsole(locale, 'builds.envDev')
+          : tConsole(locale, 'builds.envStaging')
+    )
+    .join(tConsole(locale, 'gov.listSeparator'))
 }
 
 /** Localizes build status tokens (`succeeded`/`failed`/`running`/`queued`). */
@@ -50,7 +58,7 @@ export function computeBuildsAuditView(stores: {
     .map((b, i) => ({
       id: typeof b.id === 'string' ? b.id : `build-${i}`,
       shortId: shortBuildId(b.id, i),
-      env: localizeEnv(b.env, locale),
+      env: localizeEnvs(b.envs, locale),
       status: localizeBuildStatus(b.status, locale),
       rawStatus: typeof b.status === 'string' ? b.status.toLowerCase() : 'succeeded',
       logs: tConsole(locale, 'builds.logsAction'),

@@ -1,0 +1,194 @@
+{
+  "id": "confirm-action-dialog",
+  "root": {
+    "id": "confirm-action-modal",
+    "part": "shadcn:dialog",
+    "when": {
+      "store": "ui",
+      "select": "confirmOpen"
+    },
+    "bind": {
+      "open": {
+        "store": "ui",
+        "select": "confirmOpen"
+      }
+    },
+    "on": {
+      "openChange": {
+        "steps": [
+          {
+            "effect": "close-dialog",
+            "args": {
+              "dialog": "confirmOpen"
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "id": "confirm-action-content",
+        "part": "shadcn:dialog-content",
+        "className": "ts-dialog",
+        "data": {
+          "testid": "confirm-action-dialog"
+        },
+        "children": [
+          {
+            "id": "confirm-action-header",
+            "part": "shadcn:dialog-header",
+            "className": "ts-dialog-h",
+            "children": [
+              {
+                "id": "confirm-action-title",
+                "part": "shadcn:dialog-title",
+                "bind": {
+                  "text": {
+                    "derive": "confirm-view",
+                    "select": "title"
+                  }
+                }
+              },
+              {
+                "id": "confirm-action-description",
+                "part": "shadcn:dialog-description",
+                "bind": {
+                  "text": {
+                    "derive": "confirm-view",
+                    "select": "message"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "confirm-action-body",
+            "part": "shadcn:stack",
+            "className": "ts-dialog-b",
+            "props": {
+              "gap": "0"
+            },
+            "children": [
+              {
+                "id": "confirm-action-error",
+                "part": "shadcn:stack",
+                "className": "ts-alert",
+                "when": {
+                  "store": "ui",
+                  "select": "confirmError"
+                },
+                "aria": {
+                  "role": "alert"
+                },
+                "props": {
+                  "direction": "row",
+                  "gap": "3",
+                  "align": "start"
+                },
+                "children": [
+                  {
+                    "id": "confirm-action-error-lead",
+                    "part": "shadcn:text",
+                    "className": "ts-alert-lead",
+                    "props": {
+                      "text": {
+                        "$t": "console:common.alertLead"
+                      }
+                    }
+                  },
+                  {
+                    "id": "confirm-action-error-message",
+                    "part": "shadcn:text",
+                    "props": {
+                      "variant": "inherit"
+                    },
+                    "bind": {
+                      "text": {
+                        "store": "ui",
+                        "select": "confirmError"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "confirm-action-actions",
+                "part": "shadcn:stack",
+                "className": "ts-dialog-f",
+                "props": {
+                  "direction": "row",
+                  "gap": "2",
+                  "justify": "end"
+                },
+                "children": [
+                  {
+                    "id": "confirm-action-cancel",
+                    "part": "console-action-btn",
+                    "props": {
+                      "label": {
+                        "$t": "console:delivery.cancel"
+                      },
+                      "variant": "ghost",
+                      "type": "button",
+                      "testId": "confirm-action-cancel"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "close-dialog",
+                            "args": {
+                              "dialog": "confirmOpen"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "bind": {
+                      "disabled": {
+                        "store": "ui",
+                        "select": "confirmBusy"
+                      }
+                    }
+                  },
+                  {
+                    "id": "confirm-action-submit",
+                    "part": "console-action-btn",
+                    "props": {
+                      "variant": "danger",
+                      "type": "button",
+                      "testId": "confirm-action-submit"
+                    },
+                    "bind": {
+                      "label": {
+                        "derive": "confirm-view",
+                        "select": "confirmLabel"
+                      },
+                      "disabled": {
+                        "store": "ui",
+                        "select": "confirmBusy"
+                      },
+                      "ariaBusy": {
+                        "store": "ui",
+                        "select": "confirmBusy"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "confirm-run"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

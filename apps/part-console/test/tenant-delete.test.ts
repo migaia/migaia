@@ -182,6 +182,19 @@ describe('who sees the danger zone', () => {
     expect(view('u1', { role: 'owner', personal: true }).canDeleteTenant).toBe(false)
     // A personal space promoted to a team keeps the user's id and cannot be deleted either.
     expect(view('u1', { role: 'owner', personal: false }).canDeleteTenant).toBe(false)
+    // After a reload the session has no user id; the loaded user record still names `u1`.
+    expect(
+      computeHomeView({
+        session: { locale: 'en', activeTenant: 'u1', userId: '' },
+        ui: {},
+        forms: {},
+        catalog: {
+          me: {
+            output: { user: { id: 'u1' }, tenants: [{ id: 'u1', name: 'Me', role: 'owner' }] }
+          }
+        }
+      }).canDeleteTenant
+    ).toBe(false)
   })
 
   it('binds the danger zone to that flag', () => {

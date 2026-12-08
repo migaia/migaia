@@ -12,7 +12,7 @@ import {
   run_gov_open_edit,
   run_gov_open_ship,
   run_gov_preview_ship,
-  run_gov_delete_asset,
+  run_confirm_open,
   useDerive_governance_editor_view,
   run_gov_edit_structured_text,
   run_gov_save_asset,
@@ -481,8 +481,10 @@ const Node_governance_delete_btn = memo(function Node_governance_delete_btn(node
     async (_detail?: unknown) => {
       const __gen = ++genRef_press.current
       try {
-        await run_gov_delete_asset({
+        await run_confirm_open({
+          kind: 'deleteAsset',
           value: (item as any)?.['key'],
+          name: (item as any)?.['name'],
           scope: (item as any)?.['definedAt']
         })
         if (!mountedRef.current || genRef_press.current !== __gen) return

@@ -31,7 +31,7 @@
       "path": "stores/ui.ts",
       "loc": {
         "file": "apps/part-console/metadata/stores/ui.ts",
-        "line": 155,
+        "line": 162,
         "column": 16
       },
       "origin": "project"
@@ -133,7 +133,7 @@
       "path": "derives/members-outbox-view.ts",
       "loc": {
         "file": "apps/part-console/metadata/derives/members-outbox-view.ts",
-        "line": 15,
+        "line": 16,
         "column": 8
       },
       "origin": "project",
@@ -237,7 +237,7 @@
       "path": "derives/project-view.ts",
       "loc": {
         "file": "apps/part-console/metadata/derives/project-view.ts",
-        "line": 33,
+        "line": 38,
         "column": 8
       },
       "origin": "project",
@@ -296,6 +296,19 @@
       "material": "computeGovernanceEditorView"
     },
     {
+      "key": "derive:confirm-view",
+      "kind": "derive",
+      "id": "confirm-view",
+      "path": "derives/confirm-view.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/derives/confirm-view.ts",
+        "line": 46,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "computeConfirmView"
+    },
+    {
       "key": "derive:materials-tokens-view",
       "kind": "derive",
       "id": "materials-tokens-view",
@@ -328,7 +341,7 @@
       "path": "derives/home-view.ts",
       "loc": {
         "file": "apps/part-console/metadata/derives/home-view.ts",
-        "line": 13,
+        "line": 14,
         "column": 8
       },
       "origin": "project",
@@ -341,7 +354,7 @@
       "path": "derives/builds-audit-view.ts",
       "loc": {
         "file": "apps/part-console/metadata/derives/builds-audit-view.ts",
-        "line": 38,
+        "line": 46,
         "column": 8
       },
       "origin": "project",
@@ -354,7 +367,7 @@
       "path": "resources/catalog.ts",
       "loc": {
         "file": "apps/part-console/metadata/resources/catalog.ts",
-        "line": 643,
+        "line": 666,
         "column": 16
       },
       "origin": "project"
@@ -678,19 +691,6 @@
       "material": "runGovPreviewShip"
     },
     {
-      "key": "effect:remove-member",
-      "kind": "effect",
-      "id": "remove-member",
-      "path": "effects/remove-member.ts",
-      "loc": {
-        "file": "apps/part-console/metadata/effects/remove-member.ts",
-        "line": 28,
-        "column": 8
-      },
-      "origin": "project",
-      "material": "runRemoveMember"
-    },
-    {
       "key": "effect:set-theme",
       "kind": "effect",
       "id": "set-theme",
@@ -715,6 +715,19 @@
       },
       "origin": "project",
       "material": "runSetMemberRole"
+    },
+    {
+      "key": "effect:confirm-run",
+      "kind": "effect",
+      "id": "confirm-run",
+      "path": "effects/confirm-run.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/effects/confirm-run.ts",
+        "line": 36,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "runConfirmRun"
     },
     {
       "key": "effect:gov-confirm-ship",
@@ -884,19 +897,6 @@
       },
       "origin": "project",
       "material": "runSelectTenant"
-    },
-    {
-      "key": "effect:rollback-env",
-      "kind": "effect",
-      "id": "rollback-env",
-      "path": "effects/rollback-env.ts",
-      "loc": {
-        "file": "apps/part-console/metadata/effects/rollback-env.ts",
-        "line": 28,
-        "column": 8
-      },
-      "origin": "project",
-      "material": "runRollbackEnv"
     },
     {
       "key": "effect:open-link-folder",
@@ -1237,19 +1237,6 @@
       "material": "runProjTitleChange"
     },
     {
-      "key": "effect:gov-delete-asset",
-      "kind": "effect",
-      "id": "gov-delete-asset",
-      "path": "effects/gov-delete-asset.ts",
-      "loc": {
-        "file": "apps/part-console/metadata/effects/gov-delete-asset.ts",
-        "line": 31,
-        "column": 8
-      },
-      "origin": "project",
-      "material": "runGovDeleteAsset"
-    },
-    {
       "key": "effect:select-map-node",
       "kind": "effect",
       "id": "select-map-node",
@@ -1261,19 +1248,6 @@
       },
       "origin": "project",
       "material": "runSelectMapNode"
-    },
-    {
-      "key": "effect:promote-env",
-      "kind": "effect",
-      "id": "promote-env",
-      "path": "effects/promote-env.ts",
-      "loc": {
-        "file": "apps/part-console/metadata/effects/promote-env.ts",
-        "line": 28,
-        "column": 8
-      },
-      "origin": "project",
-      "material": "runPromoteEnv"
     },
     {
       "key": "effect:set-sync-decision",
@@ -1326,19 +1300,6 @@
       },
       "origin": "project",
       "material": "runAuthLogout"
-    },
-    {
-      "key": "effect:revoke-workspace",
-      "kind": "effect",
-      "id": "revoke-workspace",
-      "path": "effects/revoke-workspace.ts",
-      "loc": {
-        "file": "apps/part-console/metadata/effects/revoke-workspace.ts",
-        "line": 28,
-        "column": 8
-      },
-      "origin": "project",
-      "material": "runRevokeWorkspace"
     },
     {
       "key": "effect:open-governance-kind",
@@ -1547,6 +1508,19 @@
       },
       "origin": "project",
       "material": "runAuthCreatePat"
+    },
+    {
+      "key": "effect:confirm-open",
+      "kind": "effect",
+      "id": "confirm-open",
+      "path": "effects/confirm-open.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/effects/confirm-open.ts",
+        "line": 24,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "runConfirmOpen"
     },
     {
       "key": "effect:validate-copy",
@@ -1801,7 +1775,7 @@
       "path": "helpers/error-messages.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/error-messages.ts",
-        "line": 93,
+        "line": 80,
         "column": 16
       },
       "origin": "project"
@@ -2006,6 +1980,18 @@
       "loc": {
         "file": "apps/part-console/metadata/helpers/client-sync-route.ts",
         "line": 86,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "helper:confirm-kind",
+      "kind": "helper",
+      "id": "confirm-kind",
+      "path": "helpers/confirm-kind.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/helpers/confirm-kind.ts",
+        "line": 32,
         "column": 16
       },
       "origin": "project"
@@ -2263,6 +2249,18 @@
       "origin": "project"
     },
     {
+      "key": "helper:error-keys-account",
+      "kind": "helper",
+      "id": "error-keys-account",
+      "path": "helpers/error-keys-account.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/helpers/error-keys-account.ts",
+        "line": 36,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
       "key": "helper:map-filter",
       "kind": "helper",
       "id": "map-filter",
@@ -2287,6 +2285,18 @@
       "origin": "project"
     },
     {
+      "key": "helper:error-keys-project",
+      "kind": "helper",
+      "id": "error-keys-project",
+      "path": "helpers/error-keys-project.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/helpers/error-keys-project.ts",
+        "line": 38,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
       "key": "helper:rail-ws",
       "kind": "helper",
       "id": "rail-ws",
@@ -2306,6 +2316,18 @@
       "loc": {
         "file": "apps/part-console/metadata/helpers/gov-labels.ts",
         "line": 70,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "helper:confirm-action",
+      "kind": "helper",
+      "id": "confirm-action",
+      "path": "helpers/confirm-action.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/helpers/confirm-action.ts",
+        "line": 95,
         "column": 16
       },
       "origin": "project"
@@ -8639,6 +8661,162 @@
       }
     },
     {
+      "key": "fragment:confirm-action-dialog",
+      "kind": "fragment",
+      "id": "confirm-action-dialog",
+      "path": "fragments/confirm-action-dialog.json",
+      "loc": {
+        "file": "fragments/confirm-action-dialog.json",
+        "line": 1,
+        "pointer": "/"
+      },
+      "origin": "project"
+    },
+    {
+      "key": "node:fragment:confirm-action-dialog/confirm-action-modal",
+      "kind": "node",
+      "id": "fragment:confirm-action-dialog/confirm-action-modal",
+      "path": "fragments/confirm-action-dialog.json",
+      "loc": {
+        "file": "fragments/confirm-action-dialog.json",
+        "line": 3,
+        "column": 3,
+        "pointer": "/root"
+      }
+    },
+    {
+      "key": "node:fragment:confirm-action-dialog/confirm-action-content",
+      "kind": "node",
+      "id": "fragment:confirm-action-dialog/confirm-action-content",
+      "path": "fragments/confirm-action-dialog.json",
+      "loc": {
+        "file": "fragments/confirm-action-dialog.json",
+        "line": 29,
+        "column": 7,
+        "pointer": "/root/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:confirm-action-dialog/confirm-action-header",
+      "kind": "node",
+      "id": "fragment:confirm-action-dialog/confirm-action-header",
+      "path": "fragments/confirm-action-dialog.json",
+      "loc": {
+        "file": "fragments/confirm-action-dialog.json",
+        "line": 37,
+        "column": 11,
+        "pointer": "/root/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:confirm-action-dialog/confirm-action-title",
+      "kind": "node",
+      "id": "fragment:confirm-action-dialog/confirm-action-title",
+      "path": "fragments/confirm-action-dialog.json",
+      "loc": {
+        "file": "fragments/confirm-action-dialog.json",
+        "line": 42,
+        "column": 15,
+        "pointer": "/root/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:confirm-action-dialog/confirm-action-description",
+      "kind": "node",
+      "id": "fragment:confirm-action-dialog/confirm-action-description",
+      "path": "fragments/confirm-action-dialog.json",
+      "loc": {
+        "file": "fragments/confirm-action-dialog.json",
+        "line": 52,
+        "column": 15,
+        "pointer": "/root/children/0/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:confirm-action-dialog/confirm-action-body",
+      "kind": "node",
+      "id": "fragment:confirm-action-dialog/confirm-action-body",
+      "path": "fragments/confirm-action-dialog.json",
+      "loc": {
+        "file": "fragments/confirm-action-dialog.json",
+        "line": 64,
+        "column": 11,
+        "pointer": "/root/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:confirm-action-dialog/confirm-action-error",
+      "kind": "node",
+      "id": "fragment:confirm-action-dialog/confirm-action-error",
+      "path": "fragments/confirm-action-dialog.json",
+      "loc": {
+        "file": "fragments/confirm-action-dialog.json",
+        "line": 72,
+        "column": 15,
+        "pointer": "/root/children/0/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:confirm-action-dialog/confirm-action-error-lead",
+      "kind": "node",
+      "id": "fragment:confirm-action-dialog/confirm-action-error-lead",
+      "path": "fragments/confirm-action-dialog.json",
+      "loc": {
+        "file": "fragments/confirm-action-dialog.json",
+        "line": 89,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:confirm-action-dialog/confirm-action-error-message",
+      "kind": "node",
+      "id": "fragment:confirm-action-dialog/confirm-action-error-message",
+      "path": "fragments/confirm-action-dialog.json",
+      "loc": {
+        "file": "fragments/confirm-action-dialog.json",
+        "line": 99,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:confirm-action-dialog/confirm-action-actions",
+      "kind": "node",
+      "id": "fragment:confirm-action-dialog/confirm-action-actions",
+      "path": "fragments/confirm-action-dialog.json",
+      "loc": {
+        "file": "fragments/confirm-action-dialog.json",
+        "line": 114,
+        "column": 15,
+        "pointer": "/root/children/0/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:confirm-action-dialog/confirm-action-cancel",
+      "kind": "node",
+      "id": "fragment:confirm-action-dialog/confirm-action-cancel",
+      "path": "fragments/confirm-action-dialog.json",
+      "loc": {
+        "file": "fragments/confirm-action-dialog.json",
+        "line": 124,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:confirm-action-dialog/confirm-action-submit",
+      "kind": "node",
+      "id": "fragment:confirm-action-dialog/confirm-action-submit",
+      "path": "fragments/confirm-action-dialog.json",
+      "loc": {
+        "file": "fragments/confirm-action-dialog.json",
+        "line": 154,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/1/children/1"
+      }
+    },
+    {
       "key": "fragment:console-shell",
       "kind": "fragment",
       "id": "console-shell",
@@ -9999,6 +10177,18 @@
         "line": 2018,
         "column": 7,
         "pointer": "/root/children/5"
+      }
+    },
+    {
+      "key": "node:fragment:console-shell/shell-confirm-dialog",
+      "kind": "node",
+      "id": "fragment:console-shell/shell-confirm-dialog",
+      "path": "fragments/console-shell.json",
+      "loc": {
+        "file": "fragments/console-shell.json",
+        "line": 2022,
+        "column": 7,
+        "pointer": "/root/children/6"
       }
     },
     {
@@ -16839,7 +17029,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 106,
+        "line": 109,
         "column": 15,
         "pointer": "/root/children/0/children/1/children/2"
       }
@@ -16851,7 +17041,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 128,
+        "line": 131,
         "column": 15,
         "pointer": "/root/children/0/children/1/children/3"
       }
@@ -16863,7 +17053,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 165,
+        "line": 168,
         "column": 7,
         "pointer": "/root/children/1"
       }
@@ -16875,7 +17065,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 173,
+        "line": 176,
         "column": 11,
         "pointer": "/root/children/1/children/0"
       }
@@ -16887,7 +17077,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 184,
+        "line": 187,
         "column": 11,
         "pointer": "/root/children/1/children/1"
       }
@@ -16899,7 +17089,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 199,
+        "line": 202,
         "column": 15,
         "pointer": "/root/children/1/children/1/children/0"
       }
@@ -16911,7 +17101,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 212,
+        "line": 215,
         "column": 19,
         "pointer": "/root/children/1/children/1/children/0/children/0"
       }
@@ -16923,7 +17113,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 223,
+        "line": 226,
         "column": 23,
         "pointer": "/root/children/1/children/1/children/0/children/0/children/0"
       }
@@ -16935,7 +17125,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 229,
+        "line": 232,
         "column": 19,
         "pointer": "/root/children/1/children/1/children/0/children/1"
       }
@@ -16947,7 +17137,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 236,
+        "line": 239,
         "column": 23,
         "pointer": "/root/children/1/children/1/children/0/children/1/children/0"
       }
@@ -16959,7 +17149,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 246,
+        "line": 249,
         "column": 23,
         "pointer": "/root/children/1/children/1/children/0/children/1/children/1"
       }
@@ -16971,7 +17161,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 264,
+        "line": 267,
         "column": 7,
         "pointer": "/root/children/2"
       }
@@ -16983,7 +17173,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 278,
+        "line": 281,
         "column": 7,
         "pointer": "/root/children/3"
       }
@@ -16995,7 +17185,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 283,
+        "line": 286,
         "column": 11,
         "pointer": "/root/children/3/children/0"
       }
@@ -17007,7 +17197,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 287,
+        "line": 290,
         "column": 15,
         "pointer": "/root/children/3/children/0/children/0"
       }
@@ -17019,7 +17209,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 291,
+        "line": 294,
         "column": 19,
         "pointer": "/root/children/3/children/0/children/0/children/0"
       }
@@ -17031,7 +17221,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 300,
+        "line": 303,
         "column": 19,
         "pointer": "/root/children/3/children/0/children/0/children/1"
       }
@@ -17043,7 +17233,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 309,
+        "line": 312,
         "column": 19,
         "pointer": "/root/children/3/children/0/children/0/children/2"
       }
@@ -17055,7 +17245,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 318,
+        "line": 321,
         "column": 19,
         "pointer": "/root/children/3/children/0/children/0/children/3"
       }
@@ -17067,7 +17257,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 327,
+        "line": 330,
         "column": 19,
         "pointer": "/root/children/3/children/0/children/0/children/4"
       }
@@ -17079,7 +17269,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 342,
+        "line": 345,
         "column": 11,
         "pointer": "/root/children/3/children/1"
       }
@@ -17091,7 +17281,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 353,
+        "line": 356,
         "column": 15,
         "pointer": "/root/children/3/children/1/children/0"
       }
@@ -17103,7 +17293,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 372,
+        "line": 375,
         "column": 19,
         "pointer": "/root/children/3/children/1/children/0/children/0"
       }
@@ -17115,7 +17305,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 377,
+        "line": 380,
         "column": 23,
         "pointer": "/root/children/3/children/1/children/0/children/0/children/0"
       }
@@ -17127,7 +17317,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 390,
+        "line": 393,
         "column": 19,
         "pointer": "/root/children/3/children/1/children/0/children/1"
       }
@@ -17139,7 +17329,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 395,
+        "line": 398,
         "column": 23,
         "pointer": "/root/children/3/children/1/children/0/children/1/children/0"
       }
@@ -17151,7 +17341,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 407,
+        "line": 410,
         "column": 19,
         "pointer": "/root/children/3/children/1/children/0/children/2"
       }
@@ -17163,7 +17353,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 412,
+        "line": 415,
         "column": 23,
         "pointer": "/root/children/3/children/1/children/0/children/2/children/0"
       }
@@ -17175,7 +17365,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 424,
+        "line": 427,
         "column": 19,
         "pointer": "/root/children/3/children/1/children/0/children/3"
       }
@@ -17187,7 +17377,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 434,
+        "line": 437,
         "column": 19,
         "pointer": "/root/children/3/children/1/children/0/children/4"
       }
@@ -17199,7 +17389,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 456,
+        "line": 459,
         "column": 7,
         "pointer": "/root/children/4"
       }
@@ -17211,7 +17401,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 465,
+        "line": 468,
         "column": 11,
         "pointer": "/root/children/4/children/0"
       }
@@ -17223,7 +17413,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 475,
+        "line": 478,
         "column": 11,
         "pointer": "/root/children/4/children/1"
       }
@@ -17235,7 +17425,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 493,
+        "line": 496,
         "column": 7,
         "pointer": "/root/children/5"
       }
@@ -17247,7 +17437,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 515,
+        "line": 518,
         "column": 11,
         "pointer": "/root/children/5/children/0"
       }
@@ -17259,7 +17449,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 520,
+        "line": 523,
         "column": 15,
         "pointer": "/root/children/5/children/0/children/0"
       }
@@ -17271,7 +17461,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 525,
+        "line": 528,
         "column": 19,
         "pointer": "/root/children/5/children/0/children/0/children/0"
       }
@@ -17283,7 +17473,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 535,
+        "line": 538,
         "column": 19,
         "pointer": "/root/children/5/children/0/children/0/children/1"
       }
@@ -17295,7 +17485,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 546,
+        "line": 549,
         "column": 15,
         "pointer": "/root/children/5/children/0/children/1"
       }
@@ -17307,93 +17497,9 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 554,
+        "line": 557,
         "column": 19,
         "pointer": "/root/children/5/children/0/children/1/children/0"
-      }
-    },
-    {
-      "key": "node:builds-envs/builds-rollback-dialog",
-      "kind": "node",
-      "id": "builds-envs/builds-rollback-dialog",
-      "path": "pages/builds-envs.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 583,
-        "column": 7,
-        "pointer": "/root/children/6"
-      }
-    },
-    {
-      "key": "node:builds-envs/builds-rollback-dialog-content",
-      "kind": "node",
-      "id": "builds-envs/builds-rollback-dialog-content",
-      "path": "pages/builds-envs.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 605,
-        "column": 11,
-        "pointer": "/root/children/6/children/0"
-      }
-    },
-    {
-      "key": "node:builds-envs/builds-rollback-dialog-header",
-      "kind": "node",
-      "id": "builds-envs/builds-rollback-dialog-header",
-      "path": "pages/builds-envs.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 610,
-        "column": 15,
-        "pointer": "/root/children/6/children/0/children/0"
-      }
-    },
-    {
-      "key": "node:builds-envs/builds-rollback-dialog-title",
-      "kind": "node",
-      "id": "builds-envs/builds-rollback-dialog-title",
-      "path": "pages/builds-envs.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 615,
-        "column": 19,
-        "pointer": "/root/children/6/children/0/children/0/children/0"
-      }
-    },
-    {
-      "key": "node:builds-envs/builds-rollback-dialog-description",
-      "kind": "node",
-      "id": "builds-envs/builds-rollback-dialog-description",
-      "path": "pages/builds-envs.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 624,
-        "column": 19,
-        "pointer": "/root/children/6/children/0/children/0/children/1"
-      }
-    },
-    {
-      "key": "node:builds-envs/builds-rollback-dialog-body",
-      "kind": "node",
-      "id": "builds-envs/builds-rollback-dialog-body",
-      "path": "pages/builds-envs.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 635,
-        "column": 15,
-        "pointer": "/root/children/6/children/0/children/1"
-      }
-    },
-    {
-      "key": "node:builds-envs/builds-rollback-confirm-btn",
-      "kind": "node",
-      "id": "builds-envs/builds-rollback-confirm-btn",
-      "path": "pages/builds-envs.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 643,
-        "column": 19,
-        "pointer": "/root/children/6/children/0/children/1/children/0"
       }
     },
     {
@@ -17618,7 +17724,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 344,
+        "line": 351,
         "column": 7,
         "pointer": "/root/children/3"
       }
@@ -17630,7 +17736,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 357,
+        "line": 364,
         "column": 11,
         "pointer": "/root/children/3/children/0"
       }
@@ -17642,7 +17748,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 367,
+        "line": 374,
         "column": 11,
         "pointer": "/root/children/3/children/1"
       }
@@ -17654,7 +17760,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 379,
+        "line": 386,
         "column": 7,
         "pointer": "/root/children/4"
       }
@@ -17666,7 +17772,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 405,
+        "line": 412,
         "column": 11,
         "pointer": "/root/children/4/children/0"
       }
@@ -17678,7 +17784,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 410,
+        "line": 417,
         "column": 15,
         "pointer": "/root/children/4/children/0/children/0"
       }
@@ -17690,7 +17796,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 415,
+        "line": 422,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/0/children/0"
       }
@@ -17702,7 +17808,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 424,
+        "line": 431,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/0/children/1"
       }
@@ -17714,7 +17820,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 435,
+        "line": 442,
         "column": 15,
         "pointer": "/root/children/4/children/0/children/1"
       }
@@ -17726,7 +17832,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 443,
+        "line": 450,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/1/children/0"
       }
@@ -17738,7 +17844,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 463,
+        "line": 470,
         "column": 23,
         "pointer": "/root/children/4/children/0/children/1/children/0/children/0"
       }
@@ -17750,7 +17856,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 473,
+        "line": 480,
         "column": 23,
         "pointer": "/root/children/4/children/0/children/1/children/0/children/1"
       }
@@ -17762,7 +17868,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 510,
+        "line": 517,
         "column": 27,
         "pointer": "/root/children/4/children/0/children/1/children/0/children/1/children/0"
       }
@@ -17774,7 +17880,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 527,
+        "line": 534,
         "column": 23,
         "pointer": "/root/children/4/children/0/children/1/children/0/children/2"
       }
@@ -17786,7 +17892,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 547,
+        "line": 554,
         "column": 7,
         "pointer": "/root/children/5"
       }
@@ -17798,7 +17904,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 573,
+        "line": 580,
         "column": 11,
         "pointer": "/root/children/5/children/0"
       }
@@ -17810,7 +17916,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 578,
+        "line": 585,
         "column": 15,
         "pointer": "/root/children/5/children/0/children/0"
       }
@@ -17822,7 +17928,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 583,
+        "line": 590,
         "column": 19,
         "pointer": "/root/children/5/children/0/children/0/children/0"
       }
@@ -17834,7 +17940,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 592,
+        "line": 599,
         "column": 19,
         "pointer": "/root/children/5/children/0/children/0/children/1"
       }
@@ -17846,7 +17952,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 603,
+        "line": 610,
         "column": 15,
         "pointer": "/root/children/5/children/0/children/1"
       }
@@ -17858,7 +17964,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 611,
+        "line": 618,
         "column": 19,
         "pointer": "/root/children/5/children/0/children/1/children/0"
       }
@@ -17870,7 +17976,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 631,
+        "line": 638,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/0/children/0"
       }
@@ -17882,7 +17988,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 641,
+        "line": 648,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/0/children/1"
       }
@@ -17894,7 +18000,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 675,
+        "line": 682,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/0/children/2"
       }
@@ -17906,7 +18012,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 712,
+        "line": 719,
         "column": 27,
         "pointer": "/root/children/5/children/0/children/1/children/0/children/2/children/0"
       }
@@ -17918,7 +18024,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 729,
+        "line": 736,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/0/children/3"
       }
@@ -17930,7 +18036,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 737,
+        "line": 744,
         "column": 27,
         "pointer": "/root/children/5/children/0/children/1/children/0/children/3/children/0"
       }
@@ -17942,7 +18048,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 749,
+        "line": 756,
         "column": 27,
         "pointer": "/root/children/5/children/0/children/1/children/0/children/3/children/1"
       }
@@ -17954,7 +18060,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 785,
+        "line": 789,
         "column": 7,
         "pointer": "/root/children/6"
       }
@@ -17966,7 +18072,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 811,
+        "line": 815,
         "column": 11,
         "pointer": "/root/children/6/children/0"
       }
@@ -17978,7 +18084,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 816,
+        "line": 820,
         "column": 15,
         "pointer": "/root/children/6/children/0/children/0"
       }
@@ -17990,7 +18096,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 821,
+        "line": 825,
         "column": 19,
         "pointer": "/root/children/6/children/0/children/0/children/0"
       }
@@ -18002,7 +18108,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 830,
+        "line": 834,
         "column": 19,
         "pointer": "/root/children/6/children/0/children/0/children/1"
       }
@@ -18014,7 +18120,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 841,
+        "line": 845,
         "column": 15,
         "pointer": "/root/children/6/children/0/children/1"
       }
@@ -18026,7 +18132,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 849,
+        "line": 853,
         "column": 19,
         "pointer": "/root/children/6/children/0/children/1/children/0"
       }
@@ -18038,7 +18144,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 869,
+        "line": 873,
         "column": 23,
         "pointer": "/root/children/6/children/0/children/1/children/0/children/0"
       }
@@ -18050,7 +18156,7 @@
       "path": "pages/members.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/members.json",
-        "line": 904,
+        "line": 908,
         "column": 23,
         "pointer": "/root/children/6/children/0/children/1/children/0/children/1"
       }
@@ -20947,7 +21053,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 485,
+        "line": 489,
         "column": 7,
         "pointer": "/root/children/4"
       }
@@ -20959,7 +21065,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 498,
+        "line": 502,
         "column": 11,
         "pointer": "/root/children/4/children/0"
       }
@@ -20971,7 +21077,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 508,
+        "line": 512,
         "column": 11,
         "pointer": "/root/children/4/children/1"
       }
@@ -20983,7 +21089,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 520,
+        "line": 524,
         "column": 7,
         "pointer": "/root/children/5"
       }
@@ -20995,7 +21101,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 546,
+        "line": 550,
         "column": 11,
         "pointer": "/root/children/5/children/0"
       }
@@ -21007,7 +21113,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 551,
+        "line": 555,
         "column": 15,
         "pointer": "/root/children/5/children/0/children/0"
       }
@@ -21019,7 +21125,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 556,
+        "line": 560,
         "column": 19,
         "pointer": "/root/children/5/children/0/children/0/children/0"
       }
@@ -21031,7 +21137,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 565,
+        "line": 569,
         "column": 19,
         "pointer": "/root/children/5/children/0/children/0/children/1"
       }
@@ -21043,7 +21149,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 576,
+        "line": 580,
         "column": 15,
         "pointer": "/root/children/5/children/0/children/1"
       }
@@ -21055,7 +21161,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 584,
+        "line": 588,
         "column": 19,
         "pointer": "/root/children/5/children/0/children/1/children/0"
       }
@@ -21067,7 +21173,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 624,
+        "line": 628,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/0/children/0"
       }
@@ -21079,7 +21185,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 641,
+        "line": 645,
         "column": 19,
         "pointer": "/root/children/5/children/0/children/1/children/1"
       }
@@ -21091,7 +21197,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 655,
+        "line": 659,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0"
       }
@@ -21103,7 +21209,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 660,
+        "line": 664,
         "column": 27,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0/children/0"
       }
@@ -21115,7 +21221,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 664,
+        "line": 668,
         "column": 31,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0/children/0/children/0"
       }
@@ -21127,7 +21233,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 668,
+        "line": 672,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0/children/0/children/0/children/0"
       }
@@ -21139,7 +21245,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 677,
+        "line": 681,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0/children/0/children/0/children/1"
       }
@@ -21151,7 +21257,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 686,
+        "line": 690,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0/children/0/children/0/children/2"
       }
@@ -21163,7 +21269,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 699,
+        "line": 703,
         "column": 27,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0/children/1"
       }
@@ -21175,7 +21281,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 710,
+        "line": 714,
         "column": 31,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0/children/1/children/0"
       }
@@ -21187,7 +21293,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 714,
+        "line": 718,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0/children/1/children/0/children/0"
       }
@@ -21199,7 +21305,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 719,
+        "line": 723,
         "column": 39,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0/children/1/children/0/children/0/children/0"
       }
@@ -21211,7 +21317,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 732,
+        "line": 736,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0/children/1/children/0/children/1"
       }
@@ -21223,7 +21329,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 736,
+        "line": 740,
         "column": 39,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0/children/1/children/0/children/1/children/0"
       }
@@ -21235,7 +21341,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 766,
+        "line": 770,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0/children/1/children/0/children/2"
       }
@@ -21247,7 +21353,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 770,
+        "line": 774,
         "column": 39,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0/children/1/children/0/children/2/children/0"
       }
@@ -21259,7 +21365,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 810,
+        "line": 814,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/1"
       }
@@ -21271,7 +21377,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 824,
+        "line": 828,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/2"
       }
@@ -21283,7 +21389,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 843,
+        "line": 847,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/3"
       }
@@ -21295,7 +21401,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 852,
+        "line": 856,
         "column": 27,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/3/children/0"
       }
@@ -21307,7 +21413,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 856,
+        "line": 860,
         "column": 31,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/3/children/0/children/0"
       }
@@ -21319,7 +21425,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 860,
+        "line": 864,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/3/children/0/children/0/children/0"
       }
@@ -21331,7 +21437,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 869,
+        "line": 873,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/3/children/0/children/0/children/1"
       }
@@ -21343,7 +21449,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 878,
+        "line": 882,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/3/children/0/children/0/children/2"
       }
@@ -21355,7 +21461,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 891,
+        "line": 895,
         "column": 27,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/3/children/1"
       }
@@ -21367,7 +21473,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 902,
+        "line": 906,
         "column": 31,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/3/children/1/children/0"
       }
@@ -21379,7 +21485,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 906,
+        "line": 910,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/3/children/1/children/0/children/0"
       }
@@ -21391,7 +21497,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 916,
+        "line": 920,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/3/children/1/children/0/children/1"
       }
@@ -21403,7 +21509,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 920,
+        "line": 924,
         "column": 39,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/3/children/1/children/0/children/1/children/0"
       }
@@ -21415,7 +21521,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 950,
+        "line": 954,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/3/children/1/children/0/children/2"
       }
@@ -21427,7 +21533,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 954,
+        "line": 958,
         "column": 39,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/3/children/1/children/0/children/2/children/0"
       }
@@ -21439,7 +21545,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 990,
+        "line": 994,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/4"
       }
@@ -21451,7 +21557,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 999,
+        "line": 1003,
         "column": 27,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/4/children/0"
       }
@@ -21463,7 +21569,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1003,
+        "line": 1007,
         "column": 31,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/4/children/0/children/0"
       }
@@ -21475,7 +21581,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1007,
+        "line": 1011,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/4/children/0/children/0/children/0"
       }
@@ -21487,7 +21593,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1016,
+        "line": 1020,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/4/children/0/children/0/children/1"
       }
@@ -21499,7 +21605,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1029,
+        "line": 1033,
         "column": 27,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/4/children/1"
       }
@@ -21511,7 +21617,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1040,
+        "line": 1044,
         "column": 31,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/4/children/1/children/0"
       }
@@ -21523,7 +21629,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1044,
+        "line": 1048,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/4/children/1/children/0/children/0"
       }
@@ -21535,7 +21641,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1054,
+        "line": 1058,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/4/children/1/children/0/children/1"
       }
@@ -21547,7 +21653,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1058,
+        "line": 1062,
         "column": 39,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/4/children/1/children/0/children/1/children/0"
       }
@@ -21559,7 +21665,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1094,
+        "line": 1098,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/5"
       }
@@ -21571,7 +21677,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1103,
+        "line": 1107,
         "column": 27,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/5/children/0"
       }
@@ -21583,7 +21689,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1107,
+        "line": 1111,
         "column": 31,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/5/children/0/children/0"
       }
@@ -21595,7 +21701,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1111,
+        "line": 1115,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/5/children/0/children/0/children/0"
       }
@@ -21607,7 +21713,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1120,
+        "line": 1124,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/5/children/0/children/0/children/1"
       }
@@ -21619,7 +21725,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1133,
+        "line": 1137,
         "column": 27,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/5/children/1"
       }
@@ -21631,7 +21737,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1144,
+        "line": 1148,
         "column": 31,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/5/children/1/children/0"
       }
@@ -21643,7 +21749,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1148,
+        "line": 1152,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/5/children/1/children/0/children/0"
       }
@@ -21655,7 +21761,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1158,
+        "line": 1162,
         "column": 35,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/5/children/1/children/0/children/1"
       }
@@ -21667,7 +21773,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1162,
+        "line": 1166,
         "column": 39,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/5/children/1/children/0/children/1/children/0"
       }
@@ -21679,7 +21785,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1193,
+        "line": 1197,
         "column": 39,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/5/children/1/children/0/children/1/children/1"
       }
@@ -21691,7 +21797,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1214,
+        "line": 1218,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/6"
       }
@@ -21703,7 +21809,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1227,
+        "line": 1231,
         "column": 19,
         "pointer": "/root/children/5/children/0/children/1/children/2"
       }
@@ -21715,7 +21821,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1241,
+        "line": 1245,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/2/children/0"
       }
@@ -21727,7 +21833,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1278,
+        "line": 1282,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/2/children/1"
       }
@@ -21739,7 +21845,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1312,
+        "line": 1316,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/2/children/2"
       }
@@ -21751,7 +21857,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1344,
+        "line": 1348,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/2/children/3"
       }
@@ -21763,7 +21869,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1391,
+        "line": 1395,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/2/children/4"
       }
@@ -21775,7 +21881,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1411,
+        "line": 1415,
         "column": 7,
         "pointer": "/root/children/6"
       }
@@ -21787,7 +21893,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1437,
+        "line": 1441,
         "column": 11,
         "pointer": "/root/children/6/children/0"
       }
@@ -21799,7 +21905,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1442,
+        "line": 1446,
         "column": 15,
         "pointer": "/root/children/6/children/0/children/0"
       }
@@ -21811,7 +21917,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1447,
+        "line": 1451,
         "column": 19,
         "pointer": "/root/children/6/children/0/children/0/children/0"
       }
@@ -21823,7 +21929,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1456,
+        "line": 1460,
         "column": 19,
         "pointer": "/root/children/6/children/0/children/0/children/1"
       }
@@ -21835,7 +21941,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1467,
+        "line": 1471,
         "column": 15,
         "pointer": "/root/children/6/children/0/children/1"
       }
@@ -21847,7 +21953,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1475,
+        "line": 1479,
         "column": 19,
         "pointer": "/root/children/6/children/0/children/1/children/0"
       }
@@ -21859,7 +21965,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1486,
+        "line": 1490,
         "column": 19,
         "pointer": "/root/children/6/children/0/children/1/children/1"
       }
@@ -21871,7 +21977,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1497,
+        "line": 1501,
         "column": 19,
         "pointer": "/root/children/6/children/0/children/1/children/2"
       }
@@ -21883,7 +21989,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1517,
+        "line": 1521,
         "column": 7,
         "pointer": "/root/children/7"
       }
@@ -21895,7 +22001,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1543,
+        "line": 1547,
         "column": 11,
         "pointer": "/root/children/7/children/0"
       }
@@ -21907,7 +22013,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1548,
+        "line": 1552,
         "column": 15,
         "pointer": "/root/children/7/children/0/children/0"
       }
@@ -21919,7 +22025,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1553,
+        "line": 1557,
         "column": 19,
         "pointer": "/root/children/7/children/0/children/0/children/0"
       }
@@ -21931,7 +22037,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1562,
+        "line": 1566,
         "column": 19,
         "pointer": "/root/children/7/children/0/children/0/children/1"
       }
@@ -21943,7 +22049,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1573,
+        "line": 1577,
         "column": 15,
         "pointer": "/root/children/7/children/0/children/1"
       }
@@ -21955,7 +22061,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1581,
+        "line": 1585,
         "column": 19,
         "pointer": "/root/children/7/children/0/children/1/children/0"
       }
@@ -21967,7 +22073,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1595,
+        "line": 1599,
         "column": 23,
         "pointer": "/root/children/7/children/0/children/1/children/0/children/0"
       }
@@ -21979,7 +22085,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1606,
+        "line": 1610,
         "column": 23,
         "pointer": "/root/children/7/children/0/children/1/children/0/children/1"
       }
@@ -21991,7 +22097,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1646,
+        "line": 1650,
         "column": 27,
         "pointer": "/root/children/7/children/0/children/1/children/0/children/1/children/0"
       }
@@ -22003,7 +22109,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1663,
+        "line": 1667,
         "column": 23,
         "pointer": "/root/children/7/children/0/children/1/children/0/children/2"
       }
@@ -22015,7 +22121,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1703,
+        "line": 1707,
         "column": 27,
         "pointer": "/root/children/7/children/0/children/1/children/0/children/2/children/0"
       }
@@ -22027,7 +22133,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1720,
+        "line": 1724,
         "column": 23,
         "pointer": "/root/children/7/children/0/children/1/children/0/children/3"
       }
@@ -22039,7 +22145,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1754,
+        "line": 1758,
         "column": 23,
         "pointer": "/root/children/7/children/0/children/1/children/0/children/4"
       }
@@ -22051,7 +22157,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1764,
+        "line": 1768,
         "column": 23,
         "pointer": "/root/children/7/children/0/children/1/children/0/children/5"
       }
@@ -22063,7 +22169,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1778,
+        "line": 1782,
         "column": 23,
         "pointer": "/root/children/7/children/0/children/1/children/0/children/6"
       }
@@ -22075,7 +22181,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1788,
+        "line": 1792,
         "column": 23,
         "pointer": "/root/children/7/children/0/children/1/children/0/children/7"
       }
@@ -22087,7 +22193,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1802,
+        "line": 1806,
         "column": 23,
         "pointer": "/root/children/7/children/0/children/1/children/0/children/8"
       }
@@ -22099,7 +22205,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1813,
+        "line": 1817,
         "column": 23,
         "pointer": "/root/children/7/children/0/children/1/children/0/children/9"
       }
@@ -25409,6 +25515,11 @@
       "type": "uses-helper"
     },
     {
+      "from": "derive:members-outbox-view",
+      "to": "helper:shell-parse",
+      "type": "uses-helper"
+    },
+    {
       "from": "derive:workspace-view",
       "to": "store:session",
       "type": "reads"
@@ -25734,6 +25845,31 @@
       "type": "uses-helper"
     },
     {
+      "from": "derive:confirm-view",
+      "to": "store:session",
+      "type": "reads"
+    },
+    {
+      "from": "derive:confirm-view",
+      "to": "store:ui",
+      "type": "reads"
+    },
+    {
+      "from": "derive:confirm-view",
+      "to": "store:forms",
+      "type": "reads"
+    },
+    {
+      "from": "derive:confirm-view",
+      "to": "helper:confirm-kind",
+      "type": "uses-helper"
+    },
+    {
+      "from": "derive:confirm-view",
+      "to": "helper:preferences",
+      "type": "uses-helper"
+    },
+    {
       "from": "derive:materials-tokens-view",
       "to": "store:session",
       "type": "reads"
@@ -25801,6 +25937,11 @@
     {
       "from": "derive:home-view",
       "to": "helper:org-summary",
+      "type": "uses-helper"
+    },
+    {
+      "from": "derive:home-view",
+      "to": "helper:shell-parse",
       "type": "uses-helper"
     },
     {
@@ -26212,41 +26353,6 @@
       "type": "uses-helper"
     },
     {
-      "from": "effect:remove-member",
-      "to": "store:session",
-      "type": "reads"
-    },
-    {
-      "from": "effect:remove-member",
-      "to": "store:ui",
-      "type": "reads"
-    },
-    {
-      "from": "effect:remove-member",
-      "to": "store:session",
-      "type": "writes"
-    },
-    {
-      "from": "effect:remove-member",
-      "to": "resource:catalog",
-      "type": "calls"
-    },
-    {
-      "from": "effect:remove-member",
-      "to": "helper:preferences",
-      "type": "uses-helper"
-    },
-    {
-      "from": "effect:remove-member",
-      "to": "helper:action-utils",
-      "type": "uses-helper"
-    },
-    {
-      "from": "effect:remove-member",
-      "to": "helper:error-messages",
-      "type": "uses-helper"
-    },
-    {
       "from": "effect:set-theme",
       "to": "store:session",
       "type": "reads"
@@ -26294,6 +26400,66 @@
     {
       "from": "effect:set-member-role",
       "to": "helper:error-messages",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:confirm-run",
+      "to": "store:session",
+      "type": "reads"
+    },
+    {
+      "from": "effect:confirm-run",
+      "to": "store:ui",
+      "type": "reads"
+    },
+    {
+      "from": "effect:confirm-run",
+      "to": "store:forms",
+      "type": "reads"
+    },
+    {
+      "from": "effect:confirm-run",
+      "to": "store:session",
+      "type": "writes"
+    },
+    {
+      "from": "effect:confirm-run",
+      "to": "store:ui",
+      "type": "writes"
+    },
+    {
+      "from": "effect:confirm-run",
+      "to": "store:catalog",
+      "type": "writes"
+    },
+    {
+      "from": "effect:confirm-run",
+      "to": "resource:catalog",
+      "type": "calls"
+    },
+    {
+      "from": "effect:confirm-run",
+      "to": "helper:action-utils",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:confirm-run",
+      "to": "helper:confirm-action",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:confirm-run",
+      "to": "helper:confirm-kind",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:confirm-run",
+      "to": "helper:error-messages",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:confirm-run",
+      "to": "helper:preferences",
       "type": "uses-helper"
     },
     {
@@ -26639,41 +26805,6 @@
     {
       "from": "effect:select-tenant",
       "to": "helper:nav",
-      "type": "uses-helper"
-    },
-    {
-      "from": "effect:rollback-env",
-      "to": "store:session",
-      "type": "reads"
-    },
-    {
-      "from": "effect:rollback-env",
-      "to": "store:forms",
-      "type": "reads"
-    },
-    {
-      "from": "effect:rollback-env",
-      "to": "store:session",
-      "type": "writes"
-    },
-    {
-      "from": "effect:rollback-env",
-      "to": "resource:catalog",
-      "type": "calls"
-    },
-    {
-      "from": "effect:rollback-env",
-      "to": "helper:preferences",
-      "type": "uses-helper"
-    },
-    {
-      "from": "effect:rollback-env",
-      "to": "helper:action-utils",
-      "type": "uses-helper"
-    },
-    {
-      "from": "effect:rollback-env",
-      "to": "helper:error-messages",
       "type": "uses-helper"
     },
     {
@@ -27287,86 +27418,11 @@
       "type": "uses-helper"
     },
     {
-      "from": "effect:gov-delete-asset",
-      "to": "store:session",
-      "type": "reads"
-    },
-    {
-      "from": "effect:gov-delete-asset",
-      "to": "store:session",
-      "type": "writes"
-    },
-    {
-      "from": "effect:gov-delete-asset",
-      "to": "store:catalog",
-      "type": "writes"
-    },
-    {
-      "from": "effect:gov-delete-asset",
-      "to": "resource:catalog",
-      "type": "calls"
-    },
-    {
-      "from": "effect:gov-delete-asset",
-      "to": "helper:preferences",
-      "type": "uses-helper"
-    },
-    {
-      "from": "effect:gov-delete-asset",
-      "to": "helper:gov-target",
-      "type": "uses-helper"
-    },
-    {
-      "from": "effect:gov-delete-asset",
-      "to": "helper:nav",
-      "type": "uses-helper"
-    },
-    {
-      "from": "effect:gov-delete-asset",
-      "to": "helper:error-messages",
-      "type": "uses-helper"
-    },
-    {
       "from": "effect:select-map-node",
       "to": "store:ui",
       "type": "writes"
     },
     {
-      "from": "effect:promote-env",
-      "to": "store:session",
-      "type": "reads"
-    },
-    {
-      "from": "effect:promote-env",
-      "to": "store:forms",
-      "type": "reads"
-    },
-    {
-      "from": "effect:promote-env",
-      "to": "store:session",
-      "type": "writes"
-    },
-    {
-      "from": "effect:promote-env",
-      "to": "resource:catalog",
-      "type": "calls"
-    },
-    {
-      "from": "effect:promote-env",
-      "to": "helper:preferences",
-      "type": "uses-helper"
-    },
-    {
-      "from": "effect:promote-env",
-      "to": "helper:action-utils",
-      "type": "uses-helper"
-    },
-    {
-      "from": "effect:promote-env",
-      "to": "helper:error-messages",
-      "type": "uses-helper"
-    },
-    {
       "from": "effect:set-sync-decision",
       "to": "store:ui",
       "type": "reads"
@@ -27424,41 +27480,6 @@
     {
       "from": "effect:auth-logout",
       "to": "helper:preferences",
-      "type": "uses-helper"
-    },
-    {
-      "from": "effect:revoke-workspace",
-      "to": "store:session",
-      "type": "reads"
-    },
-    {
-      "from": "effect:revoke-workspace",
-      "to": "store:ui",
-      "type": "reads"
-    },
-    {
-      "from": "effect:revoke-workspace",
-      "to": "store:session",
-      "type": "writes"
-    },
-    {
-      "from": "effect:revoke-workspace",
-      "to": "resource:catalog",
-      "type": "calls"
-    },
-    {
-      "from": "effect:revoke-workspace",
-      "to": "helper:preferences",
-      "type": "uses-helper"
-    },
-    {
-      "from": "effect:revoke-workspace",
-      "to": "helper:action-utils",
-      "type": "uses-helper"
-    },
-    {
-      "from": "effect:revoke-workspace",
-      "to": "helper:error-messages",
       "type": "uses-helper"
     },
     {
@@ -27857,6 +27878,16 @@
       "type": "uses-helper"
     },
     {
+      "from": "effect:confirm-open",
+      "to": "store:ui",
+      "type": "writes"
+    },
+    {
+      "from": "effect:confirm-open",
+      "to": "helper:confirm-kind",
+      "type": "uses-helper"
+    },
+    {
       "from": "effect:validate-copy",
       "to": "store:session",
       "type": "reads"
@@ -28057,6 +28088,16 @@
       "type": "uses-helper"
     },
     {
+      "from": "helper:error-messages",
+      "to": "helper:error-keys-account",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:error-messages",
+      "to": "helper:error-keys-project",
+      "type": "uses-helper"
+    },
+    {
       "from": "helper:map-graph",
       "to": "helper:preferences",
       "type": "uses-helper"
@@ -28237,6 +28278,21 @@
       "type": "uses-helper"
     },
     {
+      "from": "helper:confirm-action",
+      "to": "helper:action-utils",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:confirm-action",
+      "to": "helper:confirm-kind",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:confirm-action",
+      "to": "helper:gov-target",
+      "type": "uses-helper"
+    },
+    {
       "from": "helper:org-summary",
       "to": "helper:gov-labels",
       "type": "uses-helper"
@@ -28399,6 +28455,161 @@
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "label"
+    },
+    {
+      "from": "fragment:confirm-action-dialog",
+      "to": "node:fragment:confirm-action-dialog/confirm-action-modal",
+      "type": "contains"
+    },
+    {
+      "from": "node:fragment:confirm-action-dialog/confirm-action-modal",
+      "to": "part:shadcn:dialog",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:confirm-action-dialog/confirm-action-modal",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:confirm-action-dialog/confirm-action-modal",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "open"
+    },
+    {
+      "from": "node:fragment:confirm-action-dialog/confirm-action-modal",
+      "to": "effect:close-dialog",
+      "type": "handled-by",
+      "label": "openChange"
+    },
+    {
+      "from": "node:fragment:confirm-action-dialog/confirm-action-content",
+      "to": "part:shadcn:dialog-content",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:confirm-action-dialog/confirm-action-header",
+      "to": "part:shadcn:dialog-header",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:confirm-action-dialog/confirm-action-title",
+      "to": "part:shadcn:dialog-title",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:confirm-action-dialog/confirm-action-title",
+      "to": "derive:confirm-view",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:confirm-action-dialog/confirm-action-description",
+      "to": "part:shadcn:dialog-description",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:confirm-action-dialog/confirm-action-description",
+      "to": "derive:confirm-view",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:confirm-action-dialog/confirm-action-body",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:confirm-action-dialog/confirm-action-error",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:confirm-action-dialog/confirm-action-error",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:confirm-action-dialog/confirm-action-error-lead",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:confirm-action-dialog/confirm-action-error-lead",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:confirm-action-dialog/confirm-action-error-message",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:confirm-action-dialog/confirm-action-error-message",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:confirm-action-dialog/confirm-action-actions",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:confirm-action-dialog/confirm-action-cancel",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:confirm-action-dialog/confirm-action-cancel",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "disabled"
+    },
+    {
+      "from": "node:fragment:confirm-action-dialog/confirm-action-cancel",
+      "to": "effect:close-dialog",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:fragment:confirm-action-dialog/confirm-action-cancel",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:confirm-action-dialog/confirm-action-submit",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:confirm-action-dialog/confirm-action-submit",
+      "to": "derive:confirm-view",
+      "type": "reads",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:confirm-action-dialog/confirm-action-submit",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "disabled"
+    },
+    {
+      "from": "node:fragment:confirm-action-dialog/confirm-action-submit",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "ariaBusy"
+    },
+    {
+      "from": "node:fragment:confirm-action-dialog/confirm-action-submit",
+      "to": "effect:confirm-run",
+      "type": "handled-by",
+      "label": "press"
     },
     {
       "from": "fragment:console-shell",
@@ -29809,6 +30020,11 @@
     {
       "from": "node:fragment:console-shell/shell-create-tenant-dialog",
       "to": "fragment:create-tenant-dialog",
+      "type": "uses-fragment"
+    },
+    {
+      "from": "node:fragment:console-shell/shell-confirm-dialog",
+      "to": "fragment:confirm-action-dialog",
       "type": "uses-fragment"
     },
     {
@@ -36020,7 +36236,7 @@
     },
     {
       "from": "node:builds-envs/builds-promote-btn",
-      "to": "effect:promote-env",
+      "to": "effect:confirm-open",
       "type": "handled-by",
       "label": "press"
     },
@@ -36072,7 +36288,7 @@
     },
     {
       "from": "node:builds-envs/builds-rollback-btn",
-      "to": "effect:open-dialog",
+      "to": "effect:confirm-open",
       "type": "handled-by",
       "label": "press"
     },
@@ -36393,89 +36609,6 @@
       "label": "text"
     },
     {
-      "from": "node:builds-envs/builds-rollback-dialog",
-      "to": "part:shadcn:dialog",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:builds-envs/builds-rollback-dialog",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "when"
-    },
-    {
-      "from": "node:builds-envs/builds-rollback-dialog",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "open"
-    },
-    {
-      "from": "node:builds-envs/builds-rollback-dialog",
-      "to": "effect:close-dialog",
-      "type": "handled-by",
-      "label": "openChange"
-    },
-    {
-      "from": "node:builds-envs/builds-rollback-dialog-content",
-      "to": "part:shadcn:dialog-content",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:builds-envs/builds-rollback-dialog-header",
-      "to": "part:shadcn:dialog-header",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:builds-envs/builds-rollback-dialog-title",
-      "to": "part:shadcn:dialog-title",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:builds-envs/builds-rollback-dialog-title",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "text"
-    },
-    {
-      "from": "node:builds-envs/builds-rollback-dialog-description",
-      "to": "part:shadcn:dialog-description",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:builds-envs/builds-rollback-dialog-description",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "text"
-    },
-    {
-      "from": "node:builds-envs/builds-rollback-dialog-body",
-      "to": "part:shadcn:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:builds-envs/builds-rollback-confirm-btn",
-      "to": "part:console-action-btn",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:builds-envs/builds-rollback-confirm-btn",
-      "to": "effect:rollback-env",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:builds-envs/builds-rollback-confirm-btn",
-      "to": "effect:close-dialog",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:builds-envs/builds-rollback-confirm-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
       "from": "page:members",
       "to": "node:members/members-content",
       "type": "contains"
@@ -36681,7 +36814,7 @@
     },
     {
       "from": "node:members/member-remove-btn",
-      "to": "effect:remove-member",
+      "to": "effect:confirm-open",
       "type": "handled-by",
       "label": "press"
     },
@@ -37031,13 +37164,7 @@
     },
     {
       "from": "node:members/members-revoke-btn",
-      "to": "effect:revoke-workspace",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:members/members-revoke-btn",
-      "to": "effect:close-dialog-if-ok",
+      "to": "effect:confirm-open",
       "type": "handled-by",
       "label": "press"
     },
@@ -39539,7 +39666,7 @@
     },
     {
       "from": "node:governance/governance-delete-btn",
-      "to": "effect:gov-delete-asset",
+      "to": "effect:confirm-open",
       "type": "handled-by",
       "label": "press"
     },

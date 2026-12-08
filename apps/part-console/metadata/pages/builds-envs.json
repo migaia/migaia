@@ -91,7 +91,10 @@
                   "press": {
                     "steps": [
                       {
-                        "effect": "promote-env"
+                        "effect": "confirm-open",
+                        "args": {
+                          "kind": "promote"
+                        }
                       }
                     ]
                   }
@@ -143,9 +146,9 @@
                   "press": {
                     "steps": [
                       {
-                        "effect": "open-dialog",
+                        "effect": "confirm-open",
                         "args": {
-                          "dialog": "rollbackConfirmOpen"
+                          "kind": "rollback"
                         }
                       }
                     ]
@@ -578,105 +581,6 @@
         "when": {
           "store": "ui",
           "select": "buildLogOpen"
-        }
-      },
-      {
-        "id": "builds-rollback-dialog",
-        "part": "shadcn:dialog",
-        "bind": {
-          "open": {
-            "store": "ui",
-            "select": "rollbackConfirmOpen"
-          }
-        },
-        "on": {
-          "openChange": {
-            "steps": [
-              {
-                "effect": "close-dialog",
-                "args": {
-                  "dialog": "rollbackConfirmOpen"
-                }
-              }
-            ]
-          }
-        },
-        "children": [
-          {
-            "id": "builds-rollback-dialog-content",
-            "part": "shadcn:dialog-content",
-            "className": "ts-dialog",
-            "children": [
-              {
-                "id": "builds-rollback-dialog-header",
-                "part": "shadcn:dialog-header",
-                "className": "ts-dialog-h",
-                "children": [
-                  {
-                    "id": "builds-rollback-dialog-title",
-                    "part": "shadcn:dialog-title",
-                    "props": {
-                      "text": {
-                        "$t": "console:delivery.rollbackConfirmTitle"
-                      }
-                    }
-                  },
-                  {
-                    "id": "builds-rollback-dialog-description",
-                    "part": "shadcn:dialog-description",
-                    "props": {
-                      "text": {
-                        "$t": "console:delivery.rollbackConfirmDesc"
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "id": "builds-rollback-dialog-body",
-                "part": "shadcn:stack",
-                "className": "ts-dialog-b",
-                "props": {
-                  "gap": "0"
-                },
-                "children": [
-                  {
-                    "id": "builds-rollback-confirm-btn",
-                    "part": "console-action-btn",
-                    "props": {
-                      "label": {
-                        "$t": "console:delivery.confirm"
-                      },
-                      "variant": "danger",
-                      "testId": "rollback-confirm-btn"
-                    },
-                    "on": {
-                      "press": {
-                        "steps": [
-                          {
-                            "effect": "rollback-env"
-                          },
-                          {
-                            "effect": "close-dialog",
-                            "args": {
-                              "dialog": "rollbackConfirmOpen"
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  }
-                ]
-              }
-            ],
-            "data": {
-              "testid": "rollback-confirm-dialog"
-            }
-          }
-        ],
-        "when": {
-          "store": "ui",
-          "select": "rollbackConfirmOpen"
         }
       }
     ],

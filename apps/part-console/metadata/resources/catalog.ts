@@ -380,13 +380,36 @@ export async function fetchBuilds(params?: {
   const workspace = params?.workspace || coords.workspace || ''
   const project = params?.project || coords.project || ''
   if (tenant === '' || workspace === '' || project === '') return []
-  return unwrapArrayField(
+  return tagBuildEnvs(
     await postCommand(
       `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/cmd/delivery.listBuilds`,
       { project }
-    ),
-    'builds'
+    )
   )
+}
+
+/**
+ * Builds of a `delivery.listBuilds` answer, newest first (the service lists them in key order,
+ * oldest first), each with `envs`: the environments whose pointer names it. One pass over the
+ * pointers, one over the builds.
+ */
+function tagBuildEnvs(raw: unknown): readonly unknown[] {
+  /** Environment pointers by name. */
+  const pointers = ((raw as { readonly output?: { readonly envs?: unknown } } | undefined)?.output
+    ?.envs ?? {}) as Readonly<Record<string, { readonly buildId?: unknown } | undefined>>
+  /** Environments of each build id. */
+  const envsOf = new Map<string, string[]>()
+  for (const [env, pointer] of Object.entries(pointers)) {
+    if (typeof pointer?.buildId !== 'string') continue
+    /** Environments found so far for this build. */
+    const list = envsOf.get(pointer.buildId)
+    if (list === undefined) envsOf.set(pointer.buildId, [env])
+    else list.push(env)
+  }
+  return [...unwrapArrayField(raw, 'builds')].reverse().map((b) => ({
+    ...(b as Record<string, unknown>),
+    envs: envsOf.get(String((b as { readonly id?: unknown }).id)) ?? []
+  }))
 }
 
 /** Lists dev outbox emails (`dev.outbox`). */

@@ -62,6 +62,7 @@ import { computeMaterialsIntegrationsView as compute_materials_integrations_view
 import { computeAssetsView as compute_assets_view } from '../../metadata/derives/assets-view.ts'
 import { computeShellNavView as compute_shell_nav_view } from '../../metadata/derives/shell-nav-view.ts'
 import { computeCommandPaletteView as compute_command_palette_view } from '../../metadata/derives/command-palette-view.ts'
+import { computeConfirmView as compute_confirm_view } from '../../metadata/derives/confirm-view.ts'
 import { computeSessionSummary as compute_session_summary } from '../../metadata/derives/session-summary.ts'
 import { runAuthSignup as effect_auth_signup } from '../../metadata/effects/auth-signup.ts'
 import { runOpenDialog as effect_open_dialog } from '../../metadata/effects/open-dialog.ts'
@@ -100,15 +101,12 @@ import { runAuthAcceptInvite as effect_auth_accept_invite } from '../../metadata
 import { runHistoryOpenRestore as effect_history_open_restore } from '../../metadata/effects/history-open-restore.ts'
 import { runHistorySave as effect_history_save } from '../../metadata/effects/history-save.ts'
 import { runHistoryRestore as effect_history_restore } from '../../metadata/effects/history-restore.ts'
-import { runPromoteEnv as effect_promote_env } from '../../metadata/effects/promote-env.ts'
+import { runConfirmOpen as effect_confirm_open } from '../../metadata/effects/confirm-open.ts'
 import { runOpenBuildLog as effect_open_build_log } from '../../metadata/effects/open-build-log.ts'
-import { runRollbackEnv as effect_rollback_env } from '../../metadata/effects/rollback-env.ts'
 import { runOpenEditRole as effect_open_edit_role } from '../../metadata/effects/open-edit-role.ts'
 import { runOpenEditGrant as effect_open_edit_grant } from '../../metadata/effects/open-edit-grant.ts'
-import { runRemoveMember as effect_remove_member } from '../../metadata/effects/remove-member.ts'
 import { runSetMemberRole as effect_set_member_role } from '../../metadata/effects/set-member-role.ts'
 import { runGrantWorkspace as effect_grant_workspace } from '../../metadata/effects/grant-workspace.ts'
-import { runRevokeWorkspace as effect_revoke_workspace } from '../../metadata/effects/revoke-workspace.ts'
 import { runInviteMember as effect_invite_member } from '../../metadata/effects/invite-member.ts'
 import { runSetDataTab as effect_set_data_tab } from '../../metadata/effects/set-data-tab.ts'
 import { runAuthLogin as effect_auth_login } from '../../metadata/effects/auth-login.ts'
@@ -122,7 +120,6 @@ import { runGovOpenPreview as effect_gov_open_preview } from '../../metadata/eff
 import { runGovOpenEdit as effect_gov_open_edit } from '../../metadata/effects/gov-open-edit.ts'
 import { runGovOpenShip as effect_gov_open_ship } from '../../metadata/effects/gov-open-ship.ts'
 import { runGovPreviewShip as effect_gov_preview_ship } from '../../metadata/effects/gov-preview-ship.ts'
-import { runGovDeleteAsset as effect_gov_delete_asset } from '../../metadata/effects/gov-delete-asset.ts'
 import { runGovEditStructuredText as effect_gov_edit_structured_text } from '../../metadata/effects/gov-edit-structured-text.ts'
 import { runGovSaveAsset as effect_gov_save_asset } from '../../metadata/effects/gov-save-asset.ts'
 import { runGovConfirmShip as effect_gov_confirm_ship } from '../../metadata/effects/gov-confirm-ship.ts'
@@ -134,6 +131,7 @@ import { runAssetDelete as effect_asset_delete } from '../../metadata/effects/as
 import { runAuthForgot as effect_auth_forgot } from '../../metadata/effects/auth-forgot.ts'
 import { runAuthReset as effect_auth_reset } from '../../metadata/effects/auth-reset.ts'
 import { runSetTheme as effect_set_theme } from '../../metadata/effects/set-theme.ts'
+import { runConfirmRun as effect_confirm_run } from '../../metadata/effects/confirm-run.ts'
 import { runOpenPalette as effect_open_palette } from '../../metadata/effects/open-palette.ts'
 import { runToggleRailDomain as effect_toggle_rail_domain } from '../../metadata/effects/toggle-rail-domain.ts'
 import { runSetLocale as effect_set_locale } from '../../metadata/effects/set-locale.ts'
@@ -790,6 +788,27 @@ export function useDerive_command_palette_view(params?: Readonly<Record<string, 
     [read_session, read_ui, read_catalog, params]
   )
 }
+const sharedDerive_confirm_view = new SharedDeriveResult()
+export function useDerive_confirm_view(params?: Readonly<Record<string, unknown>>) {
+  const read_session = useSelect(store_session, selectIdentity)
+  const read_ui = useSelect(store_ui, selectIdentity)
+  const ctxStore_forms = useStore_forms()
+  const read_forms = useSelect(ctxStore_forms, selectIdentity)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_confirm_view.read(
+            [read_session, read_ui, read_forms],
+            { session: read_session, ui: read_ui, forms: read_forms },
+            compute_confirm_view as any
+          )
+        : (compute_confirm_view as any)(
+            { session: read_session, ui: read_ui, forms: read_forms },
+            params
+          ),
+    [read_session, read_ui, read_forms, params]
+  )
+}
 const sharedDerive_session_summary = new SharedDeriveResult()
 export function useDerive_session_summary(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
@@ -1421,15 +1440,11 @@ export const run_history_restore = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
-export const run_promote_env = (
-  detail: unknown,
-  scoped: { readonly forms: Store<IState_forms> },
-  signal?: AbortSignal
-) => {
-  return effect_promote_env({
+export const run_confirm_open = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_confirm_open({
     detail: detail as never,
-    stores: { session: store_session, forms: scoped['forms'] },
-    resources: { catalog: resource_catalog } as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
     raise: raiseAppError,
     signal
   })
@@ -1439,19 +1454,6 @@ export const run_open_build_log = (detail?: unknown, signal?: AbortSignal) => {
     detail: detail as never,
     stores: { session: store_session, catalog: store_catalog, ui: store_ui },
     resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_rollback_env = (
-  detail: unknown,
-  scoped: { readonly forms: Store<IState_forms> },
-  signal?: AbortSignal
-) => {
-  return effect_rollback_env({
-    detail: detail as never,
-    stores: { session: store_session, forms: scoped['forms'] },
-    resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal
   })
@@ -1474,15 +1476,6 @@ export const run_open_edit_grant = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
-export const run_remove_member = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_remove_member({
-    detail: detail as never,
-    stores: { session: store_session, ui: store_ui },
-    resources: { catalog: resource_catalog } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
 export const run_set_member_role = (detail?: unknown, signal?: AbortSignal) => {
   return effect_set_member_role({
     detail: detail as never,
@@ -1494,15 +1487,6 @@ export const run_set_member_role = (detail?: unknown, signal?: AbortSignal) => {
 }
 export const run_grant_workspace = (detail?: unknown, signal?: AbortSignal) => {
   return effect_grant_workspace({
-    detail: detail as never,
-    stores: { session: store_session, ui: store_ui },
-    resources: { catalog: resource_catalog } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_revoke_workspace = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_revoke_workspace({
     detail: detail as never,
     stores: { session: store_session, ui: store_ui },
     resources: { catalog: resource_catalog } as never,
@@ -1639,15 +1623,6 @@ export const run_gov_preview_ship = (detail?: unknown, signal?: AbortSignal) => 
     signal
   })
 }
-export const run_gov_delete_asset = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_gov_delete_asset({
-    detail: detail as never,
-    stores: { session: store_session, catalog: store_catalog },
-    resources: { catalog: resource_catalog } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
 export const run_gov_edit_structured_text = (detail?: unknown, signal?: AbortSignal) => {
   return effect_gov_edit_structured_text({
     detail: detail as never,
@@ -1743,6 +1718,24 @@ export const run_set_theme = (detail?: unknown, signal?: AbortSignal) => {
     detail: detail as never,
     stores: { session: store_session },
     resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_confirm_run = (
+  detail: unknown,
+  scoped: { readonly forms: Store<IState_forms> },
+  signal?: AbortSignal
+) => {
+  return effect_confirm_run({
+    detail: detail as never,
+    stores: {
+      session: store_session,
+      ui: store_ui,
+      forms: scoped['forms'],
+      catalog: store_catalog
+    },
+    resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal
   })

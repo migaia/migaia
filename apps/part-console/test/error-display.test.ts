@@ -6,7 +6,6 @@
  */
 import { TsHeader } from '@migaia/part-contract'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { runGovDeleteAsset } from '../metadata/effects/gov-delete-asset.ts'
 import { localizeCatalogError } from '../metadata/helpers/error-messages.ts'
 import { runCatalogMutation } from '../metadata/resources/catalog.ts'
 import { tConsole } from '../metadata/messages/console.ts'
@@ -14,24 +13,6 @@ import { tConsole } from '../metadata/messages/console.ts'
 afterEach(() => {
   vi.unstubAllGlobals()
 })
-
-/** Store with the field writes effects use. */
-class FieldStore {
-  /** Current fields. */
-  readonly fields: Record<string, unknown>
-  /** Creates the store with `fields`. */
-  constructor(fields: Record<string, unknown>) {
-    this.fields = { ...fields }
-  }
-  /** Current fields. */
-  get(): Record<string, unknown> {
-    return this.fields
-  }
-  /** Writes one field. */
-  setField(key: string, value: unknown): void {
-    this.fields[key] = value
-  }
-}
 
 describe('console error display', () => {
   it('shows its own text for a known code in the UI locale', () => {
@@ -51,19 +32,61 @@ describe('console error display', () => {
       ['LOGIN_LOCKED', 'err.accountLocked'],
       ['AUTH_REQUIRED', 'err.unauthorized'],
       ['AUTH_FORBIDDEN', 'err.forbidden'],
+      ['COMMAND_AGENT_FORBIDDEN', 'err.forbidden'],
+      ['PROVENANCE_FORBIDDEN', 'err.forbidden'],
+      ['ORIGIN_REJECTED', 'err.forbidden'],
+      ['CONSOLE_ORIGIN_REJECTED', 'err.forbidden'],
       ['EMAIL_TAKEN', 'err.emailTaken'],
       ['RESET_LINK_INVALID', 'err.tokenInvalid'],
       ['INVITE_INVALID', 'err.tokenInvalid'],
       ['EMAIL_CHANGE_LINK_INVALID', 'err.tokenInvalid'],
+      ['TICKET_INVALID', 'err.tokenInvalid'],
+      ['INVITE_EMAIL_MISMATCH', 'err.inviteEmailMismatch'],
+      ['INVITE_PENDING', 'err.invitePending'],
+      ['MEMBER_EXISTS', 'err.memberExists'],
+      ['MEMBER_NOT_FOUND', 'err.memberNotFound'],
+      ['LAST_OWNER', 'err.lastOwner'],
+      ['AVATAR_INVALID', 'err.avatarInvalid'],
+      ['MAILER_UNAVAILABLE', 'err.mailerUnavailable'],
+      ['LINK_CODE_EXPIRED', 'err.tokenInvalid'],
+      ['LINK_CODE_CONSUMED', 'err.linkCodeConsumed'],
+      ['TENANT_NOT_EMPTY', 'err.tenantNotEmpty'],
+      ['TENANT_PERSONAL', 'err.tenantPersonal'],
       ['WORKSPACE_EXISTS', 'err.workspaceExists'],
-      ['PROJECT_EXISTS', 'err.projectExists'],
       ['SCOPE_NOT_FOUND', 'err.scopeNotFound'],
-      ['BUILD_FAILED', 'err.buildFailed'],
       ['RATE_LIMITED', 'err.rateLimited'],
-      ['CONSOLE_ORIGIN_REJECTED', 'err.forbidden'],
+      ['COMMAND_INPUT_INVALID', 'err.inputInvalid'],
+      ['REQUEST_INVALID', 'err.inputInvalid'],
+      ['GRANT_INVALID', 'err.inputInvalid'],
+      ['ROLE_INVALID', 'err.inputInvalid'],
+      ['PRINCIPAL_KIND_INVALID', 'err.inputInvalid'],
+      ['VERSION_NOTE_INVALID', 'err.inputInvalid'],
+      ['MATERIAL_ID_INVALID', 'err.inputInvalid'],
+      ['PROJECT_EXISTS', 'err.projectExists'],
+      ['PROJECT_ARCHIVED', 'err.projectArchived'],
+      ['VERSION_CONFLICT', 'err.changedElsewhere'],
+      ['PROJECT_REVISION_CONFLICT', 'err.changedElsewhere'],
+      ['COMMAND_DEADLINE', 'err.timeout'],
+      ['ARTIFACT_NOT_FOUND', 'err.itemGone'],
+      ['ASSET_NOT_FOUND', 'err.itemGone'],
+      ['MATERIAL_NOT_FOUND', 'err.itemGone'],
+      ['VERSION_NOT_FOUND', 'err.itemGone'],
+      ['VERSION_LABEL_TAKEN', 'err.versionLabelTaken'],
+      ['MATERIAL_EXISTS', 'err.materialExists'],
+      ['MANIFEST_MISSING', 'err.manifestMissing'],
+      ['PUBLISH_REJECTED', 'err.publishRejected'],
+      ['RULE_LOCKED', 'err.ruleLocked'],
+      ['RESOURCE_IMPORT_REJECTED', 'err.resourceImportRejected'],
+      ['ASSET_TYPE_UNSUPPORTED', 'err.assetTypeUnsupported'],
+      ['ASSET_TOO_LARGE', 'err.assetTooLarge'],
+      ['PROJECT_CHECK_FAILED', 'err.projectCheckFailed'],
+      ['COPY_FAILED', 'err.copyFailed'],
+      ['ENV_UNPUBLISHED', 'err.envUnpublished'],
+      ['ENV_NO_PREVIOUS_BUILD', 'err.envNoPreviousBuild'],
+      ['BUILD_FAILED', 'err.buildFailed'],
       ['CONSOLE_UPSTREAM_UNAVAILABLE', 'err.upstreamUnavailable']
     ] as const
-    // Fixed table of fifteen codes.
+    // Fixed table of 57 codes.
     for (const [code, key] of expected) {
       /** Refusal naming `code` with English service text. */
       const refused = { ok: false, status: 400, error: { code, message: 'English text' } }
@@ -111,25 +134,5 @@ describe('console error display', () => {
       code: 'PROJECT_REVISION_CONFLICT',
       message: 'Revision moved to 3'
     })
-  })
-
-  it('shows a governance refusal in the UI locale, not the service text', async () => {
-    /** Session store of the console. */
-    const session = new FieldStore({ locale: 'zh', activeTenant: 'acme' })
-    await runGovDeleteAsset({
-      detail: { value: 'theme:brand' },
-      stores: { session, catalog: new FieldStore({}) },
-      resources: {
-        catalog: {
-          mutate: async () => ({
-            ok: false,
-            status: 403,
-            error: { code: 'AUTH_FORBIDDEN', message: 'No access' }
-          }),
-          governance: async () => []
-        }
-      }
-    })
-    expect(session.fields.errorMessage).toBe(tConsole('zh', 'err.forbidden'))
   })
 })

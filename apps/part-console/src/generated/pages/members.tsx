@@ -11,11 +11,10 @@ import {
   useDerive_members_outbox_view,
   run_open_edit_role,
   run_open_edit_grant,
-  run_remove_member,
+  run_confirm_open,
   run_set_member_role,
   run_close_dialog_if_ok,
   run_close_dialog,
-  run_revoke_workspace,
   run_grant_workspace,
   type IState_forms,
   run_invite_member,
@@ -135,7 +134,7 @@ const Node_members_search = memo(function Node_members_search() {
     <Part_console_auth_field
       fieldId={'members-search-input'}
       type={'search'}
-      placeholder={t('console:nav.commandPlaceholder')}
+      placeholder={t('console:member.searchPlaceholder')}
       value={bind_value}
       onChange={onChange}
     />
@@ -325,7 +324,11 @@ const Node_member_remove_btn = memo(function Node_member_remove_btn(nodeProps: {
     async (_detail?: unknown) => {
       const __gen = ++genRef_press.current
       try {
-        await run_remove_member({ value: (item as any)?.['principal'] })
+        await run_confirm_open({
+          kind: 'removeMember',
+          value: (item as any)?.['principal'],
+          name: (item as any)?.['name']
+        })
         if (!mountedRef.current || genRef_press.current !== __gen) return
       } catch (__unhandled) {
         if (!mountedRef.current || genRef_press.current !== __gen) return
@@ -334,6 +337,7 @@ const Node_member_remove_btn = memo(function Node_member_remove_btn(nodeProps: {
     },
     [item, itemIndex]
   )
+  if (!(item as any)?.['canRemove']) return null
   return (
     <Part_console_action_btn
       label={t('console:member.removeBtn')}
@@ -731,12 +735,10 @@ const Node_members_revoke_btn = memo(function Node_members_revoke_btn() {
     }
   }, [])
   const genRef_press = useRef(0)
-  const onPress = useCallback(async (detail?: unknown) => {
+  const onPress = useCallback(async (_detail?: unknown) => {
     const __gen = ++genRef_press.current
     try {
-      await run_revoke_workspace(detail)
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-      await run_close_dialog_if_ok({ dialog: 'editGrantOpen' })
+      await run_confirm_open({ kind: 'revokeGrant' })
       if (!mountedRef.current || genRef_press.current !== __gen) return
     } catch (__unhandled) {
       if (!mountedRef.current || genRef_press.current !== __gen) return

@@ -17,6 +17,11 @@ const NON_OK_BUILD_STATUSES: ReadonlySet<string> = new Set([
   'cancelled'
 ])
 
+/** Whether the `env` pointer names `build` (`envs` is set by the build list). */
+function servesEnv(build: Record<string, unknown>, env: string): boolean {
+  return Array.isArray(build.envs) && build.envs.includes(env)
+}
+
 /** Returns true when a build record represents a completed, healthy build. */
 function isHealthyBuild(build: Record<string, unknown>): boolean {
   return !NON_OK_BUILD_STATUSES.has(String(build.status ?? ''))
@@ -67,10 +72,9 @@ export function computeProjectView(stores: {
   const rawBuilds = Array.isArray(c.builds) ? (c.builds as readonly Record<string, unknown>[]) : []
   const latest = rawBuilds[0]
   const buildStatus = typeof latest?.status === 'string' ? latest.status : 'idle'
-  const stagingBuild = rawBuilds.find(
-    (b) => isHealthyBuild(b) && (b.env === 'staging' || b.env === 'dev' || b.env === undefined)
-  )
-  const prodBuild = rawBuilds.find((b) => isHealthyBuild(b) && b.env === 'prod')
+  /** Builds the staging and production pointers name (`envs` from the build list). */
+  const stagingBuild = rawBuilds.find((b) => isHealthyBuild(b) && servesEnv(b, 'staging'))
+  const prodBuild = rawBuilds.find((b) => isHealthyBuild(b) && servesEnv(b, 'prod'))
   const shortLatest = latest ? formatShortBuildId(latest) : buildStatus
   const none = tConsole(locale, 'builds.none')
   const deliverySteps: readonly ITianshuPipelineStep[] = [

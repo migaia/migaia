@@ -40,6 +40,8 @@ import {
   run_close_dialog_if_ok,
   run_close_dialog,
   run_create_tenant,
+  useDerive_confirm_view,
+  run_confirm_run,
   createStore_forms,
   StoreContext_forms
 } from '../wiring.ts'
@@ -82,6 +84,9 @@ const sel_ui_dialogSlugError = (s: IState_ui) => s.dialogSlugError
 const sel_ui_createWsOpen = (s: IState_ui) => s.createWsOpen
 const sel_forms_newTenantName = (s: IState_forms) => s.newTenantName
 const sel_ui_createTenantOpen = (s: IState_ui) => s.createTenantOpen
+const sel_ui_confirmError = (s: IState_ui) => s.confirmError
+const sel_ui_confirmBusy = (s: IState_ui) => s.confirmBusy
+const sel_ui_confirmOpen = (s: IState_ui) => s.confirmOpen
 const sel_ui_railCollapsed = (s: IState_ui) => s.railCollapsed
 
 /** Node "console-layout-shell__shell-rail-tree-mark" · part shadcn:mark · pages/console-layout.json */
@@ -2975,6 +2980,261 @@ const Node_console_layout_shell__shell_create_tenant_dialog = memo(
   }
 )
 
+/**
+ * Node "console-layout-shell__shell-confirm-dialog__confirm-action-title" · part
+ * shadcn:dialog-title · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_confirm_dialog__confirm_action_title = memo(
+  function Node_console_layout_shell__shell_confirm_dialog__confirm_action_title() {
+    const bind_text = (useDerive_confirm_view() as any)?.['title']
+    return <Part_shadcn_dialog_title text={bind_text} />
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-confirm-dialog__confirm-action-description" · part
+ * shadcn:dialog-description · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_confirm_dialog__confirm_action_description = memo(
+  function Node_console_layout_shell__shell_confirm_dialog__confirm_action_description() {
+    const bind_text = (useDerive_confirm_view() as any)?.['message']
+    return <Part_shadcn_dialog_description text={bind_text} />
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-confirm-dialog__confirm-action-header" · part
+ * shadcn:dialog-header · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_confirm_dialog__confirm_action_header = memo(
+  function Node_console_layout_shell__shell_confirm_dialog__confirm_action_header() {
+    return (
+      <Part_shadcn_dialog_header className={'ts-dialog-h'}>
+        <Node_console_layout_shell__shell_confirm_dialog__confirm_action_title />
+        <Node_console_layout_shell__shell_confirm_dialog__confirm_action_description />
+      </Part_shadcn_dialog_header>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-confirm-dialog__confirm-action-error-lead" · part shadcn:text ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_confirm_dialog__confirm_action_error_lead = memo(
+  function Node_console_layout_shell__shell_confirm_dialog__confirm_action_error_lead() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-confirm-dialog__confirm-action-error-message" · part
+ * shadcn:text · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_confirm_dialog__confirm_action_error_message = memo(
+  function Node_console_layout_shell__shell_confirm_dialog__confirm_action_error_message() {
+    const bind_text = useSelect(store_ui, sel_ui_confirmError)
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+  }
+)
+
+const ATTRS_console_layout_shell__shell_confirm_dialog__confirm_action_error = {
+  role: 'alert'
+} as const
+/**
+ * Node "console-layout-shell__shell-confirm-dialog__confirm-action-error" · part shadcn:stack ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_confirm_dialog__confirm_action_error = memo(
+  function Node_console_layout_shell__shell_confirm_dialog__confirm_action_error() {
+    const cond_0 = useSelect(store_ui, sel_ui_confirmError)
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack
+        direction={'row'}
+        gap={'3'}
+        align={'start'}
+        attrs={ATTRS_console_layout_shell__shell_confirm_dialog__confirm_action_error}
+        className={'ts-alert'}
+      >
+        <Node_console_layout_shell__shell_confirm_dialog__confirm_action_error_lead />
+        <Node_console_layout_shell__shell_confirm_dialog__confirm_action_error_message />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-confirm-dialog__confirm-action-cancel" · part
+ * console-action-btn · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_confirm_dialog__confirm_action_cancel = memo(
+  function Node_console_layout_shell__shell_confirm_dialog__confirm_action_cancel() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const bind_disabled = useSelect(store_ui, sel_ui_confirmBusy)
+    const genRef_press = useRef(0)
+    const onPress = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_close_dialog({ dialog: 'confirmOpen' })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_console_action_btn
+        label={t('console:delivery.cancel')}
+        variant={'ghost'}
+        type={'button'}
+        testId={'confirm-action-cancel'}
+        disabled={bind_disabled}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-confirm-dialog__confirm-action-submit" · part
+ * console-action-btn · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_confirm_dialog__confirm_action_submit = memo(
+  function Node_console_layout_shell__shell_confirm_dialog__confirm_action_submit() {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const bind_label = (useDerive_confirm_view() as any)?.['confirmLabel']
+    const bind_disabled = useSelect(store_ui, sel_ui_confirmBusy)
+    const bind_ariaBusy = useSelect(store_ui, sel_ui_confirmBusy)
+    const genRef_press = useRef(0)
+    const store_forms = useStore_forms()
+    const onPress = useCallback(
+      async (detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_confirm_run(detail, { forms: store_forms })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    return (
+      <Part_console_action_btn
+        variant={'danger'}
+        type={'button'}
+        testId={'confirm-action-submit'}
+        label={bind_label}
+        disabled={bind_disabled}
+        ariaBusy={bind_ariaBusy}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-confirm-dialog__confirm-action-actions" · part shadcn:stack ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_confirm_dialog__confirm_action_actions = memo(
+  function Node_console_layout_shell__shell_confirm_dialog__confirm_action_actions() {
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'2'} justify={'end'} className={'ts-dialog-f'}>
+        <Node_console_layout_shell__shell_confirm_dialog__confirm_action_cancel />
+        <Node_console_layout_shell__shell_confirm_dialog__confirm_action_submit />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-confirm-dialog__confirm-action-body" · part shadcn:stack ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_confirm_dialog__confirm_action_body = memo(
+  function Node_console_layout_shell__shell_confirm_dialog__confirm_action_body() {
+    return (
+      <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
+        <Node_console_layout_shell__shell_confirm_dialog__confirm_action_error />
+        <Node_console_layout_shell__shell_confirm_dialog__confirm_action_actions />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+const ATTRS_console_layout_shell__shell_confirm_dialog__confirm_action_content = {
+  'data-testid': 'confirm-action-dialog'
+} as const
+/**
+ * Node "console-layout-shell__shell-confirm-dialog__confirm-action-content" · part
+ * shadcn:dialog-content · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_confirm_dialog__confirm_action_content = memo(
+  function Node_console_layout_shell__shell_confirm_dialog__confirm_action_content() {
+    return (
+      <Part_shadcn_dialog_content
+        attrs={ATTRS_console_layout_shell__shell_confirm_dialog__confirm_action_content}
+        className={'ts-dialog'}
+      >
+        <Node_console_layout_shell__shell_confirm_dialog__confirm_action_header />
+        <Node_console_layout_shell__shell_confirm_dialog__confirm_action_body />
+      </Part_shadcn_dialog_content>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-confirm-dialog" · part shadcn:dialog ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_confirm_dialog = memo(
+  function Node_console_layout_shell__shell_confirm_dialog() {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const cond_0 = useSelect(store_ui, sel_ui_confirmOpen)
+    const bind_open = useSelect(store_ui, sel_ui_confirmOpen)
+    const genRef_openChange = useRef(0)
+    const onOpenChange = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_openChange.current
+      try {
+        await run_close_dialog({ dialog: 'confirmOpen' })
+        if (!mountedRef.current || genRef_openChange.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_openChange.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
+        <Node_console_layout_shell__shell_confirm_dialog__confirm_action_content />
+      </Part_shadcn_dialog>
+    )
+  }
+)
+
 /** Node "console-layout-shell" · part shadcn:stack · pages/console-layout.json */
 const Node_console_layout_shell = memo(function Node_console_layout_shell() {
   const attr_data_rail_collapsed = useSelect(store_ui, sel_ui_railCollapsed)
@@ -3001,6 +3261,7 @@ const Node_console_layout_shell = memo(function Node_console_layout_shell() {
       <Node_console_layout_shell__shell_palette_dialog />
       <Node_console_layout_shell__shell_create_ws_dialog />
       <Node_console_layout_shell__shell_create_tenant_dialog />
+      <Node_console_layout_shell__shell_confirm_dialog />
     </Part_shadcn_stack>
   )
 })

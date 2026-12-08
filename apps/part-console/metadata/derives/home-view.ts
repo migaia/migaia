@@ -6,6 +6,7 @@ import { formatAuditSentence } from '../helpers/audit-format.ts'
 import { formatRelativeTime } from '../helpers/format.ts'
 import { deriveSlugFromTitle } from '../helpers/nav.ts'
 import { buildOrgMatrix } from '../helpers/org-summary.ts'
+import { parseMe } from '../helpers/shell-parse.ts'
 import { buildWsHealth } from '../helpers/ws-health.ts'
 import { tConsole } from '../messages/console.ts'
 
@@ -39,7 +40,7 @@ export function computeHomeView(stores: {
     canWrite &&
     matched?.role === 'owner' &&
     matched.personal !== true &&
-    tenant !== String(s.userId ?? '')
+    tenant !== (String(s.userId ?? '') || parseMe(rootMe).userId)
 
   const rawWs = Array.isArray(c.workspaces)
     ? (c.workspaces as readonly Record<string, unknown>[])

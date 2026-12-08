@@ -2018,6 +2018,10 @@
       {
         "id": "shell-create-tenant-dialog",
         "fragment": "create-tenant-dialog"
+      },
+      {
+        "id": "shell-confirm-dialog",
+        "fragment": "confirm-action-dialog"
       }
     ]
   }

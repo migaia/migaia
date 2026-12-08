@@ -5,6 +5,8 @@
  * only a failure with neither shows the generic text with its code.
  */
 import { defineHelper } from '@migaia/part-host'
+import { ACCOUNT_ERROR_KEYS } from './error-keys-account.ts'
+import { PROJECT_ERROR_KEYS } from './error-keys-project.ts'
 import { formatMessage } from '@migaia/part-runtime'
 import { tConsole, type IConsoleMessageKey } from '../messages/console.ts'
 
@@ -31,23 +33,8 @@ export const ServiceCode = {
  * catalog resource reports, and of HTTP statuses for an answer that names no code.
  */
 const ERROR_CODE_KEYS: Readonly<Record<string, IConsoleMessageKey>> = {
-  CREDENTIALS_INVALID: 'err.invalidCredentials',
-  LOGIN_LOCKED: 'err.accountLocked',
-  [ServiceCode.authRequired]: 'err.unauthorized',
-  AUTH_FORBIDDEN: 'err.forbidden',
-  EMAIL_TAKEN: 'err.emailTaken',
-  [ServiceCode.resetLinkInvalid]: 'err.tokenInvalid',
-  INVITE_INVALID: 'err.tokenInvalid',
-  EMAIL_CHANGE_LINK_INVALID: 'err.tokenInvalid',
-  WORKSPACE_EXISTS: 'err.workspaceExists',
-  PROJECT_EXISTS: 'err.projectExists',
-  SCOPE_NOT_FOUND: 'err.scopeNotFound',
-  [ServiceCode.inputInvalid]: 'err.inputInvalid',
-  TENANT_NOT_EMPTY: 'err.tenantNotEmpty',
-  TENANT_PERSONAL: 'err.tenantPersonal',
-  BUILD_FAILED: 'err.buildFailed',
-  RATE_LIMITED: 'err.rateLimited',
-  CONSOLE_ORIGIN_REJECTED: 'err.forbidden',
+  ...ACCOUNT_ERROR_KEYS,
+  ...PROJECT_ERROR_KEYS,
   CONSOLE_UPSTREAM_UNAVAILABLE: 'err.upstreamUnavailable',
   NETWORK_ERROR: 'err.network',
   HTTP_401: 'err.http401',

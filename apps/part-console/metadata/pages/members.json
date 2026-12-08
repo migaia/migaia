@@ -98,7 +98,7 @@
               "fieldId": "members-search-input",
               "type": "search",
               "placeholder": {
-                "$t": "console:nav.commandPlaceholder"
+                "$t": "console:member.searchPlaceholder"
               }
             },
             "bind": {
@@ -311,6 +311,9 @@
                   {
                     "id": "member-remove-btn",
                     "part": "console-action-btn",
+                    "when": {
+                      "$item": "canRemove"
+                    },
                     "props": {
                       "label": {
                         "$t": "console:member.removeBtn"
@@ -324,10 +327,14 @@
                       "press": {
                         "steps": [
                           {
-                            "effect": "remove-member",
+                            "effect": "confirm-open",
                             "args": {
+                              "kind": "removeMember",
                               "value": {
                                 "$item": "principal"
+                              },
+                              "name": {
+                                "$item": "name"
                               }
                             }
                           }
@@ -760,12 +767,9 @@
                               "press": {
                                 "steps": [
                                   {
-                                    "effect": "revoke-workspace"
-                                  },
-                                  {
-                                    "effect": "close-dialog-if-ok",
+                                    "effect": "confirm-open",
                                     "args": {
-                                      "dialog": "editGrantOpen"
+                                      "kind": "revokeGrant"
                                     }
                                   }
                                 ]
