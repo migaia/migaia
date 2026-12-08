@@ -17,11 +17,12 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   unlinkSync,
   writeFileSync
 } from 'node:fs'
-import { dirname, join, relative } from 'node:path'
+import { basename, dirname, join, relative } from 'node:path'
 import { parseAddress } from './address.ts'
 import { checkProject, type IFinding } from './check.ts'
 import { rewriteConfig } from './config-rewrite.ts'
@@ -410,6 +411,32 @@ function rewriteUnitRefs(
   return changed
 }
 
+/** Throws `UNIT_EXISTS` when `id` is taken in `kindDir` as a file (`.ts`/`.tsx`) or a folder. */
+function refuseTakenUnitId(kindDir: string, id: string): void {
+  for (const taken of [join(kindDir, `${id}.ts`), join(kindDir, `${id}.tsx`), join(kindDir, id)])
+    if (existsSync(taken))
+      throw createHostError(HostErrorCode.UNIT_EXISTS, hostErrorText.unitExists(taken))
+}
+
+/**
+ * Moves the files of unit `fromId`, whose entry is `entry`, to id `toId` in `kindDir` and returns
+ * the new entry path. A unit kept as a folder (`<kindDir>/<fromId>/index.tsx`) moves as the whole
+ * folder, so the files its entry imports by relative path move with it; a one-file unit moves as
+ * that file with its extension.
+ */
+function moveUnitFiles(kindDir: string, entry: string, fromId: string, toId: string): string {
+  /** Folder of the entry. */
+  const entryDir = dirname(entry)
+  if (basename(entry).startsWith('index.') && entryDir === join(kindDir, fromId)) {
+    renameSync(entryDir, join(kindDir, toId))
+    return join(kindDir, toId, basename(entry))
+  }
+  /** New one-file entry. */
+  const dest = join(kindDir, `${toId}${entry.endsWith('.tsx') ? '.tsx' : '.ts'}`)
+  renameSync(entry, dest)
+  return dest
+}
+
 /**
  * Atomically renames a unit (`<kind>:<oldId>` -> `<kind>:<newId>`) and updates all references
  * across page JSONs and unit configs/materials.
@@ -438,18 +465,13 @@ export async function renameAddress(projectRoot: string, fromRaw: string, toRaw:
       hostErrorText.editTargetNotFound(from.kind, from.id)
     )
   }
-  const ext = unit.file.endsWith('.tsx') ? '.tsx' : '.ts'
-  const folder = UNIT_KIND_TO_FOLDER[from.kind]
-  const destFile = join(projectRoot, folder, `${to.id}${ext}`)
-  if (existsSync(destFile)) {
-    throw createHostError(HostErrorCode.UNIT_EXISTS, hostErrorText.unitExists(destFile))
-  }
+  /** Unit folder of the kind (`parts`, `stores`, …). */
+  const kindDir = join(projectRoot, UNIT_KIND_TO_FOLDER[from.kind])
+  refuseTakenUnitId(kindDir, to.id)
 
   /** Tracked list of updated file paths relative to `projectRoot`. */
   const updatedFiles: string[] = []
-  writeFileSync(destFile, readFileSync(unit.file, 'utf8'), 'utf8')
-  unlinkSync(unit.file)
-  updatedFiles.push(relative(projectRoot, destFile))
+  updatedFiles.push(relative(projectRoot, moveUnitFiles(kindDir, unit.file, from.id, to.id)))
 
   // Update all page JSON files.
   for (const page of project.pages) {
