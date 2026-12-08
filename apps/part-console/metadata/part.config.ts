@@ -38,6 +38,12 @@ export default defineProjectConfig({
         skipOnErrorResult: true
       },
       {
+        resource: 'catalog.shelvedProjects',
+        store: 'catalog',
+        field: 'shelvedProjects',
+        skipOnErrorResult: true
+      },
+      {
         resource: 'catalog.members',
         store: 'catalog',
         field: 'members',

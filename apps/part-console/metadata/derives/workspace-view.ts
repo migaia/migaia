@@ -4,14 +4,42 @@ import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import type { ITianshuActivityItem } from '@migaia/part-plugin-shadcn'
 import { formatAuditSentence, type IAuditSentenceEntry } from '../helpers/audit-format.ts'
 import { formatRelativeTime } from '../helpers/format.ts'
+import { ProjectShelf } from '../helpers/project-shelf.ts'
 import { tConsole } from '../messages/console.ts'
 
-/** Resolves a localized environment tag label for a project preset/env token. */
-function localizeProjectEnvTag(preset: string, locale: string): string {
-  if (preset === 'prod') return tConsole(locale, 'builds.envProd')
-  if (preset === 'staging') return tConsole(locale, 'builds.envStaging')
-  if (preset === 'dev') return tConsole(locale, 'builds.envDev')
-  return preset
+/** Card label of the preset a project was made from (`<id> · v<version>`), or that it has none. */
+function presetLabel(preset: unknown, locale: string): string {
+  /** Preset reference of the project summary. */
+  const ref = preset as { readonly id?: unknown; readonly version?: unknown } | undefined
+  if (typeof ref?.id !== 'string' || ref.id === '') return tConsole(locale, 'project.presetNone')
+  return `${ref.id} · v${String(ref.version ?? 1)}`
+}
+
+/** Seconds in a day; purge delays are shown in whole days. */
+const DAY_SECONDS = 86400
+
+/** True when the project summary grants `right` (`archive` or `delete`) to the caller. */
+function rightOf(p: Readonly<Record<string, unknown>>, right: 'archive' | 'delete'): boolean {
+  return (p.can as Readonly<Record<string, unknown>> | undefined)?.[right] === true
+}
+
+/** Shelved project row: status text and the label of the action that brings it back. */
+function shelvedRow(p: Readonly<Record<string, unknown>>, locale: string, canWrite: boolean) {
+  /** True for a deleted project waiting for purge. */
+  const deleted = p.shelf === ProjectShelf.deleted
+  /** Whole days left before the purge. */
+  const days = Math.ceil(Number(p.purgeInSeconds ?? 0) / DAY_SECONDS)
+  return {
+    id: String(p.id),
+    title: typeof p.title === 'string' && p.title.trim() !== '' ? p.title.trim() : String(p.id),
+    shelf: deleted ? ProjectShelf.deleted : ProjectShelf.archived,
+    status: deleted
+      ? tConsole(locale, 'project.shelfDeleted').replace('{days}', String(days))
+      : tConsole(locale, 'project.shelfArchived'),
+    actionLabel: tConsole(locale, deleted ? 'project.restore' : 'project.unarchive'),
+    // Restoring needs the delete right, unarchiving the archive right.
+    canRestore: canWrite && rightOf(p, deleted ? 'delete' : 'archive')
+  }
 }
 
 /** Computes Workspace Home 3-column project cards, header button variants, and recent activity. */
@@ -50,7 +78,8 @@ export function computeWorkspaceView(stores: {
       id: String(p.id),
       title: typeof p.title === 'string' && p.title.trim() !== '' ? p.title.trim() : String(p.id),
       workspace: typeof p.workspace === 'string' ? p.workspace : workspace,
-      preset: typeof p.preset === 'string' ? p.preset : 'dev'
+      preset: presetLabel(p.preset, locale),
+      canManage: rightOf(p, 'archive') || rightOf(p, 'delete')
     }))
     .filter((p) => p.workspace === workspace || workspace === '')
   const isEmptyProjects = wsProjects.length === 0
@@ -73,7 +102,21 @@ export function computeWorkspaceView(stores: {
       ).relative,
       tone: i === 0 ? 'accent' : undefined
     }))
+  /** Archived projects and projects waiting for purge. */
+  const shelvedRows = (
+    Array.isArray(c.shelvedProjects)
+      ? (c.shelvedProjects as readonly Record<string, unknown>[])
+      : []
+  )
+    .filter((p) => typeof p.id === 'string' && p.id !== '')
+    .map((p) => shelvedRow(p, locale, canWrite))
+  /** Id of the project the manage dialog acts on. */
+  const manageId = String(u.projectManageId ?? '')
   return {
+    shelvedRows,
+    hasShelved: shelvedRows.length > 0,
+    manageTitle: `${tConsole(locale, 'project.manageTitle')} · ${String(u.projectManageTitle || manageId)}`,
+    manageDeleteHelp: tConsole(locale, 'project.deleteConfirmHelp').replace('{id}', manageId),
     canWrite,
     workspaceTitle: String(wsTitle),
     projects: wsProjects,
@@ -88,8 +131,9 @@ export function computeWorkspaceView(stores: {
       title: proj.title,
       slug: `${workspace}/${proj.id}`,
       preset: proj.preset,
-      statusLabel: `${tConsole(locale, 'org.wsHealthy')} · ${localizeProjectEnvTag(proj.preset, locale)}`,
-      statusTone: 'success',
+      statusLabel: proj.preset,
+      statusTone: 'neutral',
+      canManage: canWrite && proj.canManage,
       href: `/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(proj.id)}`
     }))
   }

@@ -16,6 +16,7 @@ export type { IConsoleSyncFetchers, IConsoleSyncReader, IConsoleSyncStore }
 const TENANT_READER_KEYS: readonly string[] = [
   'workspaces',
   'projects',
+  'shelvedProjects',
   'audit',
   'members',
   'presets',

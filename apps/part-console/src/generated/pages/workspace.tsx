@@ -8,6 +8,8 @@ import {
   useStore_forms,
   run_navigate,
   run_open_editor,
+  run_project_open_manage,
+  run_project_restore,
   useDerive_workspace_wizard_view,
   type IState_forms,
   type IState_ui,
@@ -17,6 +19,8 @@ import {
   run_create_project,
   run_close_dialog_if_ok,
   run_close_dialog,
+  run_project_archive,
+  run_project_delete,
   createStore_forms,
   StoreContext_forms
 } from '../wiring.ts'
@@ -52,6 +56,11 @@ const sel_forms_newProjectEntryCss = (s: IState_forms) => s.newProjectEntryCss
 const sel_forms_newProjectRepoUrl = (s: IState_forms) => s.newProjectRepoUrl
 const sel_forms_newProjectCustomScript = (s: IState_forms) => s.newProjectCustomScript
 const sel_ui_createProjOpen = (s: IState_ui) => s.createProjOpen
+const sel_ui_projectManageBusy = (s: IState_ui) => s.projectManageBusy
+const sel_ui_projectDeleteConfirm = (s: IState_ui) => s.projectDeleteConfirm
+const sel_ui_projectDeleteConfirmError = (s: IState_ui) => s.projectDeleteConfirmError
+const sel_ui_projectManageError = (s: IState_ui) => s.projectManageError
+const sel_ui_projectManageOpen = (s: IState_ui) => s.projectManageOpen
 
 /** Node "workspace-head-title" · part shadcn:heading · pages/workspace.json */
 const Node_workspace_head_title = memo(function Node_workspace_head_title() {
@@ -250,6 +259,52 @@ const Node_workspace_open_editor_btn = memo(function Node_workspace_open_editor_
   )
 })
 
+/** Node "workspace-project-manage-btn" · part console-action-btn · pages/workspace.json */
+const Node_workspace_project_manage_btn = memo(
+  function Node_workspace_project_manage_btn(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const genRef_press = useRef(0)
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_project_open_manage({
+            value: (item as any)?.['id'],
+            name: (item as any)?.['title']
+          })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    if (!(item as any)?.['canManage']) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:project.manage')}
+        variant={'ghost'}
+        testId={'workspace-project-manage-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
 /** Node "workspace-project-item-row" · part shadcn:stack · pages/workspace.json */
 const Node_workspace_project_item_row = memo(function Node_workspace_project_item_row(nodeProps: {
   readonly item: any
@@ -265,6 +320,7 @@ const Node_workspace_project_item_row = memo(function Node_workspace_project_ite
       <Node_workspace_project_slug item={item} itemIndex={itemIndex} />
       <Node_workspace_project_status item={item} itemIndex={itemIndex} />
       <Node_workspace_open_editor_btn item={item} itemIndex={itemIndex} />
+      <Node_workspace_project_manage_btn item={item} itemIndex={itemIndex} />
     </Part_shadcn_stack>
   )
 })
@@ -371,6 +427,133 @@ const Node_workspace_projects_panel = memo(function Node_workspace_projects_pane
     <Part_shadcn_stack className={'ts-panel'}>
       <Node_workspace_project_list />
       <Node_workspace_projects_empty />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "workspace-shelved-heading" · part shadcn:text · pages/workspace.json */
+const Node_workspace_shelved_heading = memo(function Node_workspace_shelved_heading() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      text={t('console:project.shelvedTitle')}
+      className={'console-section-title'}
+    />
+  )
+})
+
+/** Node "workspace-shelved-title" · part shadcn:text · pages/workspace.json */
+const Node_workspace_shelved_title = memo(function Node_workspace_shelved_title(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const bind_text = (item as any)?.['title']
+  return <Part_shadcn_text text={bind_text} />
+})
+
+/** Node "workspace-shelved-status" · part shadcn:text · pages/workspace.json */
+const Node_workspace_shelved_status = memo(function Node_workspace_shelved_status(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const bind_text = (item as any)?.['status']
+  return <Part_shadcn_text variant={'muted'} text={bind_text} />
+})
+
+/** Node "workspace-shelved-action" · part console-action-btn · pages/workspace.json */
+const Node_workspace_shelved_action = memo(function Node_workspace_shelved_action(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const bind_label = (item as any)?.['actionLabel']
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_project_restore({ value: (item as any)?.['id'], shelf: (item as any)?.['shelf'] })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  if (!(item as any)?.['canRestore']) return null
+  return (
+    <Part_console_action_btn
+      variant={'default'}
+      testId={'workspace-shelved-action'}
+      label={bind_label}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "workspace-shelved-item" · part shadcn:stack · pages/workspace.json */
+const Node_workspace_shelved_item = memo(function Node_workspace_shelved_item(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      gap={'3'}
+      align={'center'}
+      justify={'between'}
+      className={'ts-shelved-row'}
+    >
+      <Node_workspace_shelved_title item={item} itemIndex={itemIndex} />
+      <Node_workspace_shelved_status item={item} itemIndex={itemIndex} />
+      <Node_workspace_shelved_action item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "workspace-shelved-list" · part shadcn:stack · pages/workspace.json */
+const Node_workspace_shelved_list = memo(function Node_workspace_shelved_list() {
+  const tplRows = (useDerive_workspace_view() as any)?.['shelvedRows']
+  return (
+    <Part_shadcn_stack gap={'2'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_workspace_shelved_item
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "workspace-shelved-panel" · part shadcn:stack · pages/workspace.json */
+const Node_workspace_shelved_panel = memo(function Node_workspace_shelved_panel() {
+  const cond_0 = (useDerive_workspace_view() as any)?.['hasShelved']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack gap={'2'} className={'ts-panel'}>
+      <Node_workspace_shelved_heading />
+      <Node_workspace_shelved_list />
     </Part_shadcn_stack>
   )
 })
@@ -1333,6 +1516,273 @@ const Node_workspace_create_proj_dialog = memo(function Node_workspace_create_pr
   )
 })
 
+/** Node "workspace-manage-dialog-title" · part shadcn:dialog-title · pages/workspace.json */
+const Node_workspace_manage_dialog_title = memo(function Node_workspace_manage_dialog_title() {
+  const bind_text = (useDerive_workspace_view() as any)?.['manageTitle']
+  return <Part_shadcn_dialog_title text={bind_text} />
+})
+
+/**
+ * Node "workspace-manage-dialog-description" · part shadcn:dialog-description ·
+ * pages/workspace.json
+ */
+const Node_workspace_manage_dialog_description = memo(
+  function Node_workspace_manage_dialog_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_dialog_description text={t('console:project.manageDesc')} />
+  }
+)
+
+/** Node "workspace-manage-dialog-header" · part shadcn:dialog-header · pages/workspace.json */
+const Node_workspace_manage_dialog_header = memo(function Node_workspace_manage_dialog_header() {
+  return (
+    <Part_shadcn_dialog_header className={'ts-dialog-h'}>
+      <Node_workspace_manage_dialog_title />
+      <Node_workspace_manage_dialog_description />
+    </Part_shadcn_dialog_header>
+  )
+})
+
+/** Node "workspace-manage-archive" · part console-action-btn · pages/workspace.json */
+const Node_workspace_manage_archive = memo(function Node_workspace_manage_archive() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const bind_disabled = useSelect(store_ui, sel_ui_projectManageBusy)
+  const bind_ariaBusy = useSelect(store_ui, sel_ui_projectManageBusy)
+  const genRef_press = useRef(0)
+  const onPress = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_press.current
+    try {
+      await run_project_archive(detail)
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_console_action_btn
+      label={t('console:project.archiveBtn')}
+      variant={'default'}
+      type={'button'}
+      testId={'workspace-manage-archive'}
+      disabled={bind_disabled}
+      ariaBusy={bind_ariaBusy}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "workspace-manage-confirm-field" · part console-auth-field · pages/workspace.json */
+const Node_workspace_manage_confirm_field = memo(function Node_workspace_manage_confirm_field() {
+  const t = useT(i18n)
+  const bind_value = useSelect(store_ui, sel_ui_projectDeleteConfirm)
+  const bind_error = useSelect(store_ui, sel_ui_projectDeleteConfirmError)
+  const bind_help = (useDerive_workspace_view() as any)?.['manageDeleteHelp']
+  const bind_disabled = useSelect(store_ui, sel_ui_projectManageBusy)
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('projectDeleteConfirm', detail)
+      store_ui.setField('projectDeleteConfirmError', '')
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_console_auth_field
+      fieldId={'workspace-manage-confirm'}
+      label={t('console:project.deleteConfirmLabel')}
+      required={true}
+      value={bind_value}
+      error={bind_error}
+      help={bind_help}
+      disabled={bind_disabled}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "workspace-manage-error-lead" · part shadcn:text · pages/workspace.json */
+const Node_workspace_manage_error_lead = memo(function Node_workspace_manage_error_lead() {
+  const t = useT(i18n)
+  return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
+})
+
+/** Node "workspace-manage-error-message" · part shadcn:text · pages/workspace.json */
+const Node_workspace_manage_error_message = memo(function Node_workspace_manage_error_message() {
+  const bind_text = useSelect(store_ui, sel_ui_projectManageError)
+  return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+})
+
+const ATTRS_workspace_manage_error = { role: 'alert' } as const
+/** Node "workspace-manage-error" · part shadcn:stack · pages/workspace.json */
+const Node_workspace_manage_error = memo(function Node_workspace_manage_error() {
+  const cond_0 = useSelect(store_ui, sel_ui_projectManageError)
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      gap={'3'}
+      align={'start'}
+      attrs={ATTRS_workspace_manage_error}
+      className={'ts-alert'}
+    >
+      <Node_workspace_manage_error_lead />
+      <Node_workspace_manage_error_message />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "workspace-manage-cancel" · part console-action-btn · pages/workspace.json */
+const Node_workspace_manage_cancel = memo(function Node_workspace_manage_cancel() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const genRef_press = useRef(0)
+  const onPress = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_press.current
+    try {
+      await run_close_dialog({ dialog: 'projectManageOpen' })
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_console_action_btn
+      label={t('console:delivery.cancel')}
+      variant={'ghost'}
+      type={'button'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "workspace-manage-delete-submit" · part console-action-btn · pages/workspace.json */
+const Node_workspace_manage_delete_submit = memo(function Node_workspace_manage_delete_submit() {
+  const t = useT(i18n)
+  const bind_disabled = useSelect(store_ui, sel_ui_projectManageBusy)
+  const bind_ariaBusy = useSelect(store_ui, sel_ui_projectManageBusy)
+  return (
+    <Part_console_action_btn
+      label={t('console:project.deleteSubmit')}
+      variant={'danger'}
+      type={'submit'}
+      testId={'workspace-manage-delete-submit'}
+      disabled={bind_disabled}
+      ariaBusy={bind_ariaBusy}
+    />
+  )
+})
+
+/** Node "workspace-manage-actions" · part shadcn:stack · pages/workspace.json */
+const Node_workspace_manage_actions = memo(function Node_workspace_manage_actions() {
+  return (
+    <Part_shadcn_stack direction={'row'} gap={'2'} justify={'end'} className={'ts-dialog-f'}>
+      <Node_workspace_manage_cancel />
+      <Node_workspace_manage_delete_submit />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "workspace-manage-delete-form" · part console-form-box · pages/workspace.json */
+const Node_workspace_manage_delete_form = memo(function Node_workspace_manage_delete_form() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const attr_aria_label = t('console:project.deleteSubmit')
+  const attrs = useMemo(() => ({ role: 'form', 'aria-label': attr_aria_label }), [attr_aria_label])
+  const genRef_submit = useRef(0)
+  const onSubmit = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_submit.current
+    try {
+      await run_project_delete(detail)
+      if (!mountedRef.current || genRef_submit.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_submit.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_console_form_box attrs={attrs} className={'ts-form'} onSubmit={onSubmit}>
+      <Node_workspace_manage_confirm_field />
+      <Node_workspace_manage_error />
+      <Node_workspace_manage_actions />
+    </Part_console_form_box>
+  )
+})
+
+/** Node "workspace-manage-dialog-body" · part shadcn:stack · pages/workspace.json */
+const Node_workspace_manage_dialog_body = memo(function Node_workspace_manage_dialog_body() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
+      <Node_workspace_manage_archive />
+      <Node_workspace_manage_delete_form />
+    </Part_shadcn_stack>
+  )
+})
+
+const ATTRS_workspace_manage_dialog_content = { 'data-testid': 'workspace-manage-dialog' } as const
+/** Node "workspace-manage-dialog-content" · part shadcn:dialog-content · pages/workspace.json */
+const Node_workspace_manage_dialog_content = memo(function Node_workspace_manage_dialog_content() {
+  return (
+    <Part_shadcn_dialog_content
+      attrs={ATTRS_workspace_manage_dialog_content}
+      className={'ts-dialog'}
+    >
+      <Node_workspace_manage_dialog_header />
+      <Node_workspace_manage_dialog_body />
+    </Part_shadcn_dialog_content>
+  )
+})
+
+/** Node "workspace-manage-dialog" · part shadcn:dialog · pages/workspace.json */
+const Node_workspace_manage_dialog = memo(function Node_workspace_manage_dialog() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const cond_0 = useSelect(store_ui, sel_ui_projectManageOpen)
+  const bind_open = useSelect(store_ui, sel_ui_projectManageOpen)
+  const genRef_openChange = useRef(0)
+  const onOpenChange = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_openChange.current
+    try {
+      await run_close_dialog({ dialog: 'projectManageOpen' })
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
+      <Node_workspace_manage_dialog_content />
+    </Part_shadcn_dialog>
+  )
+})
+
 const ATTRS_workspace_content = { 'data-testid': 'console-workspace-view' } as const
 /** Node "workspace-content" · part shadcn:stack · pages/workspace.json */
 const Node_workspace_content = memo(function Node_workspace_content() {
@@ -1340,8 +1790,10 @@ const Node_workspace_content = memo(function Node_workspace_content() {
     <Part_shadcn_stack attrs={ATTRS_workspace_content} className={'ts-stack flex flex-col gap-5'}>
       <Node_workspace_head />
       <Node_workspace_projects_panel />
+      <Node_workspace_shelved_panel />
       <Node_workspace_activity_panel />
       <Node_workspace_create_proj_dialog />
+      <Node_workspace_manage_dialog />
     </Part_shadcn_stack>
   )
 })

@@ -1,6 +1,7 @@
 import { hashBytes, readTsFailure, TsHeader } from '@migaia/part-contract'
 import { defineResource } from '@migaia/part-host'
 import { navigateTo, readLastTenant } from '../helpers/nav.ts'
+import { ProjectShelf } from '../helpers/project-shelf.ts'
 
 /** Public auth endpoints whose 401 responses should stay on the auth form instead of redirecting. */
 const PUBLIC_AUTH_ENDPOINTS: ReadonlySet<string> = new Set([
@@ -52,6 +53,10 @@ const IDEMPOTENT_COMMANDS: ReadonlySet<string> = new Set([
   'org.createWorkspace',
   'org.createProject',
   'org.updateProject',
+  'org.archiveProject',
+  'org.unarchiveProject',
+  'org.deleteProject',
+  'org.restoreProject',
   'material.create',
   'draft.save',
   'release.publish',
@@ -227,13 +232,36 @@ export async function fetchProjects(params?: {
     workspace = typeof first?.id === 'string' ? first.id : ''
   }
   if (workspace === '') return []
-  return unwrapArrayField(
-    await postCommand(
-      `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/cmd/org.listProjects`,
-      {}
-    ),
-    'items'
+  return fetchAllPages(
+    `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/cmd/org.listProjects`,
+    {}
   )
+}
+
+/**
+ * Lists the workspace's archived projects and its deleted projects waiting for purge
+ * (`org.listProjects` with `includeArchived`, then with `deleted`), each tagged with its shelf.
+ */
+export async function fetchShelvedProjects(params?: {
+  readonly tenant?: string
+  readonly workspace?: string
+}): Promise<readonly unknown[]> {
+  /** Fallback route coordinates. */
+  const coords = routeCoords()
+  /** Resolved tenant and workspace ids. */
+  const tenant = params?.tenant || coords.tenant || ''
+  const workspace = params?.workspace || coords.workspace || ''
+  if (tenant === '' || workspace === '') return []
+  /** Relay path of the list command. */
+  const path = `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/cmd/org.listProjects`
+  /** Shelved projects in list order: archived first, then deleted. */
+  const shelved: unknown[] = []
+  for (const item of await fetchAllPages(path, { includeArchived: true }))
+    if ((item as { readonly archived?: unknown }).archived === true)
+      shelved.push({ ...(item as object), shelf: ProjectShelf.archived })
+  for (const item of await fetchAllPages(path, { deleted: true }))
+    shelved.push({ ...(item as object), shelf: ProjectShelf.deleted })
+  return shelved
 }
 
 /** Lists tenant members and pending invites (`org.members`). */
@@ -617,6 +645,7 @@ export default defineResource({
     me: 'fetchMe',
     workspaces: 'fetchWorkspaces',
     projects: 'fetchProjects',
+    shelvedProjects: 'fetchShelvedProjects',
     members: 'fetchMembers',
     presets: 'fetchPresets',
     governance: 'fetchGovernanceAssets',
@@ -636,6 +665,7 @@ export default defineResource({
     me: { input: 'catalog-scope-query', output: 'catalog-me-result' },
     workspaces: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     projects: { input: 'catalog-scope-query', output: 'catalog-list-result' },
+    shelvedProjects: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     members: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     presets: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     governance: { input: 'catalog-scope-query', output: 'catalog-list-result' },
@@ -655,6 +685,7 @@ export default defineResource({
     'me',
     'workspaces',
     'projects',
+    'shelvedProjects',
     'members',
     'presets',
     'governance',
@@ -672,6 +703,7 @@ export default defineResource({
       'me',
       'workspaces',
       'projects',
+      'shelvedProjects',
       'members',
       'presets',
       'materials',

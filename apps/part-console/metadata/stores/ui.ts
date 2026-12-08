@@ -89,6 +89,20 @@ export const initialUi = {
   tenantDeleteError: '',
   /** True while the delete-organization request runs. */
   tenantDeleting: false,
+  /** Project the manage dialog acts on. */
+  projectManageId: '',
+  /** Title of that project, shown in the dialog. */
+  projectManageTitle: '',
+  /** True while the project manage dialog is open. */
+  projectManageOpen: false,
+  /** True while an archive or delete request of the dialog runs. */
+  projectManageBusy: false,
+  /** Failure shown inside the manage dialog. */
+  projectManageError: '',
+  /** Project id typed to confirm the delete. */
+  projectDeleteConfirm: '',
+  /** Field error of that typed id. */
+  projectDeleteConfirmError: '',
   copiedAssetHash: '',
   selectedNodeId: '',
   hoveredNodeId: '',

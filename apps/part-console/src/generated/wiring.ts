@@ -23,6 +23,7 @@ import {
   fetchMe as op_catalog_me,
   fetchWorkspaces as op_catalog_workspaces,
   fetchProjects as op_catalog_projects,
+  fetchShelvedProjects as op_catalog_shelvedProjects,
   fetchMembers as op_catalog_members,
   fetchPresets as op_catalog_presets,
   fetchGovernanceAssets as op_catalog_governance,
@@ -67,12 +68,16 @@ import { runOpenDialog as effect_open_dialog } from '../../metadata/effects/open
 import { runNavigateDemo as effect_navigate_demo } from '../../metadata/effects/navigate-demo.ts'
 import { runNavigate as effect_navigate } from '../../metadata/effects/navigate.ts'
 import { runOpenEditor as effect_open_editor } from '../../metadata/effects/open-editor.ts'
+import { runProjectOpenManage as effect_project_open_manage } from '../../metadata/effects/project-open-manage.ts'
+import { runProjectRestore as effect_project_restore } from '../../metadata/effects/project-restore.ts'
 import { runCloseDialog as effect_close_dialog } from '../../metadata/effects/close-dialog.ts'
 import { runValidateProj as effect_validate_proj } from '../../metadata/effects/validate-proj.ts'
 import { runCreateProject as effect_create_project } from '../../metadata/effects/create-project.ts'
 import { runCloseDialogIfOk as effect_close_dialog_if_ok } from '../../metadata/effects/close-dialog-if-ok.ts'
 import { runProjTitleChange as effect_proj_title_change } from '../../metadata/effects/proj-title-change.ts'
 import { runToggleAdvanced as effect_toggle_advanced } from '../../metadata/effects/toggle-advanced.ts'
+import { runProjectArchive as effect_project_archive } from '../../metadata/effects/project-archive.ts'
+import { runProjectDelete as effect_project_delete } from '../../metadata/effects/project-delete.ts'
 import { runSelectTenant as effect_select_tenant } from '../../metadata/effects/select-tenant.ts'
 import { runAuthLogout as effect_auth_logout } from '../../metadata/effects/auth-logout.ts'
 import { runAuthCreatePat as effect_auth_create_pat } from '../../metadata/effects/auth-create-pat.ts'
@@ -183,6 +188,9 @@ export const read_catalog_workspaces = new ResourceRead('catalog.workspaces', (o
 export const read_catalog_projects = new ResourceRead('catalog.projects', (opCtx) =>
   callReadOp(op_catalog_projects, opCtx)
 )
+export const read_catalog_shelvedProjects = new ResourceRead('catalog.shelvedProjects', (opCtx) =>
+  callReadOp(op_catalog_shelvedProjects, opCtx)
+)
 export const read_catalog_members = new ResourceRead('catalog.members', (opCtx) =>
   callReadOp(op_catalog_members, opCtx)
 )
@@ -217,6 +225,7 @@ export const resource_catalog = {
   me: () => callReadOp(op_catalog_me, createOpContext()),
   workspaces: () => callReadOp(op_catalog_workspaces, createOpContext()),
   projects: () => callReadOp(op_catalog_projects, createOpContext()),
+  shelvedProjects: () => callReadOp(op_catalog_shelvedProjects, createOpContext()),
   members: () => callReadOp(op_catalog_members, createOpContext()),
   presets: () => callReadOp(op_catalog_presets, createOpContext()),
   governance: () => callReadOp(op_catalog_governance, createOpContext()),
@@ -233,6 +242,7 @@ export const resource_catalog = {
         read_catalog_me,
         read_catalog_workspaces,
         read_catalog_projects,
+        read_catalog_shelvedProjects,
         read_catalog_members,
         read_catalog_presets,
         read_catalog_governance,
@@ -253,6 +263,7 @@ export const resource_catalog = {
         read_catalog_me,
         read_catalog_workspaces,
         read_catalog_projects,
+        read_catalog_shelvedProjects,
         read_catalog_members,
         read_catalog_presets,
         read_catalog_governance,
@@ -276,6 +287,7 @@ export const resource_catalog = {
         read_catalog_me,
         read_catalog_workspaces,
         read_catalog_projects,
+        read_catalog_shelvedProjects,
         read_catalog_members,
         read_catalog_presets,
         read_catalog_governance,
@@ -293,6 +305,7 @@ export const resource_catalog = {
     void read_catalog_me.refetch()
     void read_catalog_workspaces.refetch()
     void read_catalog_projects.refetch()
+    void read_catalog_shelvedProjects.refetch()
     void read_catalog_members.refetch()
     void read_catalog_presets.refetch()
     void read_catalog_materials.refetch()
@@ -310,6 +323,7 @@ export const resource_catalog = {
         read_catalog_me,
         read_catalog_workspaces,
         read_catalog_projects,
+        read_catalog_shelvedProjects,
         read_catalog_members,
         read_catalog_presets,
         read_catalog_governance,
@@ -328,6 +342,7 @@ export const resource_catalog = {
     read_catalog_me.abort()
     read_catalog_workspaces.abort()
     read_catalog_projects.abort()
+    read_catalog_shelvedProjects.abort()
     read_catalog_members.abort()
     read_catalog_presets.abort()
     read_catalog_governance.abort()
@@ -1082,6 +1097,24 @@ export const run_open_editor = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
+export const run_project_open_manage = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_project_open_manage({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_project_restore = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_project_restore({
+    detail: detail as never,
+    stores: { session: store_session },
+    resources: { catalog: resource_catalog } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
 export const run_close_dialog = (detail?: unknown, signal?: AbortSignal) => {
   return effect_close_dialog({
     detail: detail as never,
@@ -1144,6 +1177,24 @@ export const run_toggle_advanced = (detail?: unknown, signal?: AbortSignal) => {
     detail: detail as never,
     stores: { ui: store_ui },
     resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_project_archive = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_project_archive({
+    detail: detail as never,
+    stores: { session: store_session, ui: store_ui },
+    resources: { catalog: resource_catalog } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_project_delete = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_project_delete({
+    detail: detail as never,
+    stores: { session: store_session, ui: store_ui },
+    resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal
   })

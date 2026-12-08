@@ -8,6 +8,7 @@ export const initialCatalog = {
   workspaces: [] as readonly unknown[],
   copyTargetWorkspaces: [] as readonly unknown[],
   projects: [] as readonly unknown[],
+  shelvedProjects: [] as readonly unknown[],
   members: [] as readonly unknown[],
   presets: [] as readonly unknown[],
   governance: [] as readonly unknown[],

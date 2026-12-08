@@ -219,6 +219,37 @@
                         ]
                       }
                     }
+                  },
+                  {
+                    "id": "workspace-project-manage-btn",
+                    "part": "console-action-btn",
+                    "when": {
+                      "$item": "canManage"
+                    },
+                    "props": {
+                      "label": {
+                        "$t": "console:project.manage"
+                      },
+                      "variant": "ghost",
+                      "testId": "workspace-project-manage-btn"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "project-open-manage",
+                            "args": {
+                              "value": {
+                                "$item": "id"
+                              },
+                              "name": {
+                                "$item": "title"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
                   }
                 ]
               }
@@ -298,6 +329,113 @@
                             "effect": "open-dialog",
                             "args": {
                               "dialog": "createProjOpen"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "workspace-shelved-panel",
+        "part": "shadcn:stack",
+        "className": "ts-panel",
+        "when": {
+          "derive": "workspace-view",
+          "select": "hasShelved"
+        },
+        "props": {
+          "gap": "2"
+        },
+        "children": [
+          {
+            "id": "workspace-shelved-heading",
+            "part": "shadcn:text",
+            "className": "console-section-title",
+            "props": {
+              "text": {
+                "$t": "console:project.shelvedTitle"
+              }
+            }
+          },
+          {
+            "id": "workspace-shelved-list",
+            "part": "shadcn:stack",
+            "props": {
+              "gap": "2"
+            },
+            "template": {
+              "rows": {
+                "derive": "workspace-view",
+                "select": "shelvedRows"
+              },
+              "itemKey": "id"
+            },
+            "children": [
+              {
+                "id": "workspace-shelved-item",
+                "part": "shadcn:stack",
+                "className": "ts-shelved-row",
+                "props": {
+                  "direction": "row",
+                  "gap": "3",
+                  "align": "center",
+                  "justify": "between"
+                },
+                "children": [
+                  {
+                    "id": "workspace-shelved-title",
+                    "part": "shadcn:text",
+                    "bind": {
+                      "text": {
+                        "$item": "title"
+                      }
+                    }
+                  },
+                  {
+                    "id": "workspace-shelved-status",
+                    "part": "shadcn:text",
+                    "props": {
+                      "variant": "muted"
+                    },
+                    "bind": {
+                      "text": {
+                        "$item": "status"
+                      }
+                    }
+                  },
+                  {
+                    "id": "workspace-shelved-action",
+                    "part": "console-action-btn",
+                    "when": {
+                      "$item": "canRestore"
+                    },
+                    "props": {
+                      "variant": "default",
+                      "testId": "workspace-shelved-action"
+                    },
+                    "bind": {
+                      "label": {
+                        "$item": "actionLabel"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "project-restore",
+                            "args": {
+                              "value": {
+                                "$item": "id"
+                              },
+                              "shelf": {
+                                "$item": "shelf"
+                              }
                             }
                           }
                         ]
@@ -1288,6 +1426,284 @@
           "store": "ui",
           "select": "createProjOpen"
         }
+      },
+      {
+        "id": "workspace-manage-dialog",
+        "part": "shadcn:dialog",
+        "when": {
+          "store": "ui",
+          "select": "projectManageOpen"
+        },
+        "bind": {
+          "open": {
+            "store": "ui",
+            "select": "projectManageOpen"
+          }
+        },
+        "on": {
+          "openChange": {
+            "steps": [
+              {
+                "effect": "close-dialog",
+                "args": {
+                  "dialog": "projectManageOpen"
+                }
+              }
+            ]
+          }
+        },
+        "children": [
+          {
+            "id": "workspace-manage-dialog-content",
+            "part": "shadcn:dialog-content",
+            "className": "ts-dialog",
+            "data": {
+              "testid": "workspace-manage-dialog"
+            },
+            "children": [
+              {
+                "id": "workspace-manage-dialog-header",
+                "part": "shadcn:dialog-header",
+                "className": "ts-dialog-h",
+                "children": [
+                  {
+                    "id": "workspace-manage-dialog-title",
+                    "part": "shadcn:dialog-title",
+                    "bind": {
+                      "text": {
+                        "derive": "workspace-view",
+                        "select": "manageTitle"
+                      }
+                    }
+                  },
+                  {
+                    "id": "workspace-manage-dialog-description",
+                    "part": "shadcn:dialog-description",
+                    "props": {
+                      "text": {
+                        "$t": "console:project.manageDesc"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "workspace-manage-dialog-body",
+                "part": "shadcn:stack",
+                "className": "ts-dialog-b",
+                "props": {
+                  "gap": "0"
+                },
+                "children": [
+                  {
+                    "id": "workspace-manage-archive",
+                    "part": "console-action-btn",
+                    "props": {
+                      "label": {
+                        "$t": "console:project.archiveBtn"
+                      },
+                      "variant": "default",
+                      "type": "button",
+                      "testId": "workspace-manage-archive"
+                    },
+                    "bind": {
+                      "disabled": {
+                        "store": "ui",
+                        "select": "projectManageBusy"
+                      },
+                      "ariaBusy": {
+                        "store": "ui",
+                        "select": "projectManageBusy"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "project-archive"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "workspace-manage-delete-form",
+                    "part": "console-form-box",
+                    "className": "ts-form",
+                    "aria": {
+                      "role": "form",
+                      "label": {
+                        "$t": "console:project.deleteSubmit"
+                      }
+                    },
+                    "props": {},
+                    "on": {
+                      "submit": {
+                        "steps": [
+                          {
+                            "effect": "project-delete"
+                          }
+                        ]
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "workspace-manage-confirm-field",
+                        "part": "console-auth-field",
+                        "props": {
+                          "fieldId": "workspace-manage-confirm",
+                          "label": {
+                            "$t": "console:project.deleteConfirmLabel"
+                          },
+                          "required": true
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "ui",
+                            "select": "projectDeleteConfirm"
+                          },
+                          "error": {
+                            "store": "ui",
+                            "select": "projectDeleteConfirmError"
+                          },
+                          "help": {
+                            "derive": "workspace-view",
+                            "select": "manageDeleteHelp"
+                          },
+                          "disabled": {
+                            "store": "ui",
+                            "select": "projectManageBusy"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "projectDeleteConfirm"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              },
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "projectDeleteConfirmError"
+                                },
+                                "value": ""
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "workspace-manage-error",
+                        "part": "shadcn:stack",
+                        "className": "ts-alert",
+                        "when": {
+                          "store": "ui",
+                          "select": "projectManageError"
+                        },
+                        "aria": {
+                          "role": "alert"
+                        },
+                        "props": {
+                          "direction": "row",
+                          "gap": "3",
+                          "align": "start"
+                        },
+                        "children": [
+                          {
+                            "id": "workspace-manage-error-lead",
+                            "part": "shadcn:text",
+                            "className": "ts-alert-lead",
+                            "props": {
+                              "text": {
+                                "$t": "console:common.alertLead"
+                              }
+                            }
+                          },
+                          {
+                            "id": "workspace-manage-error-message",
+                            "part": "shadcn:text",
+                            "props": {
+                              "variant": "inherit"
+                            },
+                            "bind": {
+                              "text": {
+                                "store": "ui",
+                                "select": "projectManageError"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "workspace-manage-actions",
+                        "part": "shadcn:stack",
+                        "className": "ts-dialog-f",
+                        "props": {
+                          "direction": "row",
+                          "gap": "2",
+                          "justify": "end"
+                        },
+                        "children": [
+                          {
+                            "id": "workspace-manage-cancel",
+                            "part": "console-action-btn",
+                            "props": {
+                              "label": {
+                                "$t": "console:delivery.cancel"
+                              },
+                              "variant": "ghost",
+                              "type": "button"
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "effect": "close-dialog",
+                                    "args": {
+                                      "dialog": "projectManageOpen"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "id": "workspace-manage-delete-submit",
+                            "part": "console-action-btn",
+                            "props": {
+                              "label": {
+                                "$t": "console:project.deleteSubmit"
+                              },
+                              "variant": "danger",
+                              "type": "submit",
+                              "testId": "workspace-manage-delete-submit"
+                            },
+                            "bind": {
+                              "disabled": {
+                                "store": "ui",
+                                "select": "projectManageBusy"
+                              },
+                              "ariaBusy": {
+                                "store": "ui",
+                                "select": "projectManageBusy"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
     ],
     "data": {

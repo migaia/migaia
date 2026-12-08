@@ -5,10 +5,18 @@ import { tConsole } from '../messages/console.ts'
 
 type ICol = ITianshuTableColumn<Record<string, unknown>>
 
-/** Builds Workspace Health table columns & rows for Org Overview. */
+/** Cell text of a count the console has not loaded. */
+const UNKNOWN_COUNT = '—'
+
+/**
+ * Builds the workspace table of the organization overview. Projects are loaded for one workspace at
+ * a time (`loadedWorkspace`), so only its row shows a project count; the others show a dash rather
+ * than a wrong zero.
+ */
 export function buildWsHealth(
   workspaces: readonly { readonly id: string; readonly title: string }[],
   projects: readonly { readonly workspace: string }[],
+  loadedWorkspace: string,
   tenant: string,
   locale: string
 ) {
@@ -20,21 +28,16 @@ export function buildWsHealth(
       header: tConsole(locale, 'org.wsColProjects'),
       field: 'projectCount',
       align: 'right'
-    },
-    {
-      id: 'statusLabel',
-      header: tConsole(locale, 'org.wsColStatus'),
-      field: 'statusLabel',
-      tag: true,
-      align: 'right'
     }
   ]
+  /** Project count of the loaded workspace. */
+  let loaded = 0
+  for (const p of projects) if (p.workspace === loadedWorkspace) loaded += 1
   const rows = workspaces.map((ws) => ({
     id: ws.id,
     title: ws.title,
     slug: ws.id,
-    projectCount: String(projects.filter((p) => p.workspace === ws.id).length),
-    statusLabel: tConsole(locale, 'org.wsHealthy'),
+    projectCount: ws.id === loadedWorkspace ? String(loaded) : UNKNOWN_COUNT,
     href: `/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(ws.id)}`
   }))
   return { columns, rows }

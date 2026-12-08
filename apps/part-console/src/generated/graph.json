@@ -31,7 +31,7 @@
       "path": "stores/ui.ts",
       "loc": {
         "file": "apps/part-console/metadata/stores/ui.ts",
-        "line": 141,
+        "line": 155,
         "column": 16
       },
       "origin": "project"
@@ -43,7 +43,7 @@
       "path": "stores/catalog.ts",
       "loc": {
         "file": "apps/part-console/metadata/stores/catalog.ts",
-        "line": 37,
+        "line": 38,
         "column": 16
       },
       "origin": "project"
@@ -146,7 +146,7 @@
       "path": "derives/workspace-view.ts",
       "loc": {
         "file": "apps/part-console/metadata/derives/workspace-view.ts",
-        "line": 18,
+        "line": 46,
         "column": 8
       },
       "origin": "project",
@@ -354,7 +354,7 @@
       "path": "resources/catalog.ts",
       "loc": {
         "file": "apps/part-console/metadata/resources/catalog.ts",
-        "line": 615,
+        "line": 643,
         "column": 16
       },
       "origin": "project"
@@ -383,6 +383,15 @@
       "id": "catalog#projects",
       "path": "resources/catalog.ts",
       "material": "fetchProjects",
+      "origin": "project",
+      "opKind": "read"
+    },
+    {
+      "key": "resource:catalog#shelvedProjects",
+      "kind": "resource-op",
+      "id": "catalog#shelvedProjects",
+      "path": "resources/catalog.ts",
+      "material": "fetchShelvedProjects",
       "origin": "project",
       "opKind": "read"
     },
@@ -617,6 +626,19 @@
       "material": "runNavigateHome"
     },
     {
+      "key": "effect:project-open-manage",
+      "kind": "effect",
+      "id": "project-open-manage",
+      "path": "effects/project-open-manage.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/effects/project-open-manage.ts",
+        "line": 14,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "runProjectOpenManage"
+    },
+    {
       "key": "effect:set-local-depth",
       "kind": "effect",
       "id": "set-local-depth",
@@ -706,6 +728,19 @@
       },
       "origin": "project",
       "material": "runGovConfirmShip"
+    },
+    {
+      "key": "effect:project-restore",
+      "kind": "effect",
+      "id": "project-restore",
+      "path": "effects/project-restore.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/effects/project-restore.ts",
+        "line": 25,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "runProjectRestore"
     },
     {
       "key": "effect:open-palette",
@@ -1072,6 +1107,19 @@
       "material": "runOpenEditGrant"
     },
     {
+      "key": "effect:project-archive",
+      "kind": "effect",
+      "id": "project-archive",
+      "path": "effects/project-archive.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/effects/project-archive.ts",
+        "line": 17,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "runProjectArchive"
+    },
+    {
       "key": "effect:auth-signup",
       "kind": "effect",
       "id": "auth-signup",
@@ -1148,6 +1196,19 @@
       },
       "origin": "project",
       "material": "runCopyText"
+    },
+    {
+      "key": "effect:project-delete",
+      "kind": "effect",
+      "id": "project-delete",
+      "path": "effects/project-delete.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/effects/project-delete.ts",
+        "line": 23,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "runProjectDelete"
     },
     {
       "key": "effect:navigate",
@@ -1944,7 +2005,7 @@
       "path": "helpers/client-sync-route.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/client-sync-route.ts",
-        "line": 85,
+        "line": 86,
         "column": 16
       },
       "origin": "project"
@@ -1969,6 +2030,18 @@
       "loc": {
         "file": "apps/part-console/metadata/helpers/rail-org.ts",
         "line": 76,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "helper:project-manage",
+      "kind": "helper",
+      "id": "project-manage",
+      "path": "helpers/project-manage.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/helpers/project-manage.ts",
+        "line": 52,
         "column": 16
       },
       "origin": "project"
@@ -2166,13 +2239,25 @@
       "origin": "project"
     },
     {
+      "key": "helper:project-shelf",
+      "kind": "helper",
+      "id": "project-shelf",
+      "path": "helpers/project-shelf.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/helpers/project-shelf.ts",
+        "line": 17,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
       "key": "helper:ws-health",
       "kind": "helper",
       "id": "ws-health",
       "path": "helpers/ws-health.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/ws-health.ts",
-        "line": 43,
+        "line": 46,
         "column": 16
       },
       "origin": "project"
@@ -12124,13 +12209,25 @@
       }
     },
     {
+      "key": "node:workspace/workspace-project-manage-btn",
+      "kind": "node",
+      "id": "workspace/workspace-project-manage-btn",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 223,
+        "column": 19,
+        "pointer": "/root/children/1/children/0/children/0/children/5"
+      }
+    },
+    {
       "key": "node:workspace/workspace-projects-empty",
       "kind": "node",
       "id": "workspace/workspace-projects-empty",
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 227,
+        "line": 258,
         "column": 11,
         "pointer": "/root/children/1/children/1"
       }
@@ -12142,7 +12239,7 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 240,
+        "line": 271,
         "column": 15,
         "pointer": "/root/children/1/children/1/children/0"
       }
@@ -12154,7 +12251,7 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 250,
+        "line": 281,
         "column": 15,
         "pointer": "/root/children/1/children/1/children/1"
       }
@@ -12166,7 +12263,7 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 260,
+        "line": 291,
         "column": 15,
         "pointer": "/root/children/1/children/1/children/2"
       }
@@ -12178,9 +12275,93 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 269,
+        "line": 300,
         "column": 19,
         "pointer": "/root/children/1/children/1/children/2/children/0"
+      }
+    },
+    {
+      "key": "node:workspace/workspace-shelved-panel",
+      "kind": "node",
+      "id": "workspace/workspace-shelved-panel",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 344,
+        "column": 7,
+        "pointer": "/root/children/2"
+      }
+    },
+    {
+      "key": "node:workspace/workspace-shelved-heading",
+      "kind": "node",
+      "id": "workspace/workspace-shelved-heading",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 356,
+        "column": 11,
+        "pointer": "/root/children/2/children/0"
+      }
+    },
+    {
+      "key": "node:workspace/workspace-shelved-list",
+      "kind": "node",
+      "id": "workspace/workspace-shelved-list",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 366,
+        "column": 11,
+        "pointer": "/root/children/2/children/1"
+      }
+    },
+    {
+      "key": "node:workspace/workspace-shelved-item",
+      "kind": "node",
+      "id": "workspace/workspace-shelved-item",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 380,
+        "column": 15,
+        "pointer": "/root/children/2/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:workspace/workspace-shelved-title",
+      "kind": "node",
+      "id": "workspace/workspace-shelved-title",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 391,
+        "column": 19,
+        "pointer": "/root/children/2/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:workspace/workspace-shelved-status",
+      "kind": "node",
+      "id": "workspace/workspace-shelved-status",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 400,
+        "column": 19,
+        "pointer": "/root/children/2/children/1/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:workspace/workspace-shelved-action",
+      "kind": "node",
+      "id": "workspace/workspace-shelved-action",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 412,
+        "column": 19,
+        "pointer": "/root/children/2/children/1/children/0/children/2"
       }
     },
     {
@@ -12190,9 +12371,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 313,
+        "line": 451,
         "column": 7,
-        "pointer": "/root/children/2"
+        "pointer": "/root/children/3"
       }
     },
     {
@@ -12202,9 +12383,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 324,
+        "line": 462,
         "column": 11,
-        "pointer": "/root/children/2/children/0"
+        "pointer": "/root/children/3/children/0"
       }
     },
     {
@@ -12214,9 +12395,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 334,
+        "line": 472,
         "column": 11,
-        "pointer": "/root/children/2/children/1"
+        "pointer": "/root/children/3/children/1"
       }
     },
     {
@@ -12226,9 +12407,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 342,
+        "line": 480,
         "column": 15,
-        "pointer": "/root/children/2/children/1/children/0"
+        "pointer": "/root/children/3/children/1/children/0"
       }
     },
     {
@@ -12238,9 +12419,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 364,
+        "line": 502,
         "column": 19,
-        "pointer": "/root/children/2/children/1/children/0/children/0"
+        "pointer": "/root/children/3/children/1/children/0/children/0"
       }
     },
     {
@@ -12250,9 +12431,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 374,
+        "line": 512,
         "column": 23,
-        "pointer": "/root/children/2/children/1/children/0/children/0/children/0"
+        "pointer": "/root/children/3/children/1/children/0/children/0/children/0"
       }
     },
     {
@@ -12262,9 +12443,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 384,
+        "line": 522,
         "column": 23,
-        "pointer": "/root/children/2/children/1/children/0/children/0/children/1"
+        "pointer": "/root/children/3/children/1/children/0/children/0/children/1"
       }
     },
     {
@@ -12274,9 +12455,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 391,
+        "line": 529,
         "column": 27,
-        "pointer": "/root/children/2/children/1/children/0/children/0/children/1/children/0"
+        "pointer": "/root/children/3/children/1/children/0/children/0/children/1/children/0"
       }
     },
     {
@@ -12286,9 +12467,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 401,
+        "line": 539,
         "column": 27,
-        "pointer": "/root/children/2/children/1/children/0/children/0/children/1/children/1"
+        "pointer": "/root/children/3/children/1/children/0/children/0/children/1/children/1"
       }
     },
     {
@@ -12298,9 +12479,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 417,
+        "line": 555,
         "column": 15,
-        "pointer": "/root/children/2/children/1/children/1"
+        "pointer": "/root/children/3/children/1/children/1"
       }
     },
     {
@@ -12310,9 +12491,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 437,
+        "line": 575,
         "column": 7,
-        "pointer": "/root/children/3"
+        "pointer": "/root/children/4"
       }
     },
     {
@@ -12322,9 +12503,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 459,
+        "line": 597,
         "column": 11,
-        "pointer": "/root/children/3/children/0"
+        "pointer": "/root/children/4/children/0"
       }
     },
     {
@@ -12334,9 +12515,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 464,
+        "line": 602,
         "column": 15,
-        "pointer": "/root/children/3/children/0/children/0"
+        "pointer": "/root/children/4/children/0/children/0"
       }
     },
     {
@@ -12346,9 +12527,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 469,
+        "line": 607,
         "column": 19,
-        "pointer": "/root/children/3/children/0/children/0/children/0"
+        "pointer": "/root/children/4/children/0/children/0/children/0"
       }
     },
     {
@@ -12358,9 +12539,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 478,
+        "line": 616,
         "column": 19,
-        "pointer": "/root/children/3/children/0/children/0/children/1"
+        "pointer": "/root/children/4/children/0/children/0/children/1"
       }
     },
     {
@@ -12370,9 +12551,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 489,
+        "line": 627,
         "column": 15,
-        "pointer": "/root/children/3/children/0/children/1"
+        "pointer": "/root/children/4/children/0/children/1"
       }
     },
     {
@@ -12382,9 +12563,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 497,
+        "line": 635,
         "column": 19,
-        "pointer": "/root/children/3/children/0/children/1/children/0"
+        "pointer": "/root/children/4/children/0/children/1/children/0"
       }
     },
     {
@@ -12394,9 +12575,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 520,
+        "line": 658,
         "column": 23,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/0"
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/0"
       }
     },
     {
@@ -12406,9 +12587,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 529,
+        "line": 667,
         "column": 27,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/0/children/0"
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/0/children/0"
       }
     },
     {
@@ -12418,9 +12599,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 553,
+        "line": 691,
         "column": 27,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/0/children/1"
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/0/children/1"
       }
     },
     {
@@ -12430,9 +12611,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 577,
+        "line": 715,
         "column": 27,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/0/children/2"
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/0/children/2"
       }
     },
     {
@@ -12442,9 +12623,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 601,
+        "line": 739,
         "column": 27,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/0/children/3"
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/0/children/3"
       }
     },
     {
@@ -12454,9 +12635,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 630,
+        "line": 768,
         "column": 27,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/0/children/4"
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/0/children/4"
       }
     },
     {
@@ -12466,9 +12647,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 659,
+        "line": 797,
         "column": 27,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/0/children/5"
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/0/children/5"
       }
     },
     {
@@ -12478,9 +12659,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 688,
+        "line": 826,
         "column": 27,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/0/children/6"
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/0/children/6"
       }
     },
     {
@@ -12490,9 +12671,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 719,
+        "line": 857,
         "column": 23,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/1"
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/1"
       }
     },
     {
@@ -12502,9 +12683,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 734,
+        "line": 872,
         "column": 27,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/1/children/0"
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/1/children/0"
       }
     },
     {
@@ -12514,9 +12695,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 771,
+        "line": 909,
         "column": 27,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/1/children/1"
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/1/children/1"
       }
     },
     {
@@ -12526,9 +12707,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 816,
+        "line": 954,
         "column": 27,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/1/children/2"
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/1/children/2"
       }
     },
     {
@@ -12538,9 +12719,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 852,
+        "line": 990,
         "column": 23,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/2"
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/2"
       }
     },
     {
@@ -12550,9 +12731,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 867,
+        "line": 1005,
         "column": 27,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/2/children/0"
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/2/children/0"
       }
     },
     {
@@ -12562,9 +12743,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 903,
+        "line": 1041,
         "column": 31,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/2/children/0/children/0"
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/2/children/0/children/0"
       }
     },
     {
@@ -12574,9 +12755,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 916,
+        "line": 1054,
         "column": 35,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/2/children/0/children/0/children/0"
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/2/children/0/children/0/children/0"
       }
     },
     {
@@ -12586,9 +12767,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 927,
+        "line": 1065,
         "column": 35,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/2/children/0/children/0/children/1"
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/2/children/0/children/0/children/1"
       }
     },
     {
@@ -12598,9 +12779,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 941,
+        "line": 1079,
         "column": 27,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/2/children/1"
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/2/children/1"
       }
     },
     {
@@ -12610,9 +12791,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 978,
+        "line": 1116,
         "column": 31,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/2/children/1/children/0"
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/2/children/1/children/0"
       }
     },
     {
@@ -12622,9 +12803,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 997,
+        "line": 1135,
         "column": 23,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/3"
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/3"
       }
     },
     {
@@ -12634,9 +12815,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1012,
+        "line": 1150,
         "column": 27,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/3/children/0"
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/3/children/0"
       }
     },
     {
@@ -12646,9 +12827,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1022,
+        "line": 1160,
         "column": 27,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/3/children/1"
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/3/children/1"
       }
     },
     {
@@ -12658,9 +12839,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1059,
+        "line": 1197,
         "column": 31,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/3/children/1/children/0"
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/3/children/1/children/0"
       }
     },
     {
@@ -12670,9 +12851,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1076,
+        "line": 1214,
         "column": 27,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/3/children/2"
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/3/children/2"
       }
     },
     {
@@ -12682,9 +12863,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1099,
+        "line": 1237,
         "column": 27,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/3/children/3"
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/3/children/3"
       }
     },
     {
@@ -12694,9 +12875,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1111,
+        "line": 1249,
         "column": 31,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/3/children/3/children/0"
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/3/children/3/children/0"
       }
     },
     {
@@ -12706,9 +12887,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1121,
+        "line": 1259,
         "column": 31,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/3/children/3/children/1"
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/3/children/3/children/1"
       }
     },
     {
@@ -12718,9 +12899,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1135,
+        "line": 1273,
         "column": 31,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/3/children/3/children/2"
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/3/children/3/children/2"
       }
     },
     {
@@ -12730,9 +12911,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1172,
+        "line": 1310,
         "column": 35,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/3/children/3/children/2/children/0"
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/3/children/3/children/2/children/0"
       }
     },
     {
@@ -12742,9 +12923,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1189,
+        "line": 1327,
         "column": 31,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/3/children/3/children/3"
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/3/children/3/children/3"
       }
     },
     {
@@ -12754,9 +12935,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1223,
+        "line": 1361,
         "column": 31,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/3/children/3/children/4"
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/3/children/3/children/4"
       }
     },
     {
@@ -12766,9 +12947,189 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1261,
+        "line": 1399,
         "column": 23,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/4"
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/4"
+      }
+    },
+    {
+      "key": "node:workspace/workspace-manage-dialog",
+      "kind": "node",
+      "id": "workspace/workspace-manage-dialog",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 1430,
+        "column": 7,
+        "pointer": "/root/children/5"
+      }
+    },
+    {
+      "key": "node:workspace/workspace-manage-dialog-content",
+      "kind": "node",
+      "id": "workspace/workspace-manage-dialog-content",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 1456,
+        "column": 11,
+        "pointer": "/root/children/5/children/0"
+      }
+    },
+    {
+      "key": "node:workspace/workspace-manage-dialog-header",
+      "kind": "node",
+      "id": "workspace/workspace-manage-dialog-header",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 1464,
+        "column": 15,
+        "pointer": "/root/children/5/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:workspace/workspace-manage-dialog-title",
+      "kind": "node",
+      "id": "workspace/workspace-manage-dialog-title",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 1469,
+        "column": 19,
+        "pointer": "/root/children/5/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:workspace/workspace-manage-dialog-description",
+      "kind": "node",
+      "id": "workspace/workspace-manage-dialog-description",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 1479,
+        "column": 19,
+        "pointer": "/root/children/5/children/0/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:workspace/workspace-manage-dialog-body",
+      "kind": "node",
+      "id": "workspace/workspace-manage-dialog-body",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 1490,
+        "column": 15,
+        "pointer": "/root/children/5/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:workspace/workspace-manage-archive",
+      "kind": "node",
+      "id": "workspace/workspace-manage-archive",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 1498,
+        "column": 19,
+        "pointer": "/root/children/5/children/0/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:workspace/workspace-manage-delete-form",
+      "kind": "node",
+      "id": "workspace/workspace-manage-delete-form",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 1529,
+        "column": 19,
+        "pointer": "/root/children/5/children/0/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:workspace/workspace-manage-confirm-field",
+      "kind": "node",
+      "id": "workspace/workspace-manage-confirm-field",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 1550,
+        "column": 23,
+        "pointer": "/root/children/5/children/0/children/1/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:workspace/workspace-manage-error",
+      "kind": "node",
+      "id": "workspace/workspace-manage-error",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 1601,
+        "column": 23,
+        "pointer": "/root/children/5/children/0/children/1/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:workspace/workspace-manage-error-lead",
+      "kind": "node",
+      "id": "workspace/workspace-manage-error-lead",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 1618,
+        "column": 27,
+        "pointer": "/root/children/5/children/0/children/1/children/1/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:workspace/workspace-manage-error-message",
+      "kind": "node",
+      "id": "workspace/workspace-manage-error-message",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 1628,
+        "column": 27,
+        "pointer": "/root/children/5/children/0/children/1/children/1/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:workspace/workspace-manage-actions",
+      "kind": "node",
+      "id": "workspace/workspace-manage-actions",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 1643,
+        "column": 23,
+        "pointer": "/root/children/5/children/0/children/1/children/1/children/2"
+      }
+    },
+    {
+      "key": "node:workspace/workspace-manage-cancel",
+      "kind": "node",
+      "id": "workspace/workspace-manage-cancel",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 1653,
+        "column": 27,
+        "pointer": "/root/children/5/children/0/children/1/children/1/children/2/children/0"
+      }
+    },
+    {
+      "key": "node:workspace/workspace-manage-delete-submit",
+      "kind": "node",
+      "id": "workspace/workspace-manage-delete-submit",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 1676,
+        "column": 27,
+        "pointer": "/root/children/5/children/0/children/1/children/1/children/2/children/1"
       }
     },
     {
@@ -25078,6 +25439,11 @@
       "type": "uses-helper"
     },
     {
+      "from": "derive:workspace-view",
+      "to": "helper:project-shelf",
+      "type": "uses-helper"
+    },
+    {
       "from": "derive:materials-integrations-view",
       "to": "store:session",
       "type": "reads"
@@ -25487,6 +25853,12 @@
     },
     {
       "from": "resource:catalog",
+      "to": "resource:catalog#shelvedProjects",
+      "type": "has-operation",
+      "label": "shelvedProjects"
+    },
+    {
+      "from": "resource:catalog",
       "to": "resource:catalog#members",
       "type": "has-operation",
       "label": "members"
@@ -25572,6 +25944,11 @@
     {
       "from": "resource:catalog",
       "to": "helper:nav",
+      "type": "uses-helper"
+    },
+    {
+      "from": "resource:catalog",
+      "to": "helper:project-shelf",
       "type": "uses-helper"
     },
     {
@@ -25743,6 +26120,11 @@
       "from": "effect:navigate-home",
       "to": "helper:nav",
       "type": "uses-helper"
+    },
+    {
+      "from": "effect:project-open-manage",
+      "to": "store:ui",
+      "type": "writes"
     },
     {
       "from": "effect:set-local-depth",
@@ -25967,6 +26349,41 @@
     {
       "from": "effect:gov-confirm-ship",
       "to": "helper:gov-labels",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:project-restore",
+      "to": "store:session",
+      "type": "reads"
+    },
+    {
+      "from": "effect:project-restore",
+      "to": "store:session",
+      "type": "writes"
+    },
+    {
+      "from": "effect:project-restore",
+      "to": "resource:catalog",
+      "type": "calls"
+    },
+    {
+      "from": "effect:project-restore",
+      "to": "helper:action-utils",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:project-restore",
+      "to": "helper:error-messages",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:project-restore",
+      "to": "helper:preferences",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:project-restore",
+      "to": "helper:project-shelf",
       "type": "uses-helper"
     },
     {
@@ -26620,6 +27037,46 @@
       "type": "writes"
     },
     {
+      "from": "effect:project-archive",
+      "to": "store:session",
+      "type": "reads"
+    },
+    {
+      "from": "effect:project-archive",
+      "to": "store:ui",
+      "type": "reads"
+    },
+    {
+      "from": "effect:project-archive",
+      "to": "store:session",
+      "type": "writes"
+    },
+    {
+      "from": "effect:project-archive",
+      "to": "store:ui",
+      "type": "writes"
+    },
+    {
+      "from": "effect:project-archive",
+      "to": "resource:catalog",
+      "type": "calls"
+    },
+    {
+      "from": "effect:project-archive",
+      "to": "helper:action-utils",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:project-archive",
+      "to": "helper:preferences",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:project-archive",
+      "to": "helper:project-manage",
+      "type": "uses-helper"
+    },
+    {
       "from": "effect:auth-signup",
       "to": "store:session",
       "type": "reads"
@@ -26757,6 +27214,46 @@
     {
       "from": "effect:copy-text",
       "to": "helper:preferences",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:project-delete",
+      "to": "store:session",
+      "type": "reads"
+    },
+    {
+      "from": "effect:project-delete",
+      "to": "store:ui",
+      "type": "reads"
+    },
+    {
+      "from": "effect:project-delete",
+      "to": "store:session",
+      "type": "writes"
+    },
+    {
+      "from": "effect:project-delete",
+      "to": "store:ui",
+      "type": "writes"
+    },
+    {
+      "from": "effect:project-delete",
+      "to": "resource:catalog",
+      "type": "calls"
+    },
+    {
+      "from": "effect:project-delete",
+      "to": "helper:action-utils",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:project-delete",
+      "to": "helper:preferences",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:project-delete",
+      "to": "helper:project-manage",
       "type": "uses-helper"
     },
     {
@@ -27652,6 +28149,16 @@
     {
       "from": "helper:project-chrome",
       "to": "helper:shell-parse",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:project-manage",
+      "to": "helper:action-utils",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:project-manage",
+      "to": "helper:error-messages",
       "type": "uses-helper"
     },
     {
@@ -30783,6 +31290,23 @@
       "label": "label"
     },
     {
+      "from": "node:workspace/workspace-project-manage-btn",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/workspace-project-manage-btn",
+      "to": "effect:project-open-manage",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:workspace/workspace-project-manage-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
       "from": "node:workspace/workspace-projects-empty",
       "to": "part:shadcn:stack",
       "type": "instance-of"
@@ -30854,6 +31378,65 @@
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "label"
+    },
+    {
+      "from": "node:workspace/workspace-shelved-panel",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/workspace-shelved-panel",
+      "to": "derive:workspace-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:workspace/workspace-shelved-heading",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/workspace-shelved-heading",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:workspace/workspace-shelved-list",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/workspace-shelved-list",
+      "to": "derive:workspace-view",
+      "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:workspace/workspace-shelved-item",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/workspace-shelved-title",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/workspace-shelved-status",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/workspace-shelved-action",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/workspace-shelved-action",
+      "to": "effect:project-restore",
+      "type": "handled-by",
+      "label": "press"
     },
     {
       "from": "node:workspace/workspace-activity-panel",
@@ -31576,6 +32159,237 @@
     },
     {
       "from": "node:workspace/create-proj-submit",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:workspace/workspace-manage-dialog",
+      "to": "part:shadcn:dialog",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/workspace-manage-dialog",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:workspace/workspace-manage-dialog",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "open"
+    },
+    {
+      "from": "node:workspace/workspace-manage-dialog",
+      "to": "effect:close-dialog",
+      "type": "handled-by",
+      "label": "openChange"
+    },
+    {
+      "from": "node:workspace/workspace-manage-dialog-content",
+      "to": "part:shadcn:dialog-content",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/workspace-manage-dialog-header",
+      "to": "part:shadcn:dialog-header",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/workspace-manage-dialog-title",
+      "to": "part:shadcn:dialog-title",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/workspace-manage-dialog-title",
+      "to": "derive:workspace-view",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:workspace/workspace-manage-dialog-description",
+      "to": "part:shadcn:dialog-description",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/workspace-manage-dialog-description",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:workspace/workspace-manage-dialog-body",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/workspace-manage-archive",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/workspace-manage-archive",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "disabled"
+    },
+    {
+      "from": "node:workspace/workspace-manage-archive",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "ariaBusy"
+    },
+    {
+      "from": "node:workspace/workspace-manage-archive",
+      "to": "effect:project-archive",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:workspace/workspace-manage-archive",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:workspace/workspace-manage-delete-form",
+      "to": "part:console-form-box",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/workspace-manage-delete-form",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "aria-label"
+    },
+    {
+      "from": "node:workspace/workspace-manage-delete-form",
+      "to": "effect:project-delete",
+      "type": "handled-by",
+      "label": "submit"
+    },
+    {
+      "from": "node:workspace/workspace-manage-confirm-field",
+      "to": "part:console-auth-field",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/workspace-manage-confirm-field",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:workspace/workspace-manage-confirm-field",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "error"
+    },
+    {
+      "from": "node:workspace/workspace-manage-confirm-field",
+      "to": "derive:workspace-view",
+      "type": "reads",
+      "label": "help"
+    },
+    {
+      "from": "node:workspace/workspace-manage-confirm-field",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "disabled"
+    },
+    {
+      "from": "node:workspace/workspace-manage-confirm-field",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "change → projectDeleteConfirm"
+    },
+    {
+      "from": "node:workspace/workspace-manage-confirm-field",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "change → projectDeleteConfirmError"
+    },
+    {
+      "from": "node:workspace/workspace-manage-confirm-field",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:workspace/workspace-manage-error",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/workspace-manage-error",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:workspace/workspace-manage-error-lead",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/workspace-manage-error-lead",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:workspace/workspace-manage-error-message",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/workspace-manage-error-message",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:workspace/workspace-manage-actions",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/workspace-manage-cancel",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/workspace-manage-cancel",
+      "to": "effect:close-dialog",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:workspace/workspace-manage-cancel",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:workspace/workspace-manage-delete-submit",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/workspace-manage-delete-submit",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "disabled"
+    },
+    {
+      "from": "node:workspace/workspace-manage-delete-submit",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "ariaBusy"
+    },
+    {
+      "from": "node:workspace/workspace-manage-delete-submit",
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "label"
