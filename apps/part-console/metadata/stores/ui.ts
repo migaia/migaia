@@ -18,6 +18,11 @@ export const initialUi = {
   grantWorkspaceId: '',
   grantAccess: 'write',
   createProjOpen: false,
+  /**
+   * Package kind picked in the new-project wizard (`app` or `library`). Kept here, not in the
+   * page-scoped form store, so the materials page can open the workspace wizard as a library.
+   */
+  newProjectKind: 'app',
   createProjStep: 1,
   wizardAdvancedOpen: false,
   copyProjOpen: false,
@@ -27,7 +32,6 @@ export const initialUi = {
   rollbackConfirmOpen: false,
   saveVersionOpen: false,
   uploadAssetOpen: false,
-  createLibOpen: false,
   inviteMemberOpen: false,
   createPresetOpen: false,
   dangerConfirmOpen: false,
@@ -42,7 +46,41 @@ export const initialUi = {
   dataTab: 'resources',
   selectedBuildId: '',
   versionNameDraft: '',
+  /** Optional description typed in the save-version dialog. */
+  versionNoteDraft: '',
+  /** Error under the version name field. */
+  versionNameError: '',
+  /** Service failure shown inside the open history dialog. */
+  historyDialogError: '',
+  /** True while a named version is being saved. */
+  historySaving: false,
+  /** Version reference the restore dialog is about. */
+  historyRestoreRef: '',
+  /** Name of that version, shown in the restore dialog. */
+  historyRestoreName: '',
+  /** Whether the restore confirmation dialog is open. */
+  historyRestoreOpen: false,
+  /** True while a restore request runs. */
+  historyRestoring: false,
   assetNameDraft: '',
+  /** File chosen in the upload dialog (a browser `File`), or `null` before one is chosen. */
+  assetFile: null as unknown,
+  /** Error under the file picker: no file chosen. */
+  assetFileError: '',
+  /** Service failure shown inside the open asset dialog. */
+  assetDialogError: '',
+  /** True while an upload request runs; disables the submit button. */
+  assetUploading: false,
+  /** Content hash of the asset the delete dialog is about. */
+  assetDeleteId: '',
+  /** Name of that asset, shown in the delete dialog. */
+  assetDeleteName: '',
+  /** Draft files still using that asset, after the service refused the plain delete; 0 before. */
+  assetDeleteUsages: 0,
+  /** Whether the delete confirmation dialog is open. */
+  assetDeleteOpen: false,
+  /** True while a delete request runs. */
+  assetDeleting: false,
   copiedAssetHash: '',
   selectedNodeId: '',
   hoveredNodeId: '',

@@ -59,7 +59,8 @@ export function computeWorkspaceWizardView(stores: {
     tenant,
     previewProjSlug,
     selectedPreset,
-    f
+    f,
+    u.newProjectKind
   )
   const createProjStep = u.createProjStep === 2 || u.createProjStep === 3 ? u.createProjStep : 1
   return {

@@ -3,11 +3,11 @@ import { ShadcnHeading as Part_shadcn_heading } from '@migaia/part-plugin-shadcn
 import {
   useDerive_workspace_view,
   i18n,
+  store_ui,
   run_open_dialog,
   useStore_forms,
   run_navigate,
   run_open_editor,
-  store_ui,
   useDerive_workspace_wizard_view,
   type IState_forms,
   type IState_ui,
@@ -46,7 +46,7 @@ const sel_ui_dialogNameError = (s: IState_ui) => s.dialogNameError
 const sel_forms_newProjectId = (s: IState_forms) => s.newProjectId
 const sel_ui_dialogSlugError = (s: IState_ui) => s.dialogSlugError
 const sel_forms_newProjectScope = (s: IState_forms) => s.newProjectScope
-const sel_forms_newProjectKind = (s: IState_forms) => s.newProjectKind
+const sel_ui_newProjectKind = (s: IState_ui) => s.newProjectKind
 const sel_forms_newProjectThemeMode = (s: IState_forms) => s.newProjectThemeMode
 const sel_forms_newProjectEntryCss = (s: IState_forms) => s.newProjectEntryCss
 const sel_forms_newProjectRepoUrl = (s: IState_forms) => s.newProjectRepoUrl
@@ -93,6 +93,7 @@ const Node_workspace_create_proj_btn = memo(function Node_workspace_create_proj_
     async (_detail?: unknown) => {
       const __gen = ++genRef_press.current
       try {
+        store_ui.setField('newProjectKind', 'app')
         await run_open_dialog({ dialog: 'createProjOpen' }, { forms: store_forms })
         if (!mountedRef.current || genRef_press.current !== __gen) return
       } catch (__unhandled) {
@@ -320,6 +321,7 @@ const Node_workspace_empty_create_btn = memo(function Node_workspace_empty_creat
     async (_detail?: unknown) => {
       const __gen = ++genRef_press.current
       try {
+        store_ui.setField('newProjectKind', 'app')
         await run_open_dialog({ dialog: 'createProjOpen' }, { forms: store_forms })
         if (!mountedRef.current || genRef_press.current !== __gen) return
       } catch (__unhandled) {
@@ -931,18 +933,14 @@ const Node_create_proj_pkg_kind_segment = memo(
 /** Node "create-proj-pkg-kind" · part shadcn:segmented · pages/workspace.json */
 const Node_create_proj_pkg_kind = memo(function Node_create_proj_pkg_kind() {
   const t = useT(i18n)
-  const store_forms = useStore_forms()
-  const bind_value = useSelect(store_forms, sel_forms_newProjectKind)
-  const onChange = useCallback(
-    async (detail?: unknown) => {
-      try {
-        store_forms.setField('newProjectKind', detail)
-      } catch (__unhandled) {
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
+  const bind_value = useSelect(store_ui, sel_ui_newProjectKind)
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('newProjectKind', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   const tplRows = (useDerive_workspace_wizard_view() as any)?.['projectKindOptions']
   return (
     <Part_shadcn_segmented

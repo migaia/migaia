@@ -85,6 +85,13 @@
                   "press": {
                     "steps": [
                       {
+                        "set": {
+                          "store": "ui",
+                          "select": "newProjectKind"
+                        },
+                        "value": "app"
+                      },
+                      {
                         "effect": "open-dialog",
                         "args": {
                           "dialog": "createProjOpen"
@@ -280,6 +287,13 @@
                     "on": {
                       "press": {
                         "steps": [
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "newProjectKind"
+                            },
+                            "value": "app"
+                          },
                           {
                             "effect": "open-dialog",
                             "args": {
@@ -932,7 +946,7 @@
                                 "steps": [
                                   {
                                     "set": {
-                                      "store": "forms",
+                                      "store": "ui",
                                       "select": "newProjectKind"
                                     },
                                     "value": {
@@ -949,7 +963,7 @@
                             },
                             "bind": {
                               "value": {
-                                "store": "forms",
+                                "store": "ui",
                                 "select": "newProjectKind"
                               }
                             },

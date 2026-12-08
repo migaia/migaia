@@ -1,4 +1,4 @@
-import { readTsFailure } from '@migaia/part-contract'
+import { hashBytes, readTsFailure, TsHeader } from '@migaia/part-contract'
 import { defineResource } from '@migaia/part-host'
 import { navigateTo, readLastTenant } from '../helpers/nav.ts'
 
@@ -56,7 +56,10 @@ const IDEMPOTENT_COMMANDS: ReadonlySet<string> = new Set([
   'draft.save',
   'release.publish',
   'release.promote',
-  'release.rollback'
+  'release.rollback',
+  'asset.delete',
+  'draft.checkpoint',
+  'draft.restore'
 ])
 
 /** Extracts `/t/:tenant/w/:workspace/p/:project` coordinates from `window.location.pathname`. */
@@ -116,15 +119,28 @@ async function postCommand(
       body: JSON.stringify(body)
     })
   } catch (err) {
-    return {
-      ok: false,
-      status: 0,
-      error: {
-        code: 'NETWORK_ERROR',
-        message: err instanceof Error ? err.message : String(err)
-      }
+    return networkFailure(err)
+  }
+  return readRelayAnswer(path, res)
+}
+
+/** Failure envelope of a request that never reached the relay. */
+function networkFailure(err: unknown): unknown {
+  return {
+    ok: false,
+    status: 0,
+    error: {
+      code: 'NETWORK_ERROR',
+      message: err instanceof Error ? err.message : String(err)
     }
   }
+}
+
+/**
+ * Reads a relay answer into the envelope effects expect: `{ ok, status, ...body }`, with the `TS-`
+ * header failure code over the body's on errors; an expired session redirects to sign-in.
+ */
+async function readRelayAnswer(path: string, res: Response): Promise<unknown> {
   /** Parsed JSON response body when valid JSON is returned. */
   const parsed = (await res.json().catch(() => undefined)) as Record<string, unknown> | undefined
   if (!res.ok) {
@@ -463,6 +479,126 @@ export async function fetchPlatformIntegrations(): Promise<unknown> {
   return res.json().catch(() => undefined)
 }
 
+/**
+ * Reads every page of a paged project list command (`{ items, next }` answers), following `next`
+ * until the service stops returning one; a failed page ends the list with what was read.
+ */
+async function fetchAllPages(
+  path: string,
+  payload: Readonly<Record<string, unknown>>
+): Promise<readonly unknown[]> {
+  /** Items of all pages read so far. */
+  const items: unknown[] = []
+  /** Cursor of the next page, or `undefined` for the first. */
+  let cursor: string | undefined
+  do {
+    /** One page answer. */
+    const page = (await postCommand(
+      path,
+      cursor === undefined ? payload : { ...payload, cursor }
+    )) as {
+      readonly output?: { readonly items?: readonly unknown[]; readonly next?: string }
+    }
+    for (const item of page.output?.items ?? []) items.push(item)
+    cursor =
+      typeof page.output?.next === 'string' && page.output.next !== ''
+        ? page.output.next
+        : undefined
+  } while (cursor !== undefined)
+  return items
+}
+
+/** Lists the project's assets (`asset.list`). */
+export async function fetchAssets(params?: {
+  readonly tenant?: string
+  readonly workspace?: string
+  readonly project?: string
+}): Promise<readonly unknown[]> {
+  /** Fallback route coordinates. */
+  const coords = routeCoords()
+  /** Resolved tenant, workspace, and project ids. */
+  const tenant = params?.tenant || coords.tenant || ''
+  const workspace = params?.workspace || coords.workspace || ''
+  const project = params?.project || coords.project || ''
+  if (tenant === '' || workspace === '' || project === '') return []
+  return fetchAllPages(
+    `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/cmd/asset.list`,
+    { project }
+  )
+}
+
+/** Lists the project timeline: named versions, releases and restores (`draft.history`). */
+export async function fetchHistory(params?: {
+  readonly tenant?: string
+  readonly workspace?: string
+  readonly project?: string
+}): Promise<readonly unknown[]> {
+  /** Fallback route coordinates. */
+  const coords = routeCoords()
+  /** Resolved tenant, workspace, and project ids. */
+  const tenant = params?.tenant || coords.tenant || ''
+  const workspace = params?.workspace || coords.workspace || ''
+  const project = params?.project || coords.project || ''
+  if (tenant === '' || workspace === '' || project === '') return []
+  return fetchAllPages(
+    `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/cmd/draft.history`,
+    { project }
+  )
+}
+
+/**
+ * Reads the project's current draft version (`draft.get`), which versioned draft commands must
+ * name; a failed read answers the command envelope instead of `{ version }`.
+ */
+export async function fetchDraftVersion(params: {
+  readonly tenant: string
+  readonly workspace: string
+  readonly project: string
+}): Promise<unknown> {
+  /** Command answer. */
+  const res = (await postCommand(
+    `/api/t/${encodeURIComponent(params.tenant)}/w/${encodeURIComponent(params.workspace)}/cmd/draft.get`,
+    { project: params.project }
+  )) as {
+    readonly ok?: boolean
+    readonly output?: { readonly draft?: { readonly version?: number } }
+  }
+  /** Draft version, when the read succeeded. */
+  const version = res.output?.draft?.version
+  return res.ok === true && typeof version === 'number' ? { version } : res
+}
+
+/**
+ * Uploads a file as a project asset: the bytes go to `<base>/<content hash>` with the file's type
+ * and the asset name in the `ts-asset-name` header. The service refuses a type the bytes do not
+ * have; the answer is the same envelope as a command.
+ */
+export async function uploadAssetFile(args: {
+  readonly base: string
+  readonly name: string
+  readonly file: Blob
+}): Promise<unknown> {
+  /** File content. */
+  const bytes = new Uint8Array(await args.file.arrayBuffer())
+  /** Upload path named by the content hash. */
+  const path = `${args.base}/${await hashBytes(bytes)}`
+  /** Relay response. */
+  let res: Response
+  try {
+    res = await fetch(path, {
+      method: 'PUT',
+      headers: {
+        'content-type': args.file.type || 'application/octet-stream',
+        [TsHeader.assetName]: encodeURIComponent(args.name)
+      },
+      body: bytes
+    })
+  } catch (err) {
+    return networkFailure(err)
+  }
+  return readRelayAnswer(path, res)
+}
+
 /** Executes any catalog mutation command through `/api`. */
 export function runCatalogMutation(args: {
   readonly path: string
@@ -489,6 +625,10 @@ export default defineResource({
     outbox: 'fetchOutbox',
     audit: 'fetchAudit',
     projectMap: 'fetchProjectMap',
+    assets: 'fetchAssets',
+    history: 'fetchHistory',
+    draftVersion: 'fetchDraftVersion',
+    upload: 'uploadAssetFile',
     mutate: 'runCatalogMutation',
     logout: 'runCatalogLogout'
   },
@@ -504,6 +644,10 @@ export default defineResource({
     outbox: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     audit: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     projectMap: { input: 'catalog-scope-query', output: 'catalog-map-result' },
+    assets: { input: 'catalog-scope-query', output: 'catalog-list-result' },
+    history: { input: 'catalog-scope-query', output: 'catalog-list-result' },
+    draftVersion: { input: 'catalog-scope-query', output: 'catalog-draft-version-result' },
+    upload: { input: 'catalog-upload-input', output: 'catalog-mutation-result' },
     mutate: { input: 'catalog-mutation-input', output: 'catalog-mutation-result' },
     logout: { input: 'catalog-scope-query', output: 'catalog-mutation-result' }
   },
@@ -518,9 +662,12 @@ export default defineResource({
     'builds',
     'outbox',
     'audit',
-    'projectMap'
+    'projectMap',
+    'assets',
+    'history'
   ],
   invalidates: {
+    upload: ['assets'],
     mutate: [
       'me',
       'workspaces',
@@ -531,7 +678,9 @@ export default defineResource({
       'builds',
       'outbox',
       'audit',
-      'projectMap'
+      'projectMap',
+      'assets',
+      'history'
     ]
   }
 })

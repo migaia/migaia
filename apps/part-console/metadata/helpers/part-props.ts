@@ -1,4 +1,4 @@
-/** Prop type and DOM attribute builder for the console auth field leaf part. */
+/** Prop types and DOM attribute builders for the console form field leaf parts. */
 import { defineHelper, type IRootProps } from '@migaia/part-host'
 
 /** Props accepted by `ConsoleAuthField`. */
@@ -41,6 +41,41 @@ export function buildAuthInputProps(
     'aria-required': p.required || undefined,
     'aria-invalid': invalid || undefined,
     'aria-describedby': invalid ? errorId : undefined
+  }
+}
+
+/** Props accepted by `ConsoleFilePicker`. */
+export type IFilePickerProps = {
+  readonly fieldId?: string
+  readonly label?: string
+  readonly help?: string
+  /** Native `accept` filter, e.g. `image/*`; empty accepts any file. */
+  readonly accept?: string
+  readonly error?: string
+  readonly disabled?: boolean
+  readonly required?: boolean
+  /** Receives the chosen `File`, or `null` when the choice is cleared. */
+  readonly onChange?: (file: File | null) => void
+} & IRootProps
+
+/**
+ * Builds the native file `<input>` props for `ConsoleFilePicker`; the input stays uncontrolled
+ * because browsers own its value, and its change forwards the first chosen file or `null`.
+ */
+export function buildFileInputProps(p: IFilePickerProps, invalid: boolean, errorId?: string) {
+  return {
+    id: p.fieldId || undefined,
+    'data-field-id': p.fieldId,
+    type: 'file',
+    className: 'ts-input',
+    accept: p.accept || undefined,
+    disabled: p.disabled,
+    required: p.required,
+    'aria-required': p.required || undefined,
+    'aria-invalid': invalid || undefined,
+    'aria-describedby': invalid ? errorId : undefined,
+    onChange: (e: { readonly target: { readonly files: FileList | null } }) =>
+      p.onChange?.(e.target.files?.[0] ?? null)
   }
 }
 

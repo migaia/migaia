@@ -63,6 +63,8 @@ export function refreshProjectScope(
   fetchers: IConsoleSyncFetchers
 ): void {
   void readers.builds?.refetch()
+  void readers.assets?.refetch()
+  void readers.history?.refetch()
   void readers.projectMap?.refetch()
   void fetchers
     .materialCenter(coords)

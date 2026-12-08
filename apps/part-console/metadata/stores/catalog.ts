@@ -22,12 +22,16 @@ export const initialCatalog = {
   platformIntegrations: null as unknown,
   orgSummary: null as unknown,
   devSessions: null as unknown,
+  assets: [] as readonly unknown[],
+  history: [] as readonly unknown[],
   buildsStatus: 'idle',
   membersStatus: 'idle',
   presetsStatus: 'idle',
   materialsStatus: 'idle',
   outboxStatus: 'idle',
-  auditStatus: 'idle'
+  auditStatus: 'idle',
+  assetsStatus: 'idle',
+  historyStatus: 'idle'
 }
 
 export default defineStore({ initial: 'initialCatalog', scope: 'app' })

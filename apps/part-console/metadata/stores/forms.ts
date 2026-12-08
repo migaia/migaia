@@ -13,7 +13,6 @@ export const initialConsoleForms = {
   newProjectTitle: '',
   newProjectScope: '',
   newProjectPreset: 'nova-zinc',
-  newProjectKind: 'app',
   newProjectThemeMode: 'hybrid',
   newProjectEntryCss: 'root.css',
   newProjectRepoUrl: '',

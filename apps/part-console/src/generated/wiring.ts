@@ -31,6 +31,10 @@ import {
   fetchOutbox as op_catalog_outbox,
   fetchAudit as op_catalog_audit,
   fetchProjectMap as op_catalog_projectMap,
+  fetchAssets as op_catalog_assets,
+  fetchHistory as op_catalog_history,
+  fetchDraftVersion as op_catalog_draftVersion,
+  uploadAssetFile as op_catalog_upload,
   runCatalogMutation as op_catalog_mutate,
   runCatalogLogout as op_catalog_logout
 } from '../../metadata/resources/catalog.ts'
@@ -44,6 +48,7 @@ import { computeProjectView as compute_project_view } from '../../metadata/deriv
 import { computeProjectMapView as compute_project_map_view } from '../../metadata/derives/project-map-view.ts'
 import { computeProjectDialogsView as compute_project_dialogs_view } from '../../metadata/derives/project-dialogs-view.ts'
 import { computePresetsAuditView as compute_presets_audit_view } from '../../metadata/derives/presets-audit-view.ts'
+import { computeHistoryView as compute_history_view } from '../../metadata/derives/history-view.ts'
 import { computeBuildsAuditView as compute_builds_audit_view } from '../../metadata/derives/builds-audit-view.ts'
 import { computeDataView as compute_data_view } from '../../metadata/derives/data-view.ts'
 import { computePlatformAdminView as compute_platform_admin_view } from '../../metadata/derives/platform-admin-view.ts'
@@ -53,6 +58,7 @@ import { computeGovernanceEditorView as compute_governance_editor_view } from '.
 import { computeDataMaterialsView as compute_data_materials_view } from '../../metadata/derives/data-materials-view.ts'
 import { computeMaterialsTokensView as compute_materials_tokens_view } from '../../metadata/derives/materials-tokens-view.ts'
 import { computeMaterialsIntegrationsView as compute_materials_integrations_view } from '../../metadata/derives/materials-integrations-view.ts'
+import { computeAssetsView as compute_assets_view } from '../../metadata/derives/assets-view.ts'
 import { computeShellNavView as compute_shell_nav_view } from '../../metadata/derives/shell-nav-view.ts'
 import { computeCommandPaletteView as compute_command_palette_view } from '../../metadata/derives/command-palette-view.ts'
 import { computeSessionSummary as compute_session_summary } from '../../metadata/derives/session-summary.ts'
@@ -86,6 +92,9 @@ import { runSetSyncDecision as effect_set_sync_decision } from '../../metadata/e
 import { runConfirmSyncGovernance as effect_confirm_sync_governance } from '../../metadata/effects/confirm-sync-governance.ts'
 import { runCreatePreset as effect_create_preset } from '../../metadata/effects/create-preset.ts'
 import { runAuthAcceptInvite as effect_auth_accept_invite } from '../../metadata/effects/auth-accept-invite.ts'
+import { runHistoryOpenRestore as effect_history_open_restore } from '../../metadata/effects/history-open-restore.ts'
+import { runHistorySave as effect_history_save } from '../../metadata/effects/history-save.ts'
+import { runHistoryRestore as effect_history_restore } from '../../metadata/effects/history-restore.ts'
 import { runPromoteEnv as effect_promote_env } from '../../metadata/effects/promote-env.ts'
 import { runOpenBuildLog as effect_open_build_log } from '../../metadata/effects/open-build-log.ts'
 import { runRollbackEnv as effect_rollback_env } from '../../metadata/effects/rollback-env.ts'
@@ -111,7 +120,11 @@ import { runGovDeleteAsset as effect_gov_delete_asset } from '../../metadata/eff
 import { runGovEditStructuredText as effect_gov_edit_structured_text } from '../../metadata/effects/gov-edit-structured-text.ts'
 import { runGovSaveAsset as effect_gov_save_asset } from '../../metadata/effects/gov-save-asset.ts'
 import { runGovConfirmShip as effect_gov_confirm_ship } from '../../metadata/effects/gov-confirm-ship.ts'
+import { runOpenLibraryWizard as effect_open_library_wizard } from '../../metadata/effects/open-library-wizard.ts'
 import { runCopyTokenName as effect_copy_token_name } from '../../metadata/effects/copy-token-name.ts'
+import { runAssetOpenDelete as effect_asset_open_delete } from '../../metadata/effects/asset-open-delete.ts'
+import { runAssetUpload as effect_asset_upload } from '../../metadata/effects/asset-upload.ts'
+import { runAssetDelete as effect_asset_delete } from '../../metadata/effects/asset-delete.ts'
 import { runAuthForgot as effect_auth_forgot } from '../../metadata/effects/auth-forgot.ts'
 import { runAuthReset as effect_auth_reset } from '../../metadata/effects/auth-reset.ts'
 import { runSetTheme as effect_set_theme } from '../../metadata/effects/set-theme.ts'
@@ -193,6 +206,12 @@ export const read_catalog_audit = new ResourceRead('catalog.audit', (opCtx) =>
 export const read_catalog_projectMap = new ResourceRead('catalog.projectMap', (opCtx) =>
   callReadOp(op_catalog_projectMap, opCtx)
 )
+export const read_catalog_assets = new ResourceRead('catalog.assets', (opCtx) =>
+  callReadOp(op_catalog_assets, opCtx)
+)
+export const read_catalog_history = new ResourceRead('catalog.history', (opCtx) =>
+  callReadOp(op_catalog_history, opCtx)
+)
 export const resource_catalog = {
   me: () => callReadOp(op_catalog_me, createOpContext()),
   workspaces: () => callReadOp(op_catalog_workspaces, createOpContext()),
@@ -205,6 +224,51 @@ export const resource_catalog = {
   outbox: () => callReadOp(op_catalog_outbox, createOpContext()),
   audit: () => callReadOp(op_catalog_audit, createOpContext()),
   projectMap: () => callReadOp(op_catalog_projectMap, createOpContext()),
+  assets: () => callReadOp(op_catalog_assets, createOpContext()),
+  history: () => callReadOp(op_catalog_history, createOpContext()),
+  draftVersion: (args?: unknown) =>
+    runResourceWrite(
+      [
+        read_catalog_me,
+        read_catalog_workspaces,
+        read_catalog_projects,
+        read_catalog_members,
+        read_catalog_presets,
+        read_catalog_governance,
+        read_catalog_materials,
+        read_catalog_builds,
+        read_catalog_outbox,
+        read_catalog_audit,
+        read_catalog_projectMap,
+        read_catalog_assets,
+        read_catalog_history
+      ],
+      op_catalog_draftVersion,
+      args
+    ),
+  upload: async (args?: unknown) => {
+    const result = await runResourceWrite(
+      [
+        read_catalog_me,
+        read_catalog_workspaces,
+        read_catalog_projects,
+        read_catalog_members,
+        read_catalog_presets,
+        read_catalog_governance,
+        read_catalog_materials,
+        read_catalog_builds,
+        read_catalog_outbox,
+        read_catalog_audit,
+        read_catalog_projectMap,
+        read_catalog_assets,
+        read_catalog_history
+      ],
+      op_catalog_upload,
+      args
+    )
+    void read_catalog_assets.refetch()
+    return result
+  },
   mutate: async (args?: unknown) => {
     const result = await runResourceWrite(
       [
@@ -218,7 +282,9 @@ export const resource_catalog = {
         read_catalog_builds,
         read_catalog_outbox,
         read_catalog_audit,
-        read_catalog_projectMap
+        read_catalog_projectMap,
+        read_catalog_assets,
+        read_catalog_history
       ],
       op_catalog_mutate,
       args
@@ -233,6 +299,8 @@ export const resource_catalog = {
     void read_catalog_outbox.refetch()
     void read_catalog_audit.refetch()
     void read_catalog_projectMap.refetch()
+    void read_catalog_assets.refetch()
+    void read_catalog_history.refetch()
     return result
   },
   logout: (args?: unknown) =>
@@ -248,7 +316,9 @@ export const resource_catalog = {
         read_catalog_builds,
         read_catalog_outbox,
         read_catalog_audit,
-        read_catalog_projectMap
+        read_catalog_projectMap,
+        read_catalog_assets,
+        read_catalog_history
       ],
       op_catalog_logout,
       args
@@ -265,6 +335,8 @@ export const resource_catalog = {
     read_catalog_outbox.abort()
     read_catalog_audit.abort()
     read_catalog_projectMap.abort()
+    read_catalog_assets.abort()
+    read_catalog_history.abort()
   }
 }
 
@@ -450,6 +522,26 @@ export function useDerive_presets_audit_view(params?: Readonly<Record<string, un
     [read_session, read_ui, read_catalog, params]
   )
 }
+const sharedDerive_history_view = new SharedDeriveResult()
+export function useDerive_history_view(params?: Readonly<Record<string, unknown>>) {
+  const read_session = useSelect(store_session, selectIdentity)
+  const read_ui = useSelect(store_ui, selectIdentity)
+  const read_catalog = useSelect(store_catalog, selectIdentity)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_history_view.read(
+            [read_session, read_ui, read_catalog],
+            { session: read_session, ui: read_ui, catalog: read_catalog },
+            compute_history_view as any
+          )
+        : (compute_history_view as any)(
+            { session: read_session, ui: read_ui, catalog: read_catalog },
+            params
+          ),
+    [read_session, read_ui, read_catalog, params]
+  )
+}
 const sharedDerive_builds_audit_view = new SharedDeriveResult()
 export function useDerive_builds_audit_view(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
@@ -622,6 +714,26 @@ export function useDerive_materials_integrations_view(params?: Readonly<Record<s
     [read_session, read_catalog, params]
   )
 }
+const sharedDerive_assets_view = new SharedDeriveResult()
+export function useDerive_assets_view(params?: Readonly<Record<string, unknown>>) {
+  const read_session = useSelect(store_session, selectIdentity)
+  const read_ui = useSelect(store_ui, selectIdentity)
+  const read_catalog = useSelect(store_catalog, selectIdentity)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_assets_view.read(
+            [read_session, read_ui, read_catalog],
+            { session: read_session, ui: read_ui, catalog: read_catalog },
+            compute_assets_view as any
+          )
+        : (compute_assets_view as any)(
+            { session: read_session, ui: read_ui, catalog: read_catalog },
+            params
+          ),
+    [read_session, read_ui, read_catalog, params]
+  )
+}
 const sharedDerive_shell_nav_view = new SharedDeriveResult()
 export function useDerive_shell_nav_view(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
@@ -789,6 +901,23 @@ export function createForm_auth_action_input<
     ...options
   } as any)
 }
+export const model_catalog_upload_input = {
+  kind: 'model',
+  fields: {
+    base: { type: 'string', label: 'Project assets path', required: true },
+    name: { type: 'string', label: 'Asset name', required: true },
+    file: { type: 'object', label: 'File to upload', required: true }
+  }
+} as const
+export const modelOptions_catalog_upload_input = {} as const
+export function createForm_catalog_upload_input<
+  T extends Readonly<Record<string, unknown>> = Record<string, unknown>
+>(options?: Record<string, unknown>): FormRuntime<T> {
+  return new FormRuntime<T>('catalog-upload-input', model_catalog_upload_input, {
+    ...modelOptions_catalog_upload_input,
+    ...options
+  } as any)
+}
 export const model_catalog_mutation_result = {
   kind: 'model',
   fields: {
@@ -847,6 +976,19 @@ export function createForm_catalog_me_result<
 >(options?: Record<string, unknown>): FormRuntime<T> {
   return new FormRuntime<T>('catalog-me-result', model_catalog_me_result, {
     ...modelOptions_catalog_me_result,
+    ...options
+  } as any)
+}
+export const model_catalog_draft_version_result = {
+  kind: 'model',
+  fields: { version: { type: 'number', label: 'Draft version', required: true } }
+} as const
+export const modelOptions_catalog_draft_version_result = {} as const
+export function createForm_catalog_draft_version_result<
+  T extends Readonly<Record<string, unknown>> = Record<string, unknown>
+>(options?: Record<string, unknown>): FormRuntime<T> {
+  return new FormRuntime<T>('catalog-draft-version-result', model_catalog_draft_version_result, {
+    ...modelOptions_catalog_draft_version_result,
     ...options
   } as any)
 }
@@ -968,7 +1110,7 @@ export const run_create_project = (
 ) => {
   return effect_create_project({
     detail: detail as never,
-    stores: { session: store_session, forms: scoped['forms'] },
+    stores: { session: store_session, forms: scoped['forms'], ui: store_ui },
     resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal
@@ -1195,6 +1337,33 @@ export const run_auth_accept_invite = (detail?: unknown, signal?: AbortSignal) =
   return effect_auth_accept_invite({
     detail: detail as never,
     stores: { session: store_session },
+    resources: { catalog: resource_catalog } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_history_open_restore = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_history_open_restore({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_history_save = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_history_save({
+    detail: detail as never,
+    stores: { session: store_session, ui: store_ui },
+    resources: { catalog: resource_catalog } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_history_restore = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_history_restore({
+    detail: detail as never,
+    stores: { session: store_session, ui: store_ui },
     resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal
@@ -1445,11 +1614,47 @@ export const run_gov_confirm_ship = (detail?: unknown, signal?: AbortSignal) => 
     signal
   })
 }
+export const run_open_library_wizard = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_open_library_wizard({
+    detail: detail as never,
+    stores: { session: store_session, ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
 export const run_copy_token_name = (detail?: unknown, signal?: AbortSignal) => {
   return effect_copy_token_name({
     detail: detail as never,
     stores: {},
     resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_asset_open_delete = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_asset_open_delete({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_asset_upload = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_asset_upload({
+    detail: detail as never,
+    stores: { session: store_session, ui: store_ui },
+    resources: { catalog: resource_catalog } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_asset_delete = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_asset_delete({
+    detail: detail as never,
+    stores: { session: store_session, ui: store_ui },
+    resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal
   })

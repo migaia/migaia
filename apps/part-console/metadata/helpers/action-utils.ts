@@ -50,6 +50,29 @@ export function routeCoordsFromLocation(): {
   }
 }
 
+/** Project coordinates of the open page: the URL first, then the active session ids. */
+export function projectCoords(session: Record<string, unknown>): {
+  readonly tenant: string
+  readonly workspace: string
+  readonly project: string
+} {
+  /** Coordinates in the URL. */
+  const coords = routeCoordsFromLocation()
+  return {
+    tenant: String(coords.tenant || session.activeTenant || ''),
+    workspace: String(coords.workspace || session.activeWorkspace || ''),
+    project: String(coords.project || session.activeProject || '')
+  }
+}
+
+/** Relay path of workspace-scoped command `name`; project commands carry `project` in their input. */
+export function workspaceCommandPath(
+  coords: { readonly tenant: string; readonly workspace: string },
+  name: string
+): string {
+  return `/api/t/${encodeURIComponent(coords.tenant)}/w/${encodeURIComponent(coords.workspace)}/cmd/${name}`
+}
+
 /** Parses optional `name=command` lines into a scripts map. */
 export function parseCustomScripts(raw: string): Record<string, string> {
   const out: Record<string, string> = {}

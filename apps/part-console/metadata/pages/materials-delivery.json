@@ -69,10 +69,7 @@
                   "press": {
                     "steps": [
                       {
-                        "effect": "open-dialog",
-                        "args": {
-                          "dialog": "createLibOpen"
-                        }
+                        "effect": "open-library-wizard"
                       }
                     ]
                   }

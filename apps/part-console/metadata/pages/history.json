@@ -40,6 +40,16 @@
                     "$t": "console:history.title"
                   }
                 }
+              },
+              {
+                "id": "history-head-description",
+                "part": "shadcn:text",
+                "className": "ts-page-sub",
+                "props": {
+                  "text": {
+                    "$t": "console:history.saveDialogDesc"
+                  }
+                }
               }
             ]
           },
@@ -69,6 +79,34 @@
                   "press": {
                     "steps": [
                       {
+                        "set": {
+                          "store": "ui",
+                          "select": "versionNameDraft"
+                        },
+                        "value": ""
+                      },
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "versionNoteDraft"
+                        },
+                        "value": ""
+                      },
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "versionNameError"
+                        },
+                        "value": ""
+                      },
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "historyDialogError"
+                        },
+                        "value": ""
+                      },
+                      {
                         "effect": "open-dialog",
                         "args": {
                           "dialog": "saveVersionOpen"
@@ -81,6 +119,26 @@
             ]
           }
         ]
+      },
+      {
+        "id": "history-loading",
+        "part": "graphics:shimmer",
+        "when": {
+          "derive": "history-view",
+          "select": "loading"
+        },
+        "props": {
+          "height": 48,
+          "speed": 1,
+          "intensity": 0.45,
+          "testId": "history-shimmer"
+        },
+        "aria": {
+          "role": "status",
+          "label": {
+            "$t": "console:history.loading"
+          }
+        }
       },
       {
         "id": "history-empty",
@@ -111,11 +169,222 @@
               }
             }
           }
+        ],
+        "when": {
+          "derive": "history-view",
+          "select": "isEmpty"
+        }
+      },
+      {
+        "id": "history-table",
+        "part": "shadcn:table",
+        "className": "ts-table",
+        "when": {
+          "derive": "history-view",
+          "select": "hasHistory"
+        },
+        "data": {
+          "testid": "history-table"
+        },
+        "children": [
+          {
+            "id": "history-table-header",
+            "part": "shadcn:table-header",
+            "children": [
+              {
+                "id": "history-table-head-row",
+                "part": "shadcn:table-row",
+                "children": [
+                  {
+                    "id": "history-table-h-kind",
+                    "part": "shadcn:table-head",
+                    "props": {
+                      "text": {
+                        "$t": "console:history.colKind"
+                      }
+                    }
+                  },
+                  {
+                    "id": "history-table-h-name",
+                    "part": "shadcn:table-head",
+                    "props": {
+                      "text": {
+                        "$t": "console:history.colName"
+                      }
+                    }
+                  },
+                  {
+                    "id": "history-table-h-note",
+                    "part": "shadcn:table-head",
+                    "props": {
+                      "text": {
+                        "$t": "console:history.colNote"
+                      }
+                    }
+                  },
+                  {
+                    "id": "history-table-h-time",
+                    "part": "shadcn:table-head",
+                    "props": {
+                      "text": {
+                        "$t": "console:history.colTime"
+                      }
+                    }
+                  },
+                  {
+                    "id": "history-table-h-actions",
+                    "part": "shadcn:table-head",
+                    "className": "ts-actions",
+                    "props": {
+                      "text": {
+                        "$t": "console:history.colActions"
+                      },
+                      "align": "right"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "history-table-body",
+            "part": "shadcn:table-body",
+            "template": {
+              "rows": {
+                "derive": "history-view",
+                "select": "rows"
+              },
+              "itemKey": "ref"
+            },
+            "children": [
+              {
+                "id": "history-table-row",
+                "part": "shadcn:table-row",
+                "children": [
+                  {
+                    "id": "history-table-c-kind",
+                    "part": "shadcn:table-cell",
+                    "props": {},
+                    "children": [
+                      {
+                        "id": "history-table-c-kind-text",
+                        "part": "shadcn:text",
+                        "className": "ts-tag",
+                        "props": {
+                          "variant": "inherit",
+                          "text": {
+                            "$item": "kind"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "history-table-c-name",
+                    "part": "shadcn:table-cell",
+                    "props": {},
+                    "children": [
+                      {
+                        "id": "history-table-c-name-text",
+                        "part": "shadcn:text",
+                        "className": "font-bold",
+                        "props": {
+                          "variant": "inherit",
+                          "text": {
+                            "$item": "name"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "history-table-c-note",
+                    "part": "shadcn:table-cell",
+                    "props": {},
+                    "children": [
+                      {
+                        "id": "history-table-c-note-text",
+                        "part": "shadcn:text",
+                        "props": {
+                          "variant": "inherit",
+                          "text": {
+                            "$item": "title"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "history-table-c-time",
+                    "part": "shadcn:table-cell",
+                    "props": {},
+                    "children": [
+                      {
+                        "id": "history-table-c-time-text",
+                        "part": "shadcn:text",
+                        "props": {
+                          "variant": "inherit",
+                          "text": {
+                            "$item": "createdAt"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "history-table-c-actions",
+                    "part": "shadcn:table-cell",
+                    "className": "ts-actions",
+                    "props": {
+                      "align": "right"
+                    },
+                    "children": [
+                      {
+                        "id": "history-restore-btn",
+                        "part": "console-action-btn",
+                        "when": {
+                          "derive": "project-view",
+                          "select": "canWrite"
+                        },
+                        "props": {
+                          "label": {
+                            "$t": "console:history.restoreBtn"
+                          },
+                          "variant": "ghost"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "history-open-restore",
+                                "args": {
+                                  "value": {
+                                    "$item": "ref"
+                                  },
+                                  "name": {
+                                    "$item": "name"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
         ]
       },
       {
         "id": "history-save-dialog",
         "part": "shadcn:dialog",
+        "when": {
+          "store": "ui",
+          "select": "saveVersionOpen"
+        },
         "bind": {
           "open": {
             "store": "ui",
@@ -139,6 +408,9 @@
             "id": "history-save-dialog-content",
             "part": "shadcn:dialog-content",
             "className": "ts-dialog",
+            "data": {
+              "testid": "history-save-dialog"
+            },
             "children": [
               {
                 "id": "history-save-dialog-header",
@@ -174,51 +446,404 @@
                 },
                 "children": [
                   {
-                    "id": "history-version-field",
-                    "part": "console-auth-field",
-                    "props": {
-                      "fieldId": "history-version-name",
+                    "id": "history-save-form",
+                    "part": "console-form-box",
+                    "className": "ts-form",
+                    "aria": {
+                      "role": "form",
                       "label": {
-                        "$t": "console:history.versionNameLabel"
-                      },
-                      "placeholder": {
-                        "$t": "console:history.versionNameExample"
+                        "$t": "console:history.saveDialogTitle"
                       }
                     },
-                    "bind": {
-                      "value": {
-                        "store": "ui",
-                        "select": "versionNameDraft"
-                      }
-                    },
+                    "props": {},
                     "on": {
-                      "change": {
+                      "submit": {
                         "steps": [
                           {
-                            "set": {
-                              "store": "ui",
-                              "select": "versionNameDraft"
+                            "effect": "history-save"
+                          }
+                        ]
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "history-version-field",
+                        "part": "console-auth-field",
+                        "props": {
+                          "fieldId": "history-version-name",
+                          "label": {
+                            "$t": "console:history.versionNameLabel"
+                          },
+                          "help": {
+                            "$t": "console:history.nameHelp"
+                          },
+                          "placeholder": {
+                            "$t": "console:history.versionNameExample"
+                          },
+                          "required": true,
+                          "autoFocus": true
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "ui",
+                            "select": "versionNameDraft"
+                          },
+                          "error": {
+                            "store": "ui",
+                            "select": "versionNameError"
+                          },
+                          "disabled": {
+                            "store": "ui",
+                            "select": "historySaving"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "versionNameDraft"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              },
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "versionNameError"
+                                },
+                                "value": ""
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "history-note-field",
+                        "part": "console-auth-field",
+                        "props": {
+                          "fieldId": "history-version-note",
+                          "label": {
+                            "$t": "console:history.noteLabel"
+                          },
+                          "placeholder": {
+                            "$t": "console:history.notePlaceholder"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "ui",
+                            "select": "versionNoteDraft"
+                          },
+                          "disabled": {
+                            "store": "ui",
+                            "select": "historySaving"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "versionNoteDraft"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "history-save-error",
+                        "part": "shadcn:stack",
+                        "className": "ts-alert",
+                        "when": {
+                          "store": "ui",
+                          "select": "historyDialogError"
+                        },
+                        "aria": {
+                          "role": "alert"
+                        },
+                        "props": {
+                          "direction": "row",
+                          "gap": "3",
+                          "align": "start"
+                        },
+                        "children": [
+                          {
+                            "id": "history-save-error-lead",
+                            "part": "shadcn:text",
+                            "className": "ts-alert-lead",
+                            "props": {
+                              "text": {
+                                "$t": "console:common.alertLead"
+                              }
+                            }
+                          },
+                          {
+                            "id": "history-save-error-message",
+                            "part": "shadcn:text",
+                            "props": {
+                              "variant": "inherit"
                             },
-                            "value": {
-                              "$event": true
+                            "bind": {
+                              "text": {
+                                "store": "ui",
+                                "select": "historyDialogError"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "history-save-dialog-actions",
+                        "part": "shadcn:stack",
+                        "className": "ts-dialog-f",
+                        "props": {
+                          "direction": "row",
+                          "gap": "2",
+                          "justify": "end"
+                        },
+                        "children": [
+                          {
+                            "id": "history-save-cancel",
+                            "part": "console-action-btn",
+                            "props": {
+                              "label": {
+                                "$t": "console:history.cancel"
+                              },
+                              "variant": "ghost",
+                              "type": "button"
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "effect": "close-dialog",
+                                    "args": {
+                                      "dialog": "saveVersionOpen"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "id": "history-save-submit",
+                            "part": "console-action-btn",
+                            "props": {
+                              "label": {
+                                "$t": "console:history.saveSubmit"
+                              },
+                              "variant": "primary",
+                              "type": "submit",
+                              "testId": "history-save-submit"
+                            },
+                            "bind": {
+                              "disabled": {
+                                "store": "ui",
+                                "select": "historySaving"
+                              },
+                              "ariaBusy": {
+                                "store": "ui",
+                                "select": "historySaving"
+                              }
                             }
                           }
                         ]
                       }
-                    }
+                    ]
                   }
                 ]
               }
-            ],
-            "data": {
-              "testid": "save-version-dialog"
-            }
+            ]
           }
-        ],
+        ]
+      },
+      {
+        "id": "history-restore-dialog",
+        "part": "shadcn:dialog",
         "when": {
           "store": "ui",
-          "select": "saveVersionOpen"
-        }
+          "select": "historyRestoreOpen"
+        },
+        "bind": {
+          "open": {
+            "store": "ui",
+            "select": "historyRestoreOpen"
+          }
+        },
+        "on": {
+          "openChange": {
+            "steps": [
+              {
+                "effect": "close-dialog",
+                "args": {
+                  "dialog": "historyRestoreOpen"
+                }
+              }
+            ]
+          }
+        },
+        "children": [
+          {
+            "id": "history-restore-dialog-content",
+            "part": "shadcn:dialog-content",
+            "className": "ts-dialog",
+            "data": {
+              "testid": "history-restore-dialog"
+            },
+            "children": [
+              {
+                "id": "history-restore-dialog-header",
+                "part": "shadcn:dialog-header",
+                "className": "ts-dialog-h",
+                "children": [
+                  {
+                    "id": "history-restore-dialog-title",
+                    "part": "shadcn:dialog-title",
+                    "props": {
+                      "text": {
+                        "$t": "console:history.restoreConfirmTitle"
+                      }
+                    }
+                  },
+                  {
+                    "id": "history-restore-dialog-description",
+                    "part": "shadcn:dialog-description",
+                    "bind": {
+                      "text": {
+                        "derive": "history-view",
+                        "select": "restoreMessage"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "history-restore-dialog-body",
+                "part": "shadcn:stack",
+                "className": "ts-dialog-b",
+                "props": {
+                  "gap": "0"
+                },
+                "children": [
+                  {
+                    "id": "history-restore-error",
+                    "part": "shadcn:stack",
+                    "className": "ts-alert",
+                    "when": {
+                      "store": "ui",
+                      "select": "historyDialogError"
+                    },
+                    "aria": {
+                      "role": "alert"
+                    },
+                    "props": {
+                      "direction": "row",
+                      "gap": "3",
+                      "align": "start"
+                    },
+                    "children": [
+                      {
+                        "id": "history-restore-error-lead",
+                        "part": "shadcn:text",
+                        "className": "ts-alert-lead",
+                        "props": {
+                          "text": {
+                            "$t": "console:common.alertLead"
+                          }
+                        }
+                      },
+                      {
+                        "id": "history-restore-error-message",
+                        "part": "shadcn:text",
+                        "props": {
+                          "variant": "inherit"
+                        },
+                        "bind": {
+                          "text": {
+                            "store": "ui",
+                            "select": "historyDialogError"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "history-restore-dialog-actions",
+                    "part": "shadcn:stack",
+                    "className": "ts-dialog-f",
+                    "props": {
+                      "direction": "row",
+                      "gap": "2",
+                      "justify": "end"
+                    },
+                    "children": [
+                      {
+                        "id": "history-restore-cancel",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:history.cancel"
+                          },
+                          "variant": "ghost"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "close-dialog",
+                                "args": {
+                                  "dialog": "historyRestoreOpen"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "history-restore-confirm",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:history.restoreSubmit"
+                          },
+                          "variant": "primary",
+                          "testId": "history-restore-confirm"
+                        },
+                        "bind": {
+                          "disabled": {
+                            "store": "ui",
+                            "select": "historyRestoring"
+                          },
+                          "ariaBusy": {
+                            "store": "ui",
+                            "select": "historyRestoring"
+                          }
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "history-restore"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
     ]
   }

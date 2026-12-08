@@ -391,7 +391,8 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
           setField: (k, v) => {
             formsState[k as string] = v
           }
-        }
+        },
+        ui: { get: () => ({ newProjectKind: 'app' }), setField: () => undefined }
       },
       resources: {
         catalog: {

@@ -86,6 +86,20 @@ export default defineProjectConfig({
         skipOnErrorResult: true
       },
       {
+        resource: 'catalog.assets',
+        store: 'catalog',
+        field: 'assets',
+        statusField: 'assetsStatus',
+        skipOnErrorResult: true
+      },
+      {
+        resource: 'catalog.history',
+        store: 'catalog',
+        field: 'history',
+        statusField: 'historyStatus',
+        skipOnErrorResult: true
+      },
+      {
         resource: 'catalog.projectMap',
         store: 'catalog',
         field: 'projectMap',

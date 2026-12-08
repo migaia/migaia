@@ -10,9 +10,10 @@ export function buildProjectManifestPreview(
   tenant: string,
   slug: string,
   presetId: string,
-  forms: Record<string, unknown>
+  forms: Record<string, unknown>,
+  kind: unknown
 ): string {
-  const pkgKind = forms.newProjectKind === 'library' ? 'library' : 'app'
+  const pkgKind = kind === 'library' ? 'library' : 'app'
   const themeMode =
     forms.newProjectThemeMode === 'global-style' || forms.newProjectThemeMode === 'style-hooks'
       ? forms.newProjectThemeMode

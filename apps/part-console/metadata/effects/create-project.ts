@@ -15,7 +15,11 @@ import { navigateTo, SLUG_PATTERN } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
 
 type ICtx = {
-  readonly stores: { readonly session: IMutableStore; readonly forms: IMutableStore }
+  readonly stores: {
+    readonly session: IMutableStore
+    readonly forms: IMutableStore
+    readonly ui: IMutableStore
+  }
   readonly resources: {
     readonly catalog: {
       mutate(a: {
@@ -59,7 +63,7 @@ export async function runCreateProject(ctx: ICtx): Promise<void> {
     ctx.stores.session.setField('errorMessage', err)
     return
   }
-  const projectKind = String(f.newProjectKind || 'app')
+  const projectKind = String(ctx.stores.ui.get().newProjectKind || 'app')
   const rawScope = String(f.newProjectScope ?? '')
     .trim()
     .replace(/^@+/, '')
@@ -93,7 +97,7 @@ export async function runCreateProject(ctx: ICtx): Promise<void> {
 
 export default defineEffect({
   run: 'runCreateProject',
-  reads: ['session', 'forms'],
+  reads: ['session', 'forms', 'ui'],
   writes: ['session', 'forms'],
   resources: ['catalog'],
   input: 'console-action-input',
