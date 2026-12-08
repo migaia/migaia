@@ -336,6 +336,33 @@ describe('EditorServer catalog Vite HMR proxy and rollback', () => {
       await fetch(`${origin}/__part/state`, { headers: { cookie } })
     ).json()) as typeof stateBody
     expect(afterDup.pages[0]?.root.props?.title).toBe('Hot Updated Title')
+
+    // 6c. A whole-page write that the project check fails (a part no plugin registers) is refused
+    // before it reaches the catalog: the catalog page, the revision and the workspace stay as they
+    // were, and the project reports no error.
+    /** Catalog page and revision before the refused write. */
+    const beforeBad = { page: files.get('pages/home.json'), rev }
+    const badRes = await fetch(`${origin}/__part/page/home`, {
+      method: 'POST',
+      headers: { cookie, origin: 'http://127.0.0.1', 'content-type': 'application/json' },
+      body: JSON.stringify({
+        id: 'home',
+        route: '/',
+        root: { id: 'home-banner', part: 'no-such-part', props: { title: 'Bad' } }
+      })
+    })
+    expect(badRes.status).toBe(422)
+    /** Refusal body. */
+    const badBody = (await badRes.json()) as { readonly ok?: boolean; readonly error?: string }
+    expect(badBody.ok).toBe(false)
+    expect(badBody.error).toContain('no-such-part')
+    expect({ page: files.get('pages/home.json'), rev }).toEqual(beforeBad)
+    /** State after the refused write. */
+    const afterBad = (await (
+      await fetch(`${origin}/__part/state`, { headers: { cookie } })
+    ).json()) as typeof stateBody & { readonly error?: string }
+    expect(afterBad.pages[0]?.root.props?.title).toBe('Hot Updated Title')
+    expect(afterBad.error).toBeUndefined()
     // The catalog state reports router engines like the local dev state; this project's plugins
     // register none, so the editor offers no router switch.
     expect(stateBody.routers).toEqual([])
