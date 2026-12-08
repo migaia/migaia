@@ -25,6 +25,7 @@ import { applyDocumentHead } from '@migaia/part-plugin-dom'
 const sel_ui_pointerX = (s: IState_ui) => s.pointerX
 const sel_ui_pointerY = (s: IState_ui) => s.pointerY
 const sel_session_inviteToken = (s: IState_session) => s.inviteToken
+const sel_session_inviteTokenError = (s: IState_session) => s.inviteTokenError
 const sel_session_authSubmitting = (s: IState_session) => s.authSubmitting
 
 /**
@@ -170,9 +171,11 @@ const Node_invite_alert = memo(function Node_invite_alert() {
 const Node_invite_token = memo(function Node_invite_token() {
   const t = useT(i18n)
   const bind_value = useSelect(store_session, sel_session_inviteToken)
+  const bind_error = useSelect(store_session, sel_session_inviteTokenError)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_session.setField('inviteToken', detail)
+      store_session.setField('inviteTokenError', '')
     } catch (__unhandled) {
       reportAppError(__unhandled, i18n)
     }
@@ -183,7 +186,9 @@ const Node_invite_token = memo(function Node_invite_token() {
       tabIndex={0}
       label={t('console:auth.inviteTokenLabel')}
       placeholder={t('console:auth.inviteTokenPlaceholder')}
+      required={true}
       value={bind_value}
+      error={bind_error}
       className={'auth-veil-field'}
       onChange={onChange}
     />

@@ -1,5 +1,9 @@
-/** Accepts an organization invitation token via `org.acceptInvite`. */
+/**
+ * Accepts an organization invitation token via `org.acceptInvite` and enters the organization
+ * joined. A visitor who is not signed in keeps the token: signing in or up comes back here.
+ */
 import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
+import { navigateTo, saveLastTenant } from '../helpers/nav.ts'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import {
   failAction,
@@ -9,6 +13,14 @@ import {
 } from '../helpers/action-utils.ts'
 import { localizeCatalogError, type ICatalogErrorEnvelope } from '../helpers/error-messages.ts'
 import { tConsole } from '../messages/console.ts'
+
+/** Service answer of `org.acceptInvite`: the organization joined, or an error. */
+type IAcceptResponse = ICatalogErrorEnvelope & {
+  readonly output?: { readonly tenant?: { readonly id?: string; readonly name?: string } }
+}
+
+/** Service code of a request without a signed-in user. */
+const AUTH_REQUIRED = 'AUTH_REQUIRED'
 
 type IAuthAcceptInviteCtx = {
   readonly stores: { readonly session: IMutableStore }
@@ -37,16 +49,46 @@ export async function runAuthAcceptInvite(ctx: IAuthAcceptInviteCtx): Promise<vo
     focusFieldById('invite-token')
     return
   }
-  const res = (await ctx.resources.catalog.mutate({
-    path: '/api/cmd/org.acceptInvite',
-    payload: { token }
-  })) as ICatalogErrorEnvelope | undefined
-  const err = localizeCatalogError(res, locale)
-  if (err !== undefined) {
-    failAction(ctx.stores.session, err)
-    return
+  // A second submit while the first runs is dropped; the button is disabled meanwhile.
+  if (s.authSubmitting === true) return
+  ctx.stores.session.setField('authSubmitting', true)
+  try {
+    const res = (await ctx.resources.catalog.mutate({
+      path: '/api/cmd/org.acceptInvite',
+      payload: { token }
+    })) as IAcceptResponse | undefined
+    if ((res?.error?.code ?? res?.code) === AUTH_REQUIRED) {
+      // The token stays in the session, so signing in returns to this invitation.
+      failAction(ctx.stores.session, tConsole(locale, 'auth.inviteSignInFirst'))
+      return
+    }
+    const err = localizeCatalogError(res, locale)
+    if (err !== undefined) {
+      ctx.stores.session.setField('inviteTokenError', err)
+      ctx.stores.session.setField('errorMessage', '')
+      focusFieldById('invite-token')
+      return
+    }
+    /** Organization joined. */
+    const tenant = String(res?.output?.tenant?.id ?? '')
+    ctx.stores.session.setField('inviteToken', '')
+    if (tenant === '') {
+      failAction(ctx.stores.session, tConsole(locale, 'common.actionFailed'))
+      return
+    }
+    ctx.stores.session.setField('activeTenant', tenant)
+    saveLastTenant(tenant)
+    succeedAction(
+      ctx.stores.session,
+      tConsole(locale, 'auth.inviteJoined').replace(
+        '{name}',
+        String(res?.output?.tenant?.name ?? '')
+      )
+    )
+    navigateTo(`/t/${encodeURIComponent(tenant)}`, { preserveStatus: true })
+  } finally {
+    ctx.stores.session.setField('authSubmitting', false)
   }
-  succeedAction(ctx.stores.session, tConsole(locale, 'auth.inviteTitle'))
 }
 
 export default defineEffect({

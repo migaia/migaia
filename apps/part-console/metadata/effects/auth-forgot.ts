@@ -43,16 +43,24 @@ export async function runAuthForgot(ctx: IAuthForgotCtx): Promise<void> {
     focusFieldById('forgot-email')
     return
   }
-  const res = (await ctx.resources.catalog.mutate({
-    path: '/api/cmd/auth.requestPasswordReset',
-    payload: { email }
-  })) as ICatalogErrorEnvelope | undefined
-  const err = localizeCatalogError(res, locale)
-  if (err !== undefined) {
-    failAction(ctx.stores.session, err)
-    return
+  // A second submit while the first runs is dropped; the button is disabled meanwhile.
+  if (s.authSubmitting === true) return
+  ctx.stores.session.setField('authSubmitting', true)
+  try {
+    const res = (await ctx.resources.catalog.mutate({
+      path: '/api/cmd/auth.requestPasswordReset',
+      payload: { email }
+    })) as ICatalogErrorEnvelope | undefined
+    const err = localizeCatalogError(res, locale)
+    if (err !== undefined) {
+      failAction(ctx.stores.session, err)
+      return
+    }
+    // The service answers the same for unknown emails, so the text never says the email exists.
+    succeedAction(ctx.stores.session, tConsole(locale, 'auth.forgotSent'))
+  } finally {
+    ctx.stores.session.setField('authSubmitting', false)
   }
-  succeedAction(ctx.stores.session, tConsole(locale, 'auth.forgotTitle'))
 }
 
 export default defineEffect({

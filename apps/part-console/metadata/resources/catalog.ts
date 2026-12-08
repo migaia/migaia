@@ -30,6 +30,7 @@ function redirectOnExpiredSession(path: string, status: number, errCode: string)
     p === '/signup' ||
     p === '/forgot-reset' ||
     p.startsWith('/invite/') ||
+    p.startsWith('/reset/') ||
     p === '/dev/gallery'
   ) {
     return

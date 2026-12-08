@@ -15,7 +15,7 @@ import { runAuthAcceptInvite } from '../metadata/effects/auth-accept-invite.ts'
 import { runAuthForgot } from '../metadata/effects/auth-forgot.ts'
 import { runAuthReset } from '../metadata/effects/auth-reset.ts'
 import { signedInTarget } from '../metadata/helpers/auth-utils.ts'
-import { linkTokenOf } from '../metadata/helpers/client-sync-route.ts'
+import { linkTokenOf } from '../metadata/helpers/link-token.ts'
 import { tConsole } from '../metadata/messages/console.ts'
 
 /** Mutation request an effect sends. */

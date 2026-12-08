@@ -143,6 +143,122 @@
         ]
       },
       {
+        "id": "forgot-request-form",
+        "part": "console-form-box",
+        "props": {},
+        "on": {
+          "submit": {
+            "steps": [
+              {
+                "effect": "auth-forgot"
+              }
+            ]
+          }
+        },
+        "children": [
+          {
+            "id": "forgot-email",
+            "part": "console-auth-field",
+            "className": "auth-veil-field",
+            "props": {
+              "fieldId": "forgot-email",
+              "type": "email",
+              "tabIndex": 0,
+              "autoComplete": "email",
+              "label": {
+                "$t": "console:auth.emailLabel"
+              },
+              "placeholder": {
+                "$t": "console:auth.emailPlaceholder"
+              },
+              "required": true
+            },
+            "bind": {
+              "value": {
+                "store": "session",
+                "select": "loginEmail"
+              },
+              "error": {
+                "store": "session",
+                "select": "loginEmailError"
+              }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "set": {
+                      "store": "session",
+                      "select": "loginEmail"
+                    },
+                    "value": {
+                      "$event": true
+                    }
+                  },
+                  {
+                    "set": {
+                      "store": "session",
+                      "select": "loginEmailError"
+                    },
+                    "value": ""
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "forgot-request-btn",
+            "part": "console-action-btn",
+            "props": {
+              "label": {
+                "$t": "console:auth.sendResetBtn"
+              },
+              "ariaLabel": {
+                "$t": "console:auth.sendResetBtn"
+              },
+              "variant": "ghost",
+              "type": "submit",
+              "tabIndex": 0,
+              "testId": "forgot-request"
+            },
+            "bind": {
+              "disabled": {
+                "store": "session",
+                "select": "authSubmitting"
+              },
+              "ariaBusy": {
+                "store": "session",
+                "select": "authSubmitting"
+              }
+            }
+          },
+          {
+            "id": "forgot-sent-message",
+            "part": "shadcn:text",
+            "props": {
+              "variant": "muted",
+              "testId": "forgot-sent"
+            },
+            "bind": {
+              "text": {
+                "store": "session",
+                "select": "statusMessage"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "forgot-reset-hint",
+        "part": "shadcn:text",
+        "props": {
+          "variant": "muted",
+          "text": {
+            "$t": "console:auth.resetStepHint"
+          }
+        }
+      },
+      {
         "id": "forgot-form",
         "part": "console-form-box",
         "className": "auth-veil-form",
@@ -163,44 +279,6 @@
         },
         "children": [
           {
-            "id": "forgot-email",
-            "part": "console-auth-field",
-            "className": "auth-veil-field",
-            "props": {
-              "fieldId": "forgot-email",
-              "type": "email",
-              "tabIndex": 0,
-              "autoComplete": "email",
-              "label": {
-                "$t": "console:auth.emailLabel"
-              },
-              "placeholder": {
-                "$t": "console:auth.emailPlaceholder"
-              }
-            },
-            "bind": {
-              "value": {
-                "store": "session",
-                "select": "loginEmail"
-              }
-            },
-            "on": {
-              "change": {
-                "steps": [
-                  {
-                    "set": {
-                      "store": "session",
-                      "select": "loginEmail"
-                    },
-                    "value": {
-                      "$event": true
-                    }
-                  }
-                ]
-              }
-            }
-          },
-          {
             "id": "forgot-token",
             "part": "console-auth-field",
             "className": "auth-veil-field",
@@ -212,12 +290,17 @@
               },
               "placeholder": {
                 "$t": "console:auth.resetTokenPlaceholder"
-              }
+              },
+              "required": true
             },
             "bind": {
               "value": {
                 "store": "session",
                 "select": "resetToken"
+              },
+              "error": {
+                "store": "session",
+                "select": "resetTokenError"
               }
             },
             "on": {
@@ -231,6 +314,13 @@
                     "value": {
                       "$event": true
                     }
+                  },
+                  {
+                    "set": {
+                      "store": "session",
+                      "select": "resetTokenError"
+                    },
+                    "value": ""
                   }
                 ]
               }
@@ -250,12 +340,17 @@
               },
               "placeholder": {
                 "$t": "console:auth.newPasswordPlaceholder"
-              }
+              },
+              "required": true
             },
             "bind": {
               "value": {
                 "store": "session",
                 "select": "resetPassword"
+              },
+              "error": {
+                "store": "session",
+                "select": "resetPasswordError"
               }
             },
             "on": {
@@ -269,6 +364,13 @@
                     "value": {
                       "$event": true
                     }
+                  },
+                  {
+                    "set": {
+                      "store": "session",
+                      "select": "resetPasswordError"
+                    },
+                    "value": ""
                   }
                 ]
               }
@@ -287,7 +389,8 @@
               },
               "variant": "primary",
               "type": "submit",
-              "tabIndex": 0
+              "tabIndex": 0,
+              "testId": "forgot-reset-submit"
             },
             "bind": {
               "disabled": {

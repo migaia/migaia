@@ -112,13 +112,13 @@ import { runGovEditStructuredText as effect_gov_edit_structured_text } from '../
 import { runGovSaveAsset as effect_gov_save_asset } from '../../metadata/effects/gov-save-asset.ts'
 import { runGovConfirmShip as effect_gov_confirm_ship } from '../../metadata/effects/gov-confirm-ship.ts'
 import { runCopyTokenName as effect_copy_token_name } from '../../metadata/effects/copy-token-name.ts'
+import { runAuthForgot as effect_auth_forgot } from '../../metadata/effects/auth-forgot.ts'
 import { runAuthReset as effect_auth_reset } from '../../metadata/effects/auth-reset.ts'
 import { runSetTheme as effect_set_theme } from '../../metadata/effects/set-theme.ts'
 import { runOpenPalette as effect_open_palette } from '../../metadata/effects/open-palette.ts'
 import { runToggleRailDomain as effect_toggle_rail_domain } from '../../metadata/effects/toggle-rail-domain.ts'
 import { runSetLocale as effect_set_locale } from '../../metadata/effects/set-locale.ts'
 import { runCloseMenus as effect_close_menus } from '../../metadata/effects/close-menus.ts'
-import { runAuthForgot as effect_auth_forgot } from '../../metadata/effects/auth-forgot.ts'
 import { runValidateWs as effect_validate_ws } from '../../metadata/effects/validate-ws.ts'
 import { runToggleMenu as effect_toggle_menu } from '../../metadata/effects/toggle-menu.ts'
 import { runDismissToast as effect_dismiss_toast } from '../../metadata/effects/dismiss-toast.ts'
@@ -1454,6 +1454,15 @@ export const run_copy_token_name = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
+export const run_auth_forgot = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_auth_forgot({
+    detail: detail as never,
+    stores: { session: store_session },
+    resources: { catalog: resource_catalog } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
 export const run_auth_reset = (detail?: unknown, signal?: AbortSignal) => {
   return effect_auth_reset({
     detail: detail as never,
@@ -1504,15 +1513,6 @@ export const run_close_menus = (detail?: unknown, signal?: AbortSignal) => {
     detail: detail as never,
     stores: { ui: store_ui },
     resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_auth_forgot = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_auth_forgot({
-    detail: detail as never,
-    stores: { session: store_session },
-    resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal
   })

@@ -5,6 +5,7 @@ import {
   acquireAuthLock,
   EMAIL_PATTERN,
   hydrateUserPreferences,
+  signedInTarget,
   releaseAuthLock
 } from '../helpers/auth-utils.ts'
 import { localizeCatalogError, type ICatalogErrorEnvelope } from '../helpers/error-messages.ts'
@@ -91,7 +92,7 @@ export async function runAuthSignup(ctx: IAuthSignupCtx): Promise<void> {
     hydrateUserPreferences(ctx.stores.session, uid)
     saveLastTenant(targetTenant)
     ctx.stores.session.setField('statusMessage', '')
-    navigateTo(`/t/${encodeURIComponent(targetTenant)}`)
+    navigateTo(signedInTarget(ctx.stores.session.get(), [targetTenant]))
   } finally {
     releaseAuthLock()
     ctx.stores.session.setField('authSubmitting', false)

@@ -7,7 +7,8 @@ import {
   type IConsoleSyncStore
 } from './client-sync-fetch.ts'
 import { parseConsoleRoute } from './client-title.ts'
-import { saveLastTenant } from './nav.ts'
+import { linkTokenOf, RESET_PAGE } from './link-token.ts'
+import { navigateTo, saveLastTenant } from './nav.ts'
 
 export type { IConsoleSyncFetchers, IConsoleSyncReader, IConsoleSyncStore }
 
@@ -40,6 +41,14 @@ export function runConsoleRouteSync(
   if (typeof globalThis.location !== 'object') return
   const p = globalThis.location.pathname
   stores.catalog.setField('currentPath', p)
+  /** Token of a mailed link, filled in for the user. */
+  const link = linkTokenOf(p)
+  if (link !== undefined) {
+    stores.session.setField(link.field, link.token)
+    // The reset form lives on its own page; the invitation page answers its link route itself.
+    if (link.field === 'resetToken') navigateTo(RESET_PAGE)
+    return
+  }
   const coords = parseConsoleRoute(p)
   if (coords.tenant !== '') {
     stores.session.setField('activeTenant', coords.tenant)

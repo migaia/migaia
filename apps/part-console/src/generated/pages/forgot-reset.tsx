@@ -7,10 +7,11 @@ import {
   useDerive_shell_view,
   store_session,
   type IState_session,
+  run_auth_forgot,
   run_auth_reset
 } from '../wiring.ts'
 import { useSelect, useT } from '@migaia/part-plugin-react/runtime'
-import { memo, useCallback, useMemo, useRef, useEffect } from 'react'
+import { memo, useCallback, useRef, useEffect, useMemo } from 'react'
 import { GraphicsVignette as Part_graphics_vignette } from '@migaia/part-plugin-graphics/parts/vignette'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
@@ -18,16 +19,20 @@ import { ShadcnHeading as Part_shadcn_heading } from '@migaia/part-plugin-shadcn
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
-import { RouterLink as Part_router_link } from '@migaia/part-plugin-router/parts/link'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
+import { RouterLink as Part_router_link } from '@migaia/part-plugin-router/parts/link'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_ui_pointerX = (s: IState_ui) => s.pointerX
 const sel_ui_pointerY = (s: IState_ui) => s.pointerY
 const sel_session_loginEmail = (s: IState_session) => s.loginEmail
-const sel_session_resetToken = (s: IState_session) => s.resetToken
-const sel_session_resetPassword = (s: IState_session) => s.resetPassword
+const sel_session_loginEmailError = (s: IState_session) => s.loginEmailError
 const sel_session_authSubmitting = (s: IState_session) => s.authSubmitting
+const sel_session_statusMessage = (s: IState_session) => s.statusMessage
+const sel_session_resetToken = (s: IState_session) => s.resetToken
+const sel_session_resetTokenError = (s: IState_session) => s.resetTokenError
+const sel_session_resetPassword = (s: IState_session) => s.resetPassword
+const sel_session_resetPasswordError = (s: IState_session) => s.resetPasswordError
 
 /**
  * Node "forgot-reset__layout_auth_stage__auth-stage-orbital" · part graphics:orbital-field ·
@@ -172,9 +177,11 @@ const Node_forgot_alert = memo(function Node_forgot_alert() {
 const Node_forgot_email = memo(function Node_forgot_email() {
   const t = useT(i18n)
   const bind_value = useSelect(store_session, sel_session_loginEmail)
+  const bind_error = useSelect(store_session, sel_session_loginEmailError)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_session.setField('loginEmail', detail)
+      store_session.setField('loginEmailError', '')
     } catch (__unhandled) {
       reportAppError(__unhandled, i18n)
     }
@@ -187,20 +194,84 @@ const Node_forgot_email = memo(function Node_forgot_email() {
       autoComplete={'email'}
       label={t('console:auth.emailLabel')}
       placeholder={t('console:auth.emailPlaceholder')}
+      required={true}
       value={bind_value}
+      error={bind_error}
       className={'auth-veil-field'}
       onChange={onChange}
     />
   )
 })
 
+/** Node "forgot-request-btn" · part console-action-btn · pages/forgot-reset.json */
+const Node_forgot_request_btn = memo(function Node_forgot_request_btn() {
+  const t = useT(i18n)
+  const bind_disabled = useSelect(store_session, sel_session_authSubmitting)
+  const bind_ariaBusy = useSelect(store_session, sel_session_authSubmitting)
+  return (
+    <Part_console_action_btn
+      label={t('console:auth.sendResetBtn')}
+      ariaLabel={t('console:auth.sendResetBtn')}
+      variant={'ghost'}
+      type={'submit'}
+      tabIndex={0}
+      testId={'forgot-request'}
+      disabled={bind_disabled}
+      ariaBusy={bind_ariaBusy}
+    />
+  )
+})
+
+/** Node "forgot-sent-message" · part shadcn:text · pages/forgot-reset.json */
+const Node_forgot_sent_message = memo(function Node_forgot_sent_message() {
+  const bind_text = useSelect(store_session, sel_session_statusMessage)
+  return <Part_shadcn_text variant={'muted'} testId={'forgot-sent'} text={bind_text} />
+})
+
+/** Node "forgot-request-form" · part console-form-box · pages/forgot-reset.json */
+const Node_forgot_request_form = memo(function Node_forgot_request_form() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const genRef_submit = useRef(0)
+  const onSubmit = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_submit.current
+    try {
+      await run_auth_forgot(detail)
+      if (!mountedRef.current || genRef_submit.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_submit.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_console_form_box onSubmit={onSubmit}>
+      <Node_forgot_email />
+      <Node_forgot_request_btn />
+      <Node_forgot_sent_message />
+    </Part_console_form_box>
+  )
+})
+
+/** Node "forgot-reset-hint" · part shadcn:text · pages/forgot-reset.json */
+const Node_forgot_reset_hint = memo(function Node_forgot_reset_hint() {
+  const t = useT(i18n)
+  return <Part_shadcn_text variant={'muted'} text={t('console:auth.resetStepHint')} />
+})
+
 /** Node "forgot-token" · part console-auth-field · pages/forgot-reset.json */
 const Node_forgot_token = memo(function Node_forgot_token() {
   const t = useT(i18n)
   const bind_value = useSelect(store_session, sel_session_resetToken)
+  const bind_error = useSelect(store_session, sel_session_resetTokenError)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_session.setField('resetToken', detail)
+      store_session.setField('resetTokenError', '')
     } catch (__unhandled) {
       reportAppError(__unhandled, i18n)
     }
@@ -211,7 +282,9 @@ const Node_forgot_token = memo(function Node_forgot_token() {
       tabIndex={0}
       label={t('console:auth.resetTokenLabel')}
       placeholder={t('console:auth.resetTokenPlaceholder')}
+      required={true}
       value={bind_value}
+      error={bind_error}
       className={'auth-veil-field'}
       onChange={onChange}
     />
@@ -222,9 +295,11 @@ const Node_forgot_token = memo(function Node_forgot_token() {
 const Node_forgot_new_password = memo(function Node_forgot_new_password() {
   const t = useT(i18n)
   const bind_value = useSelect(store_session, sel_session_resetPassword)
+  const bind_error = useSelect(store_session, sel_session_resetPasswordError)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_session.setField('resetPassword', detail)
+      store_session.setField('resetPasswordError', '')
     } catch (__unhandled) {
       reportAppError(__unhandled, i18n)
     }
@@ -237,7 +312,9 @@ const Node_forgot_new_password = memo(function Node_forgot_new_password() {
       autoComplete={'new-password'}
       label={t('console:auth.newPasswordLabel')}
       placeholder={t('console:auth.newPasswordPlaceholder')}
+      required={true}
       value={bind_value}
+      error={bind_error}
       className={'auth-veil-field'}
       onChange={onChange}
     />
@@ -256,6 +333,7 @@ const Node_forgot_submit_btn = memo(function Node_forgot_submit_btn() {
       variant={'primary'}
       type={'submit'}
       tabIndex={0}
+      testId={'forgot-reset-submit'}
       disabled={bind_disabled}
       ariaBusy={bind_ariaBusy}
       className={'w-full justify-center auth-veil-submit'}
@@ -318,7 +396,6 @@ const Node_forgot_form = memo(function Node_forgot_form() {
   }, [])
   return (
     <Part_console_form_box attrs={attrs} className={'auth-veil-form'} onSubmit={onSubmit}>
-      <Node_forgot_email />
       <Node_forgot_token />
       <Node_forgot_new_password />
       <Node_forgot_submit_btn />
@@ -347,6 +424,8 @@ const Node_forgot_card = memo(function Node_forgot_card() {
       <Node_forgot_brand />
       <Node_forgot_head />
       <Node_forgot_alert />
+      <Node_forgot_request_form />
+      <Node_forgot_reset_hint />
       <Node_forgot_form />
     </Part_shadcn_stack>
   )

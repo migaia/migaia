@@ -174,12 +174,17 @@
               },
               "placeholder": {
                 "$t": "console:auth.inviteTokenPlaceholder"
-              }
+              },
+              "required": true
             },
             "bind": {
               "value": {
                 "store": "session",
                 "select": "inviteToken"
+              },
+              "error": {
+                "store": "session",
+                "select": "inviteTokenError"
               }
             },
             "on": {
@@ -193,6 +198,13 @@
                     "value": {
                       "$event": true
                     }
+                  },
+                  {
+                    "set": {
+                      "store": "session",
+                      "select": "inviteTokenError"
+                    },
+                    "value": ""
                   }
                 ]
               }
