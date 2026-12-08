@@ -25,6 +25,7 @@ const COMMAND_NAMES = [
   'editor.redeem',
   'dev.outbox',
   'org.leaveTenant',
+  'org.deleteTenant',
   'org.renameTenant',
   'org.invite',
   'org.resendInvite',
@@ -116,8 +117,8 @@ const ok = (name: ICommandName, value: unknown) =>
   (Commands[name].input['~standard'].validate(value) as { issues?: unknown }).issues === undefined
 
 describe('command set', () => {
-  it('has exactly the 85 table commands in table order', () => {
-    expect(COMMAND_NAMES).toHaveLength(85)
+  it('has exactly the 86 table commands in table order', () => {
+    expect(COMMAND_NAMES).toHaveLength(86)
     expect(Object.keys(Commands)).toEqual(COMMAND_NAMES)
     expect(Object.keys(Commands).filter((name) => name.includes('upload'))).toEqual([])
     for (const definition of Object.values(Commands)) {

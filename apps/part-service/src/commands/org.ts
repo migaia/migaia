@@ -45,6 +45,7 @@ import type {
   IWorkspaceRecord
 } from '../identity/types.ts'
 import type { ICatalogKv } from '../store.ts'
+import { purgeDeletedProjects, removeTenantData, tenantProjects } from '../tenant-delete.ts'
 import { IdentityText, StoreKey } from '../text.ts'
 import type {
   ICommandContext,
@@ -110,6 +111,9 @@ export class OrgCommands {
         queue: (kv, p, s, i) => this.#inviteKeys(kv, i)
       },
       'org.leaveTenant': { run: (c) => this.leaveTenant(c) },
+      'org.deleteTenant': {
+        run: (c, i: ICommandInput<'org.deleteTenant'>) => this.deleteTenant(c, i)
+      },
       'org.renameTenant': {
         run: (c, i: ICommandInput<'org.renameTenant'>) => this.renameTenant(c, i)
       },
@@ -297,6 +301,46 @@ export class OrgCommands {
       throw new CatalogFailure(Code.lastOwner)
     await this.#removeFromTenant(context.tx, tenant.id, context.principal.id, 'user')
     return { output: { ok: true } }
+  }
+
+  /**
+   * `org.deleteTenant`: an owner deletes a team tenant after typing its name. Refused for personal
+   * tenants (also promoted ones, whose id is a user's) and while any project is not deleted.
+   * Projects waiting for purge are purged now; every member loses access; agents, invitations,
+   * bytes and all tenant keys go. The tenant's audit trail goes with it, so nothing is audited.
+   */
+  async deleteTenant(
+    context: ICommandContext,
+    input: ICommandInput<'org.deleteTenant'>
+  ): Promise<ICommandOutcome> {
+    /** Tenant. */
+    const tenant = await resolveTenant(context.tx, tenantOf(context))
+    if (
+      tenant === undefined ||
+      tenant.personal ||
+      (await readUser(context.tx, tenant.id)) !== undefined
+    )
+      throw new CatalogFailure(Code.tenantPersonal)
+    if (input.confirm !== tenant.name)
+      throw new CatalogFailure(Code.commandInputInvalid, {
+        extra: { issues: [{ path: 'confirm', message: IdentityText.tenantConfirmMismatch }] }
+      })
+    /** Projects, live or waiting for purge. */
+    const projects = await tenantProjects(context.tx, tenant.id)
+    /** Live project count. */
+    let live = 0
+    for (const project of projects) if (project.record.deletedAt === undefined) live += 1
+    if (live > 0) throw new CatalogFailure(Code.tenantNotEmpty, { extra: { projects: live } })
+    await purgeDeletedProjects(context.tx, projects)
+    for (const entry of await context.tx.scan(StoreKey.tenant.memberPrefix(tenant.id)))
+      await this.#removeFromTenant(
+        context.tx,
+        tenant.id,
+        decodeURIComponent(entry.key.slice(StoreKey.tenant.memberPrefix(tenant.id).length)),
+        'user'
+      )
+    await removeTenantData(context.tx, tenant.id)
+    return { output: { ok: true }, audit: null }
   }
 
   /** Promotes a shadow tenant when the caller acts on it; returns the team record name. */

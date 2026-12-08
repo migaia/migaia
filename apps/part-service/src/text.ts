@@ -162,6 +162,10 @@ const TenantKey = {
     `${tenantKey(tenant)}/agent-token-by/${seg(agent)}/${seg(id)}`,
   agentTokenByPrefix: (tenant: string, agent: string): string =>
     `${tenantKey(tenant)}/agent-token-by/${seg(agent)}/`,
+  /** Agent token index of every agent of a tenant. */
+  agentTokenByAllPrefix: (tenant: string): string => `${tenantKey(tenant)}/agent-token-by/`,
+  /** Grants of every principal of one kind in a tenant. */
+  grantKindPrefix: (tenant: string, kind: string): string => `${tenantKey(tenant)}/grant/${kind}/`,
   patId: (tenant: string, id: string): string => `${tenantKey(tenant)}/pat-id/${seg(id)}`,
   idem: (tenant: string, principal: string, key: string, workspace?: string): string =>
     workspace === undefined
@@ -265,6 +269,8 @@ const OrgKey = {
   /** Counter of undeleted project records of one tenant asset (bytes stay while it is above 0). */
   assetHolders: (tenant: string, hash: string): string =>
     `${tenantKey(tenant)}/asset-holders/${hash}`,
+  /** Holder counters of every asset of a tenant. */
+  assetHoldersPrefix: (tenant: string): string => `${tenantKey(tenant)}/asset-holders/`,
   usage: (tenant: string, id: string, rest: string): string =>
     `${tenantKey(tenant)}/usage/${seg(id)}/${rest}`,
   usagePrefix: (tenant: string, id: string): string => `${tenantKey(tenant)}/usage/${seg(id)}/`,
@@ -395,7 +401,9 @@ export const IdentityText = {
   ticketInvalid: 'the entry ticket is not valid',
   emailChangeLinkInvalid: 'the email change link is not valid',
   avatarInvalid: 'the avatar is not a valid image upload',
-  tenantPersonal: 'a personal tenant cannot be left',
+  tenantPersonal: 'a personal tenant cannot be left or deleted',
+  tenantNotEmpty: 'the tenant still has projects; delete them first',
+  tenantConfirmMismatch: 'confirm must equal the tenant name',
   mailerUnavailable: 'mail is not configured on this service',
   bootstrapRejected: 'the service already has users',
   roleInvalid: 'the role cannot be set by this caller',

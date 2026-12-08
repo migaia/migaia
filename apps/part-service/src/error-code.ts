@@ -128,8 +128,16 @@ export const PartCatalogErrorCode = {
    * an avatar the user never uploaded (HTTP 422). Upload a PNG, JPEG or WebP image.
    */
   avatarInvalid: 'AVATAR_INVALID',
-  /** A user tried to leave their own personal tenant, which cannot be left (HTTP 409). */
+  /**
+   * A user tried to leave or delete a personal tenant, which can be neither (HTTP 409); this
+   * includes a personal tenant promoted to a team. Leave or rename it instead.
+   */
   tenantPersonal: 'TENANT_PERSONAL',
+  /**
+   * `org.deleteTenant` found projects that are not deleted (HTTP 409); the body's `projects` counts
+   * them. Delete or move the projects first.
+   */
+  tenantNotEmpty: 'TENANT_NOT_EMPTY',
   /**
    * The command needs to send mail but the service has no mailer (not `--dev` and no real adapter)
    * (HTTP 503). Configure a mailer or run in development mode.

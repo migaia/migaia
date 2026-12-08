@@ -70,6 +70,21 @@ export const orgTenantCommands = {
     agent: false,
     invalidates: ['auth.me', 'org.members']
   }),
+  'org.deleteTenant': defineCommand({
+    name: 'org.deleteTenant',
+    kind: 'write',
+    level: 'tenant',
+    title: 'Delete tenant',
+    description:
+      'Deletes a team tenant that has no projects left; members lose access, and its agents, tokens and invites are removed. `confirm` must equal the tenant name.',
+    input: obj({ confirm: NAME80 }, ['confirm']),
+    output: OK,
+    requires: { kind: 'tenant', role: 'owner' },
+    agent: false,
+    // Idempotency records live inside the tenant and go away with it; a repeat finds no tenant.
+    idempotency: 'none',
+    invalidates: ['auth.me']
+  }),
   'org.renameTenant': defineCommand({
     name: 'org.renameTenant',
     kind: 'write',

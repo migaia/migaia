@@ -468,6 +468,7 @@ export type ICommandTypes = {
   'editor.redeem': { input: { readonly ticket: string }; output: IEditorSession }
   'dev.outbox': { input: IPageInput & { readonly to?: string }; output: IPage<IOutboxMail> }
   'org.leaveTenant': { input: IKey; output: IOk }
+  'org.deleteTenant': { input: { readonly confirm: string }; output: IOk }
   'org.renameTenant': {
     input: IKey & { readonly name: string }
     output: { readonly tenant: ITenantSummary }

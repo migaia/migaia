@@ -51,6 +51,7 @@ const REQUIRES: Record<string, unknown> = {
   'editor.redeem': { kind: 'appClient', app: 'editor' },
   'dev.outbox': consoleUser,
   'org.leaveTenant': tenant('member', 'console'),
+  'org.deleteTenant': tenant('owner'),
   'org.renameTenant': tenant('owner'),
   'org.invite': tenant('admin'),
   'org.resendInvite': tenant('admin'),

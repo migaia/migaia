@@ -54,6 +54,7 @@ export const commandExamples: { readonly [N in ICommandName]: ICommandInput<N> }
   'editor.redeem': { ticket: TOKEN },
   'dev.outbox': { to: 'a@b.c' },
   'org.leaveTenant': { idempotencyKey: K },
+  'org.deleteTenant': { confirm: 'Acme' },
   'org.renameTenant': { idempotencyKey: K, name: 'Acme 2' },
   'org.invite': {
     idempotencyKey: K,
