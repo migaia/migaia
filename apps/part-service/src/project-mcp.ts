@@ -9,13 +9,7 @@
  */
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
-import {
-  buildGraph,
-  checkProject,
-  parseAddress,
-  scanProject,
-  UNIT_KIND_TO_FOLDER
-} from '@migaia/part-host'
+import { buildGraph, checkProject, parseAddress, scanProject } from '@migaia/part-host'
 import {
   handleMcpJsonRpcRequest,
   MCP_READ_TOOLS,
@@ -209,123 +203,84 @@ function stageRelative(text: string, root: string, dir: string): string {
 }
 
 /**
- * One check error of a project: its line as `project_check` shows it, and where it is. A graph
- * problem has kind `graph` and a project that does not scan has kind `scan`, both with no file.
+ * Check errors of the project in `dir`, one line each: graph problems and error findings of
+ * `checkProject`, as `project_check` reports them. A project that does not scan at all has its scan
+ * error as its one line. Lines repeat when the project has the same error twice.
  */
-type ICheckError = {
-  readonly line: string
-  readonly code: string
-  readonly path: string
-  readonly address: string
-}
-
-/** Kind of the error a graph problem stands for, which carries no code or file. */
-const GRAPH_ERROR = 'graph'
-
-/** Kind of the error a project that does not scan stands for. */
-const SCAN_ERROR = 'scan'
-
-/**
- * Check errors of the project in `dir`: graph problems and error findings of `checkProject`, as
- * `project_check` reports them. A project that does not scan at all has its scan error as its one
- * error.
- */
-async function projectErrors(dir: string): Promise<ICheckError[]> {
-  /** Errors in report order. */
-  const errors: ICheckError[] = []
+async function projectErrors(dir: string): Promise<string[]> {
+  /** Error lines in report order. */
+  const errors: string[] = []
   try {
     /** Scanned project. */
     const project = await scanProject(dir)
-    for (const problem of buildGraph(project).problems)
-      errors.push({ line: problem, code: GRAPH_ERROR, path: '', address: '' })
+    for (const problem of buildGraph(project).problems) errors.push(problem)
     for (const finding of checkProject(project))
-      if (finding.level === 'error')
-        errors.push({
-          line: `${finding.path}: ${finding.message}`,
-          code: finding.code ?? '',
-          path: finding.path,
-          address: finding.address ?? ''
-        })
+      if (finding.level === 'error') errors.push(`${finding.path}: ${finding.message}`)
   } catch (error) {
-    /** Scan failure text. */
-    const line = error instanceof Error ? error.message : String(error)
-    errors.push({ line, code: SCAN_ERROR, path: '', address: '' })
+    errors.push(error instanceof Error ? error.message : String(error))
   }
   return errors
 }
 
-/** Unit kind and its old and new id of a `rename` call. */
-type IRenamedId = { readonly kind: string; readonly from: string; readonly to: string }
+/** Old and new id of the unit a `rename` call renames. */
+type IRenamedId = { readonly from: string; readonly to: string }
 
 /** Ids of the unit `req` renames, or undefined when it is not a `rename` call. */
 function renamedIdOf(req: IMcpJsonRpcRequest): IRenamedId | undefined {
   if (toolNameOf(req) !== 'rename') return undefined
   /** Call arguments; the router already refused a call whose addresses do not parse. */
   const args = toolArgsOf(req)
-  /** Renamed unit. */
-  const from = parseAddress(String(args.address))
-  return { kind: from.kind, from: from.id, to: parseAddress(String(args.to)).id }
+  return {
+    from: parseAddress(String(args.address)).id,
+    to: parseAddress(String(args.to)).id
+  }
 }
 
-/** `path` of a file of the renamed unit written in its new folder or name; other paths as they are. */
-function renamedPath(path: string, renamed: IRenamedId): string {
-  /** Folder of the renamed kind. */
-  const folder = UNIT_KIND_TO_FOLDER[renamed.kind] as string
-  /** Unit kept as a folder. */
-  const asFolder = `${folder}/${renamed.from}/`
-  if (path.startsWith(asFolder)) return `${folder}/${renamed.to}/${path.slice(asFolder.length)}`
-  for (const ext of ['.ts', '.tsx'] as const)
-    if (path === `${folder}/${renamed.from}${ext}`) return `${folder}/${renamed.to}${ext}`
-  return path
-}
+/** Stands for the old or the new id of a renamed unit in `renamedForm`; no error text holds it. */
+const RENAMED_ID = '\u0000'
 
 /**
- * Where an error is, as a rename leaves it: its code, its file and its address, with those of the
- * renamed unit written by the new id. The message is left out, because a rename changes how it
- * names units (`part "hero"` → `part "banner"`) and may leave a quoted path as it was.
+ * `line` with every whole-word old or new id of the renamed unit written as one placeholder. A
+ * rename changes an error's text only where it names the unit, from the old id to the new, and may
+ * leave a name as it was (a quoted path the rename does not follow, a unit of another kind with the
+ * same id). So an error before and after a rename has the same form, while an error that reads
+ * differently anywhere else does not. Ids are kebab-case: a word is a run of `[A-Za-z0-9_-]`, and
+ * ids hold no pattern characters other than `-`.
  */
-function renameKey(error: ICheckError, renamed: IRenamedId | undefined): string {
-  if (renamed === undefined) return `${error.code}|${error.path}|${error.address}`
-  /** Address of the renamed unit before the rename. */
-  const from = `${renamed.kind}:${renamed.from}`
-  /** Address as the rename leaves it. */
-  const address = error.address === from ? `${renamed.kind}:${renamed.to}` : error.address
-  return `${error.code}|${renamedPath(error.path, renamed)}|${address}`
+function renamedForm(line: string, renamed: IRenamedId): string {
+  /** Whole-word old or new id. */
+  const pattern = new RegExp(
+    `(?<![A-Za-z0-9_-])(?:${renamed.from}|${renamed.to})(?![A-Za-z0-9_-])`,
+    'g'
+  )
+  return line.replace(pattern, RENAMED_ID)
 }
 
 /**
- * Errors of `after` that `before` did not have. Without a rename an error matches by its line. A
- * rename matches errors by where they are (`renameKey`) and counts them, so it may keep each
- * earlier error but adds none: one more error at the same code, file and address is a new one.
+ * Lines of `after` that `before` did not have, counting repeats, so one more copy of an error is a
+ * new error. Across a rename lines are compared in `renamedForm`; otherwise as they are.
  */
 function newErrors(
-  before: readonly ICheckError[],
-  after: readonly ICheckError[],
+  before: readonly string[],
+  after: readonly string[],
   renamed: IRenamedId | undefined
 ): string[] {
+  /** Earlier lines not yet matched, by form. */
+  const left = new Map<string, number>()
+  for (const line of before) {
+    /** Form of the earlier line. */
+    const form = renamed === undefined ? line : renamedForm(line, renamed)
+    left.set(form, (left.get(form) ?? 0) + 1)
+  }
   /** New lines. */
   const added: string[] = []
-  if (renamed === undefined) {
-    /** Earlier lines. */
-    const known = new Set<string>()
-    for (const error of before) known.add(error.line)
-    for (const error of after) if (!known.has(error.line)) added.push(error.line)
-    return added
-  }
-  /** Earlier errors per place, as the rename leaves it. */
-  const left = new Map<string, number>()
-  for (const error of before) {
-    /** Place of the earlier error. */
-    const key = renameKey(error, renamed)
-    left.set(key, (left.get(key) ?? 0) + 1)
-  }
-  for (const error of after) {
-    /** Place of the error now; the rename already happened, so nothing is rewritten. */
-    const key = renameKey(error, undefined)
-    /** Earlier errors at that place not yet matched. */
-    const count = left.get(key) ?? 0
-    if (count > 0) left.set(key, count - 1)
-    else added.push(error.line)
+  for (const line of after) {
+    /** Form of the line now. */
+    const form = renamed === undefined ? line : renamedForm(line, renamed)
+    /** Earlier lines of that form not yet matched. */
+    const count = left.get(form) ?? 0
+    if (count > 0) left.set(form, count - 1)
+    else added.push(line)
   }
   return added
 }
