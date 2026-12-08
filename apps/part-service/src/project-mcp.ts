@@ -209,21 +209,47 @@ function stageRelative(text: string, root: string, dir: string): string {
 }
 
 /**
- * Check errors of the project in `dir`, one line each: graph problems and error findings of
- * `checkProject`, as `project_check` reports them. A project that does not scan at all has its scan
- * error as its one line.
+ * One check error of a project: its line as `project_check` shows it, and where it is. A graph
+ * problem has kind `graph` and a project that does not scan has kind `scan`, both with no file.
  */
-async function projectErrors(dir: string): Promise<Set<string>> {
-  /** Error lines. */
-  const errors = new Set<string>()
+type ICheckError = {
+  readonly line: string
+  readonly code: string
+  readonly path: string
+  readonly address: string
+}
+
+/** Kind of the error a graph problem stands for, which carries no code or file. */
+const GRAPH_ERROR = 'graph'
+
+/** Kind of the error a project that does not scan stands for. */
+const SCAN_ERROR = 'scan'
+
+/**
+ * Check errors of the project in `dir`: graph problems and error findings of `checkProject`, as
+ * `project_check` reports them. A project that does not scan at all has its scan error as its one
+ * error.
+ */
+async function projectErrors(dir: string): Promise<ICheckError[]> {
+  /** Errors in report order. */
+  const errors: ICheckError[] = []
   try {
     /** Scanned project. */
     const project = await scanProject(dir)
-    for (const problem of buildGraph(project).problems) errors.add(problem)
+    for (const problem of buildGraph(project).problems)
+      errors.push({ line: problem, code: GRAPH_ERROR, path: '', address: '' })
     for (const finding of checkProject(project))
-      if (finding.level === 'error') errors.add(`${finding.path}: ${finding.message}`)
+      if (finding.level === 'error')
+        errors.push({
+          line: `${finding.path}: ${finding.message}`,
+          code: finding.code ?? '',
+          path: finding.path,
+          address: finding.address ?? ''
+        })
   } catch (error) {
-    errors.add(error instanceof Error ? error.message : String(error))
+    /** Scan failure text. */
+    const line = error instanceof Error ? error.message : String(error)
+    errors.push({ line, code: SCAN_ERROR, path: '', address: '' })
   }
   return errors
 }
@@ -241,27 +267,67 @@ function renamedIdOf(req: IMcpJsonRpcRequest): IRenamedId | undefined {
   return { kind: from.kind, from: from.id, to: parseAddress(String(args.to)).id }
 }
 
-/**
- * `lines` with the renamed unit written by its new id, so an error the project had before a rename
- * matches the same error after it. Only the forms that name a unit of the renamed kind change: the
- * quoted id after the kind (`part "hero"`), the address (`part:hero`) and a path in the kind's
- * folder (`parts/hero/`, `parts/hero.tsx`). Another unit with the same id (`store "hero"`) keeps
- * its name. Kinds, folders and ids are kebab-case, so they hold no pattern characters but `-`.
- */
-function withRenamedId(lines: ReadonlySet<string>, renamed: IRenamedId): Set<string> {
+/** `path` of a file of the renamed unit written in its new folder or name; other paths as they are. */
+function renamedPath(path: string, renamed: IRenamedId): string {
   /** Folder of the renamed kind. */
   const folder = UNIT_KIND_TO_FOLDER[renamed.kind] as string
-  /** Quoted id after the kind, address, or path in the kind's folder; group 1, 3 or 4 is the prefix. */
-  const pattern = new RegExp(
-    `(${renamed.kind} ")${renamed.from}(")|(${renamed.kind}:)${renamed.from}(?![A-Za-z0-9_-])|(${folder}/)${renamed.from}(?=[/.])`,
-    'g'
-  )
-  /** Replacement keeping the matched prefix and closing quote. */
-  const replacement = `$1$3$4${renamed.to}$2`
-  /** Rewritten lines. */
-  const out = new Set<string>()
-  for (const line of lines) out.add(line.replace(pattern, replacement))
-  return out
+  /** Unit kept as a folder. */
+  const asFolder = `${folder}/${renamed.from}/`
+  if (path.startsWith(asFolder)) return `${folder}/${renamed.to}/${path.slice(asFolder.length)}`
+  for (const ext of ['.ts', '.tsx'] as const)
+    if (path === `${folder}/${renamed.from}${ext}`) return `${folder}/${renamed.to}${ext}`
+  return path
+}
+
+/**
+ * Where an error is, as a rename leaves it: its code, its file and its address, with those of the
+ * renamed unit written by the new id. The message is left out, because a rename changes how it
+ * names units (`part "hero"` → `part "banner"`) and may leave a quoted path as it was.
+ */
+function renameKey(error: ICheckError, renamed: IRenamedId | undefined): string {
+  if (renamed === undefined) return `${error.code}|${error.path}|${error.address}`
+  /** Address of the renamed unit before the rename. */
+  const from = `${renamed.kind}:${renamed.from}`
+  /** Address as the rename leaves it. */
+  const address = error.address === from ? `${renamed.kind}:${renamed.to}` : error.address
+  return `${error.code}|${renamedPath(error.path, renamed)}|${address}`
+}
+
+/**
+ * Errors of `after` that `before` did not have. Without a rename an error matches by its line. A
+ * rename matches errors by where they are (`renameKey`) and counts them, so it may keep each
+ * earlier error but adds none: one more error at the same code, file and address is a new one.
+ */
+function newErrors(
+  before: readonly ICheckError[],
+  after: readonly ICheckError[],
+  renamed: IRenamedId | undefined
+): string[] {
+  /** New lines. */
+  const added: string[] = []
+  if (renamed === undefined) {
+    /** Earlier lines. */
+    const known = new Set<string>()
+    for (const error of before) known.add(error.line)
+    for (const error of after) if (!known.has(error.line)) added.push(error.line)
+    return added
+  }
+  /** Earlier errors per place, as the rename leaves it. */
+  const left = new Map<string, number>()
+  for (const error of before) {
+    /** Place of the earlier error. */
+    const key = renameKey(error, renamed)
+    left.set(key, (left.get(key) ?? 0) + 1)
+  }
+  for (const error of after) {
+    /** Place of the error now; the rename already happened, so nothing is rewritten. */
+    const key = renameKey(error, undefined)
+    /** Earlier errors at that place not yet matched. */
+    const count = left.get(key) ?? 0
+    if (count > 0) left.set(key, count - 1)
+    else added.push(error.line)
+  }
+  return added
 }
 
 /** Puts the files of `before` that the tool changed (`diff`) back into `dir`. */
@@ -285,9 +351,9 @@ function restoreFiles(
 /**
  * Check errors the write tool added to the staged project in `dir`, whose files before the tool
  * were `before`. A project without errors after the tool costs one scan. Otherwise the changed
- * files are put back to scan the project as it was, and the errors it already had (with a renamed
- * id written as its new id) are left out. The stage is dropped after the answer, so the commit uses
- * `diff` and never reads it again.
+ * files are put back to scan the project as it was, and the errors it already had are left out
+ * (`newErrors`). The stage is dropped after the answer, so the commit uses `diff` and never reads
+ * it again.
  */
 async function addedErrors(
   dir: string,
@@ -297,17 +363,9 @@ async function addedErrors(
 ): Promise<string[]> {
   /** Errors after the tool. */
   const after = await projectErrors(dir)
-  if (after.size === 0) return []
+  if (after.length === 0) return []
   restoreFiles(dir, before, diff)
-  /** Errors before the tool, as they read after a rename. */
-  const known =
-    renamed === undefined
-      ? await projectErrors(dir)
-      : withRenamedId(await projectErrors(dir), renamed)
-  /** New lines. */
-  const added: string[] = []
-  for (const line of after) if (!known.has(line)) added.push(line)
-  return added
+  return newErrors(await projectErrors(dir), after, renamed)
 }
 
 /** True when `response` is a tool error. */
