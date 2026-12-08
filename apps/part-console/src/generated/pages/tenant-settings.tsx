@@ -8,14 +8,15 @@ import {
   run_rename_tenant,
   type IState_forms,
   run_create_tenant,
-  run_open_dialog,
-  run_close_dialog,
   store_ui,
+  run_open_dialog,
   type IState_ui,
+  run_close_dialog,
+  run_delete_tenant,
   createStore_forms,
   StoreContext_forms
 } from '../wiring.ts'
-import { memo, useCallback, useRef, useEffect } from 'react'
+import { memo, useCallback, useRef, useEffect, useMemo } from 'react'
 import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
@@ -30,6 +31,10 @@ import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/p
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_forms_newTenantName = (s: IState_forms) => s.newTenantName
+const sel_ui_tenantDeleteName = (s: IState_ui) => s.tenantDeleteName
+const sel_ui_tenantDeleteNameError = (s: IState_ui) => s.tenantDeleteNameError
+const sel_ui_tenantDeleting = (s: IState_ui) => s.tenantDeleting
+const sel_ui_tenantDeleteError = (s: IState_ui) => s.tenantDeleteError
 const sel_ui_dangerConfirmOpen = (s: IState_ui) => s.dangerConfirmOpen
 
 /** Node "settings-head-title" · part shadcn:heading · pages/tenant-settings.json */
@@ -332,6 +337,9 @@ const Node_settings_danger_btn = memo(function Node_settings_danger_btn() {
     async (_detail?: unknown) => {
       const __gen = ++genRef_press.current
       try {
+        store_ui.setField('tenantDeleteName', '')
+        store_ui.setField('tenantDeleteNameError', '')
+        store_ui.setField('tenantDeleteError', '')
         await run_open_dialog({ dialog: 'dangerConfirmOpen' }, { forms: store_forms })
         if (!mountedRef.current || genRef_press.current !== __gen) return
       } catch (__unhandled) {
@@ -370,7 +378,7 @@ const Node_settings_danger_zone_body = memo(function Node_settings_danger_zone_b
 
 /** Node "settings-danger-zone" · part shadcn:stack · pages/tenant-settings.json */
 const Node_settings_danger_zone = memo(function Node_settings_danger_zone() {
-  const cond_0 = (useDerive_home_view() as any)?.['canWrite']
+  const cond_0 = (useDerive_home_view() as any)?.['canDeleteTenant']
   if (!cond_0) return null
   return (
     <Part_shadcn_stack gap={'0'} className={'ts-set-sec ts-set-sec-danger'}>
@@ -407,6 +415,66 @@ const Node_settings_danger_dialog_header = memo(function Node_settings_danger_di
   )
 })
 
+/** Node "settings-danger-name-field" · part console-auth-field · pages/tenant-settings.json */
+const Node_settings_danger_name_field = memo(function Node_settings_danger_name_field() {
+  const t = useT(i18n)
+  const bind_value = useSelect(store_ui, sel_ui_tenantDeleteName)
+  const bind_error = useSelect(store_ui, sel_ui_tenantDeleteNameError)
+  const bind_disabled = useSelect(store_ui, sel_ui_tenantDeleting)
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('tenantDeleteName', detail)
+      store_ui.setField('tenantDeleteNameError', '')
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_console_auth_field
+      fieldId={'settings-danger-name'}
+      label={t('console:settings.deleteNameLabel')}
+      help={t('console:settings.deleteNameHelp')}
+      required={true}
+      autoFocus={true}
+      value={bind_value}
+      error={bind_error}
+      disabled={bind_disabled}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "settings-danger-error-lead" · part shadcn:text · pages/tenant-settings.json */
+const Node_settings_danger_error_lead = memo(function Node_settings_danger_error_lead() {
+  const t = useT(i18n)
+  return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
+})
+
+/** Node "settings-danger-error-message" · part shadcn:text · pages/tenant-settings.json */
+const Node_settings_danger_error_message = memo(function Node_settings_danger_error_message() {
+  const bind_text = useSelect(store_ui, sel_ui_tenantDeleteError)
+  return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+})
+
+const ATTRS_settings_danger_error = { role: 'alert' } as const
+/** Node "settings-danger-error" · part shadcn:stack · pages/tenant-settings.json */
+const Node_settings_danger_error = memo(function Node_settings_danger_error() {
+  const cond_0 = useSelect(store_ui, sel_ui_tenantDeleteError)
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      gap={'3'}
+      align={'start'}
+      attrs={ATTRS_settings_danger_error}
+      className={'ts-alert'}
+    >
+      <Node_settings_danger_error_lead />
+      <Node_settings_danger_error_message />
+    </Part_shadcn_stack>
+  )
+})
+
 /** Node "settings-danger-cancel" · part console-action-btn · pages/tenant-settings.json */
 const Node_settings_danger_cancel = memo(function Node_settings_danger_cancel() {
   const t = useT(i18n)
@@ -432,8 +500,68 @@ const Node_settings_danger_cancel = memo(function Node_settings_danger_cancel() 
     <Part_console_action_btn
       label={t('console:delivery.cancel')}
       variant={'ghost'}
+      type={'button'}
       onPress={onPress}
     />
+  )
+})
+
+/** Node "settings-danger-submit" · part console-action-btn · pages/tenant-settings.json */
+const Node_settings_danger_submit = memo(function Node_settings_danger_submit() {
+  const t = useT(i18n)
+  const bind_disabled = useSelect(store_ui, sel_ui_tenantDeleting)
+  const bind_ariaBusy = useSelect(store_ui, sel_ui_tenantDeleting)
+  return (
+    <Part_console_action_btn
+      label={t('console:settings.deleteSubmit')}
+      variant={'danger'}
+      type={'submit'}
+      testId={'settings-danger-submit'}
+      disabled={bind_disabled}
+      ariaBusy={bind_ariaBusy}
+    />
+  )
+})
+
+/** Node "settings-danger-actions" · part shadcn:stack · pages/tenant-settings.json */
+const Node_settings_danger_actions = memo(function Node_settings_danger_actions() {
+  return (
+    <Part_shadcn_stack direction={'row'} gap={'2'} justify={'end'} className={'ts-dialog-f'}>
+      <Node_settings_danger_cancel />
+      <Node_settings_danger_submit />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "settings-danger-form" · part console-form-box · pages/tenant-settings.json */
+const Node_settings_danger_form = memo(function Node_settings_danger_form() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const attr_aria_label = t('console:settings.dangerConfirmTitle')
+  const attrs = useMemo(() => ({ role: 'form', 'aria-label': attr_aria_label }), [attr_aria_label])
+  const genRef_submit = useRef(0)
+  const onSubmit = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_submit.current
+    try {
+      await run_delete_tenant(detail)
+      if (!mountedRef.current || genRef_submit.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_submit.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_console_form_box attrs={attrs} className={'ts-form'} onSubmit={onSubmit}>
+      <Node_settings_danger_name_field />
+      <Node_settings_danger_error />
+      <Node_settings_danger_actions />
+    </Part_console_form_box>
   )
 })
 
@@ -441,7 +569,7 @@ const Node_settings_danger_cancel = memo(function Node_settings_danger_cancel() 
 const Node_settings_danger_dialog_body = memo(function Node_settings_danger_dialog_body() {
   return (
     <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
-      <Node_settings_danger_cancel />
+      <Node_settings_danger_form />
     </Part_shadcn_stack>
   )
 })

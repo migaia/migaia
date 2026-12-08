@@ -31,7 +31,7 @@
       "path": "stores/ui.ts",
       "loc": {
         "file": "apps/part-console/metadata/stores/ui.ts",
-        "line": 133,
+        "line": 141,
         "column": 16
       },
       "origin": "project"
@@ -1423,6 +1423,19 @@
       "material": "runNavigateProjectTab"
     },
     {
+      "key": "effect:delete-tenant",
+      "kind": "effect",
+      "id": "delete-tenant",
+      "path": "effects/delete-tenant.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/effects/delete-tenant.ts",
+        "line": 50,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "runDeleteTenant"
+    },
+    {
       "key": "effect:confirm-sync-governance",
       "kind": "effect",
       "id": "confirm-sync-governance",
@@ -1727,7 +1740,7 @@
       "path": "helpers/error-messages.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/error-messages.ts",
-        "line": 89,
+        "line": 93,
         "column": 16
       },
       "origin": "project"
@@ -12806,9 +12819,9 @@
       }
     },
     {
-      "key": "node:select-tenant/select-tenant-search",
+      "key": "node:select-tenant/select-tenant-status",
       "kind": "node",
-      "id": "select-tenant/select-tenant-search",
+      "id": "select-tenant/select-tenant-status",
       "path": "pages/select-tenant.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/select-tenant.json",
@@ -12818,15 +12831,27 @@
       }
     },
     {
+      "key": "node:select-tenant/select-tenant-search",
+      "kind": "node",
+      "id": "select-tenant/select-tenant-search",
+      "path": "pages/select-tenant.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/select-tenant.json",
+        "line": 92,
+        "column": 7,
+        "pointer": "/root/children/3"
+      }
+    },
+    {
       "key": "node:select-tenant/select-tenant-list",
       "kind": "node",
       "id": "select-tenant/select-tenant-list",
       "path": "pages/select-tenant.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/select-tenant.json",
-        "line": 105,
+        "line": 127,
         "column": 7,
-        "pointer": "/root/children/3"
+        "pointer": "/root/children/4"
       }
     },
     {
@@ -12836,9 +12861,9 @@
       "path": "pages/select-tenant.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/select-tenant.json",
-        "line": 126,
+        "line": 148,
         "column": 11,
-        "pointer": "/root/children/3/children/0"
+        "pointer": "/root/children/4/children/0"
       }
     },
     {
@@ -12848,9 +12873,9 @@
       "path": "pages/select-tenant.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/select-tenant.json",
-        "line": 159,
+        "line": 181,
         "column": 7,
-        "pointer": "/root/children/4"
+        "pointer": "/root/children/5"
       }
     },
     {
@@ -12860,9 +12885,9 @@
       "path": "pages/select-tenant.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/select-tenant.json",
-        "line": 173,
+        "line": 195,
         "column": 7,
-        "pointer": "/root/children/5"
+        "pointer": "/root/children/6"
       }
     },
     {
@@ -12872,9 +12897,9 @@
       "path": "pages/select-tenant.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/select-tenant.json",
-        "line": 183,
+        "line": 205,
         "column": 11,
-        "pointer": "/root/children/5/children/0"
+        "pointer": "/root/children/6/children/0"
       }
     },
     {
@@ -12884,9 +12909,9 @@
       "path": "pages/select-tenant.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/select-tenant.json",
-        "line": 211,
+        "line": 233,
         "column": 11,
-        "pointer": "/root/children/5/children/1"
+        "pointer": "/root/children/6/children/1"
       }
     },
     {
@@ -12896,9 +12921,9 @@
       "path": "pages/select-tenant.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/select-tenant.json",
-        "line": 237,
+        "line": 259,
         "column": 7,
-        "pointer": "/root/children/6"
+        "pointer": "/root/children/7"
       }
     },
     {
@@ -18991,7 +19016,7 @@
       "path": "pages/tenant-settings.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenant-settings.json",
-        "line": 364,
+        "line": 385,
         "column": 7,
         "pointer": "/root/children/4"
       }
@@ -19003,7 +19028,7 @@
       "path": "pages/tenant-settings.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenant-settings.json",
-        "line": 390,
+        "line": 411,
         "column": 11,
         "pointer": "/root/children/4/children/0"
       }
@@ -19015,7 +19040,7 @@
       "path": "pages/tenant-settings.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenant-settings.json",
-        "line": 395,
+        "line": 416,
         "column": 15,
         "pointer": "/root/children/4/children/0/children/0"
       }
@@ -19027,7 +19052,7 @@
       "path": "pages/tenant-settings.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenant-settings.json",
-        "line": 400,
+        "line": 421,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/0/children/0"
       }
@@ -19039,7 +19064,7 @@
       "path": "pages/tenant-settings.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenant-settings.json",
-        "line": 409,
+        "line": 430,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/0/children/1"
       }
@@ -19051,9 +19076,81 @@
       "path": "pages/tenant-settings.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenant-settings.json",
-        "line": 420,
+        "line": 441,
         "column": 15,
         "pointer": "/root/children/4/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:tenant-settings/settings-danger-form",
+      "kind": "node",
+      "id": "tenant-settings/settings-danger-form",
+      "path": "pages/tenant-settings.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/tenant-settings.json",
+        "line": 449,
+        "column": 19,
+        "pointer": "/root/children/4/children/0/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:tenant-settings/settings-danger-name-field",
+      "kind": "node",
+      "id": "tenant-settings/settings-danger-name-field",
+      "path": "pages/tenant-settings.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/tenant-settings.json",
+        "line": 470,
+        "column": 23,
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:tenant-settings/settings-danger-error",
+      "kind": "node",
+      "id": "tenant-settings/settings-danger-error",
+      "path": "pages/tenant-settings.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/tenant-settings.json",
+        "line": 521,
+        "column": 23,
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:tenant-settings/settings-danger-error-lead",
+      "kind": "node",
+      "id": "tenant-settings/settings-danger-error-lead",
+      "path": "pages/tenant-settings.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/tenant-settings.json",
+        "line": 538,
+        "column": 27,
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:tenant-settings/settings-danger-error-message",
+      "kind": "node",
+      "id": "tenant-settings/settings-danger-error-message",
+      "path": "pages/tenant-settings.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/tenant-settings.json",
+        "line": 548,
+        "column": 27,
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:tenant-settings/settings-danger-actions",
+      "kind": "node",
+      "id": "tenant-settings/settings-danger-actions",
+      "path": "pages/tenant-settings.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/tenant-settings.json",
+        "line": 563,
+        "column": 23,
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/2"
       }
     },
     {
@@ -19063,9 +19160,21 @@
       "path": "pages/tenant-settings.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenant-settings.json",
-        "line": 428,
-        "column": 19,
-        "pointer": "/root/children/4/children/0/children/1/children/0"
+        "line": 573,
+        "column": 27,
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/2/children/0"
+      }
+    },
+    {
+      "key": "node:tenant-settings/settings-danger-submit",
+      "kind": "node",
+      "id": "tenant-settings/settings-danger-submit",
+      "path": "pages/tenant-settings.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/tenant-settings.json",
+        "line": 596,
+        "column": 27,
+        "pointer": "/root/children/4/children/0/children/1/children/0/children/2/children/1"
       }
     },
     {
@@ -27061,6 +27170,51 @@
       "type": "uses-helper"
     },
     {
+      "from": "effect:delete-tenant",
+      "to": "store:session",
+      "type": "reads"
+    },
+    {
+      "from": "effect:delete-tenant",
+      "to": "store:ui",
+      "type": "reads"
+    },
+    {
+      "from": "effect:delete-tenant",
+      "to": "store:session",
+      "type": "writes"
+    },
+    {
+      "from": "effect:delete-tenant",
+      "to": "store:ui",
+      "type": "writes"
+    },
+    {
+      "from": "effect:delete-tenant",
+      "to": "resource:catalog",
+      "type": "calls"
+    },
+    {
+      "from": "effect:delete-tenant",
+      "to": "helper:action-utils",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:delete-tenant",
+      "to": "helper:error-messages",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:delete-tenant",
+      "to": "helper:nav",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:delete-tenant",
+      "to": "helper:preferences",
+      "type": "uses-helper"
+    },
+    {
       "from": "effect:confirm-sync-governance",
       "to": "store:session",
       "type": "reads"
@@ -31467,6 +31621,23 @@
       "from": "node:select-tenant/select-tenant-subtitle",
       "to": "messages:console",
       "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:select-tenant/select-tenant-status",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:select-tenant/select-tenant-status",
+      "to": "store:session",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:select-tenant/select-tenant-status",
+      "to": "store:session",
+      "type": "reads",
       "label": "text"
     },
     {
@@ -37287,6 +37458,24 @@
     },
     {
       "from": "node:tenant-settings/settings-danger-btn",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "press → tenantDeleteName"
+    },
+    {
+      "from": "node:tenant-settings/settings-danger-btn",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "press → tenantDeleteNameError"
+    },
+    {
+      "from": "node:tenant-settings/settings-danger-btn",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "press → tenantDeleteError"
+    },
+    {
+      "from": "node:tenant-settings/settings-danger-btn",
       "to": "effect:open-dialog",
       "type": "handled-by",
       "label": "press"
@@ -37358,6 +37547,108 @@
       "type": "instance-of"
     },
     {
+      "from": "node:tenant-settings/settings-danger-form",
+      "to": "part:console-form-box",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:tenant-settings/settings-danger-form",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "aria-label"
+    },
+    {
+      "from": "node:tenant-settings/settings-danger-form",
+      "to": "effect:delete-tenant",
+      "type": "handled-by",
+      "label": "submit"
+    },
+    {
+      "from": "node:tenant-settings/settings-danger-name-field",
+      "to": "part:console-auth-field",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:tenant-settings/settings-danger-name-field",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:tenant-settings/settings-danger-name-field",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "error"
+    },
+    {
+      "from": "node:tenant-settings/settings-danger-name-field",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "disabled"
+    },
+    {
+      "from": "node:tenant-settings/settings-danger-name-field",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "change → tenantDeleteName"
+    },
+    {
+      "from": "node:tenant-settings/settings-danger-name-field",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "change → tenantDeleteNameError"
+    },
+    {
+      "from": "node:tenant-settings/settings-danger-name-field",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:tenant-settings/settings-danger-name-field",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "help"
+    },
+    {
+      "from": "node:tenant-settings/settings-danger-error",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:tenant-settings/settings-danger-error",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:tenant-settings/settings-danger-error-lead",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:tenant-settings/settings-danger-error-lead",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:tenant-settings/settings-danger-error-message",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:tenant-settings/settings-danger-error-message",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:tenant-settings/settings-danger-actions",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
       "from": "node:tenant-settings/settings-danger-cancel",
       "to": "part:console-action-btn",
       "type": "instance-of"
@@ -37370,6 +37661,29 @@
     },
     {
       "from": "node:tenant-settings/settings-danger-cancel",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:tenant-settings/settings-danger-submit",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:tenant-settings/settings-danger-submit",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "disabled"
+    },
+    {
+      "from": "node:tenant-settings/settings-danger-submit",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "ariaBusy"
+    },
+    {
+      "from": "node:tenant-settings/settings-danger-submit",
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "label"

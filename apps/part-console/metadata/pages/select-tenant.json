@@ -68,6 +68,28 @@
         }
       },
       {
+        "id": "select-tenant-status",
+        "part": "shadcn:text",
+        "className": "select-tenant-status",
+        "when": {
+          "store": "session",
+          "select": "statusMessage"
+        },
+        "aria": {
+          "role": "status"
+        },
+        "props": {
+          "variant": "muted",
+          "testId": "select-tenant-status"
+        },
+        "bind": {
+          "text": {
+            "store": "session",
+            "select": "statusMessage"
+          }
+        }
+      },
+      {
         "id": "select-tenant-search",
         "part": "console-auth-field",
         "className": "auth-veil-field select-tenant-search",

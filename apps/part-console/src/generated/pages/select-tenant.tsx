@@ -4,6 +4,8 @@ import {
   store_ui,
   type IState_ui,
   i18n,
+  store_session,
+  type IState_session,
   run_select_tenant,
   useDerive_shell_view,
   run_open_dialog,
@@ -34,6 +36,7 @@ import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_ui_pointerX = (s: IState_ui) => s.pointerX
 const sel_ui_pointerY = (s: IState_ui) => s.pointerY
+const sel_session_statusMessage = (s: IState_session) => s.statusMessage
 const sel_ui_tenantQuery = (s: IState_ui) => s.tenantQuery
 const sel_forms_newTenantName = (s: IState_forms) => s.newTenantName
 const sel_ui_dialogNameError = (s: IState_ui) => s.dialogNameError
@@ -120,6 +123,23 @@ const Node_select_tenant_subtitle = memo(function Node_select_tenant_subtitle() 
     <Part_shadcn_text
       text={t('console:tenant.selectSubtitle')}
       className={'console-hero-subtitle'}
+    />
+  )
+})
+
+const ATTRS_select_tenant_status = { role: 'status' } as const
+/** Node "select-tenant-status" · part shadcn:text · pages/select-tenant.json */
+const Node_select_tenant_status = memo(function Node_select_tenant_status() {
+  const cond_0 = useSelect(store_session, sel_session_statusMessage)
+  const bind_text = useSelect(store_session, sel_session_statusMessage)
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_text
+      variant={'muted'}
+      testId={'select-tenant-status'}
+      text={bind_text}
+      attrs={ATTRS_select_tenant_status}
+      className={'select-tenant-status'}
     />
   )
 })
@@ -514,6 +534,7 @@ const Node_select_tenant_card = memo(function Node_select_tenant_card() {
     <Part_shadcn_stack gap={'4'} attrs={attrs} className={'auth-veil select-tenant-veil'}>
       <Node_select_tenant_title />
       <Node_select_tenant_subtitle />
+      <Node_select_tenant_status />
       <Node_select_tenant_search />
       <Node_select_tenant_list />
       <Node_select_tenant_empty />

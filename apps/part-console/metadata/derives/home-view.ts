@@ -34,6 +34,12 @@ export function computeHomeView(stores: {
   const demoTenant = tenants.find((t) => t.name === 'Demo' || t.id === 'demo')
   const isReadOnlyDemo = matched?.name === 'Demo' || tenant === 'demo' || matched?.role === 'viewer'
   const canWrite = !isReadOnlyDemo
+  /** Only an owner may delete, and never a personal space (also not one promoted to a team). */
+  const canDeleteTenant =
+    canWrite &&
+    matched?.role === 'owner' &&
+    matched.personal !== true &&
+    tenant !== String(s.userId ?? '')
 
   const rawWs = Array.isArray(c.workspaces)
     ? (c.workspaces as readonly Record<string, unknown>[])
@@ -122,6 +128,7 @@ export function computeHomeView(stores: {
   return {
     isReadOnlyDemo,
     canWrite,
+    canDeleteTenant,
     stats,
     workspaces,
     hasWorkspaces: !isEmptyWorkspaces,

@@ -21,7 +21,9 @@ export const ServiceCode = {
   /** Request without a signed-in user. */
   authRequired: 'AUTH_REQUIRED',
   /** Password reset link that is unknown, used or expired. */
-  resetLinkInvalid: 'RESET_LINK_INVALID'
+  resetLinkInvalid: 'RESET_LINK_INVALID',
+  /** Input the service refused; effects whose only field is known show it on that field. */
+  inputInvalid: 'COMMAND_INPUT_INVALID'
 } as const
 
 /**
@@ -40,7 +42,9 @@ const ERROR_CODE_KEYS: Readonly<Record<string, IConsoleMessageKey>> = {
   WORKSPACE_EXISTS: 'err.workspaceExists',
   PROJECT_EXISTS: 'err.projectExists',
   SCOPE_NOT_FOUND: 'err.scopeNotFound',
-  COMMAND_INPUT_INVALID: 'err.inputInvalid',
+  [ServiceCode.inputInvalid]: 'err.inputInvalid',
+  TENANT_NOT_EMPTY: 'err.tenantNotEmpty',
+  TENANT_PERSONAL: 'err.tenantPersonal',
   BUILD_FAILED: 'err.buildFailed',
   RATE_LIMITED: 'err.rateLimited',
   CONSOLE_ORIGIN_REJECTED: 'err.forbidden',

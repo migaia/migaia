@@ -81,6 +81,14 @@ export const initialUi = {
   assetDeleteOpen: false,
   /** True while a delete request runs. */
   assetDeleting: false,
+  /** Organization name typed in the delete-organization dialog. */
+  tenantDeleteName: '',
+  /** Field error of the typed organization name. */
+  tenantDeleteNameError: '',
+  /** Failure of the delete shown inside its dialog. */
+  tenantDeleteError: '',
+  /** True while the delete-organization request runs. */
+  tenantDeleting: false,
   copiedAssetHash: '',
   selectedNodeId: '',
   hoveredNodeId: '',

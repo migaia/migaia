@@ -110,6 +110,7 @@ import { runAuthLogin as effect_auth_login } from '../../metadata/effects/auth-l
 import { runNavigateHome as effect_navigate_home } from '../../metadata/effects/navigate-home.ts'
 import { runRenameTenant as effect_rename_tenant } from '../../metadata/effects/rename-tenant.ts'
 import { runCreateTenant as effect_create_tenant } from '../../metadata/effects/create-tenant.ts'
+import { runDeleteTenant as effect_delete_tenant } from '../../metadata/effects/delete-tenant.ts'
 import { runGovOpenCreate as effect_gov_open_create } from '../../metadata/effects/gov-open-create.ts'
 import { runGovInspectDraft as effect_gov_inspect_draft } from '../../metadata/effects/gov-inspect-draft.ts'
 import { runGovOpenPreview as effect_gov_open_preview } from '../../metadata/effects/gov-open-preview.ts'
@@ -1519,6 +1520,15 @@ export const run_create_tenant = (
   return effect_create_tenant({
     detail: detail as never,
     stores: { session: store_session, forms: scoped['forms'] },
+    resources: { catalog: resource_catalog } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_delete_tenant = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_delete_tenant({
+    detail: detail as never,
+    stores: { session: store_session, ui: store_ui },
     resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal

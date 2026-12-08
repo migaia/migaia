@@ -281,7 +281,7 @@
         "className": "ts-set-sec ts-set-sec-danger",
         "when": {
           "derive": "home-view",
-          "select": "canWrite"
+          "select": "canDeleteTenant"
         },
         "props": {
           "gap": "0"
@@ -345,6 +345,27 @@
                     "on": {
                       "press": {
                         "steps": [
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "tenantDeleteName"
+                            },
+                            "value": ""
+                          },
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "tenantDeleteNameError"
+                            },
+                            "value": ""
+                          },
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "tenantDeleteError"
+                            },
+                            "value": ""
+                          },
                           {
                             "effect": "open-dialog",
                             "args": {
@@ -426,26 +447,177 @@
                 },
                 "children": [
                   {
-                    "id": "settings-danger-cancel",
-                    "part": "console-action-btn",
-                    "props": {
+                    "id": "settings-danger-form",
+                    "part": "console-form-box",
+                    "className": "ts-form",
+                    "aria": {
+                      "role": "form",
                       "label": {
-                        "$t": "console:delivery.cancel"
-                      },
-                      "variant": "ghost"
+                        "$t": "console:settings.dangerConfirmTitle"
+                      }
                     },
+                    "props": {},
                     "on": {
-                      "press": {
+                      "submit": {
                         "steps": [
                           {
-                            "effect": "close-dialog",
-                            "args": {
-                              "dialog": "dangerConfirmOpen"
+                            "effect": "delete-tenant"
+                          }
+                        ]
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "settings-danger-name-field",
+                        "part": "console-auth-field",
+                        "props": {
+                          "fieldId": "settings-danger-name",
+                          "label": {
+                            "$t": "console:settings.deleteNameLabel"
+                          },
+                          "help": {
+                            "$t": "console:settings.deleteNameHelp"
+                          },
+                          "required": true,
+                          "autoFocus": true
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "ui",
+                            "select": "tenantDeleteName"
+                          },
+                          "error": {
+                            "store": "ui",
+                            "select": "tenantDeleteNameError"
+                          },
+                          "disabled": {
+                            "store": "ui",
+                            "select": "tenantDeleting"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "tenantDeleteName"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              },
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "tenantDeleteNameError"
+                                },
+                                "value": ""
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "settings-danger-error",
+                        "part": "shadcn:stack",
+                        "className": "ts-alert",
+                        "when": {
+                          "store": "ui",
+                          "select": "tenantDeleteError"
+                        },
+                        "aria": {
+                          "role": "alert"
+                        },
+                        "props": {
+                          "direction": "row",
+                          "gap": "3",
+                          "align": "start"
+                        },
+                        "children": [
+                          {
+                            "id": "settings-danger-error-lead",
+                            "part": "shadcn:text",
+                            "className": "ts-alert-lead",
+                            "props": {
+                              "text": {
+                                "$t": "console:common.alertLead"
+                              }
+                            }
+                          },
+                          {
+                            "id": "settings-danger-error-message",
+                            "part": "shadcn:text",
+                            "props": {
+                              "variant": "inherit"
+                            },
+                            "bind": {
+                              "text": {
+                                "store": "ui",
+                                "select": "tenantDeleteError"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "settings-danger-actions",
+                        "part": "shadcn:stack",
+                        "className": "ts-dialog-f",
+                        "props": {
+                          "direction": "row",
+                          "gap": "2",
+                          "justify": "end"
+                        },
+                        "children": [
+                          {
+                            "id": "settings-danger-cancel",
+                            "part": "console-action-btn",
+                            "props": {
+                              "label": {
+                                "$t": "console:delivery.cancel"
+                              },
+                              "variant": "ghost",
+                              "type": "button"
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "effect": "close-dialog",
+                                    "args": {
+                                      "dialog": "dangerConfirmOpen"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "id": "settings-danger-submit",
+                            "part": "console-action-btn",
+                            "props": {
+                              "label": {
+                                "$t": "console:settings.deleteSubmit"
+                              },
+                              "variant": "danger",
+                              "type": "submit",
+                              "testId": "settings-danger-submit"
+                            },
+                            "bind": {
+                              "disabled": {
+                                "store": "ui",
+                                "select": "tenantDeleting"
+                              },
+                              "ariaBusy": {
+                                "store": "ui",
+                                "select": "tenantDeleting"
+                              }
                             }
                           }
                         ]
                       }
-                    }
+                    ]
                   }
                 ]
               }
