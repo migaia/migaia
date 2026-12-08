@@ -13,7 +13,9 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { runAuthAcceptInvite } from '../metadata/effects/auth-accept-invite.ts'
 import { runAuthForgot } from '../metadata/effects/auth-forgot.ts'
+import { runAuthLogout } from '../metadata/effects/auth-logout.ts'
 import { runAuthReset } from '../metadata/effects/auth-reset.ts'
+import { runAuthSignup } from '../metadata/effects/auth-signup.ts'
 import { signedInTarget } from '../metadata/helpers/auth-utils.ts'
 import { linkTokenOf } from '../metadata/helpers/link-token.ts'
 import { tConsole } from '../metadata/messages/console.ts'
@@ -172,17 +174,81 @@ describe('invitation', () => {
       resources: { catalog: cat.resource }
     })
     expect(session.inviteToken).toBe('inv_1')
+    expect(session.pendingInvite).toBe('inv_1')
     expect(session.activeTenant).toBeUndefined()
   })
 
   it('sends a user with a pending invitation back to it after sign-in', () => {
-    expect(signedInTarget({ inviteToken: 'inv_1' }, ['t1'])).toBe('/invite/inv_1')
+    expect(signedInTarget({ pendingInvite: 'inv_1' }, ['t1'])).toBe('/invite/inv_1')
+    // A token typed or failed on the invitation page is not a reason to come back to it.
+    expect(signedInTarget({ inviteToken: 'inv_1' }, ['t1'])).toBe('/t/t1')
     expect(signedInTarget({}, ['t1', 't2'])).toBe('/select-tenant')
     expect(signedInTarget({}, ['t1'])).toBe('/t/t1')
   })
 })
 
+describe('sign-up from an invitation', () => {
+  it('creates no organization of its own and returns to the invitation', async () => {
+    /** Session state of a guest who opened an invitation first. */
+    const session: Record<string, unknown> = {
+      locale: 'en',
+      pendingInvite: 'inv_1',
+      signupEmail: 'bob@example.com',
+      signupName: 'Bob',
+      signupPassword: 'password-123'
+    }
+    /** Catalog double. */
+    const cat = catalog(session, { output: { user: { id: 'u2', displayName: 'Bob' } } }, [])
+    await runAuthSignup({
+      stores: { session: store(session) },
+      resources: { catalog: cat.resource }
+    })
+    expect(cat.sent.map((m) => m.path)).toEqual(['/api/cmd/auth.signup'])
+    expect(session.userId).toBe('u2')
+  })
+})
+
+describe('sign-out', () => {
+  it('forgets link tokens, so the next account is not sent to them', async () => {
+    /** Session state with tokens from links. */
+    const session: Record<string, unknown> = {
+      pendingInvite: 'inv_1',
+      inviteToken: 'inv_1',
+      resetToken: 'rst_1'
+    }
+    await runAuthLogout({
+      stores: { session: store(session) },
+      resources: { catalog: { logout: async () => ({}) } }
+    })
+    expect([session.pendingInvite, session.inviteToken, session.resetToken]).toEqual(['', '', ''])
+  })
+})
+
 describe('auth page structure', () => {
+  it('styles and names the reset email form like the other auth forms', () => {
+    /** Reset email form. */
+    const form = findNode(pageRoot('forgot-reset'), 'forgot-request-form') as INode & {
+      readonly className?: string
+      readonly aria?: { readonly role?: string }
+    }
+    expect(form.className).toBe('auth-veil-form')
+    expect(form.aria?.role).toBe('form')
+  })
+
+  it('gives the mailed reset link a page of its own', () => {
+    /** Reset link page document. */
+    const page = JSON.parse(
+      readFileSync(new URL('../metadata/pages/reset-link.json', import.meta.url), 'utf8')
+    ) as { readonly route: string }
+    expect(page.route).toBe('/reset/:token')
+  })
+
+  it('hides the organization name on sign-up from an invitation', () => {
+    expect(
+      (findNode(pageRoot('signup'), 'signup-org-name') as INode & { readonly when?: unknown })?.when
+    ).toEqual({ $not: { store: 'session', select: 'pendingInvite' } })
+  })
+
   it('asks for the reset email in its own step and shows each field error', () => {
     /** Reset page root. */
     const root = pageRoot('forgot-reset')
