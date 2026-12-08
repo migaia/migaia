@@ -15,6 +15,25 @@ const PAGES: IPage[] = [
   { id: 'orders', path: 'pages/orders.json', root: { id: 'root', part: 'shadcn:stack' } }
 ] as unknown as IPage[]
 
+/** Page node fields the popover test reads. */
+type IPopoverNode = {
+  readonly id: string
+  readonly bind?: Readonly<Record<string, unknown>>
+  readonly on?: Readonly<Record<string, { readonly steps?: readonly unknown[] }>>
+  readonly children?: readonly IPopoverNode[]
+}
+
+/** Finds node `id` in the tree under `node`, depth first. */
+function findNode(node: IPopoverNode, id: string): IPopoverNode | undefined {
+  if (node.id === id) return node
+  for (const child of node.children ?? []) {
+    /** Match inside this child. */
+    const found = findNode(child, id)
+    if (found !== undefined) return found
+  }
+  return undefined
+}
+
 describe('problem rows', () => {
   it('name the page and node of a graph problem', () => {
     /** Rows of one node problem and one template problem. */
@@ -54,7 +73,26 @@ describe('problem rows', () => {
         .slice(source.indexOf('"testId": "editor-problem-jump"'))
         .match(/"steps": (\[[\s\S]*?\n\s*\])/)?.[1] ?? '[]'
     ) as readonly { readonly effect?: string }[]
-    expect(steps.map((step) => step.effect)).toEqual(['switch-page', 'select-node'])
+    expect(steps.map((step) => step.effect)).toEqual(['switch-page', 'select-node', undefined])
+  })
+
+  it('close the problems popover after the jump, so it no longer covers the canvas', () => {
+    /** Editor page document. */
+    const page = JSON.parse(
+      readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+    ) as { readonly root: IPopoverNode }
+    /** Problems popover node. */
+    const popover = findNode(page.root, 'bar-problems-popover')
+    /** Jump button node. */
+    const jump = findNode(page.root, 'bar-problem-jump')
+    expect(popover?.bind?.open).toEqual({ store: 'ui', select: 'problemsOpen' })
+    expect(popover?.on?.openChange?.steps).toEqual([
+      { set: { store: 'ui', select: 'problemsOpen' }, value: { $event: true } }
+    ])
+    expect(jump?.on?.press?.steps?.at(-1)).toEqual({
+      set: { store: 'ui', select: 'problemsOpen' },
+      value: false
+    })
   })
 
   it('keep the open page and its undo history when the problem is on it', async () => {
