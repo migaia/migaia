@@ -1655,6 +1655,27 @@
               {
                 "id": "bar-problems-popover",
                 "part": "shadcn:popover",
+                "bind": {
+                  "open": {
+                    "store": "ui",
+                    "select": "problemsOpen"
+                  }
+                },
+                "on": {
+                  "openChange": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "problemsOpen"
+                        },
+                        "value": {
+                          "$event": true
+                        }
+                      }
+                    ]
+                  }
+                },
                 "children": [
                   {
                     "id": "bar-problems-trigger",
@@ -1819,6 +1840,13 @@
                                       },
                                       "scroll": true
                                     }
+                                  },
+                                  {
+                                    "set": {
+                                      "store": "ui",
+                                      "select": "problemsOpen"
+                                    },
+                                    "value": false
                                   }
                                 ]
                               }

@@ -312,6 +312,8 @@ export type IUiState = {
   readonly requestError: string
   /** True while the save-as-fragment dialog is open. */
   readonly fragmentSaveOpen: boolean
+  /** True while the top-bar problems popover is open; a problem jump closes it. */
+  readonly problemsOpen: boolean
   /** Overlay node previewed open in the canvas frame only; empty when none is. Nothing is saved. */
   readonly overlayPreview: string
   /** Names and id typed into the save-as-fragment dialog. */
@@ -403,6 +405,7 @@ export const initial: IUiState = {
   requestRead: false,
   requestError: '',
   fragmentSaveOpen: false,
+  problemsOpen: false,
   overlayPreview: '',
   fragmentDraft: { zh: '', en: '', id: '', idEdited: false },
   stepMore: [],

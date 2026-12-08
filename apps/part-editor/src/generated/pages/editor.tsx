@@ -22,9 +22,9 @@ import {
   run_undo,
   run_redo,
   run_select_node,
+  type IState_ui,
   run_reload_frame,
   run_publish_build,
-  type IState_ui,
   run_set_theme,
   run_set_locale,
   run_sign_out,
@@ -194,6 +194,7 @@ import { AgentMapBridge as Part_studio_agent_map_bridge } from '@migaia/part-plu
 import { StudioShell as Part_studio_shell } from '@migaia/part-plugin-studio/parts/shell'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
+const sel_ui_problemsOpen = (s: IState_ui) => s.problemsOpen
 const sel_ui_userName = (s: IState_ui) => s.userName
 const sel_ui_userEmail = (s: IState_ui) => s.userEmail
 const sel_ui_themeMode = (s: IState_ui) => s.themeMode
@@ -2326,6 +2327,7 @@ const Node_bar_problem_jump = memo(function Node_bar_problem_jump(nodeProps: {
         if (!mountedRef.current || genRef_press.current !== __gen) return
         await run_select_node({ id: (item as any)?.['nodeId'], scroll: true })
         if (!mountedRef.current || genRef_press.current !== __gen) return
+        store_ui.setField('problemsOpen', false)
       } catch (__unhandled) {
         if (!mountedRef.current || genRef_press.current !== __gen) return
         reportAppError(__unhandled, i18n)
@@ -2384,8 +2386,16 @@ const Node_bar_problems_list = memo(function Node_bar_problems_list() {
 
 /** Node "bar-problems-popover" · part shadcn:popover · pages/editor.json */
 const Node_bar_problems_popover = memo(function Node_bar_problems_popover() {
+  const bind_open = useSelect(store_ui, sel_ui_problemsOpen)
+  const onOpenChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('problemsOpen', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   return (
-    <Part_shadcn_popover>
+    <Part_shadcn_popover open={bind_open} onOpenChange={onOpenChange}>
       <Node_bar_problems_trigger />
       <Node_bar_problems_list />
     </Part_shadcn_popover>
