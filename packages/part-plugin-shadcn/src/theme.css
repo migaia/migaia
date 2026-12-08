@@ -764,8 +764,10 @@
   display: grid;
   gap: var(--s6);
 }
+/* Title block and actions; the actions wrap under the title when the row is too narrow. */
 .ts-page-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--s6);
 }
@@ -787,6 +789,8 @@
 .ts-page-head .ts-actions {
   margin-left: auto;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: var(--s2);
 }
 

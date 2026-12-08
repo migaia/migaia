@@ -314,7 +314,7 @@
       {
         "id": "project-map-split",
         "part": "shadcn:stack",
-        "className": "max-md:!flex-col max-w-full min-w-0 overflow-x-clip grid grid-cols-[200px_minmax(0,1fr)_320px] gap-3 items-start w-full max-h-[calc(100vh-220px)] overflow-hidden",
+        "className": "max-md:!flex-col max-w-full min-w-0 overflow-x-clip grid grid-cols-[200px_minmax(0,1fr)] xl:grid-cols-[200px_minmax(0,1fr)_320px] gap-3 items-start w-full xl:max-h-[calc(100vh-220px)] xl:overflow-hidden",
         "data": {
           "testid": "project-map-split"
         },
@@ -687,7 +687,7 @@
           {
             "id": "project-side-column",
             "part": "shadcn:stack",
-            "className": "ts-stack",
+            "className": "ts-stack col-span-2 xl:col-span-1",
             "data": {
               "testid": "project-side-column"
             },

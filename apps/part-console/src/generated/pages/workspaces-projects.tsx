@@ -1684,7 +1684,10 @@ const ATTRS_project_side_column = { 'data-testid': 'project-side-column' } as co
 /** Node "project-side-column" · part shadcn:stack · pages/workspaces-projects.json */
 const Node_project_side_column = memo(function Node_project_side_column() {
   return (
-    <Part_shadcn_stack attrs={ATTRS_project_side_column} className={'ts-stack'}>
+    <Part_shadcn_stack
+      attrs={ATTRS_project_side_column}
+      className={'ts-stack col-span-2 xl:col-span-1'}
+    >
       <Node_project_graph_inspector_wrap />
     </Part_shadcn_stack>
   )
@@ -1697,7 +1700,7 @@ const Node_project_map_split = memo(function Node_project_map_split() {
     <Part_shadcn_stack
       attrs={ATTRS_project_map_split}
       className={
-        'max-md:!flex-col max-w-full min-w-0 overflow-x-clip grid grid-cols-[200px_minmax(0,1fr)_320px] gap-3 items-start w-full max-h-[calc(100vh-220px)] overflow-hidden'
+        'max-md:!flex-col max-w-full min-w-0 overflow-x-clip grid grid-cols-[200px_minmax(0,1fr)] xl:grid-cols-[200px_minmax(0,1fr)_320px] gap-3 items-start w-full xl:max-h-[calc(100vh-220px)] xl:overflow-hidden'
       }
     >
       <Node_project_map_left_col />
