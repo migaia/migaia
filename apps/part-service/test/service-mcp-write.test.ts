@@ -328,3 +328,76 @@ describe('service MCP write tools', () => {
     expect(touches(audits, 'stores/view-state.ts')).toBe(true)
   })
 })
+
+describe('service MCP write check', () => {
+  it('refuses a write that adds a project error and keeps writes past an error already there', async () => {
+    /** Tenant fixture. */
+    const org = await Org.open()
+    open.push(org)
+    /** Project base path. */
+    const base = `/t/${org.tenant}/w/shop/p/site`
+    /** Pushed tree. */
+    const pushed = await org.h.request(
+      'PUT',
+      `${base}/tree`,
+      { base: 0, changes: FILES.map((file) => ({ path: file.path, content: file.content })) },
+      { session: org.owner.session, origin: CONSOLE }
+    )
+    expect(pushed.status).toBe(200)
+    /** Revision after the push. */
+    const rev = pushed.body.rev as number
+    /** Page text before the refused edit. */
+    const page = await treeText(org, base, org.owner.session, 'pages/home.json')
+
+    /** Edit setting a prop the part does not declare. */
+    const bad = await callTool(org, base, org.owner.session, 'edit_node', {
+      address: 'node:home/hero-1',
+      command: 'set-prop',
+      payload: { name: 'rowz', value: 'x' }
+    })
+    expect(bad.isError).toBe(true)
+    expect(bad.content[0]?.text).toContain('PROJECT_CHECK_FAILED')
+    expect(bad.content[0]?.text).toContain('NODE_PROP_UNKNOWN')
+    expect(committedOf(bad)).toBeUndefined()
+    expect(await treeRev(org, base, org.owner.session)).toBe(rev)
+    expect(await treeText(org, base, org.owner.session, 'pages/home.json')).toBe(page)
+
+    // A project that already has the error (pushed outside MCP) still takes a write that adds no
+    // new one, so an agent can work on it and fix it; a second new error is still refused.
+    /** Push of the page with the unknown prop. */
+    const broken = await org.h.request(
+      'PUT',
+      `${base}/tree`,
+      {
+        base: rev,
+        changes: [
+          {
+            path: 'pages/home.json',
+            content: JSON.stringify({
+              id: 'home',
+              route: '/',
+              root: { id: 'hero-1', part: 'hero', props: { title: 'Hi', rowz: 'x' } }
+            })
+          }
+        ]
+      },
+      { session: org.owner.session, origin: CONSOLE }
+    )
+    expect(broken.status).toBe(200)
+    /** Revision with the error. */
+    const brokenRev = broken.body.rev as number
+    /** Edit adding no error. */
+    const fine = await callTool(org, base, org.owner.session, 'edit_node', setTitle('Still'))
+    expect(fine.isError).toBeUndefined()
+    expect(committedOf(fine)?.rev).toBe(brokenRev + 1)
+    /** Edit adding a second unknown prop. */
+    const worse = await callTool(org, base, org.owner.session, 'edit_node', {
+      address: 'node:home/hero-1',
+      command: 'set-prop',
+      payload: { name: 'colz', value: 'y' }
+    })
+    expect(worse.isError).toBe(true)
+    expect(worse.content[0]?.text).toContain('colz')
+    expect(await treeRev(org, base, org.owner.session)).toBe(brokenRev + 1)
+  })
+})
