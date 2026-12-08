@@ -9,7 +9,13 @@
  */
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
-import { buildGraph, checkProject, parseAddress, scanProject } from '@migaia/part-host'
+import {
+  buildGraph,
+  checkProject,
+  parseAddress,
+  scanProject,
+  UNIT_KIND_TO_FOLDER
+} from '@migaia/part-host'
 import {
   handleMcpJsonRpcRequest,
   MCP_READ_TOOLS,
@@ -222,31 +228,39 @@ async function projectErrors(dir: string): Promise<Set<string>> {
   return errors
 }
 
-/** Old and new id of a `rename` call. */
-type IRenamedId = { readonly from: string; readonly to: string }
+/** Unit kind and its old and new id of a `rename` call. */
+type IRenamedId = { readonly kind: string; readonly from: string; readonly to: string }
 
 /** Ids of the unit `req` renames, or undefined when it is not a `rename` call. */
 function renamedIdOf(req: IMcpJsonRpcRequest): IRenamedId | undefined {
   if (toolNameOf(req) !== 'rename') return undefined
   /** Call arguments; the router already refused a call whose addresses do not parse. */
   const args = toolArgsOf(req)
-  return {
-    from: parseAddress(String(args.address)).id,
-    to: parseAddress(String(args.to)).id
-  }
+  /** Renamed unit. */
+  const from = parseAddress(String(args.address))
+  return { kind: from.kind, from: from.id, to: parseAddress(String(args.to)).id }
 }
 
 /**
- * `lines` with every whole-word occurrence of the renamed id replaced by its new id, so an error
- * the project had before a rename matches the same error after it (`part "hero"` → `part "banner"`,
- * `parts/hero/` → `parts/banner/`). Ids are kebab-case, so a word is a run of `[A-Za-z0-9_-]`.
+ * `lines` with the renamed unit written by its new id, so an error the project had before a rename
+ * matches the same error after it. Only the forms that name a unit of the renamed kind change: the
+ * quoted id after the kind (`part "hero"`), the address (`part:hero`) and a path in the kind's
+ * folder (`parts/hero/`, `parts/hero.tsx`). Another unit with the same id (`store "hero"`) keeps
+ * its name. Kinds, folders and ids are kebab-case, so they hold no pattern characters but `-`.
  */
 function withRenamedId(lines: ReadonlySet<string>, renamed: IRenamedId): Set<string> {
-  /** Whole-word match of the old id; ids hold no pattern characters other than `-`. */
-  const pattern = new RegExp(`(?<![A-Za-z0-9_-])${renamed.from}(?![A-Za-z0-9_-])`, 'g')
+  /** Folder of the renamed kind. */
+  const folder = UNIT_KIND_TO_FOLDER[renamed.kind] as string
+  /** Quoted id after the kind, address, or path in the kind's folder; group 1, 3 or 4 is the prefix. */
+  const pattern = new RegExp(
+    `(${renamed.kind} ")${renamed.from}(")|(${renamed.kind}:)${renamed.from}(?![A-Za-z0-9_-])|(${folder}/)${renamed.from}(?=[/.])`,
+    'g'
+  )
+  /** Replacement keeping the matched prefix and closing quote. */
+  const replacement = `$1$3$4${renamed.to}$2`
   /** Rewritten lines. */
   const out = new Set<string>()
-  for (const line of lines) out.add(line.replace(pattern, renamed.to))
+  for (const line of lines) out.add(line.replace(pattern, replacement))
   return out
 }
 
