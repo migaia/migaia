@@ -3,10 +3,7 @@
   "$id": "partom://platform/studio/part.pages.schema.json",
   "title": "Tianshu Page Schema (platform/studio)",
   "type": "object",
-  "required": [
-    "id",
-    "root"
-  ],
+  "required": ["id", "root"],
   "properties": {
     "$schema": {
       "type": "string"
@@ -25,9 +22,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "$t"
-          ],
+          "required": ["$t"],
           "properties": {
             "$t": {
               "type": "string"
@@ -129,22 +124,11 @@
       "oneOf": [
         {
           "type": "object",
-          "required": [
-            "store",
-            "select"
-          ],
+          "required": ["store", "select"],
           "properties": {
             "store": {
               "type": "string",
-              "enum": [
-                "project",
-                "draft",
-                "fragment",
-                "designer",
-                "behaviour",
-                "palette",
-                "ui"
-              ]
+              "enum": ["project", "draft", "fragment", "designer", "behaviour", "palette", "ui"]
             },
             "select": {
               "type": "string"
@@ -154,9 +138,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "derive"
-          ],
+          "required": ["derive"],
           "properties": {
             "derive": {
               "type": "string",
@@ -214,9 +196,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "resource"
-          ],
+          "required": ["resource"],
           "properties": {
             "resource": {
               "type": "string"
@@ -228,10 +208,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "context",
-            "field"
-          ],
+          "required": ["context", "field"],
           "properties": {
             "context": {
               "type": "string"
@@ -243,9 +220,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "$asset"
-          ],
+          "required": ["$asset"],
           "properties": {
             "$asset": {
               "type": "string"
@@ -254,9 +229,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "$t"
-          ],
+          "required": ["$t"],
           "properties": {
             "$t": {
               "type": "string"
@@ -265,27 +238,21 @@
         },
         {
           "type": "object",
-          "required": [
-            "$item"
-          ],
+          "required": ["$item"],
           "properties": {
             "$item": {}
           }
         },
         {
           "type": "object",
-          "required": [
-            "$route"
-          ],
+          "required": ["$route"],
           "properties": {
             "$route": {}
           }
         },
         {
           "type": "object",
-          "required": [
-            "$field"
-          ],
+          "required": ["$field"],
           "properties": {
             "$field": {
               "type": "string"
@@ -297,9 +264,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "$form"
-          ],
+          "required": ["$form"],
           "properties": {
             "$form": {
               "type": "string"
@@ -310,9 +275,7 @@
     },
     "PageNode": {
       "type": "object",
-      "required": [
-        "id"
-      ],
+      "required": ["id"],
       "properties": {
         "id": {
           "type": "string",
@@ -725,9 +688,7 @@
         },
         "agent": {
           "type": "object",
-          "required": [
-            "events"
-          ],
+          "required": ["events"],
           "properties": {
             "events": {
               "type": "array",
@@ -741,18 +702,11 @@
         },
         "form": {
           "type": "object",
-          "required": [
-            "model"
-          ],
+          "required": ["model"],
           "properties": {
             "model": {
               "type": "string",
-              "enum": [
-                "studio-action",
-                "studio-project",
-                "studio-result",
-                "studio-void"
-              ]
+              "enum": ["studio-action", "studio-project", "studio-result", "studio-void"]
             },
             "engine": {
               "type": "string"
