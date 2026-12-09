@@ -3,6 +3,7 @@
  * console, publish, open the staged app, promote, edit, publish again, promote, roll back. Each
  * deployed app must run and serve the expected version. Reviewer-owned; do not edit.
  */
+import type { Page } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import {
   createWorkspace,
@@ -37,6 +38,22 @@ afterAll(async () => {
   await stack?.stop()
 })
 
+/**
+ * Clicks delivery button `testId`, confirms, and waits for the `action` answer for production;
+ * returns its status. A fixed pause here was shorter than a promote under machine load, so
+ * production was read before it changed.
+ */
+async function confirmDelivery(page: Page, testId: string, action: string): Promise<number> {
+  /** Answer of the delivery request. */
+  const answer = page.waitForResponse(
+    (r) => r.url().includes(`/env/prod/${action}`) && r.request().method() === 'POST',
+    { timeout: 60_000 }
+  )
+  await page.locator(`[data-testid="${testId}"]`).click()
+  await page.locator('[data-testid="confirm-action-submit"]').click()
+  return (await answer).status()
+}
+
 describe('A04 delivery loop', () => {
   it('publishes, stages, promotes and rolls back real builds of an edited copy', async () => {
     const context = await openContext(stack, { locale: 'zh', theme: 'dark' })
@@ -61,9 +78,7 @@ describe('A04 delivery loop', () => {
     const v1 = await readDeployedApp(context, `${stack.consoleUrl}${staged}`)
     expect(v1.reloadClass).not.toBe('')
     expect(v1.reloadClass).not.toMatch(/(^|\s)text-destructive(\s|$)/)
-    await page.locator('[data-testid="builds-promote-btn"]').click()
-    await page.locator('[data-testid="confirm-action-submit"]').click()
-    await page.waitForTimeout(1500)
+    expect(await confirmDelivery(page, 'builds-promote-btn', 'promote')).toBe(200)
     const prodUrl = `${stack.consoleUrl}/api${project}/envs/prod/`
     expect((await readDeployedApp(context, prodUrl)).reloadClass).not.toMatch(
       /(^|\s)text-destructive(\s|$)/
@@ -84,17 +99,13 @@ describe('A04 delivery loop', () => {
     expect((await readDeployedApp(context, `${stack.consoleUrl}${staged}`)).reloadClass).toMatch(
       /(^|\s)text-destructive(\s|$)/
     )
-    await page.locator('[data-testid="builds-promote-btn"]').click()
-    await page.locator('[data-testid="confirm-action-submit"]').click()
-    await page.waitForTimeout(1500)
+    expect(await confirmDelivery(page, 'builds-promote-btn', 'promote')).toBe(200)
     expect((await readDeployedApp(context, prodUrl)).reloadClass).toMatch(
       /(^|\s)text-destructive(\s|$)/
     )
 
     // Rollback returns production to build 1.
-    await page.locator('[data-testid="builds-rollback-btn"]').click()
-    await page.locator('[data-testid="confirm-action-submit"]').click()
-    await page.waitForTimeout(1500)
+    expect(await confirmDelivery(page, 'builds-rollback-btn', 'rollback')).toBe(200)
     await shot(page, 'a04-builds-after-rollback')
     expect((await readDeployedApp(context, prodUrl)).reloadClass).not.toMatch(
       /(^|\s)text-destructive(\s|$)/
