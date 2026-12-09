@@ -130,7 +130,8 @@ describe('unit config view', () => {
         'model',
         'hook',
         'layout',
-        'flow'
+        'flow',
+        'messages'
       ],
       { value: 'store', label: '状态仓库' },
       [
@@ -270,6 +271,12 @@ describe('unit config page', () => {
               ],
               [
                 'unit-form',
+                'shadcn:stack',
+                'rounded-md border border-border/70 p-1.5',
+                expect.any(Array)
+              ],
+              [
+                'messages-table',
                 'shadcn:stack',
                 'rounded-md border border-border/70 p-1.5',
                 expect.any(Array)

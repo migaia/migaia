@@ -98,6 +98,8 @@ import {
   run_open_source,
   useDerive_unit_form_view,
   run_unit_form_edit,
+  useDerive_messages_view,
+  run_message_edit,
   run_save_unit_config,
   run_save_store,
   useDerive_data_view,
@@ -19124,6 +19126,73 @@ const Node_unit_form_title = memo(function Node_unit_form_title() {
   return <Part_shadcn_text text={bind_text} className={'text-[11px] font-medium'} />
 })
 
+/** Node "unit-form-section-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_unit_form_section_trigger = memo(function Node_unit_form_section_trigger() {
+  const attr_aria_label = (useDerive_unit_form_view() as any)?.['sectionLabel']
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  return (
+    <Part_shadcn_select_trigger
+      size={'sm'}
+      testId={'unit-form-section'}
+      attrs={attrs}
+      className={'h-7 min-w-0 text-[11px]'}
+    />
+  )
+})
+
+/** Node "unit-form-section-option" · part shadcn:select-item · pages/editor.json */
+const Node_unit_form_section_option = memo(function Node_unit_form_section_option(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+      className={'text-xs'}
+    />
+  )
+})
+
+/** Node "unit-form-section-options" · part shadcn:select-content · pages/editor.json */
+const Node_unit_form_section_options = memo(function Node_unit_form_section_options() {
+  const tplRows = (useDerive_unit_form_view() as any)?.['sectionOptions']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_unit_form_section_option
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "unit-form-section" · part shadcn:select · pages/editor.json */
+const Node_unit_form_section = memo(function Node_unit_form_section() {
+  const cond_0 = (useDerive_unit_form_view() as any)?.['hasSections']
+  const bind_value = (useDerive_unit_form_view() as any)?.['section']
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('unitFormSection', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_select value={bind_value} onChange={onChange}>
+      <Node_unit_form_section_trigger />
+      <Node_unit_form_section_options />
+    </Part_shadcn_select>
+  )
+})
+
 /** Node "unit-form-add" · part shadcn:button · pages/editor.json */
 const Node_unit_form_add = memo(function Node_unit_form_add() {
   const mountedRef = useRef(true)
@@ -19176,6 +19245,7 @@ const Node_unit_form_head = memo(function Node_unit_form_head() {
   return (
     <Part_shadcn_stack direction={'row'} justify={'between'} align={'center'} gap={'1'}>
       <Node_unit_form_title />
+      <Node_unit_form_section />
       <Node_unit_form_add />
     </Part_shadcn_stack>
   )
@@ -19358,6 +19428,7 @@ const Node_unit_form_row_choice = memo(function Node_unit_form_row_choice(nodePr
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
+  const cond_0 = (useDerive_unit_form_view() as any)?.['hasChoice']
   const bind_disabled = (useDerive_unit_form_view() as any)?.['readOnly']
   const genRef_change = useRef(0)
   const stepVal_0 = (useDerive_unit_form_view() as any)?.['kind']
@@ -19384,6 +19455,7 @@ const Node_unit_form_row_choice = memo(function Node_unit_form_row_choice(nodePr
     },
     [item, itemIndex, stepVal_0, stepVal_1, stepVal_2]
   )
+  if (!cond_0) return null
   return (
     <Part_shadcn_select
       value={(item as any)?.['choice'] as any}
@@ -19466,6 +19538,7 @@ const Node_unit_form_row_text = memo(function Node_unit_form_row_text(nodeProps:
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
+  const cond_0 = (useDerive_unit_form_view() as any)?.['hasText']
   const bind_disabled = (useDerive_unit_form_view() as any)?.['readOnly']
   const attr_aria_label = (item as any)?.['textLabel']
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
@@ -19494,6 +19567,7 @@ const Node_unit_form_row_text = memo(function Node_unit_form_row_text(nodeProps:
     },
     [item, itemIndex, stepVal_0, stepVal_1, stepVal_2]
   )
+  if (!cond_0) return null
   return (
     <Part_shadcn_input
       value={(item as any)?.['text'] as any}
@@ -19688,9 +19762,387 @@ const Node_unit_form = memo(function Node_unit_form() {
   )
 })
 
+/** Node "messages-title" · part shadcn:text · pages/editor.json */
+const Node_messages_title = memo(function Node_messages_title() {
+  const bind_text = (useDerive_messages_view() as any)?.['title']
+  return <Part_shadcn_text text={bind_text} className={'text-[11px] font-medium'} />
+})
+
+/** Node "messages-filter" · part shadcn:input · pages/editor.json */
+const Node_messages_filter = memo(function Node_messages_filter() {
+  const bind_value = (useDerive_messages_view() as any)?.['filter']
+  const bind_placeholder = (useDerive_messages_view() as any)?.['filterLabel']
+  const attr_aria_label = (useDerive_messages_view() as any)?.['filterLabel']
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('messageFilter', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_input
+      testId={'messages-filter'}
+      value={bind_value}
+      placeholder={bind_placeholder}
+      attrs={attrs}
+      className={'h-7 w-40 text-[11px]'}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "messages-head" · part shadcn:stack · pages/editor.json */
+const Node_messages_head = memo(function Node_messages_head() {
+  return (
+    <Part_shadcn_stack direction={'row'} justify={'between'} align={'center'} gap={'1'}>
+      <Node_messages_title />
+      <Node_messages_filter />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "messages-new-key" · part shadcn:input · pages/editor.json */
+const Node_messages_new_key = memo(function Node_messages_new_key() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const bind_value = (useDerive_messages_view() as any)?.['newKey']
+  const bind_placeholder = (useDerive_messages_view() as any)?.['newKeyLabel']
+  const bind_readOnly = (useDerive_messages_view() as any)?.['readOnly']
+  const attr_aria_label = (useDerive_messages_view() as any)?.['newKeyLabel']
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('messageNewKey', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const genRef_submit = useRef(0)
+  const stepVal_0 = (useDerive_messages_view() as any)?.['unitId']
+  const onSubmit = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_submit.current
+      try {
+        await run_message_edit({ op: 'add', unitId: stepVal_0 })
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0]
+  )
+  return (
+    <Part_shadcn_input
+      testId={'messages-new-key'}
+      value={bind_value}
+      placeholder={bind_placeholder}
+      readOnly={bind_readOnly}
+      attrs={attrs}
+      className={'h-7 min-w-0 flex-1 font-mono text-[11px]'}
+      onChange={onChange}
+      onSubmit={onSubmit}
+    />
+  )
+})
+
+/** Node "messages-add" · part shadcn:button · pages/editor.json */
+const Node_messages_add = memo(function Node_messages_add() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const bind_label = (useDerive_messages_view() as any)?.['addLabel']
+  const bind_disabled = (useDerive_messages_view() as any)?.['readOnly']
+  const genRef_press = useRef(0)
+  const stepVal_0 = (useDerive_messages_view() as any)?.['unitId']
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_message_edit({ op: 'add', unitId: stepVal_0 })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0]
+  )
+  return (
+    <Part_shadcn_button
+      size={'sm'}
+      variant={'outline'}
+      testId={'messages-add'}
+      label={bind_label}
+      disabled={bind_disabled}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "messages-add-row" · part shadcn:stack · pages/editor.json */
+const Node_messages_add_row = memo(function Node_messages_add_row() {
+  return (
+    <Part_shadcn_stack direction={'row'} align={'center'} gap={'1'}>
+      <Node_messages_new_key />
+      <Node_messages_add />
+    </Part_shadcn_stack>
+  )
+})
+
+const ATTRS_messages_error = { role: 'alert' } as const
+/** Node "messages-error" · part shadcn:text · pages/editor.json */
+const Node_messages_error = memo(function Node_messages_error() {
+  const cond_0 = (useDerive_messages_view() as any)?.['hasError']
+  const bind_text = (useDerive_messages_view() as any)?.['errorText']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_text
+      text={bind_text}
+      attrs={ATTRS_messages_error}
+      className={'text-[11px] text-destructive'}
+    />
+  )
+})
+
+/** Node "messages-row-key" · part shadcn:text · pages/editor.json */
+const Node_messages_row_key = memo(function Node_messages_row_key(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      text={(item as any)?.['key'] as any}
+      className={'truncate font-mono text-[11px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "messages-row-zh" · part shadcn:input · pages/editor.json */
+const Node_messages_row_zh = memo(function Node_messages_row_zh(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const bind_readOnly = (useDerive_messages_view() as any)?.['readOnly']
+  const attr_aria_label = (item as any)?.['zhLabel']
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const stepVal_0 = (useDerive_messages_view() as any)?.['unitId']
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_ui.setField('messageDraft', {
+          unitId: stepVal_0,
+          key: (item as any)?.['key'],
+          lang: 'zh',
+          text: detail
+        })
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex, stepVal_0]
+  )
+  const genRef_blur = useRef(0)
+  const stepVal_1 = (useDerive_messages_view() as any)?.['unitId']
+  const onBlur = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        if ((item as any)?.['zhChanged']) {
+          await run_message_edit({
+            op: 'set',
+            unitId: stepVal_1,
+            key: (item as any)?.['key'],
+            zh: detail,
+            en: (item as any)?.['storedEn']
+          })
+          if (!mountedRef.current || genRef_blur.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex, stepVal_1]
+  )
+  return (
+    <Part_shadcn_input
+      value={(item as any)?.['zh'] as any}
+      testId={'messages-row-zh'}
+      readOnly={bind_readOnly}
+      attrs={attrs}
+      className={'h-7 min-w-0 text-[11px]'}
+      onChange={onChange}
+      onBlur={onBlur}
+    />
+  )
+})
+
+/** Node "messages-row-en" · part shadcn:input · pages/editor.json */
+const Node_messages_row_en = memo(function Node_messages_row_en(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const bind_readOnly = (useDerive_messages_view() as any)?.['readOnly']
+  const attr_aria_label = (item as any)?.['enLabel']
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const stepVal_0 = (useDerive_messages_view() as any)?.['unitId']
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_ui.setField('messageDraft', {
+          unitId: stepVal_0,
+          key: (item as any)?.['key'],
+          lang: 'en',
+          text: detail
+        })
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex, stepVal_0]
+  )
+  const genRef_blur = useRef(0)
+  const stepVal_1 = (useDerive_messages_view() as any)?.['unitId']
+  const onBlur = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        if ((item as any)?.['enChanged']) {
+          await run_message_edit({
+            op: 'set',
+            unitId: stepVal_1,
+            key: (item as any)?.['key'],
+            zh: (item as any)?.['storedZh'],
+            en: detail
+          })
+          if (!mountedRef.current || genRef_blur.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex, stepVal_1]
+  )
+  return (
+    <Part_shadcn_input
+      value={(item as any)?.['en'] as any}
+      testId={'messages-row-en'}
+      readOnly={bind_readOnly}
+      attrs={attrs}
+      className={'h-7 min-w-0 text-[11px]'}
+      onChange={onChange}
+      onBlur={onBlur}
+    />
+  )
+})
+
+const ATTRS_messages_row = { 'data-testid': 'messages-row' } as const
+/** Node "messages-row" · part shadcn:stack · pages/editor.json */
+const Node_messages_row = memo(function Node_messages_row(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack
+      attrs={ATTRS_messages_row}
+      className={'grid grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-1'}
+    >
+      <Node_messages_row_key item={item} itemIndex={itemIndex} />
+      <Node_messages_row_zh item={item} itemIndex={itemIndex} />
+      <Node_messages_row_en item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "messages-rows" · part shadcn:stack · pages/editor.json */
+const Node_messages_rows = memo(function Node_messages_rows() {
+  const cond_0 = (useDerive_messages_view() as any)?.['hasRows']
+  const tplRows = (useDerive_messages_view() as any)?.['rows']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack gap={'1'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_messages_row
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "messages-empty" · part shadcn:text · pages/editor.json */
+const Node_messages_empty = memo(function Node_messages_empty() {
+  const cond_0 = (useDerive_messages_view() as any)?.['hasRows']
+  const bind_text = (useDerive_messages_view() as any)?.['emptyText']
+  if (cond_0) return null
+  return <Part_shadcn_text text={bind_text} className={'text-[11px] text-muted-foreground'} />
+})
+
+const ATTRS_messages_table = { 'data-testid': 'messages-table' } as const
+/** Node "messages-table" · part shadcn:stack · pages/editor.json */
+const Node_messages_table = memo(function Node_messages_table() {
+  const cond_0 = (useDerive_messages_view() as any)?.['hasTable']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack
+      gap={'1.5'}
+      attrs={ATTRS_messages_table}
+      className={'rounded-md border border-border/70 p-1.5'}
+    >
+      <Node_messages_head />
+      <Node_messages_add_row />
+      <Node_messages_error />
+      <Node_messages_rows />
+      <Node_messages_empty />
+    </Part_shadcn_stack>
+  )
+})
+
 /** Node "unit-config-text" · part shadcn:textarea · pages/editor.json */
 const Node_unit_config_text = memo(function Node_unit_config_text() {
   const t = useT(i18n)
+  const cond_0 = (useDerive_unit_config_view() as any)?.['hasConfigText']
   const bind_value = (useDerive_unit_config_view() as any)?.['configText']
   const bind_disabled = (useDerive_unit_config_view() as any)?.['readOnly']
   const attr_aria_label = t('studio:unitConfigText')
@@ -19708,6 +20160,7 @@ const Node_unit_config_text = memo(function Node_unit_config_text() {
     },
     [stepVal_0, stepVal_1]
   )
+  if (!cond_0) return null
   return (
     <Part_shadcn_textarea
       rows={7}
@@ -19777,6 +20230,8 @@ const Node_unit_config_save = memo(function Node_unit_config_save() {
 
 /** Node "unit-config-foot" · part shadcn:stack · pages/editor.json */
 const Node_unit_config_foot = memo(function Node_unit_config_foot() {
+  const cond_0 = (useDerive_unit_config_view() as any)?.['hasConfigText']
+  if (!cond_0) return null
   return (
     <Part_shadcn_stack direction={'row'} justify={'between'} align={'center'} gap={'2'}>
       <Node_unit_config_status />
@@ -19793,6 +20248,7 @@ const Node_unit_config_body = memo(function Node_unit_config_body() {
     <Part_shadcn_stack gap={'1.5'}>
       <Node_unit_config_head />
       <Node_unit_form />
+      <Node_messages_table />
       <Node_unit_config_text />
       <Node_unit_config_foot />
     </Part_shadcn_stack>

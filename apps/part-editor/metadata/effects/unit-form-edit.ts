@@ -1,8 +1,11 @@
-/** Applies one Data tab row form edit to the config text typed for a model, context or errors unit. */
+/**
+ * Applies one Data tab row form edit to the config text typed for a model, context, errors or hook
+ * unit.
+ */
 import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { readJsonObject } from '../helpers/json-object.ts'
-import { isUnitFormKind } from '../helpers/unit-form-kinds.ts'
+import { unitFormKindOf } from '../helpers/unit-form-kinds.ts'
 import {
   applyUnitFormOp,
   type IUnitFormOp,
@@ -79,16 +82,19 @@ function stateAfter(state: IUiState, detail: IUnitFormEditDetail, result: IUnitF
  */
 export async function unitFormEdit(ctx: IProjectEffectContext<'unit-form-edit'>): Promise<void> {
   const detail = ctx.detail as IUnitFormEditDetail | undefined
-  if (!detail || !isUnitFormKind(detail.kind) || !detail.id) return
+  if (!detail || !detail.id) return
+  /** Current UI state, holding a typed entry name and the open hook section. */
+  const ui = ctx.stores.ui.get() as IUiState
+  /** List the edit applies to. */
+  const form = unitFormKindOf(detail.kind, ui.unitFormSection)
+  if (form === undefined) return
   /** Shown text as read. */
   const reading = readJsonObject(detail.text)
   if (reading.value === undefined) return
-  /** Current UI state, holding a typed entry name. */
-  const ui = ctx.stores.ui.get() as IUiState
   /** Edit to apply. */
   const op = editOf(detail, ui)
   if (op === undefined) return
   /** Config after the edit. */
-  const result = applyUnitFormOp(detail.kind, reading.value, op)
+  const result = applyUnitFormOp(form, reading.value, op)
   ctx.stores.ui.update((u) => stateAfter(u as IUiState, detail, result))
 }

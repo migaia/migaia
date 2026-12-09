@@ -17876,6 +17876,78 @@
                                             }
                                           },
                                           {
+                                            "id": "unit-form-section",
+                                            "part": "shadcn:select",
+                                            "when": {
+                                              "derive": "unit-form-view",
+                                              "select": "hasSections"
+                                            },
+                                            "bind": {
+                                              "value": {
+                                                "derive": "unit-form-view",
+                                                "select": "section"
+                                              }
+                                            },
+                                            "on": {
+                                              "change": {
+                                                "steps": [
+                                                  {
+                                                    "set": {
+                                                      "store": "ui",
+                                                      "select": "unitFormSection"
+                                                    },
+                                                    "value": {
+                                                      "$event": true
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "children": [
+                                              {
+                                                "id": "unit-form-section-trigger",
+                                                "part": "shadcn:select-trigger",
+                                                "className": "h-7 min-w-0 text-[11px]",
+                                                "aria": {
+                                                  "label": {
+                                                    "derive": "unit-form-view",
+                                                    "select": "sectionLabel"
+                                                  }
+                                                },
+                                                "props": {
+                                                  "size": "sm",
+                                                  "testId": "unit-form-section"
+                                                }
+                                              },
+                                              {
+                                                "id": "unit-form-section-options",
+                                                "part": "shadcn:select-content",
+                                                "template": {
+                                                  "rows": {
+                                                    "derive": "unit-form-view",
+                                                    "select": "sectionOptions"
+                                                  },
+                                                  "itemKey": "value"
+                                                },
+                                                "children": [
+                                                  {
+                                                    "id": "unit-form-section-option",
+                                                    "part": "shadcn:select-item",
+                                                    "className": "text-xs",
+                                                    "props": {
+                                                      "value": {
+                                                        "$item": "value"
+                                                      },
+                                                      "text": {
+                                                        "$item": "label"
+                                                      }
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
                                             "id": "unit-form-add",
                                             "part": "shadcn:button",
                                             "props": {
@@ -18058,6 +18130,10 @@
                                               {
                                                 "id": "unit-form-row-choice",
                                                 "part": "shadcn:select",
+                                                "when": {
+                                                  "derive": "unit-form-view",
+                                                  "select": "hasChoice"
+                                                },
                                                 "props": {
                                                   "value": {
                                                     "$item": "choice"
@@ -18199,6 +18275,10 @@
                                               {
                                                 "id": "unit-form-row-text",
                                                 "part": "shadcn:input",
+                                                "when": {
+                                                  "derive": "unit-form-view",
+                                                  "select": "hasText"
+                                                },
                                                 "className": "col-span-2 h-7 text-[11px]",
                                                 "aria": {
                                                   "label": {
@@ -18387,8 +18467,415 @@
                                     ]
                                   },
                                   {
+                                    "id": "messages-table",
+                                    "part": "shadcn:stack",
+                                    "when": {
+                                      "derive": "messages-view",
+                                      "select": "hasTable"
+                                    },
+                                    "className": "rounded-md border border-border/70 p-1.5",
+                                    "data": {
+                                      "testid": "messages-table"
+                                    },
+                                    "props": {
+                                      "gap": "1.5"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "messages-head",
+                                        "part": "shadcn:stack",
+                                        "props": {
+                                          "direction": "row",
+                                          "justify": "between",
+                                          "align": "center",
+                                          "gap": "1"
+                                        },
+                                        "children": [
+                                          {
+                                            "id": "messages-title",
+                                            "part": "shadcn:text",
+                                            "className": "text-[11px] font-medium",
+                                            "bind": {
+                                              "text": {
+                                                "derive": "messages-view",
+                                                "select": "title"
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "id": "messages-filter",
+                                            "part": "shadcn:input",
+                                            "className": "h-7 w-40 text-[11px]",
+                                            "aria": {
+                                              "label": {
+                                                "derive": "messages-view",
+                                                "select": "filterLabel"
+                                              }
+                                            },
+                                            "props": {
+                                              "testId": "messages-filter"
+                                            },
+                                            "bind": {
+                                              "value": {
+                                                "derive": "messages-view",
+                                                "select": "filter"
+                                              },
+                                              "placeholder": {
+                                                "derive": "messages-view",
+                                                "select": "filterLabel"
+                                              }
+                                            },
+                                            "on": {
+                                              "change": {
+                                                "steps": [
+                                                  {
+                                                    "set": {
+                                                      "store": "ui",
+                                                      "select": "messageFilter"
+                                                    },
+                                                    "value": {
+                                                      "$event": true
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "id": "messages-add-row",
+                                        "part": "shadcn:stack",
+                                        "props": {
+                                          "direction": "row",
+                                          "align": "center",
+                                          "gap": "1"
+                                        },
+                                        "children": [
+                                          {
+                                            "id": "messages-new-key",
+                                            "part": "shadcn:input",
+                                            "className": "h-7 min-w-0 flex-1 font-mono text-[11px]",
+                                            "aria": {
+                                              "label": {
+                                                "derive": "messages-view",
+                                                "select": "newKeyLabel"
+                                              }
+                                            },
+                                            "props": {
+                                              "testId": "messages-new-key"
+                                            },
+                                            "bind": {
+                                              "value": {
+                                                "derive": "messages-view",
+                                                "select": "newKey"
+                                              },
+                                              "placeholder": {
+                                                "derive": "messages-view",
+                                                "select": "newKeyLabel"
+                                              },
+                                              "readOnly": {
+                                                "derive": "messages-view",
+                                                "select": "readOnly"
+                                              }
+                                            },
+                                            "on": {
+                                              "change": {
+                                                "steps": [
+                                                  {
+                                                    "set": {
+                                                      "store": "ui",
+                                                      "select": "messageNewKey"
+                                                    },
+                                                    "value": {
+                                                      "$event": true
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "submit": {
+                                                "steps": [
+                                                  {
+                                                    "effect": "message-edit",
+                                                    "args": {
+                                                      "op": "add",
+                                                      "unitId": {
+                                                        "derive": "messages-view",
+                                                        "select": "unitId"
+                                                      }
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "id": "messages-add",
+                                            "part": "shadcn:button",
+                                            "props": {
+                                              "size": "sm",
+                                              "variant": "outline",
+                                              "testId": "messages-add"
+                                            },
+                                            "bind": {
+                                              "label": {
+                                                "derive": "messages-view",
+                                                "select": "addLabel"
+                                              },
+                                              "disabled": {
+                                                "derive": "messages-view",
+                                                "select": "readOnly"
+                                              }
+                                            },
+                                            "on": {
+                                              "press": {
+                                                "steps": [
+                                                  {
+                                                    "effect": "message-edit",
+                                                    "args": {
+                                                      "op": "add",
+                                                      "unitId": {
+                                                        "derive": "messages-view",
+                                                        "select": "unitId"
+                                                      }
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "id": "messages-error",
+                                        "part": "shadcn:text",
+                                        "when": {
+                                          "derive": "messages-view",
+                                          "select": "hasError"
+                                        },
+                                        "className": "text-[11px] text-destructive",
+                                        "aria": {
+                                          "role": "alert"
+                                        },
+                                        "bind": {
+                                          "text": {
+                                            "derive": "messages-view",
+                                            "select": "errorText"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "id": "messages-rows",
+                                        "part": "shadcn:stack",
+                                        "when": {
+                                          "derive": "messages-view",
+                                          "select": "hasRows"
+                                        },
+                                        "props": {
+                                          "gap": "1"
+                                        },
+                                        "template": {
+                                          "rows": {
+                                            "derive": "messages-view",
+                                            "select": "rows"
+                                          },
+                                          "itemKey": "key"
+                                        },
+                                        "children": [
+                                          {
+                                            "id": "messages-row",
+                                            "part": "shadcn:stack",
+                                            "className": "grid grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-1",
+                                            "data": {
+                                              "testid": "messages-row"
+                                            },
+                                            "children": [
+                                              {
+                                                "id": "messages-row-key",
+                                                "part": "shadcn:text",
+                                                "className": "truncate font-mono text-[11px] text-muted-foreground",
+                                                "props": {
+                                                  "text": {
+                                                    "$item": "key"
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "id": "messages-row-zh",
+                                                "part": "shadcn:input",
+                                                "className": "h-7 min-w-0 text-[11px]",
+                                                "aria": {
+                                                  "label": {
+                                                    "$item": "zhLabel"
+                                                  }
+                                                },
+                                                "props": {
+                                                  "value": {
+                                                    "$item": "zh"
+                                                  },
+                                                  "testId": "messages-row-zh"
+                                                },
+                                                "bind": {
+                                                  "readOnly": {
+                                                    "derive": "messages-view",
+                                                    "select": "readOnly"
+                                                  }
+                                                },
+                                                "on": {
+                                                  "change": {
+                                                    "steps": [
+                                                      {
+                                                        "set": {
+                                                          "store": "ui",
+                                                          "select": "messageDraft"
+                                                        },
+                                                        "value": {
+                                                          "unitId": {
+                                                            "derive": "messages-view",
+                                                            "select": "unitId"
+                                                          },
+                                                          "key": {
+                                                            "$item": "key"
+                                                          },
+                                                          "lang": "zh",
+                                                          "text": {
+                                                            "$event": true
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  },
+                                                  "blur": {
+                                                    "steps": [
+                                                      {
+                                                        "when": {
+                                                          "$item": "zhChanged"
+                                                        },
+                                                        "effect": "message-edit",
+                                                        "args": {
+                                                          "op": "set",
+                                                          "unitId": {
+                                                            "derive": "messages-view",
+                                                            "select": "unitId"
+                                                          },
+                                                          "key": {
+                                                            "$item": "key"
+                                                          },
+                                                          "zh": {
+                                                            "$event": true
+                                                          },
+                                                          "en": {
+                                                            "$item": "storedEn"
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "id": "messages-row-en",
+                                                "part": "shadcn:input",
+                                                "className": "h-7 min-w-0 text-[11px]",
+                                                "aria": {
+                                                  "label": {
+                                                    "$item": "enLabel"
+                                                  }
+                                                },
+                                                "props": {
+                                                  "value": {
+                                                    "$item": "en"
+                                                  },
+                                                  "testId": "messages-row-en"
+                                                },
+                                                "bind": {
+                                                  "readOnly": {
+                                                    "derive": "messages-view",
+                                                    "select": "readOnly"
+                                                  }
+                                                },
+                                                "on": {
+                                                  "change": {
+                                                    "steps": [
+                                                      {
+                                                        "set": {
+                                                          "store": "ui",
+                                                          "select": "messageDraft"
+                                                        },
+                                                        "value": {
+                                                          "unitId": {
+                                                            "derive": "messages-view",
+                                                            "select": "unitId"
+                                                          },
+                                                          "key": {
+                                                            "$item": "key"
+                                                          },
+                                                          "lang": "en",
+                                                          "text": {
+                                                            "$event": true
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  },
+                                                  "blur": {
+                                                    "steps": [
+                                                      {
+                                                        "when": {
+                                                          "$item": "enChanged"
+                                                        },
+                                                        "effect": "message-edit",
+                                                        "args": {
+                                                          "op": "set",
+                                                          "unitId": {
+                                                            "derive": "messages-view",
+                                                            "select": "unitId"
+                                                          },
+                                                          "key": {
+                                                            "$item": "key"
+                                                          },
+                                                          "zh": {
+                                                            "$item": "storedZh"
+                                                          },
+                                                          "en": {
+                                                            "$event": true
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "id": "messages-empty",
+                                        "part": "shadcn:text",
+                                        "when": {
+                                          "$not": {
+                                            "derive": "messages-view",
+                                            "select": "hasRows"
+                                          }
+                                        },
+                                        "className": "text-[11px] text-muted-foreground",
+                                        "bind": {
+                                          "text": {
+                                            "derive": "messages-view",
+                                            "select": "emptyText"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
                                     "id": "unit-config-text",
                                     "part": "shadcn:textarea",
+                                    "when": {
+                                      "derive": "unit-config-view",
+                                      "select": "hasConfigText"
+                                    },
                                     "className": "font-mono text-[11px] leading-snug",
                                     "aria": {
                                       "label": {
@@ -18449,6 +18936,10 @@
                                   {
                                     "id": "unit-config-foot",
                                     "part": "shadcn:stack",
+                                    "when": {
+                                      "derive": "unit-config-view",
+                                      "select": "hasConfigText"
+                                    },
                                     "props": {
                                       "direction": "row",
                                       "justify": "between",

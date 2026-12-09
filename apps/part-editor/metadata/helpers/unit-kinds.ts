@@ -30,7 +30,8 @@ export const EDITABLE_UNIT_KINDS = [
   'model',
   'hook',
   'layout',
-  'flow'
+  'flow',
+  'messages'
 ] as const
 
 /** UI fields that open unit `kind`:`id` in the unit config editor; none for a kind it does not edit. */

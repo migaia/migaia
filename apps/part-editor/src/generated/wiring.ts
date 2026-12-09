@@ -77,6 +77,7 @@ import { computeUnitDraftView as compute_unit_draft_view } from '../../metadata/
 import { computeAssetView as compute_asset_view } from '../../metadata/derives/asset-view.ts'
 import { computeUnitConfigView as compute_unit_config_view } from '../../metadata/derives/unit-config-view.ts'
 import { computeUnitFormView as compute_unit_form_view } from '../../metadata/derives/unit-form-view.ts'
+import { computeMessagesView as compute_messages_view } from '../../metadata/derives/messages-view.ts'
 import { computeDataView as compute_data_view } from '../../metadata/derives/data-view.ts'
 import { computeRequestFormView as compute_request_form_view } from '../../metadata/derives/request-form-view.ts'
 import { computeIntegrationsView as compute_integrations_view } from '../../metadata/derives/integrations-view.ts'
@@ -144,6 +145,7 @@ import { unitDraftChange as effect_unit_draft_change } from '../../metadata/effe
 import { createUnit as effect_create_unit } from '../../metadata/effects/create-unit.ts'
 import { openSource as effect_open_source } from '../../metadata/effects/open-source.ts'
 import { unitFormEdit as effect_unit_form_edit } from '../../metadata/effects/unit-form-edit.ts'
+import { messageEdit as effect_message_edit } from '../../metadata/effects/message-edit.ts'
 import { saveUnitConfig as effect_save_unit_config } from '../../metadata/effects/save-unit-config.ts'
 import { saveStore as effect_save_store } from '../../metadata/effects/save-store.ts'
 import { saveResourceRequest as effect_save_resource_request } from '../../metadata/effects/save-resource-request.ts'
@@ -284,6 +286,11 @@ const sel_ui_unitConfigDraft = (s: IState_ui) => s.unitConfigDraft
 const sel_ui_unitConfigMsg = (s: IState_ui) => s.unitConfigMsg
 const sel_ui_unitFormError = (s: IState_ui) => s.unitFormError
 const sel_ui_unitFormNameDraft = (s: IState_ui) => s.unitFormNameDraft
+const sel_ui_unitFormSection = (s: IState_ui) => s.unitFormSection
+const sel_ui_messageFilter = (s: IState_ui) => s.messageFilter
+const sel_ui_messageNewKey = (s: IState_ui) => s.messageNewKey
+const sel_ui_messageError = (s: IState_ui) => s.messageError
+const sel_ui_messageDraft = (s: IState_ui) => s.messageDraft
 const sel_ui_storeActionsDraft = (s: IState_ui) => s.storeActionsDraft
 const sel_ui_requestPick = (s: IState_ui) => s.requestPick
 const sel_ui_requestResource = (s: IState_ui) => s.requestResource
@@ -1968,6 +1975,7 @@ export function useDerive_unit_form_view(params?: Readonly<Record<string, unknow
   const read_ui_unitConfigDraft = useSelect(store_ui, sel_ui_unitConfigDraft)
   const read_ui_unitFormError = useSelect(store_ui, sel_ui_unitFormError)
   const read_ui_unitFormNameDraft = useSelect(store_ui, sel_ui_unitFormNameDraft)
+  const read_ui_unitFormSection = useSelect(store_ui, sel_ui_unitFormSection)
   return useMemo(
     () =>
       params === undefined
@@ -1981,7 +1989,8 @@ export function useDerive_unit_form_view(params?: Readonly<Record<string, unknow
               read_ui_unitConfigId,
               read_ui_unitConfigDraft,
               read_ui_unitFormError,
-              read_ui_unitFormNameDraft
+              read_ui_unitFormNameDraft,
+              read_ui_unitFormSection
             ],
             {
               project: {
@@ -1995,7 +2004,8 @@ export function useDerive_unit_form_view(params?: Readonly<Record<string, unknow
                 unitConfigId: read_ui_unitConfigId,
                 unitConfigDraft: read_ui_unitConfigDraft,
                 unitFormError: read_ui_unitFormError,
-                unitFormNameDraft: read_ui_unitFormNameDraft
+                unitFormNameDraft: read_ui_unitFormNameDraft,
+                unitFormSection: read_ui_unitFormSection
               }
             },
             compute_unit_form_view as any
@@ -2013,7 +2023,8 @@ export function useDerive_unit_form_view(params?: Readonly<Record<string, unknow
                 unitConfigId: read_ui_unitConfigId,
                 unitConfigDraft: read_ui_unitConfigDraft,
                 unitFormError: read_ui_unitFormError,
-                unitFormNameDraft: read_ui_unitFormNameDraft
+                unitFormNameDraft: read_ui_unitFormNameDraft,
+                unitFormSection: read_ui_unitFormSection
               }
             },
             params
@@ -2028,6 +2039,87 @@ export function useDerive_unit_form_view(params?: Readonly<Record<string, unknow
       read_ui_unitConfigDraft,
       read_ui_unitFormError,
       read_ui_unitFormNameDraft,
+      read_ui_unitFormSection,
+      params
+    ]
+  )
+}
+const sharedDerive_messages_view = new SharedDeriveResult()
+export function useDerive_messages_view(params?: Readonly<Record<string, unknown>>) {
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_unitConfigKind = useSelect(store_ui, sel_ui_unitConfigKind)
+  const read_ui_unitConfigId = useSelect(store_ui, sel_ui_unitConfigId)
+  const read_ui_messageFilter = useSelect(store_ui, sel_ui_messageFilter)
+  const read_ui_messageNewKey = useSelect(store_ui, sel_ui_messageNewKey)
+  const read_ui_messageError = useSelect(store_ui, sel_ui_messageError)
+  const read_ui_messageDraft = useSelect(store_ui, sel_ui_messageDraft)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_messages_view.read(
+            [
+              read_project_projectId,
+              read_project_projects,
+              read_project_state,
+              read_ui_locale,
+              read_ui_unitConfigKind,
+              read_ui_unitConfigId,
+              read_ui_messageFilter,
+              read_ui_messageNewKey,
+              read_ui_messageError,
+              read_ui_messageDraft
+            ],
+            {
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: {
+                locale: read_ui_locale,
+                unitConfigKind: read_ui_unitConfigKind,
+                unitConfigId: read_ui_unitConfigId,
+                messageFilter: read_ui_messageFilter,
+                messageNewKey: read_ui_messageNewKey,
+                messageError: read_ui_messageError,
+                messageDraft: read_ui_messageDraft
+              }
+            },
+            compute_messages_view as any
+          )
+        : (compute_messages_view as any)(
+            {
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: {
+                locale: read_ui_locale,
+                unitConfigKind: read_ui_unitConfigKind,
+                unitConfigId: read_ui_unitConfigId,
+                messageFilter: read_ui_messageFilter,
+                messageNewKey: read_ui_messageNewKey,
+                messageError: read_ui_messageError,
+                messageDraft: read_ui_messageDraft
+              }
+            },
+            params
+          ),
+    [
+      read_project_projectId,
+      read_project_projects,
+      read_project_state,
+      read_ui_locale,
+      read_ui_unitConfigKind,
+      read_ui_unitConfigId,
+      read_ui_messageFilter,
+      read_ui_messageNewKey,
+      read_ui_messageError,
+      read_ui_messageDraft,
       params
     ]
   )
@@ -2994,6 +3086,15 @@ export const run_unit_form_edit = (detail?: unknown, signal?: AbortSignal) => {
     detail: detail as never,
     stores: { ui: store_ui },
     resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_message_edit = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_message_edit({
+    detail: detail as never,
+    stores: { project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
     raise: raiseAppError,
     signal
   })

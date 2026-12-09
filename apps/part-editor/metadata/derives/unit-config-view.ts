@@ -62,7 +62,7 @@ export function computeUnitConfigView(stores: {
   /** Localized kind name. */
   const kindLabel = localizeGraphKind(kind, locale)
   return {
-    // Bounded: EDITABLE_UNIT_KINDS is a 10-entry `as const` list.
+    // Bounded: EDITABLE_UNIT_KINDS is an 11-entry `as const` list.
     kindOptions: EDITABLE_UNIT_KINDS.map((k) => ({
       value: k,
       label: localizeGraphKind(k, locale)
@@ -79,6 +79,8 @@ export function computeUnitConfigView(stores: {
     emptyText: `${catalog.unitConfigNone} ${kindLabel}`,
     path: unit?.path ?? '',
     configText,
+    // A messages unit names its texts by export; the messages table writes them instead.
+    hasConfigText: kind !== 'messages',
     hasConfigError: unit !== undefined && error !== '',
     statusText:
       unit === undefined

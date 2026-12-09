@@ -2,17 +2,68 @@
 import { defineHelper } from '@migaia/part-host'
 import { ModelFieldType, type IAppErrorSeverity } from '@migaia/part-runtime'
 
-/** Unit kinds the row form edits; every other kind keeps the config text only. */
-export const UNIT_FORM_KINDS = ['model', 'context', 'errors'] as const
+/**
+ * Lists the row form edits: model fields, context fields, error codes, and a hook's arguments
+ * (`hookArgs`) or returned values (`hookResult`), and a flow's steps. Every other unit kind keeps
+ * the config text only.
+ */
+export const UNIT_FORM_KINDS = [
+  'model',
+  'context',
+  'errors',
+  'hookArgs',
+  'hookResult',
+  'flow'
+] as const
 
-/** One unit kind the row form edits. */
+/** One list the row form edits. */
 export type IUnitFormKind = (typeof UNIT_FORM_KINDS)[number]
+
+/** Lists of a hook unit, picked by the section switch of the row form. */
+export const UnitFormSection = {
+  /** Arguments a node passes to the hook. */
+  args: 'args',
+  /** Values the hook returns. */
+  result: 'result'
+} as const
+
+export type UnitFormSection = keyof typeof UnitFormSection
 
 /** Config key holding the named entries of each form kind. */
 export const UNIT_FORM_ENTRIES: Readonly<Record<IUnitFormKind, string>> = {
   model: 'fields',
   context: 'fields',
-  errors: 'codes'
+  errors: 'codes',
+  hookArgs: 'args',
+  hookResult: 'result',
+  flow: 'steps'
+}
+
+/** Prop types a hook argument or returned value may declare, in the order the form offers them. */
+export const HOOK_VALUE_TYPES: readonly string[] = [
+  'string',
+  'number',
+  'boolean',
+  'array',
+  'object',
+  'enum',
+  'any'
+]
+
+/** True for the two hook lists. */
+export function isHookFormKind(kind: IUnitFormKind): boolean {
+  return kind === 'hookArgs' || kind === 'hookResult'
+}
+
+/** List the row form edits for a unit of `unitKind` with `section` open; none for other kinds. */
+export function unitFormKindOf(unitKind: string, section: unknown): IUnitFormKind | undefined {
+  if (unitKind === 'hook') return section === UnitFormSection.result ? 'hookResult' : 'hookArgs'
+  return unitKind === 'model' ||
+    unitKind === 'context' ||
+    unitKind === 'errors' ||
+    unitKind === 'flow'
+    ? unitKind
+    : undefined
 }
 
 /** Severities an error code may declare, in the order the form offers them. */
@@ -20,11 +71,6 @@ export const ERROR_SEVERITIES: readonly IAppErrorSeverity[] = ['info', 'warning'
 
 /** Model field types, in the order `ModelFieldType` declares them. */
 export const MODEL_FIELD_TYPES: readonly string[] = Object.keys(ModelFieldType)
-
-/** True when the row form edits units of `kind`. */
-export function isUnitFormKind(kind: string): kind is IUnitFormKind {
-  return (UNIT_FORM_KINDS as readonly string[]).includes(kind)
-}
 
 /** Row form column an edit sets: see `IUnitFormRow` for what each column means per kind. */
 export type IUnitFormField = 'choice' | 'text' | 'flag' | 'extra'
@@ -35,38 +81,10 @@ export const UNIT_FORM_COLUMNS: Readonly<
 > = {
   model: { choice: 'type', text: 'label', flag: 'required', extra: 'options' },
   context: { choice: 'store', text: 'select', flag: '', extra: '' },
-  errors: { choice: 'severity', text: 'message', flag: 'report', extra: '' }
-}
-
-/** Entry a new row starts with, per kind. */
-export const UNIT_FORM_NEW_ENTRY: Readonly<
-  Record<IUnitFormKind, Readonly<Record<string, unknown>>>
-> = {
-  model: { type: 'string' },
-  context: { store: '', select: '' },
-  errors: { message: '', severity: 'error', report: false }
-}
-
-/** First `field<n>` (or `CODE_<n>` for error codes) name not used by `entries`. */
-export function unitFormFreeName(
-  kind: IUnitFormKind,
-  entries: Readonly<Record<string, unknown>>
-): string {
-  /** Name prefix of the kind. */
-  const prefix = kind === 'errors' ? 'CODE_' : 'field'
-  let n = Object.keys(entries).length + 1
-  while (Object.hasOwn(entries, `${prefix}${n}`)) n += 1
-  return `${prefix}${n}`
-}
-
-/** Column value as the config stores it: enum options split from comma-separated text. */
-export function storedColumnValue(field: IUnitFormField, value: unknown): unknown {
-  if (field === 'flag') return value === true
-  if (field !== 'extra') return String(value)
-  return String(value)
-    .split(',')
-    .map((s) => s.trim())
-    .filter((s) => s !== '')
+  errors: { choice: 'severity', text: 'message', flag: 'report', extra: '' },
+  hookArgs: { choice: 'type', text: '', flag: '', extra: 'options' },
+  hookResult: { choice: 'type', text: '', flag: '', extra: 'options' },
+  flow: { choice: '', text: 'next', flag: '', extra: 'features' }
 }
 
 export default defineHelper({})

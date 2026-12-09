@@ -4,15 +4,10 @@
  */
 import { defineHelper } from '@migaia/part-host'
 import { ModelFieldType } from '@migaia/part-runtime'
-import {
-  ERROR_SEVERITIES,
-  MODEL_FIELD_TYPES,
-  UNIT_FORM_ENTRIES,
-  type IUnitFormKind
-} from './unit-form-kinds.ts'
-
-/** One option of a row's choice select. */
-export type IUnitFormChoice = { readonly value: string; readonly label: string }
+import { isHookFormKind, type IUnitFormKind } from './unit-form-kinds.ts'
+import { unitFormEntries } from './unit-form-entries.ts'
+import { unitFormChoices, type IUnitFormChoice } from './unit-form-choices.ts'
+import { flowTransitionsText } from './unit-form-values.ts'
 
 /**
  * One entry as the form shows it. `key` is the entry name in the config; `choice` is the model
@@ -32,20 +27,24 @@ export type IUnitFormRow = {
   readonly extraDisabled: boolean
 }
 
-/** Named entries of `config` for a form kind; a missing or broken record reads as empty. */
-export function unitFormEntries(
-  kind: IUnitFormKind,
-  config: Readonly<Record<string, unknown>>
-): Readonly<Record<string, Readonly<Record<string, unknown>>>> {
-  /** Value under the kind's entries key. */
-  const entries = config[UNIT_FORM_ENTRIES[kind]]
-  if (entries === null || typeof entries !== 'object' || Array.isArray(entries)) return {}
-  return entries as Readonly<Record<string, Readonly<Record<string, unknown>>>>
-}
-
 /** Text of `value` when it is a string, else empty. */
 function textOf(value: unknown): string {
   return typeof value === 'string' ? value : ''
+}
+
+/** Form row of flow step `name`: next steps as text, Features as the list column. */
+function flowRowOf(name: string, step: Readonly<Record<string, unknown>>, index: number) {
+  return {
+    index,
+    key: name,
+    name,
+    choice: '',
+    choices: [],
+    text: flowTransitionsText(step.next),
+    flag: false,
+    extra: Array.isArray(step.features) ? step.features.map(String).join(', ') : '',
+    extraDisabled: false
+  }
 }
 
 /** Form row for the entry `name` of a `kind` config. */
@@ -56,11 +55,14 @@ function rowOf(
   index: number,
   choices: readonly IUnitFormChoice[]
 ): IUnitFormRow {
+  if (kind === 'flow') return flowRowOf(name, entry, index)
   /** Enum options, when the entry lists them. */
   const options = Array.isArray(entry.options) ? entry.options.map(String) : []
+  /** True for a hook argument or returned value: a type and enum options only. */
+  const hook = isHookFormKind(kind)
   /** Value the choice select shows. */
   const choice = textOf(
-    kind === 'model' ? entry.type : kind === 'context' ? entry.store : entry.severity
+    kind === 'model' || hook ? entry.type : kind === 'context' ? entry.store : entry.severity
   )
   return {
     index,
@@ -68,24 +70,13 @@ function rowOf(
     name,
     choice,
     choices,
-    text: textOf(
-      kind === 'model' ? entry.label : kind === 'context' ? entry.select : entry.message
-    ),
-    flag: (kind === 'model' ? entry.required : entry.report) === true,
+    text: hook
+      ? ''
+      : textOf(kind === 'model' ? entry.label : kind === 'context' ? entry.select : entry.message),
+    flag: !hook && (kind === 'model' ? entry.required : entry.report) === true,
     extra: options.join(', '),
     extraDisabled: choice !== ModelFieldType.enum
   }
-}
-
-/** Choice options of a `kind` row: field types, project stores or severities. */
-export function unitFormChoices(
-  kind: IUnitFormKind,
-  storeIds: readonly string[]
-): readonly IUnitFormChoice[] {
-  /** Values offered, before labelling. */
-  const values =
-    kind === 'model' ? MODEL_FIELD_TYPES : kind === 'context' ? storeIds : ERROR_SEVERITIES
-  return values.map((value) => ({ value, label: value }))
 }
 
 /** Rows of every entry of `config`, in config order. */

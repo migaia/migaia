@@ -3,13 +3,13 @@ import { defineHelper } from '@migaia/part-host'
 import {
   UNIT_FORM_COLUMNS,
   UNIT_FORM_ENTRIES,
-  UNIT_FORM_NEW_ENTRY,
-  storedColumnValue,
-  unitFormFreeName,
+  isHookFormKind,
   type IUnitFormField,
   type IUnitFormKind
 } from './unit-form-kinds.ts'
-import { unitFormEntries } from './unit-form.ts'
+import { unitFormEntries } from './unit-form-entries.ts'
+import { UNIT_FORM_NEW_ENTRY, unitFormFreeName } from './unit-form-new.ts'
+import { storedColumnValue } from './unit-form-values.ts'
 
 /** One row form edit: add an entry, remove or rename one, or set one column of one. */
 export type IUnitFormOp =
@@ -32,7 +32,10 @@ export type IUnitFormResult = {
   readonly refusal: IUnitFormRefusal
 }
 
-/** `entry` with column `field` set to `value`; model label, required and options drop when empty. */
+/**
+ * `entry` with column `field` set to `value`; a model label, required flag or options, and hook
+ * options, drop when empty.
+ */
 function setColumn(
   kind: IUnitFormKind,
   entry: Readonly<Record<string, unknown>>,
@@ -43,12 +46,13 @@ function setColumn(
   const key = UNIT_FORM_COLUMNS[kind][field]
   if (key === '') return entry
   /** Value as stored. */
-  const stored = storedColumnValue(field, value)
+  const stored = storedColumnValue(field, value, kind)
   /** Entry without the column, for the cases that drop it. */
   const { [key]: _old, ...rest } = entry
   /** True when a model column holds nothing worth writing. */
   const empty = stored === '' || stored === false || (Array.isArray(stored) && stored.length === 0)
-  if (kind === 'model' && field !== 'choice' && empty) return rest
+  if ((kind === 'model' || kind === 'flow' || isHookFormKind(kind)) && field !== 'choice' && empty)
+    return rest
   return { ...entry, [key]: stored }
 }
 

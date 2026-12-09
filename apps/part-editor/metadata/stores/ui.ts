@@ -93,6 +93,14 @@ export type IColumnLabelDraft = {
  * the row loses focus or is submitted, so a rename is one edit; `index` is -1 when nothing is
  * typed.
  */
+/** Text typed into one cell of the messages table, committed on blur: `lang` is `zh` or `en`. */
+export type IMessageDraft = {
+  readonly unitId: string
+  readonly key: string
+  readonly lang: string
+  readonly text: string
+}
+
 export type IUnitFormNameDraft = {
   readonly kind: string
   readonly id: string
@@ -320,6 +328,16 @@ export type IUiState = {
   readonly unitFormError: IUnitText
   /** Entry name typed into one row form row, committed as a rename on blur or submit. */
   readonly unitFormNameDraft: IUnitFormNameDraft
+  /** List of a hook unit the row form shows: `args` or `result` (`UnitFormSection`). */
+  readonly unitFormSection: string
+  /** Text narrowing the messages table to keys or texts that contain it. */
+  readonly messageFilter: string
+  /** Key typed for a new row of the messages table. */
+  readonly messageNewKey: string
+  /** Why the last messages table add was refused; empty when it was not. */
+  readonly messageError: string
+  /** Text typed into a messages table cell and not yet written. */
+  readonly messageDraft: IMessageDraft
   /** Toast of the last reported action; cleared when the author dismisses it. */
   readonly toast: IEditorToast
   /** State tab picked in the states editor; ignored once another node is selected. */
@@ -434,6 +452,11 @@ export const initial: IUiState = {
   unitConfigMsg: { kind: '', id: '', text: '' },
   unitFormError: { kind: '', id: '', text: '' },
   unitFormNameDraft: { kind: '', id: '', index: -1, text: '' },
+  unitFormSection: 'args',
+  messageFilter: '',
+  messageNewKey: '',
+  messageError: '',
+  messageDraft: { unitId: '', key: '', lang: '', text: '' },
   toast: { seq: 0, tone: 'ok', message: '' },
   stateTab: { nodeId: '', state: '' },
   propTextDraft: { nodeId: '', name: '', zh: '', en: '', committed: false },
