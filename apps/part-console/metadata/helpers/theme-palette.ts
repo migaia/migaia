@@ -27,13 +27,20 @@ function tokenOf(tokens: Readonly<Record<string, string>>, names: readonly strin
   return ''
 }
 
-/** Palette of one theme; a colour the theme does not define is empty, so SVG paints nothing. */
+/**
+ * Palette of one theme. A missing surface takes the background and a missing accent the text
+ * colour: an empty SVG fill paints black, which hid the sample text of a light theme.
+ */
 export function themePalette(tokens: Readonly<Record<string, string>>): IThemePalette {
+  /** Background colour. */
+  const bg = tokenOf(tokens, PALETTE_TOKENS.bg)
+  /** Text colour. */
+  const text = tokenOf(tokens, PALETTE_TOKENS.text)
   return {
-    bg: tokenOf(tokens, PALETTE_TOKENS.bg),
-    text: tokenOf(tokens, PALETTE_TOKENS.text),
-    surface: tokenOf(tokens, PALETTE_TOKENS.surface),
-    accent: tokenOf(tokens, PALETTE_TOKENS.accent)
+    bg,
+    text,
+    surface: tokenOf(tokens, PALETTE_TOKENS.surface) || bg,
+    accent: tokenOf(tokens, PALETTE_TOKENS.accent) || text
   }
 }
 
