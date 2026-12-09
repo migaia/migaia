@@ -1,5 +1,6 @@
 /** Contract table rows of a governance draft: one row per top-level config field. */
 import { defineHelper } from '@migaia/part-host'
+import { listCellText, type IGovListDraft } from './gov-json-draft.ts'
 
 /**
  * One contract field. `isText` rows edit their text; `isList` rows edit a string list as
@@ -35,11 +36,13 @@ function fieldText(value: unknown): string {
 
 /**
  * Rows of every config field except `kind`. Text is editable in every draft; text lists and yes/no
- * fields only when `json` is true, since the service rewrites only text in define sources.
+ * fields only when `json` is true, since the service rewrites only text in define sources. A list
+ * row shows the text typed into it (`listDraft`) while that text still reads as its list.
  */
 export function contractRowsOf(
   meta: Readonly<Record<string, unknown>>,
-  json = false
+  json = false,
+  listDraft?: IGovListDraft
 ): readonly IGovContractRow[] {
   return Object.entries(meta)
     .filter(([field]) => field !== 'kind')
@@ -53,7 +56,7 @@ export function contractRowsOf(
       return {
         id: field,
         field,
-        value: isList ? (value as string[]).join(', ') : fieldText(value),
+        value: isList ? listCellText(listDraft, field, value as string[]) : fieldText(value),
         isText,
         isList,
         isFlag,

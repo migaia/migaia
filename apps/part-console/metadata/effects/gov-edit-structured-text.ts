@@ -127,8 +127,9 @@ export async function runGovEditStructuredText(ctx: ICtx): Promise<void> {
 }
 
 /**
- * Edits one top-level field of a JSON draft here, since the service rewrites only define sources.
- * An unreadable draft keeps its source and says why.
+ * Edits one top-level field of a JSON draft here, since the service rewrites only define sources. A
+ * list cell keeps its typed text so the table shows it as typed. An unreadable draft keeps its
+ * source and says why; a changed source drops the reason a save was refused.
  */
 function editJsonField(ctx: ICtx, field: string, column: string, value: unknown): void {
   if (field === '') return
@@ -144,12 +145,18 @@ function editJsonField(ctx: ICtx, field: string, column: string, value: unknown)
     ctx.stores.ui.setField('govDraftMetaError', tConsole(locale, 'gov.jsonInvalid'))
     return
   }
+  if (column === 'list')
+    ctx.stores.ui.setField('govListDraft', { field, text: String(value ?? '') })
   ctx.stores.ui.setField('govDraftSpec', next.source)
   ctx.stores.ui.setField('govDraftMeta', next.config)
   ctx.stores.ui.setField('govDraftMetaError', '')
+  ctx.stores.ui.setField('dialogSlugError', '')
 }
 
-/** Sends the edit until its answer applies, is superseded or is refused (see `MAX_SENDS`). */
+/**
+ * Sends the edit until its answer applies, is superseded or is refused (see `MAX_SENDS`). An
+ * applied answer changes the source, so it drops the reason a save was refused.
+ */
 async function sendEdit(
   ctx: ICtx,
   tenant: string,
@@ -182,6 +189,7 @@ async function sendEdit(
     settle(pathKey(path), value)
     ctx.stores.ui.setField('govDraftMeta', withInFlight(answer.metadata ?? {}))
     ctx.stores.ui.setField('govDraftMetaError', '')
+    ctx.stores.ui.setField('dialogSlugError', '')
     return
   }
 }

@@ -31,7 +31,7 @@
       "path": "stores/ui.ts",
       "loc": {
         "file": "apps/part-console/metadata/stores/ui.ts",
-        "line": 171,
+        "line": 172,
         "column": 16
       },
       "origin": "project"
@@ -315,7 +315,7 @@
       "path": "derives/governance-editor-view.ts",
       "loc": {
         "file": "apps/part-console/metadata/derives/governance-editor-view.ts",
-        "line": 13,
+        "line": 14,
         "column": 8
       },
       "origin": "project",
@@ -1914,7 +1914,7 @@
       "path": "helpers/gov-contract-rows.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/gov-contract-rows.ts",
-        "line": 66,
+        "line": 69,
         "column": 16
       },
       "origin": "project"
@@ -1950,7 +1950,7 @@
       "path": "helpers/gov-json-draft.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/gov-json-draft.ts",
-        "line": 79,
+        "line": 99,
         "column": 16
       },
       "origin": "project"
@@ -2334,7 +2334,7 @@
       "path": "helpers/gov-structured.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/gov-structured.ts",
-        "line": 103,
+        "line": 105,
         "column": 16
       },
       "origin": "project"
@@ -29989,6 +29989,11 @@
     {
       "from": "helper:auth-utils",
       "to": "helper:preferences",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:gov-contract-rows",
+      "to": "helper:gov-json-draft",
       "type": "uses-helper"
     },
     {

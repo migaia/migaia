@@ -4,6 +4,7 @@ import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import type { ITianshuSegmentOption } from '@migaia/part-plugin-shadcn'
 import { channelLabel } from '../helpers/gov-labels.ts'
 import { buildGovStructuredModel } from '../helpers/gov-structured.ts'
+import type { IGovListDraft } from '../helpers/gov-json-draft.ts'
 import { tConsole } from '../messages/console.ts'
 
 /** Release channels offered in the Ship dialog: the delivery environment names, in order. */
@@ -23,7 +24,8 @@ export function computeGovernanceEditorView(stores: {
   ]
   const structured = buildGovStructuredModel(
     (u.govDraftMeta ?? {}) as Readonly<Record<string, unknown>>,
-    String(u.govDraftKind ?? 'theme')
+    String(u.govDraftKind ?? 'theme'),
+    u.govListDraft as IGovListDraft | undefined
   )
   return {
     ...structured,

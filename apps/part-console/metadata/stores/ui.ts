@@ -151,6 +151,7 @@ export const initialUi = {
   govDraftSpec: '',
   govDraftMeta: {} as Readonly<Record<string, unknown>>,
   govDraftMetaError: '',
+  govListDraft: { field: '', text: '' },
   govShipBump: 'patch',
   govShipChannel: 'staging',
   govShipChangelog: '',

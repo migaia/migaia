@@ -167,6 +167,54 @@ describe('JSON material drafts', () => {
     expect(catalog.paths).toEqual([])
   })
 
+  it('keeps a half-typed list cell as typed while the source takes the list', async () => {
+    const ctx = contextOf({
+      govDraftKind: 'policy',
+      govDraftSpec: JSON.stringify({ requiredChecks: [] }),
+      govDraftMeta: { requiredChecks: [] }
+    })
+    await runGovEditStructuredText({
+      ...ctx,
+      detail: {
+        table: 'contract',
+        change: { rowKey: 'requiredChecks', column: 'list', value: 'lint, ' }
+      }
+    } as never)
+    /** UI after the edit. */
+    const ui = ctx.stores.ui.get()
+    expect(JSON.parse(String(ui.govDraftSpec))).toEqual({ requiredChecks: ['lint'] })
+    /** Structured model the table shows. */
+    const model = buildGovStructuredModel(
+      ui.govDraftMeta as Record<string, unknown>,
+      'policy',
+      ui.govListDraft as never
+    )
+    expect(model.contractRows[0]?.value).toBe('lint, ')
+  })
+
+  it('shows the list itself once the source holds a different one', () => {
+    /** Structured model with a typed text that no longer matches the source. */
+    const model = buildGovStructuredModel({ requiredChecks: ['build'] }, 'policy', {
+      field: 'requiredChecks',
+      text: 'lint, '
+    })
+    expect(model.contractRows[0]?.value).toBe('build')
+  })
+
+  it('clears the reason a save was refused once a structured cell changes the source', async () => {
+    const ctx = contextOf({
+      govDraftKind: 'policy',
+      govDraftSpec: JSON.stringify({ owner: 'ops' }),
+      govDraftMeta: { owner: 'ops' },
+      dialogSlugError: 'refused'
+    })
+    await runGovEditStructuredText({
+      ...ctx,
+      detail: { table: 'contract', change: { rowKey: 'owner', column: 'value', value: 'release' } }
+    } as never)
+    expect(ctx.stores.ui.get().dialogSlugError).toBe('')
+  })
+
   it('saves a JSON draft without asking the define parser first', async () => {
     const catalog = new RecordingCatalog()
     const ctx = contextOf(

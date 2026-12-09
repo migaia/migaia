@@ -62,6 +62,26 @@ export function jsonCellValue(column: string, value: unknown): unknown {
     .filter((entry) => entry !== '')
 }
 
+/** Text last typed into the list cell of `field`; `field` is empty when none was typed. */
+export type IGovListDraft = { readonly field: string; readonly text: string }
+
+/**
+ * Text the list cell of `field` shows for `list`: the typed text while it still reads as `list`, so
+ * a half-typed entry such as `lint, ` keeps its tail; else the list joined with commas.
+ */
+export function listCellText(
+  draft: IGovListDraft | undefined,
+  field: string,
+  list: readonly string[]
+): string {
+  if (draft === undefined || draft.field !== field) return list.join(', ')
+  /** List the typed text reads as. */
+  const typed = jsonCellValue('list', draft.text) as readonly string[]
+  /** True when the typed text reads as `list`, entry by entry. */
+  const same = typed.length === list.length && typed.every((entry, i) => entry === list[i])
+  return same ? draft.text : list.join(', ')
+}
+
 /** `source` with `field` set to `value`, or undefined when `source` is not one JSON object. */
 export function withJsonField(
   source: string,
