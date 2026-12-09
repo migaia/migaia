@@ -25,7 +25,8 @@ export default defineEffect({
 /**
  * Reloads state when the catalog revision moved. A project without a revision (local dev) is not
  * checked, and a pending human page write skips the reload so it never replaces an unsaved draft;
- * the next check picks the change up.
+ * the next check picks the change up. So does a human edit made while the state was read: the
+ * answer may predate its write, and adopting it would drop the edit from the draft.
  */
 export async function syncRemote(ctx: IProjectEffectContext<'sync-remote'>): Promise<void> {
   const project = ctx.stores.project.get() as IProjectState
@@ -45,10 +46,13 @@ export async function syncRemote(ctx: IProjectEffectContext<'sync-remote'>): Pro
   }
   if (typeof remote.rev !== 'number' || remote.rev === held) return
   if (await ctx.resources['dev-server'].isWriting({ project: project.projectId })) return
+  /** Open page before the read; any other page after it means the human edited meanwhile. */
+  const before = (ctx.stores.draft.get() as IDraftState).page
   const next = (await ctx.resources['dev-server'].getState({
     project: project.projectId
   })) as IState
   if (await ctx.resources['dev-server'].isWriting({ project: project.projectId })) return
+  if ((ctx.stores.draft.get() as IDraftState).page !== before) return
   ctx.stores.project.update((s) => ({ ...s, state: next }))
   ctx.stores.draft.update((d) => refreshDraft(d as IDraftState, next))
   if (typeof next.rev === 'number')

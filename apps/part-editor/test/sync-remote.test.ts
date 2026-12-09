@@ -56,6 +56,11 @@ async function run(options: {
   readonly openPage?: { readonly id: string; readonly root: unknown }
   /** Units the server reports. */
   readonly units?: readonly unknown[]
+  /**
+   * Page the human's own edit puts in the draft while the state is being read; its write also
+   * finishes before the read answers.
+   */
+  readonly editDuringReload?: unknown
 }) {
   /** Dev-server calls in order. */
   const calls: string[] = []
@@ -90,6 +95,8 @@ async function run(options: {
         isWriting: () => (calls.push('isWriting'), options.writing === true),
         getState: async () => (
           calls.push('getState'),
+          options.editDuringReload !== undefined &&
+            draft.update((d) => ({ ...d, page: options.editDuringReload })),
           {
             rev: options.remoteRev,
             pages: [options.serverPage ?? AGENT_PAGE],
@@ -169,6 +176,18 @@ describe('remote edits reach an open editor', () => {
 
   it('does not check a project without a catalog revision', async () => {
     expect((await run({ remoteRev: 4 })).calls).toEqual([])
+  })
+
+  it('keeps a human edit made while the state was being read', async () => {
+    /** Draft page holding the human's edit. */
+    const edited = {
+      ...PAGE,
+      root: { ...PAGE.root, children: [{ id: 'old-text', part: 'text', props: { text: 'hi' } }] }
+    }
+    /** Result of a sync whose read answers with the page from before the edit. */
+    const out = await run({ stateRev: 3, remoteRev: 4, serverPage: PAGE, editDuringReload: edited })
+    expect(out.draft.page).toBe(edited)
+    expect(out.calls).not.toContain('adopt:4')
   })
 
   it('keeps a pending human draft', async () => {
