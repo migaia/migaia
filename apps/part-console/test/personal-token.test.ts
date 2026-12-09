@@ -80,6 +80,7 @@ describe('profile personal token', () => {
     expect(sent[0]?.path).toBe('/api/t/acme/cmd/auth.createPersonalToken')
     expect(sent[0]?.payload).toEqual({ label: 'agent', access: 'write', expiresInDays: 30 })
     expect(forms.createdToken).toBe('secret-value')
+    expect(forms.createdTokenId).toBe('tok1')
     expect(forms.tokenName).toBe('')
     expect(session.errorMessage).toBe('')
   })

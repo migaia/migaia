@@ -30,8 +30,27 @@ const REPO_ROOT = resolve(fileURLToPath(new URL('../../..', import.meta.url)))
 /** Entry script of `apps/part-service`. */
 const CATALOG_MAIN = resolve(REPO_ROOT, 'apps/part-service/src/main.ts')
 
-/** Approved Latin brand/domain tokens exempted from the general `zh` Latin-word rule (Item 10). */
-const ZH_APPROVED_BRANDS: ReadonlySet<string> = new Set(['tianshu', 'demo', 'acme', 'agent'])
+/**
+ * Approved Latin brand/domain tokens exempted from the general `zh` Latin-word rule (Item 10). The
+ * browser and system names name a signed-in device on the profile page; they are product names, not
+ * untranslated copy.
+ */
+const ZH_APPROVED_BRANDS: ReadonlySet<string> = new Set([
+  'tianshu',
+  'demo',
+  'acme',
+  'agent',
+  'chrome',
+  'edge',
+  'firefox',
+  'safari',
+  'opera',
+  'macos',
+  'windows',
+  'android',
+  'ios',
+  'linux'
+])
 
 /** Forbidden jargon regexes checked across body, title, aria-label, title attr, and placeholder. */
 const SHARED_JARGON: readonly RegExp[] = [

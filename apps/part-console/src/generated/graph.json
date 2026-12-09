@@ -7,7 +7,7 @@
       "path": "stores/forms.ts",
       "loc": {
         "file": "apps/part-console/metadata/stores/forms.ts",
-        "line": 45,
+        "line": 67,
         "column": 16
       },
       "origin": "project"
@@ -43,7 +43,7 @@
       "path": "stores/catalog.ts",
       "loc": {
         "file": "apps/part-console/metadata/stores/catalog.ts",
-        "line": 38,
+        "line": 40,
         "column": 16
       },
       "origin": "project"
@@ -244,6 +244,19 @@
       "material": "computeGovernanceView"
     },
     {
+      "key": "derive:account-view",
+      "kind": "derive",
+      "id": "account-view",
+      "path": "derives/account-view.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/derives/account-view.ts",
+        "line": 91,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "computeAccountView"
+    },
+    {
       "key": "derive:project-view",
       "kind": "derive",
       "id": "project-view",
@@ -315,7 +328,7 @@
       "path": "derives/confirm-view.ts",
       "loc": {
         "file": "apps/part-console/metadata/derives/confirm-view.ts",
-        "line": 51,
+        "line": 66,
         "column": 8
       },
       "origin": "project",
@@ -380,7 +393,7 @@
       "path": "resources/catalog.ts",
       "loc": {
         "file": "apps/part-console/metadata/resources/catalog.ts",
-        "line": 680,
+        "line": 744,
         "column": 16
       },
       "origin": "project"
@@ -481,6 +494,24 @@
       "id": "catalog#outbox",
       "path": "resources/catalog.ts",
       "material": "fetchOutbox",
+      "origin": "project",
+      "opKind": "read"
+    },
+    {
+      "key": "resource:catalog#sessions",
+      "kind": "resource-op",
+      "id": "catalog#sessions",
+      "path": "resources/catalog.ts",
+      "material": "fetchSessions",
+      "origin": "project",
+      "opKind": "read"
+    },
+    {
+      "key": "resource:catalog#personalTokens",
+      "kind": "resource-op",
+      "id": "catalog#personalTokens",
+      "path": "resources/catalog.ts",
+      "material": "fetchPersonalTokens",
       "origin": "project",
       "opKind": "read"
     },
@@ -992,7 +1023,7 @@
       "path": "effects/auth-login.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/auth-login.ts",
-        "line": 38,
+        "line": 39,
         "column": 8
       },
       "origin": "project",
@@ -1161,7 +1192,7 @@
       "path": "effects/auth-signup.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/auth-signup.ts",
-        "line": 35,
+        "line": 36,
         "column": 8
       },
       "origin": "project",
@@ -1179,6 +1210,19 @@
       },
       "origin": "project",
       "material": "runAssetOpenDelete"
+    },
+    {
+      "key": "effect:account-submit",
+      "kind": "effect",
+      "id": "account-submit",
+      "path": "effects/account-submit.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/effects/account-submit.ts",
+        "line": 53,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "runAccountSubmit"
     },
     {
       "key": "effect:history-save",
@@ -1421,7 +1465,7 @@
       "path": "effects/auth-reset.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/auth-reset.ts",
-        "line": 40,
+        "line": 41,
         "column": 8
       },
       "origin": "project",
@@ -1538,7 +1582,7 @@
       "path": "effects/auth-create-pat.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/auth-create-pat.ts",
-        "line": 35,
+        "line": 37,
         "column": 8
       },
       "origin": "project",
@@ -2026,7 +2070,7 @@
       "path": "helpers/nav.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/nav.ts",
-        "line": 63,
+        "line": 71,
         "column": 16
       },
       "origin": "project"
@@ -2038,7 +2082,7 @@
       "path": "helpers/client-sync-route.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/client-sync-route.ts",
-        "line": 92,
+        "line": 93,
         "column": 16
       },
       "origin": "project"
@@ -2050,7 +2094,7 @@
       "path": "helpers/confirm-kind.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/confirm-kind.ts",
-        "line": 42,
+        "line": 48,
         "column": 16
       },
       "origin": "project"
@@ -2236,6 +2280,18 @@
       "origin": "project"
     },
     {
+      "key": "helper:confirm-account",
+      "kind": "helper",
+      "id": "confirm-account",
+      "path": "helpers/confirm-account.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/helpers/confirm-account.ts",
+        "line": 40,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
       "key": "helper:action-btn-props",
       "kind": "helper",
       "id": "action-btn-props",
@@ -2303,6 +2359,18 @@
       "loc": {
         "file": "apps/part-console/metadata/helpers/ws-health.ts",
         "line": 46,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "helper:account-rules",
+      "kind": "helper",
+      "id": "account-rules",
+      "path": "helpers/account-rules.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/helpers/account-rules.ts",
+        "line": 78,
         "column": 16
       },
       "origin": "project"
@@ -2386,7 +2454,7 @@
       "path": "helpers/confirm-action.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/confirm-action.ts",
-        "line": 85,
+        "line": 90,
         "column": 16
       },
       "origin": "project"
@@ -2411,6 +2479,18 @@
       "loc": {
         "file": "apps/part-console/metadata/helpers/action-utils.ts",
         "line": 102,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "helper:account-actions",
+      "kind": "helper",
+      "id": "account-actions",
+      "path": "helpers/account-actions.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/helpers/account-actions.ts",
+        "line": 107,
         "column": 16
       },
       "origin": "project"
@@ -13728,9 +13808,9 @@
       }
     },
     {
-      "key": "node:profile-outbox/profile-pat-section",
+      "key": "node:profile-outbox/profile-account-section",
       "kind": "node",
-      "id": "profile-outbox/profile-pat-section",
+      "id": "profile-outbox/profile-account-section",
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
@@ -13740,9 +13820,9 @@
       }
     },
     {
-      "key": "node:profile-outbox/profile-pat-section-intro",
+      "key": "node:profile-outbox/profile-account-section-intro",
       "kind": "node",
-      "id": "profile-outbox/profile-pat-section-intro",
+      "id": "profile-outbox/profile-account-section-intro",
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
@@ -13752,9 +13832,9 @@
       }
     },
     {
-      "key": "node:profile-outbox/profile-pat-section-title",
+      "key": "node:profile-outbox/profile-account-section-title",
       "kind": "node",
-      "id": "profile-outbox/profile-pat-section-title",
+      "id": "profile-outbox/profile-account-section-title",
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
@@ -13764,9 +13844,9 @@
       }
     },
     {
-      "key": "node:profile-outbox/profile-pat-section-description",
+      "key": "node:profile-outbox/profile-account-section-description",
       "kind": "node",
-      "id": "profile-outbox/profile-pat-section-description",
+      "id": "profile-outbox/profile-account-section-description",
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
@@ -13776,9 +13856,9 @@
       }
     },
     {
-      "key": "node:profile-outbox/profile-pat-section-body",
+      "key": "node:profile-outbox/profile-account-section-body",
       "kind": "node",
-      "id": "profile-outbox/profile-pat-section-body",
+      "id": "profile-outbox/profile-account-section-body",
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
@@ -13788,9 +13868,9 @@
       }
     },
     {
-      "key": "node:profile-outbox/profile-pat-form",
+      "key": "node:profile-outbox/profile-name-form",
       "kind": "node",
-      "id": "profile-outbox/profile-pat-form",
+      "id": "profile-outbox/profile-name-form",
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
@@ -13800,15 +13880,615 @@
       }
     },
     {
+      "key": "node:profile-outbox/profile-name",
+      "kind": "node",
+      "id": "profile-outbox/profile-name",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 119,
+        "column": 23,
+        "pointer": "/root/slots/content/children/1/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-email-current",
+      "kind": "node",
+      "id": "profile-outbox/profile-email-current",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 151,
+        "column": 23,
+        "pointer": "/root/slots/content/children/1/children/1/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-name-form-error",
+      "kind": "node",
+      "id": "profile-outbox/profile-name-form-error",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 168,
+        "column": 23,
+        "pointer": "/root/slots/content/children/1/children/1/children/0/children/2"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-name-form-error-lead",
+      "kind": "node",
+      "id": "profile-outbox/profile-name-form-error-lead",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 185,
+        "column": 27,
+        "pointer": "/root/slots/content/children/1/children/1/children/0/children/2/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-name-form-error-message",
+      "kind": "node",
+      "id": "profile-outbox/profile-name-form-error-message",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 195,
+        "column": 27,
+        "pointer": "/root/slots/content/children/1/children/1/children/0/children/2/children/1"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-name-form-submit",
+      "kind": "node",
+      "id": "profile-outbox/profile-name-form-submit",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 210,
+        "column": 23,
+        "pointer": "/root/slots/content/children/1/children/1/children/0/children/3"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-email-section",
+      "kind": "node",
+      "id": "profile-outbox/profile-email-section",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 234,
+        "column": 11,
+        "pointer": "/root/slots/content/children/2"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-email-section-intro",
+      "kind": "node",
+      "id": "profile-outbox/profile-email-section-intro",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 242,
+        "column": 15,
+        "pointer": "/root/slots/content/children/2/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-email-section-title",
+      "kind": "node",
+      "id": "profile-outbox/profile-email-section-title",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 249,
+        "column": 19,
+        "pointer": "/root/slots/content/children/2/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-email-section-description",
+      "kind": "node",
+      "id": "profile-outbox/profile-email-section-description",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 259,
+        "column": 19,
+        "pointer": "/root/slots/content/children/2/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-email-section-body",
+      "kind": "node",
+      "id": "profile-outbox/profile-email-section-body",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 271,
+        "column": 15,
+        "pointer": "/root/slots/content/children/2/children/1"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-email-form",
+      "kind": "node",
+      "id": "profile-outbox/profile-email-form",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 278,
+        "column": 19,
+        "pointer": "/root/slots/content/children/2/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-new-email",
+      "kind": "node",
+      "id": "profile-outbox/profile-new-email",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 295,
+        "column": 23,
+        "pointer": "/root/slots/content/children/2/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-email-password",
+      "kind": "node",
+      "id": "profile-outbox/profile-email-password",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 331,
+        "column": 23,
+        "pointer": "/root/slots/content/children/2/children/1/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-email-form-error",
+      "kind": "node",
+      "id": "profile-outbox/profile-email-form-error",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 364,
+        "column": 23,
+        "pointer": "/root/slots/content/children/2/children/1/children/0/children/2"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-email-form-error-lead",
+      "kind": "node",
+      "id": "profile-outbox/profile-email-form-error-lead",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 381,
+        "column": 27,
+        "pointer": "/root/slots/content/children/2/children/1/children/0/children/2/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-email-form-error-message",
+      "kind": "node",
+      "id": "profile-outbox/profile-email-form-error-message",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 391,
+        "column": 27,
+        "pointer": "/root/slots/content/children/2/children/1/children/0/children/2/children/1"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-email-form-submit",
+      "kind": "node",
+      "id": "profile-outbox/profile-email-form-submit",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 406,
+        "column": 23,
+        "pointer": "/root/slots/content/children/2/children/1/children/0/children/3"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-password-section",
+      "kind": "node",
+      "id": "profile-outbox/profile-password-section",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 430,
+        "column": 11,
+        "pointer": "/root/slots/content/children/3"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-password-section-intro",
+      "kind": "node",
+      "id": "profile-outbox/profile-password-section-intro",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 438,
+        "column": 15,
+        "pointer": "/root/slots/content/children/3/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-password-section-title",
+      "kind": "node",
+      "id": "profile-outbox/profile-password-section-title",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 445,
+        "column": 19,
+        "pointer": "/root/slots/content/children/3/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-password-section-description",
+      "kind": "node",
+      "id": "profile-outbox/profile-password-section-description",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 455,
+        "column": 19,
+        "pointer": "/root/slots/content/children/3/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-password-section-body",
+      "kind": "node",
+      "id": "profile-outbox/profile-password-section-body",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 467,
+        "column": 15,
+        "pointer": "/root/slots/content/children/3/children/1"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-password-form",
+      "kind": "node",
+      "id": "profile-outbox/profile-password-form",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 474,
+        "column": 19,
+        "pointer": "/root/slots/content/children/3/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-current-password",
+      "kind": "node",
+      "id": "profile-outbox/profile-current-password",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 491,
+        "column": 23,
+        "pointer": "/root/slots/content/children/3/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-new-password",
+      "kind": "node",
+      "id": "profile-outbox/profile-new-password",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 524,
+        "column": 23,
+        "pointer": "/root/slots/content/children/3/children/1/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-confirm-password",
+      "kind": "node",
+      "id": "profile-outbox/profile-confirm-password",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 557,
+        "column": 23,
+        "pointer": "/root/slots/content/children/3/children/1/children/0/children/2"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-password-form-error",
+      "kind": "node",
+      "id": "profile-outbox/profile-password-form-error",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 590,
+        "column": 23,
+        "pointer": "/root/slots/content/children/3/children/1/children/0/children/3"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-password-form-error-lead",
+      "kind": "node",
+      "id": "profile-outbox/profile-password-form-error-lead",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 607,
+        "column": 27,
+        "pointer": "/root/slots/content/children/3/children/1/children/0/children/3/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-password-form-error-message",
+      "kind": "node",
+      "id": "profile-outbox/profile-password-form-error-message",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 617,
+        "column": 27,
+        "pointer": "/root/slots/content/children/3/children/1/children/0/children/3/children/1"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-password-form-submit",
+      "kind": "node",
+      "id": "profile-outbox/profile-password-form-submit",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 632,
+        "column": 23,
+        "pointer": "/root/slots/content/children/3/children/1/children/0/children/4"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-default-tenant-section",
+      "kind": "node",
+      "id": "profile-outbox/profile-default-tenant-section",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 656,
+        "column": 11,
+        "pointer": "/root/slots/content/children/4"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-default-tenant-section-intro",
+      "kind": "node",
+      "id": "profile-outbox/profile-default-tenant-section-intro",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 664,
+        "column": 15,
+        "pointer": "/root/slots/content/children/4/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-default-tenant-section-title",
+      "kind": "node",
+      "id": "profile-outbox/profile-default-tenant-section-title",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 671,
+        "column": 19,
+        "pointer": "/root/slots/content/children/4/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-default-tenant-section-description",
+      "kind": "node",
+      "id": "profile-outbox/profile-default-tenant-section-description",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 681,
+        "column": 19,
+        "pointer": "/root/slots/content/children/4/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-default-tenant-section-body",
+      "kind": "node",
+      "id": "profile-outbox/profile-default-tenant-section-body",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 693,
+        "column": 15,
+        "pointer": "/root/slots/content/children/4/children/1"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-default-tenant-label",
+      "kind": "node",
+      "id": "profile-outbox/profile-default-tenant-label",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 700,
+        "column": 19,
+        "pointer": "/root/slots/content/children/4/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-default-tenant-select",
+      "kind": "node",
+      "id": "profile-outbox/profile-default-tenant-select",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 710,
+        "column": 19,
+        "pointer": "/root/slots/content/children/4/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-default-tenant-trigger",
+      "kind": "node",
+      "id": "profile-outbox/profile-default-tenant-trigger",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 741,
+        "column": 23,
+        "pointer": "/root/slots/content/children/4/children/1/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-default-tenant-options",
+      "kind": "node",
+      "id": "profile-outbox/profile-default-tenant-options",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 752,
+        "column": 23,
+        "pointer": "/root/slots/content/children/4/children/1/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-default-tenant-option",
+      "kind": "node",
+      "id": "profile-outbox/profile-default-tenant-option",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 763,
+        "column": 27,
+        "pointer": "/root/slots/content/children/4/children/1/children/1/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-default-tenant-error",
+      "kind": "node",
+      "id": "profile-outbox/profile-default-tenant-error",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 779,
+        "column": 19,
+        "pointer": "/root/slots/content/children/4/children/1/children/2"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-default-tenant-error-lead",
+      "kind": "node",
+      "id": "profile-outbox/profile-default-tenant-error-lead",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 796,
+        "column": 23,
+        "pointer": "/root/slots/content/children/4/children/1/children/2/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-default-tenant-error-message",
+      "kind": "node",
+      "id": "profile-outbox/profile-default-tenant-error-message",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 806,
+        "column": 23,
+        "pointer": "/root/slots/content/children/4/children/1/children/2/children/1"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-pat-section",
+      "kind": "node",
+      "id": "profile-outbox/profile-pat-section",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 825,
+        "column": 11,
+        "pointer": "/root/slots/content/children/5"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-pat-section-intro",
+      "kind": "node",
+      "id": "profile-outbox/profile-pat-section-intro",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 833,
+        "column": 15,
+        "pointer": "/root/slots/content/children/5/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-pat-section-title",
+      "kind": "node",
+      "id": "profile-outbox/profile-pat-section-title",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 840,
+        "column": 19,
+        "pointer": "/root/slots/content/children/5/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-pat-section-description",
+      "kind": "node",
+      "id": "profile-outbox/profile-pat-section-description",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 850,
+        "column": 19,
+        "pointer": "/root/slots/content/children/5/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-pat-section-body",
+      "kind": "node",
+      "id": "profile-outbox/profile-pat-section-body",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 862,
+        "column": 15,
+        "pointer": "/root/slots/content/children/5/children/1"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-pat-form",
+      "kind": "node",
+      "id": "profile-outbox/profile-pat-form",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 869,
+        "column": 19,
+        "pointer": "/root/slots/content/children/5/children/1/children/0"
+      }
+    },
+    {
       "key": "node:profile-outbox/profile-pat-name",
       "kind": "node",
       "id": "profile-outbox/profile-pat-name",
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 116,
+        "line": 883,
         "column": 23,
-        "pointer": "/root/slots/content/children/1/children/1/children/0/children/0"
+        "pointer": "/root/slots/content/children/5/children/1/children/0/children/0"
       }
     },
     {
@@ -13818,9 +14498,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 150,
+        "line": 917,
         "column": 23,
-        "pointer": "/root/slots/content/children/1/children/1/children/0/children/1"
+        "pointer": "/root/slots/content/children/5/children/1/children/0/children/1"
       }
     },
     {
@@ -13830,9 +14510,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 187,
+        "line": 954,
         "column": 27,
-        "pointer": "/root/slots/content/children/1/children/1/children/0/children/1/children/0"
+        "pointer": "/root/slots/content/children/5/children/1/children/0/children/1/children/0"
       }
     },
     {
@@ -13842,9 +14522,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 194,
+        "line": 968,
         "column": 23,
-        "pointer": "/root/slots/content/children/1/children/1/children/0/children/2"
+        "pointer": "/root/slots/content/children/5/children/1/children/0/children/2"
       }
     },
     {
@@ -13854,9 +14534,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 207,
+        "line": 981,
         "column": 19,
-        "pointer": "/root/slots/content/children/1/children/1/children/1"
+        "pointer": "/root/slots/content/children/5/children/1/children/1"
       }
     },
     {
@@ -13866,9 +14546,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 218,
+        "line": 992,
         "column": 23,
-        "pointer": "/root/slots/content/children/1/children/1/children/1/children/0"
+        "pointer": "/root/slots/content/children/5/children/1/children/1/children/0"
       }
     },
     {
@@ -13878,9 +14558,117 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 227,
+        "line": 1001,
         "column": 23,
-        "pointer": "/root/slots/content/children/1/children/1/children/1/children/1"
+        "pointer": "/root/slots/content/children/5/children/1/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-token-list-title",
+      "kind": "node",
+      "id": "profile-outbox/profile-token-list-title",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 1017,
+        "column": 19,
+        "pointer": "/root/slots/content/children/5/children/1/children/2"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-token-list",
+      "kind": "node",
+      "id": "profile-outbox/profile-token-list",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 1028,
+        "column": 19,
+        "pointer": "/root/slots/content/children/5/children/1/children/3"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-token-row",
+      "kind": "node",
+      "id": "profile-outbox/profile-token-row",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 1053,
+        "column": 23,
+        "pointer": "/root/slots/content/children/5/children/1/children/3/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-token-row-text",
+      "kind": "node",
+      "id": "profile-outbox/profile-token-row-text",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 1067,
+        "column": 27,
+        "pointer": "/root/slots/content/children/5/children/1/children/3/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-token-row-label",
+      "kind": "node",
+      "id": "profile-outbox/profile-token-row-label",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 1074,
+        "column": 31,
+        "pointer": "/root/slots/content/children/5/children/1/children/3/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-token-row-detail",
+      "kind": "node",
+      "id": "profile-outbox/profile-token-row-detail",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 1083,
+        "column": 31,
+        "pointer": "/root/slots/content/children/5/children/1/children/3/children/0/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-token-row-expiry",
+      "kind": "node",
+      "id": "profile-outbox/profile-token-row-expiry",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 1093,
+        "column": 31,
+        "pointer": "/root/slots/content/children/5/children/1/children/3/children/0/children/0/children/2"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-token-revoke-btn",
+      "kind": "node",
+      "id": "profile-outbox/profile-token-revoke-btn",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 1105,
+        "column": 27,
+        "pointer": "/root/slots/content/children/5/children/1/children/3/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-token-empty",
+      "kind": "node",
+      "id": "profile-outbox/profile-token-empty",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 1139,
+        "column": 19,
+        "pointer": "/root/slots/content/children/5/children/1/children/4"
       }
     },
     {
@@ -13890,9 +14678,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 247,
+        "line": 1159,
         "column": 11,
-        "pointer": "/root/slots/content/children/2"
+        "pointer": "/root/slots/content/children/6"
       }
     },
     {
@@ -13902,9 +14690,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 255,
+        "line": 1167,
         "column": 15,
-        "pointer": "/root/slots/content/children/2/children/0"
+        "pointer": "/root/slots/content/children/6/children/0"
       }
     },
     {
@@ -13914,9 +14702,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 262,
+        "line": 1174,
         "column": 19,
-        "pointer": "/root/slots/content/children/2/children/0/children/0"
+        "pointer": "/root/slots/content/children/6/children/0/children/0"
       }
     },
     {
@@ -13926,9 +14714,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 274,
+        "line": 1186,
         "column": 15,
-        "pointer": "/root/slots/content/children/2/children/1"
+        "pointer": "/root/slots/content/children/6/children/1"
       }
     },
     {
@@ -13938,9 +14726,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 281,
+        "line": 1193,
         "column": 19,
-        "pointer": "/root/slots/content/children/2/children/1/children/0"
+        "pointer": "/root/slots/content/children/6/children/1/children/0"
       }
     },
     {
@@ -13950,9 +14738,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 286,
+        "line": 1198,
         "column": 23,
-        "pointer": "/root/slots/content/children/2/children/1/children/0/children/0"
+        "pointer": "/root/slots/content/children/6/children/1/children/0/children/0"
       }
     },
     {
@@ -13962,9 +14750,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 290,
+        "line": 1202,
         "column": 27,
-        "pointer": "/root/slots/content/children/2/children/1/children/0/children/0/children/0"
+        "pointer": "/root/slots/content/children/6/children/1/children/0/children/0/children/0"
       }
     },
     {
@@ -13974,9 +14762,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 294,
+        "line": 1206,
         "column": 31,
-        "pointer": "/root/slots/content/children/2/children/1/children/0/children/0/children/0/children/0"
+        "pointer": "/root/slots/content/children/6/children/1/children/0/children/0/children/0/children/0"
       }
     },
     {
@@ -13986,9 +14774,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 303,
+        "line": 1215,
         "column": 31,
-        "pointer": "/root/slots/content/children/2/children/1/children/0/children/0/children/0/children/1"
+        "pointer": "/root/slots/content/children/6/children/1/children/0/children/0/children/0/children/1"
       }
     },
     {
@@ -13998,9 +14786,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 312,
+        "line": 1224,
         "column": 31,
-        "pointer": "/root/slots/content/children/2/children/1/children/0/children/0/children/0/children/2"
+        "pointer": "/root/slots/content/children/6/children/1/children/0/children/0/children/0/children/2"
       }
     },
     {
@@ -14010,9 +14798,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 327,
+        "line": 1239,
         "column": 23,
-        "pointer": "/root/slots/content/children/2/children/1/children/0/children/1"
+        "pointer": "/root/slots/content/children/6/children/1/children/0/children/1"
       }
     },
     {
@@ -14022,9 +14810,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 338,
+        "line": 1250,
         "column": 27,
-        "pointer": "/root/slots/content/children/2/children/1/children/0/children/1/children/0"
+        "pointer": "/root/slots/content/children/6/children/1/children/0/children/1/children/0"
       }
     },
     {
@@ -14034,9 +14822,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 342,
+        "line": 1254,
         "column": 31,
-        "pointer": "/root/slots/content/children/2/children/1/children/0/children/1/children/0/children/0"
+        "pointer": "/root/slots/content/children/6/children/1/children/0/children/1/children/0/children/0"
       }
     },
     {
@@ -14046,9 +14834,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 347,
+        "line": 1259,
         "column": 35,
-        "pointer": "/root/slots/content/children/2/children/1/children/0/children/1/children/0/children/0/children/0"
+        "pointer": "/root/slots/content/children/6/children/1/children/0/children/1/children/0/children/0/children/0"
       }
     },
     {
@@ -14058,9 +14846,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 360,
+        "line": 1272,
         "column": 31,
-        "pointer": "/root/slots/content/children/2/children/1/children/0/children/1/children/0/children/1"
+        "pointer": "/root/slots/content/children/6/children/1/children/0/children/1/children/0/children/1"
       }
     },
     {
@@ -14070,9 +14858,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 370,
+        "line": 1282,
         "column": 31,
-        "pointer": "/root/slots/content/children/2/children/1/children/0/children/1/children/0/children/2"
+        "pointer": "/root/slots/content/children/6/children/1/children/0/children/1/children/0/children/2"
       }
     },
     {
@@ -14082,9 +14870,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 392,
+        "line": 1304,
         "column": 19,
-        "pointer": "/root/slots/content/children/2/children/1/children/1"
+        "pointer": "/root/slots/content/children/6/children/1/children/1"
       }
     },
     {
@@ -14094,9 +14882,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 401,
+        "line": 1313,
         "column": 23,
-        "pointer": "/root/slots/content/children/2/children/1/children/1/children/0"
+        "pointer": "/root/slots/content/children/6/children/1/children/1/children/0"
       }
     },
     {
@@ -14106,9 +14894,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 411,
+        "line": 1323,
         "column": 23,
-        "pointer": "/root/slots/content/children/2/children/1/children/1/children/1"
+        "pointer": "/root/slots/content/children/6/children/1/children/1/children/1"
       }
     },
     {
@@ -14118,9 +14906,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 433,
+        "line": 1345,
         "column": 11,
-        "pointer": "/root/slots/content/children/3"
+        "pointer": "/root/slots/content/children/7"
       }
     },
     {
@@ -14130,9 +14918,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 441,
+        "line": 1353,
         "column": 15,
-        "pointer": "/root/slots/content/children/3/children/0"
+        "pointer": "/root/slots/content/children/7/children/0"
       }
     },
     {
@@ -14142,9 +14930,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 448,
+        "line": 1360,
         "column": 19,
-        "pointer": "/root/slots/content/children/3/children/0/children/0"
+        "pointer": "/root/slots/content/children/7/children/0/children/0"
       }
     },
     {
@@ -14154,9 +14942,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 458,
+        "line": 1370,
         "column": 19,
-        "pointer": "/root/slots/content/children/3/children/0/children/1"
+        "pointer": "/root/slots/content/children/7/children/0/children/1"
       }
     },
     {
@@ -14166,9 +14954,93 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 470,
+        "line": 1382,
         "column": 15,
-        "pointer": "/root/slots/content/children/3/children/1"
+        "pointer": "/root/slots/content/children/7/children/1"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-session-list",
+      "kind": "node",
+      "id": "profile-outbox/profile-session-list",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 1389,
+        "column": 19,
+        "pointer": "/root/slots/content/children/7/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-session-row",
+      "kind": "node",
+      "id": "profile-outbox/profile-session-row",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 1414,
+        "column": 23,
+        "pointer": "/root/slots/content/children/7/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-session-row-text",
+      "kind": "node",
+      "id": "profile-outbox/profile-session-row-text",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 1428,
+        "column": 27,
+        "pointer": "/root/slots/content/children/7/children/1/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-session-row-name",
+      "kind": "node",
+      "id": "profile-outbox/profile-session-row-name",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 1435,
+        "column": 31,
+        "pointer": "/root/slots/content/children/7/children/1/children/0/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-session-row-detail",
+      "kind": "node",
+      "id": "profile-outbox/profile-session-row-detail",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 1444,
+        "column": 31,
+        "pointer": "/root/slots/content/children/7/children/1/children/0/children/0/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-session-revoke-btn",
+      "kind": "node",
+      "id": "profile-outbox/profile-session-revoke-btn",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 1456,
+        "column": 27,
+        "pointer": "/root/slots/content/children/7/children/1/children/0/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:profile-outbox/profile-session-revoke-others-btn",
+      "kind": "node",
+      "id": "profile-outbox/profile-session-revoke-others-btn",
+      "path": "pages/profile-outbox.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/profile-outbox.json",
+        "line": 1493,
+        "column": 19,
+        "pointer": "/root/slots/content/children/7/children/1/children/1"
       }
     },
     {
@@ -14178,9 +15050,9 @@
       "path": "pages/profile-outbox.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/profile-outbox.json",
-        "line": 477,
+        "line": 1520,
         "column": 19,
-        "pointer": "/root/slots/content/children/3/children/1/children/0"
+        "pointer": "/root/slots/content/children/7/children/1/children/2"
       }
     },
     {
@@ -26401,6 +27273,46 @@
       "type": "uses-helper"
     },
     {
+      "from": "derive:account-view",
+      "to": "store:session",
+      "type": "reads"
+    },
+    {
+      "from": "derive:account-view",
+      "to": "store:forms",
+      "type": "reads"
+    },
+    {
+      "from": "derive:account-view",
+      "to": "store:catalog",
+      "type": "reads"
+    },
+    {
+      "from": "derive:account-view",
+      "to": "helper:account-actions",
+      "type": "uses-helper"
+    },
+    {
+      "from": "derive:account-view",
+      "to": "helper:account-rules",
+      "type": "uses-helper"
+    },
+    {
+      "from": "derive:account-view",
+      "to": "helper:format",
+      "type": "uses-helper"
+    },
+    {
+      "from": "derive:account-view",
+      "to": "helper:preferences",
+      "type": "uses-helper"
+    },
+    {
+      "from": "derive:account-view",
+      "to": "helper:shell-parse",
+      "type": "uses-helper"
+    },
+    {
       "from": "derive:project-view",
       "to": "store:session",
       "type": "reads"
@@ -26725,6 +27637,18 @@
       "to": "resource:catalog#outbox",
       "type": "has-operation",
       "label": "outbox"
+    },
+    {
+      "from": "resource:catalog",
+      "to": "resource:catalog#sessions",
+      "type": "has-operation",
+      "label": "sessions"
+    },
+    {
+      "from": "resource:catalog",
+      "to": "resource:catalog#personalTokens",
+      "type": "has-operation",
+      "label": "personalTokens"
     },
     {
       "from": "resource:catalog",
@@ -27127,6 +28051,11 @@
     {
       "from": "effect:confirm-run",
       "to": "store:ui",
+      "type": "writes"
+    },
+    {
+      "from": "effect:confirm-run",
+      "to": "store:forms",
       "type": "writes"
     },
     {
@@ -27611,6 +28540,11 @@
     },
     {
       "from": "effect:auth-login",
+      "to": "helper:account-rules",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:auth-login",
       "to": "helper:action-utils",
       "type": "uses-helper"
     },
@@ -27986,6 +28920,11 @@
     },
     {
       "from": "effect:auth-signup",
+      "to": "helper:account-rules",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:auth-signup",
       "to": "helper:action-utils",
       "type": "uses-helper"
     },
@@ -28008,6 +28947,61 @@
       "from": "effect:asset-open-delete",
       "to": "store:ui",
       "type": "writes"
+    },
+    {
+      "from": "effect:account-submit",
+      "to": "store:session",
+      "type": "reads"
+    },
+    {
+      "from": "effect:account-submit",
+      "to": "store:forms",
+      "type": "reads"
+    },
+    {
+      "from": "effect:account-submit",
+      "to": "store:catalog",
+      "type": "reads"
+    },
+    {
+      "from": "effect:account-submit",
+      "to": "store:session",
+      "type": "writes"
+    },
+    {
+      "from": "effect:account-submit",
+      "to": "store:forms",
+      "type": "writes"
+    },
+    {
+      "from": "effect:account-submit",
+      "to": "resource:catalog",
+      "type": "calls"
+    },
+    {
+      "from": "effect:account-submit",
+      "to": "helper:account-actions",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:account-submit",
+      "to": "helper:account-rules",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:account-submit",
+      "to": "helper:action-utils",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:account-submit",
+      "to": "helper:error-messages",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:account-submit",
+      "to": "helper:preferences",
+      "type": "uses-helper"
     },
     {
       "from": "effect:history-save",
@@ -28348,6 +29342,11 @@
       "from": "effect:auth-reset",
       "to": "resource:catalog",
       "type": "calls"
+    },
+    {
+      "from": "effect:auth-reset",
+      "to": "helper:account-rules",
+      "type": "uses-helper"
     },
     {
       "from": "effect:auth-reset",
@@ -29075,6 +30074,16 @@
       "type": "uses-helper"
     },
     {
+      "from": "helper:confirm-account",
+      "to": "helper:confirm-kind",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:confirm-account",
+      "to": "helper:nav",
+      "type": "uses-helper"
+    },
+    {
       "from": "helper:gov-structured",
       "to": "helper:gov-contract-rows",
       "type": "uses-helper"
@@ -29087,6 +30096,11 @@
     {
       "from": "helper:confirm-action",
       "to": "helper:action-utils",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:confirm-action",
+      "to": "helper:confirm-account",
       "type": "uses-helper"
     },
     {
@@ -29107,6 +30121,11 @@
     {
       "from": "helper:org-summary",
       "to": "helper:gov-labels",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:account-actions",
+      "to": "helper:account-rules",
       "type": "uses-helper"
     },
     {
@@ -33801,6 +34820,592 @@
       "label": "text"
     },
     {
+      "from": "node:profile-outbox/profile-account-section",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-account-section-intro",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-account-section-title",
+      "to": "part:shadcn:heading",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-account-section-title",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:profile-outbox/profile-account-section-description",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-account-section-description",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:profile-outbox/profile-account-section-body",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-name-form",
+      "to": "part:console-form-box",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-name-form",
+      "to": "effect:account-submit",
+      "type": "handled-by",
+      "label": "submit"
+    },
+    {
+      "from": "node:profile-outbox/profile-name",
+      "to": "part:console-auth-field",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-name",
+      "to": "derive:account-view",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:profile-outbox/profile-name",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → profileName"
+    },
+    {
+      "from": "node:profile-outbox/profile-name",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:profile-outbox/profile-email-current",
+      "to": "part:console-auth-field",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-email-current",
+      "to": "derive:account-view",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:profile-outbox/profile-email-current",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:profile-outbox/profile-name-form-error",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-name-form-error",
+      "to": "derive:account-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:profile-outbox/profile-name-form-error-lead",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-name-form-error-lead",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:profile-outbox/profile-name-form-error-message",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-name-form-error-message",
+      "to": "derive:account-view",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:profile-outbox/profile-name-form-submit",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-name-form-submit",
+      "to": "derive:account-view",
+      "type": "reads",
+      "label": "ariaBusy"
+    },
+    {
+      "from": "node:profile-outbox/profile-name-form-submit",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:profile-outbox/profile-email-section",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-email-section-intro",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-email-section-title",
+      "to": "part:shadcn:heading",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-email-section-title",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:profile-outbox/profile-email-section-description",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-email-section-description",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:profile-outbox/profile-email-section-body",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-email-form",
+      "to": "part:console-form-box",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-email-form",
+      "to": "effect:account-submit",
+      "type": "handled-by",
+      "label": "submit"
+    },
+    {
+      "from": "node:profile-outbox/profile-new-email",
+      "to": "part:console-auth-field",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-new-email",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:profile-outbox/profile-new-email",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → newEmail"
+    },
+    {
+      "from": "node:profile-outbox/profile-new-email",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:profile-outbox/profile-new-email",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "placeholder"
+    },
+    {
+      "from": "node:profile-outbox/profile-email-password",
+      "to": "part:console-auth-field",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-email-password",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:profile-outbox/profile-email-password",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → emailPassword"
+    },
+    {
+      "from": "node:profile-outbox/profile-email-password",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:profile-outbox/profile-email-form-error",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-email-form-error",
+      "to": "derive:account-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:profile-outbox/profile-email-form-error-lead",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-email-form-error-lead",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:profile-outbox/profile-email-form-error-message",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-email-form-error-message",
+      "to": "derive:account-view",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:profile-outbox/profile-email-form-submit",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-email-form-submit",
+      "to": "derive:account-view",
+      "type": "reads",
+      "label": "ariaBusy"
+    },
+    {
+      "from": "node:profile-outbox/profile-email-form-submit",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:profile-outbox/profile-password-section",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-password-section-intro",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-password-section-title",
+      "to": "part:shadcn:heading",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-password-section-title",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:profile-outbox/profile-password-section-description",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-password-section-description",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:profile-outbox/profile-password-section-body",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-password-form",
+      "to": "part:console-form-box",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-password-form",
+      "to": "effect:account-submit",
+      "type": "handled-by",
+      "label": "submit"
+    },
+    {
+      "from": "node:profile-outbox/profile-current-password",
+      "to": "part:console-auth-field",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-current-password",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:profile-outbox/profile-current-password",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → currentPassword"
+    },
+    {
+      "from": "node:profile-outbox/profile-current-password",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:profile-outbox/profile-new-password",
+      "to": "part:console-auth-field",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-new-password",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:profile-outbox/profile-new-password",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → newPassword"
+    },
+    {
+      "from": "node:profile-outbox/profile-new-password",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:profile-outbox/profile-confirm-password",
+      "to": "part:console-auth-field",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-confirm-password",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:profile-outbox/profile-confirm-password",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → confirmPassword"
+    },
+    {
+      "from": "node:profile-outbox/profile-confirm-password",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:profile-outbox/profile-password-form-error",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-password-form-error",
+      "to": "derive:account-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:profile-outbox/profile-password-form-error-lead",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-password-form-error-lead",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:profile-outbox/profile-password-form-error-message",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-password-form-error-message",
+      "to": "derive:account-view",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:profile-outbox/profile-password-form-submit",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-password-form-submit",
+      "to": "derive:account-view",
+      "type": "reads",
+      "label": "ariaBusy"
+    },
+    {
+      "from": "node:profile-outbox/profile-password-form-submit",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:profile-outbox/profile-default-tenant-section",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-default-tenant-section-intro",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-default-tenant-section-title",
+      "to": "part:shadcn:heading",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-default-tenant-section-title",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:profile-outbox/profile-default-tenant-section-description",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-default-tenant-section-description",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:profile-outbox/profile-default-tenant-section-body",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-default-tenant-label",
+      "to": "part:shadcn:label",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-default-tenant-label",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:profile-outbox/profile-default-tenant-select",
+      "to": "part:shadcn:select",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-default-tenant-select",
+      "to": "derive:account-view",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:profile-outbox/profile-default-tenant-select",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → defaultTenant"
+    },
+    {
+      "from": "node:profile-outbox/profile-default-tenant-select",
+      "to": "effect:account-submit",
+      "type": "handled-by",
+      "label": "change"
+    },
+    {
+      "from": "node:profile-outbox/profile-default-tenant-trigger",
+      "to": "part:shadcn:select-trigger",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-default-tenant-trigger",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "placeholder"
+    },
+    {
+      "from": "node:profile-outbox/profile-default-tenant-options",
+      "to": "part:shadcn:select-content",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-default-tenant-options",
+      "to": "derive:account-view",
+      "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:profile-outbox/profile-default-tenant-option",
+      "to": "part:shadcn:select-item",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-default-tenant-error",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-default-tenant-error",
+      "to": "derive:account-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:profile-outbox/profile-default-tenant-error-lead",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-default-tenant-error-lead",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:profile-outbox/profile-default-tenant-error-message",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-default-tenant-error-message",
+      "to": "derive:account-view",
+      "type": "reads",
+      "label": "text"
+    },
+    {
       "from": "node:profile-outbox/profile-pat-section",
       "to": "part:shadcn:stack",
       "type": "instance-of"
@@ -33954,6 +35559,99 @@
       "to": "store:forms",
       "type": "reads",
       "label": "value"
+    },
+    {
+      "from": "node:profile-outbox/profile-token-list-title",
+      "to": "part:shadcn:heading",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-token-list-title",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:profile-outbox/profile-token-list",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-token-list",
+      "to": "derive:account-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:profile-outbox/profile-token-list",
+      "to": "derive:account-view",
+      "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:profile-outbox/profile-token-list",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "aria-label"
+    },
+    {
+      "from": "node:profile-outbox/profile-token-row",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-token-row-text",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-token-row-label",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-token-row-detail",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-token-row-expiry",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-token-revoke-btn",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-token-revoke-btn",
+      "to": "effect:confirm-open",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:profile-outbox/profile-token-revoke-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:profile-outbox/profile-token-empty",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-token-empty",
+      "to": "derive:account-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:profile-outbox/profile-token-empty",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
     },
     {
       "from": "node:profile-outbox/profile-outbox-section",
@@ -34140,6 +35838,89 @@
       "from": "node:profile-outbox/profile-session-section-body",
       "to": "part:shadcn:stack",
       "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-session-list",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-session-list",
+      "to": "derive:account-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:profile-outbox/profile-session-list",
+      "to": "derive:account-view",
+      "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:profile-outbox/profile-session-list",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "aria-label"
+    },
+    {
+      "from": "node:profile-outbox/profile-session-row",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-session-row-text",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-session-row-name",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-session-row-detail",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-session-revoke-btn",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-session-revoke-btn",
+      "to": "effect:confirm-open",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:profile-outbox/profile-session-revoke-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:profile-outbox/profile-session-revoke-others-btn",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-session-revoke-others-btn",
+      "to": "derive:account-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:profile-outbox/profile-session-revoke-others-btn",
+      "to": "effect:confirm-open",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:profile-outbox/profile-session-revoke-others-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
     },
     {
       "from": "node:profile-outbox/profile-logout-btn",

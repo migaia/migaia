@@ -56,6 +56,773 @@
             ]
           },
           {
+            "id": "profile-account-section",
+            "part": "shadcn:stack",
+            "className": "ts-set-sec",
+            "props": {
+              "gap": "0"
+            },
+            "children": [
+              {
+                "id": "profile-account-section-intro",
+                "part": "shadcn:stack",
+                "props": {
+                  "gap": "0"
+                },
+                "children": [
+                  {
+                    "id": "profile-account-section-title",
+                    "part": "shadcn:heading",
+                    "props": {
+                      "level": "3",
+                      "text": {
+                        "$t": "console:account.profileTitle"
+                      }
+                    }
+                  },
+                  {
+                    "id": "profile-account-section-description",
+                    "part": "shadcn:text",
+                    "className": "ts-set-desc",
+                    "props": {
+                      "text": {
+                        "$t": "console:account.profileDesc"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "profile-account-section-body",
+                "part": "shadcn:stack",
+                "props": {
+                  "gap": "0"
+                },
+                "children": [
+                  {
+                    "id": "profile-name-form",
+                    "part": "console-form-box",
+                    "className": "ts-form",
+                    "on": {
+                      "submit": {
+                        "steps": [
+                          {
+                            "effect": "account-submit",
+                            "args": {
+                              "action": "saveProfile"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "profile-name",
+                        "part": "console-auth-field",
+                        "props": {
+                          "fieldId": "profile-name",
+                          "label": {
+                            "$t": "console:account.nameLabel"
+                          },
+                          "autoComplete": "name"
+                        },
+                        "bind": {
+                          "value": {
+                            "derive": "account-view",
+                            "select": "profileName"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "profileName"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "profile-email-current",
+                        "part": "console-auth-field",
+                        "props": {
+                          "fieldId": "profile-email-current",
+                          "label": {
+                            "$t": "console:account.emailLabel"
+                          },
+                          "disabled": true
+                        },
+                        "bind": {
+                          "value": {
+                            "derive": "account-view",
+                            "select": "email"
+                          }
+                        }
+                      },
+                      {
+                        "id": "profile-name-form-error",
+                        "part": "shadcn:stack",
+                        "className": "ts-alert",
+                        "when": {
+                          "derive": "account-view",
+                          "select": "errorSaveProfile"
+                        },
+                        "aria": {
+                          "role": "alert"
+                        },
+                        "props": {
+                          "direction": "row",
+                          "gap": "3",
+                          "align": "start"
+                        },
+                        "children": [
+                          {
+                            "id": "profile-name-form-error-lead",
+                            "part": "shadcn:text",
+                            "className": "ts-alert-lead",
+                            "props": {
+                              "text": {
+                                "$t": "console:common.alertLead"
+                              }
+                            }
+                          },
+                          {
+                            "id": "profile-name-form-error-message",
+                            "part": "shadcn:text",
+                            "props": {
+                              "variant": "inherit"
+                            },
+                            "bind": {
+                              "text": {
+                                "derive": "account-view",
+                                "select": "errorSaveProfile"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "profile-name-form-submit",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:account.saveProfileBtn"
+                          },
+                          "variant": "default",
+                          "type": "submit",
+                          "testId": "profile-name-form-submit"
+                        },
+                        "bind": {
+                          "ariaBusy": {
+                            "derive": "account-view",
+                            "select": "busySaveProfile"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "profile-email-section",
+            "part": "shadcn:stack",
+            "className": "ts-set-sec",
+            "props": {
+              "gap": "0"
+            },
+            "children": [
+              {
+                "id": "profile-email-section-intro",
+                "part": "shadcn:stack",
+                "props": {
+                  "gap": "0"
+                },
+                "children": [
+                  {
+                    "id": "profile-email-section-title",
+                    "part": "shadcn:heading",
+                    "props": {
+                      "level": "3",
+                      "text": {
+                        "$t": "console:account.emailTitle"
+                      }
+                    }
+                  },
+                  {
+                    "id": "profile-email-section-description",
+                    "part": "shadcn:text",
+                    "className": "ts-set-desc",
+                    "props": {
+                      "text": {
+                        "$t": "console:account.emailDesc"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "profile-email-section-body",
+                "part": "shadcn:stack",
+                "props": {
+                  "gap": "0"
+                },
+                "children": [
+                  {
+                    "id": "profile-email-form",
+                    "part": "console-form-box",
+                    "className": "ts-form",
+                    "on": {
+                      "submit": {
+                        "steps": [
+                          {
+                            "effect": "account-submit",
+                            "args": {
+                              "action": "changeEmail"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "profile-new-email",
+                        "part": "console-auth-field",
+                        "props": {
+                          "fieldId": "profile-new-email",
+                          "label": {
+                            "$t": "console:account.newEmailLabel"
+                          },
+                          "type": "email",
+                          "autoComplete": "email",
+                          "placeholder": {
+                            "$t": "console:account.newEmailExample"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "newEmail"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "newEmail"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "profile-email-password",
+                        "part": "console-auth-field",
+                        "props": {
+                          "fieldId": "profile-email-password",
+                          "label": {
+                            "$t": "console:account.currentPasswordLabel"
+                          },
+                          "type": "password",
+                          "autoComplete": "current-password"
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "emailPassword"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "emailPassword"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "profile-email-form-error",
+                        "part": "shadcn:stack",
+                        "className": "ts-alert",
+                        "when": {
+                          "derive": "account-view",
+                          "select": "errorChangeEmail"
+                        },
+                        "aria": {
+                          "role": "alert"
+                        },
+                        "props": {
+                          "direction": "row",
+                          "gap": "3",
+                          "align": "start"
+                        },
+                        "children": [
+                          {
+                            "id": "profile-email-form-error-lead",
+                            "part": "shadcn:text",
+                            "className": "ts-alert-lead",
+                            "props": {
+                              "text": {
+                                "$t": "console:common.alertLead"
+                              }
+                            }
+                          },
+                          {
+                            "id": "profile-email-form-error-message",
+                            "part": "shadcn:text",
+                            "props": {
+                              "variant": "inherit"
+                            },
+                            "bind": {
+                              "text": {
+                                "derive": "account-view",
+                                "select": "errorChangeEmail"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "profile-email-form-submit",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:account.changeEmailBtn"
+                          },
+                          "variant": "default",
+                          "type": "submit",
+                          "testId": "profile-email-form-submit"
+                        },
+                        "bind": {
+                          "ariaBusy": {
+                            "derive": "account-view",
+                            "select": "busyChangeEmail"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "profile-password-section",
+            "part": "shadcn:stack",
+            "className": "ts-set-sec",
+            "props": {
+              "gap": "0"
+            },
+            "children": [
+              {
+                "id": "profile-password-section-intro",
+                "part": "shadcn:stack",
+                "props": {
+                  "gap": "0"
+                },
+                "children": [
+                  {
+                    "id": "profile-password-section-title",
+                    "part": "shadcn:heading",
+                    "props": {
+                      "level": "3",
+                      "text": {
+                        "$t": "console:account.passwordTitle"
+                      }
+                    }
+                  },
+                  {
+                    "id": "profile-password-section-description",
+                    "part": "shadcn:text",
+                    "className": "ts-set-desc",
+                    "props": {
+                      "text": {
+                        "$t": "console:account.passwordDesc"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "profile-password-section-body",
+                "part": "shadcn:stack",
+                "props": {
+                  "gap": "0"
+                },
+                "children": [
+                  {
+                    "id": "profile-password-form",
+                    "part": "console-form-box",
+                    "className": "ts-form",
+                    "on": {
+                      "submit": {
+                        "steps": [
+                          {
+                            "effect": "account-submit",
+                            "args": {
+                              "action": "changePassword"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "profile-current-password",
+                        "part": "console-auth-field",
+                        "props": {
+                          "fieldId": "profile-current-password",
+                          "label": {
+                            "$t": "console:account.currentPasswordLabel"
+                          },
+                          "type": "password",
+                          "autoComplete": "current-password"
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "currentPassword"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "currentPassword"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "profile-new-password",
+                        "part": "console-auth-field",
+                        "props": {
+                          "fieldId": "profile-new-password",
+                          "label": {
+                            "$t": "console:account.newPasswordLabel"
+                          },
+                          "type": "password",
+                          "autoComplete": "new-password"
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "newPassword"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "newPassword"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "profile-confirm-password",
+                        "part": "console-auth-field",
+                        "props": {
+                          "fieldId": "profile-confirm-password",
+                          "label": {
+                            "$t": "console:account.confirmPasswordLabel"
+                          },
+                          "type": "password",
+                          "autoComplete": "new-password"
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "confirmPassword"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "confirmPassword"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "profile-password-form-error",
+                        "part": "shadcn:stack",
+                        "className": "ts-alert",
+                        "when": {
+                          "derive": "account-view",
+                          "select": "errorChangePassword"
+                        },
+                        "aria": {
+                          "role": "alert"
+                        },
+                        "props": {
+                          "direction": "row",
+                          "gap": "3",
+                          "align": "start"
+                        },
+                        "children": [
+                          {
+                            "id": "profile-password-form-error-lead",
+                            "part": "shadcn:text",
+                            "className": "ts-alert-lead",
+                            "props": {
+                              "text": {
+                                "$t": "console:common.alertLead"
+                              }
+                            }
+                          },
+                          {
+                            "id": "profile-password-form-error-message",
+                            "part": "shadcn:text",
+                            "props": {
+                              "variant": "inherit"
+                            },
+                            "bind": {
+                              "text": {
+                                "derive": "account-view",
+                                "select": "errorChangePassword"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "profile-password-form-submit",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:account.changePasswordBtn"
+                          },
+                          "variant": "default",
+                          "type": "submit",
+                          "testId": "profile-password-form-submit"
+                        },
+                        "bind": {
+                          "ariaBusy": {
+                            "derive": "account-view",
+                            "select": "busyChangePassword"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "profile-default-tenant-section",
+            "part": "shadcn:stack",
+            "className": "ts-set-sec",
+            "props": {
+              "gap": "0"
+            },
+            "children": [
+              {
+                "id": "profile-default-tenant-section-intro",
+                "part": "shadcn:stack",
+                "props": {
+                  "gap": "0"
+                },
+                "children": [
+                  {
+                    "id": "profile-default-tenant-section-title",
+                    "part": "shadcn:heading",
+                    "props": {
+                      "level": "3",
+                      "text": {
+                        "$t": "console:account.defaultTenantTitle"
+                      }
+                    }
+                  },
+                  {
+                    "id": "profile-default-tenant-section-description",
+                    "part": "shadcn:text",
+                    "className": "ts-set-desc",
+                    "props": {
+                      "text": {
+                        "$t": "console:account.defaultTenantDesc"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "profile-default-tenant-section-body",
+                "part": "shadcn:stack",
+                "props": {
+                  "gap": "0"
+                },
+                "children": [
+                  {
+                    "id": "profile-default-tenant-label",
+                    "part": "shadcn:label",
+                    "props": {
+                      "text": {
+                        "$t": "console:account.defaultTenantLabel"
+                      },
+                      "htmlFor": "profile-default-tenant-trigger"
+                    }
+                  },
+                  {
+                    "id": "profile-default-tenant-select",
+                    "part": "shadcn:select",
+                    "bind": {
+                      "value": {
+                        "derive": "account-view",
+                        "select": "defaultTenant"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "forms",
+                              "select": "defaultTenant"
+                            },
+                            "value": {
+                              "$event": true
+                            }
+                          },
+                          {
+                            "effect": "account-submit",
+                            "args": {
+                              "action": "setDefaultTenant"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "profile-default-tenant-trigger",
+                        "part": "shadcn:select-trigger",
+                        "props": {
+                          "placeholder": {
+                            "$t": "console:account.defaultTenantNone"
+                          },
+                          "id": "profile-default-tenant-trigger",
+                          "testId": "profile-default-tenant-select"
+                        }
+                      },
+                      {
+                        "id": "profile-default-tenant-options",
+                        "part": "shadcn:select-content",
+                        "template": {
+                          "rows": {
+                            "derive": "account-view",
+                            "select": "tenantOptions"
+                          },
+                          "itemKey": "id"
+                        },
+                        "children": [
+                          {
+                            "id": "profile-default-tenant-option",
+                            "part": "shadcn:select-item",
+                            "bind": {
+                              "value": {
+                                "$item": "id"
+                              },
+                              "text": {
+                                "$item": "label"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "profile-default-tenant-error",
+                    "part": "shadcn:stack",
+                    "className": "ts-alert",
+                    "when": {
+                      "derive": "account-view",
+                      "select": "errorSetDefaultTenant"
+                    },
+                    "aria": {
+                      "role": "alert"
+                    },
+                    "props": {
+                      "direction": "row",
+                      "gap": "3",
+                      "align": "start"
+                    },
+                    "children": [
+                      {
+                        "id": "profile-default-tenant-error-lead",
+                        "part": "shadcn:text",
+                        "className": "ts-alert-lead",
+                        "props": {
+                          "text": {
+                            "$t": "console:common.alertLead"
+                          }
+                        }
+                      },
+                      {
+                        "id": "profile-default-tenant-error-message",
+                        "part": "shadcn:text",
+                        "props": {
+                          "variant": "inherit"
+                        },
+                        "bind": {
+                          "text": {
+                            "derive": "account-view",
+                            "select": "errorSetDefaultTenant"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
             "id": "profile-pat-section",
             "part": "shadcn:stack",
             "className": "ts-set-sec",
@@ -187,7 +954,14 @@
                           {
                             "id": "profile-pat-access-segment",
                             "part": "shadcn:segment",
-                            "bind": { "value": { "$item": "id" }, "text": { "$item": "label" } }
+                            "bind": {
+                              "value": {
+                                "$item": "id"
+                              },
+                              "text": {
+                                "$item": "label"
+                              }
+                            }
                           }
                         ]
                       },
@@ -239,6 +1013,144 @@
                         }
                       }
                     ]
+                  },
+                  {
+                    "id": "profile-token-list-title",
+                    "part": "shadcn:heading",
+                    "props": {
+                      "level": "4",
+                      "text": {
+                        "$t": "console:account.tokensListTitle"
+                      }
+                    },
+                    "className": "mt-6"
+                  },
+                  {
+                    "id": "profile-token-list",
+                    "part": "shadcn:stack",
+                    "className": "member-list",
+                    "when": {
+                      "derive": "account-view",
+                      "select": "hasTokens"
+                    },
+                    "props": {
+                      "gap": "0"
+                    },
+                    "aria": {
+                      "role": "list",
+                      "label": {
+                        "$t": "console:account.tokensListTitle"
+                      }
+                    },
+                    "template": {
+                      "rows": {
+                        "derive": "account-view",
+                        "select": "tokenRows"
+                      },
+                      "itemKey": "id"
+                    },
+                    "children": [
+                      {
+                        "id": "profile-token-row",
+                        "part": "shadcn:stack",
+                        "className": "member-row px-[14px] py-[10px] border-b border-[var(--line-soft)]",
+                        "props": {
+                          "direction": "row",
+                          "align": "center",
+                          "justify": "between",
+                          "gap": "4"
+                        },
+                        "aria": {
+                          "role": "listitem"
+                        },
+                        "children": [
+                          {
+                            "id": "profile-token-row-text",
+                            "part": "shadcn:stack",
+                            "props": {
+                              "gap": "0"
+                            },
+                            "children": [
+                              {
+                                "id": "profile-token-row-label",
+                                "part": "shadcn:text",
+                                "bind": {
+                                  "text": {
+                                    "$item": "label"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "profile-token-row-detail",
+                                "part": "shadcn:text",
+                                "className": "ts-set-desc",
+                                "bind": {
+                                  "text": {
+                                    "$item": "access"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "profile-token-row-expiry",
+                                "part": "shadcn:text",
+                                "className": "ts-set-desc",
+                                "bind": {
+                                  "text": {
+                                    "$item": "detail"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "profile-token-revoke-btn",
+                            "part": "console-action-btn",
+                            "props": {
+                              "label": {
+                                "$t": "console:account.revokeTokenBtn"
+                              },
+                              "variant": "ghost",
+                              "size": "sm",
+                              "testId": "profile-token-revoke-btn"
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "effect": "confirm-open",
+                                    "args": {
+                                      "kind": "revokeToken",
+                                      "value": {
+                                        "$item": "id"
+                                      },
+                                      "name": {
+                                        "$item": "label"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "profile-token-empty",
+                    "part": "shadcn:text",
+                    "className": "ts-set-desc",
+                    "when": {
+                      "$not": {
+                        "derive": "account-view",
+                        "select": "hasTokens"
+                      }
+                    },
+                    "props": {
+                      "text": {
+                        "$t": "console:account.tokensEmpty"
+                      }
+                    }
                   }
                 ]
               }
@@ -451,7 +1363,7 @@
                     "props": {
                       "level": "3",
                       "text": {
-                        "$t": "console:profile.sessionTitle"
+                        "$t": "console:account.sessionsTitle"
                       }
                     }
                   },
@@ -461,7 +1373,7 @@
                     "className": "ts-set-desc",
                     "props": {
                       "text": {
-                        "$t": "console:profile.sessionDesc"
+                        "$t": "console:account.sessionsDesc"
                       }
                     }
                   }
@@ -474,6 +1386,137 @@
                   "gap": "0"
                 },
                 "children": [
+                  {
+                    "id": "profile-session-list",
+                    "part": "shadcn:stack",
+                    "className": "member-list",
+                    "when": {
+                      "derive": "account-view",
+                      "select": "hasSessions"
+                    },
+                    "props": {
+                      "gap": "0"
+                    },
+                    "aria": {
+                      "role": "list",
+                      "label": {
+                        "$t": "console:account.sessionsTitle"
+                      }
+                    },
+                    "template": {
+                      "rows": {
+                        "derive": "account-view",
+                        "select": "sessionRows"
+                      },
+                      "itemKey": "id"
+                    },
+                    "children": [
+                      {
+                        "id": "profile-session-row",
+                        "part": "shadcn:stack",
+                        "className": "member-row px-[14px] py-[10px] border-b border-[var(--line-soft)]",
+                        "props": {
+                          "direction": "row",
+                          "align": "center",
+                          "justify": "between",
+                          "gap": "4"
+                        },
+                        "aria": {
+                          "role": "listitem"
+                        },
+                        "children": [
+                          {
+                            "id": "profile-session-row-text",
+                            "part": "shadcn:stack",
+                            "props": {
+                              "gap": "0"
+                            },
+                            "children": [
+                              {
+                                "id": "profile-session-row-name",
+                                "part": "shadcn:text",
+                                "bind": {
+                                  "text": {
+                                    "$item": "name"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "profile-session-row-detail",
+                                "part": "shadcn:text",
+                                "className": "ts-set-desc",
+                                "bind": {
+                                  "text": {
+                                    "$item": "detail"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "profile-session-revoke-btn",
+                            "part": "console-action-btn",
+                            "when": {
+                              "$item": "canRevoke"
+                            },
+                            "props": {
+                              "label": {
+                                "$t": "console:account.revokeSessionBtn"
+                              },
+                              "variant": "ghost",
+                              "size": "sm",
+                              "testId": "profile-session-revoke-btn"
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "effect": "confirm-open",
+                                    "args": {
+                                      "kind": "revokeSession",
+                                      "value": {
+                                        "$item": "publicId"
+                                      },
+                                      "name": {
+                                        "$item": "revokeName"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "profile-session-revoke-others-btn",
+                    "part": "console-action-btn",
+                    "when": {
+                      "derive": "account-view",
+                      "select": "hasOtherSessions"
+                    },
+                    "props": {
+                      "label": {
+                        "$t": "console:account.revokeOthersBtn"
+                      },
+                      "variant": "secondary",
+                      "testId": "profile-session-revoke-others-btn"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "confirm-open",
+                            "args": {
+                              "kind": "revokeOtherSessions"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
                   {
                     "id": "profile-logout-btn",
                     "part": "console-action-btn",

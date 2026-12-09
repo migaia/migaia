@@ -15,6 +15,8 @@ export const initialCatalog = {
   materials: [] as readonly unknown[],
   builds: [] as readonly unknown[],
   outbox: [] as readonly unknown[],
+  sessions: [] as readonly unknown[],
+  personalTokens: [] as readonly unknown[],
   audit: [] as readonly unknown[],
   projectMap: null as unknown,
   nodeDetail: null as unknown,

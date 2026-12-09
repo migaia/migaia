@@ -86,6 +86,18 @@ export default defineProjectConfig({
         skipOnErrorResult: true
       },
       {
+        resource: 'catalog.sessions',
+        store: 'catalog',
+        field: 'sessions',
+        skipOnErrorResult: true
+      },
+      {
+        resource: 'catalog.personalTokens',
+        store: 'catalog',
+        field: 'personalTokens',
+        skipOnErrorResult: true
+      },
+      {
         resource: 'catalog.audit',
         store: 'catalog',
         field: 'audit',

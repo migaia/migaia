@@ -15,7 +15,13 @@ export const ConfirmKind = {
   /** Promotes the open project's `promoteFromEnv` build into `promoteToEnv`. */
   promote: 'promote',
   /** Rolls the open project's `rollbackEnv` back to its previous build. */
-  rollback: 'rollback'
+  rollback: 'rollback',
+  /** Signs out the signed-in user's session whose public id is `confirmTarget`. */
+  revokeSession: 'revokeSession',
+  /** Signs out every session of the signed-in user except the current one. */
+  revokeOtherSessions: 'revokeOtherSessions',
+  /** Revokes the signed-in user's personal token `confirmTarget` (a token id). */
+  revokeToken: 'revokeToken'
 } as const
 
 export type ConfirmKind = keyof typeof ConfirmKind

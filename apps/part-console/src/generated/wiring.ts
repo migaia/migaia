@@ -31,6 +31,8 @@ import {
   fetchMaterials as op_catalog_materials,
   fetchBuilds as op_catalog_builds,
   fetchOutbox as op_catalog_outbox,
+  fetchSessions as op_catalog_sessions,
+  fetchPersonalTokens as op_catalog_personalTokens,
   fetchAudit as op_catalog_audit,
   fetchProjectMap as op_catalog_projectMap,
   fetchAssets as op_catalog_assets,
@@ -45,6 +47,7 @@ import { useSelect } from '@migaia/part-plugin-react/runtime'
 import { computeHomeView as compute_home_view } from '../../metadata/derives/home-view.ts'
 import { computeWorkspaceView as compute_workspace_view } from '../../metadata/derives/workspace-view.ts'
 import { computeWorkspaceWizardView as compute_workspace_wizard_view } from '../../metadata/derives/workspace-wizard-view.ts'
+import { computeAccountView as compute_account_view } from '../../metadata/derives/account-view.ts'
 import { computeMembersOutboxView as compute_members_outbox_view } from '../../metadata/derives/members-outbox-view.ts'
 import { computeProjectView as compute_project_view } from '../../metadata/derives/project-view.ts'
 import { computeProjectMapView as compute_project_map_view } from '../../metadata/derives/project-map-view.ts'
@@ -83,7 +86,9 @@ import { runProjectArchive as effect_project_archive } from '../../metadata/effe
 import { runProjectDelete as effect_project_delete } from '../../metadata/effects/project-delete.ts'
 import { runSelectTenant as effect_select_tenant } from '../../metadata/effects/select-tenant.ts'
 import { runAuthLogout as effect_auth_logout } from '../../metadata/effects/auth-logout.ts'
+import { runAccountSubmit as effect_account_submit } from '../../metadata/effects/account-submit.ts'
 import { runAuthCreatePat as effect_auth_create_pat } from '../../metadata/effects/auth-create-pat.ts'
+import { runConfirmOpen as effect_confirm_open } from '../../metadata/effects/confirm-open.ts'
 import { runSyncProjectGovernance as effect_sync_project_governance } from '../../metadata/effects/sync-project-governance.ts'
 import { runOpenLinkFolder as effect_open_link_folder } from '../../metadata/effects/open-link-folder.ts'
 import { runEnqueueBuild as effect_enqueue_build } from '../../metadata/effects/enqueue-build.ts'
@@ -103,7 +108,6 @@ import { runAuthAcceptInvite as effect_auth_accept_invite } from '../../metadata
 import { runHistoryOpenRestore as effect_history_open_restore } from '../../metadata/effects/history-open-restore.ts'
 import { runHistorySave as effect_history_save } from '../../metadata/effects/history-save.ts'
 import { runHistoryRestore as effect_history_restore } from '../../metadata/effects/history-restore.ts'
-import { runConfirmOpen as effect_confirm_open } from '../../metadata/effects/confirm-open.ts'
 import { runOpenBuildLog as effect_open_build_log } from '../../metadata/effects/open-build-log.ts'
 import { runOpenEditRole as effect_open_edit_role } from '../../metadata/effects/open-edit-role.ts'
 import { runOpenEditGrant as effect_open_edit_grant } from '../../metadata/effects/open-edit-grant.ts'
@@ -213,6 +217,12 @@ export const read_catalog_builds = new ResourceRead('catalog.builds', (opCtx) =>
 export const read_catalog_outbox = new ResourceRead('catalog.outbox', (opCtx) =>
   callReadOp(op_catalog_outbox, opCtx)
 )
+export const read_catalog_sessions = new ResourceRead('catalog.sessions', (opCtx) =>
+  callReadOp(op_catalog_sessions, opCtx)
+)
+export const read_catalog_personalTokens = new ResourceRead('catalog.personalTokens', (opCtx) =>
+  callReadOp(op_catalog_personalTokens, opCtx)
+)
 export const read_catalog_audit = new ResourceRead('catalog.audit', (opCtx) =>
   callReadOp(op_catalog_audit, opCtx)
 )
@@ -237,6 +247,8 @@ export const resource_catalog = {
   materials: () => callReadOp(op_catalog_materials, createOpContext()),
   builds: () => callReadOp(op_catalog_builds, createOpContext()),
   outbox: () => callReadOp(op_catalog_outbox, createOpContext()),
+  sessions: () => callReadOp(op_catalog_sessions, createOpContext()),
+  personalTokens: () => callReadOp(op_catalog_personalTokens, createOpContext()),
   audit: () => callReadOp(op_catalog_audit, createOpContext()),
   projectMap: () => callReadOp(op_catalog_projectMap, createOpContext()),
   assets: () => callReadOp(op_catalog_assets, createOpContext()),
@@ -255,6 +267,8 @@ export const resource_catalog = {
         read_catalog_materials,
         read_catalog_builds,
         read_catalog_outbox,
+        read_catalog_sessions,
+        read_catalog_personalTokens,
         read_catalog_audit,
         read_catalog_projectMap,
         read_catalog_assets,
@@ -277,6 +291,8 @@ export const resource_catalog = {
         read_catalog_materials,
         read_catalog_builds,
         read_catalog_outbox,
+        read_catalog_sessions,
+        read_catalog_personalTokens,
         read_catalog_audit,
         read_catalog_projectMap,
         read_catalog_assets,
@@ -302,6 +318,8 @@ export const resource_catalog = {
         read_catalog_materials,
         read_catalog_builds,
         read_catalog_outbox,
+        read_catalog_sessions,
+        read_catalog_personalTokens,
         read_catalog_audit,
         read_catalog_projectMap,
         read_catalog_assets,
@@ -316,11 +334,12 @@ export const resource_catalog = {
     void read_catalog_shelvedProjects.refetch()
     void read_catalog_members.refetch()
     void read_catalog_invites.refetch()
-    void read_catalog_invites.refetch()
     void read_catalog_presets.refetch()
     void read_catalog_materials.refetch()
     void read_catalog_builds.refetch()
     void read_catalog_outbox.refetch()
+    void read_catalog_sessions.refetch()
+    void read_catalog_personalTokens.refetch()
     void read_catalog_audit.refetch()
     void read_catalog_projectMap.refetch()
     void read_catalog_assets.refetch()
@@ -341,6 +360,8 @@ export const resource_catalog = {
         read_catalog_materials,
         read_catalog_builds,
         read_catalog_outbox,
+        read_catalog_sessions,
+        read_catalog_personalTokens,
         read_catalog_audit,
         read_catalog_projectMap,
         read_catalog_assets,
@@ -361,6 +382,8 @@ export const resource_catalog = {
     read_catalog_materials.abort()
     read_catalog_builds.abort()
     read_catalog_outbox.abort()
+    read_catalog_sessions.abort()
+    read_catalog_personalTokens.abort()
     read_catalog_audit.abort()
     read_catalog_projectMap.abort()
     read_catalog_assets.abort()
@@ -452,6 +475,27 @@ export function useDerive_workspace_wizard_view(params?: Readonly<Record<string,
             params
           ),
     [read_session, read_ui, read_catalog, read_forms, params]
+  )
+}
+const sharedDerive_account_view = new SharedDeriveResult()
+export function useDerive_account_view(params?: Readonly<Record<string, unknown>>) {
+  const read_session = useSelect(store_session, selectIdentity)
+  const ctxStore_forms = useStore_forms()
+  const read_forms = useSelect(ctxStore_forms, selectIdentity)
+  const read_catalog = useSelect(store_catalog, selectIdentity)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_account_view.read(
+            [read_session, read_forms, read_catalog],
+            { session: read_session, forms: read_forms, catalog: read_catalog },
+            compute_account_view as any
+          )
+        : (compute_account_view as any)(
+            { session: read_session, forms: read_forms, catalog: read_catalog },
+            params
+          ),
+    [read_session, read_forms, read_catalog, params]
   )
 }
 const sharedDerive_members_outbox_view = new SharedDeriveResult()
@@ -1266,6 +1310,19 @@ export const run_auth_logout = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
+export const run_account_submit = (
+  detail: unknown,
+  scoped: { readonly forms: Store<IState_forms> },
+  signal?: AbortSignal
+) => {
+  return effect_account_submit({
+    detail: detail as never,
+    stores: { session: store_session, forms: scoped['forms'], catalog: store_catalog },
+    resources: { catalog: resource_catalog } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
 export const run_auth_create_pat = (
   detail: unknown,
   scoped: { readonly forms: Store<IState_forms> },
@@ -1275,6 +1332,15 @@ export const run_auth_create_pat = (
     detail: detail as never,
     stores: { session: store_session, forms: scoped['forms'] },
     resources: { catalog: resource_catalog } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_confirm_open = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_confirm_open({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
     raise: raiseAppError,
     signal
   })
@@ -1466,15 +1532,6 @@ export const run_history_restore = (detail?: unknown, signal?: AbortSignal) => {
     detail: detail as never,
     stores: { session: store_session, ui: store_ui },
     resources: { catalog: resource_catalog } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_confirm_open = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_confirm_open({
-    detail: detail as never,
-    stores: { ui: store_ui },
-    resources: {} as never,
     raise: raiseAppError,
     signal
   })

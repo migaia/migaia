@@ -3,6 +3,7 @@
  * session, so the effect enters the console like a login does.
  */
 import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
+import { passwordLengthError } from '../helpers/account-rules.ts'
 import { failAction, focusFieldById, type IMutableStore } from '../helpers/action-utils.ts'
 import { enterSignedIn } from '../helpers/auth-utils.ts'
 import {
@@ -43,7 +44,7 @@ export async function runAuthReset(ctx: IAuthResetCtx): Promise<void> {
   const token = String(s.resetToken ?? '').trim()
   const password = String(s.resetPassword ?? '')
   const tokenErr = token === '' ? tConsole(locale, 'auth.errTokenRequired') : ''
-  const passErr = password.length < 8 ? tConsole(locale, 'auth.errSignupPasswordShort') : ''
+  const passErr = passwordLengthError(locale, password)
   ctx.stores.session.setField('resetTokenError', tokenErr)
   ctx.stores.session.setField('resetPasswordError', passErr)
   if (tokenErr !== '' || passErr !== '') {

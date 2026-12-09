@@ -21,10 +21,18 @@ const SESSION_EXPIRED_CODES: ReadonlySet<string> = new Set([
   'HTTP_401'
 ])
 
+/**
+ * Whether refusal `errCode` of `path` means the browser session is gone (a 401 without a code reads
+ * as `HTTP_401`). A 401 with another code, such as a wrong current password on the profile page,
+ * refuses only that request.
+ */
+export function isSessionLoss(path: string, errCode: string): boolean {
+  return !PUBLIC_AUTH_ENDPOINTS.has(path) && SESSION_EXPIRED_CODES.has(errCode)
+}
+
 /** Redirects protected console routes back to `/login` when the session is missing or expired. */
-function redirectOnExpiredSession(path: string, status: number, errCode: string): void {
-  if (PUBLIC_AUTH_ENDPOINTS.has(path)) return
-  if (status !== 401 && !SESSION_EXPIRED_CODES.has(errCode)) return
+function redirectOnExpiredSession(path: string, errCode: string): void {
+  if (!isSessionLoss(path, errCode)) return
   if (typeof globalThis.location !== 'object') return
   const p = globalThis.location.pathname
   if (
@@ -40,9 +48,20 @@ function redirectOnExpiredSession(path: string, status: number, errCode: string)
   navigateTo('/login')
 }
 
-/** Catalog command names that require an `idempotencyKey` inside `{ input }`. */
-const IDEMPOTENT_COMMANDS: ReadonlySet<string> = new Set([
+/**
+ * Catalog command names that require an `idempotencyKey` inside `{ input }`. Kept by hand so the
+ * bundle does not carry every command schema; `test/keyed-commands.test.ts` checks it against the
+ * contract.
+ */
+export const IDEMPOTENT_COMMANDS: ReadonlySet<string> = new Set([
   'auth.logout',
+  'auth.updateProfile',
+  'auth.requestEmailChange',
+  'auth.changePassword',
+  'auth.setDefaultTenant',
+  'auth.revokeSession',
+  'auth.revokeOtherSessions',
+  'auth.revokePersonalToken',
   'org.createTenant',
   'org.renameTenant',
   'org.invite',
@@ -175,7 +194,7 @@ async function readRelayAnswer(path: string, res: Response): Promise<unknown> {
             ...(named.message !== '' ? { message: named.message } : {})
           }
     const errCode = typeof errObj.code === 'string' ? errObj.code : `HTTP_${res.status}`
-    redirectOnExpiredSession(path, res.status, errCode)
+    redirectOnExpiredSession(path, errCode)
     return { ok: false, status: res.status, error: errObj }
   }
   if (parsed !== undefined && parsed.error !== undefined) {
@@ -450,6 +469,32 @@ export async function fetchOutbox(): Promise<readonly unknown[]> {
   return unwrapArrayField(await postCommand('/api/cmd/dev.outbox', {}), 'items')
 }
 
+/** Whether the browser is on the profile page, the only page that shows account sessions and tokens. */
+function onProfilePage(): boolean {
+  return typeof globalThis.location === 'object' && globalThis.location.pathname === '/me'
+}
+
+/** Lists the signed-in user's live sessions (`auth.listSessions`); empty off the profile page. */
+export async function fetchSessions(): Promise<readonly unknown[]> {
+  if (!onProfilePage()) return []
+  return unwrapArrayField(await postCommand('/api/cmd/auth.listSessions', {}), 'items')
+}
+
+/**
+ * Lists the signed-in user's personal tokens in the organization the profile page issues them in
+ * (`auth.listPersonalTokens`); empty off the profile page or without an organization.
+ */
+export async function fetchPersonalTokens(): Promise<readonly unknown[]> {
+  if (!onProfilePage()) return []
+  /** Organization the tokens belong to. */
+  const tenant = readLastTenant()
+  if (tenant === '') return []
+  return unwrapArrayField(
+    await postCommand(`/api/t/${encodeURIComponent(tenant)}/cmd/auth.listPersonalTokens`, {}),
+    'items'
+  )
+}
+
 /** Lists tenant/project audit entries (`audit.list`). */
 export async function fetchAudit(params?: {
   readonly tenant?: string
@@ -709,6 +754,8 @@ export default defineResource({
     materials: 'fetchMaterials',
     builds: 'fetchBuilds',
     outbox: 'fetchOutbox',
+    sessions: 'fetchSessions',
+    personalTokens: 'fetchPersonalTokens',
     audit: 'fetchAudit',
     projectMap: 'fetchProjectMap',
     assets: 'fetchAssets',
@@ -730,6 +777,8 @@ export default defineResource({
     materials: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     builds: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     outbox: { input: 'catalog-scope-query', output: 'catalog-list-result' },
+    sessions: { input: 'catalog-scope-query', output: 'catalog-list-result' },
+    personalTokens: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     audit: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     projectMap: { input: 'catalog-scope-query', output: 'catalog-map-result' },
     assets: { input: 'catalog-scope-query', output: 'catalog-list-result' },
@@ -751,6 +800,8 @@ export default defineResource({
     'materials',
     'builds',
     'outbox',
+    'sessions',
+    'personalTokens',
     'audit',
     'projectMap',
     'assets',
@@ -765,11 +816,12 @@ export default defineResource({
       'shelvedProjects',
       'members',
       'invites',
-      'invites',
       'presets',
       'materials',
       'builds',
       'outbox',
+      'sessions',
+      'personalTokens',
       'audit',
       'projectMap',
       'assets',

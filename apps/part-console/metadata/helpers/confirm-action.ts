@@ -1,6 +1,7 @@
 /** Destructive console actions behind the shared confirm dialog: what each one sends. */
 import { defineHelper } from '@migaia/part-host'
 import { projectCoords, workspaceCommandPath } from './action-utils.ts'
+import { accountRevokeRequest } from './confirm-account.ts'
 import { deliveryRequest } from './confirm-delivery.ts'
 import { ConfirmKind, type IConfirmRequest, type IConfirmState } from './confirm-kind.ts'
 import { govTarget } from './gov-target.ts'
@@ -79,6 +80,10 @@ export function confirmRequest(
     case ConfirmKind.promote:
     case ConfirmKind.rollback:
       return deliveryRequest(kind, state)
+    case ConfirmKind.revokeSession:
+    case ConfirmKind.revokeOtherSessions:
+    case ConfirmKind.revokeToken:
+      return accountRevokeRequest(kind, target, state)
   }
 }
 

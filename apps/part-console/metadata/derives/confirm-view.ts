@@ -44,6 +44,21 @@ const TEXTS: Readonly<
     title: 'delivery.rollbackConfirmTitle',
     message: 'confirm.rollbackMessage',
     label: 'builds.rollbackShort'
+  },
+  [ConfirmKind.revokeSession]: {
+    title: 'confirm.revokeSessionTitle',
+    message: 'confirm.revokeSessionMessage',
+    label: 'account.revokeSessionBtn'
+  },
+  [ConfirmKind.revokeOtherSessions]: {
+    title: 'confirm.revokeOthersTitle',
+    message: 'confirm.revokeOthersMessage',
+    label: 'account.revokeOthersBtn'
+  },
+  [ConfirmKind.revokeToken]: {
+    title: 'confirm.revokeTokenTitle',
+    message: 'confirm.revokeTokenMessage',
+    label: 'account.revokeTokenBtn'
   }
 }
 

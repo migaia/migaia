@@ -2,7 +2,7 @@
 import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import { failAction, succeedAction, type IMutableStore } from '../helpers/action-utils.ts'
-import { readLastTenant } from '../helpers/nav.ts'
+import { accountTenant } from '../helpers/nav.ts'
 import { localizeCatalogError, type ICatalogErrorEnvelope } from '../helpers/error-messages.ts'
 import { tConsole } from '../messages/console.ts'
 
@@ -25,7 +25,9 @@ type IAuthCreatePatCtx = {
 const TOKEN_LIFETIME_DAYS = 30
 
 /** Service answer to `auth.createPersonalToken`: the secret, present only in this response. */
-type ICreatePatAnswer = ICatalogErrorEnvelope & { readonly output?: { readonly token?: string } }
+type ICreatePatAnswer = ICatalogErrorEnvelope & {
+  readonly output?: { readonly id?: string; readonly token?: string }
+}
 
 /**
  * Submits `auth.createPersonalToken` for the active tenant, or the last one used when the route
@@ -37,7 +39,7 @@ export async function runAuthCreatePat(ctx: IAuthCreatePatCtx): Promise<void> {
   const f = ctx.stores.forms.get()
   const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
   /** Tenant the token belongs to. */
-  const tenant = String(s.activeTenant ?? '') || readLastTenant()
+  const tenant = accountTenant(s)
   if (tenant === '') {
     failAction(ctx.stores.session, tConsole(locale, 'profile.tokenNoTenant'))
     return
@@ -58,6 +60,7 @@ export async function runAuthCreatePat(ctx: IAuthCreatePatCtx): Promise<void> {
     return
   }
   ctx.stores.forms.setField('createdToken', String(res?.output?.token ?? ''))
+  ctx.stores.forms.setField('createdTokenId', String(res?.output?.id ?? ''))
   ctx.stores.forms.setField('tokenName', '')
   succeedAction(ctx.stores.session, tConsole(locale, 'profile.tokenCreated'))
 }

@@ -3,6 +3,7 @@
  * home.
  */
 import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
+import { passwordLengthError } from '../helpers/account-rules.ts'
 import { failAction, focusFieldById, type IMutableStore } from '../helpers/action-utils.ts'
 import {
   acquireAuthLock,
@@ -48,7 +49,7 @@ export async function runAuthLogin(ctx: IAuthLoginCtx): Promise<void> {
       : EMAIL_PATTERN.test(loginEmail)
         ? ''
         : tConsole(locale, 'auth.errEmailInvalid')
-  const passErr = loginPassword.length < 6 ? tConsole(locale, 'auth.errPasswordShort') : ''
+  const passErr = passwordLengthError(locale, loginPassword)
   ctx.stores.session.setField('loginEmailError', emailErr)
   ctx.stores.session.setField('loginPasswordError', passErr)
   if (emailErr !== '' || passErr !== '') {

@@ -47,6 +47,14 @@ export function readLastTenant(): string {
   }
 }
 
+/**
+ * Organization the profile page issues and lists personal tokens in: the active one, else the last
+ * one used (the profile route names none).
+ */
+export function accountTenant(session: Readonly<Record<string, unknown>>): string {
+  return String(session.activeTenant ?? '') || readLastTenant()
+}
+
 /** Derives a lowercase slug from any display title (ASCII or CJK). */
 export function deriveSlugFromTitle(title: string, prefix: string): string {
   const ascii = title

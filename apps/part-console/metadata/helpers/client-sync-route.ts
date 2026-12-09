@@ -24,6 +24,9 @@ const TENANT_READER_KEYS: readonly string[] = [
   'governance'
 ]
 
+/** Profile page reader keys (a fixed set of three): mail outbox, sessions and personal tokens. */
+const PROFILE_READER_KEYS = ['outbox', 'sessions', 'personalTokens'] as const
+
 /** Dialog error fields (a fixed set of three) a page change clears. */
 const DIALOG_ERROR_KEYS = ['dialogError', 'dialogNameError', 'dialogSlugError'] as const
 
@@ -38,9 +41,7 @@ export function runConsoleRouteSync(
   fetchers: IConsoleSyncFetchers,
   options?: { readonly preserveStatus?: boolean }
 ): void {
-  if (options?.preserveStatus !== true) {
-    stores.session.setField('statusMessage', '')
-  }
+  if (options?.preserveStatus !== true) stores.session.setField('statusMessage', '')
   stores.session.setField('errorMessage', '')
   stores.ui.setField('tenantQuery', '')
   // A new page shows no leftover refusal of a dialog closed on the previous one.
@@ -86,7 +87,7 @@ export function runConsoleRouteSync(
   void fetchers
     .platformIntegrations()
     .then((pl) => pl !== undefined && stores.catalog.setField('platformIntegrations', pl))
-  if (p === '/me') void readers.outbox?.refetch()
+  if (p === '/me') for (const k of PROFILE_READER_KEYS) void readers[k]?.refetch()
 }
 
 export default defineHelper({})

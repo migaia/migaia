@@ -12,6 +12,8 @@ import {
   read_catalog_materials,
   read_catalog_builds,
   read_catalog_outbox,
+  read_catalog_sessions,
+  read_catalog_personalTokens,
   read_catalog_audit,
   read_catalog_assets,
   read_catalog_history,
@@ -84,6 +86,14 @@ export function bootApp(): void {
     statusField: 'outboxStatus',
     skipOnErrorResult: true
   })
+  mirrorResourceRead(store_catalog, read_catalog_sessions, {
+    field: 'sessions',
+    skipOnErrorResult: true
+  })
+  mirrorResourceRead(store_catalog, read_catalog_personalTokens, {
+    field: 'personalTokens',
+    skipOnErrorResult: true
+  })
   mirrorResourceRead(store_catalog, read_catalog_audit, {
     field: 'audit',
     statusField: 'auditStatus',
@@ -119,6 +129,8 @@ export function bootApp(): void {
         materials: read_catalog_materials,
         builds: read_catalog_builds,
         outbox: read_catalog_outbox,
+        sessions: read_catalog_sessions,
+        personalTokens: read_catalog_personalTokens,
         audit: read_catalog_audit,
         projectMap: read_catalog_projectMap,
         assets: read_catalog_assets,

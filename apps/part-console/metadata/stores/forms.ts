@@ -39,7 +39,29 @@ export const initialConsoleForms = {
   /** Access of the next personal token: `read` or `write`. */
   tokenAccess: 'read',
   /** Secret of the token just issued; the service returns it once and the profile page shows it. */
-  createdToken: ''
+  createdToken: '',
+  /** Id of the token whose secret `createdToken` holds; revoking that token hides the secret. */
+  createdTokenId: '',
+  /** Edited display name; `null` until the user types, so the field shows the saved name. */
+  profileName: null as string | null,
+  /** New sign-in email of a pending email change. */
+  newEmail: '',
+  /** Current password proving an email change. */
+  emailPassword: '',
+  /** Current password proving a password change. */
+  currentPassword: '',
+  /** New password. */
+  newPassword: '',
+  /** New password typed again. */
+  confirmPassword: '',
+  /** Chosen default organization; empty shows the saved one. */
+  defaultTenant: '',
+  /** Account form being sent (an `AccountAction`), empty when none; disables its button. */
+  accountBusy: '',
+  /** Refusal of the last account form sent, shown inside that form; empty when none. */
+  accountError: '',
+  /** Account form (`AccountAction`) `accountError` belongs to. */
+  accountErrorFor: ''
 }
 
 export default defineStore({ initial: 'initialConsoleForms', scope: 'page' })

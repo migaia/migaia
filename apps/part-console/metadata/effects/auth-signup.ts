@@ -1,5 +1,6 @@
 /** Registers a new user via `auth.signup`, creates their initial org tenant, and navigates to it. */
 import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
+import { passwordLengthError } from '../helpers/account-rules.ts'
 import { failAction, focusFieldById, type IMutableStore } from '../helpers/action-utils.ts'
 import {
   acquireAuthLock,
@@ -49,7 +50,7 @@ export async function runAuthSignup(ctx: IAuthSignupCtx): Promise<void> {
   /** True when the user signs up to accept an invitation: that organization is the one they join. */
   const invited = String(s.pendingInvite ?? '') !== ''
   const orgErr = !invited && orgName.length === 0 ? tConsole(locale, 'auth.errOrgNameRequired') : ''
-  const passErr = password.length < 8 ? tConsole(locale, 'auth.errSignupPasswordShort') : ''
+  const passErr = passwordLengthError(locale, password)
   ctx.stores.session.setField('signupEmailError', emailErr)
   ctx.stores.session.setField('signupOrgNameError', orgErr)
   ctx.stores.session.setField('signupPasswordError', passErr)

@@ -30,8 +30,8 @@ type ICtx = {
 
 /**
  * Sends the confirmed action, busy while it runs; a press while busy is ignored. A refusal stays
- * inside the dialog. On success the dialog closes, a toast says what happened, and a deleted
- * governance asset leaves the list.
+ * inside the dialog. On success the dialog closes, a toast says what happened, a deleted governance
+ * asset leaves the list, and a revoked token's one-time secret is hidden.
  */
 export async function runConfirmRun(ctx: ICtx): Promise<void> {
   /** Session state. */
@@ -80,13 +80,16 @@ export async function runConfirmRun(ctx: ICtx): Promise<void> {
       await ctx.resources.catalog.governance({ tenant: projectCoords(s).tenant })
     )
   }
+  // The secret of the token just revoked no longer works, so the profile page stops showing it.
+  if (kind === ConfirmKind.revokeToken && ctx.stores.forms.get().createdTokenId === target)
+    ctx.stores.forms.setField('createdToken', '')
   succeedAction(ctx.stores.session, tConsole(locale, req.done))
 }
 
 export default defineEffect({
   run: 'runConfirmRun',
   reads: ['session', 'ui', 'forms'],
-  writes: ['session', 'ui', 'catalog'],
+  writes: ['session', 'ui', 'forms', 'catalog'],
   resources: ['catalog'],
   input: 'console-action-input',
   result: 'action-result'
