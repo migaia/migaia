@@ -87,6 +87,16 @@ describe('JSON material drafts', () => {
     expect(JSON.parse(source)).toEqual({ id: 'my-preset', plugins: [] })
   })
 
+  it('forgets the list text typed into the last material when another opens', () => {
+    const ctx = contextOf({
+      assetDomain: 'contract-i18n',
+      assetKindFilter: 'policy',
+      govListDraft: { field: 'requiredChecks', text: 'lint, ' }
+    })
+    runGovOpenCreate(ctx as never)
+    expect(ctx.stores.ui.get().govListDraft).toEqual({ field: '', text: '' })
+  })
+
   it('drafts a new policy with its list and yes/no fields', () => {
     const ctx = contextOf({ assetDomain: 'contract-i18n', assetKindFilter: 'policy' })
     runGovOpenCreate(ctx as never)

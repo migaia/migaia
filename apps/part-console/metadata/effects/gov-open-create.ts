@@ -41,6 +41,7 @@ export async function runGovOpenCreate(ctx: ICtx): Promise<void> {
   )
   ctx.stores.ui.setField('dialogNameError', '')
   ctx.stores.ui.setField('dialogSlugError', '')
+  ctx.stores.ui.setField('govListDraft', { field: '', text: '' })
   ctx.stores.ui.setField('govEditorOpen', true)
 }
 
