@@ -256,7 +256,7 @@ describe('A07 editor depth (phase 2)', () => {
     await expect
       .poll(
         async () => {
-          await form.locator('button').last().click()
+          await form.locator('button').last().click({ timeout: 2_000 })
           return form.locator('input[aria-invalid="true"]').count()
         },
         { timeout: 10_000 }

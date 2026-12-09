@@ -136,6 +136,30 @@ describe('row form text cells while typing', () => {
     expect(ui.unitFormCellDraft.index).toBe(-1)
   })
 
+  it('drops the typed cell when a row is removed', async () => {
+    /** Flow with a second step, removed while row 0 holds typed text. */
+    let ui: IUiState = { ...(uiInitial as IUiState), locale: 'en', unitFormCellDraft: TYPED }
+    await unitFormEdit({
+      detail: {
+        kind: 'flow',
+        id: 'refund',
+        text: JSON.stringify({ ...CONFIG, steps: { submit: {}, done: {} } }),
+        op: 'remove',
+        key: 'done'
+      },
+      stores: {
+        ui: {
+          get: () => ui,
+          update: (change: (s: IUiState) => IUiState) => {
+            ui = change(ui)
+          }
+        }
+      }
+    } as never)
+    expect(Object.keys(JSON.parse(ui.unitConfigDraft.text).steps)).toEqual(['submit'])
+    expect(ui.unitFormCellDraft.index).toBe(-1)
+  })
+
   it('keeps the typed cell when an edit that types nothing is refused', async () => {
     /** UI after the refused removal of the start step. */
     const ui = await run(
@@ -149,6 +173,9 @@ describe('row form text cells while typing', () => {
     /** Section select steps. */
     const steps = (node('unit-form-section').on as Record<string, { steps: unknown[] }>).change
       ?.steps
-    expect(JSON.stringify(steps)).toContain('"select":"unitFormCellDraft"')
+    expect(steps).toContainEqual({
+      set: { store: 'ui', select: 'unitFormCellDraft' },
+      value: uiInitial.unitFormCellDraft
+    })
   })
 })

@@ -107,7 +107,7 @@ async function readHoverPreview(page: Page): Promise<{
   view: { text: string; boxes: number }
 }> {
   const card = page.locator('[data-testid="palette-preview-card"]').last()
-  await card.waitFor({ state: 'visible', timeout: 10_000 }).catch(() => undefined)
+  await card.waitFor({ state: 'visible', timeout: 4_000 }).catch(() => undefined)
   const deadline = Date.now() + 4_000
   let frame: import('playwright').Frame | undefined
   let view = { text: '', boxes: 0 }
@@ -221,7 +221,7 @@ describe('A05 editor', () => {
         await page.mouse.move(700, 5)
         await page
           .locator('[data-testid="palette-preview-card"]')
-          .waitFor({ state: 'hidden', timeout: 10_000 })
+          .waitFor({ state: 'hidden', timeout: 2_000 })
           .catch(() => undefined)
       }
       expect(failures).toEqual([])
