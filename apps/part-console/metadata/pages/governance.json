@@ -1302,6 +1302,24 @@
                             "select": "govDraftMetaError"
                           }
                         }
+                      },
+                      {
+                        "id": "gov-structured-save-error",
+                        "part": "shadcn:text",
+                        "className": "text-xs text-[var(--danger)]",
+                        "when": {
+                          "store": "ui",
+                          "select": "dialogSlugError"
+                        },
+                        "aria": {
+                          "role": "alert"
+                        },
+                        "bind": {
+                          "text": {
+                            "store": "ui",
+                            "select": "dialogSlugError"
+                          }
+                        }
                       }
                     ]
                   },

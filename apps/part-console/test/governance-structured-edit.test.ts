@@ -285,3 +285,18 @@ describe('structured edit', () => {
     expect(String(s.ui.get().govDraftMetaError)).not.toContain('locales.en.gone')
   })
 })
+
+describe('refused save', () => {
+  it('shows its reason on the structured tab, where the save button also is', () => {
+    /** Structured tab body. */
+    const structured = findNode(governancePage(), 'gov-structured-theme-wrap')
+    /** Node of the structured tab that shows the save refusal. */
+    const shown = structured?.children?.find(
+      (c) =>
+        JSON.stringify((c as { readonly bind?: unknown }).bind ?? {}).includes(
+          '"select":"dialogSlugError"'
+        ) || JSON.stringify(c.when ?? {}).includes('"select":"dialogSlugError"')
+    )
+    expect(shown?.id).toBeDefined()
+  })
+})

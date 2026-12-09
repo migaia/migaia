@@ -49,12 +49,12 @@ const sel_ui_assetSearch = (s: IState_ui) => s.assetSearch
 const sel_ui_assetKindFilter = (s: IState_ui) => s.assetKindFilter
 const sel_ui_govDetailTab = (s: IState_ui) => s.govDetailTab
 const sel_ui_govDraftMetaError = (s: IState_ui) => s.govDraftMetaError
+const sel_ui_dialogSlugError = (s: IState_ui) => s.dialogSlugError
 const sel_ui_govDraftName = (s: IState_ui) => s.govDraftName
 const sel_ui_dialogNameError = (s: IState_ui) => s.dialogNameError
 const sel_ui_govDraftId = (s: IState_ui) => s.govDraftId
 const sel_ui_govDraftVersion = (s: IState_ui) => s.govDraftVersion
 const sel_ui_govDraftSpec = (s: IState_ui) => s.govDraftSpec
-const sel_ui_dialogSlugError = (s: IState_ui) => s.dialogSlugError
 const sel_ui_govEditorOpen = (s: IState_ui) => s.govEditorOpen
 const sel_ui_govActiveAssetName = (s: IState_ui) => s.govActiveAssetName
 const sel_ui_govActiveAssetMeta = (s: IState_ui) => s.govActiveAssetMeta
@@ -1650,6 +1650,21 @@ const Node_gov_structured_meta_error = memo(function Node_gov_structured_meta_er
   return <Part_shadcn_text text={bind_text} className={'text-xs text-[var(--danger)]'} />
 })
 
+const ATTRS_gov_structured_save_error = { role: 'alert' } as const
+/** Node "gov-structured-save-error" · part shadcn:text · pages/governance.json */
+const Node_gov_structured_save_error = memo(function Node_gov_structured_save_error() {
+  const cond_0 = useSelect(store_ui, sel_ui_dialogSlugError)
+  const bind_text = useSelect(store_ui, sel_ui_dialogSlugError)
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_text
+      text={bind_text}
+      attrs={ATTRS_gov_structured_save_error}
+      className={'text-xs text-[var(--danger)]'}
+    />
+  )
+})
+
 const ATTRS_gov_structured_theme_wrap = { 'data-testid': 'gov-structured-editor' } as const
 /** Node "gov-structured-theme-wrap" · part shadcn:stack · pages/governance.json */
 const Node_gov_structured_theme_wrap = memo(function Node_gov_structured_theme_wrap() {
@@ -1664,6 +1679,7 @@ const Node_gov_structured_theme_wrap = memo(function Node_gov_structured_theme_w
       <Node_gov_structured_errors_table />
       <Node_gov_structured_contract_table />
       <Node_gov_structured_meta_error />
+      <Node_gov_structured_save_error />
     </Part_shadcn_stack>
   )
 })

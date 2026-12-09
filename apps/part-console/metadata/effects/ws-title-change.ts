@@ -15,6 +15,8 @@ type ICtx = {
 export async function runWsTitleChange(ctx: ICtx): Promise<void> {
   const next = String(ctx.detail?.value ?? '')
   ctx.stores.ui.setField('dialogNameError', '')
+  // A refusal of the previous name (for example "already exists") no longer describes the new one.
+  ctx.stores.ui.setField('dialogError', '')
   ctx.stores.forms.setField('newWorkspaceTitle', next)
   if (!ctx.stores.ui.get().slugTouched && next.trim() !== '') {
     ctx.stores.forms.setField('newWorkspaceId', deriveSlugFromTitle(next, 'ws'))

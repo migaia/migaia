@@ -27,6 +27,9 @@ const TENANT_READER_KEYS: readonly string[] = [
 /** Profile page reader keys (a fixed set of three): mail outbox, sessions and personal tokens. */
 const PROFILE_READER_KEYS = ['outbox', 'sessions', 'personalTokens'] as const
 
+/** Session fields (a fixed set of two) holding the outcome of the last action: toast and banner. */
+const OUTCOME_KEYS = ['statusMessage', 'errorMessage'] as const
+
 /** Dialog error fields (a fixed set of three) a page change clears. */
 const DIALOG_ERROR_KEYS = ['dialogError', 'dialogNameError', 'dialogSlugError'] as const
 
@@ -41,8 +44,10 @@ export function runConsoleRouteSync(
   fetchers: IConsoleSyncFetchers,
   options?: { readonly preserveStatus?: boolean }
 ): void {
-  if (options?.preserveStatus !== true) stores.session.setField('statusMessage', '')
-  stores.session.setField('errorMessage', '')
+  // A navigation that carries an action outcome (`preserveStatus`) keeps both its success and its
+  // failure; the action itself wrote both fields, so nothing stale survives.
+  if (options?.preserveStatus !== true)
+    for (const key of OUTCOME_KEYS) stores.session.setField(key, '')
   stores.ui.setField('tenantQuery', '')
   // A new page shows no leftover refusal of a dialog closed on the previous one.
   for (const key of DIALOG_ERROR_KEYS) stores.ui.setField(key, '')

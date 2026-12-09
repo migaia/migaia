@@ -362,3 +362,39 @@ describe('create project scaffold', () => {
     expect(s.activeProject).toBe('site')
   })
 })
+
+describe('page change after an action', () => {
+  it('keeps the failure the action carries to the new page, and clears it otherwise', async () => {
+    const { runConsoleRouteSync } = await import('../metadata/helpers/client-sync-route.ts')
+    /** Session after a project was created but its starter files failed. */
+    const carried: Record<string, unknown> = { statusMessage: '', errorMessage: 'no files' }
+    runConsoleRouteSync(
+      { session: store(carried), ui: store({}), catalog: store({}) },
+      {},
+      {} as never,
+      { preserveStatus: true }
+    )
+    expect(carried.errorMessage).toBe('no files')
+    /** Session with an error left from an earlier page. */
+    const stale: Record<string, unknown> = { statusMessage: '', errorMessage: 'old' }
+    runConsoleRouteSync(
+      { session: store(stale), ui: store({}), catalog: store({}) },
+      {},
+      {} as never
+    )
+    expect(stale.errorMessage).toBe('')
+  })
+})
+
+describe('workspace dialog', () => {
+  it('drops a refusal about the old name once the name changes', async () => {
+    const { runWsTitleChange } = await import('../metadata/effects/ws-title-change.ts')
+    /** UI state after the service refused the name as taken. */
+    const ui: Record<string, unknown> = { dialogError: 'taken', slugTouched: false }
+    await runWsTitleChange({
+      detail: { value: 'Shop 2' },
+      stores: { ui: store(ui), forms: store({}) }
+    })
+    expect(ui.dialogError).toBe('')
+  })
+})
