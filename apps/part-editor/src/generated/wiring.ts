@@ -6,10 +6,9 @@ import {
   FormRuntime,
   createMergedErrorRaiser
 } from '@migaia/part-runtime'
-import { initial as initial_presets } from '../../metadata/stores/presets.ts'
-import { initial as initial_ui } from '../../metadata/stores/ui.ts'
 import { initial as initial_draft } from '../../metadata/stores/draft.ts'
 import { initial as initial_project } from '../../metadata/stores/project.ts'
+import { initial as initial_ui } from '../../metadata/stores/ui.ts'
 import { initial as initial_designer } from '../../metadata/stores/designer.ts'
 import { initial as initial_fragment } from '../../metadata/stores/fragment.ts'
 import { initial as initial_palette } from '../../metadata/stores/palette.ts'
@@ -34,17 +33,13 @@ import {
   openSource as op_dev_server_openSource,
   getUnitSource as op_dev_server_getUnitSource,
   runEditCommand as op_dev_server_runEditCommand,
-  listPresets as op_dev_server_listPresets,
-  getPreset as op_dev_server_getPreset,
-  savePreset as op_dev_server_savePreset,
   createPage as op_dev_server_createPage,
   deletePage as op_dev_server_deletePage,
   createUnit as op_dev_server_createUnit
 } from '../../metadata/resources/dev-server.ts'
-import { computePresetsView as compute_presets_view } from '../../metadata/derives/presets-view.ts'
+import { computeEditorBarView as compute_editor_bar_view } from '../../metadata/derives/editor-bar-view.ts'
 import { useSelect } from '@migaia/part-plugin-react/runtime'
 import { useMemo } from 'react'
-import { computeEditorBarView as compute_editor_bar_view } from '../../metadata/derives/editor-bar-view.ts'
 import { computeToolbarView as compute_toolbar_view } from '../../metadata/derives/toolbar-view.ts'
 import { computeProjectRouterView as compute_project_router_view } from '../../metadata/derives/project-router-view.ts'
 import { computeProjectHttpView as compute_project_http_view } from '../../metadata/derives/project-http-view.ts'
@@ -85,10 +80,6 @@ import { computeGraphView as compute_graph_view } from '../../metadata/derives/g
 import { computeAgentMapView as compute_agent_map_view } from '../../metadata/derives/agent-map-view.ts'
 import { computeBindingPickerView as compute_binding_picker_view } from '../../metadata/derives/binding-picker-view.ts'
 import { computeToastView as compute_toast_view } from '../../metadata/derives/toast-view.ts'
-import { loadPresets as effect_load_presets } from '../../metadata/effects/load-presets.ts'
-import { savePreset as effect_save_preset } from '../../metadata/effects/save-preset.ts'
-import { presetBlockDraft as effect_preset_block_draft } from '../../metadata/effects/preset-block-draft.ts'
-import { applyPresetBlock as effect_apply_preset_block } from '../../metadata/effects/apply-preset-block.ts'
 import { loadStudio as effect_load_studio } from '../../metadata/effects/load-studio.ts'
 import { undoDraft as effect_undo } from '../../metadata/effects/undo.ts'
 import { redoDraft as effect_redo } from '../../metadata/effects/redo.ts'
@@ -163,14 +154,12 @@ import { setGraphQuery as effect_set_graph_query } from '../../metadata/effects/
 import { applyI18nText as effect_apply_i18n_text } from '../../metadata/effects/apply-i18n-text.ts'
 
 // stores
-export type IState_presets = typeof initial_presets
-export const store_presets = new Store(initial_presets)
-export type IState_ui = typeof initial_ui
-export const store_ui = new Store(initial_ui)
 export type IState_draft = typeof initial_draft
 export const store_draft = new Store(initial_draft)
 export type IState_project = typeof initial_project
 export const store_project = new Store(initial_project)
+export type IState_ui = typeof initial_ui
+export const store_ui = new Store(initial_ui)
 export type IState_designer = typeof initial_designer
 export const store_designer = new Store(initial_designer)
 export type IState_fragment = typeof initial_fragment
@@ -210,9 +199,6 @@ export const resource_dev_server = {
   openSource: (args?: unknown) => runResourceWrite([], op_dev_server_openSource, args),
   getUnitSource: (args?: unknown) => runResourceWrite([], op_dev_server_getUnitSource, args),
   runEditCommand: (args?: unknown) => runResourceWrite([], op_dev_server_runEditCommand, args),
-  listPresets: (args?: unknown) => runResourceWrite([], op_dev_server_listPresets, args),
-  getPreset: (args?: unknown) => runResourceWrite([], op_dev_server_getPreset, args),
-  savePreset: (args?: unknown) => runResourceWrite([], op_dev_server_savePreset, args),
   createPage: (args?: unknown) => runResourceWrite([], op_dev_server_createPage, args),
   deletePage: (args?: unknown) => runResourceWrite([], op_dev_server_deletePage, args),
   createUnit: (args?: unknown) => runResourceWrite([], op_dev_server_createUnit, args)
@@ -220,7 +206,6 @@ export const resource_dev_server = {
 
 // derives: hoisted module-level selectors with field-level subscriptions
 const selectIdentity = <T>(state: T): T => state
-const sel_ui_locale = (s: IState_ui) => s.locale
 const sel_draft_page = (s: IState_draft) => s.page
 const sel_draft_past = (s: IState_draft) => s.past
 const sel_draft_future = (s: IState_draft) => s.future
@@ -231,6 +216,7 @@ const sel_ui_selectMode = (s: IState_ui) => s.selectMode
 const sel_ui_showGrid = (s: IState_ui) => s.showGrid
 const sel_ui_deviceWidth = (s: IState_ui) => s.deviceWidth
 const sel_ui_writeStatus = (s: IState_ui) => s.writeStatus
+const sel_ui_locale = (s: IState_ui) => s.locale
 const sel_ui_userName = (s: IState_ui) => s.userName
 const sel_ui_userEmail = (s: IState_ui) => s.userEmail
 const sel_ui_addPage = (s: IState_ui) => s.addPage
@@ -317,25 +303,6 @@ const sel_ui_resolvedTheme = (s: IState_ui) => s.resolvedTheme
 const sel_ui_changes = (s: IState_ui) => s.changes
 const sel_ui_bindingPicker = (s: IState_ui) => s.bindingPicker
 const sel_ui_toast = (s: IState_ui) => s.toast
-const sharedDerive_presets_view = new SharedDeriveResult()
-export function useDerive_presets_view(params?: Readonly<Record<string, unknown>>) {
-  const read_presets = useSelect(store_presets, selectIdentity)
-  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_presets_view.read(
-            [read_presets, read_ui_locale],
-            { presets: read_presets, ui: { locale: read_ui_locale } },
-            compute_presets_view as any
-          )
-        : (compute_presets_view as any)(
-            { presets: read_presets, ui: { locale: read_ui_locale } },
-            params
-          ),
-    [read_presets, read_ui_locale, params]
-  )
-}
 const sharedDerive_editor_bar_view = new SharedDeriveResult()
 export function useDerive_editor_bar_view(params?: Readonly<Record<string, unknown>>) {
   const read_draft_page = useSelect(store_draft, sel_draft_page)
@@ -2550,42 +2517,6 @@ export function createForm_studio_void<
 const raiseAppError = createMergedErrorRaiser([])
 
 // effects: each run receives only its declared stores and resources
-export const run_load_presets = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_load_presets({
-    detail: detail as never,
-    stores: { presets: store_presets },
-    resources: { 'dev-server': resource_dev_server } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_save_preset = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_save_preset({
-    detail: detail as never,
-    stores: { presets: store_presets },
-    resources: { 'dev-server': resource_dev_server } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_preset_block_draft = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_preset_block_draft({
-    detail: detail as never,
-    stores: { presets: store_presets },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_apply_preset_block = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_apply_preset_block({
-    detail: detail as never,
-    stores: { ui: store_ui, presets: store_presets },
-    resources: { 'dev-server': resource_dev_server } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
 export const run_load_studio = (detail?: unknown, signal?: AbortSignal) => {
   return effect_load_studio({
     detail: detail as never,

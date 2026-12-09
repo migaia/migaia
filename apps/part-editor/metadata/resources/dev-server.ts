@@ -8,7 +8,6 @@ import { defineResource, type IResourceOpContext } from '@migaia/part-host'
 import { DraftWriter, type IDraftWriteStatus } from '@migaia/part-plugin-studio'
 import { partApiUrl } from '../helpers/api-origin.ts'
 import type { IPage, IProjectsResponse, IState, IWritePageResult } from '../types.ts'
-import type { IPresetRenderedFile, IPresetSpec } from '../types-ext.ts'
 
 /** Per-project write queue slot wrapping one `DraftWriter<IPage>` and its pending callers. */
 class ProjectWriteSlot {
@@ -482,88 +481,6 @@ export function runEditCommand(
   return editCommandQueue.enqueue(args.project, () => postEditCommandRequest(args, opCtx))
 }
 
-/** Lists all local presets (`GET /__part/presets`) with their specs and rendered files. */
-export async function listPresets(
-  _args: unknown,
-  opCtx: IResourceOpContext
-): Promise<{
-  readonly presets: readonly {
-    readonly id: string
-    readonly name: string
-    readonly version?: string
-    readonly description?: string
-    readonly spec: IPresetSpec
-    readonly files: readonly IPresetRenderedFile[]
-  }[]
-}> {
-  const res = await fetch(partApiUrl('/__part/presets'), { signal: opCtx.signal })
-  if (!res.ok) return { presets: [] }
-  return (await res.json()) as {
-    readonly presets: readonly {
-      readonly id: string
-      readonly name: string
-      readonly version?: string
-      readonly description?: string
-      readonly spec: IPresetSpec
-      readonly files: readonly IPresetRenderedFile[]
-    }[]
-  }
-}
-
-/** Fetches one preset spec and its rendered preview files (`GET /__part/presets/:id`). */
-export async function getPreset(
-  args: { readonly id: string },
-  opCtx: IResourceOpContext
-): Promise<{
-  readonly ok: boolean
-  readonly spec?: IPresetSpec
-  readonly files?: readonly IPresetRenderedFile[]
-}> {
-  const res = await fetch(partApiUrl(`/__part/presets/${encodeURIComponent(args.id)}`), {
-    signal: opCtx.signal
-  })
-  if (!res.ok) return { ok: false }
-  const data = (await res.json()) as {
-    readonly spec?: IPresetSpec
-    readonly files?: readonly IPresetRenderedFile[]
-  }
-  return { ok: true, spec: data.spec, files: data.files }
-}
-
-/**
- * Saves a preset spec (`POST /__part/presets/:id`) or requests a live preview (`POST
- * /__part/presets/preview`).
- */
-export async function savePreset(
-  args: { readonly id: string; readonly spec: IPresetSpec; readonly previewOnly?: boolean },
-  opCtx: IResourceOpContext
-): Promise<{
-  readonly ok: boolean
-  readonly spec?: IPresetSpec
-  readonly files?: readonly IPresetRenderedFile[]
-  readonly error?: string
-}> {
-  const url = partApiUrl(
-    args.previewOnly ? '/__part/presets/preview' : `/__part/presets/${encodeURIComponent(args.id)}`
-  )
-  try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ spec: args.spec, previewOnly: args.previewOnly === true }),
-      signal: opCtx.signal
-    })
-    if (!res.ok) return { ok: false, error: `HTTP ${res.status}` }
-    return (await res.json()) as {
-      readonly ok: boolean
-      readonly spec?: IPresetSpec
-      readonly files?: readonly IPresetRenderedFile[]
-    }
-  } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : String(error) }
-  }
-}
-
 /** Creates a new metadata page (`POST /__part/page`). */
 export async function createPage(
   args: {
@@ -675,9 +592,6 @@ export default defineResource({
     openSource: 'openSource',
     getUnitSource: 'getUnitSource',
     runEditCommand: 'runEditCommand',
-    listPresets: 'listPresets',
-    getPreset: 'getPreset',
-    savePreset: 'savePreset',
     createPage: 'createPage',
     deletePage: 'deletePage',
     createUnit: 'createUnit'
@@ -700,9 +614,6 @@ export default defineResource({
     openSource: { input: 'studio-project', output: 'studio-result' },
     getUnitSource: { input: 'studio-action', output: 'studio-result' },
     runEditCommand: { input: 'studio-action', output: 'studio-result' },
-    listPresets: { input: 'studio-void', output: 'studio-result' },
-    getPreset: { input: 'studio-action', output: 'studio-result' },
-    savePreset: { input: 'studio-action', output: 'studio-result' },
     createPage: { input: 'studio-action', output: 'studio-result' },
     deletePage: { input: 'studio-action', output: 'studio-result' },
     createUnit: { input: 'studio-action', output: 'studio-result' }

@@ -1012,10 +1012,6 @@ export class CatalogWorkspaceManager {
       })
     }
 
-    if (url.pathname === '/__part/presets' && request.method === 'GET') {
-      return json({ presets: [] })
-    }
-
     if (url.pathname === '/__part/unit-source' && request.method === 'GET' && slot.project) {
       /** Answer shared with the Vite dev server. */
       const answer = unitSourceAnswer(

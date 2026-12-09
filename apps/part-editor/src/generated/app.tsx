@@ -6,30 +6,15 @@ import {
   getPrefetchedRoutes,
   routePrefetchRegistry
 } from '@migaia/part-plugin-router/runtime'
-import { lazy } from 'react'
-import { i18n } from './wiring.ts'
 import { Page_editor } from './pages/editor.tsx'
-
-const load_presets = () => import('./pages/presets.tsx')
-const Lazy_presets = lazy(() => load_presets().then((m) => ({ default: m.Page_presets })))
 
 /** Generated route table wired into ReactRouterApp. */
 export const ROUTES: readonly IRouteRecord[] = [
-  {
-    id: 'presets',
-    path: '/presets',
-    component: Lazy_presets,
-    lazy: true,
-    preload: load_presets,
-    title: () => i18n.t('studio:presetsTitle')
-  },
   { id: 'editor', path: '/', component: Page_editor, title: '天枢' }
 ]
 
 /** Lazy chunk preloader map indexed by route pattern for intent/render prefetching. */
-export const ROUTE_PRELOADERS: Readonly<Record<string, () => Promise<unknown>>> = {
-  '/presets': load_presets
-}
+export const ROUTE_PRELOADERS: Readonly<Record<string, () => Promise<unknown>>> = {}
 
 routePrefetchRegistry.registerRoutes(ROUTES)
 

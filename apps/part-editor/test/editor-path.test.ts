@@ -1,6 +1,6 @@
 /**
  * Every page of a project editor is served and mounted under the project's `/e` base, so reloading
- * a sub-page such as presets opens that page instead of a 404.
+ * a sub-page of the editor opens that page instead of a 404.
  */
 import { describe, expect, it } from 'vitest'
 import { editorBasepath, isEditorPagePath } from '../src/text.ts'
@@ -15,7 +15,7 @@ describe('editor page paths', () => {
         '/',
         BASE,
         `${BASE}/`,
-        `${BASE}/presets`,
+        `${BASE}/settings`,
         '/t/acme/w/qa',
         '/api/x',
         '/t/acme/w/qa/p/site'
@@ -24,7 +24,7 @@ describe('editor page paths', () => {
   })
 
   it('mounts sub-pages under the project editor base', () => {
-    expect(['/studio/presets', BASE, `${BASE}/presets`, '/'].map(editorBasepath)).toEqual([
+    expect(['/studio/settings', BASE, `${BASE}/settings`, '/'].map(editorBasepath)).toEqual([
       '/studio',
       BASE,
       BASE,

@@ -441,7 +441,6 @@ describe('editor bar page', () => {
         'editor-problems-popover',
         'editor-page-settings-btn',
         'editor-publish-btn',
-        'nav-studio-presets',
         'editor-avatar-menu',
         'editor-avatar-popover',
         'editor-avatar-name',

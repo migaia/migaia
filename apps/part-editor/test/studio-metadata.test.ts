@@ -97,7 +97,7 @@ describe('apps/part-editor self-hosted Tianshu Studio metadata (100% metadata-dr
 
     /** Overview of Studio units and pages. */
     const overview = queryOverview(rr.graph)
-    expect([...overview.surfaces.pages].sort()).toEqual(['editor', 'presets'])
+    expect([...overview.surfaces.pages].sort()).toEqual(['editor'])
 
     /** Point query on Studio canvas node. */
     const canvasNode = queryNode(rr.graph, 'editor', 'canvas-stage')

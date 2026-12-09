@@ -1,6 +1,6 @@
 /**
  * Extended type-only domain definitions for Studio editors (palette origin groups, layer extras,
- * structure ops, unit config editor, and local presets).
+ * structure ops, unit config editor).
  */
 import type { IPaletteItem } from './types.ts'
 
@@ -64,46 +64,4 @@ export type IUnitConfigSaveDetail = {
   readonly kind: IUnitKindEditable
   readonly id: string
   readonly config: Record<string, unknown>
-}
-
-/** All 9 versioned block keys supported by local project presets. */
-export type IPresetBlockKey =
-  | 'shadcn'
-  | 'tailwind'
-  | 'vite'
-  | 'tsconfig'
-  | 'oxc'
-  | 'packageManager'
-  | 'packageJson'
-  | 'git'
-  | 'partConfig'
-
-/** One versioned configuration block inside an `IPresetSpec`. */
-export type IPresetBlock = {
-  readonly version: string
-  readonly [key: string]: unknown
-}
-
-/** Local project preset specification (`project/platform/presets/*.preset.json`). */
-export type IPresetSpec = {
-  readonly id: string
-  readonly name: string
-  readonly description?: string
-  readonly version: string
-  readonly blocks: Readonly<Record<IPresetBlockKey, IPresetBlock>>
-}
-
-/** One file a preset renders, shown in the presets page preview. */
-export type IPresetRenderedFile = {
-  readonly path: string
-  readonly block: string
-  readonly content: string
-}
-
-/** Summary entry returned by preset listing endpoints. */
-export type IPresetSummary = {
-  readonly id: string
-  readonly name: string
-  readonly version?: string
-  readonly description?: string
 }

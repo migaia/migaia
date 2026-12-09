@@ -4,7 +4,6 @@
  * `dark`/`light` × `zh`/`en` and 1280/1440/1920 viewports:
  *
  * - `E-01` `/` (`editor`) + states (`empty`, `loading`, `error`, `forbidden`)
- * - `E-02` `/presets` (`presets`)
  * - `ED-01` Graph Map & Agent Focus panel
  * - `ED-02` Data / Asset Picker & Store Config panel
  * - `ED-03` Mutation error presentation (`error` state)
@@ -277,24 +276,6 @@ function handleInventoryDevServer(
     )
     return
   }
-  if (url.startsWith('/__part/presets')) {
-    res.writeHead(200, { 'content-type': 'application/json' })
-    res.end(
-      JSON.stringify({
-        presets: [
-          {
-            id: 'product-admin',
-            name: 'Product Admin',
-            version: '1.0.0',
-            description: 'Demo commerce backoffice preset',
-            spec: { id: 'product-admin', name: 'Product Admin', blocks: [] },
-            files: [{ path: 'pages/orders.json', content: '{"id":"orders"}' }]
-          }
-        ]
-      })
-    )
-    return
-  }
   if (url.startsWith('/__part/node-code')) {
     res.writeHead(200, { 'content-type': 'application/json' })
     res.end(
@@ -416,7 +397,7 @@ async function assertInventoryMechanics(page: Page, locale: 'zh' | 'en'): Promis
 }
 
 describe('apps/part-editor Addendum 9 complete inventory audit', () => {
-  it('audits E-01, E-02, ED-01, ED-02, ED-03 and all states across dark/light × zh/en', async () => {
+  it('audits E-01, ED-01, ED-02, ED-03 and all states across dark/light × zh/en', async () => {
     const devState: IStubDevMode = { mode: 'populated' }
     const devUrl = await startStubServer((req, res) => handleInventoryDevServer(req, res, devState))
     const catalogUrl = await startStubServer(handleCatalog)
@@ -448,7 +429,7 @@ describe('apps/part-editor Addendum 9 complete inventory audit', () => {
     await page.goto(`${editorUrl}launch#ticket=inv-ticket-1`, { waitUntil: 'domcontentloaded' })
     await page.waitForSelector('[data-testid="target-switch"]', { timeout: 15000 })
 
-    /** E-01 (populated-demo) + ED-02 (Data panel) + E-02 (/presets) across dark/light × zh/en. */
+    /** E-01 (populated-demo) + ED-02 (Data panel) across dark/light × zh/en. */
     for (const theme of ['dark', 'light'] as const) {
       for (const locale of ['zh', 'en'] as const) {
         devState.mode = 'populated'
@@ -478,14 +459,6 @@ describe('apps/part-editor Addendum 9 complete inventory audit', () => {
         await page.getByTestId('asset-picker').waitFor({ state: 'visible', timeout: 5000 })
         await assertInventoryMechanics(page, locale)
         await maybeShot(page, `report-26-inv-editor-data-panel-${theme}-${locale}.png`)
-
-        /** E-02 Presets route (`/presets`). */
-        await page.getByTestId('nav-studio-presets').click()
-        await page.getByTestId('nav-studio-editor').waitFor({ state: 'visible', timeout: 5000 })
-        await assertInventoryMechanics(page, locale)
-        await maybeShot(page, `report-26-inv-editor-presets-${theme}-${locale}.png`)
-        await page.getByTestId('nav-studio-editor').click()
-        await page.waitForSelector('[data-testid="target-switch"]', { timeout: 5000 })
       }
     }
 

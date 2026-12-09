@@ -39,7 +39,7 @@ describe('shared partom codegen for self-hosted Studio (apps/part-editor)', () =
 
     /** Overview of Studio surfaces. */
     const overview = queryOverview(graph)
-    expect([...overview.surfaces.pages].sort()).toEqual(['editor', 'presets'])
+    expect([...overview.surfaces.pages].sort()).toEqual(['editor'])
 
     /** Temporary directory proving canonical `partom generate` disk write succeeds cleanly. */
     const tmpOut = mkdtempSync(join(tmpdir(), 'part-editor-studio-out-'))
@@ -59,6 +59,5 @@ describe('shared partom codegen for self-hosted Studio (apps/part-editor)', () =
     expect(existsSync(join(tmpOut, 'app.tsx'))).toBe(true)
     expect(existsSync(join(tmpOut, 'wiring.ts'))).toBe(true)
     expect(existsSync(join(tmpOut, 'pages', 'editor.tsx'))).toBe(true)
-    expect(existsSync(join(tmpOut, 'pages', 'presets.tsx'))).toBe(true)
   })
 })

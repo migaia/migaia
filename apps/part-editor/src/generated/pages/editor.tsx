@@ -145,7 +145,6 @@ import { ShadcnPopover as Part_shadcn_popover } from '@migaia/part-plugin-shadcn
 import { ShadcnBadge as Part_shadcn_badge } from '@migaia/part-plugin-shadcn/parts/badge'
 import { ShadcnKbd as Part_shadcn_kbd } from '@migaia/part-plugin-shadcn/parts/kbd'
 import { ShadcnLinkButton as Part_shadcn_link_button } from '@migaia/part-plugin-shadcn/parts/link-button'
-import { RouterLink as Part_router_link } from '@migaia/part-plugin-router/parts/link'
 import { ShadcnSeparator as Part_shadcn_separator } from '@migaia/part-plugin-shadcn/parts/separator'
 import { ShadcnSectionTitle as Part_shadcn_section_title } from '@migaia/part-plugin-shadcn/parts/section-title'
 import { StudioDropTarget as Part_studio_drop_target } from '@migaia/part-plugin-studio/parts/drop-target'
@@ -3025,21 +3024,6 @@ const Node_bar_publish_tip = memo(function Node_bar_publish_tip() {
   )
 })
 
-/** Node "nav-presets-link" · part router:link · pages/editor.json */
-const Node_nav_presets_link = memo(function Node_nav_presets_link() {
-  const t = useT(i18n)
-  return (
-    <Part_router_link
-      to={'/presets'}
-      label={t('studio:presetsNav')}
-      testId={'nav-studio-presets'}
-      className={
-        'inline-flex h-8 shrink-0 items-center rounded-[6px] border border-border bg-card px-2.5 text-xs font-medium text-foreground hover:bg-secondary'
-      }
-    />
-  )
-})
-
 /** Node "bar-avatar-button" · part shadcn:button · pages/editor.json */
 const Node_bar_avatar_button = memo(function Node_bar_avatar_button() {
   const t = useT(i18n)
@@ -3480,7 +3464,6 @@ const Node_toolbar = memo(function Node_toolbar() {
       <Node_bar_open_app_tip />
       <Node_bar_open_app_off_tip />
       <Node_bar_publish_tip />
-      <Node_nav_presets_link />
       <Node_bar_avatar />
     </Part_shadcn_stack>
   )
