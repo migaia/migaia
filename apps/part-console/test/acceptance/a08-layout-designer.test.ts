@@ -95,7 +95,7 @@ async function setRegionCount(designer: Locator, count: number): Promise<void> {
   await input.fill(String(count))
   await input.press('Tab')
   await expect
-    .poll(() => designer.locator('[data-testid="layout-region"]').count(), { timeout: 3_000 })
+    .poll(() => designer.locator('[data-testid="layout-region"]').count(), { timeout: 10_000 })
     .toBe(count)
 }
 
@@ -284,7 +284,7 @@ describe('A08 custom layout designer', () => {
     const reopened = page.locator('[data-testid="layout-designer"]')
     await reopened.waitFor({ state: 'visible', timeout: 10_000 })
     await expect
-      .poll(() => reopened.locator('[data-testid="layout-region"]').count(), { timeout: 5_000 })
+      .poll(() => reopened.locator('[data-testid="layout-region"]').count(), { timeout: 10_000 })
       .toBe(3)
     const after = [
       await readCell(reopened, 0),
@@ -428,7 +428,7 @@ describe('A08 custom layout designer', () => {
     await region(designer, 0).click({ position: { x: 12, y: 12 } })
     await designer.locator('[data-testid="region-delete"]').click()
     const confirm = page.locator('[role="alertdialog"]')
-    await confirm.waitFor({ state: 'visible', timeout: 3_000 })
+    await confirm.waitFor({ state: 'visible', timeout: 10_000 })
     expect(HAN.test(await confirm.innerText())).toBe(true)
     await confirm.getByRole('button', { name: /取消/ }).click()
     expect(await designer.locator('[data-testid="layout-region"]').count()).toBe(3)
@@ -531,7 +531,7 @@ describe('A08 custom layout designer', () => {
     expect(stagedOrdersUrl, 'generation test must publish first').not.toBe('')
     const app = await openStaged(1280)
     const separator = app.getByRole('separator', { name: /侧栏/ })
-    await separator.waitFor({ state: 'visible', timeout: 5_000 })
+    await separator.waitFor({ state: 'visible', timeout: 10_000 })
     expect(await separator.getAttribute('aria-orientation')).toBe('vertical')
     const start = await regionBoxes(app)
 

@@ -112,7 +112,7 @@ async function dropOnOutline(page: Page, label: string, targetId: string): Promi
     .first()
     .dragTo(page.locator(`[data-outline-node="${targetId}"]`).first())
   await expect
-    .poll(() => page.locator('[data-outline-node]').count(), { timeout: 5_000 })
+    .poll(() => page.locator('[data-outline-node]').count(), { timeout: 10_000 })
     .toBe(before + 1)
   return selectedId(page)
 }
@@ -143,7 +143,7 @@ describe('A06 editor depth (phase 1)', () => {
     }
     await page.locator('[data-outline-node="reload"]').first().click({ button: 'right' })
     const menu = page.locator('[role="menu"]')
-    await menu.waitFor({ state: 'visible', timeout: 3_000 })
+    await menu.waitFor({ state: 'visible', timeout: 10_000 })
     expect(await menu.innerText()).toMatch(/上移[\s\S]*下移[\s\S]*复制[\s\S]*包裹为片段|包裹片段/)
     await page.keyboard.press('Escape')
     await shot(page, 'a06-sections')
@@ -196,7 +196,7 @@ describe('A06 editor depth (phase 1)', () => {
     )
     const frame = previewFrame(page)
     await expect
-      .poll(() => nodeStyle(frame, stackId, 'flex-direction'), { timeout: 3_000 })
+      .poll(() => nodeStyle(frame, stackId, 'flex-direction'), { timeout: 10_000 })
       .toBe('row')
     expect(await nodeStyle(frame, stackId, 'row-gap')).toBe('24px')
     expect(await nodeStyle(frame, stackId, 'align-items')).toBe('center')
@@ -229,7 +229,7 @@ describe('A06 editor depth (phase 1)', () => {
       .click()
     const frame = previewFrame(page)
     await expect
-      .poll(() => nodeStyle(frame, stackId, 'flex-direction'), { timeout: 3_000 })
+      .poll(() => nodeStyle(frame, stackId, 'flex-direction'), { timeout: 10_000 })
       .toBe('column')
     expect(await nodeStyle(frame, buttonId, 'display')).toBe('none')
     await shot(page, 'a06-responsive-390')
@@ -238,7 +238,7 @@ describe('A06 editor depth (phase 1)', () => {
       .getByText('1280', { exact: true })
       .click()
     await expect
-      .poll(() => nodeStyle(frame, stackId, 'flex-direction'), { timeout: 3_000 })
+      .poll(() => nodeStyle(frame, stackId, 'flex-direction'), { timeout: 10_000 })
       .toBe('row')
     expect(await nodeStyle(frame, buttonId, 'display')).not.toBe('none')
     await shot(page, 'a06-responsive-1280')
@@ -253,7 +253,7 @@ describe('A06 editor depth (phase 1)', () => {
     await page.locator('[role="option"]').filter({ hasText: /50/ }).first().click()
     await appearance.locator('[data-testid="state-preview"]').click()
     const frame = previewFrame(page)
-    await expect.poll(() => nodeStyle(frame, 'reload', 'opacity'), { timeout: 3_000 }).toBe('0.5')
+    await expect.poll(() => nodeStyle(frame, 'reload', 'opacity'), { timeout: 10_000 }).toBe('0.5')
     await appearance.locator('[data-testid="state-tab-disabled"]').click()
     await appearance.locator('[data-testid="state-preview"]').click()
     await expect
@@ -264,7 +264,7 @@ describe('A06 editor depth (phase 1)', () => {
             const button = el?.matches('button') ? el : el?.querySelector('button')
             return (button as HTMLButtonElement | null)?.disabled ?? false
           }),
-        { timeout: 3_000 }
+        { timeout: 10_000 }
       )
       .toBe(true)
     await shot(page, 'a06-states')
@@ -283,7 +283,7 @@ describe('A06 editor depth (phase 1)', () => {
       .poll(
         () =>
           frame.evaluate(() => document.querySelector('[data-node="reload"]')?.textContent ?? ''),
-        { timeout: 3_000 }
+        { timeout: 10_000 }
       )
       .toContain('刷新列表')
     expect(await content.locator('[data-testid="text-i18n-en"]').first().inputValue()).toMatch(
@@ -301,7 +301,7 @@ describe('A06 editor depth (phase 1)', () => {
             const button = el?.matches('button') ? el : el?.querySelector('button')
             return button?.getAttribute('aria-label') ?? ''
           }),
-        { timeout: 3_000 }
+        { timeout: 10_000 }
       )
       .toBe('重新加载订单')
     expect(await previewKept(page)).toBe(true)

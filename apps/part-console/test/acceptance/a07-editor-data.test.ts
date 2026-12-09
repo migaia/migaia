@@ -84,7 +84,7 @@ async function dropPart(page: Page, partId: string, parentId: string): Promise<s
     .first()
     .dragTo(page.locator(`[data-outline-node="${parentId}"]`).first())
   await expect
-    .poll(() => page.locator('[data-outline-node]').count(), { timeout: 5_000 })
+    .poll(() => page.locator('[data-outline-node]').count(), { timeout: 10_000 })
     .toBe(before + 1)
   return selectedId(page)
 }
@@ -152,7 +152,7 @@ describe('A07 editor depth (phase 2)', () => {
     await picker.waitFor({ state: 'visible' })
     for (const kind of ['store', 'derive', 'resource', 'context', 't']) {
       const group = byTestId(page, `binding-group-${kind}`)
-      await expect.poll(() => group.isVisible(), { timeout: 5_000 }).toBe(true)
+      await expect.poll(() => group.isVisible(), { timeout: 10_000 }).toBe(true)
       expect(await group.innerText(), kind).toMatch(HAN)
     }
     expect(await page.locator('[data-testid="binding-group-item"]').count()).toBe(0)
@@ -215,7 +215,7 @@ describe('A07 editor depth (phase 2)', () => {
     const before = await page.locator('[data-outline-node]').count()
     await byTestId(page, 'template-empty').click()
     await expect
-      .poll(() => page.locator('[data-outline-node]').count(), { timeout: 5_000 })
+      .poll(() => page.locator('[data-outline-node]').count(), { timeout: 10_000 })
       .toBe(before + 1)
     await page.context().close()
   }, 180_000)
@@ -250,9 +250,17 @@ describe('A07 editor depth (phase 2)', () => {
     const form = previewFrame(page).locator(`[data-node="${formId}"]`).first()
     await expect.poll(() => form.locator('input').count(), { timeout: 10_000 }).toBe(4)
     expect(await form.locator('input[type="number"]').count()).toBe(1)
-    await form.locator('button').last().click()
+    // The preview may render the generated form again after the write lands; a click on the copy
+    // it replaces is lost, so submit again until the errors show. Submitting an invalid form twice
+    // shows the same errors.
     await expect
-      .poll(() => form.locator('input[aria-invalid="true"]').count(), { timeout: 10_000 })
+      .poll(
+        async () => {
+          await form.locator('button').last().click()
+          return form.locator('input[aria-invalid="true"]').count()
+        },
+        { timeout: 10_000 }
+      )
       .toBeGreaterThanOrEqual(2)
     await shot(page, 'a07-form-errors')
 

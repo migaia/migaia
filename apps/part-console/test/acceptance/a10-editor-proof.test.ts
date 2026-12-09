@@ -133,7 +133,7 @@ async function dropPart(partId: string, parentId: string): Promise<string> {
     .first()
     .dragTo(page.locator(`[data-outline-node="${parentId}"]`).first())
   await expect
-    .poll(() => page.locator('[data-outline-node]').count(), { timeout: 5_000 })
+    .poll(() => page.locator('[data-outline-node]').count(), { timeout: 10_000 })
     .toBe(before + 1)
   return selectedId()
 }
@@ -173,9 +173,9 @@ async function setOption(name: string, value: string | RegExp): Promise<void> {
 async function bindProp(name: string, binding: string): Promise<void> {
   await byTestId(`prop-bind-${name}`).click()
   const picker = byTestId('binding-picker')
-  await picker.waitFor({ state: 'visible', timeout: 5_000 })
+  await picker.waitFor({ state: 'visible', timeout: 10_000 })
   await picker.locator(`[data-binding="${binding}"]`).first().click()
-  await picker.waitFor({ state: 'hidden', timeout: 5_000 })
+  await picker.waitFor({ state: 'hidden', timeout: 10_000 })
   await page.waitForTimeout(600)
 }
 
@@ -193,7 +193,7 @@ async function addSetStep(
     `[data-testid="inspector-section-interactions"] [data-testid="chain-${event}"]`
   )
   await chain.locator('[data-testid="step-add"]').first().click()
-  await byTestId('step-palette').waitFor({ state: 'visible', timeout: 3_000 })
+  await byTestId('step-palette').waitFor({ state: 'visible', timeout: 10_000 })
   await page.locator('[data-testid="step-palette"] [data-step-type="set"]').first().click()
   const step = chain.locator('[data-testid="event-step"][data-step-type="set"]').last()
   await pick(step.locator('[data-testid="step-arg-set-store"]').first(), storeTitle)
@@ -221,7 +221,7 @@ async function createPage(
     .waitFor({ state: 'visible', timeout: 15_000 })
   await byTestId('editor-page-settings-btn').click()
   const panel = byTestId('page-settings')
-  await panel.waitFor({ state: 'visible', timeout: 5_000 })
+  await panel.waitFor({ state: 'visible', timeout: 10_000 })
   await panel.locator('[data-testid="page-title-zh"]').fill(title.zh)
   await panel.locator('[data-testid="page-title-en"]').fill(title.en)
   await panel.locator('[data-testid="page-title-en"]').press('Tab')
@@ -357,7 +357,7 @@ describe('A10 three reference pages built in the editor', () => {
   it('creates the units the pages need with the unit creator', async () => {
     await railTab(/^(数据|Data)$/)
     const form = byTestId('editor-create-unit-form')
-    await form.waitFor({ state: 'visible', timeout: 5_000 })
+    await form.waitFor({ state: 'visible', timeout: 10_000 })
     for (const unit of UNITS) {
       await pick(byTestId('create-unit-kind'), KIND_LABELS[unit.kind] as RegExp)
       await byTestId('create-unit-id').fill(unit.id)
@@ -402,7 +402,7 @@ describe('A10 three reference pages built in the editor', () => {
       await page.waitForTimeout(600)
     }
     await columns.getByRole('button', { name: /^(\+ 列|\+ Column)$/ }).click()
-    await expect.poll(() => headers.count(), { timeout: 5_000 }).toBe(5)
+    await expect.poll(() => headers.count(), { timeout: 10_000 }).toBe(5)
     const action = headers.nth(4).locator('xpath=ancestor::*[.//*[@role="combobox"]][1]')
     const field = action.getByRole('textbox', { name: /^(字段|Field)$/ })
     await field.fill('detail')

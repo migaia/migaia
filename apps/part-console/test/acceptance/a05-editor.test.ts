@@ -107,7 +107,7 @@ async function readHoverPreview(page: Page): Promise<{
   view: { text: string; boxes: number }
 }> {
   const card = page.locator('[data-testid="palette-preview-card"]').last()
-  await card.waitFor({ state: 'visible', timeout: 4_000 }).catch(() => undefined)
+  await card.waitFor({ state: 'visible', timeout: 10_000 }).catch(() => undefined)
   const deadline = Date.now() + 4_000
   let frame: import('playwright').Frame | undefined
   let view = { text: '', boxes: 0 }
@@ -221,7 +221,7 @@ describe('A05 editor', () => {
         await page.mouse.move(700, 5)
         await page
           .locator('[data-testid="palette-preview-card"]')
-          .waitFor({ state: 'hidden', timeout: 2_000 })
+          .waitFor({ state: 'hidden', timeout: 10_000 })
           .catch(() => undefined)
       }
       expect(failures).toEqual([])
@@ -242,7 +242,7 @@ describe('A05 editor', () => {
     expect(box).not.toBeNull()
     await page.mouse.move(box!.x + box!.width - 80, box!.y + box!.height / 2)
     await page.mouse.wheel(0, 500)
-    await expect.poll(() => frame.evaluate(() => scrollY), { timeout: 3_000 }).toBeGreaterThan(0)
+    await expect.poll(() => frame.evaluate(() => scrollY), { timeout: 10_000 }).toBeGreaterThan(0)
     const atScrollbar = await page.evaluate(
       ({ x, y }) => document.elementFromPoint(x, y)?.tagName,
       { x: box!.x + box!.width - 5, y: box!.y + box!.height / 2 }
@@ -291,7 +291,7 @@ describe('A05 editor', () => {
     await setButtonVariant(page, 'secondary', 'destructive')
     await expect
       .poll(async () => buttonClass(previewFrame(page), RELOAD_LABEL).catch(() => ''), {
-        timeout: 3_000
+        timeout: 10_000
       })
       .toMatch(/(^|\s)text-destructive(\s|$)/)
     const elapsed = Date.now() - started

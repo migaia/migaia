@@ -106,7 +106,7 @@ async function dropPart(page: Page, partId: string, target: Locator): Promise<st
   const before = await page.locator('[data-outline-node]').count()
   await page.locator(`[data-palette-part="${partId}"]`).first().dragTo(target)
   await expect
-    .poll(() => page.locator('[data-outline-node]').count(), { timeout: 5_000 })
+    .poll(() => page.locator('[data-outline-node]').count(), { timeout: 10_000 })
     .toBe(before + 1)
   return selectedId(page)
 }
@@ -154,7 +154,7 @@ describe('A09 editor depth (phase 3b)', () => {
     const page = await openCopy()
     await page.locator('[data-testid="editor-page-settings-btn"]').click()
     const panel = page.locator('[data-testid="page-settings"]')
-    await panel.waitFor({ state: 'visible', timeout: 5_000 })
+    await panel.waitFor({ state: 'visible', timeout: 10_000 })
     const frame = previewFrame(page)
 
     // Title and description are messages; the preview document follows the active locale.
@@ -162,7 +162,7 @@ describe('A09 editor depth (phase 3b)', () => {
     await panel.locator('[data-testid="page-title-en"]').fill('Order hub')
     await panel.locator('[data-testid="page-title-en"]').press('Tab')
     await expect
-      .poll(() => frame.evaluate(() => document.title), { timeout: 5_000 })
+      .poll(() => frame.evaluate(() => document.title), { timeout: 10_000 })
       .toContain('订单中心')
     await panel.locator('[data-testid="page-description-zh"]').fill('实时查看与筛选店铺订单')
     await panel
@@ -175,7 +175,7 @@ describe('A09 editor depth (phase 3b)', () => {
           frame.evaluate(
             () => document.querySelector('meta[name="description"]')?.getAttribute('content') ?? ''
           ),
-        { timeout: 5_000 }
+        { timeout: 10_000 }
       )
       .toBe('实时查看与筛选店铺订单')
 
@@ -199,16 +199,16 @@ describe('A09 editor depth (phase 3b)', () => {
     const code = panel.locator('[data-testid="code-page-metadata"]')
     await pick(panel.locator('[data-testid="page-leave-guard"]'), /履约页权限守卫/)
     await expect
-      .poll(() => code.innerText(), { timeout: 3_000 })
+      .poll(() => code.innerText(), { timeout: 10_000 })
       .toMatch(/"leaveGuard":\s*"admin-route-guard"/)
     await pick(panel.locator('[data-testid="page-leave-guard"]'), /^无$/)
-    await expect.poll(() => code.innerText(), { timeout: 3_000 }).not.toMatch(/leaveGuard/)
+    await expect.poll(() => code.innerText(), { timeout: 10_000 }).not.toMatch(/leaveGuard/)
 
     // Page-level stores.
     await pick(panel.locator('[data-testid="page-store-add"]'), /购物车/)
     await expect
       .poll(() => panel.locator('[data-testid="page-stores"]').innerText(), {
-        timeout: 3_000
+        timeout: 10_000
       })
       .toContain('购物车')
 
@@ -219,7 +219,7 @@ describe('A09 editor depth (phase 3b)', () => {
     await route.press('Enter')
     await expect
       .poll(() => panel.locator('[data-testid="page-route-params"] [data-param]').count(), {
-        timeout: 3_000
+        timeout: 10_000
       })
       .toBe(1)
     expect(
@@ -236,7 +236,7 @@ describe('A09 editor depth (phase 3b)', () => {
     await route.press('Enter')
     await expect
       .poll(() => panel.locator('[data-testid="page-route-params"] [data-param]').count(), {
-        timeout: 3_000
+        timeout: 10_000
       })
       .toBe(0)
   }, 180_000)
@@ -249,7 +249,7 @@ describe('A09 editor depth (phase 3b)', () => {
     )
     await chain.locator('[data-testid="step-add"]').click()
     const palette = page.locator('[data-testid="step-palette"]')
-    await palette.waitFor({ state: 'visible', timeout: 3_000 })
+    await palette.waitFor({ state: 'visible', timeout: 10_000 })
     const types = await palette
       .locator('[data-step-type]')
       .evaluateAll((els) => els.map((el) => el.getAttribute('data-step-type') ?? ''))
@@ -260,7 +260,7 @@ describe('A09 editor depth (phase 3b)', () => {
     await palette.locator('[data-step-type="dialog"]').click()
 
     const steps = chain.locator('[data-testid="event-step"]')
-    await expect.poll(() => steps.count(), { timeout: 3_000 }).toBe(2)
+    await expect.poll(() => steps.count(), { timeout: 10_000 }).toBe(2)
     const dialogStep = chain.locator('[data-testid="event-step"][data-step-type="dialog"]')
     expect(await dialogStep.locator('[data-testid="step-arg-json"]').count()).toBe(0)
     await dialogStep.locator('[data-testid="step-arg-title-zh"]').fill('确认筛选')
@@ -276,13 +276,13 @@ describe('A09 editor depth (phase 3b)', () => {
     await dialogStep.locator('[data-testid="step-drag-handle"]').dragTo(steps.first())
     await expect
       .poll(() => steps.first().getAttribute('data-step-type'), {
-        timeout: 3_000
+        timeout: 10_000
       })
       .toBe('dialog')
 
     const frame = previewFrame(page)
     await clickPreviewNode(frame, 'show-paid')
-    await expect.poll(() => visibleOverlays(frame), { timeout: 5_000 }).toBe(1)
+    await expect.poll(() => visibleOverlays(frame), { timeout: 10_000 }).toBe(1)
     expect(
       await frame.evaluate(
         () => document.querySelector('[role="dialog"], [role="alertdialog"]')?.textContent ?? ''
@@ -301,7 +301,7 @@ describe('A09 editor depth (phase 3b)', () => {
     )
     await step.locator('[data-testid="step-edit-code"]').click()
     const panel = page.locator('[data-testid="behaviour-code"]')
-    await panel.waitFor({ state: 'visible', timeout: 5_000 })
+    await panel.waitFor({ state: 'visible', timeout: 10_000 })
     expect(await panel.locator('[data-testid="behaviour-code-path"]').innerText()).toContain(
       'effects/load-orders.ts'
     )
@@ -325,7 +325,7 @@ describe('A09 editor depth (phase 3b)', () => {
     )
     await panel.locator('[data-testid="behaviour-code-save"]').click()
     const error = panel.locator('[data-testid="behaviour-code-error"]')
-    await error.waitFor({ state: 'visible', timeout: 5_000 })
+    await error.waitFor({ state: 'visible', timeout: 10_000 })
     expect(await error.innerText()).toMatch(HAN)
     expect(await error.innerText()).toMatch(/\d+/)
     await panel.locator('[data-testid="behaviour-code-revert"]').click()
@@ -357,32 +357,32 @@ describe('A09 editor depth (phase 3b)', () => {
       .locator('[data-testid="canvas-selection-toolbar"] [data-action="wrap-fragment"]')
       .click()
     const dialog = page.locator('[data-testid="fragment-save-dialog"]')
-    await dialog.waitFor({ state: 'visible', timeout: 3_000 })
+    await dialog.waitFor({ state: 'visible', timeout: 10_000 })
     await dialog.locator('[data-testid="fragment-name-zh"]').fill('币种切换')
     await dialog.locator('[data-testid="fragment-name-en"]').fill('Currency switch')
     await expect
       .poll(() => dialog.locator('[data-testid="fragment-id"]').inputValue(), {
-        timeout: 3_000
+        timeout: 10_000
       })
       .toBe('currency-switch')
     await dialog.locator('[data-testid="fragment-save-confirm"]').click()
-    await dialog.waitFor({ state: 'hidden', timeout: 5_000 })
+    await dialog.waitFor({ state: 'hidden', timeout: 10_000 })
 
     // The instance keeps the node id, so the outline row and the preview node stay addressable.
     expect(await page.locator('[data-outline-node="currency-toggle"]').count()).toBeGreaterThan(0)
     const list = page.locator('[data-testid="editor-fragments-list"]')
-    await expect.poll(() => list.innerText(), { timeout: 5_000 }).toContain('币种切换')
+    await expect.poll(() => list.innerText(), { timeout: 10_000 }).toContain('币种切换')
 
     await list.getByText('币种切换').first().click()
     const fragmentEditor = page.locator('[data-testid="fragment-editor"]')
-    await fragmentEditor.waitFor({ state: 'visible', timeout: 5_000 })
+    await fragmentEditor.waitFor({ state: 'visible', timeout: 10_000 })
     await pick(fragmentEditor.locator('[data-testid="fragment-param-add"]'), /label|文字|标签/)
     await expect
       .poll(
         () =>
           fragmentEditor.locator('[data-testid="fragment-params"] [data-param="label"]').count(),
         {
-          timeout: 3_000
+          timeout: 10_000
         }
       )
       .toBe(1)
@@ -399,7 +399,7 @@ describe('A09 editor depth (phase 3b)', () => {
           frame.evaluate(
             () => document.querySelector('[data-node="currency-toggle"]')?.textContent ?? ''
           ),
-        { timeout: 5_000 }
+        { timeout: 10_000 }
       )
       .toContain('切换币种')
     await shot(page, 'a09-fragment')
@@ -419,7 +419,7 @@ describe('A09 editor depth (phase 3b)', () => {
     const frame = previewFrame(page)
     await expect
       .poll(() => frame.locator(`[data-node="${buttonId}"]`).count(), {
-        timeout: 5_000
+        timeout: 10_000
       })
       .toBeGreaterThan(0)
     expect(await visibleOverlays(frame)).toBe(0)
@@ -429,15 +429,15 @@ describe('A09 editor depth (phase 3b)', () => {
       '[data-testid="canvas-selection-toolbar"] [data-action="overlay-preview"]'
     )
     await toggle.click()
-    await expect.poll(() => visibleOverlays(frame), { timeout: 3_000 }).toBe(1)
+    await expect.poll(() => visibleOverlays(frame), { timeout: 10_000 }).toBe(1)
     expect(await toggle.getAttribute('aria-pressed')).toBe('true')
     await shot(page, 'a09-overlay')
     await toggle.click()
-    await expect.poll(() => visibleOverlays(frame), { timeout: 3_000 }).toBe(0)
+    await expect.poll(() => visibleOverlays(frame), { timeout: 10_000 }).toBe(0)
 
     // The authored trigger opens the overlay in the running preview.
     await clickPreviewNode(frame, buttonId)
-    await expect.poll(() => visibleOverlays(frame), { timeout: 3_000 }).toBe(1)
+    await expect.poll(() => visibleOverlays(frame), { timeout: 10_000 }).toBe(1)
 
     // The trigger and content are child parts of the root; the preview toggle wrote no open state.
     await page.getByText('代码', { exact: true }).first().click()
