@@ -4,7 +4,6 @@ import { join, resolve } from 'node:path'
 import { SessionApp } from '@migaia/part-contract/commands'
 import { seedDemoCatalog } from '@migaia/partom-cli'
 import { CatalogFailure } from './failure.ts'
-import { isOrderEventsRequest } from './demo-admin/events.ts'
 import { isOpsNotesRequest, type IOpsNoteSocket } from './demo-admin/notes.ts'
 import { createAppClient } from './identity/app-clients.ts'
 import { IdentityTime, isAppOrigin, parseDuration } from './identity/config.ts'
@@ -128,8 +127,6 @@ async function route(
     if (refusal !== undefined) return refusal
     if (bun.upgrade(request)) return undefined
   }
-  // An event stream stays open between events; the idle limit would cut it.
-  if (isOrderEventsRequest(request)) bun.timeout(request, 0)
   return service.server.handle(request, bun.requestIP(request)?.address ?? '')
 }
 
@@ -181,6 +178,11 @@ async function serve(args: IArgs): Promise<number> {
   const server = Bun.serve({
     hostname: '127.0.0.1',
     port: Number(flag(args, '--port') ?? 0),
+    // The catalog listens on loopback for the console and editor relays, which keep connections
+    // alive. With an idle limit, a request that reaches a kept connection while a slow request
+    // holds the event loop can find the connection closed by the idle sweep before it is read,
+    // and the relay sees ECONNRESET. The relays bound their own pools, so no idle limit is needed.
+    idleTimeout: 0,
     fetch: (request, bun) => route(service, request, bun),
     websocket: notesSockets(service)
   })

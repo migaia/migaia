@@ -5,7 +5,7 @@
  * missed. An id of another start, or one already pushed out of the ring, gets nothing replayed: the
  * client reloads what it shows after it reconnects.
  */
-import { DEMO_ADMIN_MOUNT, DEMO_ORDER_EVENTS, DemoAdminStream, DemoAdminText } from './text.ts'
+import { DemoAdminStream, DemoAdminText } from './text.ts'
 import type { IMockOrder } from './types.ts'
 
 /** Data of one `order` event: the order that advanced and its new status. */
@@ -19,19 +19,11 @@ export type IOrderEventData = {
 /** One pushed event kept for replay. */
 type IStoredEvent = { readonly seq: number; readonly frame: Uint8Array }
 
-/** Path of the stream below the service root, for comparing with a request path. */
-const EVENTS_PATH = `/${[...DEMO_ADMIN_MOUNT, ...DEMO_ORDER_EVENTS].join('/')}`
-
 /** Encodes the text frames sent on the stream. */
 const encoder = new TextEncoder()
 
 /** Heartbeat comment frame, sent so idle connections and proxies keep the stream open. */
 const HEARTBEAT_FRAME = encoder.encode(DemoAdminText.heartbeatFrame)
-
-/** Whether `request` opens the order event stream, whose connection stays open. */
-export function isOrderEventsRequest(request: Request): boolean {
-  return request.method === 'GET' && new URL(request.url).pathname === EVENTS_PATH
-}
 
 /** Sequence of event id `id` when it was made by start `bootId`, else undefined. */
 function sequenceOf(id: string | null, bootId: string): number | undefined {
