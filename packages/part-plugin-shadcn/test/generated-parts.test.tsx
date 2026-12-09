@@ -161,7 +161,7 @@ describe('generated shadcn parts, confirm-dialog, and toast options', () => {
       const unit = resolvePartId(project, `shadcn:${id}`)
       if (unit.status !== 'found') throw new Error(`shadcn:${id} not scanned`)
       /** Ancestors the editor preview mounts the part inside. */
-      const parents = await resolvePreviewParents(project, projectDir, unit.unit, (props) => props)
+      const parents = await resolvePreviewParents(project, unit.unit, (props) => props)
       /** Smoke-render each part component with minimal safe props inside its preview parents. */
       const markup = renderToStaticMarkup(wrapInParents(createElement(Comp, {}), parents))
       expect(typeof markup).toBe('string')

@@ -3,7 +3,6 @@
  * `editor.preview.parents` names, outermost first, with their props. Parts such as a dialog title
  * throw outside their Radix parent, so every render-all test goes through this helper.
  */
-import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { createElement, type ComponentType, type ReactElement } from 'react'
 import { resolvePartId, type IProject, type IUnit } from '@migaia/part-host'
@@ -14,14 +13,11 @@ type IPreviewParent = { readonly part: string; readonly props?: Readonly<Record<
 /** Component and props of one resolved ancestor, outermost first. */
 export type IResolvedParent = { readonly component: ComponentType; readonly props: object }
 
-/** Loads the component a part unit exports, resolving its path against `root`. */
-export async function loadPartComponent(root: string, unit: IUnit): Promise<ComponentType> {
+/** Loads the component a part unit exports from its absolute module file. */
+export async function loadPartComponent(unit: IUnit): Promise<ComponentType> {
   if (unit.config.kind !== 'part') throw new Error(`${unit.id} is not a part`)
   /** Part module. */
-  const mod = (await import(pathToFileURL(resolve(root, unit.path)).href)) as Record<
-    string,
-    ComponentType
-  >
+  const mod = (await import(pathToFileURL(unit.file).href)) as Record<string, ComponentType>
   return mod[unit.config.component ?? '']!
 }
 
@@ -32,7 +28,6 @@ export async function loadPartComponent(root: string, unit: IUnit): Promise<Comp
  */
 export async function resolvePreviewParents(
   project: IProject,
-  root: string,
   unit: IUnit,
   mapProps: (props: Readonly<Record<string, unknown>>) => object
 ): Promise<IResolvedParent[]> {
@@ -48,7 +43,7 @@ export async function resolvePreviewParents(
     const res = resolvePartId(project, parent.part)
     if (res.status !== 'found') throw new Error(`unknown preview parent ${parent.part}`)
     out.push({
-      component: await loadPartComponent(root, res.unit),
+      component: await loadPartComponent(res.unit),
       props: mapProps(parent.props ?? {})
     })
   }

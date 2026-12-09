@@ -65,11 +65,10 @@ async function renderExamples(
   failures: IRenderFailure[]
 ): Promise<void> {
   /** Part component. */
-  const comp = await loadPartComponent(root, unit)
+  const comp = await loadPartComponent(unit)
   /** Ancestors the preview mounts the part inside. */
   const parents = await resolvePreviewParents(
     project,
-    root,
     unit,
     (props) => resolveTexts(props) as object
   )
