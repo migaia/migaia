@@ -258,6 +258,7 @@ describe('Console-path staged/prod/rollback static app E2E (Addendum 28 Item 1)'
 
     /** 4. Promote to Prod -> open `/api/.../envs/prod/` and assert all assets 200 & `#root` renders. */
     await page.locator('[data-testid="builds-promote-btn"]').click()
+    await page.locator('[data-testid="confirm-action-submit"]').click()
     await page.waitForTimeout(800)
     const prodUrl = `${consoleUrl}/api${projPath}/envs/prod/`
     const prodText = await verifyDeployedApp(context, prodUrl)
@@ -267,7 +268,7 @@ describe('Console-path staged/prod/rollback static app E2E (Addendum 28 Item 1)'
     await page.locator('[data-testid="builds-trigger-btn"]').click()
     await page.waitForTimeout(1500)
     await page.locator('[data-testid="builds-rollback-btn"]').click()
-    await page.locator('[data-testid="rollback-confirm-btn"]').click()
+    await page.locator('[data-testid="confirm-action-submit"]').click()
     await page.waitForTimeout(800)
     const rollbackText = await verifyDeployedApp(context, prodUrl)
     expect(rollbackText.length).toBeGreaterThan(0)

@@ -732,7 +732,7 @@ describe('console inventory audit (C-01..C-18 + D-01..D-08 across dark/light x z
 
     await spaNavigate(page, `${personalTenantPath}/w/acme/p/product-admin/builds`)
     await page.locator('[data-testid="builds-rollback-btn"]').first().click()
-    await page.locator('[data-testid="rollback-confirm-dialog"]').waitFor({ state: 'visible' })
+    await page.locator('[data-testid="confirm-action-dialog"]').waitFor({ state: 'visible' })
     for (const locale of ['zh', 'en'] as const) {
       await setLocale(page, locale)
       for (const theme of ['dark', 'light'] as const) {

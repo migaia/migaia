@@ -418,6 +418,7 @@ describe('generated console delivery browser flows (copy project, builds, env po
 
     await page.reload({ waitUntil: 'networkidle' })
     await page.getByRole('button', { name: '晋升到生产环境' }).first().click()
+    await page.locator('[data-testid="confirm-action-submit"]').click()
     await waitForProdBuild(page, buildsPath, b1Id)
 
     // Push rev 3, trigger build 2 (staging), promote v2 to prod, then rollback prod back to v1.
@@ -450,10 +451,11 @@ describe('generated console delivery browser flows (copy project, builds, env po
 
     await page.reload({ waitUntil: 'networkidle' })
     await page.getByRole('button', { name: '晋升到生产环境' }).first().click()
+    await page.locator('[data-testid="confirm-action-submit"]').click()
     await waitForProdBuild(page, buildsPath, b2Id)
 
     await page.locator('[data-testid="builds-rollback-btn"]').first().click()
-    await page.locator('[data-testid="rollback-confirm-btn"]').click()
+    await page.locator('[data-testid="confirm-action-submit"]').click()
     await waitForProdBuild(page, buildsPath, b1Id)
 
     /** Final delivery state proves zero rebuild on promote and exact v1 restoration on rollback. */

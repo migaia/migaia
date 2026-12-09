@@ -62,6 +62,7 @@ describe('A04 delivery loop', () => {
     expect(v1.reloadClass).not.toBe('')
     expect(v1.reloadClass).not.toMatch(/(^|\s)text-destructive(\s|$)/)
     await page.locator('[data-testid="builds-promote-btn"]').click()
+    await page.locator('[data-testid="confirm-action-submit"]').click()
     await page.waitForTimeout(1500)
     const prodUrl = `${stack.consoleUrl}/api${project}/envs/prod/`
     expect((await readDeployedApp(context, prodUrl)).reloadClass).not.toMatch(
@@ -84,6 +85,7 @@ describe('A04 delivery loop', () => {
       /(^|\s)text-destructive(\s|$)/
     )
     await page.locator('[data-testid="builds-promote-btn"]').click()
+    await page.locator('[data-testid="confirm-action-submit"]').click()
     await page.waitForTimeout(1500)
     expect((await readDeployedApp(context, prodUrl)).reloadClass).toMatch(
       /(^|\s)text-destructive(\s|$)/
@@ -91,7 +93,7 @@ describe('A04 delivery loop', () => {
 
     // Rollback returns production to build 1.
     await page.locator('[data-testid="builds-rollback-btn"]').click()
-    await page.locator('[data-testid="rollback-confirm-btn"]').click()
+    await page.locator('[data-testid="confirm-action-submit"]').click()
     await page.waitForTimeout(1500)
     await shot(page, 'a04-builds-after-rollback')
     expect((await readDeployedApp(context, prodUrl)).reloadClass).not.toMatch(

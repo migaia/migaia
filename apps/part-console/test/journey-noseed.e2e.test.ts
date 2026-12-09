@@ -305,15 +305,17 @@ describe('no-seed click-only live journey (signup -> workspace -> project -> edi
 
     await page.reload({ waitUntil: 'networkidle' })
     await page.getByRole('button', { name: '晋升到生产环境' }).first().click()
+    await page.locator('[data-testid="confirm-action-submit"]').click()
     await page.getByText('环境已晋升').first().waitFor({ timeout: 10_000 })
 
     await page.locator('[data-testid="builds-trigger-btn"]').click()
     await page.getByText('已触发隔离构建').first().waitFor({ timeout: 15_000 })
     await page.reload({ waitUntil: 'networkidle' })
     await page.getByRole('button', { name: '晋升到生产环境' }).first().click()
+    await page.locator('[data-testid="confirm-action-submit"]').click()
     await page.getByText('环境已晋升').first().waitFor({ timeout: 10_000 })
     await page.locator('[data-testid="builds-rollback-btn"]').first().click()
-    await page.locator('[data-testid="rollback-confirm-btn"]').click()
+    await page.locator('[data-testid="confirm-action-submit"]').click()
     await page.getByText('环境已回滚').first().waitFor({ timeout: 10_000 })
 
     /** 7. Log out via avatar menu -> log back in on `/login` -> workspace & project persist. */

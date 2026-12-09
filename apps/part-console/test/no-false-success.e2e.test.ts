@@ -195,8 +195,9 @@ describe('console no-false-success & single-flight auth submission', () => {
     await page.locator('[data-testid="tenant-home-primary-btn"]').click()
     await page.getByPlaceholder('例如：商城').fill('Down Workspace')
     await page.locator('[data-testid="create-workspace-submit-btn"]').click()
+    // A dialog reports its refusal inside itself, next to the fields it is about.
     await page
-      .locator('[data-testid="console-error"]')
+      .locator('[role="dialog"] [role="alert"]')
       .waitFor({ state: 'visible', timeout: 8_000 })
     expect(await page.locator('[data-testid="console-toast-root"] [role="status"]').count()).toBe(0)
 
@@ -208,8 +209,9 @@ describe('console no-false-success & single-flight auth submission', () => {
     await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="create-project-submit-btn"]').click()
+    // A dialog reports its refusal inside itself, next to the fields it is about.
     await page
-      .locator('[data-testid="console-error"]')
+      .locator('[role="dialog"] [role="alert"]')
       .waitFor({ state: 'visible', timeout: 8_000 })
     expect(await page.locator('[data-testid="console-toast-root"] [role="status"]').count()).toBe(0)
 
@@ -218,8 +220,9 @@ describe('console no-false-success & single-flight auth submission', () => {
     await page.locator('[data-testid="console-tenant-settings-view"]').waitFor({ state: 'visible' })
     await page.getByPlaceholder('例如：Acme 商务').nth(1).fill('Down Team')
     await page.locator('[data-testid="tenant-create-team-btn"]').click()
+    // The team form reports its refusal next to itself, as an alert.
     await page
-      .locator('[data-testid="console-error"]')
+      .locator('[data-testid="console-tenant-settings-view"] [role="alert"]')
       .waitFor({ state: 'visible', timeout: 8_000 })
     expect(await page.locator('[data-testid="console-toast-root"] [role="status"]').count()).toBe(0)
 
