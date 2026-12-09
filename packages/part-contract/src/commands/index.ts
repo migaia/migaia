@@ -58,7 +58,7 @@ export {
   type IVersionNoteIssue,
   type IVersionRef
 } from './version.ts'
-export { PASSWORD_MIN_LENGTH } from './shapes.ts'
+export { JSON_MATERIAL_KINDS, PASSWORD_MIN_LENGTH } from './shapes.ts'
 export { VersionNoteIssueText } from './text.ts'
 export type {
   IAsset,

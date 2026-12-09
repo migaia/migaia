@@ -136,6 +136,18 @@ export const EMAIL: IJsonSchema = { type: 'string', maxLength: 254, pattern: '^[
  * sending so they never accept a password the service refuses.
  */
 export const PASSWORD_MIN_LENGTH = 10
+/**
+ * Material kinds whose source is one JSON object instead of a `defineXXX(...)` module. The service
+ * parses their saved source as JSON, and the console drafts and edits them as JSON.
+ */
+export const JSON_MATERIAL_KINDS: readonly string[] = [
+  'page',
+  'fragment',
+  'preset',
+  'asset',
+  'plugin',
+  'policy'
+]
 /** Password (secret). */
 export const PASSWORD: IJsonSchema = secret({
   type: 'string',

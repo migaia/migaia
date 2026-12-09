@@ -14,6 +14,7 @@ import {
   DEFAULT_PLATFORM_INTEGRATIONS,
   extractDefineMetadataWithOxc
 } from '@migaia/part-host'
+import { JSON_MATERIAL_KINDS } from '@migaia/part-contract/commands'
 import { CatalogFailure, Code } from './failure.ts'
 import type { ICatalogKv } from './store.ts'
 import { ENVIRONMENTS } from './text.ts'
@@ -244,14 +245,7 @@ const KIND_PATH_MAP: Readonly<Record<string, { readonly dir: string; readonly ex
 }
 
 /** Asset kinds whose canonical payload is structured JSON rather than `defineXXX(...)` TypeScript. */
-const JSON_ASSET_KINDS: ReadonlySet<string> = new Set([
-  'page',
-  'fragment',
-  'preset',
-  'asset',
-  'plugin',
-  'policy'
-])
+const JSON_ASSET_KINDS: ReadonlySet<string> = new Set(JSON_MATERIAL_KINDS)
 
 /**
  * Maps a governance asset's `(kind, id)` to its canonical project tree path, or `null` for unknown
