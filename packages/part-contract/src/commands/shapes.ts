@@ -131,8 +131,17 @@ export const ANNOTATION: IJsonSchema = ANNOTATION_JSON_SCHEMA
 export const ENV: IJsonSchema = oneOfValues(EnvironmentName)
 /** Email address. */
 export const EMAIL: IJsonSchema = { type: 'string', maxLength: 254, pattern: '^[^\\s@]+@[^\\s@]+$' }
+/**
+ * Fewest characters a password may have; sign-up, reset and password-change forms check it before
+ * sending so they never accept a password the service refuses.
+ */
+export const PASSWORD_MIN_LENGTH = 10
 /** Password (secret). */
-export const PASSWORD: IJsonSchema = secret({ type: 'string', minLength: 10, maxLength: 256 })
+export const PASSWORD: IJsonSchema = secret({
+  type: 'string',
+  minLength: PASSWORD_MIN_LENGTH,
+  maxLength: 256
+})
 /** One-time token of 43 base64url characters (secret). */
 export const ONE_TIME: IJsonSchema = secret(pat('^[A-Za-z0-9_-]{43}$'))
 /** Display or tenant name. */
