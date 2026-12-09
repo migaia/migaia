@@ -114,6 +114,61 @@ function effectUsage(program: any) {
   return used
 }
 
+/** Store and resource handles an effect passes on to helpers, which act through them. */
+type IHandedHandles = {
+  readonly stores: Set<string>
+  readonly resources: Set<string>
+  /** Whole `stores` (or the whole context) was passed on: any store may be used. */
+  allStores: boolean
+  /** Whole `resources` (or the whole context) was passed on: any resource may be used. */
+  allResources: boolean
+}
+
+/** Records call argument `arg` in `handed` when it is a context, a handle group or one handle. */
+function recordHanded(arg: any, contexts: ReadonlySet<string>, handed: IHandedHandles): void {
+  if (arg?.type === 'Identifier' && contexts.has(arg.name)) {
+    handed.allStores = true
+    handed.allResources = true
+    return
+  }
+  /** Name of the passed member (`session` in `ctx.stores.session`, `stores` in `ctx.stores`). */
+  const name = propName(arg)
+  /** Name of the group it belongs to. */
+  const group = propName(arg?.object)
+  if (group === 'stores' && name !== undefined) handed.stores.add(name)
+  else if (group === 'resources' && name !== undefined) handed.resources.add(name)
+  else if (name === 'stores') handed.allStores = true
+  else if (name === 'resources') handed.allResources = true
+}
+
+/**
+ * Collects the handles an effect passes as call arguments. A context is any identifier the effect
+ * reads `.stores` or `.resources` from; passing it on hands over every handle.
+ */
+function handedHandles(program: any): IHandedHandles {
+  /** Identifiers used as an effect context. */
+  const contexts = new Set<string>()
+  /** Call arguments seen, judged once every context name is known. */
+  const args: any[] = []
+  walkAst(program, (n) => {
+    if (n.type === 'MemberExpression' && n.object?.type === 'Identifier') {
+      /** Member read from an identifier. */
+      const name = propName(n)
+      if (name === 'stores' || name === 'resources') contexts.add(n.object.name)
+    }
+    if (n.type === 'CallExpression' || n.type === 'NewExpression') args.push(...n.arguments)
+  })
+  /** Handles passed on. */
+  const handed: IHandedHandles = {
+    stores: new Set(),
+    resources: new Set(),
+    allStores: false,
+    allResources: false
+  }
+  for (const arg of args) recordHanded(arg, contexts, handed)
+  return handed
+}
+
 /** Resolves a relative/absolute import specifier from `fromDir` to an existing file path. */
 function resolveImportFile(fromDir: string, specifier: string): string | undefined {
   /** Candidate file paths covering explicit and omitted extensions. */
@@ -676,6 +731,8 @@ export function checkUnit(
   const featureSet = new Set(c.features ?? [])
   /** Actual store, resource, and feature accesses found in the AST. */
   const used = effectUsage(program)
+  /** Handles passed on to helpers, which may use them. */
+  const handed = handedHandles(program)
 
   for (const s of used.reads) {
     if (!readSet.has(s) && !writeSet.has(s)) {
@@ -769,6 +826,7 @@ export function checkUnit(
     }
   }
   for (const s of c.reads) {
+    if (handed.allStores || handed.stores.has(s)) continue
     if (!used.reads.has(s) && !used.writes.has(s)) {
       findings.push({
         level: 'warning',
@@ -792,6 +850,7 @@ export function checkUnit(
     }
   }
   for (const s of c.writes) {
+    if (handed.allStores || handed.stores.has(s)) continue
     if (!used.writes.has(s)) {
       findings.push({
         level: 'warning',
@@ -815,6 +874,7 @@ export function checkUnit(
     }
   }
   for (const r of c.resources) {
+    if (handed.allResources || handed.resources.has(r)) continue
     if (!used.resources.has(r)) {
       findings.push({
         level: 'warning',
