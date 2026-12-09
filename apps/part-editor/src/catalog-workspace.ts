@@ -527,12 +527,9 @@ export class CatalogWorkspaceManager {
     /** Existing warm slot in LRU pool (touches recency on hit). */
     const existing = this.#pool.get(key)
     if (existing !== undefined) {
-      if (existing.rev === parsed.rev && existing.project !== undefined) {
-        return existing
-      }
-      await this.#syncSlotFilesInPlace(existing, parsed, sessionId, address)
-      existing.rev = parsed.rev
-      await this.#refreshSlot(existing)
+      await this.#serializeWrite(existing, () =>
+        this.#syncNewerTree(existing, parsed, sessionId, address)
+      )
       return existing
     }
 
@@ -691,6 +688,25 @@ export class CatalogWorkspaceManager {
     this.#syncSlotSnapshot(slot)
     await this.#pool.set(key, slot)
     return slot
+  }
+
+  /**
+   * Brings a warm slot to the catalog tree `tree`, in the slot's write order. A tree no newer than
+   * the slot's revision is skipped: a page write may have landed while the tree was read, and
+   * applying the older tree would put the files before that write back on disk and move the
+   * revision back. A slot whose project never built still syncs at the same revision, so a failed
+   * build is retried.
+   */
+  async #syncNewerTree(
+    slot: IWorkspaceSlot,
+    tree: { readonly rev: number; readonly files: readonly ITreeEntry[] },
+    sessionId: string,
+    address: string
+  ): Promise<void> {
+    if (tree.rev < slot.rev || (tree.rev === slot.rev && slot.project !== undefined)) return
+    await this.#syncSlotFilesInPlace(slot, tree, sessionId, address)
+    slot.rev = tree.rev
+    await this.#refreshSlot(slot)
   }
 
   /** Incrementally syncs changed/added/deleted remote tree files into an existing warm slot. */
