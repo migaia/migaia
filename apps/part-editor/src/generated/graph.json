@@ -855,7 +855,7 @@
       "path": "effects/sync-remote.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/sync-remote.ts",
-        "line": 31,
+        "line": 35,
         "column": 8
       },
       "origin": "project",
@@ -1414,7 +1414,7 @@
       "path": "effects/structure-op.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/structure-op.ts",
-        "line": 30,
+        "line": 32,
         "column": 8
       },
       "origin": "project",
@@ -1518,7 +1518,7 @@
       "path": "effects/data-generate.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/data-generate.ts",
-        "line": 105,
+        "line": 110,
         "column": 8
       },
       "origin": "project",
@@ -2210,7 +2210,7 @@
       "path": "helpers/draft-write-order.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/draft-write-order.ts",
-        "line": 83,
+        "line": 98,
         "column": 16
       },
       "origin": "project"
@@ -26063,6 +26063,11 @@
     },
     {
       "from": "effect:sync-remote",
+      "to": "helper:draft-write-order",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:sync-remote",
       "to": "helper:layout-page",
       "type": "uses-helper"
     },
@@ -26863,6 +26868,11 @@
     },
     {
       "from": "effect:structure-op",
+      "to": "helper:draft-write-order",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:structure-op",
       "to": "helper:pending-page",
       "type": "uses-helper"
     },
@@ -27059,6 +27069,11 @@
     {
       "from": "effect:data-generate",
       "to": "helper:layout-page",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:data-generate",
+      "to": "helper:draft-write-order",
       "type": "uses-helper"
     },
     {

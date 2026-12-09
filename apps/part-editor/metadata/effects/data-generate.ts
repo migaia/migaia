@@ -9,6 +9,7 @@ import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { appendHistoryStep } from '../helpers/e4-ops.ts'
 import { landedPage } from '../helpers/landed-page.ts'
 import { refreshedPage } from '../helpers/layout-page.ts'
+import { draftWriteOrder } from '../helpers/draft-write-order.ts'
 import { savePendingPage, writeLandedPage } from '../helpers/pending-page.ts'
 import { UNSET } from '../helpers/selection-rows.ts'
 import { freshId } from '../helpers/tree.ts'
@@ -101,8 +102,17 @@ function writeStatus(
   }))
 }
 
-/** Runs one builder action, then records one history step and refreshes the page. */
-export async function dataGenerate(ctx: IProjectEffectContext<'data-generate'>): Promise<void> {
+/**
+ * Runs one builder action, then records one history step and refreshes the page. It runs in the
+ * draft write order: it reads the page back from the server and may select the form it made, and a
+ * remote reload waits until both are in the draft.
+ */
+export function dataGenerate(ctx: IProjectEffectContext<'data-generate'>): Promise<void> {
+  return draftWriteOrder.run(() => dataGenerateNow(ctx))
+}
+
+/** Runs the builder action once the writes queued before it ran. */
+async function dataGenerateNow(ctx: IProjectEffectContext<'data-generate'>): Promise<void> {
   /** Action sent by the data section. */
   const action = ctx.detail as IDataAction | undefined
   /** Draft before the action. */

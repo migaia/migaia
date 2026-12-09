@@ -25,11 +25,6 @@ export function writeTargetOf(draft: IDraftState): IDraftWriteTarget | undefined
   return { pageId: draft.page.id, nodeId: draft.selected }
 }
 
-/** Keeps the chain going after a failed task; the failure stays with that task's caller. */
-function settled(): undefined {
-  return undefined
-}
-
 /** First-in, first-out runner of async draft writes. */
 class DraftWriteOrder {
   /** Promise of the last task queued; the next task starts when it settles. */
@@ -38,6 +33,16 @@ class DraftWriteOrder {
   readonly #newest = new Map<string, symbol>()
   /** Count of plain writes queued so far; keyed tasks only supersede tasks of the same count. */
   #barriers = 0
+  /** Tasks queued or running that have not settled yet. */
+  #pending = 0
+
+  /**
+   * True while a queued write has not settled. Its page edit may not be in the draft yet, so a
+   * reload of the page from the server waits until it is.
+   */
+  get busy(): boolean {
+    return this.#pending > 0
+  }
 
   /**
    * Runs `task` after every task queued before it; resolves or rejects with the task. Keyed tasks
@@ -50,10 +55,20 @@ class DraftWriteOrder {
 
   /** Appends `task` to the queue. */
   #enqueue<T>(task: () => Promise<T>): Promise<T> {
+    this.#pending += 1
     /** Result of `task`, started once the queue reaches it. */
     const result = this.#tail.then(task)
-    this.#tail = result.then(settled, settled)
+    // A failed task keeps the chain going; the failure stays with that task's caller.
+    this.#tail = result.then(
+      () => this.#settle(),
+      () => this.#settle()
+    )
     return result
+  }
+
+  /** Counts one queued task as settled. */
+  #settle(): void {
+    this.#pending -= 1
   }
 
   /**

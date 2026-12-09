@@ -6,6 +6,7 @@
 import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { landedPage } from '../helpers/landed-page.ts'
+import { draftWriteOrder } from '../helpers/draft-write-order.ts'
 import { savePendingPage, writeLandedPage } from '../helpers/pending-page.ts'
 import { applyLocalFallback, buildEditRequest } from '../helpers/structure-request.ts'
 import { studioMessages } from '../messages/studio.ts'
@@ -25,9 +26,15 @@ export default defineEffect({
 
 /**
  * Executes a structure toolbar action through `/__part/edit` (falling back to `writePage`) and
- * refreshes Studio state.
+ * refreshes Studio state. It runs in the draft write order: it reads the page back from the server
+ * and selects the node it made, and a remote reload waits until both are in the draft.
  */
-export async function structureOp(ctx: IProjectEffectContext<'structure-op'>): Promise<void> {
+export function structureOp(ctx: IProjectEffectContext<'structure-op'>): Promise<void> {
+  return draftWriteOrder.run(() => structureOpNow(ctx))
+}
+
+/** Runs the structure action once the writes queued before it ran. */
+async function structureOpNow(ctx: IProjectEffectContext<'structure-op'>): Promise<void> {
   const action = ctx.detail as IStructureAction | undefined
   if (!action) return
   const draft = ctx.stores.draft.get() as IDraftState

@@ -10,6 +10,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { syncRemote } from '../metadata/effects/sync-remote.ts'
+import { draftWriteOrder } from '../metadata/helpers/draft-write-order.ts'
 
 /** Minimal store holding `value`. */
 class Box<T> {
@@ -196,5 +197,20 @@ describe('remote edits reach an open editor', () => {
     expect(out.calls).not.toContain('getState')
     expect(out.draft.page).toBe(PAGE)
     expect(out.draft.selected).toBe('old-text')
+  })
+
+  it('leaves the page to a server edit still landing in the write order', async () => {
+    // An inserted node lands with its selection; a reload in between would show the node while
+    // the previous node is still selected.
+    /** Lets the queued edit finish. */
+    const landing = Promise.withResolvers<void>()
+    /** Server edit that is still landing. */
+    const edit = draftWriteOrder.run(() => landing.promise)
+    /** Result of one sync while the edit lands. */
+    const out = await run({ stateRev: 3, remoteRev: 4 })
+    landing.resolve()
+    await edit
+    expect(out.calls).not.toContain('getState')
+    expect(out.draft.page).toBe(PAGE)
   })
 })

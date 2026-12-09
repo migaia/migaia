@@ -8,6 +8,7 @@
  */
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
+import { draftWriteOrder } from '../helpers/draft-write-order.ts'
 import { refreshedPage } from '../helpers/layout-page.ts'
 import { collectIds } from '../helpers/tree.ts'
 import type { IDraftState } from '../stores/draft.ts'
@@ -26,7 +27,10 @@ export default defineEffect({
  * Reloads state when the catalog revision moved. A project without a revision (local dev) is not
  * checked, and a pending human page write skips the reload so it never replaces an unsaved draft;
  * the next check picks the change up. So does a human edit made while the state was read: the
- * answer may predate its write, and adopting it would drop the edit from the draft.
+ * answer may predate its write, and adopting it would drop the edit from the draft. An edit still
+ * running in the draft write order also skips it: a server edit (a node insert) bumps the revision
+ * before it puts its page and selection in the draft, and a reload in between would show the new
+ * node with the previous node still selected.
  */
 export async function syncRemote(ctx: IProjectEffectContext<'sync-remote'>): Promise<void> {
   const project = ctx.stores.project.get() as IProjectState
@@ -45,12 +49,14 @@ export async function syncRemote(ctx: IProjectEffectContext<'sync-remote'>): Pro
     readonly rev?: number
   }
   if (typeof remote.rev !== 'number' || remote.rev === held) return
+  if (draftWriteOrder.busy) return
   if (await ctx.resources['dev-server'].isWriting({ project: project.projectId })) return
   /** Open page before the read; any other page after it means the human edited meanwhile. */
   const before = (ctx.stores.draft.get() as IDraftState).page
   const next = (await ctx.resources['dev-server'].getState({
     project: project.projectId
   })) as IState
+  if (draftWriteOrder.busy) return
   if (await ctx.resources['dev-server'].isWriting({ project: project.projectId })) return
   if ((ctx.stores.draft.get() as IDraftState).page !== before) return
   ctx.stores.project.update((s) => ({ ...s, state: next }))
