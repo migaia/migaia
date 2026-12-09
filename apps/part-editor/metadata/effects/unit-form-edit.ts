@@ -75,6 +75,14 @@ function editOf(detail: IUnitFormEditDetail, ui: IUiState): IUnitFormOp | undefi
   return { op: 'rename', key: detail.key, value: text }
 }
 
+/**
+ * True when the typed cell no longer belongs after `detail` applied: its text was written, or a row
+ * was added or removed so row indexes may have moved.
+ */
+function dropsTypedCell(detail: IUnitFormEditDetail): boolean {
+  return writesTypedText(detail) || detail.op === 'add' || detail.op === 'remove'
+}
+
 /** No typed cell. */
 const NO_TYPED_CELL = { kind: '', id: '', index: -1, field: '', text: '' } as const
 
@@ -86,9 +94,9 @@ function refusalText(refusal: IUnitFormRefusal, catalog: (typeof studioMessages)
 }
 
 /**
- * UI state after `result`: the new text, no typed cell once its text is written and no stale save
- * status; or, when refused, the reason for this unit, with the typed cell dropped so the row shows
- * what is kept.
+ * UI state after `result`: the new text, no typed cell once its text is written or rows moved, no
+ * stale save status; or, when refused, the reason for this unit, with a refused typed text dropped
+ * so the row shows what is kept.
  */
 function stateAfter(state: IUiState, detail: IUnitFormEditDetail, result: IUnitFormResult) {
   /** Texts in the UI language. */
@@ -98,7 +106,7 @@ function stateAfter(state: IUiState, detail: IUnitFormEditDetail, result: IUnitF
   if (result.refusal !== '') {
     return {
       ...state,
-      unitFormCellDraft: NO_TYPED_CELL,
+      unitFormCellDraft: writesTypedText(detail) ? NO_TYPED_CELL : state.unitFormCellDraft,
       unitFormError: { ...unit, text: refusalText(result.refusal, catalog) }
     }
   }
@@ -106,7 +114,7 @@ function stateAfter(state: IUiState, detail: IUnitFormEditDetail, result: IUnitF
     ...state,
     unitFormError: { ...unit, text: '' },
     unitConfigMsg: { ...unit, text: '' },
-    unitFormCellDraft: writesTypedText(detail) ? NO_TYPED_CELL : state.unitFormCellDraft,
+    unitFormCellDraft: dropsTypedCell(detail) ? NO_TYPED_CELL : state.unitFormCellDraft,
     unitConfigDraft: { ...unit, text: JSON.stringify(result.config, null, 2) }
   }
 }

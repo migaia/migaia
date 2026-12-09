@@ -19182,6 +19182,7 @@ const Node_unit_form_section = memo(function Node_unit_form_section() {
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('unitFormSection', detail)
+      store_ui.setField('unitFormCellDraft', { kind: '', id: '', index: -1, field: '', text: '' })
     } catch (__unhandled) {
       reportAppError(__unhandled, i18n)
     }

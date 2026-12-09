@@ -17903,6 +17903,19 @@
                                                     "value": {
                                                       "$event": true
                                                     }
+                                                  },
+                                                  {
+                                                    "set": {
+                                                      "store": "ui",
+                                                      "select": "unitFormCellDraft"
+                                                    },
+                                                    "value": {
+                                                      "kind": "",
+                                                      "id": "",
+                                                      "index": -1,
+                                                      "field": "",
+                                                      "text": ""
+                                                    }
                                                   }
                                                 ]
                                               }

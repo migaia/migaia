@@ -126,4 +126,29 @@ describe('row form text cells while typing', () => {
       }
     }
   })
+
+  it('drops the typed cell when a row is added or removed, since rows may move', async () => {
+    /** UI after adding a step. */
+    const ui = await run(
+      { ...(uiInitial as IUiState), locale: 'en', unitFormCellDraft: TYPED },
+      { op: 'add' }
+    )
+    expect(ui.unitFormCellDraft.index).toBe(-1)
+  })
+
+  it('keeps the typed cell when an edit that types nothing is refused', async () => {
+    /** UI after the refused removal of the start step. */
+    const ui = await run(
+      { ...(uiInitial as IUiState), locale: 'en', unitFormCellDraft: TYPED },
+      { op: 'remove', key: 'submit' }
+    )
+    expect(ui.unitFormCellDraft).toEqual(TYPED)
+  })
+
+  it('forgets the typed cell when the hook section changes', () => {
+    /** Section select steps. */
+    const steps = (node('unit-form-section').on as Record<string, { steps: unknown[] }>).change
+      ?.steps
+    expect(JSON.stringify(steps)).toContain('"select":"unitFormCellDraft"')
+  })
 })
