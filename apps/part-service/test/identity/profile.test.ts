@@ -319,11 +319,12 @@ describe('email change, password change and sessions', () => {
       tenant?: string
       credential: string
     }>(`id/account-audit/${id}/`)
+    // Newest first.
     expect(records.map((entry) => [entry.value.command, entry.value.outcome])).toEqual([
-      ['auth.updateProfile', 'ok'],
-      ['auth.changePassword', 'rejected'],
+      ['auth.revokeOtherSessions', 'ok'],
       ['auth.changePassword', 'ok'],
-      ['auth.revokeOtherSessions', 'ok']
+      ['auth.changePassword', 'rejected'],
+      ['auth.updateProfile', 'ok']
     ])
     expect(
       records.every(

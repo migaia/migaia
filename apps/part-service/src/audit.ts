@@ -180,7 +180,7 @@ export class AuditTrail {
   }
 
   /**
-   * One page of a tenant's audit, oldest first. The scanned index is the project, principal or
+   * One page of a tenant's audit, newest first. The scanned index is the project, principal or
    * source index when the filter names one, else the main key list; other conditions are compared
    * per record. When `allowedPrincipals` is given without a more specific index, queries directly
    * from each allowed principal's `audit-by/<principal>/` index.

@@ -31,6 +31,22 @@ export function seqText(seq: number): string {
   return String(seq).padStart(12, '0')
 }
 
+/**
+ * Fixed-width text with every digit replaced by its nine's complement, so ascending key order lists
+ * the newest ISO time (or the highest padded sequence) first.
+ */
+function newestFirst(text: string): string {
+  return text.replace(/\d/g, (digit) => String(9 - Number(digit)))
+}
+
+/**
+ * Key tail of one audit record: its time, scope segment and per-scope sequence, ordered so a
+ * forward scan lists the newest record first (the console shows recent activity from the top).
+ */
+function auditTail(at: string, scope: string, seq: number): string {
+  return `${newestFirst(at)}/${scope}/${newestFirst(seqText(seq))}`
+}
+
 /** Tenant prefix `t/<tenant>`; also the tenant scope queue key. */
 function tenantKey(tenant: string): string {
   return `t/${seg(tenant)}`
@@ -102,7 +118,7 @@ const IdentityKey = {
   emailChange: (hash: string): string => `id/email-change/${hash}`,
   emailChangeByUser: (user: string): string => `id/email-change-by-user/${seg(user)}`,
   accountAudit: (user: string, at: string, seq: number): string =>
-    `id/account-audit/${seg(user)}/${at}/${seqText(seq)}`,
+    `id/account-audit/${seg(user)}/${newestFirst(at)}/${newestFirst(seqText(seq))}`,
   accountAuditPrefix: (user: string): string => `id/account-audit/${seg(user)}/`,
   accountAuditSeq: (user: string): string => `id/account-audit-seq/${seg(user)}`,
   /** One-time CLI link authorization code record (`id/link-code/<sha256>`). */
@@ -184,12 +200,12 @@ const TenantKey = {
   idemExpPrefix: (tenant: string, principal: string): string =>
     `${tenantKey(tenant)}/idem-exp/${seg(principal)}/`,
   audit: (tenant: string, at: string, scope: string, seq: number): string =>
-    `${tenantKey(tenant)}/audit/${at}/${scope}/${seqText(seq)}`,
+    `${tenantKey(tenant)}/audit/${auditTail(at, scope, seq)}`,
   auditPrefix: (tenant: string): string => `${tenantKey(tenant)}/audit/`,
   auditBy: (tenant: string, principal: string, at: string, scope: string, seq: number): string =>
-    `${tenantKey(tenant)}/audit-by/${seg(principal)}/${at}/${scope}/${seqText(seq)}`,
+    `${tenantKey(tenant)}/audit-by/${seg(principal)}/${auditTail(at, scope, seq)}`,
   auditKind: (tenant: string, kind: string, at: string, scope: string, seq: number): string =>
-    `${tenantKey(tenant)}/audit-kind/${kind}/${at}/${scope}/${seqText(seq)}`,
+    `${tenantKey(tenant)}/audit-kind/${kind}/${auditTail(at, scope, seq)}`,
   auditProject: (
     tenant: string,
     workspace: string,
@@ -198,7 +214,7 @@ const TenantKey = {
     scope: string,
     seq: number
   ): string =>
-    `${tenantKey(tenant)}/audit-proj/${seg(workspace)}/${seg(project)}/${at}/${scope}/${seqText(seq)}`,
+    `${tenantKey(tenant)}/audit-proj/${seg(workspace)}/${seg(project)}/${auditTail(at, scope, seq)}`,
   /** Audit sequence counter of one scope prefix (tenant, workspace or project). */
   auditSeq: (scopePrefix: string): string => `${scopePrefix}/audit-seq`
 } as const

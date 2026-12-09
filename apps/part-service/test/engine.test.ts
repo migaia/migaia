@@ -303,7 +303,8 @@ describe('command engine transactions, idempotency and audit', () => {
     const reused = await call(engine, 'org.createWorkspace', { ...input, title: 'Other' })
     expect(codeOf(reused.body)).toBe('IDEMPOTENCY_KEY_REUSED')
     const audit = await store.kv.scan<{ outcome: string; command: string }>('t/acme/audit/')
-    expect(auditOutcomes(audit)).toEqual(['ok', 'rejected'])
+    // Newest first: the refused reuse came last.
+    expect(auditOutcomes(audit)).toEqual(['rejected', 'ok'])
     expect(await store.kv.json('t/acme/audit-seq')).toBe(2)
   })
 

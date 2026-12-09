@@ -577,9 +577,10 @@ describe('agents and personal tokens', () => {
         .filter((record) => record.command === 'auth.revokePersonalToken')
         .map((record) => [record.outcome, record.code])
     ).toEqual([
-      ['rejected', 'AUTH_FORBIDDEN'],
+      // Newest first.
       ['ok', undefined],
-      ['ok', undefined]
+      ['ok', undefined],
+      ['rejected', 'AUTH_FORBIDDEN']
     ])
     expect(JSON.stringify(audit)).not.toContain('pat_')
     expect(await h.store.kv.scan(`id/account-audit/${u.id}/`)).toEqual([])

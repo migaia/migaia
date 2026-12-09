@@ -9,6 +9,39 @@ afterEach(async () => {
 })
 
 describe('audit listing', () => {
+  it('lists newest first, across pages and within one millisecond', async () => {
+    const org = await Org.open()
+    open.push(org)
+    for (const label of ['a', 'b', 'c']) {
+      org.h.advance(1000)
+      await org.ok('draft.checkpoint', {
+        project: 'site',
+        expectedVersion: 0,
+        label,
+        note: { title: label }
+      })
+    }
+    // A refused checkpoint in the same millisecond as the last one is still listed first.
+    await org.cmd('draft.checkpoint', {
+      project: 'site',
+      expectedVersion: 99,
+      label: 'stale',
+      note: { title: 'stale' }
+    })
+    /** Every record of the project. */
+    const all = await org.read('audit.list', { project: 'site' })
+    expect(all.items[0]).toMatchObject({ outcome: 'rejected', at: all.items[1].at })
+    /** Times of the records as listed. */
+    const times = all.items.map((item: { at: string }) => item.at)
+    expect(times).toEqual([...times].sort().reverse())
+    expect(times[0] > times.at(-1)).toBe(true)
+    /** First page of two. */
+    const first = await org.read('audit.list', { project: 'site', limit: 2 })
+    /** The rest. */
+    const rest = await org.read('audit.list', { project: 'site', limit: 200, cursor: first.next })
+    expect([...first.items, ...rest.items]).toEqual(all.items)
+  })
+
   it('lists writes and refusals and filters by project, principal and source', async () => {
     const org = await Org.open()
     open.push(org)
@@ -38,10 +71,11 @@ describe('audit listing', () => {
     expect(JSON.stringify(all)).not.toContain(issued.body.output.token)
     const site = await org.read('audit.list', { project: 'site' })
     expect(site.items.every((item: { project?: string }) => item.project === 'site')).toBe(true)
+    // Newest first: the refused publish came last.
     expect(site.items.map((item: { outcome: string }) => item.outcome)).toEqual([
+      'rejected',
       'ok',
-      'ok',
-      'rejected'
+      'ok'
     ])
     const bots = await org.read('audit.list', { source: 'agent' })
     expect(bots.items.length).toBe(2)
