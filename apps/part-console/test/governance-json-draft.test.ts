@@ -39,13 +39,19 @@ class FakeStore {
 class RecordingCatalog {
   /** Paths posted, in order. */
   readonly paths: string[] = []
+  /** Payloads posted, in order. */
+  readonly payloads: Readonly<Record<string, unknown>>[] = []
 
   /** Starts with the answer every command gets. */
   constructor(readonly answer: unknown = { ok: true }) {}
 
   /** Records one command. */
-  async mutate(call: { readonly path: string }): Promise<unknown> {
+  async mutate(call: {
+    readonly path: string
+    readonly payload?: Readonly<Record<string, unknown>>
+  }): Promise<unknown> {
     this.paths.push(call.path)
+    this.payloads.push(call.payload ?? {})
     return this.answer
   }
 
@@ -169,6 +175,22 @@ describe('JSON material drafts', () => {
     )
     await runGovSaveAsset(ctx as never)
     expect(catalog.paths.map((p) => p.split('/cmd/')[1])).toEqual(['governance.upsert'])
+  })
+
+  it('saves the JSON id as the asset id, so the template id cannot drift from it', async () => {
+    const catalog = new RecordingCatalog()
+    const ctx = contextOf(
+      {
+        govDraftKind: 'preset',
+        govDraftName: 'Shop base',
+        govDraftSpec: '{ "id": "my-preset", "plugins": [] }'
+      },
+      catalog
+    )
+    await runGovSaveAsset(ctx as never)
+    /** Upsert payload. */
+    const sent = catalog.payloads[0] ?? {}
+    expect([sent.id, JSON.parse(String(sent.source)).id]).toEqual(['shop-base', 'shop-base'])
   })
 
   it('refuses a JSON draft that is not an object before sending it', async () => {

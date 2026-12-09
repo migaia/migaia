@@ -77,3 +77,16 @@ export function withJsonField(
 }
 
 export default defineHelper({})
+
+/**
+ * `source` of a material of `kind` saved as asset `id`: a JSON material whose object names an `id`
+ * gets `id` there, so a template id such as `my-preset` cannot differ from the asset; any other
+ * source is returned unchanged.
+ */
+export function jsonSourceWithId(kind: string, source: string, id: string): string {
+  if (!isJsonMaterialKind(kind)) return source
+  /** Config of the draft. */
+  const config = readJsonDraft(source)
+  if (config === undefined || !Object.hasOwn(config, 'id') || config.id === id) return source
+  return sourceOf({ ...config, id })
+}

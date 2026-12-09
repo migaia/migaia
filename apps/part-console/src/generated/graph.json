@@ -6354,7 +6354,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/text/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/text/index.tsx",
-        "line": 105,
+        "line": 106,
         "column": 8
       },
       "origin": "plugin",

@@ -7,7 +7,7 @@ import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import { type IMutableStore } from '../helpers/action-utils.ts'
 import { deriveSlugFromTitle, readLastTenant } from '../helpers/nav.ts'
 import { localizeCatalogError } from '../helpers/error-messages.ts'
-import { isJsonMaterialKind, readJsonDraft } from '../helpers/gov-json-draft.ts'
+import { isJsonMaterialKind, jsonSourceWithId, readJsonDraft } from '../helpers/gov-json-draft.ts'
 import { tConsole } from '../messages/console.ts'
 
 type ICtx = {
@@ -59,6 +59,8 @@ export async function runGovSaveAsset(ctx: ICtx): Promise<void> {
   }
   const activeTenant = String(s.activeTenant ?? '') || readLastTenant()
   if (activeTenant === '') return
+  /** Source sent: a JSON material that names an `id` is named by the asset id, so both agree. */
+  const sentSource = jsonSourceWithId(kind, source, rawId)
   if (source !== '' && !isJsonMaterialKind(kind)) {
     const inspected = (await ctx.resources.catalog.mutate({
       path: `/api/t/${encodeURIComponent(activeTenant)}/cmd/governance.inspectSource`,
@@ -88,7 +90,7 @@ export async function runGovSaveAsset(ctx: ICtx): Promise<void> {
       ...(scope === 'project' && activeProject !== '' ? { project: activeProject } : {}),
       name,
       version,
-      source
+      source: sentSource
     }
   })) as { readonly ok?: boolean; readonly error?: { readonly message?: string } } | undefined
   if (res?.ok === false) {
