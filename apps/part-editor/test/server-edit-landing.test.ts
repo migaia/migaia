@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest'
 import { applyState } from '../metadata/effects/apply-state.ts'
 import { dataGenerate } from '../metadata/effects/data-generate.ts'
 import { landedPage } from '../metadata/helpers/landed-page.ts'
-import { uiInitial } from '../metadata/stores/ui.ts'
+import { initial as uiInitial } from '../metadata/stores/ui.ts'
 import type { IPage, IState } from '../metadata/types.ts'
 
 /** In-memory store with the `get`/`update` shape effects use. */
@@ -87,9 +87,9 @@ describe('page read back after a server edit', () => {
   })
 
   it('keeps page fields the user changed meanwhile', () => {
-    /** Draft whose title changed. */
-    const retitled = { ...BASE, title: 'All orders' } as unknown as IPage
-    expect(landedPage(BASE, retitled, STORED).title).toBe('All orders')
+    /** Draft whose on-mount effect changed. */
+    const remounted: IPage = { ...BASE, onMount: 'load-orders' }
+    expect(landedPage(BASE, remounted, STORED).onMount).toBe('load-orders')
   })
 
   it('leaves a draft showing another page as it is', () => {

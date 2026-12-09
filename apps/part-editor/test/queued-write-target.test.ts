@@ -8,7 +8,7 @@
 import { describe, expect, it } from 'vitest'
 import { patchNode } from '../metadata/effects/patch-node.ts'
 import { draftWriteOrder } from '../metadata/helpers/draft-write-order.ts'
-import { uiInitial } from '../metadata/stores/ui.ts'
+import { initial as uiInitial } from '../metadata/stores/ui.ts'
 import type { IPage, IState } from '../metadata/types.ts'
 
 /** In-memory store with the `get`/`update` shape effects use. */
