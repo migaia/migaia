@@ -5,12 +5,14 @@
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { applyInsertNode } from '../helpers/draft-ops.ts'
+import { draftWriteOrder } from '../helpers/draft-write-order.ts'
 import { appendHistoryStep } from '../helpers/e4-ops.ts'
-import { buildPartLookup, locate, lookupPart } from '../helpers/tree.ts'
+import { resolveDropPlacement } from '../helpers/drop-placement.ts'
+import { buildPartLookup, lookupPart } from '../helpers/tree.ts'
 import type { IDraftState } from '../stores/draft.ts'
 import type { IProjectState } from '../stores/project.ts'
 import type { IUiState } from '../stores/ui.ts'
-import type { IPage, IState, IWritePageResult } from '../types.ts'
+import type { IState, IWritePageResult } from '../types.ts'
 
 export default defineEffect({
   run: 'insertNode',
@@ -20,33 +22,17 @@ export default defineEffect({
   result: 'studio-result'
 })
 
-/** Resolves container parent id and sibling insertion index (`undefined` = append last child). */
-function resolveDropPlacement(
-  page: IPage,
-  partLookup: ReturnType<typeof buildPartLookup>,
-  targetId: string
-): { readonly parentId: string; readonly insertIndex: number | undefined } {
-  /** Located drop target node and its parent container. */
-  const located = locate(page.root, targetId)
-  /** Declared part config of the drop target node. */
-  const targetPart = located ? lookupPart(partLookup, located.node.part) : undefined
-  if (targetPart?.config?.container === true) {
-    return { parentId: targetId, insertIndex: undefined }
-  }
-  if (located?.parent) {
-    /** Index of the dropped-on leaf inside its parent's children. */
-    const siblings = located.parent.children ?? []
-    const leafIndex = siblings.findIndex((c) => c.id === located.node.id)
-    return {
-      parentId: located.parent.id,
-      insertIndex: leafIndex >= 0 ? leafIndex + 1 : undefined
-    }
-  }
-  return { parentId: page.root.id, insertIndex: undefined }
+/**
+ * Inserts a new part instance into `parentId` (container append or leaf insert-after). It runs in
+ * the draft write order, after the step edits queued before it, because it reads the page back from
+ * the server into the draft.
+ */
+export function insertNode(ctx: IProjectEffectContext<'insert-node'>): Promise<void> {
+  return draftWriteOrder.run(() => insertNodeNow(ctx))
 }
 
-/** Inserts a new part instance into `parentId` (container append or leaf insert-after). */
-export async function insertNode(ctx: IProjectEffectContext<'insert-node'>): Promise<void> {
+/** Inserts the dropped part once the writes queued before it ran. */
+async function insertNodeNow(ctx: IProjectEffectContext<'insert-node'>): Promise<void> {
   const detail = ctx.detail as
     | {
         readonly partId: string
@@ -96,6 +82,16 @@ export async function insertNode(ctx: IProjectEffectContext<'insert-node'>): Pro
       }
     }
   })
+
+  // A page write still waiting (debounced or in flight) would land after this server edit and the
+  // page read back below, so the draft would lose its edit; save the draft page first.
+  if (await ctx.resources['dev-server'].isWriting({ project: project.projectId })) {
+    await ctx.resources['dev-server'].writePage({
+      project: project.projectId,
+      page: prev,
+      immediate: true
+    })
+  }
 
   /** Persist through shared `POST /__part/edit` (`add-node`), falling back to `writePage` on 404. */
   const editRes = (await ctx.resources['dev-server'].runEditCommand({

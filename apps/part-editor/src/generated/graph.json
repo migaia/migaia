@@ -894,7 +894,7 @@
       "path": "effects/sync-remote.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/sync-remote.ts",
-        "line": 30,
+        "line": 31,
         "column": 8
       },
       "origin": "project",
@@ -1401,7 +1401,7 @@
       "path": "effects/insert-node.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/insert-node.ts",
-        "line": 49,
+        "line": 30,
         "column": 8
       },
       "origin": "project",
@@ -2793,6 +2793,18 @@
       "loc": {
         "file": "apps/part-editor/metadata/helpers/designer-commit.ts",
         "line": 77,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "helper:drop-placement",
+      "kind": "helper",
+      "id": "drop-placement",
+      "path": "helpers/drop-placement.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/helpers/drop-placement.ts",
+        "line": 31,
         "column": 16
       },
       "origin": "project"
@@ -27049,7 +27061,17 @@
     },
     {
       "from": "effect:insert-node",
+      "to": "helper:draft-write-order",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:insert-node",
       "to": "helper:e4-ops",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:insert-node",
+      "to": "helper:drop-placement",
       "type": "uses-helper"
     },
     {
@@ -28005,6 +28027,11 @@
     {
       "from": "helper:designer-commit",
       "to": "helper:designer-removal",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:drop-placement",
+      "to": "helper:tree",
       "type": "uses-helper"
     },
     {

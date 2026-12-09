@@ -70,6 +70,7 @@ describe('insert into a slot', () => {
       },
       resources: {
         'dev-server': {
+          isWriting: async () => false,
           runEditCommand: async (args: Record<string, unknown>) => {
             commands.push(args)
             return { ok: true }
