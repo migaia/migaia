@@ -792,7 +792,7 @@
                             "className": "ts-btn ts-btn-sm ts-btn-ghost",
                             "aria": {
                               "label": {
-                                "$t": "console:delivery.cancel"
+                                "$t": "console:delivery.inspectorClose"
                               }
                             },
                             "props": {
@@ -1603,6 +1603,13 @@
                                 "value": {
                                   "$event": true
                                 }
+                              },
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "dialogSlugError"
+                                },
+                                "value": ""
                               }
                             ]
                           }
@@ -1675,6 +1682,13 @@
                                     "$event": true
                                   }
                                 }
+                              },
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "dialogNameError"
+                                },
+                                "value": ""
                               }
                             ]
                           }
@@ -1720,6 +1734,13 @@
                                 "value": {
                                   "$event": true
                                 }
+                              },
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "dialogSlugError"
+                                },
+                                "value": ""
                               }
                             ]
                           }
@@ -1993,6 +2014,24 @@
                     "props": {
                       "text": {
                         "$t": "console:project.linkCmdLabel"
+                      }
+                    }
+                  },
+                  {
+                    "id": "project-link-code-error",
+                    "part": "shadcn:text",
+                    "when": {
+                      "store": "ui",
+                      "select": "linkCodeError"
+                    },
+                    "className": "text-sm text-destructive",
+                    "aria": {
+                      "role": "alert"
+                    },
+                    "bind": {
+                      "text": {
+                        "store": "ui",
+                        "select": "linkCodeError"
                       }
                     }
                   },

@@ -922,6 +922,7 @@ const Node_create_proj_name = memo(function Node_create_proj_name() {
       try {
         await run_proj_title_change({ value: detail }, { forms: store_forms })
         if (!mountedRef.current || genRef_change.current !== __gen) return
+        store_ui.setField('dialogNameError', '')
       } catch (__unhandled) {
         if (!mountedRef.current || genRef_change.current !== __gen) return
         reportAppError(__unhandled, i18n)
@@ -952,6 +953,7 @@ const Node_create_proj_slug = memo(function Node_create_proj_slug() {
       try {
         store_ui.setField('slugTouched', true)
         store_forms.setField('newProjectId', detail)
+        store_ui.setField('dialogSlugError', '')
       } catch (__unhandled) {
         reportAppError(__unhandled, i18n)
       }

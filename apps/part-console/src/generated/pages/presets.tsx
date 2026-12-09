@@ -330,6 +330,7 @@ const Node_preset_name_field = memo(function Node_preset_name_field() {
     async (detail?: unknown) => {
       try {
         store_forms.setField('presetName', detail)
+        store_ui.setField('dialogNameError', '')
       } catch (__unhandled) {
         reportAppError(__unhandled, i18n)
       }
@@ -358,6 +359,7 @@ const Node_preset_id_field = memo(function Node_preset_id_field() {
     async (detail?: unknown) => {
       try {
         store_forms.setField('presetId', detail)
+        store_ui.setField('dialogSlugError', '')
       } catch (__unhandled) {
         reportAppError(__unhandled, i18n)
       }

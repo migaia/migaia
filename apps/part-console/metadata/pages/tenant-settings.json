@@ -256,6 +256,13 @@
                             "value": {
                               "$event": true
                             }
+                          },
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "dialogNameError"
+                            },
+                            "value": ""
                           }
                         ]
                       }

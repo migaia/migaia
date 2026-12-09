@@ -35,6 +35,8 @@ export async function runValidateWs(ctx: ICtx): Promise<void> {
     focusFieldById('create-ws-slug')
     return
   }
+  ctx.stores.ui.setField('dialogNameError', '')
+  ctx.stores.ui.setField('dialogSlugError', '')
   ctx.stores.forms.setField('newWorkspaceId', slug)
 }
 

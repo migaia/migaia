@@ -217,7 +217,7 @@ describe('project map inspector', () => {
     /** Close button. */
     const close = findNode(PROJECTS_PAGE, 'project-graph-inspector-close')
     expect([close?.aria, close?.props, close?.on, close?.children?.[0]?.props]).toEqual([
-      { label: { $t: 'console:delivery.cancel' } },
+      { label: { $t: 'console:delivery.inspectorClose' } },
       { variant: 'ghost' },
       {
         press: { steps: [{ effect: 'select-map-node', args: { value: '' } }] }

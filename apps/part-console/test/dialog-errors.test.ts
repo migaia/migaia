@@ -337,3 +337,28 @@ describe('closing and leftovers', () => {
     ).toEqual({ store: 'ui', select: 'inviteResending' })
   })
 })
+
+describe('create project scaffold', () => {
+  it('says the starter files failed instead of a plain success', async () => {
+    /** Session state. */
+    const s: Record<string, unknown> = {
+      locale: 'en',
+      activeTenant: 'acme',
+      activeWorkspace: 'shop'
+    }
+    /** Answers in call order: project created, scaffold refused. */
+    const answers: unknown[] = [
+      { ok: true },
+      { ok: false, error: { code: 'X', message: 'disk full' } }
+    ]
+    await runCreateProject({
+      stores: { session: store(s), ui: store({}), forms: store({ newProjectId: 'site' }) },
+      resources: {
+        catalog: { mutate: async () => answers.shift(), refetch: async () => undefined }
+      }
+    } as never)
+    expect(s.statusMessage).toBe('')
+    expect(String(s.errorMessage)).toContain(tConsole('en', 'project.scaffoldFailed'))
+    expect(s.activeProject).toBe('site')
+  })
+})

@@ -1,7 +1,10 @@
 /** Opens the Link Local Folder dialog and mints a live one-time `partom link --code` command. */
-import { defineEffect } from '@migaia/part-host'
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import { type IMutableStore } from '../helpers/action-utils.ts'
+import { localizeCatalogError } from '../helpers/error-messages.ts'
 import { readLastTenant } from '../helpers/nav.ts'
+import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
+import { tConsole } from '../messages/console.ts'
 
 type ICtx = {
   readonly stores: { readonly session: IMutableStore; readonly ui: IMutableStore }
@@ -23,6 +26,7 @@ export async function runOpenLinkFolder(ctx: ICtx): Promise<void> {
   ctx.stores.ui.setField('menuOpen', false)
   ctx.stores.ui.setField('tenantMenuOpen', false)
   ctx.stores.ui.setField('linkCommandText', '')
+  ctx.stores.ui.setField('linkCodeError', '')
   ctx.stores.ui.setField('linkLocalOpen', true)
   const s = ctx.stores.session.get()
   const activeTenant = String(s.activeTenant ?? '') || readLastTenant()
@@ -32,10 +36,17 @@ export async function runOpenLinkFolder(ctx: ICtx): Promise<void> {
   const res = (await ctx.resources.catalog.mutate({
     path: `/api/t/${encodeURIComponent(activeTenant)}/w/${encodeURIComponent(ws)}/p/${encodeURIComponent(proj)}/cmd/link.mintCode`,
     payload: {}
-  })) as { readonly ok?: boolean; readonly command?: string } | undefined
+  })) as (Parameters<typeof localizeCatalogError>[0] & { readonly command?: string }) | undefined
   if (res?.ok !== false && typeof res?.command === 'string' && res.command.trim() !== '') {
     ctx.stores.ui.setField('linkCommandText', res.command.trim())
+    return
   }
+  /** UI language. */
+  const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
+  ctx.stores.ui.setField(
+    'linkCodeError',
+    `${tConsole(locale, 'project.linkCodeError')} ${localizeCatalogError(res, locale) ?? ''}`.trim()
+  )
 }
 
 export default defineEffect({

@@ -143,6 +143,13 @@
                                 "value": {
                                   "$event": true
                                 }
+                              },
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "accountError"
+                                },
+                                "value": ""
                               }
                             ]
                           }
@@ -323,6 +330,13 @@
                                 "value": {
                                   "$event": true
                                 }
+                              },
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "accountError"
+                                },
+                                "value": ""
                               }
                             ]
                           }
@@ -356,6 +370,13 @@
                                 "value": {
                                   "$event": true
                                 }
+                              },
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "accountError"
+                                },
+                                "value": ""
                               }
                             ]
                           }
@@ -516,6 +537,13 @@
                                 "value": {
                                   "$event": true
                                 }
+                              },
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "accountError"
+                                },
+                                "value": ""
                               }
                             ]
                           }
@@ -549,6 +577,13 @@
                                 "value": {
                                   "$event": true
                                 }
+                              },
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "accountError"
+                                },
+                                "value": ""
                               }
                             ]
                           }
@@ -582,6 +617,13 @@
                                 "value": {
                                   "$event": true
                                 }
+                              },
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "accountError"
+                                },
+                                "value": ""
                               }
                             ]
                           }
@@ -909,6 +951,13 @@
                                 "value": {
                                   "$event": true
                                 }
+                              },
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "accountError"
+                                },
+                                "value": ""
                               }
                             ]
                           }
@@ -939,6 +988,13 @@
                                 "value": {
                                   "$event": true
                                 }
+                              },
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "accountError"
+                                },
+                                "value": ""
                               }
                             ]
                           }

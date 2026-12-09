@@ -1915,6 +1915,13 @@
                                     "$event": true
                                   }
                                 }
+                              },
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "dialogNameError"
+                                },
+                                "value": ""
                               }
                             ]
                           }
@@ -1983,6 +1990,13 @@
                                 "value": {
                                   "$event": true
                                 }
+                              },
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "dialogSlugError"
+                                },
+                                "value": ""
                               }
                             ]
                           }

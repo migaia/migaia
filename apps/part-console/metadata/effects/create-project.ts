@@ -5,12 +5,14 @@
 import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import {
+  failAction,
   parseCustomScripts,
   routeCoordsFromLocation,
   succeedAction,
   type IMutableStore
 } from '../helpers/action-utils.ts'
 import { sendInDialog } from '../helpers/dialog-send.ts'
+import { localizeCatalogError } from '../helpers/error-messages.ts'
 import { navigateTo, SLUG_PATTERN } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
 
@@ -68,7 +70,8 @@ export async function runCreateProject(ctx: ICtx): Promise<void> {
     .replace(/^@+/, '')
   const repository = String(f.newProjectRepoUrl ?? '').trim()
   const customScripts = parseCustomScripts(String(f.newProjectCustomScript ?? ''))
-  await ctx.resources.catalog.mutate({
+  /** Scaffold answer; a refusal leaves the created project without its starter files. */
+  const scaffold = (await ctx.resources.catalog.mutate({
     path: `${wBase}/p/${encodeURIComponent(pid)}/cmd/project.applyScaffold`,
     payload: {
       presetId: preset || 'nova-zinc',
@@ -83,13 +86,20 @@ export async function runCreateProject(ctx: ICtx): Promise<void> {
       ...(repository !== '' ? { repository } : {}),
       ...(Object.keys(customScripts).length > 0 ? { customScripts } : {})
     }
-  })
+  })) as Parameters<typeof localizeCatalogError>[0]
   ctx.stores.session.setField('activeProject', pid)
   if (tenant !== '' && workspace !== '') {
     navigateTo(
       `/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(pid)}`,
       { preserveStatus: true }
     )
+  }
+  if (scaffold === undefined || scaffold?.ok === false) {
+    failAction(
+      ctx.stores.session,
+      `${tConsole(locale, 'project.scaffoldFailed')} ${localizeCatalogError(scaffold, locale) ?? ''}`
+    )
+    return
   }
   succeedAction(ctx.stores.session, tConsole(locale, 'project.created'))
 }

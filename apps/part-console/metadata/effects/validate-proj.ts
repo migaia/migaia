@@ -37,6 +37,8 @@ export async function runValidateProj(ctx: ICtx): Promise<void> {
     focusFieldById('create-proj-slug')
     return
   }
+  ctx.stores.ui.setField('dialogNameError', '')
+  ctx.stores.ui.setField('dialogSlugError', '')
   ctx.stores.forms.setField('newProjectId', slug)
 }
 

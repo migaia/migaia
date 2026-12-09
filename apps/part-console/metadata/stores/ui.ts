@@ -138,6 +138,8 @@ export const initialUi = {
   linkLocalMetaDir: './metadata',
   linkLocalFormat: 'ts',
   linkCommandText: '',
+  /** Why the link dialog got no one-time code; empty when it got one or has not asked. */
+  linkCodeError: '',
   govEditorOpen: false,
   govPreviewOpen: false,
   govShipOpen: false,

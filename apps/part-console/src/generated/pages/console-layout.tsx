@@ -2559,6 +2559,7 @@ const Node_console_layout_shell__shell_create_ws_name = memo(
         try {
           await run_ws_title_change({ value: detail }, { forms: store_forms })
           if (!mountedRef.current || genRef_change.current !== __gen) return
+          store_ui.setField('dialogNameError', '')
         } catch (__unhandled) {
           if (!mountedRef.current || genRef_change.current !== __gen) return
           reportAppError(__unhandled, i18n)
@@ -2631,6 +2632,7 @@ const Node_console_layout_shell__shell_create_ws_slug = memo(
         try {
           store_ui.setField('slugTouched', true)
           store_forms.setField('newWorkspaceId', detail)
+          store_ui.setField('dialogSlugError', '')
         } catch (__unhandled) {
           reportAppError(__unhandled, i18n)
         }

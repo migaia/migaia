@@ -220,6 +220,7 @@ const Node_settings_new_team_name = memo(function Node_settings_new_team_name() 
     async (detail?: unknown) => {
       try {
         store_forms.setField('newTenantName', detail)
+        store_ui.setField('dialogNameError', '')
       } catch (__unhandled) {
         reportAppError(__unhandled, i18n)
       }

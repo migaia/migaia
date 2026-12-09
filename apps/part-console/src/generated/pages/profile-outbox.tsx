@@ -2012,6 +2012,7 @@ const Node_profile_name = memo(function Node_profile_name() {
     async (detail?: unknown) => {
       try {
         store_forms.setField('profileName', detail)
+        store_forms.setField('accountError', '')
       } catch (__unhandled) {
         reportAppError(__unhandled, i18n)
       }
@@ -2175,6 +2176,7 @@ const Node_profile_new_email = memo(function Node_profile_new_email() {
     async (detail?: unknown) => {
       try {
         store_forms.setField('newEmail', detail)
+        store_forms.setField('accountError', '')
       } catch (__unhandled) {
         reportAppError(__unhandled, i18n)
       }
@@ -2203,6 +2205,7 @@ const Node_profile_email_password = memo(function Node_profile_email_password() 
     async (detail?: unknown) => {
       try {
         store_forms.setField('emailPassword', detail)
+        store_forms.setField('accountError', '')
       } catch (__unhandled) {
         reportAppError(__unhandled, i18n)
       }
@@ -2355,6 +2358,7 @@ const Node_profile_current_password = memo(function Node_profile_current_passwor
     async (detail?: unknown) => {
       try {
         store_forms.setField('currentPassword', detail)
+        store_forms.setField('accountError', '')
       } catch (__unhandled) {
         reportAppError(__unhandled, i18n)
       }
@@ -2382,6 +2386,7 @@ const Node_profile_new_password = memo(function Node_profile_new_password() {
     async (detail?: unknown) => {
       try {
         store_forms.setField('newPassword', detail)
+        store_forms.setField('accountError', '')
       } catch (__unhandled) {
         reportAppError(__unhandled, i18n)
       }
@@ -2409,6 +2414,7 @@ const Node_profile_confirm_password = memo(function Node_profile_confirm_passwor
     async (detail?: unknown) => {
       try {
         store_forms.setField('confirmPassword', detail)
+        store_forms.setField('accountError', '')
       } catch (__unhandled) {
         reportAppError(__unhandled, i18n)
       }
@@ -2738,6 +2744,7 @@ const Node_profile_pat_name = memo(function Node_profile_pat_name() {
     async (detail?: unknown) => {
       try {
         store_forms.setField('tokenName', detail)
+        store_forms.setField('accountError', '')
       } catch (__unhandled) {
         reportAppError(__unhandled, i18n)
       }
@@ -2777,6 +2784,7 @@ const Node_profile_pat_access = memo(function Node_profile_pat_access() {
     async (detail?: unknown) => {
       try {
         store_forms.setField('tokenAccess', detail)
+        store_forms.setField('accountError', '')
       } catch (__unhandled) {
         reportAppError(__unhandled, i18n)
       }
@@ -3963,6 +3971,7 @@ const Node_profile_shell__shell_create_ws_name = memo(
         try {
           await run_ws_title_change({ value: detail }, { forms: store_forms })
           if (!mountedRef.current || genRef_change.current !== __gen) return
+          store_ui.setField('dialogNameError', '')
         } catch (__unhandled) {
           if (!mountedRef.current || genRef_change.current !== __gen) return
           reportAppError(__unhandled, i18n)
@@ -4032,6 +4041,7 @@ const Node_profile_shell__shell_create_ws_slug = memo(
         try {
           store_ui.setField('slugTouched', true)
           store_forms.setField('newWorkspaceId', detail)
+          store_ui.setField('dialogSlugError', '')
         } catch (__unhandled) {
           reportAppError(__unhandled, i18n)
         }

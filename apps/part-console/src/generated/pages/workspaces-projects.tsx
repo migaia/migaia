@@ -67,6 +67,7 @@ const sel_ui_copyProjOpen = (s: IState_ui) => s.copyProjOpen
 const sel_ui_linkLocalDir = (s: IState_ui) => s.linkLocalDir
 const sel_ui_linkLocalMetaDir = (s: IState_ui) => s.linkLocalMetaDir
 const sel_ui_linkLocalFormat = (s: IState_ui) => s.linkLocalFormat
+const sel_ui_linkCodeError = (s: IState_ui) => s.linkCodeError
 const sel_ui_linkLocalOpen = (s: IState_ui) => s.linkLocalOpen
 const sel_ui_syncConflictOpen = (s: IState_ui) => s.syncConflictOpen
 
@@ -801,7 +802,7 @@ const Node_project_graph_inspector_close = memo(function Node_project_graph_insp
       mountedRef.current = false
     }
   }, [])
-  const attr_aria_label = t('console:delivery.cancel')
+  const attr_aria_label = t('console:delivery.inspectorClose')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const genRef_press = useRef(0)
   const onPress = useCallback(async (_detail?: unknown) => {
@@ -1843,6 +1844,7 @@ const Node_copy_proj_ws_picker = memo(function Node_copy_proj_ws_picker() {
     async (detail?: unknown) => {
       try {
         store_forms.setField('copyTargetWorkspace', detail)
+        store_ui.setField('dialogSlugError', '')
       } catch (__unhandled) {
         reportAppError(__unhandled, i18n)
       }
@@ -1887,6 +1889,7 @@ const Node_copy_proj_title = memo(function Node_copy_proj_title() {
       try {
         await run_copy_title_change({ value: detail }, { forms: store_forms })
         if (!mountedRef.current || genRef_change.current !== __gen) return
+        store_ui.setField('dialogNameError', '')
       } catch (__unhandled) {
         if (!mountedRef.current || genRef_change.current !== __gen) return
         reportAppError(__unhandled, i18n)
@@ -1917,6 +1920,7 @@ const Node_copy_proj_slug = memo(function Node_copy_proj_slug() {
       try {
         store_ui.setField('slugTouched', true)
         store_forms.setField('copyTargetProject', detail)
+        store_ui.setField('dialogSlugError', '')
       } catch (__unhandled) {
         reportAppError(__unhandled, i18n)
       }
@@ -2210,6 +2214,21 @@ const Node_project_link_cmd_label = memo(function Node_project_link_cmd_label() 
   )
 })
 
+const ATTRS_project_link_code_error = { role: 'alert' } as const
+/** Node "project-link-code-error" · part shadcn:text · pages/workspaces-projects.json */
+const Node_project_link_code_error = memo(function Node_project_link_code_error() {
+  const cond_0 = useSelect(store_ui, sel_ui_linkCodeError)
+  const bind_text = useSelect(store_ui, sel_ui_linkCodeError)
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_text
+      text={bind_text}
+      attrs={ATTRS_project_link_code_error}
+      className={'text-sm text-destructive'}
+    />
+  )
+})
+
 const ATTRS_project_link_cmd_preview = { 'data-testid': 'project-link-cmd-preview' } as const
 /** Node "project-link-cmd-preview" · part shadcn:text · pages/workspaces-projects.json */
 const Node_project_link_cmd_preview = memo(function Node_project_link_cmd_preview() {
@@ -2337,6 +2356,7 @@ const Node_project_link_local_dialog_body = memo(function Node_project_link_loca
       <Node_project_link_meta_field />
       <Node_project_link_format_picker />
       <Node_project_link_cmd_label />
+      <Node_project_link_code_error />
       <Node_project_link_cmd_preview />
       <Node_project_link_config_label />
       <Node_project_link_config_preview />
