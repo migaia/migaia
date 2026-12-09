@@ -86,14 +86,14 @@ function unitConfigView(ui: IUnitConfigUi = {}, readOnly = false, status = '') {
     project: {
       projectId: 'p',
       projects: [{ id: 'p', name: 'P', readOnly }] as never,
-      state: STATE,
-      storeMsg: status
+      state: STATE
     },
     ui: {
       locale: ui.locale ?? 'en',
       unitConfigKind: ui.kind ?? 'store',
       unitConfigId: ui.id ?? '',
-      unitConfigDraft: ui.draft ?? { kind: '', id: '', text: '' }
+      unitConfigDraft: ui.draft ?? { kind: '', id: '', text: '' },
+      unitConfigMsg: { kind: 'store', id: 'cart', text: status }
     }
   })
 }
@@ -185,6 +185,12 @@ describe('unit config view', () => {
     expect(array.statusText).not.toBe(broken.statusText)
   })
 
+  it('shows a save status only for the unit it was about', () => {
+    expect(unitConfigView({ id: 'filters' }, false, 'Saved store:cart').statusText).toBe(
+      'store:filters'
+    )
+  })
+
   it('shows the save status and blocks saving in a read-only project', () => {
     /** Views with a status and read-only. */
     const [saved, readOnly] = [
@@ -261,6 +267,12 @@ describe('unit config page', () => {
                   ['unit-config-path', 'shadcn:badge', 'font-mono text-[10px]', []],
                   ['unit-config-open', 'shadcn:button', undefined, []]
                 ]
+              ],
+              [
+                'unit-form',
+                'shadcn:stack',
+                'rounded-md border border-border/70 p-1.5',
+                expect.any(Array)
               ],
               ['unit-config-text', 'shadcn:textarea', 'font-mono text-[11px] leading-snug', []],
               [
@@ -368,6 +380,10 @@ describe('unit config page', () => {
               {
                 set: { store: 'ui', select: 'unitConfigDraft' },
                 value: { kind: view('kind'), id: view('unitId'), text: { $event: true } }
+              },
+              {
+                set: { store: 'ui', select: 'unitConfigMsg' },
+                value: { kind: '', id: '', text: '' }
               }
             ]
           }

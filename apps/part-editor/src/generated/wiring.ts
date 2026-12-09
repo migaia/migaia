@@ -76,12 +76,14 @@ import { computeBehaviourView as compute_behaviour_view } from '../../metadata/d
 import { computeUnitDraftView as compute_unit_draft_view } from '../../metadata/derives/unit-draft-view.ts'
 import { computeAssetView as compute_asset_view } from '../../metadata/derives/asset-view.ts'
 import { computeUnitConfigView as compute_unit_config_view } from '../../metadata/derives/unit-config-view.ts'
+import { computeUnitFormView as compute_unit_form_view } from '../../metadata/derives/unit-form-view.ts'
 import { computeDataView as compute_data_view } from '../../metadata/derives/data-view.ts'
 import { computeRequestFormView as compute_request_form_view } from '../../metadata/derives/request-form-view.ts'
 import { computeIntegrationsView as compute_integrations_view } from '../../metadata/derives/integrations-view.ts'
 import { computeGraphView as compute_graph_view } from '../../metadata/derives/graph-view.ts'
 import { computeAgentMapView as compute_agent_map_view } from '../../metadata/derives/agent-map-view.ts'
 import { computeBindingPickerView as compute_binding_picker_view } from '../../metadata/derives/binding-picker-view.ts'
+import { computeToastView as compute_toast_view } from '../../metadata/derives/toast-view.ts'
 import { loadPresets as effect_load_presets } from '../../metadata/effects/load-presets.ts'
 import { savePreset as effect_save_preset } from '../../metadata/effects/save-preset.ts'
 import { presetBlockDraft as effect_preset_block_draft } from '../../metadata/effects/preset-block-draft.ts'
@@ -141,6 +143,7 @@ import { setFragmentParams as effect_set_fragment_params } from '../../metadata/
 import { unitDraftChange as effect_unit_draft_change } from '../../metadata/effects/unit-draft-change.ts'
 import { createUnit as effect_create_unit } from '../../metadata/effects/create-unit.ts'
 import { openSource as effect_open_source } from '../../metadata/effects/open-source.ts'
+import { unitFormEdit as effect_unit_form_edit } from '../../metadata/effects/unit-form-edit.ts'
 import { saveUnitConfig as effect_save_unit_config } from '../../metadata/effects/save-unit-config.ts'
 import { saveStore as effect_save_store } from '../../metadata/effects/save-store.ts'
 import { saveResourceRequest as effect_save_resource_request } from '../../metadata/effects/save-resource-request.ts'
@@ -275,10 +278,12 @@ const sel_ui_layoutParamDraft = (s: IState_ui) => s.layoutParamDraft
 const sel_ui_unitDraftId = (s: IState_ui) => s.unitDraftId
 const sel_ui_assetPropName = (s: IState_ui) => s.assetPropName
 const sel_ui_assetHash = (s: IState_ui) => s.assetHash
-const sel_project_storeMsg = (s: IState_project) => s.storeMsg
 const sel_ui_unitConfigKind = (s: IState_ui) => s.unitConfigKind
 const sel_ui_unitConfigId = (s: IState_ui) => s.unitConfigId
 const sel_ui_unitConfigDraft = (s: IState_ui) => s.unitConfigDraft
+const sel_ui_unitConfigMsg = (s: IState_ui) => s.unitConfigMsg
+const sel_ui_unitFormError = (s: IState_ui) => s.unitFormError
+const sel_ui_unitFormNameDraft = (s: IState_ui) => s.unitFormNameDraft
 const sel_ui_storeActionsDraft = (s: IState_ui) => s.storeActionsDraft
 const sel_ui_requestPick = (s: IState_ui) => s.requestPick
 const sel_ui_requestResource = (s: IState_ui) => s.requestResource
@@ -304,6 +309,7 @@ const sel_ui_agentActivity = (s: IState_ui) => s.agentActivity
 const sel_ui_resolvedTheme = (s: IState_ui) => s.resolvedTheme
 const sel_ui_changes = (s: IState_ui) => s.changes
 const sel_ui_bindingPicker = (s: IState_ui) => s.bindingPicker
+const sel_ui_toast = (s: IState_ui) => s.toast
 const sharedDerive_presets_view = new SharedDeriveResult()
 export function useDerive_presets_view(params?: Readonly<Record<string, unknown>>) {
   const read_presets = useSelect(store_presets, selectIdentity)
@@ -1886,11 +1892,11 @@ export function useDerive_unit_config_view(params?: Readonly<Record<string, unkn
   const read_project_projectId = useSelect(store_project, sel_project_projectId)
   const read_project_projects = useSelect(store_project, sel_project_projects)
   const read_project_state = useSelect(store_project, sel_project_state)
-  const read_project_storeMsg = useSelect(store_project, sel_project_storeMsg)
   const read_ui_locale = useSelect(store_ui, sel_ui_locale)
   const read_ui_unitConfigKind = useSelect(store_ui, sel_ui_unitConfigKind)
   const read_ui_unitConfigId = useSelect(store_ui, sel_ui_unitConfigId)
   const read_ui_unitConfigDraft = useSelect(store_ui, sel_ui_unitConfigDraft)
+  const read_ui_unitConfigMsg = useSelect(store_ui, sel_ui_unitConfigMsg)
   return useMemo(
     () =>
       params === undefined
@@ -1899,24 +1905,24 @@ export function useDerive_unit_config_view(params?: Readonly<Record<string, unkn
               read_project_projectId,
               read_project_projects,
               read_project_state,
-              read_project_storeMsg,
               read_ui_locale,
               read_ui_unitConfigKind,
               read_ui_unitConfigId,
-              read_ui_unitConfigDraft
+              read_ui_unitConfigDraft,
+              read_ui_unitConfigMsg
             ],
             {
               project: {
                 projectId: read_project_projectId,
                 projects: read_project_projects,
-                state: read_project_state,
-                storeMsg: read_project_storeMsg
+                state: read_project_state
               },
               ui: {
                 locale: read_ui_locale,
                 unitConfigKind: read_ui_unitConfigKind,
                 unitConfigId: read_ui_unitConfigId,
-                unitConfigDraft: read_ui_unitConfigDraft
+                unitConfigDraft: read_ui_unitConfigDraft,
+                unitConfigMsg: read_ui_unitConfigMsg
               }
             },
             compute_unit_config_view as any
@@ -1926,14 +1932,14 @@ export function useDerive_unit_config_view(params?: Readonly<Record<string, unkn
               project: {
                 projectId: read_project_projectId,
                 projects: read_project_projects,
-                state: read_project_state,
-                storeMsg: read_project_storeMsg
+                state: read_project_state
               },
               ui: {
                 locale: read_ui_locale,
                 unitConfigKind: read_ui_unitConfigKind,
                 unitConfigId: read_ui_unitConfigId,
-                unitConfigDraft: read_ui_unitConfigDraft
+                unitConfigDraft: read_ui_unitConfigDraft,
+                unitConfigMsg: read_ui_unitConfigMsg
               }
             },
             params
@@ -1942,11 +1948,86 @@ export function useDerive_unit_config_view(params?: Readonly<Record<string, unkn
       read_project_projectId,
       read_project_projects,
       read_project_state,
-      read_project_storeMsg,
       read_ui_locale,
       read_ui_unitConfigKind,
       read_ui_unitConfigId,
       read_ui_unitConfigDraft,
+      read_ui_unitConfigMsg,
+      params
+    ]
+  )
+}
+const sharedDerive_unit_form_view = new SharedDeriveResult()
+export function useDerive_unit_form_view(params?: Readonly<Record<string, unknown>>) {
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_unitConfigKind = useSelect(store_ui, sel_ui_unitConfigKind)
+  const read_ui_unitConfigId = useSelect(store_ui, sel_ui_unitConfigId)
+  const read_ui_unitConfigDraft = useSelect(store_ui, sel_ui_unitConfigDraft)
+  const read_ui_unitFormError = useSelect(store_ui, sel_ui_unitFormError)
+  const read_ui_unitFormNameDraft = useSelect(store_ui, sel_ui_unitFormNameDraft)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_unit_form_view.read(
+            [
+              read_project_projectId,
+              read_project_projects,
+              read_project_state,
+              read_ui_locale,
+              read_ui_unitConfigKind,
+              read_ui_unitConfigId,
+              read_ui_unitConfigDraft,
+              read_ui_unitFormError,
+              read_ui_unitFormNameDraft
+            ],
+            {
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: {
+                locale: read_ui_locale,
+                unitConfigKind: read_ui_unitConfigKind,
+                unitConfigId: read_ui_unitConfigId,
+                unitConfigDraft: read_ui_unitConfigDraft,
+                unitFormError: read_ui_unitFormError,
+                unitFormNameDraft: read_ui_unitFormNameDraft
+              }
+            },
+            compute_unit_form_view as any
+          )
+        : (compute_unit_form_view as any)(
+            {
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: {
+                locale: read_ui_locale,
+                unitConfigKind: read_ui_unitConfigKind,
+                unitConfigId: read_ui_unitConfigId,
+                unitConfigDraft: read_ui_unitConfigDraft,
+                unitFormError: read_ui_unitFormError,
+                unitFormNameDraft: read_ui_unitFormNameDraft
+              }
+            },
+            params
+          ),
+    [
+      read_project_projectId,
+      read_project_projects,
+      read_project_state,
+      read_ui_locale,
+      read_ui_unitConfigKind,
+      read_ui_unitConfigId,
+      read_ui_unitConfigDraft,
+      read_ui_unitFormError,
+      read_ui_unitFormNameDraft,
       params
     ]
   )
@@ -2276,6 +2357,21 @@ export function useDerive_binding_picker_view(params?: Readonly<Record<string, u
       read_ui_bindingPicker,
       params
     ]
+  )
+}
+const sharedDerive_toast_view = new SharedDeriveResult()
+export function useDerive_toast_view(params?: Readonly<Record<string, unknown>>) {
+  const read_ui_toast = useSelect(store_ui, sel_ui_toast)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_toast_view.read(
+            [read_ui_toast],
+            { ui: { toast: read_ui_toast } },
+            compute_toast_view as any
+          )
+        : (compute_toast_view as any)({ ui: { toast: read_ui_toast } }, params),
+    [read_ui_toast, params]
   )
 }
 
@@ -2889,6 +2985,15 @@ export const run_open_source = (detail?: unknown, signal?: AbortSignal) => {
     detail: detail as never,
     stores: { project: store_project },
     resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_unit_form_edit = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_unit_form_edit({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
     raise: raiseAppError,
     signal
   })

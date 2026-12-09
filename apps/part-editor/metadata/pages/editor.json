@@ -111,6 +111,11 @@
                             "className": "h-8 rounded-[6px] border-border bg-card px-2 text-xs font-medium text-foreground max-w-[180px]",
                             "props": {
                               "testId": "target-switch"
+                            },
+                            "aria": {
+                              "label": {
+                                "$t": "studio:ariaProject"
+                              }
                             }
                           }
                         ]
@@ -275,6 +280,11 @@
                                 "className": "h-8 rounded-[6px] border-border bg-card px-2 text-xs font-medium text-foreground max-w-[150px]",
                                 "props": {
                                   "testId": "page-switch"
+                                },
+                                "aria": {
+                                  "label": {
+                                    "$t": "studio:ariaPage"
+                                  }
                                 }
                               }
                             ]
@@ -428,6 +438,11 @@
                                 "className": "h-8 rounded-[6px] border-border bg-card px-2 text-xs font-medium text-foreground max-w-[150px]",
                                 "props": {
                                   "testId": "project-router-select"
+                                },
+                                "aria": {
+                                  "label": {
+                                    "$t": "studio:ariaRouter"
+                                  }
                                 }
                               }
                             ]
@@ -536,6 +551,11 @@
                                 "className": "h-8 rounded-[6px] border-border bg-card px-2 text-xs font-medium text-foreground max-w-[150px]",
                                 "props": {
                                   "testId": "project-http-select"
+                                },
+                                "aria": {
+                                  "label": {
+                                    "$t": "studio:ariaHttp"
+                                  }
                                 }
                               }
                             ]
@@ -966,6 +986,12 @@
                                 },
                                 "on": {
                                   "press": "create-page"
+                                },
+                                "bind": {
+                                  "disabled": {
+                                    "derive": "editor-bar-view",
+                                    "select": "addPageBusy"
+                                  }
                                 }
                               }
                             ]
@@ -6081,6 +6107,11 @@
                                             "props": {
                                               "size": "sm",
                                               "testId": "layout-apply-page"
+                                            },
+                                            "aria": {
+                                              "label": {
+                                                "$t": "studio:ariaLayoutApply"
+                                              }
                                             }
                                           },
                                           {
@@ -6703,6 +6734,11 @@
                                             "props": {
                                               "size": "sm",
                                               "testId": "region-kind"
+                                            },
+                                            "aria": {
+                                              "label": {
+                                                "$t": "studio:regionKind"
+                                              }
                                             }
                                           },
                                           {
@@ -9645,6 +9681,11 @@
                                                                     "className": "h-7 flex-1 text-[11px]",
                                                                     "props": {
                                                                       "size": "sm"
+                                                                    },
+                                                                    "aria": {
+                                                                      "label": {
+                                                                        "$t": "studio:ariaColumnFormat"
+                                                                      }
                                                                     }
                                                                   },
                                                                   {
@@ -9717,6 +9758,11 @@
                                                                     "className": "h-7 w-20 text-[11px]",
                                                                     "props": {
                                                                       "size": "sm"
+                                                                    },
+                                                                    "aria": {
+                                                                      "label": {
+                                                                        "$t": "studio:ariaColumnAlign"
+                                                                      }
                                                                     }
                                                                   },
                                                                   {
@@ -9832,6 +9878,11 @@
                                                                     "props": {
                                                                       "size": "sm",
                                                                       "placeholder": {
+                                                                        "$t": "studio:columnCellPart"
+                                                                      }
+                                                                    },
+                                                                    "aria": {
+                                                                      "label": {
                                                                         "$t": "studio:columnCellPart"
                                                                       }
                                                                     }
@@ -10259,6 +10310,11 @@
                                                     "className": "h-7 w-full font-mono text-xs",
                                                     "props": {
                                                       "size": "sm"
+                                                    },
+                                                    "aria": {
+                                                      "label": {
+                                                        "$t": "studio:ariaContext"
+                                                      }
                                                     }
                                                   },
                                                   {
@@ -11021,6 +11077,11 @@
                                                           "placeholder": {
                                                             "$t": "studio:addModifier"
                                                           }
+                                                        },
+                                                        "aria": {
+                                                          "label": {
+                                                            "$t": "studio:addModifier"
+                                                          }
                                                         }
                                                       },
                                                       {
@@ -11417,6 +11478,11 @@
                                                                               "testId": {
                                                                                 "$item": "testId"
                                                                               }
+                                                                            },
+                                                                            "aria": {
+                                                                              "label": {
+                                                                                "$item": "label"
+                                                                              }
                                                                             }
                                                                           },
                                                                           {
@@ -11566,6 +11632,11 @@
                                                                                 "props": {
                                                                                   "size": "sm",
                                                                                   "placeholder": {
+                                                                                    "$t": "studio:stepAddItem"
+                                                                                  }
+                                                                                },
+                                                                                "aria": {
+                                                                                  "label": {
                                                                                     "$t": "studio:stepAddItem"
                                                                                   }
                                                                                 }
@@ -12311,6 +12382,11 @@
                                                   "size": "sm",
                                                   "testId": "event-add",
                                                   "placeholder": {
+                                                    "$t": "studio:eventAdd"
+                                                  }
+                                                },
+                                                "aria": {
+                                                  "label": {
                                                     "$t": "studio:eventAdd"
                                                   }
                                                 }
@@ -13185,6 +13261,11 @@
                                                 "$t": "studio:addStylePlaceholder"
                                               },
                                               "size": "sm"
+                                            },
+                                            "aria": {
+                                              "label": {
+                                                "$t": "studio:addStylePlaceholder"
+                                              }
                                             }
                                           },
                                           {
@@ -13771,6 +13852,11 @@
                                                 "$t": "studio:addAriaPlaceholder"
                                               },
                                               "size": "sm"
+                                            },
+                                            "aria": {
+                                              "label": {
+                                                "$t": "studio:addAriaPlaceholder"
+                                              }
                                             }
                                           },
                                           {
@@ -14726,6 +14812,11 @@
                                                                   "size": "default",
                                                                   "testId": {
                                                                     "$item": "testId"
+                                                                  }
+                                                                },
+                                                                "aria": {
+                                                                  "label": {
+                                                                    "$item": "label"
                                                                   }
                                                                 }
                                                               },
@@ -17022,6 +17113,11 @@
                               "placeholder": {
                                 "$t": "studio:fragmentParamAdd"
                               }
+                            },
+                            "aria": {
+                              "label": {
+                                "$t": "studio:fragmentParamAdd"
+                              }
                             }
                           },
                           {
@@ -17134,6 +17230,11 @@
                                         "props": {
                                           "size": "sm",
                                           "testId": "create-unit-kind"
+                                        },
+                                        "aria": {
+                                          "label": {
+                                            "$t": "studio:ariaUnitKind"
+                                          }
                                         }
                                       },
                                       {
@@ -17563,6 +17664,11 @@
                                         "props": {
                                           "size": "sm",
                                           "testId": "unit-kind-select"
+                                        },
+                                        "aria": {
+                                          "label": {
+                                            "$t": "studio:ariaUnitKind"
+                                          }
                                         }
                                       },
                                       {
@@ -17634,6 +17740,11 @@
                                           "placeholder": {
                                             "derive": "unit-config-view",
                                             "select": "unitPlaceholder"
+                                          }
+                                        },
+                                        "aria": {
+                                          "label": {
+                                            "$t": "studio:ariaUnit"
                                           }
                                         }
                                       },
@@ -17729,6 +17840,553 @@
                                     ]
                                   },
                                   {
+                                    "id": "unit-form",
+                                    "part": "shadcn:stack",
+                                    "when": {
+                                      "derive": "unit-form-view",
+                                      "select": "hasForm"
+                                    },
+                                    "className": "rounded-md border border-border/70 p-1.5",
+                                    "data": {
+                                      "testid": "unit-form"
+                                    },
+                                    "props": {
+                                      "gap": "1"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "unit-form-head",
+                                        "part": "shadcn:stack",
+                                        "props": {
+                                          "direction": "row",
+                                          "justify": "between",
+                                          "align": "center",
+                                          "gap": "1"
+                                        },
+                                        "children": [
+                                          {
+                                            "id": "unit-form-title",
+                                            "part": "shadcn:text",
+                                            "className": "text-[11px] font-medium",
+                                            "bind": {
+                                              "text": {
+                                                "derive": "unit-form-view",
+                                                "select": "title"
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "id": "unit-form-add",
+                                            "part": "shadcn:button",
+                                            "props": {
+                                              "size": "sm",
+                                              "variant": "outline",
+                                              "testId": "unit-form-add"
+                                            },
+                                            "bind": {
+                                              "label": {
+                                                "derive": "unit-form-view",
+                                                "select": "addLabel"
+                                              },
+                                              "disabled": {
+                                                "derive": "unit-form-view",
+                                                "select": "readOnly"
+                                              }
+                                            },
+                                            "on": {
+                                              "press": {
+                                                "steps": [
+                                                  {
+                                                    "effect": "unit-form-edit",
+                                                    "args": {
+                                                      "kind": {
+                                                        "derive": "unit-form-view",
+                                                        "select": "kind"
+                                                      },
+                                                      "id": {
+                                                        "derive": "unit-form-view",
+                                                        "select": "unitId"
+                                                      },
+                                                      "text": {
+                                                        "derive": "unit-form-view",
+                                                        "select": "configText"
+                                                      },
+                                                      "op": "add",
+                                                      "seedStore": {
+                                                        "derive": "unit-form-view",
+                                                        "select": "defaultStore"
+                                                      }
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "id": "unit-form-rows",
+                                        "part": "shadcn:stack",
+                                        "props": {
+                                          "gap": "1.5"
+                                        },
+                                        "template": {
+                                          "rows": {
+                                            "derive": "unit-form-view",
+                                            "select": "rows"
+                                          },
+                                          "itemKey": "index"
+                                        },
+                                        "children": [
+                                          {
+                                            "id": "unit-form-row",
+                                            "part": "shadcn:stack",
+                                            "className": "grid grid-cols-[minmax(0,1fr)_96px_auto] items-center gap-1 border-b border-border/50 pb-1.5 last:border-b-0 last:pb-0",
+                                            "data": {
+                                              "testid": "unit-form-row"
+                                            },
+                                            "children": [
+                                              {
+                                                "id": "unit-form-row-name",
+                                                "part": "shadcn:input",
+                                                "className": "h-7 font-mono text-[11px]",
+                                                "aria": {
+                                                  "label": {
+                                                    "$item": "nameLabel"
+                                                  }
+                                                },
+                                                "props": {
+                                                  "value": {
+                                                    "$item": "name"
+                                                  },
+                                                  "testId": "unit-form-row-name",
+                                                  "placeholder": {
+                                                    "$item": "namePlaceholder"
+                                                  }
+                                                },
+                                                "bind": {
+                                                  "disabled": {
+                                                    "derive": "unit-form-view",
+                                                    "select": "readOnly"
+                                                  }
+                                                },
+                                                "on": {
+                                                  "change": {
+                                                    "steps": [
+                                                      {
+                                                        "set": {
+                                                          "store": "ui",
+                                                          "select": "unitFormNameDraft"
+                                                        },
+                                                        "value": {
+                                                          "kind": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "kind"
+                                                          },
+                                                          "id": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "unitId"
+                                                          },
+                                                          "index": {
+                                                            "$item": "index"
+                                                          },
+                                                          "text": {
+                                                            "$event": true
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  },
+                                                  "blur": {
+                                                    "steps": [
+                                                      {
+                                                        "effect": "unit-form-edit",
+                                                        "args": {
+                                                          "kind": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "kind"
+                                                          },
+                                                          "id": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "unitId"
+                                                          },
+                                                          "text": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "configText"
+                                                          },
+                                                          "op": "rename",
+                                                          "key": {
+                                                            "$item": "key"
+                                                          },
+                                                          "index": {
+                                                            "$item": "index"
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  },
+                                                  "submit": {
+                                                    "steps": [
+                                                      {
+                                                        "effect": "unit-form-edit",
+                                                        "args": {
+                                                          "kind": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "kind"
+                                                          },
+                                                          "id": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "unitId"
+                                                          },
+                                                          "text": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "configText"
+                                                          },
+                                                          "op": "rename",
+                                                          "key": {
+                                                            "$item": "key"
+                                                          },
+                                                          "index": {
+                                                            "$item": "index"
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "id": "unit-form-row-choice",
+                                                "part": "shadcn:select",
+                                                "props": {
+                                                  "value": {
+                                                    "$item": "choice"
+                                                  }
+                                                },
+                                                "bind": {
+                                                  "disabled": {
+                                                    "derive": "unit-form-view",
+                                                    "select": "readOnly"
+                                                  }
+                                                },
+                                                "on": {
+                                                  "change": {
+                                                    "steps": [
+                                                      {
+                                                        "effect": "unit-form-edit",
+                                                        "args": {
+                                                          "kind": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "kind"
+                                                          },
+                                                          "id": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "unitId"
+                                                          },
+                                                          "text": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "configText"
+                                                          },
+                                                          "op": "set",
+                                                          "key": {
+                                                            "$item": "key"
+                                                          },
+                                                          "field": "choice",
+                                                          "value": {
+                                                            "$event": true
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                },
+                                                "children": [
+                                                  {
+                                                    "id": "unit-form-row-choice-trigger",
+                                                    "part": "shadcn:select-trigger",
+                                                    "className": "h-7 min-w-0 text-[11px]",
+                                                    "aria": {
+                                                      "label": {
+                                                        "$item": "choiceLabel"
+                                                      }
+                                                    },
+                                                    "props": {
+                                                      "size": "sm",
+                                                      "testId": "unit-form-row-choice",
+                                                      "placeholder": {
+                                                        "$item": "choiceLabel"
+                                                      }
+                                                    }
+                                                  },
+                                                  {
+                                                    "id": "unit-form-row-choice-options",
+                                                    "part": "shadcn:select-content",
+                                                    "template": {
+                                                      "rows": {
+                                                        "$item": "choices"
+                                                      },
+                                                      "itemKey": "value"
+                                                    },
+                                                    "children": [
+                                                      {
+                                                        "id": "unit-form-row-choice-option",
+                                                        "part": "shadcn:select-item",
+                                                        "className": "text-xs",
+                                                        "props": {
+                                                          "value": {
+                                                            "$item": "value"
+                                                          },
+                                                          "text": {
+                                                            "$item": "label"
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "id": "unit-form-row-remove",
+                                                "part": "shadcn:button",
+                                                "aria": {
+                                                  "label": {
+                                                    "$item": "removeLabel"
+                                                  }
+                                                },
+                                                "props": {
+                                                  "size": "icon-sm",
+                                                  "variant": "ghost",
+                                                  "icon": "close",
+                                                  "testId": "unit-form-row-remove",
+                                                  "title": {
+                                                    "$item": "removeLabel"
+                                                  }
+                                                },
+                                                "bind": {
+                                                  "disabled": {
+                                                    "derive": "unit-form-view",
+                                                    "select": "readOnly"
+                                                  }
+                                                },
+                                                "on": {
+                                                  "press": {
+                                                    "steps": [
+                                                      {
+                                                        "effect": "unit-form-edit",
+                                                        "args": {
+                                                          "kind": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "kind"
+                                                          },
+                                                          "id": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "unitId"
+                                                          },
+                                                          "text": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "configText"
+                                                          },
+                                                          "op": "remove",
+                                                          "key": {
+                                                            "$item": "key"
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "id": "unit-form-row-text",
+                                                "part": "shadcn:input",
+                                                "className": "col-span-2 h-7 text-[11px]",
+                                                "aria": {
+                                                  "label": {
+                                                    "$item": "textLabel"
+                                                  }
+                                                },
+                                                "props": {
+                                                  "value": {
+                                                    "$item": "text"
+                                                  },
+                                                  "testId": "unit-form-row-text",
+                                                  "placeholder": {
+                                                    "$item": "textLabel"
+                                                  }
+                                                },
+                                                "bind": {
+                                                  "disabled": {
+                                                    "derive": "unit-form-view",
+                                                    "select": "readOnly"
+                                                  }
+                                                },
+                                                "on": {
+                                                  "change": {
+                                                    "steps": [
+                                                      {
+                                                        "effect": "unit-form-edit",
+                                                        "args": {
+                                                          "kind": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "kind"
+                                                          },
+                                                          "id": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "unitId"
+                                                          },
+                                                          "text": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "configText"
+                                                          },
+                                                          "op": "set",
+                                                          "key": {
+                                                            "$item": "key"
+                                                          },
+                                                          "field": "text",
+                                                          "value": {
+                                                            "$event": true
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "id": "unit-form-row-flag",
+                                                "part": "shadcn:switch",
+                                                "when": {
+                                                  "derive": "unit-form-view",
+                                                  "select": "hasFlag"
+                                                },
+                                                "props": {
+                                                  "size": "sm",
+                                                  "checked": {
+                                                    "$item": "flag"
+                                                  },
+                                                  "testId": "unit-form-row-flag",
+                                                  "label": {
+                                                    "$item": "flagLabel"
+                                                  }
+                                                },
+                                                "bind": {
+                                                  "disabled": {
+                                                    "derive": "unit-form-view",
+                                                    "select": "readOnly"
+                                                  }
+                                                },
+                                                "on": {
+                                                  "change": {
+                                                    "steps": [
+                                                      {
+                                                        "effect": "unit-form-edit",
+                                                        "args": {
+                                                          "kind": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "kind"
+                                                          },
+                                                          "id": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "unitId"
+                                                          },
+                                                          "text": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "configText"
+                                                          },
+                                                          "op": "set",
+                                                          "key": {
+                                                            "$item": "key"
+                                                          },
+                                                          "field": "flag",
+                                                          "value": {
+                                                            "$event": true
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                },
+                                                "className": "text-[11px] text-muted-foreground"
+                                              },
+                                              {
+                                                "id": "unit-form-row-extra",
+                                                "part": "shadcn:input",
+                                                "when": {
+                                                  "derive": "unit-form-view",
+                                                  "select": "hasExtra"
+                                                },
+                                                "className": "col-span-3 h-7 text-[11px]",
+                                                "aria": {
+                                                  "label": {
+                                                    "$item": "extraLabel"
+                                                  }
+                                                },
+                                                "props": {
+                                                  "value": {
+                                                    "$item": "extra"
+                                                  },
+                                                  "disabled": {
+                                                    "$item": "extraDisabled"
+                                                  },
+                                                  "testId": "unit-form-row-extra",
+                                                  "placeholder": {
+                                                    "$item": "extraLabel"
+                                                  }
+                                                },
+                                                "on": {
+                                                  "change": {
+                                                    "steps": [
+                                                      {
+                                                        "effect": "unit-form-edit",
+                                                        "args": {
+                                                          "kind": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "kind"
+                                                          },
+                                                          "id": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "unitId"
+                                                          },
+                                                          "text": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "configText"
+                                                          },
+                                                          "op": "set",
+                                                          "key": {
+                                                            "$item": "key"
+                                                          },
+                                                          "field": "extra",
+                                                          "value": {
+                                                            "$event": true
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "id": "unit-form-error",
+                                        "part": "shadcn:text",
+                                        "when": {
+                                          "derive": "unit-form-view",
+                                          "select": "hasError"
+                                        },
+                                        "className": "text-[11px] text-destructive",
+                                        "bind": {
+                                          "text": {
+                                            "derive": "unit-form-view",
+                                            "select": "errorText"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
                                     "id": "unit-config-text",
                                     "part": "shadcn:textarea",
                                     "className": "font-mono text-[11px] leading-snug",
@@ -17771,6 +18429,17 @@
                                               "text": {
                                                 "$event": true
                                               }
+                                            }
+                                          },
+                                          {
+                                            "set": {
+                                              "store": "ui",
+                                              "select": "unitConfigMsg"
+                                            },
+                                            "value": {
+                                              "kind": "",
+                                              "id": "",
+                                              "text": ""
                                             }
                                           }
                                         ]
@@ -18028,6 +18697,11 @@
                                             "className": "h-8 w-24 text-[11px]",
                                             "props": {
                                               "size": "sm"
+                                            },
+                                            "aria": {
+                                              "label": {
+                                                "$t": "studio:ariaStoreScope"
+                                              }
                                             }
                                           },
                                           {
@@ -20617,6 +21291,11 @@
                             "className": "h-7 w-full font-mono text-xs",
                             "props": {
                               "size": "sm"
+                            },
+                            "aria": {
+                              "label": {
+                                "$t": "studio:ariaGraphTarget"
+                              }
                             }
                           },
                           {
@@ -20980,6 +21659,92 @@
                     ]
                   }
                 ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "editor-toast-stack",
+        "part": "shadcn:stack",
+        "className": "ts-toast-stack",
+        "props": {
+          "gap": "0"
+        },
+        "template": {
+          "rows": {
+            "derive": "toast-view",
+            "select": "toasts"
+          },
+          "itemKey": "id"
+        },
+        "children": [
+          {
+            "id": "editor-toast",
+            "part": "shadcn:toast",
+            "className": "ts-toast",
+            "data": {
+              "tone": {
+                "$item": "tone"
+              },
+              "testid": "editor-toast"
+            },
+            "props": {
+              "duration": {
+                "$item": "durationMs"
+              }
+            },
+            "on": {
+              "dismiss": {
+                "steps": [
+                  {
+                    "set": {
+                      "store": "ui",
+                      "select": "toast"
+                    },
+                    "value": {
+                      "seq": 0,
+                      "tone": "ok",
+                      "message": ""
+                    }
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "editor-toast-dot",
+                "part": "shadcn:stack",
+                "className": "ts-dot",
+                "data": {
+                  "tone": {
+                    "$item": "tone"
+                  }
+                },
+                "aria": {
+                  "hidden": "true"
+                }
+              },
+              {
+                "id": "editor-toast-message",
+                "part": "shadcn:text",
+                "className": "min-w-0 flex-1",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$item": "message"
+                  }
+                }
+              },
+              {
+                "id": "editor-toast-close",
+                "part": "shadcn:toast-close",
+                "className": "ts-toast-close",
+                "props": {
+                  "ariaLabel": {
+                    "$t": "studio:toastDismiss"
+                  }
+                }
               }
             ]
           }

@@ -88,6 +88,35 @@ export type IColumnLabelDraft = {
 }
 
 /** Config text typed for one unit in the Data tab unit config editor, not yet saved. */
+/**
+ * Entry name typed into row `index` of the unit config row form for unit `kind`:`id`, held until
+ * the row loses focus or is submitted, so a rename is one edit; `index` is -1 when nothing is
+ * typed.
+ */
+export type IUnitFormNameDraft = {
+  readonly kind: string
+  readonly id: string
+  readonly index: number
+  readonly text: string
+}
+
+/**
+ * Toast reporting how the last action ended. `seq` grows with each report so a repeated message
+ * shows again; 0 means no toast is shown. `tone` is `ok` for done, `danger` for refused.
+ */
+export type IEditorToast = {
+  readonly seq: number
+  readonly tone: 'ok' | 'danger'
+  readonly message: string
+}
+
+/** Text about one unit `kind`:`id`, shown only while that unit is open in the unit config editor. */
+export type IUnitText = {
+  readonly kind: string
+  readonly id: string
+  readonly text: string
+}
+
 export type IUnitConfigDraft = {
   readonly kind: string
   readonly id: string
@@ -127,6 +156,8 @@ export type IAddPageDraft = {
   readonly route: string
   readonly title: string
   readonly error: string
+  /** True while the page is being created; the form sends no second request meanwhile. */
+  readonly busy?: boolean
 }
 
 /** Layer extras fields typed for node `nodeId`; shown over its stored values while it is selected. */
@@ -280,6 +311,17 @@ export type IUiState = {
   readonly unitConfigId: string
   /** Config text typed for one unit, shown until another unit is picked. */
   readonly unitConfigDraft: IUnitConfigDraft
+  /** How the last unit config save ended, shown beside the config editor's save button. */
+  readonly unitConfigMsg: IUnitText
+  /**
+   * Why the last unit config row form edit was refused (empty or used entry name); empty when none
+   * was.
+   */
+  readonly unitFormError: IUnitText
+  /** Entry name typed into one row form row, committed as a rename on blur or submit. */
+  readonly unitFormNameDraft: IUnitFormNameDraft
+  /** Toast of the last reported action; cleared when the author dismisses it. */
+  readonly toast: IEditorToast
   /** State tab picked in the states editor; ignored once another node is selected. */
   readonly stateTab: IStateTab
   /** Bilingual text typed into one text prop row. */
@@ -389,6 +431,10 @@ export const initial: IUiState = {
   unitConfigKind: 'store',
   unitConfigId: '',
   unitConfigDraft: { kind: '', id: '', text: '' },
+  unitConfigMsg: { kind: '', id: '', text: '' },
+  unitFormError: { kind: '', id: '', text: '' },
+  unitFormNameDraft: { kind: '', id: '', index: -1, text: '' },
+  toast: { seq: 0, tone: 'ok', message: '' },
   stateTab: { nodeId: '', state: '' },
   propTextDraft: { nodeId: '', name: '', zh: '', en: '', committed: false },
   ariaTextDraft: { nodeId: '', name: '', zh: '', en: '', committed: false },

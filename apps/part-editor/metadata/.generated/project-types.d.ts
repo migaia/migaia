@@ -31,6 +31,7 @@ export type IProjectDeriveId =
   | 'fragment-save-view'
   | 'outline-view'
   | 'binding-picker-view'
+  | 'toast-view'
   | 'surface-view'
   | 'palette'
   | 'data-builder-view'
@@ -43,6 +44,7 @@ export type IProjectDeriveId =
   | 'integrations-view'
   | 'presets-view'
   | 'fragments-view'
+  | 'unit-form-view'
   | 'behaviour-view'
   | 'state-view'
   | 'unit-draft-view'
@@ -72,6 +74,7 @@ export type IProjectEffectId =
   | 'add-event'
   | 'apply-page-settings'
   | 'graph-toggle-kind'
+  | 'unit-form-edit'
   | 'save-preset'
   | 'designer-select'
   | 'unit-draft-change'
@@ -481,6 +484,7 @@ export type IProjectUnitExports = {
   readonly 'derive:fragment-save-view': 'computeFragmentSaveView'
   readonly 'derive:outline-view': 'computeOutlineView'
   readonly 'derive:binding-picker-view': 'computeBindingPickerView'
+  readonly 'derive:toast-view': 'computeToastView'
   readonly 'derive:surface-view': 'computeSurfaceView'
   readonly 'derive:palette': 'computePalette'
   readonly 'derive:data-builder-view': 'computeDataBuilderView'
@@ -493,6 +497,7 @@ export type IProjectUnitExports = {
   readonly 'derive:integrations-view': 'computeIntegrationsView'
   readonly 'derive:presets-view': 'computePresetsView'
   readonly 'derive:fragments-view': 'computeFragmentsView'
+  readonly 'derive:unit-form-view': 'computeUnitFormView'
   readonly 'derive:behaviour-view': 'computeBehaviourView'
   readonly 'derive:state-view': 'computeStateView'
   readonly 'derive:unit-draft-view': 'computeUnitDraftView'
@@ -544,6 +549,7 @@ export type IProjectUnitExports = {
   readonly 'effect:add-event': 'addEvent'
   readonly 'effect:apply-page-settings': 'applyPageSettings'
   readonly 'effect:graph-toggle-kind': 'graphToggleKind'
+  readonly 'effect:unit-form-edit': 'unitFormEdit'
   readonly 'effect:save-preset': 'savePreset' | 'startPresetEdit' | 'finishPresetEdit'
   readonly 'effect:designer-select': 'designerSelect'
   readonly 'effect:unit-draft-change': 'unitDraftChange'
@@ -691,7 +697,12 @@ export type IProjectUnitExports = {
   readonly 'helper:graph-relations': 'mapInspectorRelations' | 'formatGraphSummary'
   readonly 'helper:designer-steps': 'commitStep' | 'withCommits'
   readonly 'helper:step-edit': 'normalizeStepEdit'
-  readonly 'helper:unit-kinds': 'UNIT_KINDS' | 'draftTemplateId'
+  readonly 'helper:unit-kinds':
+    | 'UNIT_KINDS'
+    | 'EDITABLE_UNIT_KINDS'
+    | 'unitConfigTarget'
+    | 'draftTemplateId'
+  readonly 'helper:unit-form': 'unitFormEntries' | 'unitFormChoices' | 'unitFormRows'
   readonly 'helper:palette-item-rows': 'PALETTE_MARKS' | 'itemRow'
   readonly 'helper:canvas-geometry':
     | 'findNodeElement'
@@ -703,9 +714,11 @@ export type IProjectUnitExports = {
     | 'snapWithGuides'
   readonly 'helper:fragment-params': 'projectFragment' | 'fragmentCandidates' | 'nextFragmentParams'
   readonly 'helper:store-config': 'nextStoreConfig'
+  readonly 'helper:unit-config-text': 'formatUnitConfig' | 'chooseUnitConfig' | 'unitTextFor'
   readonly 'helper:bar-status': 'barProblems' | 'barSync'
   readonly 'helper:extras-form': 'FORM_SECTION' | 'formValue'
   readonly 'helper:fragment-param-commit': 'fragmentParamCommit' | 'withoutParamDrafts'
+  readonly 'helper:editor-toast': 'withToast'
   readonly 'helper:outline-menu': 'menuItems'
   readonly 'helper:palette-classify': 'classifyPartOrigin' | 'buildMaterialUrl'
   readonly 'helper:column-label': 'columnLabelFields' | 'columnLabelPatch'
@@ -774,9 +787,20 @@ export type IProjectUnitExports = {
   readonly 'helper:name-lists': 'parseNameLists' | 'nameListsText'
   readonly 'helper:palette-filter': 'matchesPalette'
   readonly 'helper:layout-field-patch': 'LAYOUT_UNSET' | 'layoutFieldPatch'
+  readonly 'helper:unit-form-ops': 'applyUnitFormOp'
   readonly 'helper:column-cell-props': 'readCellProps' | 'cellPropsText' | 'cellPropsFields'
   readonly 'helper:page-title': 'resolvePageTitle' | 'resolveTextValues'
   readonly 'helper:boot': 'detectInitialLocale' | 'detectInitialThemeMode'
+  readonly 'helper:unit-form-kinds':
+    | 'UNIT_FORM_KINDS'
+    | 'UNIT_FORM_ENTRIES'
+    | 'ERROR_SEVERITIES'
+    | 'MODEL_FIELD_TYPES'
+    | 'isUnitFormKind'
+    | 'UNIT_FORM_COLUMNS'
+    | 'UNIT_FORM_NEW_ENTRY'
+    | 'unitFormFreeName'
+    | 'storedColumnValue'
   readonly 'helper:designer-fields': 'DesignerField' | 'fieldRows' | 'cellTexts'
   readonly 'helper:extras-patch': 'extrasPatch'
   readonly 'helper:step-path':
@@ -1238,6 +1262,14 @@ export type IProjectEffectContextMap = {
     readonly signal?: AbortSignal
   }
   readonly 'graph-toggle-kind': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: { readonly ui: IStoreHandle<IProjectStoreState_ui> }
+    readonly resources: {}
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
+  readonly 'unit-form-edit': {
     readonly detail: IProjectModel_studio_action
     readonly stores: { readonly ui: IStoreHandle<IProjectStoreState_ui> }
     readonly resources: {}
@@ -1899,6 +1931,7 @@ export type IProjectDeriveDepsMap = {
     readonly project: IProjectStoreState_project
     readonly ui: IProjectStoreState_ui
   }
+  readonly 'toast-view': { readonly ui: IProjectStoreState_ui }
   readonly 'surface-view': {
     readonly draft: IProjectStoreState_draft
     readonly ui: IProjectStoreState_ui
@@ -1947,6 +1980,10 @@ export type IProjectDeriveDepsMap = {
     readonly project: IProjectStoreState_project
     readonly ui: IProjectStoreState_ui
     readonly fragment: IProjectStoreState_fragment
+  }
+  readonly 'unit-form-view': {
+    readonly project: IProjectStoreState_project
+    readonly ui: IProjectStoreState_ui
   }
   readonly 'behaviour-view': {
     readonly behaviour: IProjectStoreState_behaviour

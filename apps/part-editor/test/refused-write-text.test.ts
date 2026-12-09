@@ -116,10 +116,15 @@ describe('refused writes in a zh editor', () => {
     expect(ctx.stores.ui.get().unitDraftId).toBe('Orders')
   })
 
-  it('lead a refused unit config save with what failed and one separator', async () => {
+  it('lead a refused unit config save with what failed and one separator, beside the config editor only', async () => {
     /** Context under test. */
     const ctx = refusingContext({ kind: 'derive', id: 'visible-orders', config: {} })
     await saveUnitConfig(ctx as never)
-    expect(ctx.stores.project.get().storeMsg).toBe(`${studioMessages.zh.errSaveUnit}：${REASON}`)
+    expect(ctx.stores.ui.get().unitConfigMsg).toEqual({
+      kind: 'derive',
+      id: 'visible-orders',
+      text: `${studioMessages.zh.errSaveUnit}：${REASON}`
+    })
+    expect(ctx.stores.project.get().storeMsg).toBe('')
   })
 })

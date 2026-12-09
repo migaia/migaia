@@ -19,6 +19,27 @@ export const UNIT_KINDS = [
   'part'
 ] as const
 
+/** Unit kinds the Data tab unit config editor edits, in picker order. */
+export const EDITABLE_UNIT_KINDS = [
+  'store',
+  'derive',
+  'resource',
+  'effect',
+  'errors',
+  'context',
+  'model',
+  'hook',
+  'layout',
+  'flow'
+] as const
+
+/** UI fields that open unit `kind`:`id` in the unit config editor; none for a kind it does not edit. */
+export function unitConfigTarget(kind: string, id: string) {
+  return (EDITABLE_UNIT_KINDS as readonly string[]).includes(kind)
+    ? { unitConfigKind: kind, unitConfigId: id }
+    : {}
+}
+
 /** Placeholder id used in the source template until the user types one. */
 export function draftTemplateId(kind: string, id: string): string {
   return id.trim() || `new-${kind}`

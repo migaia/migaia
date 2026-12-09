@@ -6,6 +6,7 @@
 import { readTsFailure } from '@migaia/part-contract'
 import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
+import { withToast } from '../helpers/editor-toast.ts'
 import { studioMessages } from '../messages/studio.ts'
 
 export default defineEffect({
@@ -35,10 +36,13 @@ export async function publishBuild(ctx: IProjectEffectContext<'publish-build'>):
   const catalog = studioMessages[locale]
 
   if (res === undefined) {
-    ctx.stores.ui.update((u) => ({
-      ...u,
-      writeStatus: { phase: 'error', error: catalog.publishReachError }
-    }))
+    ctx.stores.ui.update((u) =>
+      withToast(
+        { ...u, writeStatus: { phase: 'error', error: catalog.publishReachError } },
+        'danger',
+        catalog.publishReachError
+      )
+    )
     return
   }
 
@@ -60,16 +64,18 @@ export async function publishBuild(ctx: IProjectEffectContext<'publish-build'>):
         : res.status === 404
           ? catalog.publishUnavailableError
           : `${catalog.publishFailedPrefix} (${res.status})${fallbackDetail ? `: ${fallbackDetail}` : ''}`
-    ctx.stores.ui.update((u) => ({
-      ...u,
-      writeStatus: { phase: 'error', error: msg }
-    }))
+    ctx.stores.ui.update((u) =>
+      withToast({ ...u, writeStatus: { phase: 'error', error: msg } }, 'danger', msg)
+    )
     return
   }
 
   const elapsed = Date.now() - started
-  ctx.stores.ui.update((u) => ({
-    ...u,
-    writeStatus: { phase: 'saved', lastWriteMs: elapsed }
-  }))
+  ctx.stores.ui.update((u) =>
+    withToast(
+      { ...u, writeStatus: { phase: 'saved', lastWriteMs: elapsed } },
+      'ok',
+      catalog.publishQueued
+    )
+  )
 }

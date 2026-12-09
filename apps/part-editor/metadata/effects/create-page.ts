@@ -5,7 +5,9 @@
 import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { PAGE_ID_PATTERN, submittedRoute } from '../helpers/add-page-draft.ts'
+import { withToast } from '../helpers/editor-toast.ts'
 import { isProjectReadOnly } from '../helpers/project-access.ts'
+import { refusedText } from '../helpers/refused-text.ts'
 import { studioMessages } from '../messages/studio.ts'
 import type { IProjectState } from '../stores/project.ts'
 import type { IUiState } from '../stores/ui.ts'
@@ -29,6 +31,7 @@ export async function createPage(ctx: IProjectEffectContext<'create-page'>): Pro
   const ui = ctx.stores.ui.get() as unknown as IUiState
   /** Drafted page id without surrounding spaces. */
   const rawId = ui.addPage.pageId.trim()
+  if (ui.addPage.busy === true) return
   if (!PAGE_ID_PATTERN.test(rawId)) {
     /** Hint in the UI language. */
     const error = studioMessages[normalizeUiLocale(ui.locale)].addPageIdHint
@@ -40,7 +43,7 @@ export async function createPage(ctx: IProjectEffectContext<'create-page'>): Pro
   }
   ctx.stores.ui.update((u) => ({
     ...u,
-    addPage: { ...(u as unknown as IUiState).addPage, open: false, error: '' }
+    addPage: { ...(u as unknown as IUiState).addPage, busy: true }
   }))
   /** Server answer to the creation request. */
   const res = (await ctx.resources['dev-server'].createPage({
@@ -49,8 +52,15 @@ export async function createPage(ctx: IProjectEffectContext<'create-page'>): Pro
     route: submittedRoute(ui.addPage, rawId),
     title: ui.addPage.title.trim() || rawId
   } as never)) as { readonly ok: boolean; readonly id?: string; readonly error?: string }
+  /** Texts in the UI language. */
+  const catalog = studioMessages[normalizeUiLocale(ui.locale)]
   if (!res.ok) {
-    ctx.stores.ui.update((u) => ({ ...u, writeStatus: { phase: 'error', error: res.error } }))
+    /** Why the page was not created, shown in the still open form. */
+    const error = refusedText(catalog, catalog.errCreatePage, res.error ?? rawId)
+    ctx.stores.ui.update((u) => ({
+      ...u,
+      addPage: { ...(u as unknown as IUiState).addPage, open: true, busy: false, error }
+    }))
     return
   }
   /** Project state rescanned with the new page. */
@@ -69,8 +79,15 @@ export async function createPage(ctx: IProjectEffectContext<'create-page'>): Pro
       future: []
     }))
   }
-  ctx.stores.ui.update((u) => ({
-    ...u,
-    writeStatus: { phase: 'saved' }
-  }))
+  ctx.stores.ui.update((u) =>
+    withToast(
+      {
+        ...u,
+        addPage: { ...(u as unknown as IUiState).addPage, open: false, busy: false, error: '' },
+        writeStatus: { phase: 'saved' }
+      },
+      'ok',
+      `${catalog.toastPageCreated} ${res.id ?? rawId}`
+    )
+  )
 }

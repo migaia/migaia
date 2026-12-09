@@ -5,7 +5,9 @@
  */
 import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
+import { withToast } from '../helpers/editor-toast.ts'
 import { refusedText } from '../helpers/refused-text.ts'
+import { unitConfigTarget } from '../helpers/unit-kinds.ts'
 import { studioMessages } from '../messages/studio.ts'
 import type { IProjectState } from '../stores/project.ts'
 import type { IUiState } from '../stores/ui.ts'
@@ -56,10 +58,12 @@ export async function createUnit(ctx: IProjectEffectContext<'create-unit'>): Pro
   const nextState = (await ctx.resources['dev-server'].getState({
     project: project.projectId
   })) as IState
-  ctx.stores.project.update((s) => ({
-    ...s,
-    state: nextState,
-    storeMsg: `${catalog.msgCreatedUnit} ${res.path ?? `${kind}:${id}`}`
-  }))
-  ctx.stores.ui.update((u) => ({ ...u, unitDraftId: '', writeStatus: { phase: 'saved' } }))
+  ctx.stores.project.update((s) => ({ ...s, state: nextState }))
+  ctx.stores.ui.update((u) =>
+    withToast(
+      { ...u, unitDraftId: '', writeStatus: { phase: 'saved' }, ...unitConfigTarget(kind, id) },
+      'ok',
+      `${catalog.msgCreatedUnit} ${res.path ?? `${kind}:${id}`}`
+    )
+  )
 }

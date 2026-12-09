@@ -5,6 +5,7 @@
  */
 import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
+import { withToast } from '../helpers/editor-toast.ts'
 import { refusedText } from '../helpers/refused-text.ts'
 import { studioMessages } from '../messages/studio.ts'
 import type { IProjectState } from '../stores/project.ts'
@@ -46,24 +47,37 @@ export async function saveUnitConfig(
   }
 
   if (!res.ok) {
-    ctx.stores.project.update((s) => ({
-      ...s,
-      storeMsg: refusedText(
-        catalog,
-        catalog.errSaveUnit,
-        res.error ?? `${detail.kind}:${detail.id}`
+    /** Why the config was not saved. */
+    const refusal = refusedText(
+      catalog,
+      catalog.errSaveUnit,
+      res.error ?? `${detail.kind}:${detail.id}`
+    )
+    ctx.stores.ui.update((u) =>
+      withToast(
+        { ...(u as IUiState), unitConfigMsg: { kind: detail.kind, id: detail.id, text: refusal } },
+        'danger',
+        refusal
       )
-    }))
+    )
     return
   }
 
   const nextState = (await ctx.resources['dev-server'].getState({
     project: project.projectId
   })) as IState
-  ctx.stores.project.update((s) => ({
-    ...s,
-    state: nextState,
-    storeMsg: `${catalog.msgSavedUnit} ${detail.kind}:${detail.id}`
-  }))
-  ctx.stores.ui.update((u) => ({ ...u, writeStatus: { phase: 'saved' } }))
+  /** What was saved. */
+  const saved = `${catalog.msgSavedUnit} ${detail.kind}:${detail.id}`
+  ctx.stores.project.update((s) => ({ ...s, state: nextState }))
+  ctx.stores.ui.update((u) =>
+    withToast(
+      {
+        ...(u as IUiState),
+        unitConfigMsg: { kind: detail.kind, id: detail.id, text: saved },
+        writeStatus: { phase: 'saved' }
+      },
+      'ok',
+      saved
+    )
+  )
 }

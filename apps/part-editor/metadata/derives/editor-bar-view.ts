@@ -96,7 +96,8 @@ export function computeEditorBarView(stores: {
     addPageRoute: ui.addPage.route,
     addPageTitle: ui.addPage.title,
     addPageError: ui.addPage.error,
-    hasAddPageError: ui.addPage.error !== ''
+    hasAddPageError: ui.addPage.error !== '',
+    addPageBusy: ui.addPage.busy === true
   }
 }
 
