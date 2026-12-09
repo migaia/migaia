@@ -57,8 +57,8 @@ export function isEditableTextProp(
   return type === 'string' && TEXT_PROP_NAMES.has(name)
 }
 
-/** Extracts locale-to-dictionary tables from a scanned `messages` unit entry. */
-function readUnitLocales(
+/** Locale-to-dictionary tables of a scanned `messages` unit; `undefined` when it holds none. */
+export function readUnitLocales(
   unit: IUnit
 ): Readonly<Record<string, Readonly<Record<string, string>>>> | undefined {
   const cfg = unit.config as

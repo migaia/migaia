@@ -320,6 +320,7 @@ export {
   isBilingualLiteral,
   isEditableTextProp,
   isMessageRefValue,
+  readUnitLocales,
   resolveDefaultMessagesUnitId,
   resolveI18nField,
   type IResolvedI18nField
