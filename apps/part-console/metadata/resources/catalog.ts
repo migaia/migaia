@@ -1,4 +1,5 @@
 import { hashBytes, readTsFailure, TsHeader } from '@migaia/part-contract'
+import { TenantRole } from '@migaia/part-contract/commands'
 import { defineResource } from '@migaia/part-host'
 import { navigateTo, readLastTenant } from '../helpers/nav.ts'
 import { ProjectShelf } from '../helpers/project-shelf.ts'
@@ -279,13 +280,31 @@ export async function fetchMembers(params?: {
   )
 }
 
-/** Lists the pending invitations of the tenant (`org.listInvites`), every page. */
+/** Tenant roles that may read and manage invitations; the service refuses the others. */
+const INVITE_MANAGER_ROLES: ReadonlySet<string> = new Set([TenantRole.owner, TenantRole.admin])
+
+/** Whether `auth.me` answer `me` holds an owner or admin role in `tenant`. */
+function managesTenant(me: unknown, tenant: string): boolean {
+  /** Organizations the user belongs to. */
+  const tenants = (me as { readonly output?: { readonly tenants?: unknown } })?.output?.tenants
+  if (!Array.isArray(tenants)) return false
+  return tenants.some(
+    (t: { readonly id?: unknown; readonly role?: unknown }) =>
+      t?.id === tenant && typeof t.role === 'string' && INVITE_MANAGER_ROLES.has(t.role)
+  )
+}
+
+/**
+ * Lists the pending invitations of the tenant (`org.listInvites`), every page. Empty in an
+ * organization the user cannot manage, which the service would refuse.
+ */
 export async function fetchInvites(params?: {
   readonly tenant?: string
 }): Promise<readonly unknown[]> {
   /** Resolved tenant id. */
   const tenant = params?.tenant || routeCoords().tenant || ''
   if (tenant === '') return []
+  if (!managesTenant(await fetchMe(), tenant)) return []
   return fetchAllPages(`/api/t/${encodeURIComponent(tenant)}/cmd/org.listInvites`, {
     status: 'pending'
   })

@@ -30,6 +30,14 @@ function store(state: Record<string, unknown>) {
   }
 }
 
+/** `auth.me` answer of a user who holds `role` in organization `acme`. */
+function meAnswer(role: string): Response {
+  return new Response(
+    JSON.stringify({ ok: true, output: { user: { id: 'u1' }, tenants: [{ id: 'acme', role }] } }),
+    { status: 200 }
+  )
+}
+
 /** Mutation request an effect sends. */
 type IMutation = { readonly path: string; readonly payload: Readonly<Record<string, unknown>> }
 
@@ -99,7 +107,8 @@ describe('pending invites', () => {
   it('reads every page of pending invites', async () => {
     /** Request bodies the relay received. */
     const bodies: unknown[] = []
-    vi.stubGlobal('fetch', async (_url: string, init: RequestInit) => {
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+      if (url.endsWith('/auth.me')) return meAnswer('owner')
       /** Command input. */
       const input = (JSON.parse(String(init.body)) as { readonly input: Record<string, unknown> })
         .input
@@ -113,6 +122,20 @@ describe('pending invites', () => {
     })
     expect(await fetchInvites({ tenant: 'acme' })).toEqual([{ id: 'i1' }, { id: 'i2' }])
     expect(bodies).toEqual([{ status: 'pending' }, { status: 'pending', cursor: 'c2' }])
+  })
+
+  it('does not ask for invites in an organization the user cannot manage', async () => {
+    /** Commands the relay received. */
+    const urls: string[] = []
+    vi.stubGlobal('fetch', async (url: string) => {
+      urls.push(url)
+      if (url.endsWith('/auth.me')) return meAnswer('member')
+      return new Response(JSON.stringify({ ok: true, output: { items: [{ id: 'i1' }] } }), {
+        status: 200
+      })
+    })
+    expect(await fetchInvites({ tenant: 'acme' })).toEqual([])
+    expect(urls.some((url) => url.includes('org.listInvites'))).toBe(false)
   })
 
   it('lists each invite with its role and when it expires', () => {
