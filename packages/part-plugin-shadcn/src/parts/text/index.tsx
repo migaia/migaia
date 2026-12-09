@@ -4,6 +4,7 @@
  */
 import { definePart, type IRootProps } from '@migaia/part-host'
 import { ownEntry, type IShadcnPartInput } from '../../helpers.ts'
+import { cn } from '../../lib/utils.ts'
 
 /** Allowed typography variants for `ShadcnText`. */
 type ITextVariant =
@@ -128,7 +129,7 @@ export function ShadcnText(props: IShadcnTextProps) {
       {...(props.attrs as object)}
       {...testAttr}
       style={props.style}
-      className={`${variantClass} ${props.className ?? ''}`}
+      className={cn(variantClass, props.className)}
     >
       {content}
     </span>
