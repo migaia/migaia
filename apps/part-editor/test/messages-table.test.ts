@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { computeMessagesView } from '../metadata/derives/messages-view.ts'
+import { computeToastView } from '../metadata/derives/toast-view.ts'
 import { messageEdit } from '../metadata/effects/message-edit.ts'
 import { initial as uiInitial } from '../metadata/stores/ui.ts'
 import type { IUiState } from '../metadata/stores/ui.ts'
@@ -139,7 +140,9 @@ describe('messages table edits', () => {
       {},
       false
     )
-    expect(ui.toast.tone).toBe('error')
+    // A refusal toast uses the toast stack's refusal tone, so it is styled and timed like others.
+    expect(ui.toast.tone).toBe('danger')
+    expect(computeToastView({ ui }).toasts[0]?.durationMs).toBeGreaterThan(0)
     expect(ui.toast.message).toContain('disk full')
   })
 

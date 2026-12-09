@@ -87,7 +87,7 @@ export async function messageEdit(ctx: IProjectEffectContext<'message-edit'>): P
   })) as IEditCommandHttpResult
   if (!res.ok) {
     ctx.stores.ui.update((u) =>
-      withToast(u, 'error', `${catalog.messagesFailed} ${res.error ?? ''}`)
+      withToast(u, 'danger', `${catalog.messagesFailed} ${res.error ?? ''}`)
     )
     return
   }

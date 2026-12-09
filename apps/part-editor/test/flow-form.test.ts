@@ -94,7 +94,7 @@ describe('flow row form', () => {
   it('adds a step named after the steps already there', async () => {
     const config = await edit({ op: 'add' })
     expect(Object.keys(config.steps)).toEqual(['submit', 'approve', 'notify', 'step4'])
-    expect(config.steps.step4).toEqual({})
+    expect((config.steps as Record<string, unknown>).step4).toEqual({})
   })
 
   it('hides the type select on the page when the form has none', () => {

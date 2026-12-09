@@ -89,6 +89,16 @@ const STATE = {
 /** Requests the fake dev server received. */
 type ICall = { readonly op: string; readonly args: Record<string, unknown> }
 
+/** UI state the fake context starts with, plus the save-as-fragment fields the effect writes. */
+type IFakeUi = {
+  readonly tab: string
+  readonly writeStatus: Record<string, unknown>
+  readonly fragmentParamDrafts: Readonly<Record<string, string>>
+  readonly locale?: string
+  readonly fragmentSaveOpen?: boolean
+  readonly fragmentDraft?: { readonly error?: string }
+}
+
 /** Effect context over the given detail, with a dev server answering edits with `editResult`. */
 function fakeContext(
   detail: unknown,
@@ -110,7 +120,7 @@ function fakeContext(
       }),
       fragment: new FakeStore<{ readonly id?: string }>({}),
       project: new FakeStore({ projectId: 'p', state: STATE }),
-      ui: new FakeStore({
+      ui: new FakeStore<IFakeUi>({
         tab: 'props',
         writeStatus: { phase: 'idle' } as Record<string, unknown>,
         fragmentParamDrafts: drafts

@@ -72,6 +72,7 @@ function editOf(detail: IUnitFormEditDetail, ui: IUiState): IUnitFormOp | undefi
   const text = typedText(detail, ui)
   if (text === undefined) return undefined
   if (detail.op === 'set') return { op: 'set', key: detail.key, field: detail.field, value: text }
+  if (detail.op !== 'rename') return undefined
   return { op: 'rename', key: detail.key, value: text }
 }
 
@@ -87,7 +88,10 @@ function dropsTypedCell(detail: IUnitFormEditDetail): boolean {
 const NO_TYPED_CELL = { kind: '', id: '', index: -1, field: '', text: '' } as const
 
 /** Message of refusal `refusal` in `catalog`. */
-function refusalText(refusal: IUnitFormRefusal, catalog: (typeof studioMessages)['en']): string {
+function refusalText(
+  refusal: IUnitFormRefusal,
+  catalog: (typeof studioMessages)[keyof typeof studioMessages]
+): string {
   if (refusal === 'empty') return catalog.unitFormEmpty
   if (refusal === 'start') return catalog.unitFormStartStep
   return catalog.unitFormDuplicate
