@@ -128,6 +128,7 @@ function fakeContext(
     },
     resources: {
       'dev-server': {
+        isWriting: async () => false,
         runEditCommand: async (args: Record<string, unknown>) => {
           calls.push({ op: 'runEditCommand', args })
           return editResult

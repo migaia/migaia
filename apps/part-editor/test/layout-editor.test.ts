@@ -247,6 +247,7 @@ describe('layout writes', () => {
       },
       resources: {
         'dev-server': {
+          isWriting: async () => false,
           runEditCommand: async (args: { readonly payload: unknown }) => {
             written.push(args.payload)
             return { ok: true }

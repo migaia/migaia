@@ -7,7 +7,9 @@
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { appendHistoryStep } from '../helpers/e4-ops.ts'
+import { landedPage } from '../helpers/landed-page.ts'
 import { refreshedPage } from '../helpers/layout-page.ts'
+import { savePendingPage, writeLandedPage } from '../helpers/pending-page.ts'
 import { UNSET } from '../helpers/selection-rows.ts'
 import { freshId } from '../helpers/tree.ts'
 import { studioMessages } from '../messages/studio.ts'
@@ -113,6 +115,7 @@ export async function dataGenerate(ctx: IProjectEffectContext<'data-generate'>):
   writeStatus(ctx, undefined)
   /** Result of the last command run. */
   let res: IEditCommandHttpResult = { ok: true }
+  await savePendingPage(ctx.resources['dev-server'], project.projectId, prevPage)
   for (const request of requestsOf(prevPage, draft.selected, action)) {
     res = (await ctx.resources['dev-server'].runEditCommand({
       project: project.projectId,
@@ -126,12 +129,17 @@ export async function dataGenerate(ctx: IProjectEffectContext<'data-generate'>):
   const nextState = (await ctx.resources['dev-server'].getState({
     project: project.projectId
   })) as IState
+  /** Page the command stored. */
+  const stored = refreshedPage(nextState, prevPage.id, prevPage)
+  /** Stored page with the draft edits made while the command ran. */
+  const landed = landedPage(prevPage, (ctx.stores.draft.get() as IDraftState).page, stored)
   ctx.stores.draft.update((d) => ({
     ...d,
     ...appendHistoryStep(d as unknown as IDraftState, prevPage, null),
-    page: refreshedPage(nextState, prevPage.id, prevPage),
+    page: landed,
     ...(action.op === 'form' && res.id !== undefined ? { selected: res.id } : {})
   }))
   ctx.stores.project.update((s) => ({ ...s, state: nextState }))
+  await writeLandedPage(ctx.resources['dev-server'], project.projectId, landed, stored)
   if (action.op === 'form') ctx.stores.ui.update((u) => ({ ...u, formSkipped: res.skipped ?? [] }))
 }

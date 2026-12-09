@@ -8,7 +8,9 @@ import { defineEffect } from '@migaia/part-host'
 import type { IPageSettingsChange } from '@migaia/part-plugin-studio'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { appendHistoryStep } from '../helpers/e4-ops.ts'
+import { landedPage } from '../helpers/landed-page.ts'
 import { refreshedPage } from '../helpers/layout-page.ts'
+import { savePendingPage, writeLandedPage } from '../helpers/pending-page.ts'
 import {
   layoutDraftAfterWrite,
   normalizePageSettingsChange,
@@ -101,6 +103,7 @@ export async function applyPageSettings(
       paintMs: undefined
     }
   }))
+  await savePendingPage(ctx.resources['dev-server'], project.projectId, prevPage)
   /** Edit command result. */
   const res = (await ctx.resources['dev-server'].runEditCommand({
     project: project.projectId,
@@ -120,6 +123,10 @@ export async function applyPageSettings(
   const nextState = (await ctx.resources['dev-server'].getState({
     project: project.projectId
   })) as IState
+  /** Page the command stored. */
+  const stored = refreshedPage(nextState, prevPage.id, prevPage)
+  /** Stored page with the draft edits made while the command ran. */
+  const landed = landedPage(prevPage, (ctx.stores.draft.get() as IDraftState).page, stored)
   ctx.stores.draft.update((d) => ({
     ...d,
     ...appendHistoryStep(
@@ -127,9 +134,10 @@ export async function applyPageSettings(
       prevPage,
       textUndoMeta(prevPage.id, change, res)
     ),
-    page: refreshedPage(nextState, prevPage.id, prevPage)
+    page: landed
   }))
   ctx.stores.project.update((s) => ({ ...s, state: nextState }))
+  await writeLandedPage(ctx.resources['dev-server'], project.projectId, landed, stored)
   ctx.stores.ui.update((u) => ({
     ...u,
     pageRouteDraft: routeDraftAfterWrite((u as unknown as IUiState).pageRouteDraft, change),

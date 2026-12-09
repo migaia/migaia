@@ -13,6 +13,7 @@ import {
   updateNodeById
 } from '../helpers/e4-ops.ts'
 import { layoutFieldPatch, type ILayoutFieldEdit } from '../helpers/layout-field-patch.ts'
+import { savePendingPage } from '../helpers/pending-page.ts'
 import { locate } from '../helpers/tree.ts'
 import type { IDraftState } from '../stores/draft.ts'
 import type { IProjectState } from '../stores/project.ts'
@@ -92,6 +93,7 @@ export async function applyLayout(ctx: IProjectEffectContext<'apply-layout'>): P
     }
   })
 
+  await savePendingPage(ctx.resources['dev-server'], project.projectId, prev)
   const res = (await ctx.resources['dev-server'].runEditCommand({
     project: project.projectId,
     command: 'set-layer',

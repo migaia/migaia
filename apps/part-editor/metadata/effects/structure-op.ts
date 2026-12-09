@@ -5,6 +5,8 @@
  */
 import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
+import { landedPage } from '../helpers/landed-page.ts'
+import { savePendingPage, writeLandedPage } from '../helpers/pending-page.ts'
 import { applyLocalFallback, buildEditRequest } from '../helpers/structure-request.ts'
 import { studioMessages } from '../messages/studio.ts'
 import type { IDraftState } from '../stores/draft.ts'
@@ -70,6 +72,7 @@ export async function structureOp(ctx: IProjectEffectContext<'structure-op'>): P
   // Without a local fallback (save as fragment) the edit may remove selected nodes: reset them.
   const nextSelectedIds = fallback?.nextIds ?? []
 
+  await savePendingPage(ctx.resources['dev-server'], project.projectId, prevPage)
   if (editReq) {
     const editRes = (await ctx.resources['dev-server'].runEditCommand({
       project: project.projectId,
@@ -107,8 +110,14 @@ export async function structureOp(ctx: IProjectEffectContext<'structure-op'>): P
   const nextState = (await ctx.resources['dev-server'].getState({
     project: project.projectId
   })) as IState
-  const refreshedPage =
-    nextState.pages.find((p) => p.id === prevPage.id) ?? fallback?.page ?? prevPage
+  /** Page the command stored. */
+  const storedPage = nextState.pages.find((p) => p.id === prevPage.id) ?? fallback?.page ?? prevPage
+  /** Stored page with the draft edits made while the command ran. */
+  const refreshedPage = landedPage(
+    prevPage,
+    (ctx.stores.draft.get() as IDraftState).page,
+    storedPage
+  )
   const codeData = (await ctx.resources['dev-server'].getNodeCode({
     project: project.projectId,
     pageId: refreshedPage.id,
@@ -124,6 +133,7 @@ export async function structureOp(ctx: IProjectEffectContext<'structure-op'>): P
     selectedIds: nextSelectedIds
   }))
   ctx.stores.project.update((s) => ({ ...s, state: nextState, codeData }))
+  await writeLandedPage(ctx.resources['dev-server'], project.projectId, refreshedPage, storedPage)
   ctx.stores.ui.update((u) => ({
     ...u,
     // A saved fragment closes its dialog; other structure actions have none.

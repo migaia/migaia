@@ -5,6 +5,7 @@
 import { defineEffect, type INodeStateSpec, type NodeStateName } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { appendHistoryStep, updateNodeById } from '../helpers/e4-ops.ts'
+import { savePendingPage } from '../helpers/pending-page.ts'
 import { locate } from '../helpers/tree.ts'
 import type { IDraftState } from '../stores/draft.ts'
 import type { IProjectState } from '../stores/project.ts'
@@ -96,6 +97,7 @@ export async function applyState(ctx: IProjectEffectContext<'apply-state'>): Pro
     }
   }))
 
+  await savePendingPage(ctx.resources['dev-server'], project.projectId, prev)
   const res = (await ctx.resources['dev-server'].runEditCommand({
     project: project.projectId,
     command: 'set-layer',

@@ -6,6 +6,8 @@ import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { applyInsertNode } from '../helpers/draft-ops.ts'
 import { draftWriteOrder } from '../helpers/draft-write-order.ts'
+import { landedPage } from '../helpers/landed-page.ts'
+import { savePendingPage, writeLandedPage } from '../helpers/pending-page.ts'
 import { appendHistoryStep } from '../helpers/e4-ops.ts'
 import { resolveDropPlacement } from '../helpers/drop-placement.ts'
 import { buildPartLookup, lookupPart } from '../helpers/tree.ts'
@@ -83,15 +85,8 @@ async function insertNodeNow(ctx: IProjectEffectContext<'insert-node'>): Promise
     }
   })
 
-  // A page write still waiting (debounced or in flight) would land after this server edit and the
-  // page read back below, so the draft would lose its edit; save the draft page first.
-  if (await ctx.resources['dev-server'].isWriting({ project: project.projectId })) {
-    await ctx.resources['dev-server'].writePage({
-      project: project.projectId,
-      page: prev,
-      immediate: true
-    })
-  }
+  // A page write still waiting would land after this server edit and the page read back below.
+  await savePendingPage(ctx.resources['dev-server'], project.projectId, prev)
 
   /** Persist through shared `POST /__part/edit` (`add-node`), falling back to `writePage` on 404. */
   const editRes = (await ctx.resources['dev-server'].runEditCommand({
@@ -151,12 +146,15 @@ async function insertNodeNow(ctx: IProjectEffectContext<'insert-node'>): Promise
 
   /** Authoritative persisted page returned by the dev server, falling back to local `res.page`. */
   const serverPage = nextState.pages.find((p) => p.id === res.page.id) ?? res.page
+  /** Stored page with the draft edits made while the insert ran. */
+  const landed = landedPage(prev, (ctx.stores.draft.get() as IDraftState).page, serverPage)
   ctx.stores.project.update((s) => ({ ...s, state: nextState, codeData }))
   ctx.stores.draft.update((d) => ({
     ...d,
     ...appendHistoryStep(d as unknown as IDraftState, prev, null),
-    page: serverPage,
+    page: landed,
     selected: res.newId,
     dragPart: undefined
   }))
+  await writeLandedPage(ctx.resources['dev-server'], project.projectId, landed, serverPage)
 }

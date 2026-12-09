@@ -14,7 +14,9 @@ import {
   type IFragmentParamSet
 } from '../helpers/fragment-param-commit.ts'
 import { executeI18nTextCommit } from './apply-i18n-text.ts'
+import { landedPage } from '../helpers/landed-page.ts'
 import { refreshedPage } from '../helpers/layout-page.ts'
+import { savePendingPage, writeLandedPage } from '../helpers/pending-page.ts'
 import type { IEditCommandHttpResult } from '../resources/dev-server.ts'
 import type { IDraftState } from '../stores/draft.ts'
 import type { IProjectState } from '../stores/project.ts'
@@ -77,6 +79,7 @@ async function writeFragmentParam(
   const project = ctx.stores.project.get() as IProjectState
   /** Page before the edit, kept for undo. */
   const prevPage = draft.page
+  await savePendingPage(ctx.resources['dev-server'], project.projectId, prevPage)
   /** Result of the write. */
   const res = (await ctx.resources['dev-server'].runEditCommand({
     project: project.projectId,
@@ -96,10 +99,15 @@ async function writeFragmentParam(
   const nextState = (await ctx.resources['dev-server'].getState({
     project: project.projectId
   })) as IState
+  /** Page the command stored. */
+  const stored = refreshedPage(nextState, prevPage.id, prevPage)
+  /** Stored page with the draft edits made while the command ran. */
+  const landed = landedPage(prevPage, (ctx.stores.draft.get() as IDraftState).page, stored)
   ctx.stores.draft.update((d) => ({
     ...d,
     ...appendHistoryStep(d as unknown as IDraftState, prevPage, null),
-    page: refreshedPage(nextState, prevPage.id, prevPage)
+    page: landed
   }))
   ctx.stores.project.update((s) => ({ ...s, state: nextState }))
+  await writeLandedPage(ctx.resources['dev-server'], project.projectId, landed, stored)
 }

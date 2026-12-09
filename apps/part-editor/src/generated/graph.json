@@ -1037,7 +1037,7 @@
       "path": "effects/apply-page-settings.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/apply-page-settings.ts",
-        "line": 80,
+        "line": 82,
         "column": 8
       },
       "origin": "project",
@@ -1323,7 +1323,7 @@
       "path": "effects/apply-layout.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/apply-layout.ts",
-        "line": 34,
+        "line": 35,
         "column": 8
       },
       "origin": "project",
@@ -1336,7 +1336,7 @@
       "path": "effects/insert-node.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/insert-node.ts",
-        "line": 30,
+        "line": 32,
         "column": 8
       },
       "origin": "project",
@@ -1414,7 +1414,7 @@
       "path": "effects/structure-op.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/structure-op.ts",
-        "line": 28,
+        "line": 30,
         "column": 8
       },
       "origin": "project",
@@ -1466,7 +1466,7 @@
       "path": "effects/set-fragment-param.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/set-fragment-param.ts",
-        "line": 38,
+        "line": 40,
         "column": 8
       },
       "origin": "project",
@@ -1518,7 +1518,7 @@
       "path": "effects/data-generate.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/data-generate.ts",
-        "line": 103,
+        "line": 105,
         "column": 8
       },
       "origin": "project",
@@ -1531,7 +1531,7 @@
       "path": "effects/apply-state.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/apply-state.ts",
-        "line": 64,
+        "line": 65,
         "column": 8
       },
       "origin": "project",
@@ -2031,6 +2031,18 @@
       "loc": {
         "file": "apps/part-editor/metadata/helpers/unit-form-flow-refs.ts",
         "line": 67,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "helper:pending-page",
+      "kind": "helper",
+      "id": "pending-page",
+      "path": "helpers/pending-page.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/helpers/pending-page.ts",
+        "line": 37,
         "column": 16
       },
       "origin": "project"
@@ -2919,6 +2931,18 @@
       "loc": {
         "file": "apps/part-editor/metadata/helpers/unit-form-kinds.ts",
         "line": 90,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "helper:landed-page",
+      "kind": "helper",
+      "id": "landed-page",
+      "path": "helpers/landed-page.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/helpers/landed-page.ts",
+        "line": 113,
         "column": 16
       },
       "origin": "project"
@@ -26244,7 +26268,17 @@
     },
     {
       "from": "effect:apply-page-settings",
+      "to": "helper:landed-page",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:apply-page-settings",
       "to": "helper:layout-page",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:apply-page-settings",
+      "to": "helper:pending-page",
       "type": "uses-helper"
     },
     {
@@ -26679,6 +26713,11 @@
     },
     {
       "from": "effect:apply-layout",
+      "to": "helper:pending-page",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:apply-layout",
       "to": "helper:tree",
       "type": "uses-helper"
     },
@@ -26710,6 +26749,16 @@
     {
       "from": "effect:insert-node",
       "to": "helper:draft-write-order",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:insert-node",
+      "to": "helper:landed-page",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:insert-node",
+      "to": "helper:pending-page",
       "type": "uses-helper"
     },
     {
@@ -26809,6 +26858,16 @@
     },
     {
       "from": "effect:structure-op",
+      "to": "helper:landed-page",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:structure-op",
+      "to": "helper:pending-page",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:structure-op",
       "to": "helper:structure-request",
       "type": "uses-helper"
     },
@@ -26894,7 +26953,17 @@
     },
     {
       "from": "effect:set-fragment-param",
+      "to": "helper:landed-page",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:set-fragment-param",
       "to": "helper:layout-page",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:set-fragment-param",
+      "to": "helper:pending-page",
       "type": "uses-helper"
     },
     {
@@ -26984,7 +27053,17 @@
     },
     {
       "from": "effect:data-generate",
+      "to": "helper:landed-page",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:data-generate",
       "to": "helper:layout-page",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:data-generate",
+      "to": "helper:pending-page",
       "type": "uses-helper"
     },
     {
@@ -27020,6 +27099,11 @@
     {
       "from": "effect:apply-state",
       "to": "helper:e4-ops",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:apply-state",
+      "to": "helper:pending-page",
       "type": "uses-helper"
     },
     {
