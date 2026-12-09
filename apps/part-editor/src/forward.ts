@@ -78,6 +78,9 @@ async function decode(response: Response): Promise<ICatalogAnswer> {
   }
 }
 
+/** Service-level commands without side effects, safe to send again after a transport failure. */
+const READ_ONLY_COMMANDS: ReadonlySet<string> = new Set(['auth.me'])
+
 /** Request headers kept when forwarding (everything else, including `TS-*`, is dropped). */
 const KEPT_HEADERS = ['content-type', 'accept'] as const
 
@@ -103,20 +106,34 @@ export class CatalogLink {
     }
   }
 
-  /** One service-level command on behalf of a session (`auth.me`). */
+  /**
+   * One service-level command on behalf of a session (`auth.me`, `auth.logout`). A read-only
+   * command whose connection fails before any answer (a reset under load) is sent once more: the
+   * editor checks the session on every request, and a lost check would answer 404 to a preview
+   * module the browser never loads again. A second failure is thrown to the caller.
+   */
   async command(
     name: string,
     input: unknown,
     session: string,
     address: string
   ): Promise<ICatalogAnswer> {
-    return decode(
-      await fetch(`${this.#service}/cmd/${name}`, {
-        method: 'POST',
-        headers: { ...this.#userHeaders(session, address), 'content-type': 'application/json' },
-        body: JSON.stringify({ input })
-      })
-    )
+    /** Sends left after this one. */
+    let retries = READ_ONLY_COMMANDS.has(name) ? 1 : 0
+    for (;;) {
+      try {
+        return decode(
+          await fetch(`${this.#service}/cmd/${name}`, {
+            method: 'POST',
+            headers: { ...this.#userHeaders(session, address), 'content-type': 'application/json' },
+            body: JSON.stringify({ input })
+          })
+        )
+      } catch (error) {
+        if (retries === 0) throw error
+        retries -= 1
+      }
+    }
   }
 
   /** One workspace-level command on behalf of a session (`preview.url`). */
