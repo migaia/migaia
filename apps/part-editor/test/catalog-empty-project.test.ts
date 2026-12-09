@@ -3,7 +3,9 @@
  *
  * - The catalog lists no files for it, yet the editor still opens a workspace for it instead of
  *   answering that the project tree is unavailable;
- * - Adding a page pushes the new page file to the catalog.
+ * - Adding a page pushes the new page file, with the starter `part.config.ts` so its root part
+ *   resolves, and the project checks clean;
+ * - Adding a store creates the missing `stores/` folder, and adding it again is refused as JSON.
  */
 import { afterEach, describe, expect, it } from 'vitest'
 import { EditorServer } from '../src/server.ts'
@@ -95,6 +97,23 @@ describe('empty catalog project', () => {
       body: JSON.stringify({ id: 'home', route: '/', title: 'Home' })
     })
     expect(created.status).toBe(200)
-    expect(pushed.flat()).toContain('pages/home.json')
+    expect(((await created.json()) as { ok: boolean; error?: string }).error).toBeUndefined()
+    expect(pushed.flat()).toEqual(expect.arrayContaining(['pages/home.json', 'part.config.ts']))
+    /** Store creation request for `auth`. */
+    const storeRequest = {
+      method: 'POST',
+      headers: { cookie, origin: 'http://127.0.0.1', 'content-type': 'application/json' },
+      body: JSON.stringify({ config: { scope: 'app' }, create: true })
+    }
+    /** First store creation. */
+    const store = await fetch(`${origin}/__part/store/auth?project=acme%2Fblank`, storeRequest)
+    expect([store.status, await store.json()]).toEqual([200, expect.objectContaining({ ok: true })])
+    expect(pushed.flat()).toContain('stores/auth.ts')
+    /** Second creation of the same store. */
+    const again = await fetch(`${origin}/__part/store/auth?project=acme%2Fblank`, storeRequest)
+    /** Its answer. */
+    const refusal = (await again.json()) as { ok: boolean; error?: string }
+    expect([again.status, refusal.ok]).toEqual([400, false])
+    expect(refusal.error).toContain('auth')
   }, 60_000)
 })

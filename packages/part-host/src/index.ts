@@ -23,6 +23,7 @@ export * from './edit-page.ts'
 export * from './edit-slots.ts'
 export * from './edit-unit-source.ts'
 export * from './edit-units.ts'
+export * from './starter-config.ts'
 export {
   openLayoutTreePage,
   UNIT_KIND_TO_FOLDER,
@@ -80,7 +81,7 @@ export * from './step-catalog.ts'
 export * from './binding-sources.ts'
 export { bindingSourceUnits, projectUnitTypes } from './unit-types.ts'
 export * from './type-shape.ts'
-export { hostErrorText } from './text.ts'
+export { hostErrorText, PROJECT_CONFIG_FILE } from './text.ts'
 export { generateProjectTypes, unitContextType } from './types-gen.ts'
 export {
   readUnitSource,

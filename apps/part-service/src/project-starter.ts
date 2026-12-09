@@ -6,7 +6,12 @@
  * `themes/root.css` (`deriveThemeCssEntries`), and any persisted Org/Workspace governance assets
  * resolved for the project.
  */
-import { deriveProjectPackageManifest, deriveThemeCssEntries } from '@migaia/part-host'
+import {
+  deriveProjectPackageManifest,
+  deriveThemeCssEntries,
+  STARTER_PLUGINS,
+  starterConfigSource
+} from '@migaia/part-host'
 import type { IResolvedProjectAssetFile } from './governance.ts'
 import type { IProjectRef } from './project-core.ts'
 import type { ITreeChangeInput } from './project-tree/index.ts'
@@ -230,9 +235,8 @@ export function buildStarterTreeChanges(
   /** Enabled plugins for this preset (no `graphics`/`three` in `admin`, `landing`, or `blank`). */
   const presetPlugins = [
     ...new Set([
-      ...(normalizedPreset === 'admin'
-        ? ['shadcn', 'layout', 'router', 'shell', 'devtools', 'context-react']
-        : ['shadcn', 'layout', 'router', 'shell', 'context-react']),
+      ...STARTER_PLUGINS,
+      ...(normalizedPreset === 'admin' ? ['devtools'] : []),
       ...(custom?.plugins ?? [])
     ])
   ]
@@ -285,21 +289,7 @@ export function buildStarterTreeChanges(
       2
     )}\n`
   )
-  files.set(
-    'part.config.ts',
-    [
-      "import { defineProjectConfig } from '@migaia/part-host'",
-      '',
-      'export default defineProjectConfig({',
-      '  plugins: [',
-      ...presetPlugins.map((p, idx) => `    '${p}'${idx < presetPlugins.length - 1 ? ',' : ''}`),
-      '  ],',
-      "  router: 'react-router',",
-      "  http: 'xhr'",
-      '})',
-      ''
-    ].join('\n')
-  )
+  files.set('part.config.ts', starterConfigSource(presetPlugins))
   files.set(
     'package.json',
     `${JSON.stringify(

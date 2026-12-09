@@ -96,7 +96,7 @@ export function compute${pascal}(stores: Record<string, unknown>) {
 }
 
 export default defineDerive({
-  reads: ['session', 'ui'],
+  reads: [],
   compute: 'compute${pascal}'
 })
 `
@@ -105,9 +105,7 @@ export default defineDerive({
     return `import { defineContext } from '@migaia/part-host'
 
 export default defineContext({
-  fields: {
-    activeTenant: { store: 'session', select: 'activeTenant' }
-  }
+  fields: {}
 })
 `
   }

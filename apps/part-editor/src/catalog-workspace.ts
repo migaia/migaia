@@ -31,6 +31,7 @@ import {
   extractUnitMessageCatalogs,
   HostErrorCode,
   LAYOUT_PAGE_PREFIX,
+  PROJECT_CONFIG_FILE,
   literal,
   openLayoutTreePage,
   projectHttpState,
@@ -596,7 +597,7 @@ export class CatalogWorkspaceManager {
     }
 
     /** Fetch any sibling workspace libraries referenced via `'../<lib>'` in `part.config.ts`. */
-    const siblingIds = extractSiblingLibIds(join(projectDir, 'part.config.ts'))
+    const siblingIds = extractSiblingLibIds(join(projectDir, PROJECT_CONFIG_FILE))
     for (const sibId of siblingIds) {
       const sibScope = { tenant: binding.tenant, workspace: binding.workspace, project: sibId }
       let sibAnswer: ICatalogAnswer
@@ -1262,16 +1263,22 @@ export class CatalogWorkspaceManager {
       }
       /** Requested page id; part-host checks its form. */
       const id = typeof body.id === 'string' ? body.id : ''
-      /** Relative path of the new page file. */
-      const relPath = `pages/${id}.json`
+      /** Files the new page may write: the page, and the starter config of a project with none. */
+      const relPaths = [`pages/${id}.json`, PROJECT_CONFIG_FILE]
       /** Pre-create file snapshot for rollback if catalog push fails. */
-      const backup = snapshotFiles(slot.projectDir, [relPath])
+      const backup = snapshotFiles(slot.projectDir, relPaths)
+      /** Project-relative files the page creation wrote. */
+      let written: string[]
       try {
-        createUnit(slot.projectDir, { kind: 'page', id, config: pageConfig(body) })
+        written = createUnit(slot.projectDir, {
+          kind: 'page',
+          id,
+          config: pageConfig(body)
+        }).files.map((file) => relative(slot.projectDir, file))
       } catch (error) {
         return pageRefusal(error, id)
       }
-      const pushed = await this.#pushAndRefresh(slot, [relPath], [], backup, sessionId, address)
+      const pushed = await this.#pushAndRefresh(slot, written, [], backup, sessionId, address)
       if (pushed.errorResponse !== undefined) return pushed.errorResponse
       return json({
         ok: slot.lastError === undefined,
@@ -1400,8 +1407,17 @@ export class CatalogWorkspaceManager {
       const relPath = `stores/${storeId}.ts`
       backup = snapshotFiles(slot.projectDir, [relPath])
       const absPath = join(slot.projectDir, relPath)
-      if (create) createStore(absPath, config)
-      else rewriteConfig(absPath, config)
+      try {
+        if (create) createStore(absPath, config)
+        else rewriteConfig(absPath, config)
+      } catch (error) {
+        // A refused store write (unit exists, config not a literal) is the author's to correct.
+        restoreSnapshot(slot.projectDir, backup)
+        return json(
+          { ok: false, error: error instanceof Error ? error.message : String(error) },
+          400
+        )
+      }
       changedPaths.push(relPath)
     }
 

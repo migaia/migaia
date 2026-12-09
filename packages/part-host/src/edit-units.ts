@@ -30,7 +30,8 @@ import { createHostError, HostErrorCode } from './error-code.ts'
 import { buildGraph, queryImpact } from './graph.ts'
 import { DEFINE_OF, isValidUnitId } from './scan-plugins.ts'
 import { scanProject, unitKey } from './scan.ts'
-import { hostErrorText } from './text.ts'
+import { STARTER_PLUGINS, starterConfigSource } from './starter-config.ts'
+import { hostErrorText, PROJECT_CONFIG_FILE } from './text.ts'
 import { UNIT_KIND_TO_FOLDER } from './unit-files.ts'
 
 /** One file-level diff entry returned by `dryRun` edits. */
@@ -198,25 +199,35 @@ export function newPageDocument(
   }
 }
 
-/** Creates page `input.id` at `<projectRoot>/pages/<id>.json`; refuses an existing page. */
+/**
+ * Creates page `input.id` at `<projectRoot>/pages/<id>.json`; refuses an existing page. A project
+ * with no `part.config.ts` also gets the starter config, so the page's root part resolves. `files`
+ * lists every file written.
+ */
 function createPage(projectRoot: string, input: ICreateUnitInput) {
   const file = join(projectRoot, 'pages', `${input.id}.json`)
   if (existsSync(file)) {
     throw createHostError(HostErrorCode.UNIT_EXISTS, hostErrorText.unitExists(file))
   }
+  /** Project config file, written only when the project has none. */
+  const configFile = join(projectRoot, PROJECT_CONFIG_FILE)
+  /** Whether this page brings the starter config. */
+  const writesConfig = !existsSync(configFile)
   mkdirSync(dirname(file), { recursive: true })
   writeFileSync(file, `${JSON.stringify(newPageDocument(input.id, input.config), null, 2)}\n`)
+  if (writesConfig) writeFileSync(configFile, starterConfigSource(STARTER_PLUGINS))
   return {
     ok: true as const,
     command: 'create-unit' as const,
     address: `page:${input.id}`,
-    file
+    file,
+    files: writesConfig ? [file, configFile] : [file]
   }
 }
 
 /**
  * Creates a new unit module with typed material stubs under `<projectRoot>/<folder>/<id>.ts`, or a
- * page (`kind: 'page'`) at `<projectRoot>/pages/<id>.json`.
+ * page (`kind: 'page'`) at `<projectRoot>/pages/<id>.json`. `files` lists every file written.
  */
 export function createUnit(projectRoot: string, input: ICreateUnitInput) {
   if (input.kind === 'page') {
@@ -246,7 +257,8 @@ export function createUnit(projectRoot: string, input: ICreateUnitInput) {
     ok: true as const,
     command: 'create-unit' as const,
     address: unitKey(input.kind, input.id),
-    file
+    file,
+    files: [file]
   }
 }
 

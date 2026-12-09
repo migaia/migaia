@@ -4,7 +4,8 @@
  * replaced; everything else in the file stays byte-for-byte. A config that is not a plain literal
  * is refused with coded error `CONFIG_NOT_LITERAL` so the user edits it in the IDE.
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname } from 'node:path'
 import { parseSync } from 'oxc-parser'
 import { createHostError, HostErrorCode } from './error-code.ts'
 import { hostErrorText } from './text.ts'
@@ -88,10 +89,14 @@ export function configRewriteText(
   return source.slice(0, arg.start) + literal(next) + source.slice(arg.end)
 }
 
-/** Creates a new store unit with an empty initial value (the material) and the given config. */
+/**
+ * Creates a new store unit with an empty initial value (the material) and the given config, making
+ * the `stores/` folder when the project has none yet.
+ */
 export function createStore(file: string, config: Record<string, unknown>): void {
   if (existsSync(file))
     throw createHostError(HostErrorCode.UNIT_EXISTS, hostErrorText.unitExists(file))
+  mkdirSync(dirname(file), { recursive: true })
   writeFileSync(
     file,
     `import { defineStore } from '@migaia/part-host'\n\n/** Created in the editor. */\nexport default defineStore(${literal({ initial: 'initial', ...config })})\n\n/** Initial value (material): edit in the IDE. */\nexport const initial = {}\n`
