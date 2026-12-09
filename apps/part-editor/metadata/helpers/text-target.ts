@@ -1,7 +1,7 @@
 /** Which text a bilingual text edit addresses, for the server command and for the write order. */
 import { defineHelper } from '@migaia/part-host'
 import type { II18nTextDetail } from '../effects/apply-i18n-text.ts'
-import type { IDraftState } from '../stores/draft.ts'
+import type { IDraftWriteTarget } from './draft-write-order.ts'
 
 /** `set-i18n-text` target of a node text edit. */
 export type II18nEditTarget = Pick<II18nTextDetail, 'kind' | 'name' | 'event' | 'path'>
@@ -19,11 +19,11 @@ export function editTarget(detail: II18nTextDetail): II18nEditTarget {
 }
 
 /**
- * Write-order key of the text `detail` edits: the page and node selected in `draft` when the commit
- * is queued, the target and the message key. Two commits with one key edit the same text.
+ * Write-order key of the text `detail` edits: the page and node it was typed on (`target`), the
+ * target and the message key. Two commits with one key edit the same text.
  */
-export function textCommitKey(draft: IDraftState, detail: II18nTextDetail): string {
-  return JSON.stringify([draft.page?.id, draft.selected, editTarget(detail), detail.key])
+export function textCommitKey(target: IDraftWriteTarget, detail: II18nTextDetail): string {
+  return JSON.stringify([target.pageId, target.nodeId, editTarget(detail), detail.key])
 }
 
 export default defineHelper({})

@@ -816,7 +816,7 @@
       "path": "effects/apply-i18n-text.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/apply-i18n-text.ts",
-        "line": 186,
+        "line": 197,
         "column": 8
       },
       "origin": "project",
@@ -1063,7 +1063,7 @@
       "path": "effects/unit-form-edit.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/unit-form-edit.ts",
-        "line": 128,
+        "line": 132,
         "column": 8
       },
       "origin": "project",
@@ -1167,7 +1167,7 @@
       "path": "effects/patch-node.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/patch-node.ts",
-        "line": 41,
+        "line": 45,
         "column": 8
       },
       "origin": "project",
@@ -2198,7 +2198,7 @@
       "path": "helpers/draft-write-order.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/draft-write-order.ts",
-        "line": 70,
+        "line": 83,
         "column": 16
       },
       "origin": "project"

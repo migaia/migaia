@@ -6,7 +6,8 @@
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { applyNodePatch } from '../helpers/draft-ops.ts'
-import { draftWriteOrder } from '../helpers/draft-write-order.ts'
+import type { IDraftWriteTarget } from '../helpers/draft-write-order.ts'
+import { draftWriteOrder, writeTargetOf } from '../helpers/draft-write-order.ts'
 import { appendHistoryStep } from '../helpers/e4-ops.ts'
 import { isUnsavedLayoutPage, refreshedPage } from '../helpers/layout-page.ts'
 import { literalTextValue } from '../helpers/nested-text.ts'
@@ -87,26 +88,36 @@ function keepLiteralText(
  * is queued after it while it waits replaces it, because that commit carries both texts as they are
  * now.
  */
-export function executeI18nTextCommit(
+export async function executeI18nTextCommit(
   ctx: II18nExecContext,
   detail: II18nTextDetail
 ): Promise<void> {
-  /** Key of the edited text, read from the draft as it is when the commit is queued. */
-  const key = textCommitKey(ctx.stores.draft.get() as IDraftState, detail)
-  return draftWriteOrder.runNewest(key, () => commitI18nText(ctx, detail))
+  /** Page and node the text was typed on; the commit lands there even if the selection moves. */
+  const target = writeTargetOf(ctx.stores.draft.get() as IDraftState)
+  if (target === undefined) return
+  await draftWriteOrder.runNewest(textCommitKey(target, detail), () =>
+    commitI18nText(ctx, detail, target)
+  )
 }
 
-/** Sends one text edit and reads the edited page back into the draft. */
-async function commitI18nText(ctx: II18nExecContext, detail: II18nTextDetail): Promise<void> {
+/**
+ * Sends one text edit for node `writeTarget` and reads the edited page back into the draft. The
+ * draft may show another page by now; the stored text is then only written on the server.
+ */
+async function commitI18nText(
+  ctx: II18nExecContext,
+  detail: II18nTextDetail,
+  writeTarget: IDraftWriteTarget
+): Promise<void> {
   const draft = ctx.stores.draft.get() as IDraftState
   const project = ctx.stores.project.get() as IProjectState
-  if (!draft.page || !draft.selected) return
+  if (!draft.page) return
 
   const prevPage = draft.page
-  const pageId = draft.page.id
-  const nodeId = draft.selected
+  const { pageId, nodeId } = writeTarget
   if (isUnsavedLayoutPage(prevPage)) {
-    keepLiteralText(ctx, prevPage, nodeId, detail)
+    // An unsaved layout keeps the text in its draft, which only exists while it is shown.
+    if (prevPage.id === pageId) keepLiteralText(ctx, prevPage, nodeId, detail)
     return
   }
   ctx.stores.ui.update((u) => ({

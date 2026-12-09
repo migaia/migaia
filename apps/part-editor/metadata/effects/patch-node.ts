@@ -4,7 +4,11 @@
  */
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
-import { draftWriteOrder } from '../helpers/draft-write-order.ts'
+import {
+  draftWriteOrder,
+  writeTargetOf,
+  type IDraftWriteTarget
+} from '../helpers/draft-write-order.ts'
 import { appendHistoryStep } from '../helpers/e4-ops.ts'
 import { applyPatchOrClassName } from '../helpers/class-name-patch.ts'
 import {
@@ -58,7 +62,9 @@ export async function patchNode(ctx: IProjectEffectContext<'patch-node'>): Promi
     return
   }
   if (isStepEdit(detail)) {
-    await draftWriteOrder.run(() => writeStepEdit(ctx, detail))
+    /** Node the step belongs to, read before the queue lets the selection move on. */
+    const target = writeTargetOf(ctx.stores.draft.get() as IDraftState)
+    if (target !== undefined) await draftWriteOrder.run(() => writeStepEdit(ctx, detail, target))
     return
   }
   /** Node patch, with prop row patches turned into node patches. */
@@ -73,7 +79,9 @@ export async function patchNode(ctx: IProjectEffectContext<'patch-node'>): Promi
     return
   }
   if (patch.op === 'event-step-move') {
-    await draftWriteOrder.run(() => writeNodePatch(ctx, patch))
+    /** Node whose steps move, read before the queue lets the selection move on. */
+    const target = writeTargetOf(ctx.stores.draft.get() as IDraftState)
+    if (target !== undefined) await draftWriteOrder.run(() => writeNodePatch(ctx, patch, target))
     return
   }
   await writeNodePatch(ctx, patch)
@@ -85,13 +93,14 @@ export async function patchNode(ctx: IProjectEffectContext<'patch-node'>): Promi
  */
 async function writeStepEdit(
   ctx: IProjectEffectContext<'patch-node'>,
-  edit: IStepEdit
+  edit: IStepEdit,
+  target: IDraftWriteTarget
 ): Promise<void> {
   const draft = ctx.stores.draft.get() as IDraftState
   const project = ctx.stores.project.get() as IProjectState
-  if (!draft.page || !draft.selected) return
+  if (draft.page?.id !== target.pageId) return
   /** Chain stored for the edited event. */
-  const stored = locate(draft.page.root, draft.selected)?.node.on?.[edit.event]
+  const stored = locate(draft.page.root, target.nodeId)?.node.on?.[edit.event]
   /** Node patch of the edit. */
   const patch = normalizeStepEdit(
     edit,
@@ -99,26 +108,32 @@ async function writeStepEdit(
     firstUnitIds(project.state)
   )
   /** Write started; it updates the draft page before it waits for the server. */
-  const writing = patch === undefined ? undefined : writeNodePatch(ctx, patch)
+  const writing = patch === undefined ? undefined : writeNodePatch(ctx, patch, target)
   ctx.stores.ui.update(
-    (u) => stepEditUi(u as unknown as IUiState, edit, draft.selected!, patch) as never
+    (u) => stepEditUi(u as unknown as IUiState, edit, target.nodeId, patch) as never
   )
   await writing
 }
 
-/** Applies `patch` to the selected node of the current draft and writes the page. */
+/**
+ * Applies `patch` to node `target` of the current draft, the selected node without one, and writes
+ * the page. A queued edit passes its target; it does nothing when the draft shows another page.
+ */
 async function writeNodePatch(
   ctx: IProjectEffectContext<'patch-node'>,
-  patch: INodePatch
+  patch: INodePatch,
+  target?: IDraftWriteTarget
 ): Promise<void> {
   const draft = ctx.stores.draft.get() as IDraftState
   const project = ctx.stores.project.get() as IProjectState
-  if (!draft.page || !draft.selected) return
-  const next = applyPatchOrClassName(draft.page, draft.selected, patch)
+  /** Node the patch edits. */
+  const selectedId = target?.nodeId ?? draft.selected
+  if (!draft.page || selectedId === undefined) return
+  if (target !== undefined && draft.page.id !== target.pageId) return
+  const next = applyPatchOrClassName(draft.page, selectedId, patch)
   if (!next) return
 
   const prev = draft.page
-  const selectedId = draft.selected
   ctx.stores.draft.update((d) => ({
     ...d,
     ...appendHistoryStep(d as unknown as IDraftState, prev, null),

@@ -11,6 +11,19 @@
  * key's step path names.
  */
 import { defineHelper } from '@migaia/part-host'
+import type { IDraftState } from '../stores/draft.ts'
+
+/**
+ * Page and node a queued write edits, read when the user makes the edit. The selection may move on
+ * while the write waits; the write still lands on this node.
+ */
+export type IDraftWriteTarget = { readonly pageId: string; readonly nodeId: string }
+
+/** Target of an edit made on `draft` now: its page and selected node; undefined without either. */
+export function writeTargetOf(draft: IDraftState): IDraftWriteTarget | undefined {
+  if (draft.page === undefined || draft.selected === undefined) return undefined
+  return { pageId: draft.page.id, nodeId: draft.selected }
+}
 
 /** Keeps the chain going after a failed task; the failure stays with that task's caller. */
 function settled(): undefined {
