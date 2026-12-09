@@ -7,6 +7,7 @@ import {
   routePrefetchRegistry
 } from '@migaia/part-plugin-router/runtime'
 import { lazy } from 'react'
+import { i18n } from './wiring.ts'
 import { Page_editor } from './pages/editor.tsx'
 
 const load_presets = () => import('./pages/presets.tsx')
@@ -20,7 +21,7 @@ export const ROUTES: readonly IRouteRecord[] = [
     component: Lazy_presets,
     lazy: true,
     preload: load_presets,
-    title: '天枢 — 预设'
+    title: () => i18n.t('studio:presetsTitle')
   },
   { id: 'editor', path: '/', component: Page_editor, title: '天枢' }
 ]

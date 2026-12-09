@@ -1,7 +1,9 @@
 {
   "id": "presets",
   "route": "/presets",
-  "title": "天枢 — 预设",
+  "title": {
+    "$t": "studio:presetsTitle"
+  },
   "onMount": "load-presets",
   "root": {
     "id": "presets-root",

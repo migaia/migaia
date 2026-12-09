@@ -40,6 +40,7 @@ import {
   CatalogHeader,
   EDITOR_DEV_HMR_WS_PATH,
   EndingCode,
+  isEditorPagePath,
   LAUNCH_HTML,
   LAUNCH_PATH,
   LOCALE_STORAGE_KEY,
@@ -249,13 +250,18 @@ function buildDevCssEntry(studioPartsDir: string, metadataDir: string): string {
 }
 
 /** Builds the Vite dev client entry mounting the live-generated self-hosted studio `<App />`. */
-function buildDevClientEntry(appImport: string, wiringImport: string): string {
+function buildDevClientEntry(
+  appImport: string,
+  wiringImport: string,
+  editorPathImport: string
+): string {
   return [
     `import './_editor_dev.css'`,
     `import { createRoot } from 'react-dom/client'`,
     `import { detectLocalePreference } from '@migaia/part-plugin-dom'`,
     `import { App } from ${JSON.stringify(appImport)}`,
     `import { i18n } from ${JSON.stringify(wiringImport)}`,
+    `import { editorBasepath } from ${JSON.stringify(editorPathImport)}`,
     '',
     `const LOCALE_KEY = ${JSON.stringify(LOCALE_STORAGE_KEY)}`,
     `const OPENING_TEXT = ${JSON.stringify(OPENING_EDITOR_TEXT)} as const`,
@@ -277,12 +283,7 @@ function buildDevClientEntry(appImport: string, wiringImport: string): string {
     `      'flex h-screen w-screen items-center justify-center bg-background text-xs text-muted-foreground'`,
     `    container.textContent = OPENING_TEXT[initialLocale]`,
     `  } else {`,
-    `    const basepath = path.startsWith('/studio')`,
-    `      ? '/studio'`,
-    `      : path.startsWith('/t/') && path.endsWith('/e')`,
-    `        ? path`,
-    `        : '/'`,
-    `    createRoot(container).render(<App basepath={basepath} />)`,
+    `    createRoot(container).render(<App basepath={editorBasepath(path)} />)`,
     `  }`,
     `}`,
     ''
@@ -372,7 +373,8 @@ class EditorDevUiHost {
       join(wsRoot, '_editor_dev_entry.tsx'),
       buildDevClientEntry(
         toRelativeSpecifier(wsRoot, join(projectOutDir, 'app.tsx')),
-        toRelativeSpecifier(wsRoot, join(projectOutDir, 'wiring.ts'))
+        toRelativeSpecifier(wsRoot, join(projectOutDir, 'wiring.ts')),
+        toRelativeSpecifier(wsRoot, join(this.#editorDir, 'src', 'text.ts'))
       ),
       'utf8'
     )
@@ -736,11 +738,7 @@ export class EditorServer {
         return this.#upgradePreviewWs(request, url, session, address, server)
       }
     }
-    if (
-      request.method === 'GET' &&
-      (path === '/' || (path.startsWith('/t/') && path.endsWith('/e')))
-    )
-      return this.#page(session)
+    if (request.method === 'GET' && isEditorPagePath(path)) return this.#page(session)
     if (
       this.#devUi !== undefined &&
       (request.method === 'GET' || request.method === 'HEAD') &&

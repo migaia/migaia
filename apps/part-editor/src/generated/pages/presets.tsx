@@ -945,7 +945,8 @@ const Node_presets_root = memo(function Node_presets_root() {
 
 /** Page "presets" (pages/presets.json). */
 export function Page_presets() {
-  useEffect(() => applyDocumentHead({ title: '天枢 — 预设' }), [])
+  const t = useT(i18n)
+  useEffect(() => applyDocumentHead({ title: t('studio:presetsTitle') }), [t])
   useEffect(() => {
     void run_load_presets()
   }, [])

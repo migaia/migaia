@@ -193,3 +193,26 @@ export const WorkspaceText = {
   workspaceEscape: (root: string, base: string): string =>
     `resolved project root "${root}" escapes workspace "${base}"`
 } as const
+
+/** Project editor path `/t/<tenant>/w/<workspace>/p/<project>/e`, with an optional sub-page. */
+const PROJECT_EDITOR_PATH = /^(\/t\/[^/]+\/w\/[^/]+\/p\/[^/]+\/e)(?:\/.*)?$/
+
+/** Base the standalone studio mounts under. */
+const STUDIO_BASE = '/studio'
+
+/**
+ * True when `path` is an editor page (shared by the server route and the client entries): the root,
+ * or a project editor page or sub-page.
+ */
+export function isEditorPagePath(path: string): boolean {
+  return path === '/' || PROJECT_EDITOR_PATH.test(path)
+}
+
+/**
+ * Router base for `path`: `/studio` for the standalone studio, the project's `/e` path for a
+ * project editor page or sub-page, else `/`.
+ */
+export function editorBasepath(path: string): string {
+  if (path.startsWith(STUDIO_BASE)) return STUDIO_BASE
+  return PROJECT_EDITOR_PATH.exec(path)?.[1] ?? '/'
+}

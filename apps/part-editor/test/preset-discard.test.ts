@@ -101,3 +101,13 @@ describe('preset switch with unsaved edits', () => {
     expect(page).toContain('"id": "preset-discard-cancel"')
   })
 })
+
+describe('presets page title', () => {
+  it('follows the UI language', () => {
+    /** Presets page metadata. */
+    const page = JSON.parse(
+      readFileSync(new URL('../metadata/pages/presets.json', import.meta.url), 'utf8')
+    ) as { readonly title: unknown }
+    expect(page.title).toEqual({ $t: 'studio:presetsTitle' })
+  })
+})
