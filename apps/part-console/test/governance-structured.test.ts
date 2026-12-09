@@ -125,10 +125,46 @@ describe('structured model from extracted metadata', () => {
     )
     expect(effect.isContractKind).toBe(true)
     expect(effect.contractRows).toEqual([
-      { id: 'run', field: 'run', value: 'runSave', isText: true, isSummary: false },
-      { id: 'reads', field: 'reads', value: 'ui', isText: false, isSummary: true },
-      { id: 'writes', field: 'writes', value: 'ui, catalog', isText: false, isSummary: true },
-      { id: 'resources', field: 'resources', value: '—', isText: false, isSummary: true }
+      {
+        id: 'run',
+        field: 'run',
+        value: 'runSave',
+        isText: true,
+        isList: false,
+        isFlag: false,
+        flag: false,
+        isSummary: false
+      },
+      {
+        id: 'reads',
+        field: 'reads',
+        value: 'ui',
+        isText: false,
+        isList: false,
+        isFlag: false,
+        flag: false,
+        isSummary: true
+      },
+      {
+        id: 'writes',
+        field: 'writes',
+        value: 'ui, catalog',
+        isText: false,
+        isList: false,
+        isFlag: false,
+        flag: false,
+        isSummary: true
+      },
+      {
+        id: 'resources',
+        field: 'resources',
+        value: '—',
+        isText: false,
+        isList: false,
+        isFlag: false,
+        flag: false,
+        isSummary: true
+      }
     ])
   })
 

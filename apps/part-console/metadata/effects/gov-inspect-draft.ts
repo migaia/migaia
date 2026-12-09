@@ -5,7 +5,9 @@
  */
 import { defineEffect } from '@migaia/part-host'
 import { type IMutableStore } from '../helpers/action-utils.ts'
+import { isJsonMaterialKind, readJsonDraft } from '../helpers/gov-json-draft.ts'
 import { readLastTenant } from '../helpers/nav.ts'
+import { tConsole } from '../messages/console.ts'
 
 type ICtx = {
   readonly detail?: unknown
@@ -36,6 +38,19 @@ function errorText(answer: IInspectAnswer | undefined): string {
   return typeof error === 'string' ? error : (error?.message ?? '')
 }
 
+/** Reads a JSON draft here: the define parser cannot read JSON. */
+function inspectJsonDraft(ctx: ICtx, source: string): void {
+  /** Draft config. */
+  const config = readJsonDraft(source)
+  ctx.stores.ui.setField('govDraftMeta', config ?? {})
+  ctx.stores.ui.setField(
+    'govDraftMetaError',
+    config === undefined
+      ? tConsole(String(ctx.stores.session.get().locale ?? ''), 'gov.jsonInvalid')
+      : ''
+  )
+}
+
 /** Inspects the draft source and stores its metadata or the reason it could not be read. */
 export async function runGovInspectDraft(ctx: ICtx): Promise<void> {
   /** Session fields. */
@@ -47,6 +62,10 @@ export async function runGovInspectDraft(ctx: ICtx): Promise<void> {
   if (tenant === '' || source.trim() === '') {
     ctx.stores.ui.setField('govDraftMeta', {})
     ctx.stores.ui.setField('govDraftMetaError', '')
+    return
+  }
+  if (isJsonMaterialKind(String(ctx.stores.ui.get().govDraftKind ?? ''))) {
+    inspectJsonDraft(ctx, source)
     return
   }
   /** Service answer. */

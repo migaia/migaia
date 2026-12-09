@@ -7,6 +7,7 @@ import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import { type IMutableStore } from '../helpers/action-utils.ts'
 import { deriveSlugFromTitle, readLastTenant } from '../helpers/nav.ts'
 import { localizeCatalogError } from '../helpers/error-messages.ts'
+import { isJsonMaterialKind, readJsonDraft } from '../helpers/gov-json-draft.ts'
 import { tConsole } from '../messages/console.ts'
 
 type ICtx = {
@@ -48,12 +49,17 @@ export async function runGovSaveAsset(ctx: ICtx): Promise<void> {
         : 'org'
   const kind = String(u.govDraftKind ?? 'theme').trim() || 'theme'
   if (name === '') {
-    ctx.stores.ui.setField('dialogNameError', tConsole(locale, 'workspace.nameRequired'))
+    ctx.stores.ui.setField('dialogNameError', tConsole(locale, 'gov.nameRequired'))
+    return
+  }
+  ctx.stores.ui.setField('dialogNameError', '')
+  if (isJsonMaterialKind(kind) && readJsonDraft(source) === undefined) {
+    ctx.stores.ui.setField('dialogSlugError', tConsole(locale, 'gov.jsonInvalid'))
     return
   }
   const activeTenant = String(s.activeTenant ?? '') || readLastTenant()
   if (activeTenant === '') return
-  if (source !== '') {
+  if (source !== '' && !isJsonMaterialKind(kind)) {
     const inspected = (await ctx.resources.catalog.mutate({
       path: `/api/t/${encodeURIComponent(activeTenant)}/cmd/governance.inspectSource`,
       payload: { source }

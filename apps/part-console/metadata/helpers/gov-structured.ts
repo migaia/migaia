@@ -5,6 +5,7 @@
  */
 import { defineHelper } from '@migaia/part-host'
 import { contractRowsOf } from './gov-contract-rows.ts'
+import { isJsonMaterialKind } from './gov-json-draft.ts'
 
 /** One theme token row: the token and its value in the dark and light themes. */
 export type IGovThemeRow = {
@@ -95,7 +96,7 @@ export function buildGovStructuredModel(
       code,
       message
     })),
-    contractRows: contractRowsOf(meta)
+    contractRows: contractRowsOf(meta, isJsonMaterialKind(draftKind))
   }
 }
 

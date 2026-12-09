@@ -38,6 +38,7 @@ import { ShadcnCellInput as Part_shadcn_cell_input } from '@migaia/part-plugin-s
 import { ShadcnTableBody as Part_shadcn_table_body } from '@migaia/part-plugin-shadcn/parts/table-body'
 import { ShadcnTable as Part_shadcn_table } from '@migaia/part-plugin-shadcn/parts/table'
 import { ConsoleThemePreview as Part_console_theme_preview } from '../../../metadata/parts/console-theme-preview.tsx'
+import { ShadcnSwitch as Part_shadcn_switch } from '@migaia/part-plugin-shadcn/parts/switch'
 import { ConsoleCodeEditor as Part_console_code_editor } from '../../../metadata/parts/console-code-editor.tsx'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
 import { ShadcnDialogContent as Part_shadcn_dialog_content } from '@migaia/part-plugin-shadcn/parts/dialog-content'
@@ -1465,6 +1466,102 @@ const Node_gov_structured_contract_table_c_value_input = memo(
   }
 )
 
+/**
+ * Node "gov-structured-contract-table-c-value-list" · part shadcn:cell-input ·
+ * pages/governance.json
+ */
+const Node_gov_structured_contract_table_c_value_list = memo(
+  function Node_gov_structured_contract_table_c_value_list(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const attr_aria_label = (item as any)?.['field']
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    const genRef_change = useRef(0)
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        const __gen = ++genRef_change.current
+        try {
+          await run_gov_edit_structured_text({ table: 'contract', change: detail })
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    if (!(item as any)?.['isList']) return null
+    return (
+      <Part_shadcn_cell_input
+        rowKey={(item as any)?.['id'] as any}
+        column={'list'}
+        value={(item as any)?.['value'] as any}
+        placeholder={t('console:gov.listHint')}
+        attrs={attrs}
+        onChange={onChange}
+      />
+    )
+  }
+)
+
+/** Node "gov-structured-contract-table-c-value-flag" · part shadcn:switch · pages/governance.json */
+const Node_gov_structured_contract_table_c_value_flag = memo(
+  function Node_gov_structured_contract_table_c_value_flag(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const attr_aria_label = (item as any)?.['field']
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    const genRef_change = useRef(0)
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        const __gen = ++genRef_change.current
+        try {
+          await run_gov_edit_structured_text({
+            table: 'contract',
+            change: { rowKey: (item as any)?.['id'], column: 'flag', value: detail }
+          })
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    if (!(item as any)?.['isFlag']) return null
+    return (
+      <Part_shadcn_switch
+        checked={(item as any)?.['flag'] as any}
+        attrs={attrs}
+        onChange={onChange}
+      />
+    )
+  }
+)
+
 /** Node "gov-structured-contract-table-c-value-text" · part shadcn:text · pages/governance.json */
 const Node_gov_structured_contract_table_c_value_text = memo(
   function Node_gov_structured_contract_table_c_value_text(nodeProps: {
@@ -1491,6 +1588,8 @@ const Node_gov_structured_contract_table_c_value = memo(
     return (
       <Part_shadcn_table_cell>
         <Node_gov_structured_contract_table_c_value_input item={item} itemIndex={itemIndex} />
+        <Node_gov_structured_contract_table_c_value_list item={item} itemIndex={itemIndex} />
+        <Node_gov_structured_contract_table_c_value_flag item={item} itemIndex={itemIndex} />
         <Node_gov_structured_contract_table_c_value_text item={item} itemIndex={itemIndex} />
       </Part_shadcn_table_cell>
     )
@@ -1577,6 +1676,7 @@ const Node_gov_draft_name = memo(function Node_gov_draft_name() {
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('govDraftName', detail)
+      store_ui.setField('dialogNameError', '')
     } catch (__unhandled) {
       reportAppError(__unhandled, i18n)
     }

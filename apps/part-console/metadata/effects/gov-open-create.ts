@@ -1,6 +1,7 @@
 /** Opens the Governance asset authoring modal with a pre-filled `defineXXX` template. */
 import { buildDefineTemplate, defineEffect } from '@migaia/part-host'
 import { type IMutableStore } from '../helpers/action-utils.ts'
+import { isJsonMaterialKind, jsonDraftTemplate } from '../helpers/gov-json-draft.ts'
 
 type ICtx = {
   readonly stores: { readonly ui: IMutableStore }
@@ -30,7 +31,14 @@ export async function runGovOpenCreate(ctx: ICtx): Promise<void> {
   ctx.stores.ui.setField('govDraftName', '')
   ctx.stores.ui.setField('govDraftKind', activeKind)
   ctx.stores.ui.setField('govDraftVersion', '0.1.0')
-  ctx.stores.ui.setField('govDraftSpec', buildDefineTemplate(activeKind, `my-${activeKind}`))
+  /** Id the template names. */
+  const draftId = `my-${activeKind}`
+  ctx.stores.ui.setField(
+    'govDraftSpec',
+    isJsonMaterialKind(activeKind)
+      ? jsonDraftTemplate(activeKind, draftId)
+      : buildDefineTemplate(activeKind, draftId)
+  )
   ctx.stores.ui.setField('dialogNameError', '')
   ctx.stores.ui.setField('dialogSlugError', '')
   ctx.stores.ui.setField('govEditorOpen', true)

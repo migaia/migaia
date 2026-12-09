@@ -7,8 +7,10 @@ import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import { localizeCatalogError } from '../helpers/error-messages.ts'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import { type IMutableStore } from '../helpers/action-utils.ts'
+import { isJsonMaterialKind, jsonCellValue, withJsonField } from '../helpers/gov-json-draft.ts'
 import { govTextPath, withMetaText } from '../helpers/gov-text-edit.ts'
 import { readLastTenant } from '../helpers/nav.ts'
+import { tConsole } from '../messages/console.ts'
 
 type ICtx = {
   /** `table` names the structured table; `change` is the cell input's `{ rowKey, column, value }`. */
@@ -17,7 +19,7 @@ type ICtx = {
     readonly change?: {
       readonly rowKey?: string | number
       readonly column?: string
-      readonly value?: string
+      readonly value?: string | boolean
     }
   }
   readonly stores: { readonly session: IMutableStore; readonly ui: IMutableStore }
@@ -96,6 +98,10 @@ function refusalText(answer: IEditAnswer | undefined, locale: string): string {
 export async function runGovEditStructuredText(ctx: ICtx): Promise<void> {
   /** Cell change. */
   const change = ctx.detail?.change
+  if (isJsonMaterialKind(String(ctx.stores.ui.get().govDraftKind ?? ''))) {
+    editJsonField(ctx, String(change?.rowKey ?? ''), String(change?.column ?? ''), change?.value)
+    return
+  }
   /** Config path of the cell. */
   const path = govTextPath(
     String(ctx.detail?.table ?? ''),
@@ -118,6 +124,29 @@ export async function runGovEditStructuredText(ctx: ICtx): Promise<void> {
   } finally {
     settle(key, value)
   }
+}
+
+/**
+ * Edits one top-level field of a JSON draft here, since the service rewrites only define sources.
+ * An unreadable draft keeps its source and says why.
+ */
+function editJsonField(ctx: ICtx, field: string, column: string, value: unknown): void {
+  if (field === '') return
+  /** Draft after the edit. */
+  const next = withJsonField(
+    String(ctx.stores.ui.get().govDraftSpec ?? ''),
+    field,
+    jsonCellValue(column, value)
+  )
+  if (next === undefined) {
+    /** UI language. */
+    const locale = normalizeUiLocale(ctx.stores.session.get().locale, CONSOLE_DEFAULT_LOCALE)
+    ctx.stores.ui.setField('govDraftMetaError', tConsole(locale, 'gov.jsonInvalid'))
+    return
+  }
+  ctx.stores.ui.setField('govDraftSpec', next.source)
+  ctx.stores.ui.setField('govDraftMeta', next.config)
+  ctx.stores.ui.setField('govDraftMetaError', '')
 }
 
 /** Sends the edit until its answer applies, is superseded or is refused (see `MAX_SENDS`). */

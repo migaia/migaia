@@ -1195,6 +1195,83 @@
                                         }
                                       },
                                       {
+                                        "id": "gov-structured-contract-table-c-value-list",
+                                        "part": "shadcn:cell-input",
+                                        "when": {
+                                          "$item": "isList"
+                                        },
+                                        "props": {
+                                          "rowKey": {
+                                            "$item": "id"
+                                          },
+                                          "column": "list",
+                                          "value": {
+                                            "$item": "value"
+                                          },
+                                          "placeholder": {
+                                            "$t": "console:gov.listHint"
+                                          }
+                                        },
+                                        "on": {
+                                          "change": {
+                                            "steps": [
+                                              {
+                                                "effect": "gov-edit-structured-text",
+                                                "args": {
+                                                  "table": "contract",
+                                                  "change": {
+                                                    "$event": true
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        },
+                                        "aria": {
+                                          "label": {
+                                            "$item": "field"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "id": "gov-structured-contract-table-c-value-flag",
+                                        "part": "shadcn:switch",
+                                        "when": {
+                                          "$item": "isFlag"
+                                        },
+                                        "aria": {
+                                          "label": {
+                                            "$item": "field"
+                                          }
+                                        },
+                                        "props": {
+                                          "checked": {
+                                            "$item": "flag"
+                                          }
+                                        },
+                                        "on": {
+                                          "change": {
+                                            "steps": [
+                                              {
+                                                "effect": "gov-edit-structured-text",
+                                                "args": {
+                                                  "table": "contract",
+                                                  "change": {
+                                                    "rowKey": {
+                                                      "$item": "id"
+                                                    },
+                                                    "column": "flag",
+                                                    "value": {
+                                                      "$event": true
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      {
                                         "id": "gov-structured-contract-table-c-value-text",
                                         "part": "shadcn:text",
                                         "when": {
@@ -1274,6 +1351,13 @@
                                 "value": {
                                   "$event": true
                                 }
+                              },
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "dialogNameError"
+                                },
+                                "value": ""
                               }
                             ]
                           }
