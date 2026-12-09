@@ -16,15 +16,50 @@ export default defineEffect({
   result: 'studio-void'
 })
 
-/** Loads the preset list and populates the active preset draft and live generated file preview. */
+/** Status kinds left by an applied block that is only previewed, not saved. */
+const UNSAVED_STATUS: ReadonlySet<string> = new Set(['previewing', 'previewed', 'local'])
+
+/** True when the form holds edits a load would drop: typed text or a preview not yet saved. */
+function hasUnsavedEdits(p: IPresetsState): boolean {
+  return (
+    p.nameDraft.edited || Object.keys(p.blockDrafts).length > 0 || UNSAVED_STATUS.has(p.status.kind)
+  )
+}
+
+/** Preset id a load asks for (the selector sends the id, a confirmed load `{ id, force }`). */
+function requestOf(detail: unknown): { readonly id: string | undefined; readonly force: boolean } {
+  if (typeof detail === 'string') return { id: detail === '' ? undefined : detail, force: false }
+  /** Detail as an object. */
+  const d = (detail ?? {}) as { readonly id?: unknown; readonly force?: unknown }
+  return {
+    id: typeof d.id === 'string' && d.id !== '' ? d.id : undefined,
+    force: d.force === true
+  }
+}
+
+/**
+ * Loads the preset list and populates the active preset draft and live generated file preview. With
+ * unsaved edits, an unconfirmed load only asks (`discardOpen`) and loads nothing.
+ */
 export async function loadPresets(ctx: IProjectEffectContext<'load-presets'>): Promise<void> {
+  /** Preset asked for and whether the user confirmed dropping edits. */
+  const request = requestOf(ctx.detail as unknown)
   /** Optional explicit preset id requested by the selector. */
-  const requestedId =
-    typeof (ctx.detail as unknown) === 'string' && (ctx.detail as unknown as string).length > 0
-      ? (ctx.detail as unknown as string)
-      : undefined
+  const requestedId = request.id
+  /** Presets state before the load. */
+  const before = ctx.stores.presets.get() as IPresetsState
+  if (!request.force && hasUnsavedEdits(before)) {
+    ctx.stores.presets.update((p) => ({
+      ...p,
+      discardOpen: true,
+      pendingLoad: requestedId ?? before.activeId
+    }))
+    return
+  }
   ctx.stores.presets.update((p) => ({
     ...p,
+    discardOpen: false,
+    pendingLoad: '',
     loading: true,
     status: { kind: 'loading', id: '', count: 0, error: '' },
     // A loaded preset replaces the draft, so text typed for the previous one is dropped.

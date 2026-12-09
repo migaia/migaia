@@ -98,6 +98,7 @@ describe('change list', () => {
     answer = { ok: true }
     await undoChange(ctx)
     expect(ui.value.changesRev).toBeUndefined()
+    expect((ui.value as { toast?: { tone: string } }).toast?.tone).toBe('ok')
   })
 
   it('lists each change with its author and offers undo where it applies', () => {

@@ -675,6 +675,122 @@
             ]
           }
         ]
+      },
+      {
+        "id": "preset-discard",
+        "part": "shadcn:dialog",
+        "bind": {
+          "open": {
+            "store": "presets",
+            "select": "discardOpen"
+          }
+        },
+        "on": {
+          "openChange": {
+            "steps": [
+              {
+                "set": {
+                  "store": "presets",
+                  "select": "discardOpen"
+                },
+                "value": {
+                  "$event": true
+                }
+              }
+            ]
+          }
+        },
+        "children": [
+          {
+            "id": "preset-discard-content",
+            "part": "shadcn:dialog-content",
+            "className": "flex w-80 flex-col gap-2.5 text-xs",
+            "props": {
+              "testId": "preset-discard-dialog"
+            },
+            "children": [
+              {
+                "id": "preset-discard-title",
+                "part": "shadcn:dialog-title",
+                "className": "text-sm font-semibold",
+                "props": {
+                  "text": {
+                    "$t": "studio:presetDiscardTitle"
+                  }
+                }
+              },
+              {
+                "id": "preset-discard-body",
+                "part": "shadcn:text",
+                "className": "text-muted-foreground",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$t": "studio:presetDiscardBody"
+                  }
+                }
+              },
+              {
+                "id": "preset-discard-footer",
+                "part": "shadcn:dialog-footer",
+                "children": [
+                  {
+                    "id": "preset-discard-cancel",
+                    "part": "shadcn:button",
+                    "props": {
+                      "size": "xs",
+                      "variant": "outline",
+                      "label": {
+                        "$t": "studio:presetDiscardCancel"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "presets",
+                              "select": "discardOpen"
+                            },
+                            "value": false
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "preset-discard-confirm",
+                    "part": "shadcn:button",
+                    "props": {
+                      "size": "xs",
+                      "variant": "destructive",
+                      "testId": "preset-discard-confirm",
+                      "label": {
+                        "$t": "studio:presetDiscardConfirm"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "load-presets",
+                            "args": {
+                              "id": {
+                                "store": "presets",
+                                "select": "pendingLoad"
+                              },
+                              "force": true
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
     ]
   }

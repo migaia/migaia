@@ -251,10 +251,10 @@ describe('preset form effects', () => {
     ])
   })
 
-  it('drops every unwritten text when a preset loads', async () => {
+  it('drops every unwritten text when a confirmed preset load runs', async () => {
     /** Context with typed name, text and error. */
     const ctx = fakeContext(
-      'minimal-app',
+      { id: 'minimal-app', force: true },
       presetsWith({
         nameDraft: { edited: true, text: 'Shop' },
         blockDrafts: { vite: '{' },

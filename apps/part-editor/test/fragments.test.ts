@@ -288,11 +288,16 @@ describe('fragment effects', () => {
       },
       []
     )
+    ctx.stores.ui.update((u) => ({ ...u, fragmentSaveOpen: true }))
     await structureOp(ctx as never)
     expect(ctx.stores.ui.get().writeStatus).toMatchObject({
       phase: 'error',
       error: 'fragment "currency-switch" already exists'
     })
+    expect(ctx.stores.ui.get().fragmentSaveOpen).toBe(true)
+    expect(ctx.stores.ui.get().fragmentDraft?.error).toBe(
+      'fragment "currency-switch" already exists'
+    )
   })
 })
 
@@ -320,7 +325,9 @@ describe('saving several siblings as a fragment', () => {
       []
     )
     ctx.stores.draft.update((d) => ({ ...d, selectedIds: ['currency-toggle', 'gone-sibling'] }))
+    ctx.stores.ui.update((u) => ({ ...u, fragmentSaveOpen: true }))
     await structureOp(ctx as never)
+    expect(ctx.stores.ui.get().fragmentSaveOpen).toBe(false)
     expect(ctx.stores.draft.get().selected).toBe('currency-toggle')
     expect(ctx.stores.draft.get().selectedIds).toEqual([])
   })

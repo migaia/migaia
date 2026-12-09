@@ -23,7 +23,9 @@ export function computeFragmentSaveView(stores: {
     idEdited: draft.idEdited,
     titleZh: draft.zh.trim(),
     titleEn: draft.en.trim(),
-    blocked: !fragmentDraftReady({ ...draft, id })
+    blocked: !fragmentDraftReady({ ...draft, id }),
+    errorText: draft.error ?? '',
+    hasError: (draft.error ?? '') !== ''
   }
 }
 

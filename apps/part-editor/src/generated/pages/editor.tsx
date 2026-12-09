@@ -4084,6 +4084,21 @@ const Node_fragment_save_hint = memo(function Node_fragment_save_hint() {
   )
 })
 
+const ATTRS_fragment_save_error = { role: 'alert' } as const
+/** Node "fragment-save-error" · part shadcn:text · pages/editor.json */
+const Node_fragment_save_error = memo(function Node_fragment_save_error() {
+  const cond_0 = (useDerive_fragment_save_view() as any)?.['hasError']
+  const bind_text = (useDerive_fragment_save_view() as any)?.['errorText']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_text
+      text={bind_text}
+      attrs={ATTRS_fragment_save_error}
+      className={'text-xs text-destructive'}
+    />
+  )
+})
+
 /** Node "fragment-save-cancel" · part shadcn:button · pages/editor.json */
 const Node_fragment_save_cancel = memo(function Node_fragment_save_cancel() {
   const t = useT(i18n)
@@ -4129,7 +4144,6 @@ const Node_fragment_save_confirm = memo(function Node_fragment_save_confirm() {
           title: { zh: stepVal_1, en: stepVal_2 }
         })
         if (!mountedRef.current || genRef_press.current !== __gen) return
-        store_ui.setField('fragmentSaveOpen', false)
       } catch (__unhandled) {
         if (!mountedRef.current || genRef_press.current !== __gen) return
         reportAppError(__unhandled, i18n)
@@ -4170,6 +4184,7 @@ const Node_fragment_save_content = memo(function Node_fragment_save_content() {
       <Node_fragment_save_en_field />
       <Node_fragment_save_id_field />
       <Node_fragment_save_hint />
+      <Node_fragment_save_error />
       <Node_fragment_save_footer />
     </Part_shadcn_dialog_content>
   )
@@ -11975,6 +11990,7 @@ const Node_event_modifier_remove = memo(function Node_event_modifier_remove(node
   readonly item: any
   readonly itemIndex: number
 }) {
+  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -11987,6 +12003,8 @@ const Node_event_modifier_remove = memo(function Node_event_modifier_remove(node
   void itemIndex
   const bind_disabled = (useDerive_event_chains_view() as any)?.['readOnly']
   const bind_label = (useDerive_event_chains_view() as any)?.['removeMark']
+  const attr_aria_label = t('studio:modifierRemove')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const genRef_press = useRef(0)
   const onPress = useCallback(
     async (_detail?: unknown) => {
@@ -12011,6 +12029,7 @@ const Node_event_modifier_remove = memo(function Node_event_modifier_remove(node
       size={'xs'}
       disabled={bind_disabled}
       label={bind_label}
+      attrs={attrs}
       className={'h-5 px-1 text-muted-foreground hover:text-foreground'}
       onPress={onPress}
     />
@@ -20851,6 +20870,7 @@ const Node_new_store_input = memo(function Node_new_store_input() {
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_project.setField('newStoreId', detail)
+      store_project.setField('storeMsg', '')
     } catch (__unhandled) {
       reportAppError(__unhandled, i18n)
     }

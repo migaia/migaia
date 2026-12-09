@@ -89,10 +89,7 @@ export async function structureOp(ctx: IProjectEffectContext<'structure-op'>): P
 
   if (!committedViaEdit) {
     if (!fallback) {
-      ctx.stores.ui.update((u) => ({
-        ...u,
-        writeStatus: { phase: 'error', error: editError }
-      }))
+      failStructure(ctx, action, editError)
       return
     }
     const writeRes = (await ctx.resources['dev-server'].writePage({
@@ -101,10 +98,7 @@ export async function structureOp(ctx: IProjectEffectContext<'structure-op'>): P
       immediate: true
     })) as IWritePageResult
     if (!writeRes.ok) {
-      ctx.stores.ui.update((u) => ({
-        ...u,
-        writeStatus: { phase: 'error', error: writeRes.error }
-      }))
+      failStructure(ctx, action, writeRes.error)
       return
     }
   }
@@ -131,9 +125,33 @@ export async function structureOp(ctx: IProjectEffectContext<'structure-op'>): P
   ctx.stores.project.update((s) => ({ ...s, state: nextState, codeData }))
   ctx.stores.ui.update((u) => ({
     ...u,
+    // A saved fragment closes its dialog; other structure actions have none.
+    ...(action.op === 'save-fragment' ? { fragmentSaveOpen: false } : {}),
     writeStatus: {
       phase: 'saved',
       lastWriteMs: (u as unknown as IUiState).writeStatus.lastWriteMs
     }
   }))
+}
+
+/**
+ * Reports a refused structure action in the write status. A refused fragment save also keeps its
+ * dialog open with the reason, so the typed names are not lost.
+ */
+function failStructure(
+  ctx: IProjectEffectContext<'structure-op'>,
+  action: IStructureAction,
+  error: string | undefined
+): void {
+  ctx.stores.ui.update((u) => {
+    /** UI state before the refusal. */
+    const ui = u as unknown as IUiState
+    return {
+      ...u,
+      writeStatus: { phase: 'error', error },
+      ...(action.op === 'save-fragment'
+        ? { fragmentDraft: { ...ui.fragmentDraft, error: error ?? '' } }
+        : {})
+    }
+  })
 }

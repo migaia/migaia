@@ -3,9 +3,12 @@
  * commits a revision giving back what it changed; the next remote check reloads the page and the
  * change list. A refusal shows as an error instead of a silent success.
  */
-import { defineEffect } from '@migaia/part-host'
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
+import { withToast } from '../helpers/editor-toast.ts'
+import { studioMessages } from '../messages/studio.ts'
 import type { IProjectState } from '../stores/project.ts'
+import type { IUiState } from '../stores/ui.ts'
 
 export default defineEffect({
   run: 'undoChange',
@@ -29,5 +32,11 @@ export async function undoChange(ctx: IProjectEffectContext<'undo-change'>): Pro
     ctx.stores.ui.update((u) => ({ ...u, writeStatus: { phase: 'error', error: res.error } }))
     return
   }
-  ctx.stores.ui.update((u) => ({ ...u, changesRev: undefined }))
+  ctx.stores.ui.update((u) =>
+    withToast(
+      { ...u, changesRev: undefined },
+      'ok',
+      studioMessages[normalizeUiLocale((u as IUiState).locale)].toastChangeUndone
+    )
+  )
 }

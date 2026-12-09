@@ -3039,7 +3039,7 @@ export const run_apply_page_settings = (detail?: unknown, signal?: AbortSignal) 
 export const run_save_behaviour_code = (detail?: unknown, signal?: AbortSignal) => {
   return effect_save_behaviour_code({
     detail: detail as never,
-    stores: { project: store_project, behaviour: store_behaviour },
+    stores: { project: store_project, behaviour: store_behaviour, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
     raise: raiseAppError,
     signal

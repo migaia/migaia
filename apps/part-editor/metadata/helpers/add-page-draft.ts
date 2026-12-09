@@ -32,14 +32,14 @@ export function routeOf(pageId: string): string {
 
 /**
  * Draft with `field` set to `value`. A new page id also moves the route while the route is still
- * empty or the one the previous id gave, and clears the id error.
+ * empty or the one the previous id gave. Any edit clears the error about the previous values.
  */
 export function editedDraft(
   draft: IAddPageDraft,
   field: AddPageField,
   value: string
 ): IAddPageDraft {
-  if (field !== 'pageId') return { ...draft, [field]: value }
+  if (field !== 'pageId') return { ...draft, [field]: value, error: '' }
   /** True while the route was never edited away from the id's route. */
   const follows = draft.route === '' || draft.route === routeOf(draft.pageId)
   return { ...draft, pageId: value, route: follows ? routeOf(value) : draft.route, error: '' }

@@ -52,6 +52,10 @@ export type IPresetsState = {
   readonly blockDrafts: Readonly<Record<string, string>>
   /** Why the last apply of a block was refused, by block key. */
   readonly blockErrors: Readonly<Record<string, string>>
+  /** True while the page asks whether to drop unsaved edits for a switch or reload. */
+  readonly discardOpen: boolean
+  /** Preset id the asked-about switch or reload would load. */
+  readonly pendingLoad: string
 }
 
 /** Initial state of the presets store seeded with `ecommerce-admin` defaults. */
@@ -68,7 +72,9 @@ export const initial: IPresetsState = {
   loading: false,
   nameDraft: { edited: false, text: '' },
   blockDrafts: {},
-  blockErrors: {}
+  blockErrors: {},
+  discardOpen: false,
+  pendingLoad: ''
 }
 
 export default defineStore({

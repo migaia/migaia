@@ -3485,6 +3485,24 @@
                                     }
                                   },
                                   {
+                                    "id": "fragment-save-error",
+                                    "part": "shadcn:text",
+                                    "when": {
+                                      "derive": "fragment-save-view",
+                                      "select": "hasError"
+                                    },
+                                    "className": "text-xs text-destructive",
+                                    "aria": {
+                                      "role": "alert"
+                                    },
+                                    "bind": {
+                                      "text": {
+                                        "derive": "fragment-save-view",
+                                        "select": "errorText"
+                                      }
+                                    }
+                                  },
+                                  {
                                     "id": "fragment-save-footer",
                                     "part": "shadcn:dialog-footer",
                                     "className": "gap-2",
@@ -3551,13 +3569,6 @@
                                                     }
                                                   }
                                                 }
-                                              },
-                                              {
-                                                "set": {
-                                                  "store": "ui",
-                                                  "select": "fragmentSaveOpen"
-                                                },
-                                                "value": false
                                               }
                                             ]
                                           }
@@ -11027,6 +11038,11 @@
                                                                     }
                                                                   }
                                                                 ]
+                                                              }
+                                                            },
+                                                            "aria": {
+                                                              "label": {
+                                                                "$t": "studio:modifierRemove"
                                                               }
                                                             }
                                                           }
@@ -19471,6 +19487,13 @@
                                             "value": {
                                               "$event": true
                                             }
+                                          },
+                                          {
+                                            "set": {
+                                              "store": "project",
+                                              "select": "storeMsg"
+                                            },
+                                            "value": ""
                                           }
                                         ]
                                       },

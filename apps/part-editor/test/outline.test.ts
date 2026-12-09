@@ -549,6 +549,7 @@ describe('fragment save dialog page', () => {
               ]
             ]),
             ['fragment-save-hint', 'shadcn:text', [], []],
+            ['fragment-save-error', 'shadcn:text', [], []],
             [
               'fragment-save-footer',
               'shadcn:dialog-footer',
@@ -613,8 +614,7 @@ describe('fragment save dialog page', () => {
                   fragmentId: fragment('id'),
                   title: { zh: fragment('titleZh'), en: fragment('titleEn') }
                 }
-              },
-              close
+              }
             ]
           }
         }

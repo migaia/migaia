@@ -99,6 +99,7 @@ describe('behaviour code effects', () => {
     })
     expect(ctx.stores.behaviour.get().source).toBe('next\n')
     expect(ctx.stores.behaviour.get().error).toBeUndefined()
+    expect((ctx.stores.ui.get() as { toast?: { tone: string } }).toast?.tone).toBe('ok')
   })
 
   it('keeps a refused save as a coded error and writes nothing else', async () => {

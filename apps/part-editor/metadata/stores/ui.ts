@@ -215,6 +215,8 @@ export type IFragmentDraft = {
   readonly en: string
   readonly id: string
   readonly idEdited: boolean
+  /** Why the last save was refused; the dialog stays open showing it until the next edit. */
+  readonly error?: string
 }
 
 /** Interaction state tab picked in the states editor, with the node it was picked on. */

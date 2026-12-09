@@ -3,15 +3,18 @@
  * source keeps the host's coded error for the panel and nothing is written; a saved source becomes
  * the panel's new saved text, and the dev server hot-updates the preview.
  */
-import { defineEffect } from '@migaia/part-host'
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
+import { withToast } from '../helpers/editor-toast.ts'
+import { studioMessages } from '../messages/studio.ts'
 import type { IEditCommandHttpResult } from '../resources/dev-server.ts'
 import type { IBehaviourState } from '../stores/behaviour.ts'
 import type { IProjectState } from '../stores/project.ts'
+import type { IUiState } from '../stores/ui.ts'
 
 export default defineEffect({
   run: 'saveBehaviourCode',
-  writes: ['behaviour'],
+  writes: ['behaviour', 'ui'],
   reads: ['project'],
   resources: ['dev-server'],
   input: 'studio-action',
@@ -48,4 +51,11 @@ export async function saveBehaviourCode(
     return
   }
   ctx.stores.behaviour.update((b) => ({ ...b, source, error: undefined }) as never)
+  ctx.stores.ui.update((u) =>
+    withToast(
+      u,
+      'ok',
+      `${studioMessages[normalizeUiLocale((u as IUiState).locale)].toastCodeSaved} ${behaviour.id}`
+    )
+  )
 }
