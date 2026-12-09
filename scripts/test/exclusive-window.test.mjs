@@ -17,6 +17,7 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import {
   ExitCode,
+  groupState,
   inspectLock,
   liveWaiters,
   lockPaths,
@@ -24,6 +25,7 @@ import {
   probePort,
   reapLock,
   runWindow,
+  signalGroup,
   waiterDirectory
 } from '../exclusive-window.mjs'
 
@@ -999,4 +1001,25 @@ test('a command that cannot start keeps its cause in the log and the history', a
   assert.equal(code, 127)
   assert.ok(lines.some((line) => /failed to start \(ENOENT\)/.test(line)))
   assert.equal(history(paths).at(-1).spawnError.code, 'ENOENT')
+})
+
+/** Kill stand-in that fails every call with `code`. */
+function failingKill(code) {
+  return () => {
+    throw Object.assign(new Error(code), { code })
+  }
+}
+
+test('a process group the runner may not signal neither crashes the runner nor counts as alive', () => {
+  // macOS answers EPERM for a group left with only zombies after the command exited; the runner
+  // used to throw there and leave its lock for the next run to reap.
+  assert.doesNotThrow(() => signalGroup(4242, 'SIGTERM', failingKill('EPERM')))
+  assert.doesNotThrow(() => signalGroup(4242, 'SIGTERM', failingKill('ESRCH')))
+  assert.throws(() => signalGroup(4242, 'SIGTERM', failingKill('EINVAL')), /EINVAL/)
+  assert.equal(groupState(4242, failingKill('EPERM')), 'unsignalable')
+  assert.equal(groupState(4242, failingKill('ESRCH')), 'gone')
+  assert.equal(
+    groupState(4242, () => true),
+    'alive'
+  )
 })

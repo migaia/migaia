@@ -599,28 +599,56 @@ function childExitCode(status) {
   return 128 + (number ?? 0)
 }
 
-/** Reports whether any process of the group still exists; signal 0 only probes. */
-function groupAlive(pgid) {
+/**
+ * State of a process group, probed with signal 0: 'alive' when the runner can signal it, 'gone'
+ * when no member remains, 'unsignalable' when members remain that the runner may not signal (EPERM;
+ * macOS answers this for a group left with only zombies after the command exited).
+ *
+ * @param {number} pgid Process group id (the command's pid)
+ * @param {(pid: number, signal: string | number) => unknown} [kill] Signal sender, for tests
+ * @returns {'alive' | 'gone' | 'unsignalable'}
+ */
+export function groupState(pgid, kill = process.kill) {
   try {
-    process.kill(-pgid, 0)
-    return true
+    kill(-pgid, 0)
+    return 'alive'
   } catch (error) {
-    return error.code === 'EPERM'
+    return error.code === 'EPERM' ? 'unsignalable' : 'gone'
   }
 }
 
-/** Sends a signal to the whole process group, ignoring a group that already exited. */
-function signalGroup(pgid, signal) {
+/**
+ * Sends a signal to the whole process group, ignoring a group that already exited (ESRCH) or that
+ * the runner may not signal (EPERM): neither can be terminated, and throwing would crash the runner
+ * and leave its lock behind.
+ *
+ * @param {number} pgid Process group id
+ * @param {string} signal Signal name
+ * @param {(pid: number, signal: string | number) => unknown} [kill] Signal sender, for tests
+ * @returns {void}
+ * @throws Any other error of the signal call
+ */
+export function signalGroup(pgid, signal, kill = process.kill) {
   try {
-    process.kill(-pgid, signal)
+    kill(-pgid, signal)
   } catch (error) {
-    if (error.code !== 'ESRCH') throw error
+    if (error.code !== 'ESRCH' && error.code !== 'EPERM') throw error
   }
 }
 
-/** Resolves once no member of the process group remains. */
-async function groupGone(pgid) {
-  while (groupAlive(pgid)) await sleep(0.05)
+/**
+ * Resolves once no member of the process group remains. Members the runner may not signal are
+ * waited for at most `graceSeconds`: they cannot be terminated, and must not hold the window.
+ */
+async function groupGone(pgid, graceSeconds) {
+  /** Time after which unsignalable members no longer hold the window. */
+  const deadline = Date.now() + graceSeconds * 1000
+  for (;;) {
+    /** Current state of the group. */
+    const state = groupState(pgid)
+    if (state === 'gone' || (state === 'unsignalable' && Date.now() > deadline)) return
+    await sleep(0.05)
+  }
 }
 
 /**
@@ -912,8 +940,8 @@ export async function runWindow(options) {
   clearTimeout(cap)
   // Descendants may outlive the launcher; the window ends only when the whole group is gone.
   if (child.pid !== undefined) {
-    if (groupAlive(child.pid)) terminate()
-    await groupGone(child.pid)
+    if (groupState(child.pid) === 'alive') terminate()
+    await groupGone(child.pid, killGraceSeconds)
   }
   clearTimeout(killTimer)
   clearTimeout(interruptKillTimer)
