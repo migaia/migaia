@@ -18052,7 +18052,7 @@
                                                       {
                                                         "set": {
                                                           "store": "ui",
-                                                          "select": "unitFormNameDraft"
+                                                          "select": "unitFormCellDraft"
                                                         },
                                                         "value": {
                                                           "kind": {
@@ -18066,6 +18066,7 @@
                                                           "index": {
                                                             "$item": "index"
                                                           },
+                                                          "field": "name",
                                                           "text": {
                                                             "$event": true
                                                           }
@@ -18308,6 +18309,33 @@
                                                   "change": {
                                                     "steps": [
                                                       {
+                                                        "set": {
+                                                          "store": "ui",
+                                                          "select": "unitFormCellDraft"
+                                                        },
+                                                        "value": {
+                                                          "kind": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "kind"
+                                                          },
+                                                          "id": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "unitId"
+                                                          },
+                                                          "index": {
+                                                            "$item": "index"
+                                                          },
+                                                          "field": "text",
+                                                          "text": {
+                                                            "$event": true
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  },
+                                                  "blur": {
+                                                    "steps": [
+                                                      {
                                                         "effect": "unit-form-edit",
                                                         "args": {
                                                           "kind": {
@@ -18327,8 +18355,39 @@
                                                             "$item": "key"
                                                           },
                                                           "field": "text",
-                                                          "value": {
-                                                            "$event": true
+                                                          "typed": true,
+                                                          "index": {
+                                                            "$item": "index"
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  },
+                                                  "submit": {
+                                                    "steps": [
+                                                      {
+                                                        "effect": "unit-form-edit",
+                                                        "args": {
+                                                          "kind": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "kind"
+                                                          },
+                                                          "id": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "unitId"
+                                                          },
+                                                          "text": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "configText"
+                                                          },
+                                                          "op": "set",
+                                                          "key": {
+                                                            "$item": "key"
+                                                          },
+                                                          "field": "text",
+                                                          "typed": true,
+                                                          "index": {
+                                                            "$item": "index"
                                                           }
                                                         }
                                                       }
@@ -18421,6 +18480,33 @@
                                                   "change": {
                                                     "steps": [
                                                       {
+                                                        "set": {
+                                                          "store": "ui",
+                                                          "select": "unitFormCellDraft"
+                                                        },
+                                                        "value": {
+                                                          "kind": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "kind"
+                                                          },
+                                                          "id": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "unitId"
+                                                          },
+                                                          "index": {
+                                                            "$item": "index"
+                                                          },
+                                                          "field": "extra",
+                                                          "text": {
+                                                            "$event": true
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  },
+                                                  "blur": {
+                                                    "steps": [
+                                                      {
                                                         "effect": "unit-form-edit",
                                                         "args": {
                                                           "kind": {
@@ -18440,8 +18526,39 @@
                                                             "$item": "key"
                                                           },
                                                           "field": "extra",
-                                                          "value": {
-                                                            "$event": true
+                                                          "typed": true,
+                                                          "index": {
+                                                            "$item": "index"
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  },
+                                                  "submit": {
+                                                    "steps": [
+                                                      {
+                                                        "effect": "unit-form-edit",
+                                                        "args": {
+                                                          "kind": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "kind"
+                                                          },
+                                                          "id": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "unitId"
+                                                          },
+                                                          "text": {
+                                                            "derive": "unit-form-view",
+                                                            "select": "configText"
+                                                          },
+                                                          "op": "set",
+                                                          "key": {
+                                                            "$item": "key"
+                                                          },
+                                                          "field": "extra",
+                                                          "typed": true,
+                                                          "index": {
+                                                            "$item": "index"
                                                           }
                                                         }
                                                       }

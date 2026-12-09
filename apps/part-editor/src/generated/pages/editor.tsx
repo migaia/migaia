@@ -19276,10 +19276,11 @@ const Node_unit_form_row_name = memo(function Node_unit_form_row_name(nodeProps:
   const onChange = useCallback(
     async (detail?: unknown) => {
       try {
-        store_ui.setField('unitFormNameDraft', {
+        store_ui.setField('unitFormCellDraft', {
           kind: stepVal_0,
           id: stepVal_1,
           index: (item as any)?.['index'],
+          field: 'name',
           text: detail
         })
       } catch (__unhandled) {
@@ -19544,30 +19545,75 @@ const Node_unit_form_row_text = memo(function Node_unit_form_row_text(nodeProps:
   const bind_disabled = (useDerive_unit_form_view() as any)?.['readOnly']
   const attr_aria_label = (item as any)?.['textLabel']
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-  const genRef_change = useRef(0)
   const stepVal_0 = (useDerive_unit_form_view() as any)?.['kind']
   const stepVal_1 = (useDerive_unit_form_view() as any)?.['unitId']
-  const stepVal_2 = (useDerive_unit_form_view() as any)?.['configText']
   const onChange = useCallback(
     async (detail?: unknown) => {
-      const __gen = ++genRef_change.current
       try {
-        await run_unit_form_edit({
+        store_ui.setField('unitFormCellDraft', {
           kind: stepVal_0,
           id: stepVal_1,
-          text: stepVal_2,
-          op: 'set',
-          key: (item as any)?.['key'],
+          index: (item as any)?.['index'],
           field: 'text',
-          value: detail
+          text: detail
         })
-        if (!mountedRef.current || genRef_change.current !== __gen) return
       } catch (__unhandled) {
-        if (!mountedRef.current || genRef_change.current !== __gen) return
         reportAppError(__unhandled, i18n)
       }
     },
-    [item, itemIndex, stepVal_0, stepVal_1, stepVal_2]
+    [item, itemIndex, stepVal_0, stepVal_1]
+  )
+  const genRef_blur = useRef(0)
+  const stepVal_2 = (useDerive_unit_form_view() as any)?.['kind']
+  const stepVal_3 = (useDerive_unit_form_view() as any)?.['unitId']
+  const stepVal_4 = (useDerive_unit_form_view() as any)?.['configText']
+  const onBlur = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        await run_unit_form_edit({
+          kind: stepVal_2,
+          id: stepVal_3,
+          text: stepVal_4,
+          op: 'set',
+          key: (item as any)?.['key'],
+          field: 'text',
+          typed: true,
+          index: (item as any)?.['index']
+        })
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex, stepVal_2, stepVal_3, stepVal_4]
+  )
+  const genRef_submit = useRef(0)
+  const stepVal_5 = (useDerive_unit_form_view() as any)?.['kind']
+  const stepVal_6 = (useDerive_unit_form_view() as any)?.['unitId']
+  const stepVal_7 = (useDerive_unit_form_view() as any)?.['configText']
+  const onSubmit = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_submit.current
+      try {
+        await run_unit_form_edit({
+          kind: stepVal_5,
+          id: stepVal_6,
+          text: stepVal_7,
+          op: 'set',
+          key: (item as any)?.['key'],
+          field: 'text',
+          typed: true,
+          index: (item as any)?.['index']
+        })
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex, stepVal_5, stepVal_6, stepVal_7]
   )
   if (!cond_0) return null
   return (
@@ -19579,6 +19625,8 @@ const Node_unit_form_row_text = memo(function Node_unit_form_row_text(nodeProps:
       attrs={attrs}
       className={'col-span-2 h-7 text-[11px]'}
       onChange={onChange}
+      onBlur={onBlur}
+      onSubmit={onSubmit}
     />
   )
 })
@@ -19657,30 +19705,75 @@ const Node_unit_form_row_extra = memo(function Node_unit_form_row_extra(nodeProp
   const cond_0 = (useDerive_unit_form_view() as any)?.['hasExtra']
   const attr_aria_label = (item as any)?.['extraLabel']
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-  const genRef_change = useRef(0)
   const stepVal_0 = (useDerive_unit_form_view() as any)?.['kind']
   const stepVal_1 = (useDerive_unit_form_view() as any)?.['unitId']
-  const stepVal_2 = (useDerive_unit_form_view() as any)?.['configText']
   const onChange = useCallback(
     async (detail?: unknown) => {
-      const __gen = ++genRef_change.current
       try {
-        await run_unit_form_edit({
+        store_ui.setField('unitFormCellDraft', {
           kind: stepVal_0,
           id: stepVal_1,
-          text: stepVal_2,
-          op: 'set',
-          key: (item as any)?.['key'],
+          index: (item as any)?.['index'],
           field: 'extra',
-          value: detail
+          text: detail
         })
-        if (!mountedRef.current || genRef_change.current !== __gen) return
       } catch (__unhandled) {
-        if (!mountedRef.current || genRef_change.current !== __gen) return
         reportAppError(__unhandled, i18n)
       }
     },
-    [item, itemIndex, stepVal_0, stepVal_1, stepVal_2]
+    [item, itemIndex, stepVal_0, stepVal_1]
+  )
+  const genRef_blur = useRef(0)
+  const stepVal_2 = (useDerive_unit_form_view() as any)?.['kind']
+  const stepVal_3 = (useDerive_unit_form_view() as any)?.['unitId']
+  const stepVal_4 = (useDerive_unit_form_view() as any)?.['configText']
+  const onBlur = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_blur.current
+      try {
+        await run_unit_form_edit({
+          kind: stepVal_2,
+          id: stepVal_3,
+          text: stepVal_4,
+          op: 'set',
+          key: (item as any)?.['key'],
+          field: 'extra',
+          typed: true,
+          index: (item as any)?.['index']
+        })
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_blur.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex, stepVal_2, stepVal_3, stepVal_4]
+  )
+  const genRef_submit = useRef(0)
+  const stepVal_5 = (useDerive_unit_form_view() as any)?.['kind']
+  const stepVal_6 = (useDerive_unit_form_view() as any)?.['unitId']
+  const stepVal_7 = (useDerive_unit_form_view() as any)?.['configText']
+  const onSubmit = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_submit.current
+      try {
+        await run_unit_form_edit({
+          kind: stepVal_5,
+          id: stepVal_6,
+          text: stepVal_7,
+          op: 'set',
+          key: (item as any)?.['key'],
+          field: 'extra',
+          typed: true,
+          index: (item as any)?.['index']
+        })
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex, stepVal_5, stepVal_6, stepVal_7]
   )
   if (!cond_0) return null
   return (
@@ -19692,6 +19785,8 @@ const Node_unit_form_row_extra = memo(function Node_unit_form_row_extra(nodeProp
       attrs={attrs}
       className={'col-span-3 h-7 text-[11px]'}
       onChange={onChange}
+      onBlur={onBlur}
+      onSubmit={onSubmit}
     />
   )
 })

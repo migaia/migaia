@@ -8,10 +8,11 @@ import { readJsonObject } from '../helpers/json-object.ts'
 import { isProjectReadOnly } from '../helpers/project-access.ts'
 import { chooseUnitConfig, unitTextFor } from '../helpers/unit-config-text.ts'
 import { isHookFormKind, unitFormKindOf, UnitFormSection } from '../helpers/unit-form-kinds.ts'
-import { columnLabels, labelledRows, typedNameIndex } from '../helpers/unit-form-labels.ts'
+import { columnLabels, labelledRows } from '../helpers/unit-form-labels.ts'
+import { typedCell } from '../helpers/unit-form-typed.ts'
 import { unitFormRows } from '../helpers/unit-form.ts'
 import { studioMessages } from '../messages/studio.ts'
-import type { IUnitConfigDraft, IUnitFormNameDraft, IUnitText } from '../stores/ui.ts'
+import type { IUnitConfigDraft, IUnitFormCellDraft, IUnitText } from '../stores/ui.ts'
 import type { IProjectSummary, IState } from '../types.ts'
 
 /** View fields while the chosen unit has no row form: no rows, no labels. */
@@ -53,7 +54,7 @@ export function computeUnitFormView(stores: {
     readonly unitConfigId: string
     readonly unitConfigDraft: IUnitConfigDraft
     readonly unitFormError?: IUnitText
-    readonly unitFormNameDraft?: IUnitFormNameDraft
+    readonly unitFormCellDraft?: IUnitFormCellDraft
     readonly unitFormSection?: string
   }
 }) {
@@ -91,7 +92,7 @@ export function computeUnitFormView(stores: {
       unitFormRows(form, reading.value, storeIds),
       labels,
       catalog,
-      typedNameIndex(stores.ui.unitFormNameDraft, kind, unit.id),
+      typedCell(stores.ui.unitFormCellDraft, kind, unit.id),
       readOnly
     ),
     defaultStore: storeIds[0] ?? '',
@@ -129,7 +130,7 @@ export default defineDerive({
     'ui.unitConfigId',
     'ui.unitConfigDraft',
     'ui.unitFormError',
-    'ui.unitFormNameDraft',
+    'ui.unitFormCellDraft',
     'ui.unitFormSection'
   ],
   compute: 'computeUnitFormView'

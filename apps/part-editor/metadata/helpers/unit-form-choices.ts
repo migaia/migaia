@@ -16,8 +16,8 @@ export function unitFormChoices(
   kind: IUnitFormKind,
   storeIds: readonly string[]
 ): readonly IUnitFormChoice[] {
-  /** Values offered, before labelling. */
   if (kind === 'flow') return []
+  /** Values offered, before labelling. */
   const values = isHookFormKind(kind)
     ? HOOK_VALUE_TYPES
     : kind === 'model'

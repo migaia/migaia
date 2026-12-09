@@ -142,6 +142,17 @@ describe('messages table edits', () => {
     expect(ui.toast.tone).toBe('error')
     expect(ui.toast.message).toContain('disk full')
   })
+
+  it('keeps the typed text of a failed write so it can be saved again', async () => {
+    /** Text typed into the English cell of `hero.cta`. */
+    const typed = { unitId: 'common', key: 'hero.cta', lang: 'en', text: 'Buy now' }
+    const { ui } = await run(
+      { op: 'set', unitId: 'common', key: 'hero.cta', zh: 'a', en: 'Buy now' },
+      { messageDraft: typed },
+      false
+    )
+    expect(ui.messageDraft).toEqual(typed)
+  })
 })
 
 describe('messages unit config', () => {

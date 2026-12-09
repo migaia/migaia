@@ -66,6 +66,7 @@ function writeOf(
 
 /** Writes the edit, then reads the project state again; a refusal or failure is said, not thrown. */
 export async function messageEdit(ctx: IProjectEffectContext<'message-edit'>): Promise<void> {
+  /** Edit asked for. */
   const detail = ctx.detail as IMessageEditDetail | undefined
   if (!detail || !detail.unitId) return
   /** Texts in the UI language. */
@@ -78,6 +79,7 @@ export async function messageEdit(ctx: IProjectEffectContext<'message-edit'>): P
   }
   /** Project the unit belongs to. */
   const projectId = (ctx.stores.project.get() as IProjectState).projectId
+  /** Answer of the write; a failure keeps the typed text so it can be saved again. */
   const res = (await ctx.resources['dev-server'].runEditCommand({
     project: projectId,
     command: 'set-i18n-text',
@@ -85,11 +87,7 @@ export async function messageEdit(ctx: IProjectEffectContext<'message-edit'>): P
   })) as IEditCommandHttpResult
   if (!res.ok) {
     ctx.stores.ui.update((u) =>
-      withToast(
-        { ...u, messageDraft: NO_DRAFT },
-        'error',
-        `${catalog.messagesFailed} ${res.error ?? ''}`
-      )
+      withToast(u, 'error', `${catalog.messagesFailed} ${res.error ?? ''}`)
     )
     return
   }

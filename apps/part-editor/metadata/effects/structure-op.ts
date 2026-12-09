@@ -3,9 +3,10 @@
  * ops) via the shared `POST /__part/edit` command endpoint with automatic fallback to
  * `dev-server.writePage`.
  */
-import { defineEffect } from '@migaia/part-host'
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { applyLocalFallback, buildEditRequest } from '../helpers/structure-request.ts'
+import { studioMessages } from '../messages/studio.ts'
 import type { IDraftState } from '../stores/draft.ts'
 import type { IProjectState } from '../stores/project.ts'
 import type { IUiState } from '../stores/ui.ts'
@@ -134,9 +135,15 @@ export async function structureOp(ctx: IProjectEffectContext<'structure-op'>): P
   }))
 }
 
+/** Text saying a fragment was not saved, in the UI language. */
+function fragmentNotSaved(ui: IUiState): string {
+  return studioMessages[normalizeUiLocale(ui.locale)].fragmentSaveFailed
+}
+
 /**
  * Reports a refused structure action in the write status. A refused fragment save also keeps its
- * dialog open with the reason, so the typed names are not lost.
+ * dialog open with the reason, or a plain "not saved" when the refusal has none, so the typed names
+ * are not lost and the dialog never stays open without saying why.
  */
 function failStructure(
   ctx: IProjectEffectContext<'structure-op'>,
@@ -150,7 +157,7 @@ function failStructure(
       ...u,
       writeStatus: { phase: 'error', error },
       ...(action.op === 'save-fragment'
-        ? { fragmentDraft: { ...ui.fragmentDraft, error: error ?? '' } }
+        ? { fragmentDraft: { ...ui.fragmentDraft, error: error || fragmentNotSaved(ui) } }
         : {})
     }
   })

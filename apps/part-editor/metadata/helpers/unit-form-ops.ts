@@ -10,6 +10,7 @@ import {
 import { unitFormEntries } from './unit-form-entries.ts'
 import { UNIT_FORM_NEW_ENTRY, unitFormFreeName } from './unit-form-new.ts'
 import { storedColumnValue } from './unit-form-values.ts'
+import { followStepRefs, removesFlowStart } from './unit-form-flow-refs.ts'
 
 /** One row form edit: add an entry, remove or rename one, or set one column of one. */
 export type IUnitFormOp =
@@ -23,8 +24,11 @@ export type IUnitFormOp =
       readonly value: unknown
     }
 
-/** Why an edit was refused: `''` when applied, else an empty or already used entry name. */
-export type IUnitFormRefusal = '' | 'empty' | 'duplicate'
+/**
+ * Why an edit was refused: `''` when applied; `empty` or `duplicate` for an empty or already used
+ * entry name; `start` for removing the step a flow starts at.
+ */
+export type IUnitFormRefusal = '' | 'empty' | 'duplicate' | 'start'
 
 /** Config after an edit, and why the edit was refused when it was. */
 export type IUnitFormResult = {
@@ -94,10 +98,13 @@ export function applyUnitFormOp(
   config: Readonly<Record<string, unknown>>,
   op: IUnitFormOp
 ): IUnitFormResult {
+  if (removesFlowStart(kind, config, op)) return { config, refusal: 'start' }
   /** Entries after the edit. */
   const edited = editEntries(kind, unitFormEntries(kind, config), op)
   if (edited.refusal !== '') return { config, refusal: edited.refusal }
-  return { config: { ...config, [UNIT_FORM_ENTRIES[kind]]: edited.entries }, refusal: '' }
+  /** Config with the edited entries. */
+  const result = { ...config, [UNIT_FORM_ENTRIES[kind]]: edited.entries }
+  return { config: kind === 'flow' ? followStepRefs(result, op) : result, refusal: '' }
 }
 
 export default defineHelper({})

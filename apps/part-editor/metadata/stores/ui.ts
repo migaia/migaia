@@ -101,10 +101,16 @@ export type IMessageDraft = {
   readonly text: string
 }
 
-export type IUnitFormNameDraft = {
+/**
+ * Text typed into one row form cell, shown while the user types and written on blur or Enter:
+ * `field` is `name` (a rename), `text` or `extra` (list text read only once typing ends); `index`
+ * is -1 when nothing is typed.
+ */
+export type IUnitFormCellDraft = {
   readonly kind: string
   readonly id: string
   readonly index: number
+  readonly field: string
   readonly text: string
 }
 
@@ -328,8 +334,8 @@ export type IUiState = {
    * was.
    */
   readonly unitFormError: IUnitText
-  /** Entry name typed into one row form row, committed as a rename on blur or submit. */
-  readonly unitFormNameDraft: IUnitFormNameDraft
+  /** Text typed into one row form cell, written on blur or submit. */
+  readonly unitFormCellDraft: IUnitFormCellDraft
   /** List of a hook unit the row form shows: `args` or `result` (`UnitFormSection`). */
   readonly unitFormSection: string
   /** Text narrowing the messages table to keys or texts that contain it. */
@@ -453,7 +459,7 @@ export const initial: IUiState = {
   unitConfigDraft: { kind: '', id: '', text: '' },
   unitConfigMsg: { kind: '', id: '', text: '' },
   unitFormError: { kind: '', id: '', text: '' },
-  unitFormNameDraft: { kind: '', id: '', index: -1, text: '' },
+  unitFormCellDraft: { kind: '', id: '', index: -1, field: '', text: '' },
   unitFormSection: 'args',
   messageFilter: '',
   messageNewKey: '',

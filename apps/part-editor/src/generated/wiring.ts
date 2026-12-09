@@ -271,7 +271,7 @@ const sel_ui_unitConfigId = (s: IState_ui) => s.unitConfigId
 const sel_ui_unitConfigDraft = (s: IState_ui) => s.unitConfigDraft
 const sel_ui_unitConfigMsg = (s: IState_ui) => s.unitConfigMsg
 const sel_ui_unitFormError = (s: IState_ui) => s.unitFormError
-const sel_ui_unitFormNameDraft = (s: IState_ui) => s.unitFormNameDraft
+const sel_ui_unitFormCellDraft = (s: IState_ui) => s.unitFormCellDraft
 const sel_ui_unitFormSection = (s: IState_ui) => s.unitFormSection
 const sel_ui_messageFilter = (s: IState_ui) => s.messageFilter
 const sel_ui_messageNewKey = (s: IState_ui) => s.messageNewKey
@@ -1941,7 +1941,7 @@ export function useDerive_unit_form_view(params?: Readonly<Record<string, unknow
   const read_ui_unitConfigId = useSelect(store_ui, sel_ui_unitConfigId)
   const read_ui_unitConfigDraft = useSelect(store_ui, sel_ui_unitConfigDraft)
   const read_ui_unitFormError = useSelect(store_ui, sel_ui_unitFormError)
-  const read_ui_unitFormNameDraft = useSelect(store_ui, sel_ui_unitFormNameDraft)
+  const read_ui_unitFormCellDraft = useSelect(store_ui, sel_ui_unitFormCellDraft)
   const read_ui_unitFormSection = useSelect(store_ui, sel_ui_unitFormSection)
   return useMemo(
     () =>
@@ -1956,7 +1956,7 @@ export function useDerive_unit_form_view(params?: Readonly<Record<string, unknow
               read_ui_unitConfigId,
               read_ui_unitConfigDraft,
               read_ui_unitFormError,
-              read_ui_unitFormNameDraft,
+              read_ui_unitFormCellDraft,
               read_ui_unitFormSection
             ],
             {
@@ -1971,7 +1971,7 @@ export function useDerive_unit_form_view(params?: Readonly<Record<string, unknow
                 unitConfigId: read_ui_unitConfigId,
                 unitConfigDraft: read_ui_unitConfigDraft,
                 unitFormError: read_ui_unitFormError,
-                unitFormNameDraft: read_ui_unitFormNameDraft,
+                unitFormCellDraft: read_ui_unitFormCellDraft,
                 unitFormSection: read_ui_unitFormSection
               }
             },
@@ -1990,7 +1990,7 @@ export function useDerive_unit_form_view(params?: Readonly<Record<string, unknow
                 unitConfigId: read_ui_unitConfigId,
                 unitConfigDraft: read_ui_unitConfigDraft,
                 unitFormError: read_ui_unitFormError,
-                unitFormNameDraft: read_ui_unitFormNameDraft,
+                unitFormCellDraft: read_ui_unitFormCellDraft,
                 unitFormSection: read_ui_unitFormSection
               }
             },
@@ -2005,7 +2005,7 @@ export function useDerive_unit_form_view(params?: Readonly<Record<string, unknow
       read_ui_unitConfigId,
       read_ui_unitConfigDraft,
       read_ui_unitFormError,
-      read_ui_unitFormNameDraft,
+      read_ui_unitFormCellDraft,
       read_ui_unitFormSection,
       params
     ]

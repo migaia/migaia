@@ -110,7 +110,7 @@ describe('unit form view', () => {
         unitConfigKind: 'model',
         unitConfigId: 'user',
         unitConfigDraft: { kind: '', id: '', text: '' },
-        unitFormNameDraft: { kind: 'model', id: 'user', index: 1, text: 'ro' }
+        unitFormCellDraft: { kind: 'model', id: 'user', index: 1, field: 'name', text: 'ro' }
       }
     })
     expect(view.rows.map((r) => [r.key, r.name])).toEqual([
@@ -309,26 +309,26 @@ describe('unit form edit effect', () => {
 
   it('renames an entry to the name typed into its row, then drops the typed name', async () => {
     const ui = await run(RENAME, {
-      unitFormNameDraft: { kind: 'model', id: 'user', index: 0, text: 'alpha' }
+      unitFormCellDraft: { kind: 'model', id: 'user', index: 0, field: 'name', text: 'alpha' }
     })
     expect(Object.keys(JSON.parse(ui.unitConfigDraft.text).fields)).toEqual(['alpha', 'b'])
-    expect(ui.unitFormNameDraft.index).toBe(-1)
+    expect(ui.unitFormCellDraft.index).toBe(-1)
   })
 
   it('does nothing when no name was typed into that row', async () => {
     const ui = await run(RENAME, {
-      unitFormNameDraft: { kind: 'model', id: 'user', index: 1, text: 'alpha' }
+      unitFormCellDraft: { kind: 'model', id: 'user', index: 1, field: 'name', text: 'alpha' }
     })
     expect(ui.unitConfigDraft.text).toBe('')
-    expect(ui.unitFormNameDraft.text).toBe('alpha')
+    expect(ui.unitFormCellDraft.text).toBe('alpha')
   })
 
   it('reports a refused rename for that unit, and the row shows its saved name again', async () => {
     const ui = await run(RENAME, {
-      unitFormNameDraft: { kind: 'model', id: 'user', index: 0, text: 'b' }
+      unitFormCellDraft: { kind: 'model', id: 'user', index: 0, field: 'name', text: 'b' }
     })
     expect(ui.unitConfigDraft.text).toBe('')
-    expect(ui.unitFormNameDraft.index).toBe(-1)
+    expect(ui.unitFormCellDraft.index).toBe(-1)
     expect(ui.unitFormError).toEqual({
       kind: 'model',
       id: 'user',
@@ -355,7 +355,7 @@ describe('unit form page composition', () => {
     expect(page).toContain('"effect": "unit-form-edit"')
     expect(page).toContain('"id": "unit-form-add"')
     expect(page).toContain('"id": "unit-form-row-remove"')
-    expect(page).toContain('"select": "unitFormNameDraft"')
+    expect(page).toContain('"select": "unitFormCellDraft"')
     expect(page).toContain('"select": "defaultStore"')
   })
 })

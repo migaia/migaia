@@ -1,9 +1,9 @@
 /** Labels of the Data tab row form: column names per list, and each row's accessible names. */
 import { defineHelper } from '@migaia/part-host'
 import { studioMessages } from '../messages/studio.ts'
-import type { IUnitFormNameDraft } from '../stores/ui.ts'
 import { isHookFormKind, type IUnitFormKind } from './unit-form-kinds.ts'
 import type { IUnitFormRow } from './unit-form.ts'
+import { shownText, type IUnitFormTypedCell } from './unit-form-typed.ts'
 
 /** Message catalog of one UI locale. */
 type ICatalog = (typeof studioMessages)[keyof typeof studioMessages]
@@ -57,26 +57,22 @@ export function columnLabels(kind: IUnitFormKind, catalog: ICatalog) {
   }
 }
 
-/** Row index and text of the name typed into a row of unit `kind`:`id`; index -1 when none is. */
-export function typedNameIndex(draft: IUnitFormNameDraft | undefined, kind: string, id: string) {
-  if (draft === undefined || draft.kind !== kind || draft.id !== id) return { index: -1, text: '' }
-  return { index: draft.index, text: draft.text }
-}
-
 /**
- * `rows` with the typed name shown in its row, and the column labels each row field names for
+ * `rows` with the typed cell text shown in its row, and the column labels each row field names for
  * assistive technology.
  */
 export function labelledRows(
   rows: readonly IUnitFormRow[],
   labels: ReturnType<typeof columnLabels>,
   catalog: ICatalog,
-  typed: { readonly index: number; readonly text: string },
+  typed: IUnitFormTypedCell,
   readOnly: boolean
 ) {
   return rows.map((row) => ({
     ...row,
-    name: row.index === typed.index ? typed.text : row.name,
+    name: shownText(typed, row.index, 'name', row.name),
+    text: shownText(typed, row.index, 'text', row.text),
+    extra: shownText(typed, row.index, 'extra', row.extra),
     nameLabel: `${labels.nameLabel} ${row.index + 1}`,
     namePlaceholder: labels.nameLabel,
     choiceLabel: labels.choiceLabel,

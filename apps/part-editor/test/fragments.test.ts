@@ -7,6 +7,7 @@
  * `set-prop`; a refused structure edit without a local fallback reports the error instead of
  * staying "writing".
  */
+import { studioMessages } from '../metadata/messages/studio.ts'
 import { describe, expect, it } from 'vitest'
 import { computeFragmentsView } from '../metadata/derives/fragments-view.ts'
 import { computeSelection } from '../metadata/derives/selection.ts'
@@ -298,6 +299,17 @@ describe('fragment effects', () => {
     expect(ctx.stores.ui.get().fragmentDraft?.error).toBe(
       'fragment "currency-switch" already exists'
     )
+  })
+
+  it('says the fragment was not saved when the refusal carries no reason', async () => {
+    const ctx = fakeContext(
+      { op: 'save-fragment', fragmentId: 'currency-switch', title: TITLE },
+      { ok: false },
+      []
+    )
+    ctx.stores.ui.update((u) => ({ ...u, fragmentSaveOpen: true, locale: 'en' }))
+    await structureOp(ctx as never)
+    expect(ctx.stores.ui.get().fragmentDraft?.error).toBe(studioMessages.en.fragmentSaveFailed)
   })
 })
 
