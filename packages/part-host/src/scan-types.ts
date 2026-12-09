@@ -416,15 +416,25 @@ export const unitKey = (kind: string, id: string): string => `${kind}:${id}`
 export const chainOf = (wiring: string | IEventChain): IEventChain =>
   typeof wiring === 'string' ? { steps: [{ effect: wiring }] } : wiring
 
-/** True for a binding object (as opposed to a literal) in bind/aria/data. */
+/** Keys that name a binding's source; a binding holds one of them as a string. Bounded: five keys. */
+const BINDING_SOURCE_KEYS = ['store', 'derive', 'context', 'resource', 'hook'] as const
+
+/** True when `value` names a binding source by a string under one of `BINDING_SOURCE_KEYS`. */
+function namesBindingSource(value: object): boolean {
+  return BINDING_SOURCE_KEYS.some(
+    (key) => typeof (value as Readonly<Record<string, unknown>>)[key] === 'string'
+  )
+}
+
+/**
+ * True for a binding object (as opposed to a literal) in bind/aria/data. A source key holding
+ * anything but a string (step arguments with a nested binding under `store`, say) is a plain
+ * object.
+ */
 export const isBinding = (value: unknown): value is IBinding =>
   typeof value === 'object' &&
   value !== null &&
-  ('store' in value ||
-    'derive' in value ||
-    'context' in value ||
-    'resource' in value ||
-    'hook' in value ||
+  (namesBindingSource(value) ||
     '$t' in value ||
     '$item' in value ||
     '$route' in value ||

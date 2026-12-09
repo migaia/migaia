@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { buildGraph, HostErrorCode, scanProject } from '../src/index.ts'
+import { buildGraph, HostErrorCode, isBinding, scanProject } from '../src/index.ts'
 
 /** Temporary project roots removed after each test. */
 const temps: string[] = []
@@ -101,5 +101,17 @@ describe('derive param bindings in the graph', () => {
     const reads = graph.edges.filter((e) => e.from === 'node:home/b' && e.type === 'reads')
     expect(reads.map((e) => e.to).sort()).toEqual(['derive:summary', 'store:filters'])
     expect(reads.find((e) => e.to === 'store:filters')?.label).toBe('title.status')
+  })
+})
+
+describe('objects that only look like bindings', () => {
+  it('reads an object as a binding only when its source key holds a string', () => {
+    expect(isBinding({ store: 'ui', select: 'x' })).toBe(true)
+    expect(isBinding({ derive: 'view', select: 'rows' })).toBe(true)
+    expect(isBinding({ $item: true })).toBe(true)
+    // Step arguments carrying a nested binding under a source key are plain objects, read value by value.
+    for (const key of ['store', 'derive', 'context', 'resource', 'hook']) {
+      expect(isBinding({ op: 'add', [key]: { derive: 'view', select: 'first' } })).toBe(false)
+    }
   })
 })
