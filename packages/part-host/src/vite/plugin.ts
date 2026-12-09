@@ -36,6 +36,7 @@ import {
 import { unitSourceAnswer, unitSourceUrl, vscodeFileUrl } from '../unit-source.ts'
 import { baseRevision, NO_OWN_PAGES, PageRevisions, readPageFiles } from './page-revisions.ts'
 import { attachDevHtmlMiddleware, type IViteDevServerLike } from './spa.ts'
+import { attachSelfImportStampMiddleware } from './self-import-stamp.ts'
 import { partReactRefresh } from './react-refresh.ts'
 import { injectShadcnThemeImport, partTailwind, projectUsesShadcn } from './tailwind.ts'
 
@@ -893,6 +894,7 @@ export function partCodegen(options: IPartCodegenOptions): readonly IVitePluginL
         refreshSlot: (projectId?: string) => host.refreshSlot(projectId, server),
         getSlotState: (projectId?: string) => host.getSlotState(projectId)
       })
+      attachSelfImportStampMiddleware(server)
       server.watcher.add(options.projectsRoot)
       if (existsSync(pluginsRoot)) server.watcher.add(pluginsRoot)
       server.watcher.on('change', (file) => host.handleFileChange(file, server))
