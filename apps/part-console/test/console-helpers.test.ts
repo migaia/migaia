@@ -261,7 +261,7 @@ describe('console metadata helper and derive regressions', () => {
     expect([view.copyWorkspaceOptions, view.copyWorkspaceEmpty]).toEqual([[], true])
   })
 
-  it('lists only accepted actions with a known verb as recent activity', () => {
+  it('lists accepted changes as recent activity, without refusals or editor ticket exchanges', () => {
     /** Audit page with a refused read, an unlisted command and a publish. */
     const audit = [
       {
@@ -272,20 +272,27 @@ describe('console metadata helper and derive regressions', () => {
         workspace: 'shop'
       },
       { id: 'a2', command: 'editor.redeem', action: 'command', outcome: 'ok', workspace: 'shop' },
-      { id: 'a3', command: 'delivery.publish', action: 'publish', outcome: 'ok', workspace: 'shop' }
+      {
+        id: 'a3',
+        command: 'delivery.publish',
+        action: 'publish',
+        outcome: 'ok',
+        workspace: 'shop'
+      },
+      { id: 'a4', command: 'asset.delete', action: 'command', outcome: 'ok', workspace: 'shop' }
     ]
     expect(
       computeHomeView({ session: {}, ui: {}, catalog: { audit }, forms: {} }).activity.map(
         (item) => item.id
       )
-    ).toEqual(['a3'])
+    ).toEqual(['a3', 'a4'])
     expect(
       computeWorkspaceView({
         session: { activeWorkspace: 'shop' },
         ui: {},
         catalog: { audit }
       }).recentActivity.map((item) => item.id)
-    ).toEqual(['a3'])
+    ).toEqual(['a3', 'a4'])
   })
 
   it('builds breadcrumb rows as plain data with an href on every followable crumb', () => {
