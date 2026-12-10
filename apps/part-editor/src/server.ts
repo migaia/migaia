@@ -176,12 +176,16 @@ type ISession = {
 /** Directory containing this server module (`import.meta.dir` is undefined under Vitest). */
 const SERVER_DIR = dirname(fileURLToPath(import.meta.url))
 
-/** Request headers forwarded when proxying to the project's Vite dev server. */
+/**
+ * Request headers forwarded when proxying to the project's Vite dev server. `referer` tells the
+ * host that Vite's HMR client is fetching a hot update, which gets the version it was sent for.
+ */
 const PROXY_REQUEST_HEADERS = [
   'accept',
   'content-type',
   'if-none-match',
-  'if-modified-since'
+  'if-modified-since',
+  'referer'
 ] as const
 
 /** Response headers stripped when relaying a dev-server response to the browser. */
@@ -785,6 +789,7 @@ export class EditorServer {
       request.method === 'GET'
     ) {
       const livePreview = await this.#workspaces.handlePreview(
+        request,
         url,
         session.binding,
         session.id,
