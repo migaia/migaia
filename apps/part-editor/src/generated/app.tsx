@@ -7,10 +7,11 @@ import {
   routePrefetchRegistry
 } from '@migaia/part-plugin-router/runtime'
 import { Page_editor } from './pages/editor.tsx'
+import { i18n } from './wiring.ts'
 
 /** Generated route table wired into ReactRouterApp. */
 export const ROUTES: readonly IRouteRecord[] = [
-  { id: 'editor', path: '/', component: Page_editor, title: '天枢' }
+  { id: 'editor', path: '/', component: Page_editor, title: () => i18n.t('studio:brand') }
 ]
 
 /** Lazy chunk preloader map indexed by route pattern for intent/render prefetching. */

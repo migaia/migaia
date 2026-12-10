@@ -70,6 +70,7 @@ describe('shared partom codegen for self-hosted Studio (apps/part-editor)', () =
     })
     /** Source of the generated editor page. */
     const page = [...files].find(([path]) => path.endsWith('pages/editor.tsx'))?.[1] ?? ''
-    expect(page).toContain("applyDocumentHead({ title: t('studio:brand') })")
+    // Emitted source is unformatted: match the head call loosely on quotes and spacing.
+    expect(page).toMatch(/applyDocumentHead\(\{\s*"?title"?:\s*t\(["']studio:brand["']\)/)
   })
 })

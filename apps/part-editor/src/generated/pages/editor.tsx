@@ -24209,7 +24209,8 @@ const Node_studio_root = memo(function Node_studio_root() {
 
 /** Page "editor" (pages/editor.json). */
 export function Page_editor() {
-  useEffect(() => applyDocumentHead({ title: '天枢' }), [])
+  const t = useT(i18n)
+  useEffect(() => applyDocumentHead({ title: t('studio:brand') }), [t])
   useEffect(() => {
     void run_load_studio()
   }, [])

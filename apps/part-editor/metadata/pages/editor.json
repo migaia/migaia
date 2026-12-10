@@ -1,7 +1,7 @@
 {
   "id": "editor",
   "route": "/",
-  "title": "天枢",
+  "title": { "$t": "studio:brand" },
   "onMount": "load-studio",
   "root": {
     "id": "studio-root",
