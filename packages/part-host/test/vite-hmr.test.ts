@@ -114,24 +114,6 @@ function createTwoPageWorkspace(): {
   return { ws, projectsRoot, projRoot, outDir }
 }
 
-/** Rewrites the home page of `projRoot` with the title `title`. */
-function writeHomeTitle(projRoot: string, title: string): void {
-  writeFileSync(
-    join(projRoot, 'pages', 'home.json'),
-    JSON.stringify({
-      id: 'home',
-      route: '/',
-      root: {
-        id: 'home-box',
-        part: 'counter-box',
-        props: { title },
-        bind: { count: { store: 'counter', select: 'count' } },
-        on: { inc: 'inc' }
-      }
-    })
-  )
-}
-
 describe('dev incremental codegen and HMR state preservation', () => {
   it('rewrites only the edited page file on page metadata edits and rewrites zero files on material-only edits', async () => {
     const { projRoot, outDir } = createTwoPageWorkspace()
@@ -663,73 +645,6 @@ describe('dev incremental codegen and HMR state preservation', () => {
       const selfImports = older.match(/"[^"]*\/pages\/home\.tsx\?t=\d+"/g) ?? []
       expect(selfImports.length).toBeGreaterThan(0)
       for (const spec of selfImports) expect(spec).toContain(`home.tsx?t=${OLDER_STAMP}"`)
-    } finally {
-      await server.close()
-    }
-  }, 60_000)
-
-  it('serves an older hot update as it was when it was sent, and imports as they are now', async () => {
-    const { ws, projectsRoot, projRoot, outDir } = createTwoPageWorkspace()
-    const reactTarget = await loadReactTarget()
-    /** Root Vite module. */
-    const vite = rootRequire('vite') as {
-      readonly createServer: (config: Record<string, unknown>) => Promise<{
-        listen: (port?: number) => Promise<void>
-        close: () => Promise<void>
-        resolvedUrls: { readonly local: readonly string[] } | null
-        moduleGraph: {
-          getModulesByFile: (
-            file: string
-          ) => Iterable<{ readonly lastHMRTimestamp: number }> | undefined
-        }
-      }>
-    }
-    /** Real workspace path, so Vite serves the generated files without a symlinked root. */
-    const root = realpathSync(ws)
-    /** Vite dev server hosting `partCodegen` and React Fast Refresh. */
-    const server = await vite.createServer({
-      root,
-      logLevel: 'silent',
-      server: { port: 0, strictPort: false, fs: { allow: [REPO_ROOT, root] } },
-      plugins: [partCodegen({ projectsRoot, outDir, target: reactTarget })],
-      resolve: { alias: buildTestViteAliases() }
-    })
-    try {
-      await server.listen()
-      /** Generated home page module URL. */
-      const pageUrl = `${server.resolvedUrls?.local[0]}.generated/acme/demo/pages/home.tsx`
-      /** Generated home page file. */
-      const pageFile = join(realpathSync(outDir), 'acme', 'demo', 'pages', 'home.tsx')
-      expect(await (await fetch(pageUrl)).text()).toContain('Initial Title')
-      writeHomeTitle(projRoot, 'First Edit Title')
-      await expect
-        .poll(async () => (await fetch(pageUrl)).text(), { timeout: 10_000 })
-        .toContain('First Edit Title')
-      /** Hot timestamp of the update sent for the first edit. */
-      const firstStamp = [...(server.moduleGraph.getModulesByFile(pageFile) ?? [])][0]!
-        .lastHMRTimestamp
-      expect(firstStamp).toBeGreaterThan(0)
-      writeHomeTitle(projRoot, 'Second Edit Title')
-      await expect
-        .poll(async () => (await fetch(pageUrl)).text(), { timeout: 10_000 })
-        .toContain('Second Edit Title')
-      /** Vite's HMR client, which fetches each hot update. */
-      const hmrClient = `${server.resolvedUrls?.local[0]}@vite/client`
-      // The HMR client fetches the first update only now, as it does when its update queue lags.
-      /** The first update's version, fetched after the second edit. */
-      const first = await (
-        await fetch(`${pageUrl}?t=${firstStamp}`, { headers: { referer: hmrClient } })
-      ).text()
-      expect(first).toContain('First Edit Title')
-      expect(first).not.toContain('Second Edit Title')
-      // After a reload an importer can still name the first stamp; it gets the current page.
-      /** The same stamp, imported by the app module instead of the HMR client. */
-      const imported = await (
-        await fetch(`${pageUrl}?t=${firstStamp}`, {
-          headers: { referer: `${server.resolvedUrls?.local[0]}.generated/acme/demo/app.tsx` }
-        })
-      ).text()
-      expect(imported).toContain('Second Edit Title')
     } finally {
       await server.close()
     }

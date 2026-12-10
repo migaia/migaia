@@ -76,19 +76,6 @@ const STRIPPED_PROXY_HEADERS = new Set([
   'set-cookie'
 ])
 
-/**
- * Headers a preview request passes on to the slot's Vite server: only `referer`, from which the
- * host tells Vite's HMR client fetching a hot update apart from an ordinary import.
- */
-function previewRequestHeaders(request: Request): Headers {
-  /** Headers sent upstream. */
-  const headers = new Headers()
-  /** Page or module that made the request. */
-  const referer = request.headers.get('referer')
-  if (referer !== null) headers.set('referer', referer)
-  return headers
-}
-
 /** Resolves the canonical project-relative file path for a metadata unit kind and kebab-case id. */
 function unitPathFor(kind: string, id: string): string | null {
   if (kind === 'part') return `parts/${id}/index.tsx`
@@ -925,13 +912,8 @@ export class CatalogWorkspaceManager {
     }
   }
 
-  /**
-   * Proxies `/__preview/*` HTTP requests directly to the slot's loopback Vite dev server. The
-   * request's `referer` goes along: from it the host tells a hot update fetch by Vite's HMR client,
-   * which gets the version that update was sent for.
-   */
+  /** Proxies `/__preview/*` HTTP requests directly to the slot's loopback Vite dev server. */
   async handlePreview(
-    request: Request,
     url: URL,
     binding: IEditorBinding,
     sessionId: string,
@@ -959,9 +941,7 @@ export class CatalogWorkspaceManager {
     /** Upstream Vite HTTP response. */
     let upstream: Response
     try {
-      upstream = await globalThis.fetch(`${slot.devServer.origin}${targetPath}${url.search}`, {
-        headers: previewRequestHeaders(request)
-      })
+      upstream = await globalThis.fetch(`${slot.devServer.origin}${targetPath}${url.search}`)
     } catch (error) {
       this.#reportError('handlePreview.fetch', error)
       return null
