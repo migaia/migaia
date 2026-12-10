@@ -145,6 +145,7 @@
       {
         "id": "stats",
         "part": "stats-card",
+        "when": { "store": "orders", "select": "loaded" },
         "props": {
           "countLabel": { "$t": "orders.countSuffix" }
         },
@@ -226,7 +227,12 @@
         "id": "table-empty",
         "part": "shadcn:text",
         "className": "py-6 text-center text-sm text-muted-foreground",
-        "when": { "$not": { "derive": "visible-orders", "select": "length" } },
+        "when": {
+          "$and": [
+            { "store": "orders", "select": "loaded" },
+            { "$not": { "derive": "visible-orders", "select": "length" } }
+          ]
+        },
         "props": { "variant": "inherit", "text": { "$t": "orders.emptyText" } }
       },
       {

@@ -18,5 +18,12 @@ export type IOrder = {
   status: 'new' | 'paid' | 'shipped'
 }
 
-/** Initial state: nothing loaded yet. */
-export const initial: { items: IOrder[]; loading: boolean } = { items: [], loading: false }
+/**
+ * Initial state: nothing loaded yet. `loaded` turns true after the first load, so the page does not
+ * report an empty list before it has asked for one.
+ */
+export const initial: { items: IOrder[]; loading: boolean; loaded: boolean } = {
+  items: [],
+  loading: false,
+  loaded: false
+}

@@ -16,5 +16,5 @@ export default defineEffect({
 export async function loadOrders(ctx: IEffectContext) {
   ctx.stores.orders.update((s) => ({ ...s, loading: true }))
   const items = await ctx.resources['order-list'].list()
-  ctx.stores.orders.set({ items, loading: false })
+  ctx.stores.orders.set({ items, loading: false, loaded: true })
 }
