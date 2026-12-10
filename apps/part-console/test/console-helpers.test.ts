@@ -198,6 +198,33 @@ describe('console metadata helper and derive regressions', () => {
     ).toEqual([false, true])
   })
 
+  it('lists only accepted actions with a known verb as recent activity', () => {
+    /** Audit page with a refused read, an unlisted command and a publish. */
+    const audit = [
+      {
+        id: 'a1',
+        command: 'audit.list',
+        action: 'command',
+        outcome: 'rejected',
+        workspace: 'shop'
+      },
+      { id: 'a2', command: 'editor.redeem', action: 'command', outcome: 'ok', workspace: 'shop' },
+      { id: 'a3', command: 'delivery.publish', action: 'publish', outcome: 'ok', workspace: 'shop' }
+    ]
+    expect(
+      computeHomeView({ session: {}, ui: {}, catalog: { audit }, forms: {} }).activity.map(
+        (item) => item.id
+      )
+    ).toEqual(['a3'])
+    expect(
+      computeWorkspaceView({
+        session: { activeWorkspace: 'shop' },
+        ui: {},
+        catalog: { audit }
+      }).recentActivity.map((item) => item.id)
+    ).toEqual(['a3'])
+  })
+
   it('builds breadcrumb rows as plain data with an href on every followable crumb', () => {
     /** Crumbs for a project page. */
     const crumbs = buildShellCrumbs(
