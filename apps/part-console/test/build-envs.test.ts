@@ -78,7 +78,7 @@ describe('delivery pipeline', () => {
 })
 
 describe('staging app link', () => {
-  it('offers the staging app only once a build serves staging', () => {
+  it('offers the running app of staging, else of dev, only once a build serves it', () => {
     /** Session of the project page. */
     const session = {
       locale: 'en',
@@ -89,11 +89,22 @@ describe('staging app link', () => {
     /** A project copied a moment ago: no build yet, so staging has nothing to serve. */
     const fresh = computeProjectView({ session, catalog: { builds: [] } })
     expect([fresh.hasDevApp, fresh.devAppHref]).toEqual([false, ''])
+    /** A project published to the dev environment only, as the demo seed does. */
+    const dev = computeProjectView({
+      session,
+      catalog: { builds: [{ id: 'b-1-dddddddd', status: 'succeeded', envs: ['dev'] }] }
+    })
+    expect([dev.hasDevApp, dev.devAppHref, dev.devAppLabel]).toEqual([
+      true,
+      '/api/t/acme/w/shop/p/site/envs/dev/',
+      tConsole('en', 'builds.envDev')
+    ])
     /** The same project once a build serves staging. */
     const staged = computeProjectView({ session, catalog: { builds: BUILDS } })
-    expect([staged.hasDevApp, staged.devAppHref]).toEqual([
+    expect([staged.hasDevApp, staged.devAppHref, staged.devAppLabel]).toEqual([
       true,
-      '/api/t/acme/w/shop/p/site/envs/staging/'
+      '/api/t/acme/w/shop/p/site/envs/staging/',
+      tConsole('en', 'delivery.stageStaging')
     ])
   })
 })
