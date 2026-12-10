@@ -1838,13 +1838,14 @@ const Node_copy_proj_ws_picker_segment = memo(function Node_copy_proj_ws_picker_
 /** Node "copy-proj-ws-picker" · part shadcn:segmented · pages/workspaces-projects.json */
 const Node_copy_proj_ws_picker = memo(function Node_copy_proj_ws_picker() {
   const t = useT(i18n)
+  const cond_0 = (useDerive_project_dialogs_view() as any)?.['copyWorkspaceEmpty']
   const store_forms = useStore_forms()
   const bind_value = useSelect(store_forms, sel_forms_copyTargetWorkspace)
   const onChange = useCallback(
     async (detail?: unknown) => {
       try {
         store_forms.setField('copyTargetWorkspace', detail)
-        store_ui.setField('dialogSlugError', '')
+        store_ui.setField('dialogWorkspaceError', '')
       } catch (__unhandled) {
         reportAppError(__unhandled, i18n)
       }
@@ -1852,6 +1853,7 @@ const Node_copy_proj_ws_picker = memo(function Node_copy_proj_ws_picker() {
     [store_forms]
   )
   const tplRows = (useDerive_project_dialogs_view() as any)?.['copyWorkspaceOptions']
+  if (cond_0) return null
   return (
     <Part_shadcn_segmented
       ariaLabel={t('console:project.copyTargetWsLabel')}
@@ -1866,6 +1868,21 @@ const Node_copy_proj_ws_picker = memo(function Node_copy_proj_ws_picker() {
         />
       ))}
     </Part_shadcn_segmented>
+  )
+})
+
+const ATTRS_copy_proj_ws_empty = { 'data-testid': 'copy-target-ws-empty' } as const
+/** Node "copy-proj-ws-empty" · part shadcn:text · pages/workspaces-projects.json */
+const Node_copy_proj_ws_empty = memo(function Node_copy_proj_ws_empty() {
+  const cond_0 = (useDerive_project_dialogs_view() as any)?.['copyWorkspaceEmpty']
+  const bind_text = (useDerive_project_dialogs_view() as any)?.['copyNoWorkspaceText']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_text
+      text={bind_text}
+      attrs={ATTRS_copy_proj_ws_empty}
+      className={'text-sm text-destructive'}
+    />
   )
 })
 
@@ -2021,6 +2038,7 @@ const Node_copy_proj_form = memo(function Node_copy_proj_form() {
       <Node_copy_proj_org_picker />
       <Node_copy_proj_ws_label />
       <Node_copy_proj_ws_picker />
+      <Node_copy_proj_ws_empty />
       <Node_copy_proj_title />
       <Node_copy_proj_slug />
       <Node_copy_proj_form_error />

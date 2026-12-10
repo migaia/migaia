@@ -1,0 +1,12 @@
+{
+  "id": "root-redirect",
+  "route": "/",
+  "lazy": false,
+  "layout": "auth-stage",
+  "onMount": "navigate-home",
+  "root": {
+    "id": "root-redirect-placeholder",
+    "part": "shadcn:stack",
+    "props": {}
+  }
+}

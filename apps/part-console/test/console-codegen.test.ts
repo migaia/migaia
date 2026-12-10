@@ -210,6 +210,7 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
       'presets',
       'profile-outbox',
       'reset-link',
+      'root-redirect',
       'select-tenant',
       'signup',
       'tenant-audit',
@@ -229,11 +230,13 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
       '/t/:tenant/w/:workspace/p/:project'
     )
     expect(emittedBySuffix(result.files, '/app.tsx')).toContain('/invite/:token')
-    // The bare address leads to the organization picker (which sends a signed-out visitor to sign
-    // in), never to account creation.
+    // The bare address opens the last-used organization (or sign-in) through the console's own
+    // navigation, never account creation.
     expect(emittedBySuffix(result.files, '/app.tsx')).toMatch(
-      /path: ["']\/["'], redirect: ["']\/select-tenant["']/
+      /id: ["']root-redirect["'], path: ["']\/["']/
     )
+    expect(emittedBySuffix(result.files, '/app.tsx')).not.toMatch(/redirect: ["']\/signup["']/)
+    expect(emittedBySuffix(result.files, '/pages/root-redirect.tsx')).toContain('run_navigate_home()')
     expect(emittedBySuffix(result.files, '/wiring.ts')).toContain('store_session')
     const bootTs = emittedBySuffix(result.files, '/boot.ts')
     expect(bootTs).toContain('export function bootApp(): void')

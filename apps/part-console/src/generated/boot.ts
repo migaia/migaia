@@ -15,6 +15,7 @@ import {
   read_catalog_sessions,
   read_catalog_personalTokens,
   read_catalog_audit,
+  read_catalog_weekBuilds,
   read_catalog_assets,
   read_catalog_history,
   read_catalog_projectMap,
@@ -99,6 +100,10 @@ export function bootApp(): void {
     statusField: 'auditStatus',
     skipOnErrorResult: true
   })
+  mirrorResourceRead(store_catalog, read_catalog_weekBuilds, {
+    field: 'weekBuilds',
+    skipOnErrorResult: true
+  })
   mirrorResourceRead(store_catalog, read_catalog_assets, {
     field: 'assets',
     statusField: 'assetsStatus',
@@ -132,6 +137,7 @@ export function bootApp(): void {
         sessions: read_catalog_sessions,
         personalTokens: read_catalog_personalTokens,
         audit: read_catalog_audit,
+        weekBuilds: read_catalog_weekBuilds,
         projectMap: read_catalog_projectMap,
         assets: read_catalog_assets,
         history: read_catalog_history

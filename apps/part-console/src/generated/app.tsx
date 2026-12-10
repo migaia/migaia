@@ -25,6 +25,7 @@ import { Page_login } from './pages/login.tsx'
 import { Page_not_found } from './pages/not-found.tsx'
 import { Page_tenant_settings } from './pages/tenant-settings.tsx'
 import { Page_platform_admin } from './pages/platform-admin.tsx'
+import { Page_root_redirect } from './pages/root-redirect.tsx'
 import { Page_governance } from './pages/governance.tsx'
 import { Page_materials_delivery } from './pages/materials-delivery.tsx'
 import { Page_assets } from './pages/assets.tsx'
@@ -39,7 +40,6 @@ const Lazy_dev_gallery = lazy(() =>
 
 /** Generated route table wired into ReactRouterApp. */
 export const ROUTES: readonly IRouteRecord[] = [
-  { id: '__root_redirect__', path: '/', redirect: '/signup' },
   {
     id: 'signup',
     path: '/signup',
@@ -152,6 +152,7 @@ export const ROUTES: readonly IRouteRecord[] = [
     component: Page_platform_admin,
     title: () => i18n.t('console:platform.title')
   },
+  { id: 'root-redirect', path: '/', component: Page_root_redirect },
   {
     id: 'governance',
     path: '/t/:tenant/governance',
