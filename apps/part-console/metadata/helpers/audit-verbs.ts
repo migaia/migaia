@@ -41,18 +41,22 @@ export function resolveAuditVerbKey(rawCmd: string, hasProject: boolean): IConso
 }
 
 /**
- * Whether an audit entry belongs in a recent-activity feed: only accepted actions, and among
- * commands only those with a verb above. A refused request or an unlisted command (a read, an
- * editor ticket redeem) would otherwise read as "updated …". The audit log page lists every entry.
+ * Audit commands that change nothing a reader cares about: the editor ticket exchange, which always
+ * follows an `editor.launch` entry that already reads "opened in the editor".
+ */
+const QUIET_COMMANDS: ReadonlySet<string> = new Set(['editor.redeem'])
+
+/**
+ * Whether an audit entry belongs in a recent-activity feed: accepted entries only (a refused
+ * request changed nothing), without quiet commands. Accepted reads are not audited. The audit log
+ * page lists every entry.
  */
 export function isActivityEntry(entry: {
   readonly command?: unknown
   readonly outcome?: unknown
 }): boolean {
   if (entry.outcome !== undefined && entry.outcome !== 'ok') return false
-  return (
-    typeof entry.command !== 'string' || entry.command === '' || entry.command in AUDIT_VERB_KEYS
-  )
+  return typeof entry.command !== 'string' || !QUIET_COMMANDS.has(entry.command)
 }
 
 export default defineHelper({})
