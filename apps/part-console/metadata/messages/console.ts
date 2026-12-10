@@ -1192,7 +1192,7 @@ export const consoleMessages = {
     'tenant.homeSubtitle': 'Manage workspaces, projects, and recent delivery activity',
     'tenant.statWorkspaces': 'Workspaces',
     'tenant.statProjects': 'Projects',
-    'tenant.statBuilds': 'Builds',
+    'tenant.statBuilds': 'Builds this week',
     'tenant.statActivity': 'Recent activity',
     'tenant.emptyWorkspaces':
       'No workspaces in this organization yet. Create your first workspace to begin.',

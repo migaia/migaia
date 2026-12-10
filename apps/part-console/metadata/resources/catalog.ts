@@ -508,6 +508,36 @@ export async function fetchAudit(params?: {
   )
 }
 
+/** Length of the overview's "builds this week" window: seven days, in milliseconds. */
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000
+
+/**
+ * Largest audit page the service returns (the paged-command limit): the builds count stops here and
+ * the overview shows it as a lower bound.
+ */
+export const WEEK_BUILDS_PAGE = 200
+
+/**
+ * Lists the organization's build audit entries of the last seven days (`audit.list` filtered by
+ * `delivery.build`), for the overview's builds stat. Build lists themselves are per project.
+ */
+export async function fetchWeekBuilds(
+  params?: { readonly tenant?: string },
+  now: number = Date.now()
+): Promise<readonly unknown[]> {
+  /** Resolved tenant id. */
+  const tenant = params?.tenant || routeCoords().tenant || ''
+  if (tenant === '') return []
+  return unwrapArrayField(
+    await postCommand(`/api/t/${encodeURIComponent(tenant)}/cmd/audit.list`, {
+      command: 'delivery.build',
+      from: new Date(now - WEEK_MS).toISOString(),
+      limit: WEEK_BUILDS_PAGE
+    }),
+    'items'
+  )
+}
+
 /** Fetches the server-side cached project metadata graph (`GET /t/:t/w/:w/p/:p/map`). */
 export async function fetchProjectMap(params?: {
   readonly tenant?: string
@@ -757,6 +787,7 @@ export default defineResource({
     sessions: 'fetchSessions',
     personalTokens: 'fetchPersonalTokens',
     audit: 'fetchAudit',
+    weekBuilds: 'fetchWeekBuilds',
     projectMap: 'fetchProjectMap',
     assets: 'fetchAssets',
     history: 'fetchHistory',
@@ -780,6 +811,7 @@ export default defineResource({
     sessions: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     personalTokens: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     audit: { input: 'catalog-scope-query', output: 'catalog-list-result' },
+    weekBuilds: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     projectMap: { input: 'catalog-scope-query', output: 'catalog-map-result' },
     assets: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     history: { input: 'catalog-scope-query', output: 'catalog-list-result' },
@@ -803,6 +835,7 @@ export default defineResource({
     'sessions',
     'personalTokens',
     'audit',
+    'weekBuilds',
     'projectMap',
     'assets',
     'history'
@@ -823,6 +856,7 @@ export default defineResource({
       'sessions',
       'personalTokens',
       'audit',
+      'weekBuilds',
       'projectMap',
       'assets',
       'history'

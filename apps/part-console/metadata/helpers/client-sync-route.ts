@@ -18,6 +18,7 @@ const TENANT_READER_KEYS: readonly string[] = [
   'projects',
   'shelvedProjects',
   'audit',
+  'weekBuilds',
   'members',
   'invites',
   'presets',

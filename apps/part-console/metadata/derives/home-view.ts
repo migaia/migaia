@@ -10,6 +10,7 @@ import { buildOrgMatrix } from '../helpers/org-summary.ts'
 import { parseMe } from '../helpers/shell-parse.ts'
 import { buildWsHealth } from '../helpers/ws-health.ts'
 import { tConsole } from '../messages/console.ts'
+import { WEEK_BUILDS_PAGE } from '../resources/catalog.ts'
 
 /** Computes Org Overview KPIs, Material Inheritance Matrix, Workspace health, and activity. */
 export function computeHomeView(stores: {
@@ -96,7 +97,15 @@ export function computeHomeView(stores: {
       tone: i === 0 ? 'accent' : undefined
     }))
 
-  const buildsCount = Array.isArray(c.builds) ? c.builds.length : 0
+  /** The organization's builds of the week (one audit page at most); a full page is a lower bound. */
+  const weekBuilds = Array.isArray(c.weekBuilds)
+    ? (c.weekBuilds as readonly Record<string, unknown>[])
+    : []
+  const buildsCount = weekBuilds.filter(
+    (rec) => rec.outcome === undefined || rec.outcome === 'ok'
+  ).length
+  const buildsValue =
+    weekBuilds.length >= WEEK_BUILDS_PAGE ? `${WEEK_BUILDS_PAGE}+` : String(buildsCount)
 
   const stats: readonly ITianshuStatItem[] = [
     {
@@ -109,7 +118,7 @@ export function computeHomeView(stores: {
       label: tConsole(locale, 'tenant.statProjects'),
       value: String(projects.length)
     },
-    { id: 'builds', label: tConsole(locale, 'tenant.statBuilds'), value: String(buildsCount) },
+    { id: 'builds', label: tConsole(locale, 'tenant.statBuilds'), value: buildsValue },
     {
       id: 'activity',
       label: tConsole(locale, 'tenant.statActivity'),

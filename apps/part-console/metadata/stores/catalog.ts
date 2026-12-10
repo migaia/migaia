@@ -18,6 +18,8 @@ export const initialCatalog = {
   sessions: [] as readonly unknown[],
   personalTokens: [] as readonly unknown[],
   audit: [] as readonly unknown[],
+  /** Organization build audit entries of the last seven days (overview builds stat). */
+  weekBuilds: [] as readonly unknown[],
   projectMap: null as unknown,
   nodeDetail: null as unknown,
   materialCenter: null as unknown,

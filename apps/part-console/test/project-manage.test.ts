@@ -418,15 +418,13 @@ describe('organization builds this week', () => {
     expect(calls).toHaveLength(1)
     expect(calls[0]?.url).toBe('/api/t/acme/cmd/audit.list')
     expect(calls[0]?.body).toMatchObject({
-      command: 'delivery.build',
-      from: '2026-12-03T12:00:00.000Z',
-      limit: 200
+      input: { command: 'delivery.build', from: '2026-12-03T12:00:00.000Z', limit: 200 }
     })
   })
 
   it('counts accepted builds, and shows a full page as a lower bound', () => {
     /** Overview stat value for a list of week builds. */
-    const stat = (weekBuilds: readonly unknown[]): string | undefined =>
+    const stat = (weekBuilds: readonly unknown[]): string | number | undefined =>
       computeHomeView({ session: {}, ui: {}, catalog: { weekBuilds }, forms: {} }).stats.find(
         (item) => item.id === 'builds'
       )?.value
