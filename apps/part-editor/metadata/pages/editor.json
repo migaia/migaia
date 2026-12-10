@@ -11701,6 +11701,9 @@
                                                                               },
                                                                               "value": {
                                                                                 "$item": "zh"
+                                                                              },
+                                                                              "placeholder": {
+                                                                                "$t": "studio:i18nZhLabel"
                                                                               }
                                                                             },
                                                                             "bind": {
@@ -11818,6 +11821,9 @@
                                                                               },
                                                                               "value": {
                                                                                 "$item": "en"
+                                                                              },
+                                                                              "placeholder": {
+                                                                                "$t": "studio:i18nEnLabel"
                                                                               }
                                                                             },
                                                                             "bind": {

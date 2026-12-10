@@ -827,7 +827,11 @@ describe('event chains page', () => {
       }
     }
     expect([en?.props, en?.on]).toEqual([
-      { testId: { $item: 'testIdEn' }, value: { $item: 'en' } },
+      {
+        testId: { $item: 'testIdEn' },
+        value: { $item: 'en' },
+        placeholder: { $t: 'studio:i18nEnLabel' }
+      },
       {
         change: {
           steps: [

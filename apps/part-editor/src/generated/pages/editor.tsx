@@ -12854,6 +12854,7 @@ const Node_step_arg_text_zh = memo(function Node_step_arg_text_zh(nodeProps: {
     <Part_shadcn_input
       testId={(item as any)?.['testIdZh'] as any}
       value={(item as any)?.['zh'] as any}
+      placeholder={t('studio:i18nZhLabel')}
       disabled={bind_disabled}
       readOnly={bind_readOnly}
       attrs={attrs}
@@ -12957,6 +12958,7 @@ const Node_step_arg_text_en = memo(function Node_step_arg_text_en(nodeProps: {
     <Part_shadcn_input
       testId={(item as any)?.['testIdEn'] as any}
       value={(item as any)?.['en'] as any}
+      placeholder={t('studio:i18nEnLabel')}
       disabled={bind_disabled}
       readOnly={bind_readOnly}
       attrs={attrs}
