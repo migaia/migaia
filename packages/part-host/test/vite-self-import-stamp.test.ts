@@ -10,7 +10,6 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import { describe, expect, it } from 'vitest'
 import {
   attachSelfImportStampMiddleware,
-  HotVersions,
   pinSelfImportStamp
 } from '../src/vite/self-import-stamp.ts'
 import type { IViteDevServerLike } from '../src/vite/spa.ts'
@@ -22,45 +21,6 @@ const STALE_SELF_IMPORT = [
   'import * as __vite_react_currentExports from "/__preview/.gen/pages/orders.tsx?t=200";',
   'import { Other } from "/__preview/.gen/pages/other.tsx?t=300";'
 ].join('\n')
-
-/** Middleware registered on a stand-in server with base `/__preview/`, serving `versions`. */
-function middlewareFor(
-  versions: HotVersions
-): (req: IncomingMessage, res: ServerResponse, next: () => void) => void {
-  /** Middleware the helper registers. */
-  let middleware:
-    | ((req: IncomingMessage, res: ServerResponse, next: () => void) => void)
-    | undefined
-  const server = {
-    config: { base: '/__preview/' },
-    middlewares: { use: (fn: typeof middleware) => (middleware = fn) }
-  } as unknown as IViteDevServerLike
-  attachSelfImportStampMiddleware(server, versions)
-  return middleware!
-}
-
-/** Body and `Content-Length` a response for `url` ends with when Vite serves `served`. */
-function serve(
-  middleware: (req: IncomingMessage, res: ServerResponse, next: () => void) => void,
-  url: string,
-  served: string
-): { length?: string; body?: string } {
-  /** Headers and body the response ends with. */
-  const sent: { length?: string; body?: string } = {}
-  const res = {
-    setHeader: (name: string, value: string) => {
-      if (name.toLowerCase() === 'content-length') sent.length = value
-    },
-    end: (chunk: string) => {
-      sent.body = chunk
-    }
-  } as unknown as ServerResponse
-  middleware({ url } as IncomingMessage, res, () => {
-    res.setHeader('Content-Length', String(Buffer.byteLength(served)))
-    res.end(served)
-  })
-  return sent
-}
 
 describe('self-import stamp', () => {
   it('pins the self-import to the timestamp of the served version', () => {
@@ -84,36 +44,30 @@ describe('self-import stamp', () => {
   })
 
   it('rewrites the served body and its length through the dev middleware', () => {
-    /** Response sent for an older version. */
-    const sent = serve(
-      middlewareFor(new HotVersions()),
-      '/__preview/.gen/pages/orders.tsx?t=100',
-      STALE_SELF_IMPORT
-    )
+    /** Middleware the helper registers. */
+    let middleware:
+      | ((req: IncomingMessage, res: ServerResponse, next: () => void) => void)
+      | undefined
+    const server = {
+      middlewares: { use: (fn: typeof middleware) => (middleware = fn) }
+    } as unknown as IViteDevServerLike
+    attachSelfImportStampMiddleware(server)
+    /** Headers and body the response ends with. */
+    const sent: { length?: string; body?: string } = {}
+    const res = {
+      setHeader: (name: string, value: string) => {
+        if (name.toLowerCase() === 'content-length') sent.length = value
+      },
+      end: (chunk: string) => {
+        sent.body = chunk
+      }
+    } as unknown as ServerResponse
+    const req = { url: '/__preview/.gen/pages/orders.tsx?t=100' } as IncomingMessage
+    middleware?.(req, res, () => {
+      res.setHeader('Content-Length', String(Buffer.byteLength(STALE_SELF_IMPORT)))
+      res.end(STALE_SELF_IMPORT)
+    })
     expect(sent.body).toContain('orders.tsx?t=100"')
     expect(sent.length).toBe(String(Buffer.byteLength(sent.body ?? '')))
-  })
-
-  it('serves the kept code of a pushed version instead of the current code', () => {
-    /** Versions the host kept. */
-    const versions = new HotVersions()
-    versions.record('/.gen/pages/orders.tsx', 100, 'export const title = "Older"')
-    /** Middleware serving them. */
-    const middleware = middlewareFor(versions)
-    /** Response for the kept version, requested with and without the base. */
-    const kept = serve(
-      middleware,
-      '/__preview/.gen/pages/orders.tsx?t=100',
-      'export const title = "Newer"'
-    )
-    expect(kept.body).toBe('export const title = "Older"')
-    expect(kept.length).toBe(String(Buffer.byteLength(kept.body ?? '')))
-    expect(serve(middleware, '/.gen/pages/orders.tsx?t=100', 'x').body).toBe(
-      'export const title = "Older"'
-    )
-    // A version that was not kept is served as Vite serves it now.
-    expect(serve(middleware, '/__preview/.gen/pages/orders.tsx?t=101', 'current').body).toBe(
-      'current'
-    )
   })
 })

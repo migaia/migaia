@@ -5,8 +5,6 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 /** Minimal structural Vite dev server contract required by dev middlewares. */
 export type IViteDevServerLike = {
   readonly config: {
-    /** Public base path the dev server serves under (`/` when unset). */
-    readonly base?: string
     readonly logger: {
       info(msg: string): void
       error(msg: string): void
@@ -29,8 +27,6 @@ export type IViteDevServerLike = {
   }
   /** Sends the hot update of one module graph entry to the connected clients. */
   reloadModule?(mod: unknown): Promise<void>
-  /** Transforms the module at `url` as the browser would receive it. */
-  transformRequest?(url: string): Promise<{ readonly code: string } | null>
   ssrLoadModule(url: string): Promise<Record<string, unknown>>
   transformIndexHtml(url: string, html: string): Promise<string>
 }
