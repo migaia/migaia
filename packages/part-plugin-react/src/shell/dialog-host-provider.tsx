@@ -134,13 +134,16 @@ export function ShellDialogHostProvider(props: IShellDialogHostProviderProps) {
               <h2 id={titleId} data-testid="dialog-title" className="text-base font-semibold">
                 {active.title}
               </h2>
-              <span
-                data-testid="dialog-queue-badge"
-                data-queue-length={snapshot.queueLength}
-                className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground"
-              >
-                {snapshot.queueLength}
-              </span>
+              {/* The count only tells that more dialogs wait behind this one. */}
+              {snapshot.queueLength > 1 ? (
+                <span
+                  data-testid="dialog-queue-badge"
+                  data-queue-length={snapshot.queueLength}
+                  className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground"
+                >
+                  {snapshot.queueLength}
+                </span>
+              ) : null}
             </div>
             <div data-testid="dialog-body" className="text-sm text-muted-foreground">
               {active.body}
