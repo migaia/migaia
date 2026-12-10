@@ -9,13 +9,14 @@
  */
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { computeHomeView } from '../metadata/derives/home-view.ts'
 import { computeWorkspaceView } from '../metadata/derives/workspace-view.ts'
 import { runProjectArchive } from '../metadata/effects/project-archive.ts'
 import { runProjectDelete } from '../metadata/effects/project-delete.ts'
 import { runProjectOpenManage } from '../metadata/effects/project-open-manage.ts'
 import { runProjectRestore } from '../metadata/effects/project-restore.ts'
 import { tConsole } from '../metadata/messages/console.ts'
-import { fetchShelvedProjects } from '../metadata/resources/catalog.ts'
+import { fetchShelvedProjects, fetchWeekBuilds } from '../metadata/resources/catalog.ts'
 
 /** Store handle over a plain record. */
 function store(state: Record<string, unknown>) {
@@ -398,5 +399,38 @@ describe('workspace activity', () => {
       }
     })
     expect(view.recentActivity.map((item) => item.id)).toEqual(['a2'])
+  })
+})
+
+describe('organization builds this week', () => {
+  it("reads the organization's builds of the last seven days from its audit log", async () => {
+    /** Requests the stubbed service received. */
+    const calls: { readonly url: string; readonly body: Record<string, unknown> }[] = []
+    vi.stubGlobal('fetch', async (url: string, init: { readonly body: string }) => {
+      calls.push({ url, body: JSON.parse(init.body) as Record<string, unknown> })
+      return new Response(JSON.stringify({ ok: true, output: { items: [{ id: 'b1' }] } }), {
+        status: 200
+      })
+    })
+    /** Fixed clock: seven days before it is the window start. */
+    const now = Date.parse('2026-12-10T12:00:00.000Z')
+    expect(await fetchWeekBuilds({ tenant: 'acme' }, now)).toEqual([{ id: 'b1' }])
+    expect(calls).toHaveLength(1)
+    expect(calls[0]?.url).toBe('/api/t/acme/cmd/audit.list')
+    expect(calls[0]?.body).toMatchObject({
+      command: 'delivery.build',
+      from: '2026-12-03T12:00:00.000Z',
+      limit: 200
+    })
+  })
+
+  it('counts accepted builds, and shows a full page as a lower bound', () => {
+    /** Overview stat value for a list of week builds. */
+    const stat = (weekBuilds: readonly unknown[]): string | undefined =>
+      computeHomeView({ session: {}, ui: {}, catalog: { weekBuilds }, forms: {} }).stats.find(
+        (item) => item.id === 'builds'
+      )?.value
+    expect(stat([{ outcome: 'ok' }, { outcome: 'rejected' }, { outcome: 'ok' }])).toBe('2')
+    expect(stat(Array.from({ length: 200 }, () => ({ outcome: 'ok' })))).toBe('200+')
   })
 })
