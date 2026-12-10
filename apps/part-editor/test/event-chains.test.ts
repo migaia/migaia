@@ -798,6 +798,15 @@ describe('event chains page', () => {
     ])
   })
 
+  it('tell the Chinese and English text inputs of a step apart by placeholder', () => {
+    expect(findNode(EDITOR_PAGE, 'step-arg-text-zh')?.props?.placeholder).toEqual({
+      $t: 'studio:i18nZhLabel'
+    })
+    expect(findNode(EDITOR_PAGE, 'step-arg-text-en')?.props?.placeholder).toEqual({
+      $t: 'studio:i18nEnLabel'
+    })
+  })
+
   it('commit a step text pair as one step text write from its draft', () => {
     /** English input of a text argument. */
     const en = findNode(EDITOR_PAGE, 'step-arg-text-en')
