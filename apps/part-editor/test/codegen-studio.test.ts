@@ -60,4 +60,16 @@ describe('shared partom codegen for self-hosted Studio (apps/part-editor)', () =
     expect(existsSync(join(tmpOut, 'wiring.ts'))).toBe(true)
     expect(existsSync(join(tmpOut, 'pages', 'editor.tsx'))).toBe(true)
   })
+
+  it('titles the editor tab with the brand in the UI language', async () => {
+    /** Generated editor page; its head title must follow the UI language, as the console does. */
+    const project = await scanProject(STUDIO_METADATA_ROOT)
+    const files = reactTarget.emit(project, buildGraph(project), {
+      outDir: resolve(STUDIO_METADATA_ROOT, '../src/generated'),
+      dev: false
+    })
+    /** Source of the generated editor page. */
+    const page = [...files].find(([path]) => path.endsWith('pages/editor.tsx'))?.[1] ?? ''
+    expect(page).toContain("applyDocumentHead({ title: t('studio:brand') })")
+  })
 })
