@@ -109,8 +109,9 @@ export function computeProjectView(stores: {
     | undefined
   const hasLocalDevSession = Boolean(devSessions?.mine?.origin)
   const isLocalReachable = hasLocalDevSession && devSessions?.mine?.reachable !== false
+  // Staging serves nothing until a build is published there; its address would answer an error.
   const devAppHref =
-    tenant !== '' && workspace !== '' && project !== ''
+    stagingBuild !== undefined && tenant !== '' && workspace !== '' && project !== ''
       ? `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(project)}/envs/staging/`
       : ''
   return {
