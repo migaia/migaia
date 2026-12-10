@@ -37,6 +37,7 @@ import { unitSourceAnswer, unitSourceUrl, vscodeFileUrl } from '../unit-source.t
 import { baseRevision, NO_OWN_PAGES, PageRevisions, readPageFiles } from './page-revisions.ts'
 import { attachDevHtmlMiddleware, type IViteDevServerLike } from './spa.ts'
 import { attachSelfImportStampMiddleware } from './self-import-stamp.ts'
+import { changedSources, readSourceStamps } from './source-stamps.ts'
 import { partReactRefresh } from './react-refresh.ts'
 import { injectShadcnThemeImport, partTailwind, projectUsesShadcn } from './tailwind.ts'
 
@@ -144,6 +145,8 @@ type IProjectSlot = {
   wiringExports?: ReadonlySet<string>
   /** Revisions of the slot's pages: followed by the editor, checked on page writes. */
   readonly revisions: PageRevisions
+  /** Module source stamps read by the last refresh, to push the sources an edit changed. */
+  sources?: ReadonlyMap<string, string>
 }
 
 /** Absolute paths of the files an edit command wrote (its main file and any others). */
@@ -396,6 +399,8 @@ class PartCodegenHost {
     // Read before the scan: a change landing during the scan is then seen as new next time.
     /** Page files the new state is built from. */
     const pages = readPageFiles(join(slot.info.root, 'pages'))
+    /** Module source stamps the new state is built from. */
+    const sources = readSourceStamps(slot.info.root)
     try {
       slot.last = await runOne(
         slot.info.root,
@@ -406,7 +411,10 @@ class PartCodegenHost {
         server === undefined ? undefined : serverPluginLoader(server)
       )
       slot.revisions.commit(pages, own)
-      await pushWrittenModules(server, invalidateWrittenModules(server, slot.last.written))
+      /** Changed sources first, so a page never reaches the browser before what it reads. */
+      const pushed = [...changedSources(slot.sources, sources), ...slot.last.written]
+      slot.sources = sources
+      await pushWrittenModules(server, invalidateWrittenModules(server, pushed))
       slot.lastError =
         slot.last.graph.problems.length > 0 ? slot.last.graph.problems.join('\n') : undefined
       /**
