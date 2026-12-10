@@ -13,6 +13,7 @@ import { computeBuildsAuditView } from '../metadata/derives/builds-audit-view.ts
 import { computeProjectView } from '../metadata/derives/project-view.ts'
 import { buildShellCrumbs } from '../metadata/helpers/shell-crumbs.ts'
 import { runCopyTokenName } from '../metadata/effects/copy-token-name.ts'
+import { runValidateCopy } from '../metadata/effects/validate-copy.ts'
 import { computeMaterialsIntegrationsView } from '../metadata/derives/materials-integrations-view.ts'
 import { computeProjectMapView } from '../metadata/derives/project-map-view.ts'
 import { computeShellNavView } from '../metadata/derives/shell-nav-view.ts'
@@ -196,6 +197,46 @@ describe('console metadata helper and derive regressions', () => {
         (catalog) => computeWorkspaceView({ session: {}, ui: {}, catalog }).hasRecentActivity
       )
     ).toEqual([false, true])
+  })
+
+  it('names the personal organization in the UI language and says when a copy target has no workspace', async () => {
+    /** Copy dialog of a Demo project, for a user whose organizations have no workspace yet. */
+    const view = computeProjectDialogsView({
+      session: { locale: 'en', activeTenant: 'demo-t', activeWorkspace: 'acme' },
+      ui: {},
+      catalog: {
+        me: {
+          output: {
+            user: { id: 'u1', displayName: 'Lin' },
+            tenants: [
+              { id: 'p1', name: 'Lin 的空间', kind: 'personal', role: 'owner' },
+              { id: 't1', name: 'Lin Org', kind: 'team', role: 'owner' },
+              { id: 'demo-t', name: 'Demo', role: 'viewer' }
+            ]
+          }
+        },
+        copyTargetWorkspaces: []
+      }
+    })
+    expect(view.copyTenantOptions.map((o) => o.label)).toEqual(["Lin's space", 'Lin Org'])
+    expect(view.copyWorkspaceEmpty).toBe(true)
+    /** Store doubles the copy validation writes to. */
+    const ui = new Map<string, unknown>()
+    await runValidateCopy({
+      stores: {
+        session: { get: () => ({ locale: 'en' }), setField: () => {} },
+        ui: {
+          get: () => Object.fromEntries(ui),
+          setField: (k: string, v: unknown) => ui.set(k, v)
+        },
+        forms: {
+          get: () => ({ copyTargetTitle: 'Orders Copy', copyTargetWorkspace: '' }),
+          setField: () => {}
+        }
+      }
+    } as unknown as Parameters<typeof runValidateCopy>[0])
+    expect(ui.get('dialogWorkspaceError')).toBe(tConsole('en', 'project.copyNoWorkspace'))
+    expect(ui.get('dialogSlugError') ?? '').toBe('')
   })
 
   it('lists only accepted actions with a known verb as recent activity', () => {
