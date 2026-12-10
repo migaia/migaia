@@ -248,17 +248,17 @@ const Node_project_build_btn = memo(function Node_project_build_btn() {
 
 /** Node "project-open-dev-app" · part console-action-btn · pages/workspaces-projects.json */
 const Node_project_open_dev_app = memo(function Node_project_open_dev_app() {
-  const t = useT(i18n)
   const cond_0 = (useDerive_project_view() as any)?.['hasDevApp']
   const bind_href = (useDerive_project_view() as any)?.['devAppHref']
+  const bind_label = (useDerive_project_view() as any)?.['devAppLabel']
   if (!cond_0) return null
   return (
     <Part_console_action_btn
-      label={t('console:delivery.stageStaging')}
       variant={'default'}
       target={'_blank'}
       testId={'open-dev-app-link'}
       href={bind_href}
+      label={bind_label}
     />
   )
 })

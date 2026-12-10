@@ -109,10 +109,17 @@ export function computeProjectView(stores: {
     | undefined
   const hasLocalDevSession = Boolean(devSessions?.mine?.origin)
   const isLocalReachable = hasLocalDevSession && devSessions?.mine?.reachable !== false
-  // Staging serves nothing until a build is published there; its address would answer an error.
+  // An environment serves nothing until a build is published there (its address answers an
+  // error), so the running-app link opens staging when it serves a build, else dev.
+  const appEnv =
+    stagingBuild !== undefined
+      ? 'staging'
+      : rawBuilds.some((b) => isHealthyBuild(b) && servesEnv(b, 'dev'))
+        ? 'dev'
+        : ''
   const devAppHref =
-    stagingBuild !== undefined && tenant !== '' && workspace !== '' && project !== ''
-      ? `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(project)}/envs/staging/`
+    appEnv !== '' && tenant !== '' && workspace !== '' && project !== ''
+      ? `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(project)}/envs/${appEnv}/`
       : ''
   return {
     projectTitle,
@@ -124,6 +131,7 @@ export function computeProjectView(stores: {
     activeTabId: tabs.find((t) => t.active)?.id ?? 'map',
     devAppHref,
     hasDevApp: devAppHref !== '',
+    devAppLabel: tConsole(locale, appEnv === 'dev' ? 'builds.envDev' : 'delivery.stageStaging'),
     hasLocalDevSession,
     isLocalReachable,
     localRunningLabel: isLocalReachable

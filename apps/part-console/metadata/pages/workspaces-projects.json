@@ -198,9 +198,6 @@
                   "select": "hasDevApp"
                 },
                 "props": {
-                  "label": {
-                    "$t": "console:delivery.stageStaging"
-                  },
                   "variant": "default",
                   "target": "_blank",
                   "testId": "open-dev-app-link"
@@ -209,6 +206,10 @@
                   "href": {
                     "derive": "project-view",
                     "select": "devAppHref"
+                  },
+                  "label": {
+                    "derive": "project-view",
+                    "select": "devAppLabel"
                   }
                 }
               },
