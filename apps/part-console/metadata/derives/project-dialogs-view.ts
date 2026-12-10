@@ -30,7 +30,6 @@ export function computeProjectDialogsView(stores: {
     unknown
   >[]
   const matched = tenants.find((t) => t.id === tenant)
-  const isReadOnlyDemo = matched?.name === 'Demo' || tenant === 'demo' || matched?.role === 'viewer'
   const decisions = (u.syncDecisions as Record<string, string> | undefined) ?? {}
   const syncConflictRows = (
     Array.isArray(u.syncConflicts) ? (u.syncConflicts as readonly Record<string, unknown>[]) : []
@@ -68,11 +67,9 @@ export function computeProjectDialogsView(stores: {
   const targetWsRaw = Array.isArray(c.copyTargetWorkspaces)
     ? (c.copyTargetWorkspaces as readonly Record<string, unknown>[])
     : []
-  const fallbackWsRaw =
-    !isReadOnlyDemo && Array.isArray(c.workspaces)
-      ? (c.workspaces as readonly Record<string, unknown>[])
-      : []
-  const copyWorkspaceOptions = (targetWsRaw.length > 0 ? targetWsRaw : fallbackWsRaw)
+  // Opening the dialog and switching the target load the target's own workspaces first; another
+  // organization's workspaces would name a place the copy cannot go.
+  const copyWorkspaceOptions = targetWsRaw
     .filter((w) => typeof w.id === 'string' && w.id !== '')
     .map((w) => ({
       id: String(w.id),
