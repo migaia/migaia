@@ -125,6 +125,8 @@ createRoot(document.getElementById('root')!).render(
       // 1. Confirm resolves truthy and executes `then` confirmed branch.
       await page.click('#ask-btn')
       await page.waitForSelector('[role="dialog"]')
+      // A lone dialog shows no queue count; the count only tells that more dialogs wait.
+      expect(await page.locator('[data-testid="dialog-queue-badge"]').count()).toBe(0)
       await page.getByRole('button', { name: 'Confirm' }).click()
       await page.waitForFunction(
         () => document.querySelector('#status')?.textContent === 'confirmed'
@@ -144,6 +146,7 @@ createRoot(document.getElementById('root')!).render(
       )
       await page.waitForSelector('[role="dialog"]')
       expect(await page.textContent('[role="dialog"]')).toContain('First Dialog')
+      expect(await page.textContent('[data-testid="dialog-queue-badge"]')).toBe('2')
       await page.getByRole('button', { name: 'Yes1' }).click()
 
       await page.waitForFunction(() =>
