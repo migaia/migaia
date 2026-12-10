@@ -92,6 +92,9 @@ export function computeWorkspaceView(stores: {
   const recentActivity: readonly ITianshuActivityItem[] = (
     Array.isArray(c.audit) ? (c.audit as readonly Record<string, unknown>[]) : []
   )
+    // The list is the organization's (workspace-scoped listing needs workspace admin): keep this
+    // workspace's entries only.
+    .filter((rec) => workspace === '' || rec.workspace === workspace)
     .slice(0, 5)
     .map((rec, i) => ({
       id: typeof rec.id === 'string' ? rec.id : `ws-act-${i}`,
