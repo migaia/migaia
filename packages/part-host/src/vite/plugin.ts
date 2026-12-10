@@ -49,6 +49,8 @@ export type IVitePluginLike = {
   load?: (id: string) => string | null
   transform?: (code: string, id: string) => string | null
   configureServer?: (server: IViteDevServerLike) => void
+  /** Filters the modules Vite's file watcher hot-updates for `file`; `undefined` keeps them all. */
+  hotUpdate?: (options: { readonly file: string }) => readonly unknown[] | undefined
 }
 
 /** Optional extra dev-server middleware hook (e.g. app mock APIs or preset endpoints). */
@@ -270,9 +272,9 @@ async function recordHotVersion(
 
 /**
  * Pushes the hot update of each rewritten module to the connected clients, keeping each pushed
- * script version in `versions`. The file watcher would also report the writes, but its event can
- * arrive late or be lost under load, leaving the preview on the old page; a second update for the
- * same write only re-renders once more.
+ * script version in `versions`. The refresh is the only sender for generated scripts (see the
+ * plugin's `hotUpdate`): the file watcher reports a write as soon as it lands, ahead of the sources
+ * the refresh pushes first, and its event can also arrive late or be lost under load.
  */
 async function pushWrittenModules(
   server: IViteDevServerLike | undefined,
@@ -300,6 +302,8 @@ class PartCodegenHost {
   readonly #pluginsRoot: string
   /** Active project slots keyed by `<org>/<name>`. */
   readonly #slots = new Map<string, IProjectSlot>()
+  /** Generated files a refresh wrote and pushed, by written and real path. */
+  readonly #pushedOutputs = new Set<string>()
   /** Code of the recent hot versions this host pushed, served to late requests for them. */
   readonly hotVersions = new HotVersions()
   /** Per-slot promise chains serializing concurrent HTTP edits and file-watcher refreshes. */
@@ -422,6 +426,19 @@ class PartCodegenHost {
     return run
   }
 
+  /** True when `file` is a generated file a refresh writes and pushes itself. */
+  pushesOutput(file: string): boolean {
+    return this.#pushedOutputs.has(file)
+  }
+
+  /** Records `written` generated files, under both their written and real paths. */
+  #notePushedOutputs(written: readonly string[]): void {
+    for (const file of written) {
+      this.#pushedOutputs.add(file)
+      this.#pushedOutputs.add(realPathOf(file))
+    }
+  }
+
   /** Executes one unqueued regeneration pass for `slot` (must be called inside `#enqueueSlot`). */
   async #runRefreshSlot(
     slot: IProjectSlot,
@@ -444,6 +461,7 @@ class PartCodegenHost {
         server === undefined ? undefined : serverPluginLoader(server)
       )
       slot.revisions.commit(pages, own)
+      this.#notePushedOutputs(slot.last.written)
       /**
        * Module source stamps after the scan. An edit writes its sources before its page, so a page
        * the scan read is never newer than the sources read here.
@@ -921,6 +939,12 @@ export function partCodegen(options: IPartCodegenOptions): readonly IVitePluginL
     async configResolved(config) {
       if (config.command === 'build') host.useOutDir(buildOutDir)
       await host.refreshAll(config.command === 'serve')
+    },
+    hotUpdate({ file }) {
+      // The refresh pushes the scripts it generates after the sources they read; a watcher update
+      // for one would reach the browser first. Stylesheets and files others write into the output
+      // directory keep Vite's own handling.
+      return isScriptUrl(file) && host.pushesOutput(file) ? [] : undefined
     },
     load(id) {
       if (!building) return null
