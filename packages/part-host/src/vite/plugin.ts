@@ -399,8 +399,6 @@ class PartCodegenHost {
     // Read before the scan: a change landing during the scan is then seen as new next time.
     /** Page files the new state is built from. */
     const pages = readPageFiles(join(slot.info.root, 'pages'))
-    /** Module source stamps the new state is built from. */
-    const sources = readSourceStamps(slot.info.root)
     try {
       slot.last = await runOne(
         slot.info.root,
@@ -411,6 +409,11 @@ class PartCodegenHost {
         server === undefined ? undefined : serverPluginLoader(server)
       )
       slot.revisions.commit(pages, own)
+      /**
+       * Module source stamps after the scan. An edit writes its sources before its page, so a page
+       * the scan read is never newer than the sources read here.
+       */
+      const sources = readSourceStamps(slot.info.root)
       /** Changed sources first, so a page never reaches the browser before what it reads. */
       const pushed = [...changedSources(slot.sources, sources), ...slot.last.written]
       slot.sources = sources
