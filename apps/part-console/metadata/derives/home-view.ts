@@ -3,6 +3,7 @@ import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import type { ITianshuActivityItem, ITianshuStatItem } from '@migaia/part-plugin-shadcn'
 import { formatAuditSentence } from '../helpers/audit-format.ts'
+import { isActivityEntry } from '../helpers/audit-verbs.ts'
 import { formatRelativeTime } from '../helpers/format.ts'
 import { deriveSlugFromTitle } from '../helpers/nav.ts'
 import { buildOrgMatrix } from '../helpers/org-summary.ts'
@@ -67,30 +68,33 @@ export function computeHomeView(stores: {
   for (const p of projects) nameLookup.set(p.id, p.title)
 
   const rawAudit = Array.isArray(c.audit) ? (c.audit as readonly Record<string, unknown>[]) : []
-  const activity: readonly ITianshuActivityItem[] = rawAudit.slice(0, 6).map((rec, i) => ({
-    id: typeof rec.id === 'string' ? rec.id : `act-${i}`,
-    title: formatAuditSentence(
-      {
-        command: typeof rec.command === 'string' ? rec.command : undefined,
-        action: typeof rec.action === 'string' ? rec.action : undefined,
-        actor: typeof rec.actor === 'string' ? rec.actor : undefined,
-        actorName: typeof rec.actorName === 'string' ? rec.actorName : undefined,
-        target: typeof rec.target === 'string' ? rec.target : undefined,
-        targetName: typeof rec.targetName === 'string' ? rec.targetName : undefined,
-        project: typeof rec.project === 'string' ? rec.project : undefined,
-        projectTitle: typeof rec.projectTitle === 'string' ? rec.projectTitle : undefined,
-        workspace: typeof rec.workspace === 'string' ? rec.workspace : undefined,
-        workspaceTitle: typeof rec.workspaceTitle === 'string' ? rec.workspaceTitle : undefined
-      },
-      locale,
-      nameLookup
-    ),
-    when: formatRelativeTime(
-      (rec.createdAt ?? rec.at ?? rec.timestamp) as string | number | undefined,
-      locale
-    ).relative,
-    tone: i === 0 ? 'accent' : undefined
-  }))
+  const activity: readonly ITianshuActivityItem[] = rawAudit
+    .filter(isActivityEntry)
+    .slice(0, 6)
+    .map((rec, i) => ({
+      id: typeof rec.id === 'string' ? rec.id : `act-${i}`,
+      title: formatAuditSentence(
+        {
+          command: typeof rec.command === 'string' ? rec.command : undefined,
+          action: typeof rec.action === 'string' ? rec.action : undefined,
+          actor: typeof rec.actor === 'string' ? rec.actor : undefined,
+          actorName: typeof rec.actorName === 'string' ? rec.actorName : undefined,
+          target: typeof rec.target === 'string' ? rec.target : undefined,
+          targetName: typeof rec.targetName === 'string' ? rec.targetName : undefined,
+          project: typeof rec.project === 'string' ? rec.project : undefined,
+          projectTitle: typeof rec.projectTitle === 'string' ? rec.projectTitle : undefined,
+          workspace: typeof rec.workspace === 'string' ? rec.workspace : undefined,
+          workspaceTitle: typeof rec.workspaceTitle === 'string' ? rec.workspaceTitle : undefined
+        },
+        locale,
+        nameLookup
+      ),
+      when: formatRelativeTime(
+        (rec.createdAt ?? rec.at ?? rec.timestamp) as string | number | undefined,
+        locale
+      ).relative,
+      tone: i === 0 ? 'accent' : undefined
+    }))
 
   const buildsCount = Array.isArray(c.builds) ? c.builds.length : 0
 

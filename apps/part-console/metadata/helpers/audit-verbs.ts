@@ -40,4 +40,19 @@ export function resolveAuditVerbKey(rawCmd: string, hasProject: boolean): IConso
   return AUDIT_VERB_KEYS[rawCmd] ?? fallbackKey
 }
 
+/**
+ * Whether an audit entry belongs in a recent-activity feed: only accepted actions, and among
+ * commands only those with a verb above. A refused request or an unlisted command (a read, an
+ * editor ticket redeem) would otherwise read as "updated …". The audit log page lists every entry.
+ */
+export function isActivityEntry(entry: {
+  readonly command?: unknown
+  readonly outcome?: unknown
+}): boolean {
+  if (entry.outcome !== undefined && entry.outcome !== 'ok') return false
+  return (
+    typeof entry.command !== 'string' || entry.command === '' || entry.command in AUDIT_VERB_KEYS
+  )
+}
+
 export default defineHelper({})

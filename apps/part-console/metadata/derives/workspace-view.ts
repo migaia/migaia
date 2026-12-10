@@ -3,6 +3,7 @@ import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import type { ITianshuActivityItem } from '@migaia/part-plugin-shadcn'
 import { formatAuditSentence, type IAuditSentenceEntry } from '../helpers/audit-format.ts'
+import { isActivityEntry } from '../helpers/audit-verbs.ts'
 import { formatRelativeTime } from '../helpers/format.ts'
 import { ProjectShelf } from '../helpers/project-shelf.ts'
 import { tConsole } from '../messages/console.ts'
@@ -94,7 +95,7 @@ export function computeWorkspaceView(stores: {
   )
     // The list is the organization's (workspace-scoped listing needs workspace admin): keep this
     // workspace's entries only.
-    .filter((rec) => workspace === '' || rec.workspace === workspace)
+    .filter((rec) => (workspace === '' || rec.workspace === workspace) && isActivityEntry(rec))
     .slice(0, 5)
     .map((rec, i) => ({
       id: typeof rec.id === 'string' ? rec.id : `ws-act-${i}`,
