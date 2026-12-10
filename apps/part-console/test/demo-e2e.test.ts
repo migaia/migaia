@@ -255,7 +255,10 @@ describe('Demo space end-to-end journey for pre-existing users', () => {
     const devHref = await page.locator('[data-testid="open-dev-app-link"]').getAttribute('href')
     expect(devHref).toBeTruthy()
     const devPage = await context.newPage()
-    await devPage.goto(`${consoleUrl}${devHref}`, { waitUntil: 'networkidle' })
+    // The app keeps a live feed open, so the network never goes idle: wait for its rendered page.
+    const devResponse = await devPage.goto(`${consoleUrl}${devHref}`, { waitUntil: 'load' })
+    expect(devResponse?.headers()['content-type']).toContain('text/html')
+    await devPage.waitForFunction(() => document.querySelector('#root, #app')?.textContent?.trim())
     const devHtmlLen = await devPage.evaluate(() => document.body.innerText.trim().length)
     expect(devHtmlLen).toBeGreaterThan(20)
     await capture(devPage, 'report-26-demo-dev-app-dark.png')
