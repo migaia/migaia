@@ -79,15 +79,21 @@ class FakeDevServer {
   readonly watcher = { add: () => undefined, on: () => undefined }
   readonly middlewares = { use: () => undefined }
   readonly ws = { send: () => undefined }
+  /** Runs once while the next refresh scans the project, like an edit landing mid-scan. */
+  duringScan: (() => void) | undefined
+
+  /** Loads a project plugin entry; runs `duringScan` first, since the scan loads plugins. */
+  async ssrLoadModule(): Promise<Record<string, unknown>> {
+    /** Pending mid-scan action. */
+    const action = this.duringScan
+    this.duringScan = undefined
+    action?.()
+    return { default: { name: 'hook' } }
+  }
 
   /** Records the reload of `mod`. */
   async reloadModule(mod: unknown): Promise<void> {
     this.reloaded.push((mod as { readonly file: string }).file)
-  }
-
-  /** Not used by a refresh. */
-  async ssrLoadModule(): Promise<Record<string, unknown>> {
-    return {}
   }
 
   /** Not used by a refresh. */
@@ -166,6 +172,66 @@ describe('codegen hot update push', () => {
     const partAt = server.reloaded.indexOf(part)
     /** Position of the generated page among the reloads. */
     const pageAt = server.reloaded.findIndex((file) => file.endsWith('home.tsx'))
+    expect(partAt).toBeGreaterThanOrEqual(0)
+    expect(pageAt).toBeGreaterThan(partAt)
+  })
+
+  it('hot-reloads a source an edit changed while the refresh scanned the project', async () => {
+    /** Project roots. */
+    const { projectsRoot, page, outDir } = createProject()
+    /** Project root. */
+    const root = dirname(dirname(page))
+    // A local plugin makes the scan load a module, which is where the edit lands.
+    mkdirSync(join(root, 'plugins', 'hook'), { recursive: true })
+    writeFileSync(
+      join(root, 'plugins', 'hook', 'plugin.json'),
+      JSON.stringify({ name: 'hook', entry: './plugin.mjs' })
+    )
+    writeFileSync(join(root, 'plugins', 'hook', 'plugin.mjs'), "export default { name: 'hook' }\n")
+    writeFileSync(
+      join(root, 'part.config.ts'),
+      `import { defineProjectConfig } from '@migaia/part-host'\nexport default defineProjectConfig({ plugins: ['./plugins/hook'] })\n`
+    )
+    /** Refresh control the plugin hands out. */
+    let refreshSlot: ((projectId?: string) => Promise<void>) | undefined
+    /** Codegen plugin under test. */
+    const [plugin] = partCodegen({
+      projectsRoot,
+      outDir,
+      target: await loadReactTarget(),
+      defaultProject: 'acme/demo',
+      onHostReady: (controller) => {
+        refreshSlot = controller.refreshSlot
+      }
+    })
+    await plugin!.configResolved!({ command: 'serve' })
+    /** Server the plugin is configured with. */
+    const server = new FakeDevServer()
+    plugin!.configureServer!(server as never)
+    await refreshSlot!()
+    server.reloaded.splice(0)
+    /** Part source the generated page imports. */
+    const part = join(root, 'parts', 'box', 'index.tsx')
+    // The edit writes the source and then the page, after the refresh began but before it reads pages.
+    server.duringScan = () => {
+      writeFileSync(part, `${readFileSync(part, 'utf8')}// edited\n`)
+      writeFileSync(
+        page,
+        JSON.stringify({
+          id: 'home',
+          route: '/',
+          root: { id: 'box', part: 'box', props: { title: 'Edited' } }
+        })
+      )
+    }
+    await refreshSlot!()
+    /** Position of the part source among the reloads. */
+    const partAt = server.reloaded.indexOf(part)
+    /** Position of the generated page among the reloads. */
+    const pageAt = server.reloaded.findIndex((file) => file.endsWith('home.tsx'))
+    expect(readFileSync(join(outDir, 'acme', 'demo', 'pages', 'home.tsx'), 'utf8')).toContain(
+      'Edited'
+    )
     expect(partAt).toBeGreaterThanOrEqual(0)
     expect(pageAt).toBeGreaterThan(partAt)
   })
