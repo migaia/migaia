@@ -236,7 +236,9 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
       /id: ["']root-redirect["'], path: ["']\/["']/
     )
     expect(emittedBySuffix(result.files, '/app.tsx')).not.toMatch(/redirect: ["']\/signup["']/)
-    expect(emittedBySuffix(result.files, '/pages/root-redirect.tsx')).toContain('run_navigate_home()')
+    expect(emittedBySuffix(result.files, '/pages/root-redirect.tsx')).toContain(
+      'run_navigate_home()'
+    )
     expect(emittedBySuffix(result.files, '/wiring.ts')).toContain('store_session')
     const bootTs = emittedBySuffix(result.files, '/boot.ts')
     expect(bootTs).toContain('export function bootApp(): void')
