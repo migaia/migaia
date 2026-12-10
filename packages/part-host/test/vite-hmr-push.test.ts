@@ -3,7 +3,7 @@
  * written module itself instead of waiting for the file watcher to notice the write. Under load the
  * watcher event can arrive late or not at all, and the preview then keeps showing the old page.
  */
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -234,5 +234,35 @@ describe('codegen hot update push', () => {
     )
     expect(partAt).toBeGreaterThanOrEqual(0)
     expect(pageAt).toBeGreaterThan(partAt)
+  })
+
+  it("leaves hot updates of generated scripts to the refresh, not to Vite's file watcher", async () => {
+    /** Project roots. */
+    const { projectsRoot, page, outDir } = createProject()
+    /** Codegen plugin under test. */
+    const [plugin] = partCodegen({
+      projectsRoot,
+      outDir,
+      target: await loadReactTarget(),
+      defaultProject: 'acme/demo'
+    })
+    await plugin!.configResolved!({ command: 'serve' })
+    /** Watcher hook of the plugin. */
+    const hotUpdate = (file: string) =>
+      (
+        plugin as unknown as {
+          readonly hotUpdate: (options: {
+            readonly file: string
+            readonly modules: readonly unknown[]
+          }) => readonly unknown[] | undefined
+        }
+      ).hotUpdate({ file, modules: [{ file }] })
+    // The refresh pushes generated scripts itself, after the sources they read.
+    expect(hotUpdate(join(outDir, 'acme', 'demo', 'pages', 'home.tsx'))).toEqual([])
+    expect(hotUpdate(join(realpathSync(outDir), 'acme', 'demo', 'wiring.ts'))).toEqual([])
+    // Project sources and generated stylesheets keep Vite's own handling.
+    expect(hotUpdate(page)).toBeUndefined()
+    expect(hotUpdate(join(dirname(dirname(page)), 'parts', 'box', 'index.tsx'))).toBeUndefined()
+    expect(hotUpdate(join(outDir, 'acme', 'demo', 'theme.css'))).toBeUndefined()
   })
 })
