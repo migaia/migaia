@@ -15,7 +15,7 @@ import { runProjectDelete } from '../metadata/effects/project-delete.ts'
 import { runProjectOpenManage } from '../metadata/effects/project-open-manage.ts'
 import { runProjectRestore } from '../metadata/effects/project-restore.ts'
 import { tConsole } from '../metadata/messages/console.ts'
-import { fetchAudit, fetchShelvedProjects } from '../metadata/resources/catalog.ts'
+import { fetchShelvedProjects } from '../metadata/resources/catalog.ts'
 
 /** Store handle over a plain record. */
 function store(state: Record<string, unknown>) {
@@ -384,15 +384,19 @@ describe('who may manage', () => {
 })
 
 describe('workspace activity', () => {
-  it("reads a workspace's own audit entries, and the whole organization's without a workspace", async () => {
-    /** Paths the relay received. */
-    const paths: string[] = []
-    vi.stubGlobal('fetch', async (url: string) => {
-      paths.push(url)
-      return new Response(JSON.stringify({ ok: true, output: { items: [] } }), { status: 200 })
+  it("lists only the workspace's own audit entries", () => {
+    /** View of workspace `shop` over audit entries of two workspaces. */
+    const view = computeWorkspaceView({
+      session: session(),
+      ui: {},
+      catalog: {
+        projects: [],
+        audit: [
+          { id: 'a1', action: 'create', workspace: 'platform', target: 'editor' },
+          { id: 'a2', action: 'create', workspace: 'shop', target: 'site' }
+        ]
+      }
     })
-    await fetchAudit({ tenant: 'acme', workspace: 'shop' })
-    await fetchAudit({ tenant: 'acme' })
-    expect(paths).toEqual(['/api/t/acme/w/shop/cmd/audit.list', '/api/t/acme/cmd/audit.list'])
+    expect(view.recentActivity.map((item) => item.id)).toEqual(['a2'])
   })
 })
