@@ -76,6 +76,32 @@ function writePage(origin: string, cookie: string, base: number, title: string):
   })
 }
 
+/** Path below the preview base and timestamp of a home page update in `msg`, if it has one. */
+function pageUpdateOf(
+  msg: Record<string, unknown>
+): { readonly path: string; readonly timestamp: number } | undefined {
+  if (msg.type !== 'update' || !Array.isArray(msg.updates)) return undefined
+  for (const update of msg.updates as { readonly path?: string; readonly timestamp?: number }[]) {
+    if (update.path?.endsWith('/pages/home.tsx') && update.timestamp !== undefined) {
+      return { path: update.path.replace(/^\/__preview/, ''), timestamp: update.timestamp }
+    }
+  }
+  return undefined
+}
+
+/** Writes the home page with banner title `title`, with no base revision. */
+function postHomeTitle(origin: string, cookie: string, title: string): Promise<Response> {
+  return fetch(`${origin}/__part/page/home`, {
+    method: 'POST',
+    headers: { cookie, origin: 'http://127.0.0.1', 'content-type': 'application/json' },
+    body: JSON.stringify({
+      id: 'home',
+      route: '/',
+      root: { id: 'home-banner', part: 'banner', props: { title } }
+    })
+  })
+}
+
 describe('EditorServer catalog Vite HMR proxy and rollback', () => {
   it('proxies /__preview/ HTTP and HMR WebSocket frames and rolls back failed catalog pushes', async () => {
     /** In-memory catalog file store (`path -> content`). */
@@ -275,6 +301,8 @@ describe('EditorServer catalog Vite HMR proxy and rollback', () => {
       ws,
       (msg) => msg.type === 'update' || msg.type === 'full-reload'
     )
+    /** Wait for the hot update of the edited page itself. */
+    const firstPageFrame = waitForWsFrame(ws, (msg) => pageUpdateOf(msg) !== undefined)
     const updatedPage = JSON.stringify({
       id: 'home',
       route: '/',
@@ -292,6 +320,30 @@ describe('EditorServer catalog Vite HMR proxy and rollback', () => {
     expect(writeRes.status).toBe(200)
     const hmrFrame = await updatePromise
     expect(hmrFrame.type).toBe('update')
+
+    // 5a. A hot update the browser fetches late, after a newer edit, still gets the page it was sent
+    // for: the editor passes the HMR client's referrer through to Vite.
+    /** Path and timestamp of the first page update. */
+    const firstUpdate = pageUpdateOf(await firstPageFrame)!
+    /** Wait for the update of the second edit. */
+    const secondFrame = waitForWsFrame(ws, (msg) => pageUpdateOf(msg) !== undefined)
+    expect((await postHomeTitle(origin, cookie, 'Second Hot Title')).status).toBe(200)
+    await secondFrame
+    /** Late fetch of the first update, as Vite's HMR client sends it. */
+    const lateFirst = await fetch(
+      `${origin}/__preview${firstUpdate.path}?t=${firstUpdate.timestamp}`,
+      {
+        headers: { cookie, referer: `${origin}/__preview/@vite/client` }
+      }
+    )
+    /** Page code the late fetch received. */
+    const lateCode = await lateFirst.text()
+    expect(lateCode).toContain('Hot Updated Title')
+    expect(lateCode).not.toContain('Second Hot Title')
+    /** Wait for the update that restores the first title. */
+    const restoredFrame = waitForWsFrame(ws, (msg) => pageUpdateOf(msg) !== undefined)
+    expect((await postHomeTitle(origin, cookie, 'Hot Updated Title')).status).toBe(200)
+    await restoredFrame
 
     // 6. Failed catalog push (409) restores pre-edit content on disk.
     rejectNextPush = true
