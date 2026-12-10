@@ -36,7 +36,7 @@ import {
 import { unitSourceAnswer, unitSourceUrl, vscodeFileUrl } from '../unit-source.ts'
 import { baseRevision, NO_OWN_PAGES, PageRevisions, readPageFiles } from './page-revisions.ts'
 import { attachDevHtmlMiddleware, type IViteDevServerLike } from './spa.ts'
-import { attachSelfImportStampMiddleware, isScriptUrl } from './self-import-stamp.ts'
+import { attachSelfImportStampMiddleware, HotVersions, isScriptUrl } from './self-import-stamp.ts'
 import { changedSources, readSourceStamps } from './source-stamps.ts'
 import { partReactRefresh } from './react-refresh.ts'
 import { injectShadcnThemeImport, partTailwind, projectUsesShadcn } from './tailwind.ts'
@@ -243,17 +243,49 @@ function invalidateWrittenModules(
 }
 
 /**
- * Pushes the hot update of each rewritten module to the connected clients. The refresh is the only
- * sender for the scripts it generates (see the plugin's `hotUpdate`): the file watcher reports a
- * write as soon as it lands, ahead of the sources the refresh pushes first, and its event can also
- * arrive late or be lost under load.
+ * Keeps in `versions` the code of script module `mod` at the hot timestamp of the update just sent
+ * for it, so a browser that fetches that update late still gets this version. A module that fails
+ * to transform keeps no version; the failure is reported, and the browser's own request reports it
+ * again through Vite.
+ */
+async function recordHotVersion(
+  server: IViteDevServerLike,
+  mod: unknown,
+  versions: HotVersions
+): Promise<void> {
+  /** Module URL and the hot timestamp of its last update. */
+  const { url, lastHMRTimestamp } = mod as {
+    readonly url?: unknown
+    readonly lastHMRTimestamp?: unknown
+  }
+  if (server.transformRequest === undefined) return
+  if (typeof url !== 'string' || !isScriptUrl(url)) return
+  if (typeof lastHMRTimestamp !== 'number' || lastHMRTimestamp <= 0) return
+  try {
+    /** Module as the browser receives it now. */
+    const result = await server.transformRequest(url)
+    if (result !== null) versions.record(url, lastHMRTimestamp, result.code)
+  } catch (error) {
+    server.config.logger.error(describeRefreshError(error))
+  }
+}
+
+/**
+ * Pushes the hot update of each rewritten module to the connected clients, keeping each pushed
+ * script version in `versions`. The refresh is the only sender for generated scripts (see the
+ * plugin's `hotUpdate`): the file watcher reports a write as soon as it lands, ahead of the sources
+ * the refresh pushes first, and its event can also arrive late or be lost under load.
  */
 async function pushWrittenModules(
   server: IViteDevServerLike | undefined,
-  modules: readonly unknown[]
+  modules: readonly unknown[],
+  versions: HotVersions
 ): Promise<void> {
   if (server?.reloadModule === undefined) return
-  for (const mod of modules) await server.reloadModule(mod)
+  for (const mod of modules) {
+    await server.reloadModule(mod)
+    await recordHotVersion(server, mod, versions)
+  }
 }
 
 /** Real path of a file that was just written, or the path itself when it cannot be resolved. */
@@ -272,6 +304,8 @@ class PartCodegenHost {
   readonly #slots = new Map<string, IProjectSlot>()
   /** Generated files a refresh wrote and pushed, by written and real path. */
   readonly #pushedOutputs = new Set<string>()
+  /** Code of the recent hot versions this host pushed, served to late requests for them. */
+  readonly hotVersions = new HotVersions()
   /** Per-slot promise chains serializing concurrent HTTP edits and file-watcher refreshes. */
   readonly #slotQueues = new Map<string, Promise<void>>()
   /** Slot ids that already have a coalesced watcher refresh waiting in `#slotQueues`. */
@@ -436,7 +470,7 @@ class PartCodegenHost {
       /** Changed sources first, so a page never reaches the browser before what it reads. */
       const pushed = [...changedSources(slot.sources, sources), ...slot.last.written]
       slot.sources = sources
-      await pushWrittenModules(server, invalidateWrittenModules(server, pushed))
+      await pushWrittenModules(server, invalidateWrittenModules(server, pushed), this.hotVersions)
       slot.lastError =
         slot.last.graph.problems.length > 0 ? slot.last.graph.problems.join('\n') : undefined
       /**
@@ -930,7 +964,7 @@ export function partCodegen(options: IPartCodegenOptions): readonly IVitePluginL
         refreshSlot: (projectId?: string) => host.refreshSlot(projectId, server),
         getSlotState: (projectId?: string) => host.getSlotState(projectId)
       })
-      attachSelfImportStampMiddleware(server)
+      attachSelfImportStampMiddleware(server, host.hotVersions)
       server.watcher.add(options.projectsRoot)
       if (existsSync(pluginsRoot)) server.watcher.add(pluginsRoot)
       server.watcher.on('change', (file) => host.handleFileChange(file, server))
