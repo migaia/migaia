@@ -2,6 +2,7 @@
 import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import { buildLinkPreview } from '../helpers/project-chrome.ts'
+import { parseMe, resolveTenantLabel } from '../helpers/shell-parse.ts'
 import { tConsole } from '../messages/console.ts'
 
 /** Supported local workspace config format options offered in Link Local Folder. */
@@ -48,13 +49,16 @@ export function computeProjectDialogsView(stores: {
   const lockedList = Array.isArray(u.syncLockedVersions)
     ? (u.syncLockedVersions as readonly string[])
     : []
-  const writableTenants = tenants
+  /** Signed-in user and organizations, for the organizations' display names. */
+  const me = parseMe(c.me)
+  const writableTenants = me.tenants
     .filter((t) => t.name !== 'Demo' && t.id !== 'demo' && t.role !== 'viewer')
     .map((t) => ({
-      id: String(t.id ?? ''),
-      label: typeof t.name === 'string' && t.name.trim() !== '' ? t.name.trim() : String(t.id ?? '')
+      id: t.id,
+      // A personal organization is stored with a name in the signup language; show it in the
+      // UI language, as the organization switcher does.
+      label: resolveTenantLabel(t, t.id, me.userDisplayName, locale)
     }))
-    .filter((t) => t.id !== '')
   const copyTenantOptions =
     writableTenants.length > 0
       ? writableTenants
@@ -85,6 +89,8 @@ export function computeProjectDialogsView(stores: {
   return {
     copyTenantOptions,
     copyWorkspaceOptions,
+    copyWorkspaceEmpty: copyWorkspaceOptions.length === 0,
+    copyNoWorkspaceText: tConsole(locale, 'project.copyNoWorkspace'),
     syncConflictRows,
     hasLockedSyncVersions: lockedList.length > 0,
     syncLockedSummary:

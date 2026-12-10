@@ -53,6 +53,8 @@ export const initialUi = {
   slugTouched: false,
   dialogNameError: '',
   dialogSlugError: '',
+  /** Copy dialog: why the target organization cannot take the copy (it has no workspace). */
+  dialogWorkspaceError: '',
   searchQuery: '',
   statusFilter: 'all',
   roleFilter: 'all',

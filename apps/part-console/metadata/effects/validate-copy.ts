@@ -27,7 +27,7 @@ export async function runValidateCopy(ctx: ICtx): Promise<void> {
     String(f.copyTargetProject ?? '').trim() ||
     (title !== '' ? deriveSlugFromTitle(title, 'copy') : '')
   if (targetWs === '') {
-    ctx.stores.ui.setField('dialogSlugError', tConsole(locale, 'workspace.nameRequired'))
+    ctx.stores.ui.setField('dialogWorkspaceError', tConsole(locale, 'project.copyNoWorkspace'))
     return
   }
   if (title === '') {
@@ -42,6 +42,7 @@ export async function runValidateCopy(ctx: ICtx): Promise<void> {
   }
   ctx.stores.ui.setField('dialogNameError', '')
   ctx.stores.ui.setField('dialogSlugError', '')
+  ctx.stores.ui.setField('dialogWorkspaceError', '')
   ctx.stores.forms.setField('copyTargetProject', slug)
 }
 

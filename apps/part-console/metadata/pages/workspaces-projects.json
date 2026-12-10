@@ -1607,7 +1607,7 @@
                               {
                                 "set": {
                                   "store": "ui",
-                                  "select": "dialogSlugError"
+                                  "select": "dialogWorkspaceError"
                                 },
                                 "value": ""
                               }
@@ -1648,7 +1648,31 @@
                               }
                             }
                           }
-                        ]
+                        ],
+                        "when": {
+                          "$not": {
+                            "derive": "project-dialogs-view",
+                            "select": "copyWorkspaceEmpty"
+                          }
+                        }
+                      },
+                      {
+                        "id": "copy-proj-ws-empty",
+                        "part": "shadcn:text",
+                        "className": "text-sm text-destructive",
+                        "when": {
+                          "derive": "project-dialogs-view",
+                          "select": "copyWorkspaceEmpty"
+                        },
+                        "data": {
+                          "testid": "copy-target-ws-empty"
+                        },
+                        "bind": {
+                          "text": {
+                            "derive": "project-dialogs-view",
+                            "select": "copyNoWorkspaceText"
+                          }
+                        }
                       },
                       {
                         "id": "copy-proj-title",

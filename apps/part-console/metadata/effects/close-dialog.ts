@@ -22,6 +22,7 @@ export async function runCloseDialog(ctx: ICtx): Promise<void> {
   if (!d || ctx.stores.ui.get().dialogBusy === true) return
   ctx.stores.ui.setField('dialogNameError', '')
   ctx.stores.ui.setField('dialogSlugError', '')
+  ctx.stores.ui.setField('dialogWorkspaceError', '')
   ctx.stores.ui.setField('dialogError', '')
   ctx.stores.ui.setField(d, false)
 }

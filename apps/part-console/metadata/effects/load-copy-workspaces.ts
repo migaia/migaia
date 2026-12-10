@@ -44,6 +44,7 @@ export async function runLoadCopyWorkspaces(ctx: ICtx): Promise<void> {
   const firstId = typeof list[0]?.id === 'string' ? list[0].id : ''
   ctx.stores.forms.setField('copyTargetWorkspace', firstId)
   ctx.stores.ui.setField('dialogSlugError', '')
+  ctx.stores.ui.setField('dialogWorkspaceError', '')
 }
 
 export default defineEffect({

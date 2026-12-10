@@ -34,7 +34,12 @@ export async function runCopyProject(ctx: ICtx): Promise<void> {
   const s = ctx.stores.session.get()
   const f = ctx.stores.forms.get()
   const u = ctx.stores.ui.get()
-  if (String(u.dialogNameError ?? '') !== '' || String(u.dialogSlugError ?? '') !== '') return
+  if (
+    String(u.dialogNameError ?? '') !== '' ||
+    String(u.dialogSlugError ?? '') !== '' ||
+    String(u.dialogWorkspaceError ?? '') !== ''
+  )
+    return
   const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
   const coords = routeCoordsFromLocation()
   const sourceTenant = String(coords.tenant || s.activeTenant || '')

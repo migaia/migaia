@@ -24,6 +24,7 @@ export async function runCloseDialogIfOk(ctx: ICtx): Promise<void> {
   if (
     String(u.dialogNameError ?? '').trim() === '' &&
     String(u.dialogSlugError ?? '').trim() === '' &&
+    String(u.dialogWorkspaceError ?? '').trim() === '' &&
     String(u.dialogError ?? '').trim() === ''
   )
     ctx.stores.ui.setField(d, false)

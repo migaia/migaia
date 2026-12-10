@@ -12,6 +12,7 @@ export const consoleMessages = {
     'project.copySlugLabel': '目标项目标识',
     'project.copyTargetOrgLabel': '目标组织',
     'project.copyTargetWsLabel': '目标工作区',
+    'project.copyNoWorkspace': '这个组织还没有工作区。请先在组织里创建一个工作区，或选择其他组织。',
     'project.scopeLabel': '包作用域',
     'project.scopePlaceholder': '例如：acme',
     'auth.logoutBtn': '退出登录',
@@ -807,6 +808,8 @@ export const consoleMessages = {
     'project.copySlugLabel': 'Target project id',
     'project.copyTargetOrgLabel': 'Target organization',
     'project.copyTargetWsLabel': 'Target workspace',
+    'project.copyNoWorkspace':
+      'This organization has no workspace yet. Create one in the organization first, or pick another organization.',
     'project.scopeLabel': 'Package scope',
     'project.scopePlaceholder': 'e.g. my-org',
     'auth.logoutBtn': 'Sign out',
