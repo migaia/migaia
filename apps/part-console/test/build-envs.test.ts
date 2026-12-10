@@ -77,6 +77,27 @@ describe('delivery pipeline', () => {
   })
 })
 
+describe('staging app link', () => {
+  it('offers the staging app only once a build serves staging', () => {
+    /** Session of the project page. */
+    const session = {
+      locale: 'en',
+      activeTenant: 'acme',
+      activeWorkspace: 'shop',
+      activeProject: 'site'
+    }
+    /** A project copied a moment ago: no build yet, so staging has nothing to serve. */
+    const fresh = computeProjectView({ session, catalog: { builds: [] } })
+    expect([fresh.hasDevApp, fresh.devAppHref]).toEqual([false, ''])
+    /** The same project once a build serves staging. */
+    const staged = computeProjectView({ session, catalog: { builds: BUILDS } })
+    expect([staged.hasDevApp, staged.devAppHref]).toEqual([
+      true,
+      '/api/t/acme/w/shop/p/site/envs/staging/'
+    ])
+  })
+})
+
 describe('build table', () => {
   it('names every environment of a build, or says it is in none', () => {
     /** Table view. */
