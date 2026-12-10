@@ -149,6 +149,26 @@ async function clickPreviewNode(frame: Frame, id: string): Promise<void> {
   else await button.click()
 }
 
+/**
+ * Presses preview node `id`, waits for the one dialog it opens, reads its text and cancels it, so
+ * the next press starts from a closed dialog. Returns the dialog text.
+ */
+async function openedDialogText(frame: Frame, id: string): Promise<string> {
+  await clickPreviewNode(frame, id)
+  await expect.poll(() => visibleOverlays(frame), { timeout: 10_000 }).toBe(1)
+  /** Dialog the press opened. */
+  const dialog = frame.locator('[role="dialog"], [role="alertdialog"]').first()
+  /** Text of that dialog. */
+  const text = (await dialog.textContent()) ?? ''
+  await dialog
+    .locator('button')
+    .filter({ hasText: /Cancel|取消/ })
+    .first()
+    .click()
+  await expect.poll(() => visibleOverlays(frame), { timeout: 10_000 }).toBe(0)
+  return text
+}
+
 describe('A09 editor depth (phase 3b)', () => {
   it('edits route, guards, title, description, layout, stores and on-mount in one page panel', async () => {
     const page = await openCopy()
@@ -281,13 +301,11 @@ describe('A09 editor depth (phase 3b)', () => {
       .toBe('dialog')
 
     const frame = previewFrame(page)
-    await clickPreviewNode(frame, 'show-paid')
-    await expect.poll(() => visibleOverlays(frame), { timeout: 10_000 }).toBe(1)
-    expect(
-      await frame.evaluate(
-        () => document.querySelector('[role="dialog"], [role="alertdialog"]')?.textContent ?? ''
-      )
-    ).toContain('确认筛选')
+    // The preview applies the edits as hot updates, after the editor shows them: press until the
+    // dialog the edited chain opens carries the edited title.
+    await expect
+      .poll(() => openedDialogText(frame, 'show-paid'), { timeout: 20_000 })
+      .toContain('确认筛选')
   }, 180_000)
 
   it('edits an effect inline with its generated types, saves live and refuses broken source', async () => {
