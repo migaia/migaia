@@ -239,6 +239,28 @@ describe('console metadata helper and derive regressions', () => {
     expect(ui.get('dialogSlugError') ?? '').toBe('')
   })
 
+  it("never offers the source organization's workspaces for another target", () => {
+    /** Copy dialog of an own project, the target organization listing no workspace. */
+    const view = computeProjectDialogsView({
+      session: { locale: 'en', activeTenant: 't1', activeWorkspace: 'shop' },
+      ui: {},
+      catalog: {
+        me: {
+          output: {
+            user: { id: 'u1', displayName: 'Lin' },
+            tenants: [
+              { id: 't1', name: 'Lin Org', kind: 'team', role: 'owner' },
+              { id: 't2', name: 'Other Org', kind: 'team', role: 'owner' }
+            ]
+          }
+        },
+        workspaces: [{ id: 'shop', title: 'Shop' }],
+        copyTargetWorkspaces: []
+      }
+    })
+    expect([view.copyWorkspaceOptions, view.copyWorkspaceEmpty]).toEqual([[], true])
+  })
+
   it('lists only accepted actions with a known verb as recent activity', () => {
     /** Audit page with a refused read, an unlisted command and a publish. */
     const audit = [
