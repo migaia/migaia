@@ -1,7 +1,9 @@
 /** Pure audit-sentence formatter resolving actor/target names via `messages/console.ts`. */
 import { defineHelper } from '@migaia/part-host'
 import { formatMessage } from '@migaia/part-runtime'
+import type { ITianshuActivityItem } from '@migaia/part-plugin-shadcn'
 import { resolveAuditVerbKey } from './audit-verbs.ts'
+import { formatRelativeTime } from './format.ts'
 import { tConsole } from '../messages/console.ts'
 
 /** Normalized audit record shape accepted by `formatAuditSentence`. */
@@ -54,6 +56,28 @@ export function formatAuditSentence(
   return target !== ''
     ? formatMessage(tConsole(locale, 'audit.sentenceWithTarget'), { actor, verb, target })
     : formatMessage(tConsole(locale, 'audit.sentence'), { actor, verb })
+}
+
+/**
+ * One recent-activity row of an audit record: its sentence, relative time, and an accent on the
+ * newest row. `idPrefix` names rows of records without an id.
+ */
+export function auditActivityItem(
+  rec: Readonly<Record<string, unknown>>,
+  i: number,
+  idPrefix: string,
+  locale: string,
+  nameLookup: ReadonlyMap<string, string>
+): ITianshuActivityItem {
+  return {
+    id: typeof rec.id === 'string' ? rec.id : `${idPrefix}-${i}`,
+    title: formatAuditSentence(rec as IAuditSentenceEntry, locale, nameLookup),
+    when: formatRelativeTime(
+      (rec.createdAt ?? rec.at ?? rec.timestamp) as string | number | undefined,
+      locale
+    ).relative,
+    tone: i === 0 ? 'accent' : undefined
+  }
 }
 
 export default defineHelper({})

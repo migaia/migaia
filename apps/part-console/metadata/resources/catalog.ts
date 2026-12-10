@@ -2,6 +2,7 @@ import { hashBytes, readTsFailure, TsHeader } from '@migaia/part-contract'
 import { TenantRole } from '@migaia/part-contract/commands'
 import { defineResource } from '@migaia/part-host'
 import { navigateTo, readLastTenant } from '../helpers/nav.ts'
+import { WEEK_BUILDS_PAGE } from '../helpers/org-summary.ts'
 import { ProjectShelf } from '../helpers/project-shelf.ts'
 
 /** Public auth endpoints whose 401 responses should stay on the auth form instead of redirecting. */
@@ -510,12 +511,6 @@ export async function fetchAudit(params?: {
 
 /** Length of the overview's "builds this week" window: seven days, in milliseconds. */
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
-
-/**
- * Largest audit page the service returns (the paged-command limit): the builds count stops here and
- * the overview shows it as a lower bound.
- */
-export const WEEK_BUILDS_PAGE = 200
 
 /**
  * Lists the organization's build audit entries of the last seven days (`audit.list` filtered by

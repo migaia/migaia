@@ -9,24 +9,9 @@ import {
 import { parseConsoleRoute } from './client-title.ts'
 import { linkTokenOf, RESET_PAGE } from './link-token.ts'
 import { navigateTo, saveLastTenant } from './nav.ts'
+import { PROFILE_READER_KEYS, TENANT_READER_KEYS } from './reader-keys.ts'
 
 export type { IConsoleSyncFetchers, IConsoleSyncReader, IConsoleSyncStore }
-
-/** Tenant-level catalog reader keys refreshed on tenant and platform routes. */
-const TENANT_READER_KEYS: readonly string[] = [
-  'workspaces',
-  'projects',
-  'shelvedProjects',
-  'audit',
-  'weekBuilds',
-  'members',
-  'invites',
-  'presets',
-  'governance'
-]
-
-/** Profile page reader keys (a fixed set of three): mail outbox, sessions and personal tokens. */
-const PROFILE_READER_KEYS = ['outbox', 'sessions', 'personalTokens'] as const
 
 /** Session fields (a fixed set of two) holding the outcome of the last action: toast and banner. */
 const OUTCOME_KEYS = ['statusMessage', 'errorMessage'] as const

@@ -51,4 +51,20 @@ export function buildOrgMatrix(orgSummary: unknown, locale: string) {
   return { rows: raw.map((k, i) => projectOrgMatrixRow(k, i, locale)) }
 }
 
+/**
+ * Largest audit page the service returns (the paged-command limit): the overview's builds count
+ * stops here and shows as a lower bound. `fetchWeekBuilds` asks for this page size.
+ */
+export const WEEK_BUILDS_PAGE = 200
+
+/**
+ * Overview builds stat: accepted builds among the week's build audit entries, `200+` on a full
+ * page.
+ */
+export function weekBuildsStat(raw: unknown): string {
+  const entries = Array.isArray(raw) ? (raw as readonly Record<string, unknown>[]) : []
+  if (entries.length >= WEEK_BUILDS_PAGE) return `${WEEK_BUILDS_PAGE}+`
+  return String(entries.filter((rec) => rec.outcome === undefined || rec.outcome === 'ok').length)
+}
+
 export default defineHelper({})
