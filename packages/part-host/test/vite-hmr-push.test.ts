@@ -3,9 +3,9 @@
  * written module itself instead of waiting for the file watcher to notice the write. Under load the
  * watcher event can arrive late or not at all, and the preview then keeps showing the old page.
  */
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { IGenerateTarget } from '../src/emit/index.ts'
@@ -126,5 +126,47 @@ describe('codegen hot update push', () => {
     )
     await refreshSlot!()
     expect(server.reloaded.some((file) => file.endsWith('home.tsx'))).toBe(true)
+  })
+
+  it('hot-reloads a changed project source before the pages generated from it', async () => {
+    /** Project roots. */
+    const { projectsRoot, page, outDir } = createProject()
+    /** Refresh control the plugin hands out. */
+    let refreshSlot: ((projectId?: string) => Promise<void>) | undefined
+    /** Codegen plugin under test. */
+    const [plugin] = partCodegen({
+      projectsRoot,
+      outDir,
+      target: await loadReactTarget(),
+      defaultProject: 'acme/demo',
+      onHostReady: (controller) => {
+        refreshSlot = controller.refreshSlot
+      }
+    })
+    await plugin!.configResolved!({ command: 'serve' })
+    /** Server the plugin is configured with. */
+    const server = new FakeDevServer()
+    plugin!.configureServer!(server as never)
+    await refreshSlot!()
+    server.reloaded.splice(0)
+    // One edit writes a source the page reads and the page itself, as a message edit does.
+    /** Part source the generated page imports. */
+    const part = join(dirname(dirname(page)), 'parts', 'box', 'index.tsx')
+    writeFileSync(part, `${readFileSync(part, 'utf8')}// edited\n`)
+    writeFileSync(
+      page,
+      JSON.stringify({
+        id: 'home',
+        route: '/',
+        root: { id: 'box', part: 'box', props: { title: 'Edited' } }
+      })
+    )
+    await refreshSlot!()
+    /** Position of the part source among the reloads. */
+    const partAt = server.reloaded.indexOf(part)
+    /** Position of the generated page among the reloads. */
+    const pageAt = server.reloaded.findIndex((file) => file.endsWith('home.tsx'))
+    expect(partAt).toBeGreaterThanOrEqual(0)
+    expect(pageAt).toBeGreaterThan(partAt)
   })
 })
