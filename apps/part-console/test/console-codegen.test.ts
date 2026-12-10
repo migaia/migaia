@@ -229,6 +229,11 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
       '/t/:tenant/w/:workspace/p/:project'
     )
     expect(emittedBySuffix(result.files, '/app.tsx')).toContain('/invite/:token')
+    // The bare address leads to the organization picker (which sends a signed-out visitor to sign
+    // in), never to account creation.
+    expect(emittedBySuffix(result.files, '/app.tsx')).toMatch(
+      /path: ["']\/["'], redirect: ["']\/select-tenant["']/
+    )
     expect(emittedBySuffix(result.files, '/wiring.ts')).toContain('store_session')
     const bootTs = emittedBySuffix(result.files, '/boot.ts')
     expect(bootTs).toContain('export function bootApp(): void')
