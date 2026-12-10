@@ -23,6 +23,9 @@ const REPO_ROOT = resolve(import.meta.dirname, '../../..')
 /** Node require rooted at the workspace root package.json. */
 const rootRequire = createRequire(join(REPO_ROOT, 'package.json'))
 
+/** Hot timestamp older than any written during a test; Vite reads a 13-digit `t` as one. */
+const OLDER_STAMP = 1000000000000
+
 /** Temporary directories removed after each test. */
 const temps: string[] = []
 
@@ -592,4 +595,58 @@ describe('dev incremental codegen and HMR state preservation', () => {
       await server.close()
     }
   }, 30000)
+  it('serves an older hot version that imports itself, not a newer version', async () => {
+    const { ws, projectsRoot, projRoot, outDir } = createTwoPageWorkspace()
+    const reactTarget = await loadReactTarget()
+    /** Root Vite module. */
+    const vite = rootRequire('vite') as {
+      readonly createServer: (config: Record<string, unknown>) => Promise<{
+        listen: (port?: number) => Promise<void>
+        close: () => Promise<void>
+        resolvedUrls: { readonly local: readonly string[] } | null
+      }>
+    }
+    /** Real workspace path, so Vite serves the generated files without a symlinked root. */
+    const root = realpathSync(ws)
+    /** Vite dev server hosting `partCodegen` and React Fast Refresh. */
+    const server = await vite.createServer({
+      root,
+      logLevel: 'silent',
+      server: { port: 0, strictPort: false, fs: { allow: [REPO_ROOT, root] } },
+      plugins: [partCodegen({ projectsRoot, outDir, target: reactTarget })],
+      resolve: { alias: buildTestViteAliases() }
+    })
+    try {
+      await server.listen()
+      /** Generated home page module URL. */
+      const pageUrl = `${server.resolvedUrls?.local[0]}.generated/acme/demo/pages/home.tsx`
+      expect(await (await fetch(pageUrl)).text()).toContain('Initial Title')
+      // A hot edit gives the page a hot timestamp newer than the version requested below.
+      writeFileSync(
+        join(projRoot, 'pages', 'home.json'),
+        JSON.stringify({
+          id: 'home',
+          route: '/',
+          root: {
+            id: 'home-box',
+            part: 'counter-box',
+            props: { title: 'Hot Updated Title' },
+            bind: { count: { store: 'counter', select: 'count' } },
+            on: { inc: 'inc' }
+          }
+        })
+      )
+      await expect
+        .poll(async () => (await fetch(pageUrl)).text(), { timeout: 10_000 })
+        .toContain('Hot Updated Title')
+      /** An older hot version, as the browser fetches it for an update still queued. */
+      const older = await (await fetch(`${pageUrl}?t=${OLDER_STAMP}`)).text()
+      /** Every stamped import of the page itself inside that version. */
+      const selfImports = older.match(/"[^"]*\/pages\/home\.tsx\?t=\d+"/g) ?? []
+      expect(selfImports.length).toBeGreaterThan(0)
+      for (const spec of selfImports) expect(spec).toContain(`home.tsx?t=${OLDER_STAMP}"`)
+    } finally {
+      await server.close()
+    }
+  }, 60_000)
 })
