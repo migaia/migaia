@@ -8,7 +8,9 @@
  * - Verifies a newly signed-up dev user automatically sees `Demo` with read-only access (200 on
  *   project map / builds / copy to personal tenant; 403 on write to `Demo`).
  */
-import { resolve } from 'node:path'
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { basename, join, resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { seedDemoCatalog } from '@migaia/partom-cli'
 import type { IProjectMapResponse } from '../src/project-map.ts'
@@ -32,8 +34,44 @@ function createLocalFetch(h: Harness): typeof fetch {
   }) as typeof fetch
 }
 
+/** Temporary repository roots removed after each test. */
+const roots: string[] = []
+
+/** Directories the seed reads from the repository root. */
+const DEMO_SOURCE_DIRS = [
+  'examples/ui-lib',
+  'examples/product-admin',
+  'examples/orders-app',
+  'examples/presets',
+  'apps/part-editor/metadata'
+] as const
+
+/** Generated output and installed packages never belong in a Demo source copy. */
+const SKIPPED_COPY_DIRS: ReadonlySet<string> = new Set([
+  'node_modules',
+  '.generated',
+  '.part',
+  'dist'
+])
+
+/**
+ * Copy the Demo sources into a fresh directory so a test can change one without touching the
+ * repository.
+ */
+function copyDemoSources(): string {
+  const root = mkdtempSync(join(tmpdir(), 'demo-seed-root-'))
+  roots.push(root)
+  for (const dir of DEMO_SOURCE_DIRS)
+    cpSync(join(REPO_ROOT, dir), join(root, dir), {
+      recursive: true,
+      filter: (src) => !SKIPPED_COPY_DIRS.has(basename(src))
+    })
+  return root
+}
+
 afterEach(async () => {
   for (const h of open.splice(0)) await h.close()
+  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true })
 })
 
 describe('Demo tenant seeding via partom push + dev read-only access', () => {
@@ -285,4 +323,28 @@ describe('Demo tenant seeding via partom push + dev read-only access', () => {
     )
     expect(copyRes.status).toBe(200)
   }, 60_000)
+
+  it('publishes a changed example again when an existing Demo is seeded on restart', async () => {
+    /** Dev-mode catalog harness backed by in-process `CatalogService`. */
+    const h = await Harness.open({ catalogFacts: true, dev: true })
+    open.push(h)
+    /** In-process `fetch` adapter for this harness. */
+    const localFetch = createLocalFetch(h)
+    /** Repository copy whose orders example this test edits between the two seeds. */
+    const repoRoot = copyDemoSources()
+    const seed = { serviceUrl: SERVICE, origin: CONSOLE, repoRoot, fetchImpl: localFetch }
+
+    const first = await seedDemoCatalog(seed)
+    const store = join(repoRoot, 'examples/orders-app/stores/orders.ts')
+    writeFileSync(store, `${readFileSync(store, 'utf8')}\n// Edited after the first seed.\n`)
+    const second = await seedDemoCatalog(seed)
+
+    const before = first.projects.find((p) => p.project === 'orders-app')
+    const after = second.projects.find((p) => p.project === 'orders-app')
+    expect(after?.rev).toBeGreaterThan(before?.rev ?? 0)
+    expect(after?.buildId).not.toBe(before?.buildId)
+    const untouched = (list: typeof first.projects) =>
+      list.filter((p) => p.project !== 'orders-app').map((p) => [p.project, p.rev, p.buildId])
+    expect(untouched(second.projects)).toEqual(untouched(first.projects))
+  }, 120_000)
 })
