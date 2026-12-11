@@ -230,37 +230,6 @@ importers:
         specifier: 2.9.0
         version: 2.9.0
 
-  apps/part-service:
-    dependencies:
-      '@migaia/log-host':
-        specifier: workspace:^
-        version: link:../../packages/log-host
-      '@migaia/part-contract':
-        specifier: workspace:^
-        version: link:../../packages/part-contract
-      '@migaia/part-host':
-        specifier: workspace:^
-        version: link:../../packages/part-host
-      '@migaia/partom-cli':
-        specifier: workspace:^
-        version: link:../../packages/partom-cli
-      '@migaia/storage-host':
-        specifier: workspace:^
-        version: link:../../packages/storage-host
-      '@migaia/storage-plugin-sqlite':
-        specifier: workspace:^
-        version: link:../../packages/storage-plugin-sqlite
-    devDependencies:
-      '@types/bun':
-        specifier: 1.4.4
-        version: 1.4.4
-      typescript:
-        specifier: ^7.0.2
-        version: 7.0.2
-      vitest:
-        specifier: 4.1.12
-        version: 4.1.12(@types/node@24.13.2)(@vitest/browser-playwright@4.1.12)(@vitest/coverage-v8@4.1.12)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.13.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0))
-
   apps/part-console:
     dependencies:
       '@migaia/part-contract':
@@ -324,12 +293,12 @@ importers:
         specifier: ^19.0.0
         version: 19.2.7(react@19.2.7)
     devDependencies:
-      '@migaia/part-service':
-        specifier: workspace:^
-        version: link:../part-service
       '@migaia/part-editor':
         specifier: workspace:^
         version: link:../part-editor
+      '@migaia/part-service':
+        specifier: workspace:^
+        version: link:../part-service
       '@types/bun':
         specifier: 1.4.4
         version: 1.4.4
@@ -406,12 +375,12 @@ importers:
         specifier: ^19.0.0
         version: 19.2.7(react@19.2.7)
     devDependencies:
-      '@migaia/part-service':
-        specifier: workspace:^
-        version: link:../part-service
       '@migaia/part-plugin-chart':
         specifier: workspace:^
         version: link:../../packages/part-plugin-chart
+      '@migaia/part-service':
+        specifier: workspace:^
+        version: link:../part-service
       '@migaia/partom-cli':
         specifier: workspace:^
         version: link:../../packages/partom-cli
@@ -463,6 +432,37 @@ importers:
       vega-lite:
         specifier: ^6.5.0
         version: 6.5.0(vega@6.4.0)
+      vitest:
+        specifier: 4.1.12
+        version: 4.1.12(@types/node@24.13.2)(@vitest/browser-playwright@4.1.12)(@vitest/coverage-v8@4.1.12)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.13.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0))
+
+  apps/part-service:
+    dependencies:
+      '@migaia/log-host':
+        specifier: workspace:^
+        version: link:../../packages/log-host
+      '@migaia/part-contract':
+        specifier: workspace:^
+        version: link:../../packages/part-contract
+      '@migaia/part-host':
+        specifier: workspace:^
+        version: link:../../packages/part-host
+      '@migaia/partom-cli':
+        specifier: workspace:^
+        version: link:../../packages/partom-cli
+      '@migaia/storage-host':
+        specifier: workspace:^
+        version: link:../../packages/storage-host
+      '@migaia/storage-plugin-sqlite':
+        specifier: workspace:^
+        version: link:../../packages/storage-plugin-sqlite
+    devDependencies:
+      '@types/bun':
+        specifier: 1.4.4
+        version: 1.4.4
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
       vitest:
         specifier: 4.1.12
         version: 4.1.12(@types/node@24.13.2)(@vitest/browser-playwright@4.1.12)(@vitest/coverage-v8@4.1.12)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.13.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0))
@@ -1174,6 +1174,9 @@ importers:
       '@types/react-dom':
         specifier: ^19.0.0
         version: 19.2.4(@types/react@19.2.18)
+      jsdom:
+        specifier: 29.1.1
+        version: 29.1.1
       react:
         specifier: ^19.0.0
         version: 19.2.7
