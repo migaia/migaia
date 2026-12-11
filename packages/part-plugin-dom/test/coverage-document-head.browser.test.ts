@@ -167,6 +167,36 @@ describe('applyDocumentHead', () => {
   })
 })
 
+describe('applyDocumentHead title owners', () => {
+  it('keeps $ sequences of the title text in a %s template', () => {
+    const dispose = applyDocumentHead({ title: 'Price $$ and $&', titleTemplate: '%s | Shop' })
+    expect(document.title).toBe('Price $$ and $& | Shop')
+    dispose()
+  })
+
+  it('keeps the newest title when an older mount unmounts first, and restores the original last', () => {
+    document.title = 'Original'
+    // A route change mounts the next page before the previous one unmounts.
+    const disposeA = applyDocumentHead({ title: 'Page A' })
+    const disposeB = applyDocumentHead({ title: 'Page B' })
+    disposeA()
+    expect(document.title).toBe('Page B')
+    expect(document.head.querySelectorAll('title')).toHaveLength(1)
+    disposeB()
+    expect(document.title).toBe('Original')
+  })
+
+  it('shows the previous mount again when the newest unmounts first', () => {
+    document.title = 'Original'
+    const disposeA = applyDocumentHead({ title: 'Page A' })
+    const disposeB = applyDocumentHead({ title: 'Page B' })
+    disposeB()
+    expect(document.title).toBe('Page A')
+    disposeA()
+    expect(document.title).toBe('Original')
+  })
+})
+
 describe('formatDocumentTitle', () => {
   it('handles empty brands, %s templates, empty subjects and custom separators', () => {
     expect(formatDocumentTitle(' Orders ')).toBe('Orders')
@@ -175,6 +205,8 @@ describe('formatDocumentTitle', () => {
     expect(formatDocumentTitle('', '%s | Shop')).toBe('| Shop')
     expect(formatDocumentTitle('', 'Shop')).toBe('Shop')
     expect(formatDocumentTitle('Orders', 'Shop', ' - ')).toBe('Orders - Shop')
+    // `$` sequences in the subject are text, not replacement patterns.
+    expect(formatDocumentTitle('Save $& Exit $$', '%s | Shop')).toBe('Save $& Exit $$ | Shop')
   })
 })
 
