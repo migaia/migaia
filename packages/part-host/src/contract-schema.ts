@@ -19,18 +19,20 @@ import { unitKey, type IProject } from './scan.ts'
 
 /**
  * Prop value types an event payload may name directly (`eventPayloads: { change: 'string' }`); any
- * other string payload names a model.
+ * other string payload names a model. Keyed by `IPropType` so a new prop type cannot be missed.
  */
-const PRIMITIVE_PAYLOAD_TYPES: ReadonlySet<string> = new Set<IPropType>([
-  'string',
-  'number',
-  'boolean',
-  'array',
-  'object',
-  'columns',
-  'resource',
-  'any'
-])
+const PRIMITIVE_PAYLOAD_TYPES: ReadonlySet<string> = new Set(
+  Object.keys({
+    string: true,
+    number: true,
+    boolean: true,
+    array: true,
+    object: true,
+    columns: true,
+    resource: true,
+    any: true
+  } satisfies Record<IPropType, true>)
+)
 
 /** True when a string event payload names a prop value type rather than a model. */
 function isPrimitivePayload(payload: string): payload is IPropType {
