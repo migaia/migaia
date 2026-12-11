@@ -157,16 +157,20 @@ export function applyDocumentHead(spec: IRuntimeDocumentSpec): () => void {
           ? spec.titleTemplate.replace('%s', rawText)
           : `${rawText}${spec.titleTemplate}`
         : rawText
+    /**
+     * True when the page had no `<title>`: setting `document.title` then creates one, owned by this
+     * mount.
+     */
+    const createsTitle = headEl.querySelector('title') === null
     document.title = text
-    if (typeof spec.title !== 'string') {
-      let titleEl = headEl.querySelector('title')
-      if (titleEl === null) {
-        titleEl = document.createElement('title')
-        titleEl.textContent = text
-        headEl.appendChild(titleEl)
+    /** The `<title>` now carrying `text`. */
+    const titleEl = headEl.querySelector('title')
+    if (titleEl !== null) {
+      if (createsTitle) {
         createdElements.push(titleEl)
+        prevTitle = undefined
       }
-      applyTagAttrs(titleEl, spec.title, restores)
+      if (typeof spec.title !== 'string') applyTagAttrs(titleEl, spec.title, restores)
     }
   }
 
