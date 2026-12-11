@@ -23,7 +23,7 @@ export const MAX_FUNCTION_CODE_LINES = 150
 /** Directories skipped during recursive source structure scans. */
 const SKIP_DIRS = new Set(['node_modules', '.generated', 'dist', 'dist-handwritten', '.git'])
 /** Lines containing only closing brackets, parentheses, commas, or semicolons. */
-const CLOSING_PUNCT_ONLY = /^[\s})],;]+$/
+const CLOSING_PUNCT_ONLY = /^[\s})\],;]+$/
 /** React component wrapper callees recognized on top-level uppercase declarations. */
 const COMPONENT_WRAPPERS = new Set(['memo', 'forwardRef'])
 /** React component base classes recognized on top-level uppercase class declarations. */

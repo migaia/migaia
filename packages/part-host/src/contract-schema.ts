@@ -10,11 +10,32 @@ import {
   resourceOpKind,
   streamTransportOf,
   type IModelFieldSpec,
-  type IPropSpec
+  type IPropSpec,
+  type IPropType
 } from './define.ts'
 import { resolveAddressOrThrow } from './find.ts'
 import type { IGraph } from './graph-types.ts'
 import { unitKey, type IProject } from './scan.ts'
+
+/**
+ * Prop value types an event payload may name directly (`eventPayloads: { change: 'string' }`); any
+ * other string payload names a model.
+ */
+const PRIMITIVE_PAYLOAD_TYPES: ReadonlySet<string> = new Set<IPropType>([
+  'string',
+  'number',
+  'boolean',
+  'array',
+  'object',
+  'columns',
+  'resource',
+  'any'
+])
+
+/** True when a string event payload names a prop value type rather than a model. */
+function isPrimitivePayload(payload: string): payload is IPropType {
+  return PRIMITIVE_PAYLOAD_TYPES.has(payload)
+}
 
 /** Converts one `IModelFieldSpec` into a JSON Schema property object. */
 function modelFieldToJsonSchema(spec: IModelFieldSpec): Record<string, unknown> {
@@ -115,7 +136,7 @@ export function buildUnitContractSchema(
       eventSchemas[ev] =
         payload === undefined
           ? {}
-          : typeof payload === 'string'
+          : typeof payload === 'string' && !isPrimitivePayload(payload)
             ? modelIdToJsonSchema(project, payload)
             : propSpecToJsonSchema(project, payload)
     }

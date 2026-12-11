@@ -40,7 +40,8 @@ function makePartWithCodeLines(name: string, targetCodeLines: number): string {
     '  let total = 0'
   ]
   const footer = ['  return <div data-total={total}>{props.label}</div>', '}']
-  const fillerCount = Math.max(0, targetCodeLines - (header.length + footer.length))
+  // The closing `}` of the footer is not a code line.
+  const fillerCount = Math.max(0, targetCodeLines - (header.length + footer.length - 1))
   const filler: string[] = []
   for (let i = 0; i < fillerCount; i += 1) filler.push(`  total += ${i}`)
   return [...header, ...filler, ...footer].join('\n')
@@ -55,7 +56,8 @@ function makeHelperWithCodeLines(targetCodeLines: number): string {
     '  let acc = seed'
   ]
   const footer = ['  return acc', '}']
-  const fillerCount = Math.max(0, targetCodeLines - (header.length + footer.length))
+  // The closing `}` of the footer is not a code line.
+  const fillerCount = Math.max(0, targetCodeLines - (header.length + footer.length - 1))
   const filler: string[] = []
   for (let i = 0; i < fillerCount; i += 1) filler.push(`  acc += ${i}`)
   return [...header, ...filler, ...footer].join('\n')

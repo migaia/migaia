@@ -204,16 +204,17 @@ export default defineEffect({
     mkdirSync(effectsDir, { recursive: true })
     mkdirSync(derivesDir, { recursive: true })
 
-    // Exactly 150 code lines (10 boilerplate code lines + 140 body lines) -> PASS.
+    // Exactly 150 code lines (8 boilerplate code lines + 142 body lines; closing `}` and `})` lines
+    // are not code) -> PASS.
     writeFileSync(
       join(effectsDir, 'exact-limit.ts'),
-      buildEffectWithCodeLines('runExactLimit', MAX_UNIT_CODE_LINES - 10),
+      buildEffectWithCodeLines('runExactLimit', MAX_UNIT_CODE_LINES - 8),
       'utf8'
     )
     // 151 code lines -> FAIL UNIT_TOO_LARGE.
     writeFileSync(
       join(effectsDir, 'over-limit.ts'),
-      buildEffectWithCodeLines('runOverLimit', MAX_UNIT_CODE_LINES - 9),
+      buildEffectWithCodeLines('runOverLimit', MAX_UNIT_CODE_LINES - 7),
       'utf8'
     )
     // Derive with <= 150 code lines -> PASS.

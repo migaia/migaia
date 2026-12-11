@@ -71,7 +71,7 @@ export function extractNodeSnippet(generated: string, nodeId: string): string {
     const endFn = end >= 0 ? end + 3 : generated.indexOf('\n\n', nodeStart)
     /** Start of hoisted constants preceding the node comment. */
     const hoistedStart = generated.lastIndexOf('\n\n', nodeStart)
-    return generated.slice(hoistedStart + 2, endFn > 0 ? endFn : undefined)
+    return generated.slice(hoistedStart < 0 ? 0 : hoistedStart + 2, endFn > 0 ? endFn : undefined)
   }
   if (tplStart >= 0) {
     /** Line after the template comment header. */
