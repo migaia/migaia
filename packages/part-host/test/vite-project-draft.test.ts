@@ -21,7 +21,9 @@ afterEach(() => {
 /** Target that writes one file naming the project, so a regeneration is visible on disk. */
 const target: IGenerateTarget = {
   name: 'probe',
-  emit: (project) => ({ files: [{ path: 'probe.txt', contents: String(project.root) }] })
+  emit: (project: { readonly root: string }) => ({
+    files: [{ path: 'probe.txt', contents: project.root }]
+  })
 } as unknown as IGenerateTarget
 
 /** Projects root with one finished project and one folder still missing its manifest. */
