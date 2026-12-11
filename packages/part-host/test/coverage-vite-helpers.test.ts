@@ -109,6 +109,10 @@ describe('vite http helpers', () => {
       'const hoisted = 1\n/** node "card" */\nconst Node_card = memo(() => {\n  return null\n})'
     )
     expect(extractNodeSnippet(generated, 'missing')).toBe('')
+    // A node comment at the very start of the file keeps its first character.
+    expect(
+      extractNodeSnippet('/** node "first" */\nfunction Node_first() { return null }', 'first')
+    ).toBe('/** node "first" */\nfunction Node_first() { return null }')
     expect(extractNodeSnippet(generated, 'row')).toBe(
       '/** template "row" */\nconst Tpl_row = () => null'
     )

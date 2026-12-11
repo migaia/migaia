@@ -81,6 +81,16 @@ describe('classifyCodeLines', () => {
     expect(countCodeLines(source)).toBe(4)
   })
 
+  it('does not count lines holding only closing brackets', () => {
+    expect(
+      countCodeLines(
+        ['function f() {', '  run()', '}', 'g(() => {', '  run()', '})', 'h([', '  1', ']);'].join(
+          '\n'
+        )
+      )
+    ).toBe(6)
+  })
+
   it('treats a line starting with * followed by code as code', () => {
     expect(classifyCodeLines('*x = 1')).toEqual([true])
   })

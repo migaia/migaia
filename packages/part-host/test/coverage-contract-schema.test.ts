@@ -31,7 +31,7 @@ async function schemaProject(): Promise<IProject> {
   /** Project root. */
   const root = flowProject({
     'models/profile.ts': PROFILE_MODEL,
-    'parts/card/index.tsx': `import { definePart } from '@migaia/part-host'\nexport default definePart({ component: 'Card', props: { title: 'string', size: { type: 'enum', options: ['s', 'l'] } }, events: ['pick', 'save', 'close'], eventPayloads: { pick: { type: 'arrayOf', item: 'number' }, save: 'profile' } })\nexport function Card() { return null }\n`,
+    'parts/card/index.tsx': `import { definePart } from '@migaia/part-host'\nexport default definePart({ component: 'Card', props: { title: 'string', size: { type: 'enum', options: ['s', 'l'] } }, events: ['pick', 'save', 'close', 'change'], eventPayloads: { pick: { type: 'arrayOf', item: 'number' }, save: 'profile', change: 'string' } })\nexport function Card() { return null }\n`,
     'stores/prefs.ts': `import { defineStore } from '@migaia/part-host'\nexport default defineStore({ initial: 'initial' })\nexport const initial = { theme: 'light' }\n`,
     'effects/save.ts': `import { defineEffect } from '@migaia/part-host'\nexport default defineEffect({ run: 'run', reads: ['prefs'], writes: ['prefs'], input: 'profile', result: 'profile' })\nexport async function run() {}\n`,
     'effects/plain.ts': `import { defineEffect } from '@migaia/part-host'\nexport default defineEffect({ run: 'run', reads: [], writes: [] })\nexport async function run() {}\n`,
@@ -105,7 +105,9 @@ describe('buildUnitContractSchema', () => {
       events: {
         pick: { type: 'array', items: { type: 'number' } },
         save: { type: 'object', title: 'profile' },
-        close: {}
+        close: {},
+        // A primitive type name is a value type, not a model id.
+        change: { type: 'string' }
       }
     })
   })
