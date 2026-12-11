@@ -17,6 +17,15 @@ x-storage-test-environment:
   MIGAIA_S3_BUCKET: migai-storage-tests
   MIGAIA_S3_ACCESS_KEY_ID: storage
   MIGAIA_S3_SECRET_ACCESS_KEY: storage-local
+  # The package README and USEGUIDE examples read the names a reader would set in their own app;
+  # docs-examples runs those examples against these same fixture services.
+  DATABASE_URL: postgresql://storage:storage-local@127.0.0.1:${MIGAIA_PG_PORT:-15432}/storage
+  REDIS_URL: redis://127.0.0.1:${MIGAIA_REDIS_PORT:-17379}
+  REDIS_SEARCH_URL: redis://127.0.0.1:${MIGAIA_REDIS_STACK_PORT:-17381}
+  QDRANT_URL: http://127.0.0.1:${MIGAIA_QDRANT_PORT:-16333}
+  SPARQL_QUERY_URL: http://127.0.0.1:${MIGAIA_FUSEKI_PORT:-13030}/storage/sparql
+  SPARQL_UPDATE_URL: http://127.0.0.1:${MIGAIA_FUSEKI_PORT:-13030}/storage/update
+  SPARQL_GRAPH_STORE_URL: http://127.0.0.1:${MIGAIA_FUSEKI_PORT:-13030}/storage/data
 
 services:
   redis:
