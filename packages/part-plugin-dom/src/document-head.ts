@@ -113,6 +113,56 @@ function applyTagAttrs(el: Element, spec: IRuntimeTagAttrs, restores?: IAttrRest
   }
 }
 
+/** One mounted head spec that sets the document title; entries form a chain, newest last. */
+type ITitleOwner = {
+  /** Title text this mount shows. */
+  readonly text: string
+  /** Next older owner, or undefined for the oldest. */
+  older: ITitleOwner | undefined
+  /** Next newer owner, or undefined for the newest. */
+  newer: ITitleOwner | undefined
+}
+
+/**
+ * Mounted head specs that set a title. The newest one decides `document.title`: a route change
+ * mounts the next page before the previous one unmounts, so a disposer must not reset the title to
+ * what it saw at mount. When the last owner leaves, the title the page had before the first owner
+ * comes back, and a `<title>` the first owner created is removed.
+ */
+class TitleOwners {
+  /** Newest owner, whose text is shown; undefined when no mount sets a title. */
+  #newest: ITitleOwner | undefined
+  /** Title before the first owner mounted; undefined when the page had no `<title>` then. */
+  #base: string | undefined
+
+  /** Shows `text` on top of the current owners and returns its owner entry. */
+  add(head: HTMLHeadElement, text: string): ITitleOwner {
+    if (this.#newest === undefined) {
+      this.#base = head.querySelector('title') === null ? undefined : document.title
+    }
+    /** The new newest owner. */
+    const owner: ITitleOwner = { text, older: this.#newest, newer: undefined }
+    if (this.#newest !== undefined) this.#newest.newer = owner
+    this.#newest = owner
+    document.title = text
+    return owner
+  }
+
+  /** Removes `owner`; the newest remaining owner's text, or the original title, is shown. */
+  remove(head: HTMLHeadElement, owner: ITitleOwner): void {
+    if (owner.newer !== undefined) owner.newer.older = owner.older
+    if (owner.older !== undefined) owner.older.newer = owner.newer
+    if (owner !== this.#newest) return
+    this.#newest = owner.older
+    if (this.#newest !== undefined) document.title = this.#newest.text
+    else if (this.#base !== undefined) document.title = this.#base
+    else head.querySelector('title')?.remove()
+  }
+}
+
+/** Title owners of the current document, shared by every `applyDocumentHead` mount. */
+const titleOwners = new TitleOwners()
+
 /**
  * Applies declarative `html`, `head`, `title`, `meta`, `link`, and `script` metadata to the active
  * `document` and returns a disposer that restores attributes and removes mounted head elements.
@@ -126,8 +176,8 @@ export function applyDocumentHead(spec: IRuntimeDocumentSpec): () => void {
   const addedHtmlClasses: string[] = []
   /** Head elements created and appended during this mount. */
   const createdElements: Element[] = []
-  /** Previous document title when overridden. */
-  let prevTitle: string | undefined
+  /** This mount's title owner entry, when it sets a title. */
+  let titleOwner: ITitleOwner | undefined
 
   const htmlEl = document.documentElement
   if (spec.html !== undefined && htmlEl !== null) {
@@ -149,28 +199,18 @@ export function applyDocumentHead(spec: IRuntimeDocumentSpec): () => void {
   }
 
   if (spec.title !== undefined && headEl !== null) {
-    prevTitle = document.title
     const rawText = typeof spec.title === 'string' ? spec.title : spec.title.text
     const text =
       spec.titleTemplate !== undefined
         ? spec.titleTemplate.includes('%s')
-          ? spec.titleTemplate.replace('%s', rawText)
+          ? spec.titleTemplate.replace('%s', () => rawText)
           : `${rawText}${spec.titleTemplate}`
         : rawText
-    /**
-     * True when the page had no `<title>`: setting `document.title` then creates one, owned by this
-     * mount.
-     */
-    const createsTitle = headEl.querySelector('title') === null
-    document.title = text
+    titleOwner = titleOwners.add(headEl, text)
     /** The `<title>` now carrying `text`. */
     const titleEl = headEl.querySelector('title')
-    if (titleEl !== null) {
-      if (createsTitle) {
-        createdElements.push(titleEl)
-        prevTitle = undefined
-      }
-      if (typeof spec.title !== 'string') applyTagAttrs(titleEl, spec.title, restores)
+    if (titleEl !== null && typeof spec.title !== 'string') {
+      applyTagAttrs(titleEl, spec.title, restores)
     }
   }
 
@@ -226,7 +266,7 @@ export function applyDocumentHead(spec: IRuntimeDocumentSpec): () => void {
 
   return () => {
     for (const el of createdElements) el.remove()
-    if (prevTitle !== undefined) document.title = prevTitle
+    if (titleOwner !== undefined && headEl !== null) titleOwners.remove(headEl, titleOwner)
     if (htmlEl !== null) {
       for (const token of addedHtmlClasses) htmlEl.classList.remove(token)
     }
@@ -258,7 +298,7 @@ export function formatDocumentTitle(
   if (cleanTemplate.length === 0) return cleanSubject
   if (cleanTemplate.includes('%s')) {
     return cleanSubject.length > 0
-      ? cleanTemplate.replace('%s', cleanSubject)
+      ? cleanTemplate.replace('%s', () => cleanSubject)
       : cleanTemplate.replace('%s', '').trim()
   }
   if (cleanSubject.length === 0) return cleanTemplate
