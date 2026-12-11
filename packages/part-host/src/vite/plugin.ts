@@ -51,6 +51,8 @@ export type IVitePluginLike = {
   configureServer?: (server: IViteDevServerLike) => void
   /** Filters the modules Vite's file watcher hot-updates for `file`; `undefined` keeps them all. */
   hotUpdate?: (options: { readonly file: string }) => readonly unknown[] | undefined
+  /** Runs when the build ends or the dev server closes; Vite awaits it before `close()` resolves. */
+  closeBundle?: () => Promise<void> | void
 }
 
 /** Optional extra dev-server middleware hook (e.g. app mock APIs or preset endpoints). */
@@ -310,6 +312,8 @@ class PartCodegenHost {
   readonly #slotQueues = new Map<string, Promise<void>>()
   /** Slot ids that already have a coalesced watcher refresh waiting in `#slotQueues`. */
   readonly #queuedWatcherRefreshes = new Set<string>()
+  /** Set by `close()`: file-watcher events no longer start refreshes once the dev server closed. */
+  #closed = false
   /** True during `vite dev`, false during `vite build`. */
   #dev = true
   /** Monotonic refresh counter passed to `scanProject`. */
@@ -545,6 +549,7 @@ class PartCodegenHost {
     this.#queuedWatcherRefreshes.add(slot.info.id)
     void this.#enqueueSlot(slot.info.id, async () => {
       this.#queuedWatcherRefreshes.delete(slot.info.id)
+      if (this.#closed) return
       await this.#runRefreshSlot(slot, server)
     })
   }
@@ -560,8 +565,18 @@ class PartCodegenHost {
     }
   }
 
+  /**
+   * Stops file-watcher refreshes and resolves once every queued edit or refresh has settled, so
+   * nothing writes into the projects or the output directory after the dev server closed.
+   */
+  async close(): Promise<void> {
+    this.#closed = true
+    await Promise.all(this.#slotQueues.values())
+  }
+
   /** Handles file-watcher events inside `projectsRoot` or `pluginsRoot`. */
   handleFileChange(file: string, server: IViteDevServerLike): void {
+    if (this.#closed) return
     /** Normalized absolute path of the changed file. */
     const absFile = resolve(file)
     if (absFile.startsWith(`${this.#pluginsRoot}/`) || absFile === this.#pluginsRoot) {
@@ -939,6 +954,9 @@ export function partCodegen(options: IPartCodegenOptions): readonly IVitePluginL
     async configResolved(config) {
       if (config.command === 'build') host.useOutDir(buildOutDir)
       await host.refreshAll(config.command === 'serve')
+    },
+    closeBundle() {
+      return host.close()
     },
     hotUpdate({ file }) {
       // The refresh pushes the scripts it generates after the sources they read; a watcher update
