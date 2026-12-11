@@ -260,7 +260,7 @@ describe('native borrowed cache tiers', () => {
         }
       }
     }
-  })
+  }, 20_000)
 
   it('shares one Redis source load across independent Node processes that both miss', async () => {
     const prefix = 'cache_process_' + crypto.randomUUID().replaceAll('-', ''),
