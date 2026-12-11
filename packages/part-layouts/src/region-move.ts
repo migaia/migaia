@@ -154,8 +154,10 @@ export class RegionMoveGroup {
     /** Cell `step` away. */
     const target = order[order.indexOf(cell) + step]
     if (target === undefined) return false
-    for (const [other, held] of this.#held) if (held === target) return this.swap(id, other)
-    return false
+    /** Region holding `target`; `#held` maps mounted regions one-to-one onto mounted cells. */
+    let holder = target
+    for (const [other, held] of this.#held) if (held === target) holder = other
+    return this.swap(id, holder)
   }
 
   /** Starts dragging region `id`. */
