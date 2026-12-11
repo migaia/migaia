@@ -70,7 +70,9 @@ describe('bytesToBase64 / base64ToBytes', () => {
     const encoded = bytesToBase64(bytes)
     const decoded = base64ToBytes(encoded)
     const elapsedMs = performance.now() - start
-    expect(decoded).toEqual(bytes)
+    // A native byte compare: a deep toEqual over a million entries alone can pass the test timeout
+    // under a loaded full CI run.
+    expect(Buffer.from(decoded).equals(bytes)).toBe(true)
     expect(elapsedMs).toBeLessThan(2000)
   })
 })
