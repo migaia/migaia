@@ -72,13 +72,16 @@ describe('applyDocumentHead', () => {
       const titleEl = document.head.querySelector('title')
       expect(titleEl?.id).toBe('page-title')
       dispose()
-      expect(titleEl?.hasAttribute('id')).toBe(false)
+      // The page had no <title>; the one the mount needed goes away with it.
+      expect(titleEl?.isConnected).toBe(false)
+      expect(document.head.querySelector('title')).toBeNull()
       expect(document.title).toBe('')
 
       /** Disposer of a mount using a template with `%s`. */
       const second = applyDocumentHead({ title: 'Cart', titleTemplate: '%s - Shop' })
       expect(document.title).toBe('Cart - Shop')
       second()
+      expect(document.head.querySelector('title')).toBeNull()
     } finally {
       for (const el of Array.from(document.head.querySelectorAll('title'))) el.remove()
       document.head.append(...existing)
