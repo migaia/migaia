@@ -114,10 +114,10 @@ describe('createUnit', () => {
     expect(thrownCode(() => createUnit(root, { kind: 'store', id: 'dup' }))).toBe(
       HostErrorCode.UNIT_EXISTS
     )
-    expect(newPageDocument('docs', { title: ' Docs ', route: ' ' })).toMatchObject({
-      id: 'docs',
-      route: '/docs',
-      title: 'Docs'
+    expect(newPageDocument('help', { title: ' Help ', route: ' ' })).toMatchObject({
+      id: 'help',
+      route: '/help',
+      title: 'Help'
     })
   })
 })
