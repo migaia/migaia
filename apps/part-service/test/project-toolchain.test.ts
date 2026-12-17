@@ -162,6 +162,67 @@ describe('project toolchain from the new-project wizard', () => {
     expect(codeOf(answer)).toBe(PartCatalogErrorCode.commandInputInvalid)
   })
 
+  it('type-checks with oxlint when asked, through tsgolint and without a second checker', async () => {
+    /** Fixture with owner and workspace `shop`. */
+    const org = await Org.open()
+    open.push(org)
+    /** Scaffold answer. */
+    const answer = await scaffold(org, 'oxchecked', { lint: true, typeChecker: 'oxlint' })
+    expect(answer.status).toBe(200)
+    /** Written manifest. */
+    const pkg = await jsonOf(org, 'oxchecked', 'package.json')
+    expect(pkg.scripts).toMatchObject({ typecheck: 'oxlint --type-aware --type-check' })
+    expect(pkg.devDependencies).toMatchObject({
+      oxlint: expect.any(String),
+      'oxlint-tsgolint': expect.any(String)
+    })
+  })
+
+  it('refuses oxlint type checking for a project that does not lint with oxlint', async () => {
+    /** Fixture with owner and workspace `shop`. */
+    const org = await Org.open()
+    open.push(org)
+    /** Answer for the oxlint checker without oxlint. */
+    const answer = await scaffold(org, 'nolint', { lint: false, typeChecker: 'oxlint' })
+    expect(answer.status).toBe(422)
+    expect(codeOf(answer)).toBe(PartCatalogErrorCode.commandInputInvalid)
+  })
+
+  it('writes the registries of a bun project to bunfig.toml beside its formatter, not to .npmrc', async () => {
+    /** Fixture with owner and workspace `shop`. */
+    const org = await Org.open()
+    open.push(org)
+    /** Scaffold answer. */
+    const answer = await scaffold(org, 'bunreg', {
+      packageManager: 'bun',
+      formatter: 'bun',
+      registries: [
+        { url: 'https://registry.npmmirror.com/' },
+        { scope: '@acme', url: 'https://npm.acme.dev/repo', tokenEnv: 'ACME_NPM_TOKEN' }
+      ]
+    })
+    expect(answer.status).toBe(200)
+    expect(await textOf(org, 'bunreg', 'bunfig.toml')).toBe(
+      [
+        '[install]',
+        'registry = "https://registry.npmmirror.com/"',
+        '',
+        '[install.scopes]',
+        '"@acme" = { url = "https://npm.acme.dev/repo/", token = "$ACME_NPM_TOKEN" }',
+        '',
+        '[fmt]',
+        'semi = false',
+        'singleQuote = true',
+        'trailingComma = "none"',
+        'endOfLine = "lf"',
+        ''
+      ].join('\n')
+    )
+    /** Written file paths. */
+    const paths = (await treeOf(org, 'bunreg')).map((f) => f.path)
+    expect(paths).not.toContain('.npmrc')
+  })
+
   it('writes the package registries to .npmrc, tokens only as environment variables', async () => {
     /** Fixture with owner and workspace `shop`. */
     const org = await Org.open()

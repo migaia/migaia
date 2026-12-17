@@ -171,11 +171,11 @@ describe('monorepo workspaces', () => {
     expect(pkg.devDependencies).toHaveProperty('oxlint')
     expect(pkg.scripts.typecheck).toBe("bun run --filter '*' typecheck")
     expect(pkg.scripts.prepare).toContain('include.path')
-    expect(files.get('.npmrc')).toBe(
-      '@acme:registry=https://npm.acme.dev/\n//npm.acme.dev/:_authToken=${ACME_NPM_TOKEN}\n'
+    expect(files.has('.npmrc')).toBe(false)
+    expect(files.get('bunfig.toml')).toBe(
+      '[install.scopes]\n"@acme" = { url = "https://npm.acme.dev/", token = "$ACME_NPM_TOKEN" }\n\n[fmt]\nsemi = false\nsingleQuote = true\ntrailingComma = "none"\nendOfLine = "lf"\n'
     )
     expect(files.get('.gitconfig')).toBe('[core]\n\tautocrlf = false\n')
-    expect(files.has('bunfig.toml')).toBe(true)
     expect(files.has('.oxlintrc.json')).toBe(true)
     /** A workspace that is not a monorepo has no root. */
     const none = await org.h.request('GET', `/t/${org.tenant}/w/shop/monorepo`, undefined, {
@@ -190,6 +190,7 @@ describe('monorepo workspaces', () => {
     const org = await monoOrg()
     for (const [index, monorepo] of [
       { ...MONOREPO, packageManager: 'pnpm' },
+      { ...MONOREPO, packageManager: 'npm', formatter: 'oxfmt', typeChecker: 'tsc' },
       { ...MONOREPO, registries: [{ url: 'ftp://x' }] },
       { ...MONOREPO, gitConfig: [{ key: 'bad key', value: '1' }] },
       { ...MONOREPO, pathAliases: [{ pattern: '@/*', target: '../out' }] }

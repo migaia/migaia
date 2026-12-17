@@ -365,7 +365,8 @@ describe('no-seed click-only live journey (signup -> workspace -> project -> edi
       /** Text of the files the toolchain writes, by path. */
       const text: Record<string, string> = {}
       for (const file of tree.files) {
-        if (!['package.json', 'tsconfig.json', '.npmrc', '.gitconfig'].includes(file.path)) continue
+        if (!['package.json', 'tsconfig.json', 'bunfig.toml', '.gitconfig'].includes(file.path))
+          continue
         /** Blob answer. */
         const blob = await fetch(`${base}/tree/blobs/${encodeURIComponent(file.hash)}`)
         text[file.path] = await blob.text()
@@ -374,7 +375,7 @@ describe('no-seed click-only live journey (signup -> workspace -> project -> edi
         paths: tree.files.map((file) => file.path),
         pkg: JSON.parse(text['package.json'] ?? '{}') as Record<string, unknown>,
         tsconfig: JSON.parse(text['tsconfig.json'] ?? '{}') as Record<string, unknown>,
-        npmrc: text['.npmrc'] ?? '',
+        bunfig: text['bunfig.toml'] ?? '',
         gitconfig: text['.gitconfig'] ?? ''
       }
     }, tenantId)
@@ -387,8 +388,9 @@ describe('no-seed click-only live journey (signup -> workspace -> project -> edi
     expect(written.tsconfig.compilerOptions).toMatchObject({
       paths: { '@/*': ['./*'], '~/*': ['./src/*'] }
     })
-    expect(written.npmrc).toBe(
-      '@acme:registry=https://npm.acme.dev/\n//npm.acme.dev/:_authToken=${ACME_NPM_TOKEN}\n'
+    expect(written.paths).not.toContain('.npmrc')
+    expect(written.bunfig).toBe(
+      '[install.scopes]\n"@acme" = { url = "https://npm.acme.dev/", token = "$ACME_NPM_TOKEN" }\n\n[fmt]\nsemi = false\nsingleQuote = true\ntrailingComma = "none"\nendOfLine = "lf"\n'
     )
     expect(written.gitconfig).toBe('[core]\n\tautocrlf = false\n')
 
