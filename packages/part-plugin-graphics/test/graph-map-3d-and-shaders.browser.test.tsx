@@ -22,11 +22,7 @@ import {
   GraphicsVignette,
   type IGraph3dData
 } from '../src/index.ts'
-import {
-  compute3dShellLayout,
-  compute3dShellLayoutAsync,
-  hashGraph3d
-} from '../src/engines/graph-map-3d/layout.ts'
+import { compute3dShellLayout, hashGraph3d } from '../src/engines/graph-map-3d/layout.ts'
 import orbitalFieldSpec from '../src/parts/orbital-field/index.tsx'
 
 /** Active Chromium mount handle cleaned up in `afterEach`. */
@@ -397,7 +393,7 @@ describe('Addendum 16 graphics:graph-map-3d and 8 extended shader materials in C
     }
     const hash1 = hashGraph3d(largeGraph)
     const layout1 = compute3dShellLayout(largeGraph)
-    const layout2 = await compute3dShellLayoutAsync(largeGraph)
+    const layout2 = compute3dShellLayout(largeGraph)
     expect(hashGraph3d(largeGraph)).toBe(hash1)
     expect(layout2).toBe(layout1)
     expect(layout1.nodes.length).toBe(2000)

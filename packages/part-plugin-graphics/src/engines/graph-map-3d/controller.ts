@@ -14,7 +14,6 @@ import {
 } from '../../material-runtime.ts'
 import {
   compute3dShellLayout,
-  compute3dShellLayoutAsync,
   computeGraph3dVisibility,
   SHELL_RADII,
   type IGraph3dVisibility
@@ -309,8 +308,6 @@ export class GraphMap3dController {
   readonly #cleanups: (() => void)[] = []
   /** Whether the controller has been disposed. */
   #disposed = false
-  /** Monotonic generation token cancelling stale async worker layout updates. */
-  #layoutGen = 0
 
   constructor(
     host: HTMLElement,
@@ -412,26 +409,7 @@ export class GraphMap3dController {
       next.searchQuery !== this.#params.searchQuery
     this.#params = next
     if (next.selection !== undefined) this.#selectedId = next.selection
-    if (graphChanged) {
-      this.#layout = compute3dShellLayout(next.graph)
-      if ((next.graph?.nodes.length ?? 0) >= 400) {
-        const gen = (this.#layoutGen += 1)
-        void compute3dShellLayoutAsync(next.graph).then((asyncLayout) => {
-          if (this.#disposed || gen !== this.#layoutGen) return
-          this.#layout = asyncLayout
-          this.#visibility = computeGraph3dVisibility(
-            this.#layout,
-            this.#selectedId,
-            this.#effectiveDepth(),
-            this.#params.kindFilters,
-            this.#params.searchQuery
-          )
-          this.#rebuildGeometry()
-          this.#frameVisible(true)
-          this.#renderOnce()
-        })
-      }
-    }
+    if (graphChanged) this.#layout = compute3dShellLayout(next.graph)
     this.#visibility = computeGraph3dVisibility(
       this.#layout,
       this.#selectedId,
