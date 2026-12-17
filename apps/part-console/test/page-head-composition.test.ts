@@ -286,7 +286,8 @@ describe('console page heads, empty states and alerts', () => {
         dialog.id,
         dialog.on?.openChange !== undefined,
         content?.part,
-        content?.className,
+        // A dialog may widen itself with utilities after the shared class.
+        content?.className?.split(' ')[0],
         content?.children?.map((child) => [child.part, child.className]),
         header?.children?.[0]?.part,
         header?.children?.slice(1).map((child) => child.part)
@@ -474,8 +475,9 @@ describe('console page heads, empty states and alerts', () => {
       expect([
         picker.part,
         picker.props?.orientation,
-        picker.bind?.value !== undefined,
-        picker.on?.change !== undefined,
+        // Bound to a store, or to a form field the form engine reads and writes.
+        picker.bind?.value !== undefined || picker.field !== undefined,
+        picker.on?.change !== undefined || picker.field !== undefined,
         picker.template?.itemKey,
         card?.part,
         card?.className,
