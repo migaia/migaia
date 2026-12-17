@@ -16,7 +16,11 @@ import { runProjectDelete } from '../metadata/effects/project-delete.ts'
 import { runProjectOpenManage } from '../metadata/effects/project-open-manage.ts'
 import { runProjectRestore } from '../metadata/effects/project-restore.ts'
 import { tConsole } from '../metadata/messages/console.ts'
-import { fetchShelvedProjects, fetchWeekBuilds } from '../metadata/resources/catalog.ts'
+import {
+  fetchShelvedProjects,
+  fetchWeekActivity,
+  fetchWeekBuilds
+} from '../metadata/resources/catalog.ts'
 
 /** Store handle over a plain record. */
 function store(state: Record<string, unknown>) {
@@ -431,5 +435,47 @@ describe('organization builds this week', () => {
       )?.value
     expect(stat([{ outcome: 'ok' }, { outcome: 'rejected' }, { outcome: 'ok' }])).toBe('2')
     expect(stat(Array.from({ length: 200 }, () => ({ outcome: 'ok' })))).toBe('200+')
+  })
+})
+
+describe('organization activity this week', () => {
+  it("reads the organization's audit entries of the last seven days", async () => {
+    /** Requests the stubbed service received. */
+    const calls: { readonly url: string; readonly body: Record<string, unknown> }[] = []
+    vi.stubGlobal('fetch', async (url: string, init: { readonly body: string }) => {
+      calls.push({ url, body: JSON.parse(init.body) as Record<string, unknown> })
+      return new Response(JSON.stringify({ ok: true, output: { items: [{ id: 'e1' }] } }), {
+        status: 200
+      })
+    })
+    /** Fixed clock: seven days before it is the window start. */
+    const now = Date.parse('2026-12-10T12:00:00.000Z')
+    expect(await fetchWeekActivity({ tenant: 'acme' }, now)).toEqual([{ id: 'e1' }])
+    expect(calls).toHaveLength(1)
+    expect(calls[0]?.url).toBe('/api/t/acme/cmd/audit.list')
+    expect(calls[0]?.body).toEqual({ input: { from: '2026-12-03T12:00:00.000Z', limit: 200 } })
+  })
+
+  it('counts every shown activity of the week, not the length of the recent list', () => {
+    /** Overview stats for a week of audit entries; the recent list shows at most six. */
+    const stats = (weekActivity: readonly unknown[]) =>
+      computeHomeView({ session: { locale: 'en' }, ui: {}, catalog: { weekActivity }, forms: {} })
+        .stats
+    /** Stat of the week's activity. */
+    const stat = (weekActivity: readonly unknown[]) =>
+      stats(weekActivity).find((item) => item.id === 'activity')
+    /** Nine accepted creations, one rejected and one quiet editor ticket redemption. */
+    const week = [
+      ...Array.from({ length: 9 }, (_, i) => ({
+        id: `c${i}`,
+        command: 'org.createProject',
+        outcome: 'ok'
+      })),
+      { id: 'r', command: 'org.createProject', outcome: 'rejected' },
+      { id: 'q', command: 'editor.redeem', outcome: 'ok' }
+    ]
+    expect(stat(week)?.value).toBe('9')
+    expect(stat(week)?.label).toBe('Activity this week')
+    expect(stat(Array.from({ length: 200 }, () => ({ outcome: 'ok' })))?.value).toBe('200+')
   })
 })
