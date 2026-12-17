@@ -30,7 +30,15 @@ describe('display parts', () => {
           readonly props: { readonly icon?: { readonly options?: unknown } }
         }
       ).props.icon?.options
-    ).toEqual(['search', 'chevrons', 'close', 'undo', 'redo'])
+    ).toEqual(['search', 'chevrons', 'close', 'undo', 'redo', 'info', 'plus', 'trash'])
+  })
+
+  it('draw the info, plus and trash glyphs', () => {
+    for (const name of ['info', 'plus', 'trash']) {
+      expect(renderToStaticMarkup(h(ShadcnButton, { icon: name, label: name })), name).toContain(
+        'data-slot="icon"'
+      )
+    }
   })
 
   it('show the keys of a kbd', () => {
