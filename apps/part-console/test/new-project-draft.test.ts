@@ -1,7 +1,7 @@
 /**
- * The wizard's manifest preview must name the package exactly as the service will write it: an
- * empty package scope falls back to the workspace the project is created in, never to the
- * organization id. The scope field's placeholder says which scope an empty field will use.
+ * The wizard's manifest preview must name the package exactly as the service will write it: outside
+ * a monorepo an empty package scope leaves the name unscoped (the project id alone), never the
+ * workspace or organization id.
  */
 import { describe, expect, it } from 'vitest'
 import { computeNewProjectDraft } from '../metadata/derives/new-project-draft.ts'
@@ -21,15 +21,15 @@ function packageName(params: Record<string, unknown>): string | undefined {
 }
 
 describe('new project draft', () => {
-  it('falls back to the open workspace when the scope is empty', () => {
-    expect(packageName({ id: 'orders', scope: '' })).toBe('@storefront/orders')
+  it('names the package by its id alone when the scope is empty', () => {
+    expect(packageName({ id: 'orders', scope: '' })).toBe('orders')
   })
 
   it('keeps a typed scope without its leading @', () => {
     expect(packageName({ id: 'orders', scope: '@acme' })).toBe('@acme/orders')
   })
 
-  it('tells in the placeholder which scope an empty field uses', () => {
-    expect(computeNewProjectDraft(STORES, {}).scopePlaceholder).toBe('默认：storefront')
+  it('offers an example scope in the placeholder', () => {
+    expect(computeNewProjectDraft(STORES, {}).scopePlaceholder).toBe('例如：acme')
   })
 })
