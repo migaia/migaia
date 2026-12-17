@@ -5,7 +5,6 @@
 import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import type { ITianshuPresetCard } from '@migaia/part-plugin-shadcn'
-import { deriveSlugFromTitle } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
 import {
   NEW_WORKSPACE,
@@ -105,10 +104,7 @@ export function computeWorkspaceWizardView(stores: {
       locale,
       WIZARD_STEPS.find((step) => step.value === createProjStep)?.description ?? 'wizard.step1Desc'
     ),
-    formDefaults: {
-      newProjectWorkspace: defaultWorkspace,
-      newProjectScope: openWorkspace === '' ? '' : deriveSlugFromTitle(openWorkspace, 'app')
-    },
+    formDefaults: { newProjectWorkspace: defaultWorkspace },
     isStep1: createProjStep === 1,
     isStep2: createProjStep === 2,
     isStep3: createProjStep === 3,

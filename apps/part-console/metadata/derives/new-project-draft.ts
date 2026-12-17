@@ -3,8 +3,11 @@
  * current field values (passed in as params bound to the form fields).
  */
 import { defineDerive } from '@migaia/part-host'
+import { formatMessage } from '@migaia/part-runtime'
 import { deriveSlugFromTitle } from '../helpers/nav.ts'
 import { buildProjectManifestPreview } from '../helpers/project-manifest.ts'
+import { NEW_WORKSPACE } from '../helpers/wizard-workspace.ts'
+import { tConsole } from '../messages/console.ts'
 
 /** Form field values the preview reads, bound through `$field` params. */
 type INewProjectDraftParams = {
@@ -16,6 +19,17 @@ type INewProjectDraftParams = {
   readonly entryCss?: unknown
   readonly repo?: unknown
   readonly script?: unknown
+  /** Chosen workspace, or `__new__` when the wizard creates one. */
+  readonly workspace?: unknown
+  /** Identifier of the workspace the wizard creates. */
+  readonly newWorkspaceId?: unknown
+}
+
+/** Workspace the project goes into: the new workspace's identifier, else the chosen one. */
+function projectWorkspaceOf(params: INewProjectDraftParams): string {
+  return String(
+    (params.workspace === NEW_WORKSPACE ? params.newWorkspaceId : params.workspace) ?? ''
+  ).trim()
 }
 
 /**
@@ -32,9 +46,17 @@ export function computeNewProjectDraft(
     (String(params.title ?? '').trim() !== ''
       ? deriveSlugFromTitle(String(params.title), 'proj')
       : 'project')
+  /** Scope an empty package scope falls back to. */
+  const fallbackScope = projectWorkspaceOf(params)
+  /** Language of the session. */
+  const locale = String(stores.session.locale ?? '')
   return {
+    scopePlaceholder:
+      fallbackScope === ''
+        ? tConsole(locale, 'project.scopePlaceholder')
+        : formatMessage(tConsole(locale, 'project.scopeDefault'), { scope: fallbackScope }),
     derivedManifestPreview: buildProjectManifestPreview(
-      String(stores.session.activeTenant ?? ''),
+      fallbackScope,
       slug,
       String(params.preset || 'nova-zinc'),
       {

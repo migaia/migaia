@@ -5,9 +5,13 @@ import {
   deriveThemeCssEntries
 } from '@migaia/part-host'
 
-/** Computes the formatted `package.json` + entry CSS preview string for a project draft. */
+/**
+ * Computes the formatted `package.json` + entry CSS preview string for a project draft. An empty
+ * package scope falls back to `fallbackScope` (the project's workspace), then `app`, as the service
+ * does when it writes the starter files.
+ */
 export function buildProjectManifestPreview(
-  tenant: string,
+  fallbackScope: string,
   slug: string,
   presetId: string,
   forms: Record<string, unknown>,
@@ -36,8 +40,7 @@ export function buildProjectManifestPreview(
   const rawScope = String(forms.newProjectScope ?? '')
     .trim()
     .replace(/^@+/, '')
-  const pkgScope =
-    rawScope !== '' ? rawScope : tenant !== '' && tenant.length <= 24 ? tenant : 'app'
+  const pkgScope = rawScope !== '' ? rawScope : fallbackScope.trim() || 'app'
   const m = deriveProjectPackageManifest({
     packageName: `@${pkgScope}/${slug || 'app'}`,
     projectKind: pkgKind,

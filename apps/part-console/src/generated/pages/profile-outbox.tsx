@@ -4740,6 +4740,28 @@ const Node_profile_shell__shell_create_project_dialog__create_proj_scope = memo(
     const formScope = useFormScope()
     const fld_newProjectScope = useRhfFieldHandle(formScope, 'newProjectScope')
     const bind_error = fld_newProjectScope.error
+    const fld_newProjectWorkspace = useRhfFieldHandle(formScope, 'newProjectWorkspace')
+    const deriveParam_profile_shell__shell_create_project_dialog__create_proj_scope_0_3_0 =
+      fld_newProjectWorkspace.value as any
+    const fld_newProjectWorkspaceId = useRhfFieldHandle(formScope, 'newProjectWorkspaceId')
+    const deriveParam_profile_shell__shell_create_project_dialog__create_proj_scope_0_3_1 =
+      fld_newProjectWorkspaceId.value as any
+    const deriveParams_profile_shell__shell_create_project_dialog__create_proj_scope_0_3 = useMemo(
+      () => ({
+        workspace: deriveParam_profile_shell__shell_create_project_dialog__create_proj_scope_0_3_0,
+        newWorkspaceId:
+          deriveParam_profile_shell__shell_create_project_dialog__create_proj_scope_0_3_1
+      }),
+      [
+        deriveParam_profile_shell__shell_create_project_dialog__create_proj_scope_0_3_0,
+        deriveParam_profile_shell__shell_create_project_dialog__create_proj_scope_0_3_1
+      ]
+    )
+    const bind_placeholder = (
+      useDerive_new_project_draft(
+        deriveParams_profile_shell__shell_create_project_dialog__create_proj_scope_0_3
+      ) as any
+    )?.['scopePlaceholder']
     const attr_id = fld_newProjectScope.controlId
     const attr_aria_invalid = fld_newProjectScope.ariaInvalid
     const attr_aria_describedby = fld_newProjectScope.ariaDescribedBy
@@ -4761,8 +4783,8 @@ const Node_profile_shell__shell_create_project_dialog__create_proj_scope = memo(
         onChange={fld_newProjectScope.onInputChange}
         fieldId={'create-proj-scope'}
         label={t('console:project.scopeLabel')}
-        placeholder={t('console:project.scopePlaceholder')}
         error={bind_error}
+        placeholder={bind_placeholder}
         attrs={attrs}
         className={'!mb-0'}
       />
@@ -5834,6 +5856,12 @@ const Node_profile_shell__shell_create_project_dialog__create_proj_manifest_prev
     const fld_newProjectCustomScript = useRhfFieldHandle(formScope, 'newProjectCustomScript')
     const deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_7 =
       fld_newProjectCustomScript.value as any
+    const fld_newProjectWorkspace = useRhfFieldHandle(formScope, 'newProjectWorkspace')
+    const deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_8 =
+      fld_newProjectWorkspace.value as any
+    const fld_newProjectWorkspaceId = useRhfFieldHandle(formScope, 'newProjectWorkspaceId')
+    const deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_9 =
+      fld_newProjectWorkspaceId.value as any
     const deriveParams_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0 =
       useMemo(
         () => ({
@@ -5850,7 +5878,11 @@ const Node_profile_shell__shell_create_project_dialog__create_proj_manifest_prev
             deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_5,
           repo: deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_6,
           script:
-            deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_7
+            deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_7,
+          workspace:
+            deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_8,
+          newWorkspaceId:
+            deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_9
         }),
         [
           deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_0,
@@ -5860,7 +5892,9 @@ const Node_profile_shell__shell_create_project_dialog__create_proj_manifest_prev
           deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_4,
           deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_5,
           deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_6,
-          deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_7
+          deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_7,
+          deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_8,
+          deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_9
         ]
       )
     const bind_text = (
