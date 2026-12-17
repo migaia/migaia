@@ -264,7 +264,7 @@ describe('Catalog Step 2: Demo copy, real presets, strict builds, theme upsert, 
       const hostPkg = JSON.parse(
         readFileSync(join(repoRoot, 'packages', 'part-host', 'package.json'), 'utf8')
       ) as { version: string }
-      expect(pkg.name).toBe(`@my-space/${projId}`)
+      expect(pkg.name).toBe(projId)
       expect(pkg.dependencies['@migaia/part-runtime']).toBe(runtimePkg.version)
       expect(pkg.dependencies['@migaia/part-host']).toBe(hostPkg.version)
       for (const ver of [

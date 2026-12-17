@@ -34,6 +34,8 @@ const STEP_TYPES = [
   'navigate',
   'download',
   'submitForm',
+  'validateForm',
+  'setField',
   'all',
   'transaction'
 ] as const
