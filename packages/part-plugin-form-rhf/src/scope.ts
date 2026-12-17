@@ -69,14 +69,17 @@ export async function submitRhfForm(scope: IFormScopeRef): Promise<IFormSubmitOu
 }
 
 /**
- * Resets the RHF form to `values` (`reset` also replaces the default values used for dirty
- * tracking).
+ * Resets the RHF form to `values` over the model defaults (`reset` also replaces the default values
+ * used for dirty tracking).
  */
 export function resetRhfForm(
   scope: IFormScopeRef,
   values: Readonly<Record<string, unknown>>
 ): void {
-  ;(scope.current as IRhfFormController).reset(values)
+  /** Controller published by the owning form node. */
+  const ctrl = scope.current as IRhfFormController
+  // Fields the record leaves out keep their model defaults, as in the built-in engine.
+  ctrl.reset({ ...ctrl.defaultValues, ...values })
 }
 
 /**

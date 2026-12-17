@@ -12,6 +12,7 @@ import {
   useFormState,
   useWatch,
   type Control,
+  type DefaultValues,
   type FieldPath,
   type FieldPathValue,
   type FieldValues
@@ -138,6 +139,9 @@ export function useRhfFormController<T extends FieldValues = Record<string, unkn
     setValue: form.setValue,
     getValues: form.getValues,
     reset: form.reset,
+    get defaultValues(): DefaultValues<T> | undefined {
+      return optionsRef.current.defaultValues
+    },
     setFocus: form.setFocus,
     watch: form.watch,
     get valid(): boolean {

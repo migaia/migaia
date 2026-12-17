@@ -90,6 +90,8 @@ export type IRhfFormController<T extends FieldValues = Record<string, unknown>> 
   readonly setValue: UseFormReturn<T>['setValue']
   readonly getValues: UseFormReturn<T>['getValues']
   readonly reset: UseFormReturn<T>['reset']
+  /** Model defaults the form was created with; a partial reset keeps them for fields it omits. */
+  readonly defaultValues: DefaultValues<T> | undefined
   readonly setFocus: UseFormReturn<T>['setFocus']
   readonly watch: UseFormReturn<T>['watch']
   readonly valid: boolean
