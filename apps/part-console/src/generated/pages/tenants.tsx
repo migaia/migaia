@@ -711,7 +711,7 @@ const Node_tenant_primary_col = memo(function Node_tenant_primary_col() {
 const Node_tenant_activity_heading = memo(function Node_tenant_activity_heading() {
   const t = useT(i18n)
   return (
-    <Part_shadcn_text text={t('console:tenant.statActivity')} className={'console-section-title'} />
+    <Part_shadcn_text text={t('console:ws.recentActivity')} className={'console-section-title'} />
   )
 })
 
@@ -837,7 +837,7 @@ const Node_tenant_activity_timeline = memo(function Node_tenant_activity_timelin
 /** Node "tenant-activity-panel" · part shadcn:stack · pages/tenants.json */
 const Node_tenant_activity_panel = memo(function Node_tenant_activity_panel() {
   const t = useT(i18n)
-  const attr_aria_label = t('console:tenant.statActivity')
+  const attr_aria_label = t('console:ws.recentActivity')
   const attrs = useMemo(
     () => ({
       role: 'region',
@@ -857,7 +857,7 @@ const Node_tenant_activity_panel = memo(function Node_tenant_activity_panel() {
 /** Node "tenant-telemetry-rail" · part shadcn:stack · pages/tenants.json */
 const Node_tenant_telemetry_rail = memo(function Node_tenant_telemetry_rail() {
   const t = useT(i18n)
-  const attr_aria_label = t('console:tenant.statActivity')
+  const attr_aria_label = t('console:ws.recentActivity')
   const attrs = useMemo(
     () => ({ role: 'complementary', 'aria-label': attr_aria_label }),
     [attr_aria_label]

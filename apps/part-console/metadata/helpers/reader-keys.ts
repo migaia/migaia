@@ -8,6 +8,7 @@ export const TENANT_READER_KEYS: readonly string[] = [
   'shelvedProjects',
   'audit',
   'weekBuilds',
+  'weekActivity',
   'members',
   'invites',
   'presets',

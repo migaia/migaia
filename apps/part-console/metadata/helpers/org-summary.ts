@@ -1,5 +1,6 @@
 /** Pure helper building Org Overview Material Inheritance Matrix rows from `orgSummary.matrix`. */
 import { defineHelper } from '@migaia/part-host'
+import { isActivityEntry } from './audit-verbs.ts'
 import { govKindLabel } from './gov-labels.ts'
 import { tConsole } from '../messages/console.ts'
 
@@ -52,8 +53,9 @@ export function buildOrgMatrix(orgSummary: unknown, locale: string) {
 }
 
 /**
- * Largest audit page the service returns (the paged-command limit): the overview's builds count
- * stops here and shows as a lower bound. `fetchWeekBuilds` asks for this page size.
+ * Largest audit page the service returns (the paged-command limit): the overview's builds and
+ * activity counts stop here and show as a lower bound. `fetchWeekBuilds` and `fetchWeekActivity`
+ * ask for this page size.
  */
 export const WEEK_BUILDS_PAGE = 200
 
@@ -65,6 +67,16 @@ export function weekBuildsStat(raw: unknown): string {
   const entries = Array.isArray(raw) ? (raw as readonly Record<string, unknown>[]) : []
   if (entries.length >= WEEK_BUILDS_PAGE) return `${WEEK_BUILDS_PAGE}+`
   return String(entries.filter((rec) => rec.outcome === undefined || rec.outcome === 'ok').length)
+}
+
+/**
+ * Overview activity stat: entries of the week's audit log that the activity feed would show
+ * (accepted, not quiet), `200+` on a full page.
+ */
+export function weekActivityStat(raw: unknown): string {
+  const entries = Array.isArray(raw) ? (raw as readonly Record<string, unknown>[]) : []
+  if (entries.length >= WEEK_BUILDS_PAGE) return `${WEEK_BUILDS_PAGE}+`
+  return String(entries.filter(isActivityEntry).length)
 }
 
 export default defineHelper({})

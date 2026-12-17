@@ -553,6 +553,26 @@ export async function fetchWeekBuilds(
   )
 }
 
+/**
+ * Lists the organization's audit entries of the last seven days (`audit.list` from a week ago), for
+ * the overview's activity stat; the recent-activity feed reads `fetchAudit`.
+ */
+export async function fetchWeekActivity(
+  params?: { readonly tenant?: string },
+  now: number = Date.now()
+): Promise<readonly unknown[]> {
+  /** Resolved tenant id. */
+  const tenant = params?.tenant || routeCoords().tenant || ''
+  if (tenant === '') return []
+  return unwrapArrayField(
+    await postCommand(`/api/t/${encodeURIComponent(tenant)}/cmd/audit.list`, {
+      from: new Date(now - WEEK_MS).toISOString(),
+      limit: WEEK_BUILDS_PAGE
+    }),
+    'items'
+  )
+}
+
 /** Fetches the server-side cached project metadata graph (`GET /t/:t/w/:w/p/:p/map`). */
 export async function fetchProjectMap(params?: {
   readonly tenant?: string
@@ -803,6 +823,7 @@ export default defineResource({
     personalTokens: 'fetchPersonalTokens',
     audit: 'fetchAudit',
     weekBuilds: 'fetchWeekBuilds',
+    weekActivity: 'fetchWeekActivity',
     projectMap: 'fetchProjectMap',
     assets: 'fetchAssets',
     history: 'fetchHistory',
@@ -827,6 +848,7 @@ export default defineResource({
     personalTokens: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     audit: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     weekBuilds: { input: 'catalog-scope-query', output: 'catalog-list-result' },
+    weekActivity: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     projectMap: { input: 'catalog-scope-query', output: 'catalog-map-result' },
     assets: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     history: { input: 'catalog-scope-query', output: 'catalog-list-result' },
@@ -851,6 +873,7 @@ export default defineResource({
     'personalTokens',
     'audit',
     'weekBuilds',
+    'weekActivity',
     'projectMap',
     'assets',
     'history'
@@ -872,6 +895,7 @@ export default defineResource({
       'personalTokens',
       'audit',
       'weekBuilds',
+      'weekActivity',
       'projectMap',
       'assets',
       'history'

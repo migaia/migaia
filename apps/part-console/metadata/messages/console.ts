@@ -382,7 +382,7 @@ export const consoleMessages = {
     'tenant.statWorkspaces': '工作空间',
     'tenant.statProjects': '项目',
     'tenant.statBuilds': '本周构建',
-    'tenant.statActivity': '最近动态',
+    'tenant.statActivity': '本周动态',
     'tenant.emptyWorkspaces': '当前组织暂无工作空间，创建第一个工作空间以开始构建项目。',
     'project.deliveryTitle': '交付',
     'nav.railAria': '导航',
@@ -1195,7 +1195,7 @@ export const consoleMessages = {
     'tenant.statWorkspaces': 'Workspaces',
     'tenant.statProjects': 'Projects',
     'tenant.statBuilds': 'Builds this week',
-    'tenant.statActivity': 'Recent activity',
+    'tenant.statActivity': 'Activity this week',
     'tenant.emptyWorkspaces':
       'No workspaces in this organization yet. Create your first workspace to begin.',
     'project.deliveryTitle': 'Delivery',

@@ -35,6 +35,7 @@ import {
   fetchPersonalTokens as op_catalog_personalTokens,
   fetchAudit as op_catalog_audit,
   fetchWeekBuilds as op_catalog_weekBuilds,
+  fetchWeekActivity as op_catalog_weekActivity,
   fetchProjectMap as op_catalog_projectMap,
   fetchAssets as op_catalog_assets,
   fetchHistory as op_catalog_history,
@@ -231,6 +232,9 @@ export const read_catalog_audit = new ResourceRead('catalog.audit', (opCtx) =>
 export const read_catalog_weekBuilds = new ResourceRead('catalog.weekBuilds', (opCtx) =>
   callReadOp(op_catalog_weekBuilds, opCtx)
 )
+export const read_catalog_weekActivity = new ResourceRead('catalog.weekActivity', (opCtx) =>
+  callReadOp(op_catalog_weekActivity, opCtx)
+)
 export const read_catalog_projectMap = new ResourceRead('catalog.projectMap', (opCtx) =>
   callReadOp(op_catalog_projectMap, opCtx)
 )
@@ -256,6 +260,7 @@ export const resource_catalog = {
   personalTokens: () => callReadOp(op_catalog_personalTokens, createOpContext()),
   audit: () => callReadOp(op_catalog_audit, createOpContext()),
   weekBuilds: () => callReadOp(op_catalog_weekBuilds, createOpContext()),
+  weekActivity: () => callReadOp(op_catalog_weekActivity, createOpContext()),
   projectMap: () => callReadOp(op_catalog_projectMap, createOpContext()),
   assets: () => callReadOp(op_catalog_assets, createOpContext()),
   history: () => callReadOp(op_catalog_history, createOpContext()),
@@ -277,6 +282,7 @@ export const resource_catalog = {
         read_catalog_personalTokens,
         read_catalog_audit,
         read_catalog_weekBuilds,
+        read_catalog_weekActivity,
         read_catalog_projectMap,
         read_catalog_assets,
         read_catalog_history
@@ -302,6 +308,7 @@ export const resource_catalog = {
         read_catalog_personalTokens,
         read_catalog_audit,
         read_catalog_weekBuilds,
+        read_catalog_weekActivity,
         read_catalog_projectMap,
         read_catalog_assets,
         read_catalog_history
@@ -330,6 +337,7 @@ export const resource_catalog = {
         read_catalog_personalTokens,
         read_catalog_audit,
         read_catalog_weekBuilds,
+        read_catalog_weekActivity,
         read_catalog_projectMap,
         read_catalog_assets,
         read_catalog_history
@@ -351,6 +359,7 @@ export const resource_catalog = {
     void read_catalog_personalTokens.refetch()
     void read_catalog_audit.refetch()
     void read_catalog_weekBuilds.refetch()
+    void read_catalog_weekActivity.refetch()
     void read_catalog_projectMap.refetch()
     void read_catalog_assets.refetch()
     void read_catalog_history.refetch()
@@ -374,6 +383,7 @@ export const resource_catalog = {
         read_catalog_personalTokens,
         read_catalog_audit,
         read_catalog_weekBuilds,
+        read_catalog_weekActivity,
         read_catalog_projectMap,
         read_catalog_assets,
         read_catalog_history
@@ -397,6 +407,7 @@ export const resource_catalog = {
     read_catalog_personalTokens.abort()
     read_catalog_audit.abort()
     read_catalog_weekBuilds.abort()
+    read_catalog_weekActivity.abort()
     read_catalog_projectMap.abort()
     read_catalog_assets.abort()
     read_catalog_history.abort()

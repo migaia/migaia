@@ -43,7 +43,7 @@
       "path": "stores/catalog.ts",
       "loc": {
         "file": "apps/part-console/metadata/stores/catalog.ts",
-        "line": 42,
+        "line": 44,
         "column": 16
       },
       "origin": "project"
@@ -393,7 +393,7 @@
       "path": "resources/catalog.ts",
       "loc": {
         "file": "apps/part-console/metadata/resources/catalog.ts",
-        "line": 789,
+        "line": 809,
         "column": 16
       },
       "origin": "project"
@@ -530,6 +530,15 @@
       "id": "catalog#weekBuilds",
       "path": "resources/catalog.ts",
       "material": "fetchWeekBuilds",
+      "origin": "project",
+      "opKind": "read"
+    },
+    {
+      "key": "resource:catalog#weekActivity",
+      "kind": "resource-op",
+      "id": "catalog#weekActivity",
+      "path": "resources/catalog.ts",
+      "material": "fetchWeekActivity",
       "origin": "project",
       "opKind": "read"
     },
@@ -1888,7 +1897,7 @@
       "path": "helpers/reader-keys.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/reader-keys.ts",
-        "line": 20,
+        "line": 21,
         "column": 16
       },
       "origin": "project"
@@ -2512,7 +2521,7 @@
       "path": "helpers/org-summary.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/org-summary.ts",
-        "line": 70,
+        "line": 82,
         "column": 16
       },
       "origin": "project"
@@ -27930,6 +27939,12 @@
     },
     {
       "from": "resource:catalog",
+      "to": "resource:catalog#weekActivity",
+      "type": "has-operation",
+      "label": "weekActivity"
+    },
+    {
+      "from": "resource:catalog",
       "to": "resource:catalog#projectMap",
       "type": "has-operation",
       "label": "projectMap"
@@ -30473,6 +30488,11 @@
     {
       "from": "helper:confirm-action",
       "to": "helper:gov-target",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:org-summary",
+      "to": "helper:audit-verbs",
       "type": "uses-helper"
     },
     {

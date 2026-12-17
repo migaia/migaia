@@ -20,6 +20,8 @@ export const initialCatalog = {
   audit: [] as readonly unknown[],
   /** Organization build audit entries of the last seven days (overview builds stat). */
   weekBuilds: [] as readonly unknown[],
+  /** Organization audit entries of the last seven days (overview activity stat). */
+  weekActivity: [] as readonly unknown[],
   projectMap: null as unknown,
   nodeDetail: null as unknown,
   materialCenter: null as unknown,

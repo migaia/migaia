@@ -5,7 +5,7 @@ import type { ITianshuActivityItem, ITianshuStatItem } from '@migaia/part-plugin
 import { auditActivityItem } from '../helpers/audit-format.ts'
 import { isActivityEntry } from '../helpers/audit-verbs.ts'
 import { deriveSlugFromTitle } from '../helpers/nav.ts'
-import { buildOrgMatrix, weekBuildsStat } from '../helpers/org-summary.ts'
+import { buildOrgMatrix, weekActivityStat, weekBuildsStat } from '../helpers/org-summary.ts'
 import { parseMe } from '../helpers/shell-parse.ts'
 import { buildWsHealth } from '../helpers/ws-health.ts'
 import { tConsole } from '../messages/console.ts'
@@ -91,7 +91,7 @@ export function computeHomeView(stores: {
     {
       id: 'activity',
       label: tConsole(locale, 'tenant.statActivity'),
-      value: String(activity.length)
+      value: weekActivityStat(c.weekActivity)
     }
   ]
 

@@ -111,6 +111,12 @@ export default defineProjectConfig({
         skipOnErrorResult: true
       },
       {
+        resource: 'catalog.weekActivity',
+        store: 'catalog',
+        field: 'weekActivity',
+        skipOnErrorResult: true
+      },
+      {
         resource: 'catalog.assets',
         store: 'catalog',
         field: 'assets',

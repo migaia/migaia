@@ -568,7 +568,7 @@
         "aria": {
           "role": "complementary",
           "label": {
-            "$t": "console:tenant.statActivity"
+            "$t": "console:ws.recentActivity"
           }
         },
         "children": [
@@ -583,7 +583,7 @@
             "aria": {
               "role": "region",
               "label": {
-                "$t": "console:tenant.statActivity"
+                "$t": "console:ws.recentActivity"
               }
             },
             "data": {
@@ -596,7 +596,7 @@
                 "className": "console-section-title",
                 "props": {
                   "text": {
-                    "$t": "console:tenant.statActivity"
+                    "$t": "console:ws.recentActivity"
                   }
                 }
               },
