@@ -155,6 +155,32 @@ describe('Console layout regression (1440x900 & 390x844, dark & light)', () => {
     expect(demoTenantId).not.toBe('')
 
     /**
+     * 2b. The org switcher opens its menu as a floating panel right under the switcher button,
+     * drawn over the rail navigation, not appended at the bottom of the rail.
+     */
+    await page.goto(`${consoleUrl}/t/${demoTenantId}`, { waitUntil: 'networkidle' })
+    await page.locator('.ts-tenant-switch').click()
+    const switcherMenu = page.locator('[data-testid="workspace-switcher-menu"]')
+    await switcherMenu.waitFor({ state: 'visible' })
+    const switchBox = await page.locator('.ts-tenant-switch').boundingBox()
+    const menuBox = await switcherMenu.boundingBox()
+    expect(switchBox).toBeTruthy()
+    expect(menuBox).toBeTruthy()
+    if (switchBox && menuBox) {
+      expect(menuBox.y).toBeGreaterThanOrEqual(switchBox.y + switchBox.height - 1)
+      expect(menuBox.y).toBeLessThan(switchBox.y + switchBox.height + 16)
+      expect(Math.abs(menuBox.x - switchBox.x)).toBeLessThan(16)
+    }
+    expect(
+      await switcherMenu.evaluate((el) => {
+        const style = getComputedStyle(el)
+        return style.position === 'absolute' || style.position === 'fixed'
+      })
+    ).toBe(true)
+    await page.keyboard.press('Escape')
+    await switcherMenu.waitFor({ state: 'hidden' })
+
+    /**
      * 3. Authenticated Org Overview, Material Center, & Project Map in dark & light via REAL UI
      *    toggle.
      */
