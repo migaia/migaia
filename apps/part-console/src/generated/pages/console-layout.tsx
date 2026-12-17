@@ -3358,6 +3358,7 @@ const Node_console_layout_shell__shell_create_project_dialog__create_proj_scope 
     const t = useT(i18n)
     const formScope = useFormScope()
     const fld_newProjectScope = useRhfFieldHandle(formScope, 'newProjectScope')
+    const cond_0 = (useDerive_new_project_draft() as any)?.['notMonorepo']
     const bind_error = fld_newProjectScope.error
     const bind_placeholder = (useDerive_new_project_draft() as any)?.['scopePlaceholder']
     const attr_id = fld_newProjectScope.controlId
@@ -3375,6 +3376,7 @@ const Node_console_layout_shell__shell_create_project_dialog__create_proj_scope 
       }),
       [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
     )
+    if (!cond_0) return null
     return (
       <Part_console_auth_field
         value={fld_newProjectScope.displayValue}
@@ -3385,6 +3387,51 @@ const Node_console_layout_shell__shell_create_project_dialog__create_proj_scope 
         placeholder={bind_placeholder}
         attrs={attrs}
         className={'!mb-0'}
+      />
+    )
+  }
+)
+
+const ATTRS_console_layout_shell__shell_create_project_dialog__create_proj_package_name = {
+  'data-testid': 'create-proj-package-name'
+} as const
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-package-name" · part
+ * shadcn:text · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_package_name = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_package_name() {
+    const cond_0 = (useDerive_new_project_draft() as any)?.['inMonorepo']
+    const formScope = useFormScope()
+    const fld_newProjectId = useRhfFieldHandle(formScope, 'newProjectId')
+    const deriveParam_console_layout_shell__shell_create_project_dialog__create_proj_package_name_0_1_0 =
+      fld_newProjectId.value as any
+    const fld_newProjectTitle = useRhfFieldHandle(formScope, 'newProjectTitle')
+    const deriveParam_console_layout_shell__shell_create_project_dialog__create_proj_package_name_0_1_1 =
+      fld_newProjectTitle.value as any
+    const deriveParams_console_layout_shell__shell_create_project_dialog__create_proj_package_name_0_1 =
+      useMemo(
+        () => ({
+          id: deriveParam_console_layout_shell__shell_create_project_dialog__create_proj_package_name_0_1_0,
+          title:
+            deriveParam_console_layout_shell__shell_create_project_dialog__create_proj_package_name_0_1_1
+        }),
+        [
+          deriveParam_console_layout_shell__shell_create_project_dialog__create_proj_package_name_0_1_0,
+          deriveParam_console_layout_shell__shell_create_project_dialog__create_proj_package_name_0_1_1
+        ]
+      )
+    const bind_text = (
+      useDerive_new_project_draft(
+        deriveParams_console_layout_shell__shell_create_project_dialog__create_proj_package_name_0_1
+      ) as any
+    )?.['packageNameText']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_text
+        text={bind_text}
+        attrs={ATTRS_console_layout_shell__shell_create_project_dialog__create_proj_package_name}
+        className={'text-xs text-[var(--text-2)] self-end pb-2'}
       />
     )
   }
@@ -3404,6 +3451,7 @@ const Node_console_layout_shell__shell_create_project_dialog__create_proj_id_row
       >
         <Node_console_layout_shell__shell_create_project_dialog__create_proj_slug />
         <Node_console_layout_shell__shell_create_project_dialog__create_proj_scope />
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_package_name />
       </Part_shadcn_stack>
     )
   }
@@ -4577,6 +4625,8 @@ const Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_
  */
 const Node_console_layout_shell__shell_create_project_dialog__wizard_step_3_pane = memo(
   function Node_console_layout_shell__shell_create_project_dialog__wizard_step_3_pane() {
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['notMonorepo']
+    if (!cond_0) return null
     return (
       <Part_shadcn_stepper_panel step={3} testId={'wizard-step-3-pane'} className={'grid gap-4'}>
         <Node_console_layout_shell__shell_create_project_dialog__create_proj_pm_label />
@@ -5061,8 +5111,13 @@ const Node_console_layout_shell__shell_create_project_dialog__wizard_advanced_pa
  */
 const Node_console_layout_shell__shell_create_project_dialog__wizard_step_4_pane = memo(
   function Node_console_layout_shell__shell_create_project_dialog__wizard_step_4_pane() {
+    const bind_step = (useDerive_workspace_wizard_view() as any)?.['styleStep']
     return (
-      <Part_shadcn_stepper_panel step={4} testId={'wizard-step-4-pane'} className={'grid gap-4'}>
+      <Part_shadcn_stepper_panel
+        testId={'wizard-step-4-pane'}
+        step={bind_step}
+        className={'grid gap-4'}
+      >
         <Node_console_layout_shell__shell_create_project_dialog__create_proj_theme_mode_heading />
         <Node_console_layout_shell__shell_create_project_dialog__create_proj_theme_mode />
         <Node_console_layout_shell__shell_create_project_dialog__wizard_advanced_toggle />
@@ -5941,6 +5996,8 @@ const Node_console_layout_shell__shell_create_project_dialog__create_proj_git_ad
  */
 const Node_console_layout_shell__shell_create_project_dialog__wizard_step_5_pane = memo(
   function Node_console_layout_shell__shell_create_project_dialog__wizard_step_5_pane() {
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['notMonorepo']
+    if (!cond_0) return null
     return (
       <Part_shadcn_stepper_panel step={5} testId={'wizard-step-5-pane'} className={'grid gap-4'}>
         <Node_console_layout_shell__shell_create_project_dialog__create_proj_repo />
@@ -6224,7 +6281,7 @@ const Node_console_layout_shell__shell_create_project_dialog__wizard_next_to_4_b
         mountedRef.current = false
       }
     }, [])
-    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep3']
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isToolchainStep']
     const genRef_press = useRef(0)
     const formScope = useFormScope()
     const stepCond_1 = (useDerive_wizard_config_view() as any)?.['aliasesValid']
@@ -6312,7 +6369,7 @@ const Node_console_layout_shell__shell_create_project_dialog__create_proj_submit
         mountedRef.current = false
       }
     }, [])
-    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep5']
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isLastStep']
     const bind_disabled = useSelect(store_ui, sel_ui_dialogBusy)
     const bind_ariaBusy = useSelect(store_ui, sel_ui_dialogBusy)
     const genRef_press = useRef(0)

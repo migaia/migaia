@@ -6,12 +6,12 @@ import {
 } from '@migaia/part-host'
 
 /**
- * Computes the formatted `package.json` + entry CSS preview string for a project draft. An empty
- * package scope falls back to `fallbackScope` (the project's workspace), then `app`, as the service
- * does when it writes the starter files.
+ * Computes the formatted `package.json` + entry CSS preview string for a project draft, naming the
+ * package as the service will: `@<monorepoScope>/<slug>` in a monorepo workspace, else
+ * `@<scope>/<slug>` when the form names a scope, else the slug alone.
  */
 export function buildProjectManifestPreview(
-  fallbackScope: string,
+  monorepoScope: string,
   slug: string,
   presetId: string,
   forms: Record<string, unknown>,
@@ -37,12 +37,8 @@ export function buildProjectManifestPreview(
     importTokensInEntry: true,
     tailwind: true
   } as const
-  const rawScope = String(forms.newProjectScope ?? '')
-    .trim()
-    .replace(/^@+/, '')
-  const pkgScope = rawScope !== '' ? rawScope : fallbackScope.trim() || 'app'
   const m = deriveProjectPackageManifest({
-    packageName: `@${pkgScope}/${slug || 'app'}`,
+    packageName: draftPackageName(monorepoScope, forms.newProjectScope, slug),
     projectKind: pkgKind,
     presetId,
     plugins: ['@migaia/part-plugin-shadcn'],
@@ -67,6 +63,18 @@ export function buildProjectManifestPreview(
     overrides: m.overrides
   }
   return `${JSON.stringify(pkgJson, null, 2)}\n\n/* ${entryCss} */\n${css[entryCss] ?? ''}`
+}
+
+/**
+ * Package name of a draft project: the monorepo scope when there is one, else the form's own scope
+ * (without its `@`), else the slug alone.
+ */
+export function draftPackageName(monorepoScope: string, formScope: unknown, slug: string): string {
+  /** Scope the name carries. */
+  const scope = (monorepoScope || String(formScope ?? '')).trim().replace(/^@+/, '')
+  /** Package folder name. */
+  const base = slug || 'app'
+  return scope === '' ? base : `@${scope}/${base}`
 }
 
 export default defineHelper({})

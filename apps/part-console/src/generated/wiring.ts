@@ -1778,7 +1778,7 @@ export const run_toggle_advanced = (detail?: unknown, signal?: AbortSignal) => {
 export const run_create_project = (detail?: unknown, signal?: AbortSignal) => {
   return effect_create_project({
     detail: detail as never,
-    stores: { session: store_session, ui: store_ui },
+    stores: { session: store_session, ui: store_ui, catalog: store_catalog },
     resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal

@@ -5,8 +5,8 @@
 import { defineDerive } from '@migaia/part-host'
 import { formatMessage } from '@migaia/part-runtime'
 import { deriveSlugFromTitle } from '../helpers/nav.ts'
-import { buildProjectManifestPreview } from '../helpers/project-manifest.ts'
-import { routeWorkspaceOf } from '../helpers/wizard-workspace.ts'
+import { buildProjectManifestPreview, draftPackageName } from '../helpers/project-manifest.ts'
+import { openWorkspaceMonorepo } from '../helpers/wizard-workspace.ts'
 import { tConsole } from '../messages/console.ts'
 
 /** Form field values the preview reads, bound through `$field` params. */
@@ -41,8 +41,8 @@ export function computeNewProjectDraft(
     (String(params.title ?? '').trim() !== ''
       ? deriveSlugFromTitle(String(params.title), 'proj')
       : 'project')
-  /** Scope an empty package scope falls back to: the workspace the wizard is opened in. */
-  const fallbackScope = routeWorkspaceOf(stores.catalog.currentPath)
+  /** Npm scope of the open workspace when it is a monorepo root, else empty. */
+  const monorepoScope = openWorkspaceMonorepo(stores.catalog)?.scope ?? ''
   /** Language of the session. */
   const locale = String(stores.session.locale ?? '')
   /** Whether the draft uses bun, whose own formatter and type checker the toolchain step offers. */
@@ -50,12 +50,15 @@ export function computeNewProjectDraft(
   return {
     isBun,
     notBun: !isBun,
-    scopePlaceholder:
-      fallbackScope === ''
-        ? tConsole(locale, 'project.scopePlaceholder')
-        : formatMessage(tConsole(locale, 'project.scopeDefault'), { scope: fallbackScope }),
+    inMonorepo: monorepoScope !== '',
+    notMonorepo: monorepoScope === '',
+    packageName: draftPackageName(monorepoScope, params.scope, slug),
+    packageNameText: formatMessage(tConsole(locale, 'project.monorepoPackageName'), {
+      name: draftPackageName(monorepoScope, params.scope, slug)
+    }),
+    scopePlaceholder: tConsole(locale, 'project.scopePlaceholder'),
     derivedManifestPreview: buildProjectManifestPreview(
-      fallbackScope,
+      monorepoScope,
       slug,
       String(params.preset || 'nova-zinc'),
       {

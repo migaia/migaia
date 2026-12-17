@@ -6,7 +6,6 @@ import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import {
   failAction,
-  parseCustomScripts,
   routeCoordsFromLocation,
   succeedAction,
   type IMutableStore
@@ -15,12 +14,14 @@ import { sendInDialog } from '../helpers/dialog-send.ts'
 import { localizeCatalogError } from '../helpers/error-messages.ts'
 import { navigateTo } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
-import { toolchainPayload } from '../helpers/wizard-config.ts'
+import { scaffoldPayload } from '../helpers/scaffold-payload.ts'
+import { openWorkspaceMonorepo } from '../helpers/wizard-workspace.ts'
 
 type ICtx = {
   readonly stores: {
     readonly session: IMutableStore
     readonly ui: IMutableStore
+    readonly catalog: IMutableStore
   }
   readonly resources: {
     readonly catalog: {
@@ -61,29 +62,14 @@ export async function runCreateProject(ctx: ICtx): Promise<void> {
     locale
   )
   if (res === undefined) return
-  const projectKind = String(ctx.stores.ui.get().newProjectKind || 'app')
-  const rawScope = String(f.newProjectScope ?? '')
-    .trim()
-    .replace(/^@+/, '')
-  const repository = String(f.newProjectRepoUrl ?? '').trim()
-  const customScripts = parseCustomScripts(String(f.newProjectCustomScript ?? ''))
   /** Scaffold answer; a refusal leaves the created project without its starter files. */
   const scaffold = (await ctx.resources.catalog.mutate({
     path: `${wBase}/p/${encodeURIComponent(pid)}/cmd/project.applyScaffold`,
-    payload: {
-      presetId: preset || 'nova-zinc',
-      projectKind,
-      ...(rawScope !== '' ? { packageScope: rawScope } : {}),
-      themeStrategy: {
-        mode: String(f.newProjectThemeMode || 'hybrid'),
-        entryCss: String(f.newProjectEntryCss || 'root.css')
-      },
-      private: projectKind !== 'library' && projectKind !== 'lib',
-      sideEffects: false,
-      ...(repository !== '' ? { repository } : {}),
-      ...(Object.keys(customScripts).length > 0 ? { customScripts } : {}),
-      ...toolchainPayload(f, ctx.stores.ui.get())
-    }
+    payload: scaffoldPayload(
+      f,
+      ctx.stores.ui.get(),
+      openWorkspaceMonorepo(ctx.stores.catalog.get()) !== undefined
+    )
   })) as Parameters<typeof localizeCatalogError>[0]
   ctx.stores.session.setField('activeProject', pid)
   ctx.stores.ui.setField('createProjOpen', false)
@@ -105,7 +91,7 @@ export async function runCreateProject(ctx: ICtx): Promise<void> {
 
 export default defineEffect({
   run: 'runCreateProject',
-  reads: ['session', 'ui'],
+  reads: ['session', 'ui', 'catalog'],
   writes: ['session', 'ui'],
   resources: ['catalog'],
   input: 'new-project-submit',

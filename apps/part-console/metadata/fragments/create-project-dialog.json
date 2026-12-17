@@ -241,7 +241,37 @@
                                     "select": "scopePlaceholder"
                                   }
                                 },
-                                "className": "!mb-0"
+                                "className": "!mb-0",
+                                "when": {
+                                  "derive": "new-project-draft",
+                                  "select": "notMonorepo"
+                                }
+                              },
+                              {
+                                "id": "create-proj-package-name",
+                                "part": "shadcn:text",
+                                "className": "text-xs text-[var(--text-2)] self-end pb-2",
+                                "when": {
+                                  "derive": "new-project-draft",
+                                  "select": "inMonorepo"
+                                },
+                                "data": {
+                                  "testid": "create-proj-package-name"
+                                },
+                                "bind": {
+                                  "text": {
+                                    "derive": "new-project-draft",
+                                    "select": "packageNameText",
+                                    "params": {
+                                      "id": {
+                                        "$field": "newProjectId"
+                                      },
+                                      "title": {
+                                        "$field": "newProjectTitle"
+                                      }
+                                    }
+                                  }
+                                }
                               }
                             ]
                           }
@@ -1022,13 +1052,16 @@
                             }
                           }
                         ],
-                        "className": "grid gap-4"
+                        "className": "grid gap-4",
+                        "when": {
+                          "derive": "workspace-wizard-view",
+                          "select": "notMonorepo"
+                        }
                       },
                       {
                         "id": "wizard-step-4-pane",
                         "part": "shadcn:stepper-panel",
                         "props": {
-                          "step": 4,
                           "testId": "wizard-step-4-pane"
                         },
                         "children": [
@@ -1286,7 +1319,13 @@
                             ]
                           }
                         ],
-                        "className": "grid gap-4"
+                        "className": "grid gap-4",
+                        "bind": {
+                          "step": {
+                            "derive": "workspace-wizard-view",
+                            "select": "styleStep"
+                          }
+                        }
                       },
                       {
                         "id": "wizard-step-5-pane",
@@ -1969,7 +2008,11 @@
                               }
                             }
                           }
-                        ]
+                        ],
+                        "when": {
+                          "derive": "workspace-wizard-view",
+                          "select": "notMonorepo"
+                        }
                       },
                       {
                         "id": "create-proj-form-error",
@@ -2201,7 +2244,9 @@
                               "press": {
                                 "steps": [
                                   {
-                                    "validateForm": ["newProjectPreset"],
+                                    "validateForm": [
+                                      "newProjectPreset"
+                                    ],
                                     "then": [
                                       {
                                         "when": {
@@ -2231,13 +2276,15 @@
                             },
                             "when": {
                               "derive": "workspace-wizard-view",
-                              "select": "isStep3"
+                              "select": "isToolchainStep"
                             },
                             "on": {
                               "press": {
                                 "steps": [
                                   {
-                                    "validateForm": ["newProjectPackageManager"],
+                                    "validateForm": [
+                                      "newProjectPackageManager"
+                                    ],
                                     "then": [
                                       {
                                         "when": {
@@ -2281,7 +2328,9 @@
                               "press": {
                                 "steps": [
                                   {
-                                    "validateForm": ["newProjectThemeMode"],
+                                    "validateForm": [
+                                      "newProjectThemeMode"
+                                    ],
                                     "then": [
                                       {
                                         "when": {
@@ -2304,7 +2353,7 @@
                             "part": "console-action-btn",
                             "when": {
                               "derive": "workspace-wizard-view",
-                              "select": "isStep5"
+                              "select": "isLastStep"
                             },
                             "props": {
                               "label": {

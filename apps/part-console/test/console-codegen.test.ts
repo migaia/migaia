@@ -396,7 +396,9 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
             sessionState[k] = v
           }
         },
-        ui: { get: () => ({ newProjectKind: 'app' }), setField: () => undefined }
+        ui: { get: () => ({ newProjectKind: 'app' }), setField: () => undefined },
+        // Catalog without a workspace list: the project is a standalone app.
+        catalog: { get: () => ({}), setField: () => undefined }
       },
       resources: {
         catalog: {

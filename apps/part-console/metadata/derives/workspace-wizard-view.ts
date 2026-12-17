@@ -3,6 +3,7 @@
  * opened from a workspace page; the project is created in that workspace.
  */
 import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
+import { openWorkspaceMonorepo } from '../helpers/wizard-workspace.ts'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import type { ITianshuPresetCard } from '@migaia/part-plugin-shadcn'
 import { tConsole } from '../messages/console.ts'
@@ -42,6 +43,16 @@ const WIZARD_STEPS = [
   { value: 3, label: 'wizard.stepToolchain', description: 'wizard.step3Desc' },
   { value: 4, label: 'wizard.step3', description: 'wizard.step4Desc' },
   { value: 5, label: 'wizard.stepRepo', description: 'wizard.step5Desc' }
+] as const
+
+/**
+ * Steps of a project in a monorepo workspace: basic info, preset and style. The root owns the
+ * toolchain and repository settings, so those steps drop out and style becomes step 3.
+ */
+const MONOREPO_STEPS = [
+  { value: 1, label: 'wizard.step1', description: 'wizard.step1Desc' },
+  { value: 2, label: 'wizard.step2', description: 'wizard.step2Desc' },
+  { value: 3, label: 'wizard.step3', description: 'wizard.step4Desc' }
 ] as const
 
 /** Computes preset cards, manifest preview, step flags, and option lists for the wizard. */
@@ -84,24 +95,32 @@ export function computeWorkspaceWizardView(stores: {
       description: id
     })
   }
-  const createProjStep = WIZARD_STEPS.find((step) => step.value === u.createProjStep)?.value ?? 1
+  /** Whether the open workspace is a monorepo root whose packages share its toolchain. */
+  const inMonorepo = openWorkspaceMonorepo(c) !== undefined
+  /** Steps of this wizard. */
+  const wizardSteps = inMonorepo ? MONOREPO_STEPS : WIZARD_STEPS
+  const createProjStep = wizardSteps.find((step) => step.value === u.createProjStep)?.value ?? 1
   return {
     presetCards,
     createProjStep,
-    steps: WIZARD_STEPS.map((step) => ({
+    steps: wizardSteps.map((step) => ({
       value: step.value,
       label: tConsole(locale, step.label),
       testId: `wizard-step-${step.value}-btn`
     })),
     stepDescription: tConsole(
       locale,
-      WIZARD_STEPS.find((step) => step.value === createProjStep)?.description ?? 'wizard.step1Desc'
+      wizardSteps.find((step) => step.value === createProjStep)?.description ?? 'wizard.step1Desc'
     ),
     isStep1: createProjStep === 1,
     isStep2: createProjStep === 2,
     isStep3: createProjStep === 3,
     isStep4: createProjStep === 4,
     isStep5: createProjStep === 5,
+    notMonorepo: !inMonorepo,
+    styleStep: inMonorepo ? 3 : 4,
+    isToolchainStep: !inMonorepo && createProjStep === 3,
+    isLastStep: createProjStep === wizardSteps.length,
     packageManagerOptions: PACKAGE_MANAGER_OPTIONS,
     ...TOOLCHAIN_TEXT,
     wizardAdvancedOpen: u.wizardAdvancedOpen === true,
