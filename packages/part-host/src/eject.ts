@@ -45,7 +45,7 @@ import {
   type IProjectAliases
 } from './project-aliases.ts'
 import { generateProjectTypes } from './types-gen.ts'
-import { HOST_PACKAGE_DIR, WORKSPACE_ROOT_DIR } from './vite/resolve.ts'
+import { HOST_PACKAGE_DIR, REACT_PLUGIN_DIR, WORKSPACE_ROOT_DIR } from './vite/resolve.ts'
 
 /** Options of `ejectProject`. */
 export type IEjectOptions = {
@@ -270,7 +270,7 @@ function dependencyVersions(
   projectDir: string
 ): { readonly dependencies: Record<string, string>; readonly dev: Record<string, string> } {
   /** Folders packages are looked up from. */
-  const bases = [projectDir, HOST_PACKAGE_DIR, WORKSPACE_ROOT_DIR]
+  const bases = [projectDir, HOST_PACKAGE_DIR, REACT_PLUGIN_DIR, WORKSPACE_ROOT_DIR]
   /** Runtime packages. */
   const runtime = resolveVersions(names, bases)
   /** Build tools. */

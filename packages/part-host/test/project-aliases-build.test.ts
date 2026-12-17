@@ -141,8 +141,6 @@ describe('ejectProject with aliases', () => {
   it('keeps aliased files and writes rebased tsconfig paths and a matching Vite alias', async () => {
     /** Project root. */
     const root = tempDir('tianshu-alias-eject-src-')
-    // The store binding makes the generated app import the runtime, whose folder is where the
-    // eject finds the installed React version.
     putAll(root, {
       ...aliasedProjectFiles('board'),
       'stores/counter.ts': `import { defineStore } from '@migaia/part-host'\nexport default defineStore({ initial: 'initial' })\nexport const initial = { heading: 'Hello' }\n`,

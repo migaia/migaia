@@ -52,6 +52,12 @@ export const HOST_PACKAGE_DIR = resolve(dirname(fileURLToPath(import.meta.url)),
 /** Monorepo workspace root derived from `packages/part-host`. */
 export const WORKSPACE_ROOT_DIR = resolve(HOST_PACKAGE_DIR, '..', '..')
 
+/**
+ * Workspace folder of the React target plugin. React is its peer, so React and ReactDOM resolve
+ * from here when the project itself does not install them; dev, build and eject share this anchor.
+ */
+export const REACT_PLUGIN_DIR = join(WORKSPACE_ROOT_DIR, 'packages', 'part-plugin-react')
+
 /** Virtual module id for no-op devtools stubbing in editor preview mode. */
 const DEVTOOLS_NOOP_VIRTUAL_ID = '\0part-preview-devtools-noop'
 
@@ -119,7 +125,7 @@ function resolvePackageDir(
   const anchors = [
     join(projectDir, 'package.json'),
     ...extraAnchors,
-    join(WORKSPACE_ROOT_DIR, 'packages', 'part-plugin-react', 'package.json'),
+    join(REACT_PLUGIN_DIR, 'package.json'),
     join(WORKSPACE_ROOT_DIR, 'package.json')
   ]
   for (const anchor of anchors) {
