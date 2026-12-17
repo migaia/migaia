@@ -234,9 +234,34 @@ export async function fetchWorkspaces(params?: {
   )
 }
 
+/** Lists the projects of every workspace of `tenant`, each tagged with the id of its workspace. */
+async function fetchTenantProjects(tenant: string): Promise<readonly unknown[]> {
+  /** Workspace ids of the tenant. */
+  const ids = (await fetchWorkspaces({ tenant }))
+    .map((ws) => (ws as { readonly id?: unknown }).id)
+    .filter((id): id is string => typeof id === 'string' && id !== '')
+  /** Project pages of each workspace, in workspace order. */
+  const lists = await Promise.all(ids.map((id) => fetchWorkspaceProjects(tenant, id)))
+  return lists.flat()
+}
+
+/** Lists the projects of one workspace, each tagged with `workspace`. */
+async function fetchWorkspaceProjects(
+  tenant: string,
+  workspace: string
+): Promise<readonly unknown[]> {
+  /** Untagged project records of the workspace. */
+  const items = await fetchAllPages(
+    `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/cmd/org.listProjects`,
+    {}
+  )
+  return items.map((p) => ({ ...(p as Record<string, unknown>), workspace }))
+}
+
 /**
- * Lists projects in the active workspace (`org.listProjects`), falling back to the tenant's first
- * workspace on tenant home.
+ * Lists projects in the active workspace (`org.listProjects`). On tenant home, where no workspace
+ * is open, lists the projects of every workspace of the tenant, each tagged with its `workspace`,
+ * so the organization overview counts all of them.
  */
 export async function fetchProjects(params?: {
   readonly tenant?: string
@@ -247,14 +272,9 @@ export async function fetchProjects(params?: {
   /** Resolved tenant id. */
   const tenant = params?.tenant || coords.tenant || ''
   if (tenant === '') return []
-  /** Resolved workspace id, falling back to first workspace in tenant when on `/t/:tenant`. */
-  let workspace = params?.workspace || coords.workspace || ''
-  if (workspace === '') {
-    const workspaces = await fetchWorkspaces({ tenant })
-    const first = workspaces[0] as { readonly id?: string } | undefined
-    workspace = typeof first?.id === 'string' ? first.id : ''
-  }
-  if (workspace === '') return []
+  /** Open workspace id; empty on `/t/:tenant`. */
+  const workspace = params?.workspace || coords.workspace || ''
+  if (workspace === '') return fetchTenantProjects(tenant)
   return fetchAllPages(
     `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/cmd/org.listProjects`,
     {}

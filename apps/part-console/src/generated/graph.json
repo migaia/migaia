@@ -393,7 +393,7 @@
       "path": "resources/catalog.ts",
       "loc": {
         "file": "apps/part-console/metadata/resources/catalog.ts",
-        "line": 769,
+        "line": 789,
         "column": 16
       },
       "origin": "project"
@@ -2404,7 +2404,7 @@
       "path": "helpers/ws-health.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/ws-health.ts",
-        "line": 46,
+        "line": 41,
         "column": 16
       },
       "origin": "project"

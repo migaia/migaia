@@ -5,18 +5,13 @@ import { tConsole } from '../messages/console.ts'
 
 type ICol = ITianshuTableColumn<Record<string, unknown>>
 
-/** Cell text of a count the console has not loaded. */
-const UNKNOWN_COUNT = '—'
-
 /**
- * Builds the workspace table of the organization overview. Projects are loaded for one workspace at
- * a time (`loadedWorkspace`), so only its row shows a project count; the others show a dash rather
- * than a wrong zero.
+ * Builds the workspace table of the organization overview; `projects` holds the projects of every
+ * workspace, so each row shows its own project count.
  */
 export function buildWsHealth(
   workspaces: readonly { readonly id: string; readonly title: string }[],
   projects: readonly { readonly workspace: string }[],
-  loadedWorkspace: string,
   tenant: string,
   locale: string
 ) {
@@ -30,14 +25,14 @@ export function buildWsHealth(
       align: 'right'
     }
   ]
-  /** Project count of the loaded workspace. */
-  let loaded = 0
-  for (const p of projects) if (p.workspace === loadedWorkspace) loaded += 1
+  /** Project count per workspace id. */
+  const counts = new Map<string, number>()
+  for (const p of projects) counts.set(p.workspace, (counts.get(p.workspace) ?? 0) + 1)
   const rows = workspaces.map((ws) => ({
     id: ws.id,
     title: ws.title,
     slug: ws.id,
-    projectCount: ws.id === loadedWorkspace ? String(loaded) : UNKNOWN_COUNT,
+    projectCount: String(counts.get(ws.id) ?? 0),
     href: `/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(ws.id)}`
   }))
   return { columns, rows }

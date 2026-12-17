@@ -97,8 +97,7 @@ export function computeHomeView(stores: {
 
   const matrix = buildOrgMatrix(c.orgSummary, locale)
   /** Workspace whose projects are loaded: the open one, else the first (as the reader does). */
-  const loadedWs = workspace || (workspaces[0]?.id ?? '')
-  const wsHealth = buildWsHealth(workspaces, projects, loadedWs, tenant, locale)
+  const wsHealth = buildWsHealth(workspaces, projects, tenant, locale)
   const isEmptyWorkspaces = workspaces.length === 0
   const previewWsSlug =
     String(f.newWorkspaceId ?? '').trim() ||
