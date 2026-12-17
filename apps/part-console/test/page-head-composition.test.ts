@@ -677,7 +677,7 @@ describe('console page heads, empty states and alerts', () => {
       [chevrons?.part, chevrons?.props]
     ]).toEqual([
       [
-        'ts-rail ts-rail-compact',
+        'ts-rail ts-rail-compact !overflow-visible',
         { role: 'complementary', label: { $t: 'console:nav.railAria' } },
         undefined
       ],
@@ -693,7 +693,7 @@ describe('console page heads, empty states and alerts', () => {
         ]
       ],
       [
-        'ts-tenant-wrap',
+        'ts-tenant-wrap relative',
         'shadcn:button',
         'ts-tenant-switch h-auto',
         { haspopup: 'menu', expanded: { store: 'ui', select: 'tenantMenuOpen' } },

@@ -331,7 +331,7 @@ describe('Live Console jargon & localized title crawl (zh + en)', () => {
             .replace(/crawl@example\.com/gi, '')
             .replace(PLATFORM_INTEGRATION_NAMES_RE, '')
             .replace(
-              /\b(?:E-Commerce Admin|Ecommerce Admin|Minimal Part App|Acme Commerce|Commerce|Platform|Orders App|Product Admin|Enterprise Admin|UI Library|ui-lib|orders-app|product-admin|ecommerce-admin|minimal-app|section-counter|orders|HTTP|ORD)\b/gi,
+              /\b(?:E-Commerce Admin|Ecommerce Admin|Minimal Part App|Acme Commerce|Platform Presets|Tianshu Platform|Tianshu Studio|Commerce|Platform|Orders App|Product Admin|Enterprise Admin|UI Library|ui-lib|orders-app|product-admin|ecommerce-admin|minimal-app|section-counter|orders|HTTP|ORD)\b/gi,
               ''
             )
         )
