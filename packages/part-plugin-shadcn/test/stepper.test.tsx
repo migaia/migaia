@@ -1,8 +1,10 @@
 /**
- * A stepper is `shadcn:stepper` around one `shadcn:stepper-step` per step, usually from a template
- * over rows a derive computes. The container is a named navigation list; each step is purely
- * presentational: metadata gives it its number, label, `state` and `disabled`, and the step reports
- * `press` only when it is neither disabled nor current.
+ * A stepper is composed like tabs: `shadcn:stepper` holds the current step and reports `change`;
+ * `shadcn:stepper-list` is the named navigation; each `shadcn:stepper-step` takes its state from
+ * the stepper and links to the previous step with a connector; each `shadcn:stepper-panel` stays
+ * mounted and shows only for the current step, so form fields in other steps keep their values.
+ * Every node is rendered inside a `display: contents` wrapper as the platform does, so no part may
+ * depend on sibling position.
  */
 import './dom-setup.ts'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -14,10 +16,17 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { checkEscapeLeaves, scanProject, type IFinding, type IProject } from '@migaia/part-host'
 import { testDomWindow } from './dom-setup.ts'
 import { ShadcnStepper } from '../src/parts/stepper/index.tsx'
+import { ShadcnStepperList } from '../src/parts/stepper-list/index.tsx'
+import { ShadcnStepperPanel } from '../src/parts/stepper-panel/index.tsx'
 import { ShadcnStepperStep } from '../src/parts/stepper-step/index.tsx'
 
 /** Parts of the stepper; each must exist and be a clean escape leaf. */
-const STEPPER_PARTS = ['shadcn:stepper', 'shadcn:stepper-step']
+const STEPPER_PARTS = [
+  'shadcn:stepper',
+  'shadcn:stepper-list',
+  'shadcn:stepper-step',
+  'shadcn:stepper-panel'
+]
 
 /** Temporary project that enables only the shadcn plugin. */
 let projectRoot = ''
@@ -68,6 +77,41 @@ function mount(element: ReactElement): HTMLElement {
   return container
 }
 
+/** Wraps `child` in a `display: contents` element, as the platform wraps every node. */
+function node(child: ReactElement): ReactElement {
+  return h('div', { style: { display: 'contents' }, 'data-node': '' }, child)
+}
+
+/** Four wrapped steps; step 4 is disabled by metadata. */
+function steps(): ReactElement[] {
+  return [
+    node(h(ShadcnStepperStep, { step: 1, label: 'Basics', description: 'Name it', testId: 's1' })),
+    node(h(ShadcnStepperStep, { step: 2, label: 'Preset', testId: 's2' })),
+    node(h(ShadcnStepperStep, { step: 3, label: 'Toolchain', testId: 's3' })),
+    node(h(ShadcnStepperStep, { step: 4, label: 'Styles', testId: 's4' }))
+  ]
+}
+
+/** Mounts a stepper on `value` with a list of four steps and one panel per step. */
+function mountStepper(props: Record<string, unknown>): HTMLElement {
+  return mount(
+    h(
+      ShadcnStepper,
+      { testId: 'wiz', ...props },
+      node(h(ShadcnStepperList, { ariaLabel: 'Create project', testId: 'wiz-list' }, ...steps())),
+      ...[1, 2, 3, 4].map((step) =>
+        node(
+          h(
+            ShadcnStepperPanel,
+            { step, testId: `p${step}`, className: 'flex' },
+            h('input', { name: `f${step}`, defaultValue: `v${step}` })
+          )
+        )
+      )
+    )
+  )
+}
+
 /** Clicks the element whose test id is `testId`. */
 function press(host: HTMLElement, testId: string): void {
   /** Target button. */
@@ -92,119 +136,95 @@ describe('stepper', () => {
     ).toEqual([])
   })
 
-  it('renders a named navigation list around its composed steps', () => {
+  it('renders a named navigation list of steps', () => {
     /** Host element. */
-    const host = mount(
-      h(
-        ShadcnStepper,
-        { ariaLabel: 'Create project', orientation: 'vertical', testId: 'wiz' },
-        h(ShadcnStepperStep, { index: 1, label: 'Template', state: 'complete' }),
-        h(ShadcnStepperStep, { index: 2, label: 'Name', state: 'current' })
-      )
-    )
+    const host = mountStepper({ value: 2, orientation: 'vertical' })
     /** Navigation landmark. */
-    const nav = host.querySelector('[data-testid="wiz"]')
+    const nav = host.querySelector('[data-testid="wiz-list"]')
     expect([
       nav?.tagName,
       nav?.getAttribute('aria-label'),
-      nav?.getAttribute('data-orientation'),
-      nav?.querySelectorAll('ol > li > button').length
-    ]).toEqual(['NAV', 'Create project', 'vertical', 2])
+      host.querySelector('[data-testid="wiz"]')?.getAttribute('data-orientation'),
+      nav?.querySelectorAll('[role="list"] [role="listitem"] button').length
+    ]).toEqual(['NAV', 'Create project', 'vertical', 4])
   })
 
-  it('lays steps out horizontally by default', () => {
+  it('derives each step state from the current step and locks steps ahead', () => {
     /** Host element. */
-    const host = mount(h(ShadcnStepper, { ariaLabel: 'Steps' }))
-    expect(host.querySelector('nav')?.getAttribute('data-orientation')).toBe('horizontal')
-  })
-
-  it('marks each step with its state, current marker, number, texts and disabled flag', () => {
-    /** Host element. */
-    const host = mount(
-      h(
-        ShadcnStepper,
-        { ariaLabel: 'Steps' },
-        h(ShadcnStepperStep, {
-          index: 1,
-          label: 'Template',
-          description: 'Pick a start',
-          state: 'complete',
-          testId: 's1'
-        }),
-        h(ShadcnStepperStep, { index: 2, label: 'Name', state: 'current', testId: 's2' }),
-        h(ShadcnStepperStep, {
-          index: 3,
-          label: 'Review',
-          state: 'upcoming',
-          disabled: true,
-          testId: 's3'
-        })
-      )
-    )
+    const host = mountStepper({ value: 2 })
     expect(
-      [...host.querySelectorAll<HTMLButtonElement>('li > button')].map((button) => [
-        button.closest('li')?.getAttribute('data-state'),
-        button.getAttribute('data-testid'),
-        button.getAttribute('type'),
-        button.getAttribute('data-state'),
-        button.getAttribute('aria-current'),
-        button.disabled,
-        button.querySelector('[data-slot="stepper-number"]')?.textContent,
-        button.querySelector('[data-slot="stepper-label"]')?.textContent,
-        button.querySelector('[data-slot="stepper-description"]')?.textContent
-      ])
+      [1, 2, 3, 4].map((step) => {
+        /** Step button. */
+        const button = host.querySelector<HTMLButtonElement>(`[data-testid="s${step}"]`)
+        return [
+          button?.getAttribute('data-state'),
+          button?.getAttribute('aria-current'),
+          button?.disabled,
+          button?.querySelector('[data-slot="stepper-number"]')?.textContent,
+          button?.querySelector('[data-slot="stepper-label"]')?.textContent
+        ]
+      })
     ).toEqual([
-      ['complete', 's1', 'button', 'complete', null, false, '1', 'Template', 'Pick a start'],
-      ['current', 's2', 'button', 'current', 'step', false, '2', 'Name', ''],
-      ['upcoming', 's3', 'button', 'upcoming', null, true, '3', 'Review', '']
+      ['complete', null, false, '1', 'Basics'],
+      ['current', 'step', false, '2', 'Preset'],
+      ['upcoming', null, true, '3', 'Toolchain'],
+      ['upcoming', null, true, '4', 'Styles']
     ])
   })
 
-  it('reports press only for an enabled step that is not current', () => {
-    /** Press listeners per step. */
-    const onPress = { done: vi.fn(), here: vi.fn(), next: vi.fn(), locked: vi.fn() }
+  it('opens steps ahead when the flow is not linear', () => {
     /** Host element. */
-    const host = mount(
-      h(
-        ShadcnStepper,
-        { ariaLabel: 'Steps' },
-        h(ShadcnStepperStep, {
-          index: 1,
-          label: 'Done',
-          state: 'complete',
-          testId: 'done',
-          onPress: onPress.done
-        }),
-        h(ShadcnStepperStep, {
-          index: 2,
-          label: 'Here',
-          state: 'current',
-          testId: 'here',
-          onPress: onPress.here
-        }),
-        h(ShadcnStepperStep, {
-          index: 3,
-          label: 'Next',
-          state: 'upcoming',
-          testId: 'next',
-          onPress: onPress.next
-        }),
-        h(ShadcnStepperStep, {
-          index: 4,
-          label: 'Locked',
-          state: 'upcoming',
-          disabled: true,
-          testId: 'locked',
-          onPress: onPress.locked
-        })
-      )
-    )
-    for (const id of ['done', 'here', 'next', 'locked']) press(host, id)
-    expect([
-      onPress.done.mock.calls.length,
-      onPress.here.mock.calls.length,
-      onPress.next.mock.calls.length,
-      onPress.locked.mock.calls.length
-    ]).toEqual([1, 0, 1, 0])
+    const host = mountStepper({ value: 1, linear: false })
+    expect(host.querySelector<HTMLButtonElement>('[data-testid="s4"]')?.disabled).toBe(false)
+  })
+
+  it('joins each step to the previous one with a connector that fills once reached', () => {
+    /** Host element. */
+    const host = mountStepper({ value: 3 })
+    expect(
+      [1, 2, 3, 4].map((step) => {
+        /** Item of the step. */
+        const item = host.querySelector(`[data-testid="s${step}"]`)?.closest('[role="listitem"]')
+        return (
+          item?.querySelector('[data-slot="stepper-separator"]')?.getAttribute('data-state') ?? null
+        )
+      })
+    ).toEqual([null, 'complete', 'complete', 'upcoming'])
+  })
+
+  it('reports change with the pressed step, never for the current or a locked one', () => {
+    /** Change listener. */
+    const onChange = vi.fn()
+    /** Host element. */
+    const host = mountStepper({ value: 2, onChange })
+    for (const id of ['s1', 's2', 's3']) press(host, id)
+    expect(onChange.mock.calls).toEqual([[1]])
+  })
+
+  it('keeps every panel mounted and shows only the current one, linked to its step', () => {
+    /** Host element. */
+    const host = mountStepper({ value: 2 })
+    expect(
+      [1, 2, 3, 4].map((step) => {
+        /** Panel of the step. */
+        const panel = host.querySelector<HTMLElement>(`[data-testid="p${step}"]`)
+        /** Step button the panel is labelled by. */
+        const label = host.ownerDocument.getElementById(
+          panel?.getAttribute('aria-labelledby') ?? ''
+        )
+        return [
+          panel?.hidden,
+          panel?.style.display,
+          panel?.querySelector('input')?.value,
+          label?.getAttribute('data-testid'),
+          label?.getAttribute('aria-controls') === panel?.id
+        ]
+      })
+    ).toEqual([
+      [true, 'none', 'v1', 's1', true],
+      [false, '', 'v2', 's2', true],
+      [true, 'none', 'v3', 's3', true],
+      [true, 'none', 'v4', 's4', true]
+    ])
   })
 })
