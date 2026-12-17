@@ -338,6 +338,7 @@ describe('generated console delivery browser flows (copy project, builds, env po
     await page.getByPlaceholder('例如：app-01').fill('orders')
     await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="wizard-next-btn"]').click()
+    await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="create-project-submit-btn"]').click()
     await page.getByText('项目已创建').first().waitFor({ timeout: 10_000 })
 

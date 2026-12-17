@@ -36,7 +36,16 @@ function findNode(node: INode, id: string): INode | undefined {
   return undefined
 }
 
-/** Root node of one page file. */
+/** Root node of one fragment file. */
+function readFragment(name: string): INode {
+  return (
+    JSON.parse(readFileSync(join(PAGES, '..', 'fragments', `${name}.json`), 'utf8')) as {
+      readonly root: INode
+    }
+  ).root
+}
+
+/** Root node of page `name`. */
 function readPage(name: string): INode {
   return (JSON.parse(readFileSync(join(PAGES, `${name}.json`), 'utf8')) as { readonly root: INode })
     .root
@@ -130,10 +139,10 @@ describe('material center preview', () => {
   })
 })
 
-describe('project wizard step 3', () => {
+describe('project wizard step 4', () => {
   it('labels the theme strategy control with visible text', () => {
-    /** Step 3 pane. */
-    const pane = findNode(readPage('workspace'), 'wizard-step-3-pane')
+    /** Step 4 pane. */
+    const pane = findNode(readFragment('create-project-dialog'), 'wizard-step-4-pane')
     /** Ids of the pane's children, in order. */
     const ids = (pane?.children ?? []).map((child) => child.id)
     /** Label node. */

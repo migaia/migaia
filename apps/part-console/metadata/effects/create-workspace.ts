@@ -51,12 +51,6 @@ export async function runCreateWorkspace(ctx: ICtx): Promise<void> {
   )
   if (res === undefined) return
   ctx.stores.session.setField('activeWorkspace', wsId)
-  if (ctx.stores.ui.get().projectAfterWorkspace === true) {
-    ctx.stores.ui.setField('projectAfterWorkspace', false)
-    ctx.stores.ui.setField('newProjectKind', 'app')
-    ctx.stores.ui.setField('createProjStep', 1)
-    ctx.stores.ui.setField('createProjOpen', true)
-  }
   if (tenant !== '') {
     navigateTo(`/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(wsId)}`, {
       preserveStatus: true

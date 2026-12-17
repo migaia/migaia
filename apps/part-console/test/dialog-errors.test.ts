@@ -106,7 +106,12 @@ async function runCase(c: ICase, answer: unknown) {
   /** Busy flag seen by each send. */
   const busy: unknown[] = []
   await c.run({
-    stores: { session: store(s), ui: store(ui), forms: store({ ...c.forms }) },
+    stores: {
+      session: store(s),
+      ui: store(ui),
+      forms: store({ ...c.forms }),
+      catalog: store({ workspaces: [{ id: 'shop' }] })
+    },
     resources: {
       catalog: {
         mutate: async () => {
@@ -225,7 +230,11 @@ const DIALOGS = [
   { file: 'pages/members.json', form: 'members-role-form', submit: 'members-role-submit' },
   { file: 'pages/members.json', form: 'members-grant-form', submit: 'members-grant-submit' },
   { file: 'pages/presets.json', form: 'presets-create-form', submit: 'preset-submit-btn' },
-  { file: 'pages/workspace.json', form: 'create-proj-form', submit: 'create-proj-submit' },
+  {
+    file: 'fragments/create-project-dialog.json',
+    form: 'create-proj-form',
+    submit: 'create-proj-submit'
+  },
   { file: 'pages/workspaces-projects.json', form: 'copy-proj-form', submit: 'copy-proj-submit' },
   {
     file: 'pages/tenant-settings.json',
@@ -352,7 +361,12 @@ describe('create project scaffold', () => {
       { ok: false, error: { code: 'X', message: 'disk full' } }
     ]
     await runCreateProject({
-      stores: { session: store(s), ui: store({}), forms: store({ newProjectId: 'site' }) },
+      stores: {
+        session: store(s),
+        ui: store({}),
+        forms: store({ newProjectId: 'site' }),
+        catalog: store({ workspaces: [{ id: 'shop' }] })
+      },
       resources: {
         catalog: { mutate: async () => answers.shift(), refetch: async () => undefined }
       }

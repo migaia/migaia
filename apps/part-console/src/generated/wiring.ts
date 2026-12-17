@@ -48,7 +48,6 @@ import { computeShellView as compute_shell_view } from '../../metadata/derives/s
 import { useSelect } from '@migaia/part-plugin-react/runtime'
 import { computeHomeView as compute_home_view } from '../../metadata/derives/home-view.ts'
 import { computeWorkspaceView as compute_workspace_view } from '../../metadata/derives/workspace-view.ts'
-import { computeWorkspaceWizardView as compute_workspace_wizard_view } from '../../metadata/derives/workspace-wizard-view.ts'
 import { computeAccountView as compute_account_view } from '../../metadata/derives/account-view.ts'
 import { computeMembersOutboxView as compute_members_outbox_view } from '../../metadata/derives/members-outbox-view.ts'
 import { computeProjectView as compute_project_view } from '../../metadata/derives/project-view.ts'
@@ -67,6 +66,7 @@ import { computeDataMaterialsView as compute_data_materials_view } from '../../m
 import { computeMaterialsTokensView as compute_materials_tokens_view } from '../../metadata/derives/materials-tokens-view.ts'
 import { computeMaterialsIntegrationsView as compute_materials_integrations_view } from '../../metadata/derives/materials-integrations-view.ts'
 import { computeAssetsView as compute_assets_view } from '../../metadata/derives/assets-view.ts'
+import { computeWorkspaceWizardView as compute_workspace_wizard_view } from '../../metadata/derives/workspace-wizard-view.ts'
 import { computeShellNavView as compute_shell_nav_view } from '../../metadata/derives/shell-nav-view.ts'
 import { computeCommandPaletteView as compute_command_palette_view } from '../../metadata/derives/command-palette-view.ts'
 import { computeConfirmView as compute_confirm_view } from '../../metadata/derives/confirm-view.ts'
@@ -75,16 +75,10 @@ import { runAuthSignup as effect_auth_signup } from '../../metadata/effects/auth
 import { runOpenDialog as effect_open_dialog } from '../../metadata/effects/open-dialog.ts'
 import { runNavigateDemo as effect_navigate_demo } from '../../metadata/effects/navigate-demo.ts'
 import { runNavigate as effect_navigate } from '../../metadata/effects/navigate.ts'
-import { runCloseDialog as effect_close_dialog } from '../../metadata/effects/close-dialog.ts'
-import { runOpenProjectWizard as effect_open_project_wizard } from '../../metadata/effects/open-project-wizard.ts'
 import { runOpenEditor as effect_open_editor } from '../../metadata/effects/open-editor.ts'
 import { runProjectOpenManage as effect_project_open_manage } from '../../metadata/effects/project-open-manage.ts'
 import { runProjectRestore as effect_project_restore } from '../../metadata/effects/project-restore.ts'
-import { runValidateProj as effect_validate_proj } from '../../metadata/effects/validate-proj.ts'
-import { runCreateProject as effect_create_project } from '../../metadata/effects/create-project.ts'
-import { runCloseDialogIfOk as effect_close_dialog_if_ok } from '../../metadata/effects/close-dialog-if-ok.ts'
-import { runProjTitleChange as effect_proj_title_change } from '../../metadata/effects/proj-title-change.ts'
-import { runToggleAdvanced as effect_toggle_advanced } from '../../metadata/effects/toggle-advanced.ts'
+import { runCloseDialog as effect_close_dialog } from '../../metadata/effects/close-dialog.ts'
 import { runProjectArchive as effect_project_archive } from '../../metadata/effects/project-archive.ts'
 import { runProjectDelete as effect_project_delete } from '../../metadata/effects/project-delete.ts'
 import { runSelectTenant as effect_select_tenant } from '../../metadata/effects/select-tenant.ts'
@@ -100,6 +94,7 @@ import { runSelectMapNode as effect_select_map_node } from '../../metadata/effec
 import { runCopyAddress as effect_copy_address } from '../../metadata/effects/copy-address.ts'
 import { runValidateCopy as effect_validate_copy } from '../../metadata/effects/validate-copy.ts'
 import { runCopyProject as effect_copy_project } from '../../metadata/effects/copy-project.ts'
+import { runCloseDialogIfOk as effect_close_dialog_if_ok } from '../../metadata/effects/close-dialog-if-ok.ts'
 import { runLoadCopyWorkspaces as effect_load_copy_workspaces } from '../../metadata/effects/load-copy-workspaces.ts'
 import { runCopyTitleChange as effect_copy_title_change } from '../../metadata/effects/copy-title-change.ts'
 import { runCopyText as effect_copy_text } from '../../metadata/effects/copy-text.ts'
@@ -140,6 +135,9 @@ import { runAssetUpload as effect_asset_upload } from '../../metadata/effects/as
 import { runAssetDelete as effect_asset_delete } from '../../metadata/effects/asset-delete.ts'
 import { runAuthForgot as effect_auth_forgot } from '../../metadata/effects/auth-forgot.ts'
 import { runAuthReset as effect_auth_reset } from '../../metadata/effects/auth-reset.ts'
+import { runToggleAdvanced as effect_toggle_advanced } from '../../metadata/effects/toggle-advanced.ts'
+import { runCreateProject as effect_create_project } from '../../metadata/effects/create-project.ts'
+import { runValidateProj as effect_validate_proj } from '../../metadata/effects/validate-proj.ts'
 import { runSetTheme as effect_set_theme } from '../../metadata/effects/set-theme.ts'
 import { runConfirmRun as effect_confirm_run } from '../../metadata/effects/confirm-run.ts'
 import { runOpenPalette as effect_open_palette } from '../../metadata/effects/open-palette.ts'
@@ -149,6 +147,7 @@ import { runCloseMenus as effect_close_menus } from '../../metadata/effects/clos
 import { runValidateWs as effect_validate_ws } from '../../metadata/effects/validate-ws.ts'
 import { runToggleMenu as effect_toggle_menu } from '../../metadata/effects/toggle-menu.ts'
 import { runDismissToast as effect_dismiss_toast } from '../../metadata/effects/dismiss-toast.ts'
+import { runProjTitleChange as effect_proj_title_change } from '../../metadata/effects/proj-title-change.ts'
 import { runToggleTenantMenu as effect_toggle_tenant_menu } from '../../metadata/effects/toggle-tenant-menu.ts'
 import { runOpenGovernanceKind as effect_open_governance_kind } from '../../metadata/effects/open-governance-kind.ts'
 import { runToggleRail as effect_toggle_rail } from '../../metadata/effects/toggle-rail.ts'
@@ -476,28 +475,6 @@ export function useDerive_workspace_view(params?: Readonly<Record<string, unknow
             params
           ),
     [read_session, read_ui, read_catalog, params]
-  )
-}
-const sharedDerive_workspace_wizard_view = new SharedDeriveResult()
-export function useDerive_workspace_wizard_view(params?: Readonly<Record<string, unknown>>) {
-  const read_session = useSelect(store_session, selectIdentity)
-  const read_ui = useSelect(store_ui, selectIdentity)
-  const read_catalog = useSelect(store_catalog, selectIdentity)
-  const ctxStore_forms = useStore_forms()
-  const read_forms = useSelect(ctxStore_forms, selectIdentity)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_workspace_wizard_view.read(
-            [read_session, read_ui, read_catalog, read_forms],
-            { session: read_session, ui: read_ui, catalog: read_catalog, forms: read_forms },
-            compute_workspace_wizard_view as any
-          )
-        : (compute_workspace_wizard_view as any)(
-            { session: read_session, ui: read_ui, catalog: read_catalog, forms: read_forms },
-            params
-          ),
-    [read_session, read_ui, read_catalog, read_forms, params]
   )
 }
 const sharedDerive_account_view = new SharedDeriveResult()
@@ -843,6 +820,28 @@ export function useDerive_assets_view(params?: Readonly<Record<string, unknown>>
             params
           ),
     [read_session, read_ui, read_catalog, params]
+  )
+}
+const sharedDerive_workspace_wizard_view = new SharedDeriveResult()
+export function useDerive_workspace_wizard_view(params?: Readonly<Record<string, unknown>>) {
+  const read_session = useSelect(store_session, selectIdentity)
+  const read_ui = useSelect(store_ui, selectIdentity)
+  const read_catalog = useSelect(store_catalog, selectIdentity)
+  const ctxStore_forms = useStore_forms()
+  const read_forms = useSelect(ctxStore_forms, selectIdentity)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_workspace_wizard_view.read(
+            [read_session, read_ui, read_catalog, read_forms],
+            { session: read_session, ui: read_ui, catalog: read_catalog, forms: read_forms },
+            compute_workspace_wizard_view as any
+          )
+        : (compute_workspace_wizard_view as any)(
+            { session: read_session, ui: read_ui, catalog: read_catalog, forms: read_forms },
+            params
+          ),
+    [read_session, read_ui, read_catalog, read_forms, params]
   )
 }
 const sharedDerive_shell_nav_view = new SharedDeriveResult()
@@ -1204,24 +1203,6 @@ export const run_navigate = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
-export const run_close_dialog = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_close_dialog({
-    detail: detail as never,
-    stores: { ui: store_ui },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_open_project_wizard = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_open_project_wizard({
-    detail: detail as never,
-    stores: { session: store_session, ui: store_ui },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
 export const run_open_editor = (detail?: unknown, signal?: AbortSignal) => {
   return effect_open_editor({
     detail: detail as never,
@@ -1249,56 +1230,8 @@ export const run_project_restore = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
-export const run_validate_proj = (
-  detail: unknown,
-  scoped: { readonly forms: Store<IState_forms> },
-  signal?: AbortSignal
-) => {
-  return effect_validate_proj({
-    detail: detail as never,
-    stores: { session: store_session, forms: scoped['forms'], ui: store_ui },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_create_project = (
-  detail: unknown,
-  scoped: { readonly forms: Store<IState_forms> },
-  signal?: AbortSignal
-) => {
-  return effect_create_project({
-    detail: detail as never,
-    stores: { session: store_session, forms: scoped['forms'], ui: store_ui },
-    resources: { catalog: resource_catalog } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_close_dialog_if_ok = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_close_dialog_if_ok({
-    detail: detail as never,
-    stores: { ui: store_ui },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_proj_title_change = (
-  detail: unknown,
-  scoped: { readonly forms: Store<IState_forms> },
-  signal?: AbortSignal
-) => {
-  return effect_proj_title_change({
-    detail: detail as never,
-    stores: { ui: store_ui, forms: scoped['forms'] },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_toggle_advanced = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_toggle_advanced({
+export const run_close_dialog = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_close_dialog({
     detail: detail as never,
     stores: { ui: store_ui },
     resources: {} as never,
@@ -1453,6 +1386,15 @@ export const run_copy_project = (
     detail: detail as never,
     stores: { session: store_session, ui: store_ui, forms: scoped['forms'] },
     resources: { catalog: resource_catalog } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_close_dialog_if_ok = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_close_dialog_if_ok({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
     raise: raiseAppError,
     signal
   })
@@ -1841,6 +1783,51 @@ export const run_auth_reset = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
+export const run_toggle_advanced = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_toggle_advanced({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_create_project = (
+  detail: unknown,
+  scoped: { readonly forms: Store<IState_forms> },
+  signal?: AbortSignal
+) => {
+  return effect_create_project({
+    detail: detail as never,
+    stores: {
+      session: store_session,
+      forms: scoped['forms'],
+      ui: store_ui,
+      catalog: store_catalog
+    },
+    resources: { catalog: resource_catalog } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_validate_proj = (
+  detail: unknown,
+  scoped: { readonly forms: Store<IState_forms> },
+  signal?: AbortSignal
+) => {
+  return effect_validate_proj({
+    detail: detail as never,
+    stores: {
+      session: store_session,
+      forms: scoped['forms'],
+      catalog: store_catalog,
+      ui: store_ui
+    },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
 export const run_set_theme = (detail?: unknown, signal?: AbortSignal) => {
   return effect_set_theme({
     detail: detail as never,
@@ -1930,6 +1917,19 @@ export const run_dismiss_toast = (detail?: unknown, signal?: AbortSignal) => {
   return effect_dismiss_toast({
     detail: detail as never,
     stores: { session: store_session, ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_proj_title_change = (
+  detail: unknown,
+  scoped: { readonly forms: Store<IState_forms> },
+  signal?: AbortSignal
+) => {
+  return effect_proj_title_change({
+    detail: detail as never,
+    stores: { ui: store_ui, forms: scoped['forms'] },
     resources: {} as never,
     raise: raiseAppError,
     signal

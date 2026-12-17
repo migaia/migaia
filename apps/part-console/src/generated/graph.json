@@ -7,7 +7,7 @@
       "path": "stores/forms.ts",
       "loc": {
         "file": "apps/part-console/metadata/stores/forms.ts",
-        "line": 67,
+        "line": 80,
         "column": 16
       },
       "origin": "project"
@@ -31,7 +31,7 @@
       "path": "stores/ui.ts",
       "loc": {
         "file": "apps/part-console/metadata/stores/ui.ts",
-        "line": 182,
+        "line": 178,
         "column": 16
       },
       "origin": "project"
@@ -55,7 +55,7 @@
       "path": "derives/workspace-wizard-view.ts",
       "loc": {
         "file": "apps/part-console/metadata/derives/workspace-wizard-view.ts",
-        "line": 10,
+        "line": 44,
         "column": 8
       },
       "origin": "project",
@@ -664,7 +664,7 @@
       "path": "effects/create-project.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/create-project.ts",
-        "line": 39,
+        "line": 45,
         "column": 8
       },
       "origin": "project",
@@ -742,7 +742,7 @@
       "path": "effects/validate-proj.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/validate-proj.ts",
-        "line": 21,
+        "line": 31,
         "column": 8
       },
       "origin": "project",
@@ -1659,19 +1659,6 @@
       "material": "runCopyProject"
     },
     {
-      "key": "effect:open-project-wizard",
-      "kind": "effect",
-      "id": "open-project-wizard",
-      "path": "effects/open-project-wizard.ts",
-      "loc": {
-        "file": "apps/part-console/metadata/effects/open-project-wizard.ts",
-        "line": 19,
-        "column": 8
-      },
-      "origin": "project",
-      "material": "runOpenProjectWizard"
-    },
-    {
       "key": "effect:gov-open-preview",
       "kind": "effect",
       "id": "gov-open-preview",
@@ -2138,6 +2125,18 @@
       "loc": {
         "file": "apps/part-console/metadata/helpers/client-sync-route.ts",
         "line": 84,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "helper:wizard-workspace",
+      "kind": "helper",
+      "id": "wizard-workspace",
+      "path": "helpers/wizard-workspace.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/helpers/wizard-workspace.ts",
+        "line": 43,
         "column": 16
       },
       "origin": "project"
@@ -9047,6 +9046,882 @@
       }
     },
     {
+      "key": "fragment:create-project-dialog",
+      "kind": "fragment",
+      "id": "create-project-dialog",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 1,
+        "pointer": "/"
+      },
+      "origin": "project"
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-project-modal",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-project-modal",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 3,
+        "column": 3,
+        "pointer": "/root"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/workspace-create-proj-dialog-content",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/workspace-create-proj-dialog-content",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 25,
+        "column": 7,
+        "pointer": "/root/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/workspace-create-proj-dialog-header",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/workspace-create-proj-dialog-header",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 30,
+        "column": 11,
+        "pointer": "/root/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/workspace-create-proj-dialog-title",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/workspace-create-proj-dialog-title",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 35,
+        "column": 15,
+        "pointer": "/root/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/workspace-create-proj-dialog-description",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/workspace-create-proj-dialog-description",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 44,
+        "column": 15,
+        "pointer": "/root/children/0/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/workspace-create-proj-dialog-body",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/workspace-create-proj-dialog-body",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 55,
+        "column": 11,
+        "pointer": "/root/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-form",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-form",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 63,
+        "column": 15,
+        "pointer": "/root/children/0/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/wizard-stepper-bar",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/wizard-stepper-bar",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 86,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/wizard-step-1-btn",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/wizard-step-1-btn",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 95,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/wizard-step-2-btn",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/wizard-step-2-btn",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 119,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/wizard-step-3-btn",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/wizard-step-3-btn",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 143,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/0/children/2"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/wizard-step-4-btn",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/wizard-step-4-btn",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 167,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/0/children/3"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/wizard-prev-to-1-btn",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/wizard-prev-to-1-btn",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 191,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/0/children/4"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/wizard-prev-to-2-btn",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/wizard-prev-to-2-btn",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 220,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/0/children/5"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/wizard-prev-to-3-btn",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/wizard-prev-to-3-btn",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 249,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/0/children/6"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/wizard-next-to-2-btn",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/wizard-next-to-2-btn",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 278,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/0/children/7"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/wizard-next-to-3-btn",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/wizard-next-to-3-btn",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 307,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/0/children/8"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/wizard-next-to-4-btn",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/wizard-next-to-4-btn",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 336,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/0/children/9"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/wizard-step-1-pane",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/wizard-step-1-pane",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 367,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-name",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-name",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 382,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-slug",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-slug",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 426,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-scope",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-scope",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 478,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/1/children/2"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-workspace-label",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-workspace-label",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 512,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/1/children/3"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-workspace",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-workspace",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 522,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/1/children/4"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-workspace-trigger",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-workspace-trigger",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 547,
+        "column": 27,
+        "pointer": "/root/children/0/children/1/children/0/children/1/children/4/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-workspace-options",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-workspace-options",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 560,
+        "column": 27,
+        "pointer": "/root/children/0/children/1/children/0/children/1/children/4/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-workspace-option",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-workspace-option",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 571,
+        "column": 31,
+        "pointer": "/root/children/0/children/1/children/0/children/1/children/4/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-new-ws-name",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-new-ws-name",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 587,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/1/children/5"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-new-ws-slug",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-new-ws-slug",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 636,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/1/children/6"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/wizard-step-2-pane",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/wizard-step-2-pane",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 687,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/0/children/2"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-preset-grid",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-preset-grid",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 702,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/2/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-preset-grid-card",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-preset-grid-card",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 738,
+        "column": 27,
+        "pointer": "/root/children/0/children/1/children/0/children/2/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-preset-grid-title",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-preset-grid-title",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 751,
+        "column": 31,
+        "pointer": "/root/children/0/children/1/children/0/children/2/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-preset-grid-description",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-preset-grid-description",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 762,
+        "column": 31,
+        "pointer": "/root/children/0/children/1/children/0/children/2/children/0/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-pkg-kind",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-pkg-kind",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 776,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/2/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-pkg-kind-segment",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-pkg-kind-segment",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 813,
+        "column": 27,
+        "pointer": "/root/children/0/children/1/children/0/children/2/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/wizard-step-3-pane",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/wizard-step-3-pane",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 832,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/0/children/3"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-pm-label",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-pm-label",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 847,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/3/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-pm",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-pm",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 857,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/3/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-pm-segment",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-pm-segment",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 894,
+        "column": 27,
+        "pointer": "/root/children/0/children/1/children/0/children/3/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-tools-label",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-tools-label",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 908,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/3/children/2"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-lint-row",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-lint-row",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 918,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/3/children/3"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-lint",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-lint",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 927,
+        "column": 27,
+        "pointer": "/root/children/0/children/1/children/0/children/3/children/3/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-lint-text",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-lint-text",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 958,
+        "column": 27,
+        "pointer": "/root/children/0/children/1/children/0/children/3/children/3/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-lint-name",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-lint-name",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 966,
+        "column": 31,
+        "pointer": "/root/children/0/children/1/children/0/children/3/children/3/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-lint-desc",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-lint-desc",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 978,
+        "column": 31,
+        "pointer": "/root/children/0/children/1/children/0/children/3/children/3/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-format-row",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-format-row",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 992,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/3/children/4"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-format",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-format",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 1001,
+        "column": 27,
+        "pointer": "/root/children/0/children/1/children/0/children/3/children/4/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-format-text",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-format-text",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 1032,
+        "column": 27,
+        "pointer": "/root/children/0/children/1/children/0/children/3/children/4/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-format-name",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-format-name",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 1040,
+        "column": 31,
+        "pointer": "/root/children/0/children/1/children/0/children/3/children/4/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-format-desc",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-format-desc",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 1052,
+        "column": 31,
+        "pointer": "/root/children/0/children/1/children/0/children/3/children/4/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-alias-label",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-alias-label",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 1066,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/3/children/5"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-alias-desc",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-alias-desc",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 1076,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/3/children/6"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-alias-row",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-alias-row",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 1086,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/3/children/7"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-alias-pattern",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-alias-pattern",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 1094,
+        "column": 27,
+        "pointer": "/root/children/0/children/1/children/0/children/3/children/7/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-alias-target",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-alias-target",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 1129,
+        "column": 27,
+        "pointer": "/root/children/0/children/1/children/0/children/3/children/7/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/wizard-step-4-pane",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/wizard-step-4-pane",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 1168,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/0/children/4"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-theme-mode-label",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-theme-mode-label",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 1183,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/4/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-theme-mode",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-theme-mode",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 1193,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/4/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-theme-mode-segment",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-theme-mode-segment",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 1230,
+        "column": 27,
+        "pointer": "/root/children/0/children/1/children/0/children/4/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/wizard-advanced-toggle",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/wizard-advanced-toggle",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 1247,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/4/children/2"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/wizard-advanced-pane",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/wizard-advanced-pane",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 1270,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/4/children/3"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-manifest-label",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-manifest-label",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 1282,
+        "column": 27,
+        "pointer": "/root/children/0/children/1/children/0/children/4/children/3/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-manifest-preview",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-manifest-preview",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 1292,
+        "column": 27,
+        "pointer": "/root/children/0/children/1/children/0/children/4/children/3/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-entry-css",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-entry-css",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 1306,
+        "column": 27,
+        "pointer": "/root/children/0/children/1/children/0/children/4/children/3/children/2"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-entry-css-segment",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-entry-css-segment",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 1343,
+        "column": 31,
+        "pointer": "/root/children/0/children/1/children/0/children/4/children/3/children/2/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-repo",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-repo",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 1360,
+        "column": 27,
+        "pointer": "/root/children/0/children/1/children/0/children/4/children/3/children/3"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-custom-script",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-custom-script",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 1394,
+        "column": 27,
+        "pointer": "/root/children/0/children/1/children/0/children/4/children/3/children/4"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-form-error",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-form-error",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 1432,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/0/children/5"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-form-error-lead",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-form-error-lead",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 1449,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/5/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-form-error-message",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-form-error-message",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 1459,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/5/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:create-project-dialog/create-proj-submit",
+      "kind": "node",
+      "id": "fragment:create-project-dialog/create-proj-submit",
+      "path": "fragments/create-project-dialog.json",
+      "loc": {
+        "file": "fragments/create-project-dialog.json",
+        "line": 1474,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/0/children/6"
+      }
+    },
+    {
       "key": "fragment:console-shell",
       "kind": "fragment",
       "id": "console-shell",
@@ -10308,7 +11183,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1849,
+        "line": 1842,
         "column": 11,
         "pointer": "/root/children/4/children/0"
       }
@@ -10320,7 +11195,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1854,
+        "line": 1847,
         "column": 15,
         "pointer": "/root/children/4/children/0/children/0"
       }
@@ -10332,7 +11207,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1859,
+        "line": 1852,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/0/children/0"
       }
@@ -10344,7 +11219,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1868,
+        "line": 1861,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/0/children/1"
       }
@@ -10356,7 +11231,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1879,
+        "line": 1872,
         "column": 15,
         "pointer": "/root/children/4/children/0/children/1"
       }
@@ -10368,7 +11243,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1887,
+        "line": 1880,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/1/children/0"
       }
@@ -10380,7 +11255,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1910,
+        "line": 1903,
         "column": 23,
         "pointer": "/root/children/4/children/0/children/1/children/0/children/0"
       }
@@ -10392,7 +11267,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1955,
+        "line": 1948,
         "column": 23,
         "pointer": "/root/children/4/children/0/children/1/children/0/children/1"
       }
@@ -10404,7 +11279,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 1974,
+        "line": 1967,
         "column": 23,
         "pointer": "/root/children/4/children/0/children/1/children/0/children/2"
       }
@@ -10416,7 +11291,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 2030,
+        "line": 2023,
         "column": 23,
         "pointer": "/root/children/4/children/0/children/1/children/0/children/3"
       }
@@ -10428,7 +11303,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 2047,
+        "line": 2040,
         "column": 27,
         "pointer": "/root/children/4/children/0/children/1/children/0/children/3/children/0"
       }
@@ -10440,7 +11315,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 2057,
+        "line": 2050,
         "column": 27,
         "pointer": "/root/children/4/children/0/children/1/children/0/children/3/children/1"
       }
@@ -10452,7 +11327,7 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 2072,
+        "line": 2065,
         "column": 23,
         "pointer": "/root/children/4/children/0/children/1/children/0/children/4"
       }
@@ -10464,9 +11339,21 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 2109,
+        "line": 2102,
         "column": 7,
         "pointer": "/root/children/5"
+      }
+    },
+    {
+      "key": "node:fragment:console-shell/shell-create-project-dialog",
+      "kind": "node",
+      "id": "fragment:console-shell/shell-create-project-dialog",
+      "path": "fragments/console-shell.json",
+      "loc": {
+        "file": "fragments/console-shell.json",
+        "line": 2106,
+        "column": 7,
+        "pointer": "/root/children/6"
       }
     },
     {
@@ -10476,9 +11363,9 @@
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
-        "line": 2113,
+        "line": 2110,
         "column": 7,
-        "pointer": "/root/children/6"
+        "pointer": "/root/children/7"
       }
     },
     {
@@ -11994,9 +12881,9 @@
       }
     },
     {
-      "key": "node:tenants/tenant-new-project-new-ws-btn",
+      "key": "node:tenants/tenant-new-project-btn",
       "kind": "node",
-      "id": "tenants/tenant-new-project-new-ws-btn",
+      "id": "tenants/tenant-new-project-btn",
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
@@ -12006,9 +12893,9 @@
       }
     },
     {
-      "key": "node:tenants/tenant-new-project-pick-btn",
+      "key": "node:tenants/tenant-create-ws-btn",
       "kind": "node",
-      "id": "tenants/tenant-new-project-pick-btn",
+      "id": "tenants/tenant-create-ws-btn",
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
@@ -12018,27 +12905,15 @@
       }
     },
     {
-      "key": "node:tenants/tenant-create-ws-btn",
-      "kind": "node",
-      "id": "tenants/tenant-create-ws-btn",
-      "path": "pages/tenants.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 166,
-        "column": 19,
-        "pointer": "/root/children/0/children/0/children/3/children/2"
-      }
-    },
-    {
       "key": "node:tenants/tenant-ws-demo-cta",
       "kind": "node",
       "id": "tenants/tenant-ws-demo-cta",
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 197,
+        "line": 161,
         "column": 19,
-        "pointer": "/root/children/0/children/0/children/3/children/3"
+        "pointer": "/root/children/0/children/0/children/3/children/2"
       }
     },
     {
@@ -12048,7 +12923,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 229,
+        "line": 193,
         "column": 11,
         "pointer": "/root/children/0/children/1"
       }
@@ -12060,7 +12935,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 237,
+        "line": 201,
         "column": 11,
         "pointer": "/root/children/0/children/2"
       }
@@ -12072,7 +12947,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 245,
+        "line": 209,
         "column": 15,
         "pointer": "/root/children/0/children/2/children/0"
       }
@@ -12084,7 +12959,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 260,
+        "line": 224,
         "column": 19,
         "pointer": "/root/children/0/children/2/children/0/children/0"
       }
@@ -12096,7 +12971,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 268,
+        "line": 232,
         "column": 23,
         "pointer": "/root/children/0/children/2/children/0/children/0/children/0"
       }
@@ -12108,7 +12983,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 278,
+        "line": 242,
         "column": 23,
         "pointer": "/root/children/0/children/2/children/0/children/0/children/1"
       }
@@ -12120,7 +12995,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 294,
+        "line": 258,
         "column": 11,
         "pointer": "/root/children/0/children/3"
       }
@@ -12132,7 +13007,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 312,
+        "line": 276,
         "column": 15,
         "pointer": "/root/children/0/children/3/children/0"
       }
@@ -12144,7 +13019,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 322,
+        "line": 286,
         "column": 15,
         "pointer": "/root/children/0/children/3/children/1"
       }
@@ -12156,7 +13031,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 341,
+        "line": 305,
         "column": 19,
         "pointer": "/root/children/0/children/3/children/1/children/0"
       }
@@ -12168,7 +13043,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 371,
+        "line": 335,
         "column": 15,
         "pointer": "/root/children/0/children/3/children/2"
       }
@@ -12180,7 +13055,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 387,
+        "line": 351,
         "column": 11,
         "pointer": "/root/children/0/children/4"
       }
@@ -12192,7 +13067,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 399,
+        "line": 363,
         "column": 15,
         "pointer": "/root/children/0/children/4/children/0"
       }
@@ -12204,7 +13079,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 409,
+        "line": 373,
         "column": 15,
         "pointer": "/root/children/0/children/4/children/1"
       }
@@ -12216,7 +13091,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 414,
+        "line": 378,
         "column": 19,
         "pointer": "/root/children/0/children/4/children/1/children/0"
       }
@@ -12228,7 +13103,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 418,
+        "line": 382,
         "column": 23,
         "pointer": "/root/children/0/children/4/children/1/children/0/children/0"
       }
@@ -12240,7 +13115,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 422,
+        "line": 386,
         "column": 27,
         "pointer": "/root/children/0/children/4/children/1/children/0/children/0/children/0"
       }
@@ -12252,7 +13127,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 431,
+        "line": 395,
         "column": 27,
         "pointer": "/root/children/0/children/4/children/1/children/0/children/0/children/1"
       }
@@ -12264,7 +13139,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 442,
+        "line": 406,
         "column": 27,
         "pointer": "/root/children/0/children/4/children/1/children/0/children/0/children/2"
       }
@@ -12276,7 +13151,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 453,
+        "line": 417,
         "column": 27,
         "pointer": "/root/children/0/children/4/children/1/children/0/children/0/children/3"
       }
@@ -12288,7 +13163,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 464,
+        "line": 428,
         "column": 27,
         "pointer": "/root/children/0/children/4/children/1/children/0/children/0/children/4"
       }
@@ -12300,7 +13175,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 479,
+        "line": 443,
         "column": 19,
         "pointer": "/root/children/0/children/4/children/1/children/1"
       }
@@ -12312,7 +13187,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 490,
+        "line": 454,
         "column": 23,
         "pointer": "/root/children/0/children/4/children/1/children/1/children/0"
       }
@@ -12324,7 +13199,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 494,
+        "line": 458,
         "column": 27,
         "pointer": "/root/children/0/children/4/children/1/children/1/children/0/children/0"
       }
@@ -12336,7 +13211,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 499,
+        "line": 463,
         "column": 31,
         "pointer": "/root/children/0/children/4/children/1/children/1/children/0/children/0/children/0"
       }
@@ -12348,7 +13223,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 512,
+        "line": 476,
         "column": 27,
         "pointer": "/root/children/0/children/4/children/1/children/1/children/0/children/1"
       }
@@ -12360,7 +13235,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 524,
+        "line": 488,
         "column": 27,
         "pointer": "/root/children/0/children/4/children/1/children/1/children/0/children/2"
       }
@@ -12372,7 +13247,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 536,
+        "line": 500,
         "column": 27,
         "pointer": "/root/children/0/children/4/children/1/children/1/children/0/children/3"
       }
@@ -12384,7 +13259,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 548,
+        "line": 512,
         "column": 27,
         "pointer": "/root/children/0/children/4/children/1/children/1/children/0/children/4"
       }
@@ -12396,7 +13271,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 570,
+        "line": 534,
         "column": 7,
         "pointer": "/root/children/1"
       }
@@ -12408,7 +13283,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 585,
+        "line": 549,
         "column": 11,
         "pointer": "/root/children/1/children/0"
       }
@@ -12420,7 +13295,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 603,
+        "line": 567,
         "column": 15,
         "pointer": "/root/children/1/children/0/children/0"
       }
@@ -12432,7 +13307,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 613,
+        "line": 577,
         "column": 15,
         "pointer": "/root/children/1/children/0/children/1"
       }
@@ -12444,7 +13319,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 621,
+        "line": 585,
         "column": 19,
         "pointer": "/root/children/1/children/0/children/1/children/0"
       }
@@ -12456,7 +13331,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 643,
+        "line": 607,
         "column": 23,
         "pointer": "/root/children/1/children/0/children/1/children/0/children/0"
       }
@@ -12468,7 +13343,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 653,
+        "line": 617,
         "column": 27,
         "pointer": "/root/children/1/children/0/children/1/children/0/children/0/children/0"
       }
@@ -12480,7 +13355,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 663,
+        "line": 627,
         "column": 27,
         "pointer": "/root/children/1/children/0/children/1/children/0/children/0/children/1"
       }
@@ -12492,7 +13367,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 670,
+        "line": 634,
         "column": 31,
         "pointer": "/root/children/1/children/0/children/1/children/0/children/0/children/1/children/0"
       }
@@ -12504,7 +13379,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 680,
+        "line": 644,
         "column": 31,
         "pointer": "/root/children/1/children/0/children/1/children/0/children/0/children/1/children/1"
       }
@@ -12516,93 +13391,9 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 696,
+        "line": 660,
         "column": 19,
         "pointer": "/root/children/1/children/0/children/1/children/1"
-      }
-    },
-    {
-      "key": "node:tenants/tenant-pick-project-ws-dialog",
-      "kind": "node",
-      "id": "tenants/tenant-pick-project-ws-dialog",
-      "path": "pages/tenants.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 718,
-        "column": 7,
-        "pointer": "/root/children/2"
-      }
-    },
-    {
-      "key": "node:tenants/tenant-pick-project-ws-content",
-      "kind": "node",
-      "id": "tenants/tenant-pick-project-ws-content",
-      "path": "pages/tenants.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 744,
-        "column": 11,
-        "pointer": "/root/children/2/children/0"
-      }
-    },
-    {
-      "key": "node:tenants/tenant-pick-project-ws-header",
-      "kind": "node",
-      "id": "tenants/tenant-pick-project-ws-header",
-      "path": "pages/tenants.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 752,
-        "column": 15,
-        "pointer": "/root/children/2/children/0/children/0"
-      }
-    },
-    {
-      "key": "node:tenants/tenant-pick-project-ws-title",
-      "kind": "node",
-      "id": "tenants/tenant-pick-project-ws-title",
-      "path": "pages/tenants.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 757,
-        "column": 19,
-        "pointer": "/root/children/2/children/0/children/0/children/0"
-      }
-    },
-    {
-      "key": "node:tenants/tenant-pick-project-ws-description",
-      "kind": "node",
-      "id": "tenants/tenant-pick-project-ws-description",
-      "path": "pages/tenants.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 766,
-        "column": 19,
-        "pointer": "/root/children/2/children/0/children/0/children/1"
-      }
-    },
-    {
-      "key": "node:tenants/tenant-pick-project-ws-list",
-      "kind": "node",
-      "id": "tenants/tenant-pick-project-ws-list",
-      "path": "pages/tenants.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 777,
-        "column": 15,
-        "pointer": "/root/children/2/children/0/children/1"
-      }
-    },
-    {
-      "key": "node:tenants/tenant-pick-project-ws-row",
-      "kind": "node",
-      "id": "tenants/tenant-pick-project-ws-row",
-      "path": "pages/tenants.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 792,
-        "column": 19,
-        "pointer": "/root/children/2/children/0/children/1/children/0"
       }
     },
     {
@@ -13073,9 +13864,9 @@
       }
     },
     {
-      "key": "node:workspace/workspace-create-proj-dialog",
+      "key": "node:workspace/workspace-manage-dialog",
       "kind": "node",
-      "id": "workspace/workspace-create-proj-dialog",
+      "id": "workspace/workspace-manage-dialog",
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
@@ -13085,519 +13876,15 @@
       }
     },
     {
-      "key": "node:workspace/workspace-create-proj-dialog-content",
-      "kind": "node",
-      "id": "workspace/workspace-create-proj-dialog-content",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 597,
-        "column": 11,
-        "pointer": "/root/children/4/children/0"
-      }
-    },
-    {
-      "key": "node:workspace/workspace-create-proj-dialog-header",
-      "kind": "node",
-      "id": "workspace/workspace-create-proj-dialog-header",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 602,
-        "column": 15,
-        "pointer": "/root/children/4/children/0/children/0"
-      }
-    },
-    {
-      "key": "node:workspace/workspace-create-proj-dialog-title",
-      "kind": "node",
-      "id": "workspace/workspace-create-proj-dialog-title",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 607,
-        "column": 19,
-        "pointer": "/root/children/4/children/0/children/0/children/0"
-      }
-    },
-    {
-      "key": "node:workspace/workspace-create-proj-dialog-description",
-      "kind": "node",
-      "id": "workspace/workspace-create-proj-dialog-description",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 616,
-        "column": 19,
-        "pointer": "/root/children/4/children/0/children/0/children/1"
-      }
-    },
-    {
-      "key": "node:workspace/workspace-create-proj-dialog-body",
-      "kind": "node",
-      "id": "workspace/workspace-create-proj-dialog-body",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 627,
-        "column": 15,
-        "pointer": "/root/children/4/children/0/children/1"
-      }
-    },
-    {
-      "key": "node:workspace/create-proj-form",
-      "kind": "node",
-      "id": "workspace/create-proj-form",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 635,
-        "column": 19,
-        "pointer": "/root/children/4/children/0/children/1/children/0"
-      }
-    },
-    {
-      "key": "node:workspace/wizard-stepper-bar",
-      "kind": "node",
-      "id": "workspace/wizard-stepper-bar",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 658,
-        "column": 23,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/0"
-      }
-    },
-    {
-      "key": "node:workspace/wizard-step-1-btn",
-      "kind": "node",
-      "id": "workspace/wizard-step-1-btn",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 667,
-        "column": 27,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/0/children/0"
-      }
-    },
-    {
-      "key": "node:workspace/wizard-step-2-btn",
-      "kind": "node",
-      "id": "workspace/wizard-step-2-btn",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 691,
-        "column": 27,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/0/children/1"
-      }
-    },
-    {
-      "key": "node:workspace/wizard-step-3-btn",
-      "kind": "node",
-      "id": "workspace/wizard-step-3-btn",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 715,
-        "column": 27,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/0/children/2"
-      }
-    },
-    {
-      "key": "node:workspace/wizard-prev-to-1-btn",
-      "kind": "node",
-      "id": "workspace/wizard-prev-to-1-btn",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 739,
-        "column": 27,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/0/children/3"
-      }
-    },
-    {
-      "key": "node:workspace/wizard-prev-to-2-btn",
-      "kind": "node",
-      "id": "workspace/wizard-prev-to-2-btn",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 768,
-        "column": 27,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/0/children/4"
-      }
-    },
-    {
-      "key": "node:workspace/wizard-next-to-2-btn",
-      "kind": "node",
-      "id": "workspace/wizard-next-to-2-btn",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 797,
-        "column": 27,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/0/children/5"
-      }
-    },
-    {
-      "key": "node:workspace/wizard-next-to-3-btn",
-      "kind": "node",
-      "id": "workspace/wizard-next-to-3-btn",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 826,
-        "column": 27,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/0/children/6"
-      }
-    },
-    {
-      "key": "node:workspace/wizard-step-1-pane",
-      "kind": "node",
-      "id": "workspace/wizard-step-1-pane",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 857,
-        "column": 23,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/1"
-      }
-    },
-    {
-      "key": "node:workspace/create-proj-name",
-      "kind": "node",
-      "id": "workspace/create-proj-name",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 872,
-        "column": 27,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/1/children/0"
-      }
-    },
-    {
-      "key": "node:workspace/create-proj-slug",
-      "kind": "node",
-      "id": "workspace/create-proj-slug",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 916,
-        "column": 27,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/1/children/1"
-      }
-    },
-    {
-      "key": "node:workspace/create-proj-scope",
-      "kind": "node",
-      "id": "workspace/create-proj-scope",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 968,
-        "column": 27,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/1/children/2"
-      }
-    },
-    {
-      "key": "node:workspace/wizard-step-2-pane",
-      "kind": "node",
-      "id": "workspace/wizard-step-2-pane",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1004,
-        "column": 23,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/2"
-      }
-    },
-    {
-      "key": "node:workspace/create-proj-preset-grid",
-      "kind": "node",
-      "id": "workspace/create-proj-preset-grid",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1019,
-        "column": 27,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/2/children/0"
-      }
-    },
-    {
-      "key": "node:workspace/create-proj-preset-grid-card",
-      "kind": "node",
-      "id": "workspace/create-proj-preset-grid-card",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1055,
-        "column": 31,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/2/children/0/children/0"
-      }
-    },
-    {
-      "key": "node:workspace/create-proj-preset-grid-title",
-      "kind": "node",
-      "id": "workspace/create-proj-preset-grid-title",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1068,
-        "column": 35,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/2/children/0/children/0/children/0"
-      }
-    },
-    {
-      "key": "node:workspace/create-proj-preset-grid-description",
-      "kind": "node",
-      "id": "workspace/create-proj-preset-grid-description",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1079,
-        "column": 35,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/2/children/0/children/0/children/1"
-      }
-    },
-    {
-      "key": "node:workspace/create-proj-pkg-kind",
-      "kind": "node",
-      "id": "workspace/create-proj-pkg-kind",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1093,
-        "column": 27,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/2/children/1"
-      }
-    },
-    {
-      "key": "node:workspace/create-proj-pkg-kind-segment",
-      "kind": "node",
-      "id": "workspace/create-proj-pkg-kind-segment",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1130,
-        "column": 31,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/2/children/1/children/0"
-      }
-    },
-    {
-      "key": "node:workspace/wizard-step-3-pane",
-      "kind": "node",
-      "id": "workspace/wizard-step-3-pane",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1149,
-        "column": 23,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/3"
-      }
-    },
-    {
-      "key": "node:workspace/create-proj-theme-mode-label",
-      "kind": "node",
-      "id": "workspace/create-proj-theme-mode-label",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1164,
-        "column": 27,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/3/children/0"
-      }
-    },
-    {
-      "key": "node:workspace/create-proj-theme-mode",
-      "kind": "node",
-      "id": "workspace/create-proj-theme-mode",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1174,
-        "column": 27,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/3/children/1"
-      }
-    },
-    {
-      "key": "node:workspace/create-proj-theme-mode-segment",
-      "kind": "node",
-      "id": "workspace/create-proj-theme-mode-segment",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1211,
-        "column": 31,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/3/children/1/children/0"
-      }
-    },
-    {
-      "key": "node:workspace/wizard-advanced-toggle",
-      "kind": "node",
-      "id": "workspace/wizard-advanced-toggle",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1228,
-        "column": 27,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/3/children/2"
-      }
-    },
-    {
-      "key": "node:workspace/wizard-advanced-pane",
-      "kind": "node",
-      "id": "workspace/wizard-advanced-pane",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1251,
-        "column": 27,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/3/children/3"
-      }
-    },
-    {
-      "key": "node:workspace/create-proj-manifest-label",
-      "kind": "node",
-      "id": "workspace/create-proj-manifest-label",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1263,
-        "column": 31,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/3/children/3/children/0"
-      }
-    },
-    {
-      "key": "node:workspace/create-proj-manifest-preview",
-      "kind": "node",
-      "id": "workspace/create-proj-manifest-preview",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1273,
-        "column": 31,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/3/children/3/children/1"
-      }
-    },
-    {
-      "key": "node:workspace/create-proj-entry-css",
-      "kind": "node",
-      "id": "workspace/create-proj-entry-css",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1287,
-        "column": 31,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/3/children/3/children/2"
-      }
-    },
-    {
-      "key": "node:workspace/create-proj-entry-css-segment",
-      "kind": "node",
-      "id": "workspace/create-proj-entry-css-segment",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1324,
-        "column": 35,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/3/children/3/children/2/children/0"
-      }
-    },
-    {
-      "key": "node:workspace/create-proj-repo",
-      "kind": "node",
-      "id": "workspace/create-proj-repo",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1341,
-        "column": 31,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/3/children/3/children/3"
-      }
-    },
-    {
-      "key": "node:workspace/create-proj-custom-script",
-      "kind": "node",
-      "id": "workspace/create-proj-custom-script",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1375,
-        "column": 31,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/3/children/3/children/4"
-      }
-    },
-    {
-      "key": "node:workspace/create-proj-form-error",
-      "kind": "node",
-      "id": "workspace/create-proj-form-error",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1413,
-        "column": 23,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/4"
-      }
-    },
-    {
-      "key": "node:workspace/create-proj-form-error-lead",
-      "kind": "node",
-      "id": "workspace/create-proj-form-error-lead",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1430,
-        "column": 27,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/4/children/0"
-      }
-    },
-    {
-      "key": "node:workspace/create-proj-form-error-message",
-      "kind": "node",
-      "id": "workspace/create-proj-form-error-message",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1440,
-        "column": 27,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/4/children/1"
-      }
-    },
-    {
-      "key": "node:workspace/create-proj-submit",
-      "kind": "node",
-      "id": "workspace/create-proj-submit",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1455,
-        "column": 23,
-        "pointer": "/root/children/4/children/0/children/1/children/0/children/5"
-      }
-    },
-    {
-      "key": "node:workspace/workspace-manage-dialog",
-      "kind": "node",
-      "id": "workspace/workspace-manage-dialog",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1496,
-        "column": 7,
-        "pointer": "/root/children/5"
-      }
-    },
-    {
       "key": "node:workspace/workspace-manage-dialog-content",
       "kind": "node",
       "id": "workspace/workspace-manage-dialog-content",
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1522,
+        "line": 601,
         "column": 11,
-        "pointer": "/root/children/5/children/0"
+        "pointer": "/root/children/4/children/0"
       }
     },
     {
@@ -13607,9 +13894,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1530,
+        "line": 609,
         "column": 15,
-        "pointer": "/root/children/5/children/0/children/0"
+        "pointer": "/root/children/4/children/0/children/0"
       }
     },
     {
@@ -13619,9 +13906,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1535,
+        "line": 614,
         "column": 19,
-        "pointer": "/root/children/5/children/0/children/0/children/0"
+        "pointer": "/root/children/4/children/0/children/0/children/0"
       }
     },
     {
@@ -13631,9 +13918,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1545,
+        "line": 624,
         "column": 19,
-        "pointer": "/root/children/5/children/0/children/0/children/1"
+        "pointer": "/root/children/4/children/0/children/0/children/1"
       }
     },
     {
@@ -13643,9 +13930,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1556,
+        "line": 635,
         "column": 15,
-        "pointer": "/root/children/5/children/0/children/1"
+        "pointer": "/root/children/4/children/0/children/1"
       }
     },
     {
@@ -13655,9 +13942,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1564,
+        "line": 643,
         "column": 19,
-        "pointer": "/root/children/5/children/0/children/1/children/0"
+        "pointer": "/root/children/4/children/0/children/1/children/0"
       }
     },
     {
@@ -13667,9 +13954,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1595,
+        "line": 674,
         "column": 19,
-        "pointer": "/root/children/5/children/0/children/1/children/1"
+        "pointer": "/root/children/4/children/0/children/1/children/1"
       }
     },
     {
@@ -13679,9 +13966,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1616,
+        "line": 695,
         "column": 23,
-        "pointer": "/root/children/5/children/0/children/1/children/1/children/0"
+        "pointer": "/root/children/4/children/0/children/1/children/1/children/0"
       }
     },
     {
@@ -13691,9 +13978,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1667,
+        "line": 746,
         "column": 23,
-        "pointer": "/root/children/5/children/0/children/1/children/1/children/1"
+        "pointer": "/root/children/4/children/0/children/1/children/1/children/1"
       }
     },
     {
@@ -13703,9 +13990,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1684,
+        "line": 763,
         "column": 27,
-        "pointer": "/root/children/5/children/0/children/1/children/1/children/1/children/0"
+        "pointer": "/root/children/4/children/0/children/1/children/1/children/1/children/0"
       }
     },
     {
@@ -13715,9 +14002,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1694,
+        "line": 773,
         "column": 27,
-        "pointer": "/root/children/5/children/0/children/1/children/1/children/1/children/1"
+        "pointer": "/root/children/4/children/0/children/1/children/1/children/1/children/1"
       }
     },
     {
@@ -13727,9 +14014,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1709,
+        "line": 788,
         "column": 23,
-        "pointer": "/root/children/5/children/0/children/1/children/1/children/2"
+        "pointer": "/root/children/4/children/0/children/1/children/1/children/2"
       }
     },
     {
@@ -13739,9 +14026,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1719,
+        "line": 798,
         "column": 27,
-        "pointer": "/root/children/5/children/0/children/1/children/1/children/2/children/0"
+        "pointer": "/root/children/4/children/0/children/1/children/1/children/2/children/0"
       }
     },
     {
@@ -13751,9 +14038,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1742,
+        "line": 821,
         "column": 27,
-        "pointer": "/root/children/5/children/0/children/1/children/1/children/2/children/1"
+        "pointer": "/root/children/4/children/0/children/1/children/1/children/2/children/1"
       }
     },
     {
@@ -27133,6 +27420,11 @@
       "type": "uses-helper"
     },
     {
+      "from": "derive:workspace-wizard-view",
+      "to": "helper:wizard-workspace",
+      "type": "uses-helper"
+    },
+    {
       "from": "derive:shell-nav-view",
       "to": "store:session",
       "type": "reads"
@@ -28087,6 +28379,11 @@
     },
     {
       "from": "effect:create-project",
+      "to": "store:catalog",
+      "type": "reads"
+    },
+    {
+      "from": "effect:create-project",
       "to": "store:session",
       "type": "writes"
     },
@@ -28128,6 +28425,11 @@
     {
       "from": "effect:create-project",
       "to": "helper:nav",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:create-project",
+      "to": "helper:wizard-workspace",
       "type": "uses-helper"
     },
     {
@@ -28202,6 +28504,11 @@
     },
     {
       "from": "effect:validate-proj",
+      "to": "store:catalog",
+      "type": "reads"
+    },
+    {
+      "from": "effect:validate-proj",
       "to": "store:ui",
       "type": "writes"
     },
@@ -28223,6 +28530,11 @@
     {
       "from": "effect:validate-proj",
       "to": "helper:nav",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:validate-proj",
+      "to": "helper:wizard-workspace",
       "type": "uses-helper"
     },
     {
@@ -30086,31 +30398,6 @@
       "type": "uses-helper"
     },
     {
-      "from": "effect:open-project-wizard",
-      "to": "store:session",
-      "type": "reads"
-    },
-    {
-      "from": "effect:open-project-wizard",
-      "to": "store:session",
-      "type": "writes"
-    },
-    {
-      "from": "effect:open-project-wizard",
-      "to": "store:ui",
-      "type": "writes"
-    },
-    {
-      "from": "effect:open-project-wizard",
-      "to": "helper:action-utils",
-      "type": "uses-helper"
-    },
-    {
-      "from": "effect:open-project-wizard",
-      "to": "helper:nav",
-      "type": "uses-helper"
-    },
-    {
       "from": "effect:gov-open-preview",
       "to": "store:catalog",
       "type": "reads"
@@ -30863,6 +31150,1187 @@
       "to": "effect:confirm-run",
       "type": "handled-by",
       "label": "press"
+    },
+    {
+      "from": "fragment:create-project-dialog",
+      "to": "node:fragment:create-project-dialog/create-project-modal",
+      "type": "contains"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-project-modal",
+      "to": "part:shadcn:dialog",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-project-modal",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-project-modal",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "open"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-project-modal",
+      "to": "effect:close-dialog",
+      "type": "handled-by",
+      "label": "openChange"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/workspace-create-proj-dialog-content",
+      "to": "part:shadcn:dialog-content",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/workspace-create-proj-dialog-header",
+      "to": "part:shadcn:dialog-header",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/workspace-create-proj-dialog-title",
+      "to": "part:shadcn:dialog-title",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/workspace-create-proj-dialog-title",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/workspace-create-proj-dialog-description",
+      "to": "part:shadcn:dialog-description",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/workspace-create-proj-dialog-description",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/workspace-create-proj-dialog-body",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-form",
+      "to": "part:console-form-box",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-form",
+      "to": "effect:validate-proj",
+      "type": "handled-by",
+      "label": "submit"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-form",
+      "to": "effect:create-project",
+      "type": "handled-by",
+      "label": "submit"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-form",
+      "to": "effect:close-dialog-if-ok",
+      "type": "handled-by",
+      "label": "submit"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-stepper-bar",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-step-1-btn",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-step-1-btn",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "press → createProjStep"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-step-1-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-step-2-btn",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-step-2-btn",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "press → createProjStep"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-step-2-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-step-3-btn",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-step-3-btn",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "press → createProjStep"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-step-3-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-step-4-btn",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-step-4-btn",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "press → createProjStep"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-step-4-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-prev-to-1-btn",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-prev-to-1-btn",
+      "to": "derive:workspace-wizard-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-prev-to-1-btn",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "press → createProjStep"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-prev-to-1-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-prev-to-2-btn",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-prev-to-2-btn",
+      "to": "derive:workspace-wizard-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-prev-to-2-btn",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "press → createProjStep"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-prev-to-2-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-prev-to-3-btn",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-prev-to-3-btn",
+      "to": "derive:workspace-wizard-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-prev-to-3-btn",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "press → createProjStep"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-prev-to-3-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-next-to-2-btn",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-next-to-2-btn",
+      "to": "derive:workspace-wizard-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-next-to-2-btn",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "press → createProjStep"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-next-to-2-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-next-to-3-btn",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-next-to-3-btn",
+      "to": "derive:workspace-wizard-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-next-to-3-btn",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "press → createProjStep"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-next-to-3-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-next-to-4-btn",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-next-to-4-btn",
+      "to": "derive:workspace-wizard-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-next-to-4-btn",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "press → createProjStep"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-next-to-4-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-step-1-pane",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-step-1-pane",
+      "to": "derive:workspace-wizard-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-name",
+      "to": "part:console-auth-field",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-name",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-name",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "error"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-name",
+      "to": "effect:proj-title-change",
+      "type": "handled-by",
+      "label": "change"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-name",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "change → dialogNameError"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-name",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-name",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "placeholder"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-slug",
+      "to": "part:console-auth-field",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-slug",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-slug",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "error"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-slug",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "change → slugTouched"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-slug",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → newProjectId"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-slug",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "change → dialogSlugError"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-slug",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-slug",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "placeholder"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-scope",
+      "to": "part:console-auth-field",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-scope",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-scope",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → newProjectScope"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-scope",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-scope",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "placeholder"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-workspace-label",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-workspace-label",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-workspace",
+      "to": "part:shadcn:select",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-workspace",
+      "to": "derive:workspace-wizard-view",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-workspace",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → newProjectWorkspace"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-workspace-trigger",
+      "to": "part:shadcn:select-trigger",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-workspace-trigger",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "aria-label"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-workspace-options",
+      "to": "part:shadcn:select-content",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-workspace-options",
+      "to": "derive:workspace-wizard-view",
+      "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-workspace-option",
+      "to": "part:shadcn:select-item",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-new-ws-name",
+      "to": "part:console-auth-field",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-new-ws-name",
+      "to": "derive:workspace-wizard-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-new-ws-name",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-new-ws-name",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "error"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-new-ws-name",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → newProjectWorkspaceTitle"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-new-ws-name",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "change → dialogWsNameError"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-new-ws-name",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-new-ws-name",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "placeholder"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-new-ws-slug",
+      "to": "part:console-auth-field",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-new-ws-slug",
+      "to": "derive:workspace-wizard-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-new-ws-slug",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-new-ws-slug",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "error"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-new-ws-slug",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → newProjectWorkspaceId"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-new-ws-slug",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "change → dialogWsSlugError"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-new-ws-slug",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-new-ws-slug",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "placeholder"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-step-2-pane",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-step-2-pane",
+      "to": "derive:workspace-wizard-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-preset-grid",
+      "to": "part:shadcn:radio-group",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-preset-grid",
+      "to": "derive:workspace-wizard-view",
+      "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-preset-grid",
+      "to": "derive:workspace-wizard-view",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-preset-grid",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → newProjectPreset"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-preset-grid-card",
+      "to": "part:shadcn:radio-card",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-preset-grid-title",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-preset-grid-description",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-pkg-kind",
+      "to": "part:shadcn:segmented",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-pkg-kind",
+      "to": "derive:workspace-wizard-view",
+      "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-pkg-kind",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-pkg-kind",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "change → newProjectKind"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-pkg-kind",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "ariaLabel"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-pkg-kind-segment",
+      "to": "part:shadcn:segment",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-step-3-pane",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-step-3-pane",
+      "to": "derive:workspace-wizard-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-pm-label",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-pm-label",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-pm",
+      "to": "part:shadcn:segmented",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-pm",
+      "to": "derive:workspace-wizard-view",
+      "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-pm",
+      "to": "derive:workspace-wizard-view",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-pm",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → newProjectPackageManager"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-pm",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "ariaLabel"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-pm-segment",
+      "to": "part:shadcn:segment",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-tools-label",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-tools-label",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-lint-row",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-lint",
+      "to": "part:shadcn:switch",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-lint",
+      "to": "derive:workspace-wizard-view",
+      "type": "reads",
+      "label": "checked"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-lint",
+      "to": "derive:workspace-wizard-view",
+      "type": "reads",
+      "label": "aria-label"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-lint",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → newProjectLint"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-lint-text",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-lint-name",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-lint-name",
+      "to": "derive:workspace-wizard-view",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-lint-desc",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-lint-desc",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-format-row",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-format",
+      "to": "part:shadcn:switch",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-format",
+      "to": "derive:workspace-wizard-view",
+      "type": "reads",
+      "label": "checked"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-format",
+      "to": "derive:workspace-wizard-view",
+      "type": "reads",
+      "label": "aria-label"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-format",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → newProjectFormat"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-format-text",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-format-name",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-format-name",
+      "to": "derive:workspace-wizard-view",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-format-desc",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-format-desc",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-alias-label",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-alias-label",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-alias-desc",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-alias-desc",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-alias-row",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-alias-pattern",
+      "to": "part:console-auth-field",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-alias-pattern",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-alias-pattern",
+      "to": "derive:workspace-wizard-view",
+      "type": "reads",
+      "label": "placeholder"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-alias-pattern",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → newProjectAliasPattern"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-alias-pattern",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-alias-target",
+      "to": "part:console-auth-field",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-alias-target",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-alias-target",
+      "to": "derive:workspace-wizard-view",
+      "type": "reads",
+      "label": "placeholder"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-alias-target",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → newProjectAliasTarget"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-alias-target",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-step-4-pane",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-step-4-pane",
+      "to": "derive:workspace-wizard-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-theme-mode-label",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-theme-mode-label",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-theme-mode",
+      "to": "part:shadcn:segmented",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-theme-mode",
+      "to": "derive:workspace-wizard-view",
+      "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-theme-mode",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-theme-mode",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → newProjectThemeMode"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-theme-mode",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "ariaLabel"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-theme-mode-segment",
+      "to": "part:shadcn:segment",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-advanced-toggle",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-advanced-toggle",
+      "to": "effect:toggle-advanced",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-advanced-toggle",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-advanced-pane",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/wizard-advanced-pane",
+      "to": "derive:workspace-wizard-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-manifest-label",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-manifest-label",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-manifest-preview",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-manifest-preview",
+      "to": "derive:workspace-wizard-view",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-entry-css",
+      "to": "part:shadcn:segmented",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-entry-css",
+      "to": "derive:workspace-wizard-view",
+      "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-entry-css",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-entry-css",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → newProjectEntryCss"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-entry-css",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "ariaLabel"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-entry-css-segment",
+      "to": "part:shadcn:segment",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-repo",
+      "to": "part:console-auth-field",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-repo",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-repo",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → newProjectRepoUrl"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-repo",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-repo",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "placeholder"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-custom-script",
+      "to": "part:console-auth-field",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-custom-script",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-custom-script",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → newProjectCustomScript"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-custom-script",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-custom-script",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "placeholder"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-form-error",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-form-error",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-form-error-lead",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-form-error-lead",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-form-error-message",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-form-error-message",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-submit",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-submit",
+      "to": "derive:workspace-wizard-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-submit",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "disabled"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-submit",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "ariaBusy"
+    },
+    {
+      "from": "node:fragment:create-project-dialog/create-proj-submit",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
     },
     {
       "from": "fragment:console-shell",
@@ -32117,12 +33585,6 @@
       "label": "openChange"
     },
     {
-      "from": "node:fragment:console-shell/shell-create-ws-dialog",
-      "to": "store:ui",
-      "type": "writes",
-      "label": "openChange → projectAfterWorkspace"
-    },
-    {
       "from": "node:fragment:console-shell/shell-create-ws-dialog-content",
       "to": "part:shadcn:dialog-content",
       "type": "instance-of"
@@ -32352,6 +33814,11 @@
     {
       "from": "node:fragment:console-shell/shell-create-tenant-dialog",
       "to": "fragment:create-tenant-dialog",
+      "type": "uses-fragment"
+    },
+    {
+      "from": "node:fragment:console-shell/shell-create-project-dialog",
+      "to": "fragment:create-project-dialog",
       "type": "uses-fragment"
     },
     {
@@ -33290,77 +34757,42 @@
       "type": "instance-of"
     },
     {
-      "from": "node:tenants/tenant-new-project-new-ws-btn",
+      "from": "node:tenants/tenant-new-project-btn",
       "to": "part:console-action-btn",
       "type": "instance-of"
     },
     {
-      "from": "node:tenants/tenant-new-project-new-ws-btn",
+      "from": "node:tenants/tenant-new-project-btn",
       "to": "derive:home-view",
       "type": "reads",
       "label": "when"
     },
     {
-      "from": "node:tenants/tenant-new-project-new-ws-btn",
+      "from": "node:tenants/tenant-new-project-btn",
       "to": "derive:home-view",
       "type": "reads",
       "label": "variant"
     },
     {
-      "from": "node:tenants/tenant-new-project-new-ws-btn",
+      "from": "node:tenants/tenant-new-project-btn",
       "to": "store:ui",
       "type": "writes",
-      "label": "press → projectAfterWorkspace"
+      "label": "press → newProjectKind"
     },
     {
-      "from": "node:tenants/tenant-new-project-new-ws-btn",
+      "from": "node:tenants/tenant-new-project-btn",
       "to": "effect:open-dialog",
       "type": "handled-by",
       "label": "press"
     },
     {
-      "from": "node:tenants/tenant-new-project-new-ws-btn",
+      "from": "node:tenants/tenant-new-project-btn",
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "label"
     },
     {
-      "from": "node:tenants/tenant-new-project-new-ws-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "ariaLabel"
-    },
-    {
-      "from": "node:tenants/tenant-new-project-pick-btn",
-      "to": "part:console-action-btn",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:tenants/tenant-new-project-pick-btn",
-      "to": "derive:home-view",
-      "type": "reads",
-      "label": "when"
-    },
-    {
-      "from": "node:tenants/tenant-new-project-pick-btn",
-      "to": "derive:home-view",
-      "type": "reads",
-      "label": "variant"
-    },
-    {
-      "from": "node:tenants/tenant-new-project-pick-btn",
-      "to": "effect:open-dialog",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:tenants/tenant-new-project-pick-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:tenants/tenant-new-project-pick-btn",
+      "from": "node:tenants/tenant-new-project-btn",
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "ariaLabel"
@@ -33756,83 +35188,6 @@
       "label": "text"
     },
     {
-      "from": "node:tenants/tenant-pick-project-ws-dialog",
-      "to": "part:shadcn:dialog",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:tenants/tenant-pick-project-ws-dialog",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "when"
-    },
-    {
-      "from": "node:tenants/tenant-pick-project-ws-dialog",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "open"
-    },
-    {
-      "from": "node:tenants/tenant-pick-project-ws-dialog",
-      "to": "effect:close-dialog",
-      "type": "handled-by",
-      "label": "openChange"
-    },
-    {
-      "from": "node:tenants/tenant-pick-project-ws-content",
-      "to": "part:shadcn:dialog-content",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:tenants/tenant-pick-project-ws-header",
-      "to": "part:shadcn:dialog-header",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:tenants/tenant-pick-project-ws-title",
-      "to": "part:shadcn:dialog-title",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:tenants/tenant-pick-project-ws-title",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "text"
-    },
-    {
-      "from": "node:tenants/tenant-pick-project-ws-description",
-      "to": "part:shadcn:dialog-description",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:tenants/tenant-pick-project-ws-description",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "text"
-    },
-    {
-      "from": "node:tenants/tenant-pick-project-ws-list",
-      "to": "part:shadcn:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:tenants/tenant-pick-project-ws-list",
-      "to": "derive:home-view",
-      "type": "reads",
-      "label": "template.rows"
-    },
-    {
-      "from": "node:tenants/tenant-pick-project-ws-row",
-      "to": "part:console-action-btn",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:tenants/tenant-pick-project-ws-row",
-      "to": "effect:open-project-wizard",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
       "from": "page:workspace",
       "to": "node:workspace/workspace-content",
       "type": "contains"
@@ -34212,708 +35567,6 @@
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "text"
-    },
-    {
-      "from": "node:workspace/workspace-create-proj-dialog",
-      "to": "part:shadcn:dialog",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/workspace-create-proj-dialog",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "when"
-    },
-    {
-      "from": "node:workspace/workspace-create-proj-dialog",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "open"
-    },
-    {
-      "from": "node:workspace/workspace-create-proj-dialog",
-      "to": "effect:close-dialog",
-      "type": "handled-by",
-      "label": "openChange"
-    },
-    {
-      "from": "node:workspace/workspace-create-proj-dialog-content",
-      "to": "part:shadcn:dialog-content",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/workspace-create-proj-dialog-header",
-      "to": "part:shadcn:dialog-header",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/workspace-create-proj-dialog-title",
-      "to": "part:shadcn:dialog-title",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/workspace-create-proj-dialog-title",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "text"
-    },
-    {
-      "from": "node:workspace/workspace-create-proj-dialog-description",
-      "to": "part:shadcn:dialog-description",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/workspace-create-proj-dialog-description",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "text"
-    },
-    {
-      "from": "node:workspace/workspace-create-proj-dialog-body",
-      "to": "part:shadcn:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/create-proj-form",
-      "to": "part:console-form-box",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/create-proj-form",
-      "to": "effect:validate-proj",
-      "type": "handled-by",
-      "label": "submit"
-    },
-    {
-      "from": "node:workspace/create-proj-form",
-      "to": "effect:create-project",
-      "type": "handled-by",
-      "label": "submit"
-    },
-    {
-      "from": "node:workspace/create-proj-form",
-      "to": "effect:close-dialog-if-ok",
-      "type": "handled-by",
-      "label": "submit"
-    },
-    {
-      "from": "node:workspace/wizard-stepper-bar",
-      "to": "part:shadcn:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/wizard-step-1-btn",
-      "to": "part:console-action-btn",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/wizard-step-1-btn",
-      "to": "store:ui",
-      "type": "writes",
-      "label": "press → createProjStep"
-    },
-    {
-      "from": "node:workspace/wizard-step-1-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:workspace/wizard-step-2-btn",
-      "to": "part:console-action-btn",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/wizard-step-2-btn",
-      "to": "store:ui",
-      "type": "writes",
-      "label": "press → createProjStep"
-    },
-    {
-      "from": "node:workspace/wizard-step-2-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:workspace/wizard-step-3-btn",
-      "to": "part:console-action-btn",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/wizard-step-3-btn",
-      "to": "store:ui",
-      "type": "writes",
-      "label": "press → createProjStep"
-    },
-    {
-      "from": "node:workspace/wizard-step-3-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:workspace/wizard-prev-to-1-btn",
-      "to": "part:console-action-btn",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/wizard-prev-to-1-btn",
-      "to": "derive:workspace-wizard-view",
-      "type": "reads",
-      "label": "when"
-    },
-    {
-      "from": "node:workspace/wizard-prev-to-1-btn",
-      "to": "store:ui",
-      "type": "writes",
-      "label": "press → createProjStep"
-    },
-    {
-      "from": "node:workspace/wizard-prev-to-1-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:workspace/wizard-prev-to-2-btn",
-      "to": "part:console-action-btn",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/wizard-prev-to-2-btn",
-      "to": "derive:workspace-wizard-view",
-      "type": "reads",
-      "label": "when"
-    },
-    {
-      "from": "node:workspace/wizard-prev-to-2-btn",
-      "to": "store:ui",
-      "type": "writes",
-      "label": "press → createProjStep"
-    },
-    {
-      "from": "node:workspace/wizard-prev-to-2-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:workspace/wizard-next-to-2-btn",
-      "to": "part:console-action-btn",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/wizard-next-to-2-btn",
-      "to": "derive:workspace-wizard-view",
-      "type": "reads",
-      "label": "when"
-    },
-    {
-      "from": "node:workspace/wizard-next-to-2-btn",
-      "to": "store:ui",
-      "type": "writes",
-      "label": "press → createProjStep"
-    },
-    {
-      "from": "node:workspace/wizard-next-to-2-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:workspace/wizard-next-to-3-btn",
-      "to": "part:console-action-btn",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/wizard-next-to-3-btn",
-      "to": "derive:workspace-wizard-view",
-      "type": "reads",
-      "label": "when"
-    },
-    {
-      "from": "node:workspace/wizard-next-to-3-btn",
-      "to": "store:ui",
-      "type": "writes",
-      "label": "press → createProjStep"
-    },
-    {
-      "from": "node:workspace/wizard-next-to-3-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:workspace/wizard-step-1-pane",
-      "to": "part:shadcn:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/wizard-step-1-pane",
-      "to": "derive:workspace-wizard-view",
-      "type": "reads",
-      "label": "when"
-    },
-    {
-      "from": "node:workspace/create-proj-name",
-      "to": "part:console-auth-field",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/create-proj-name",
-      "to": "store:forms",
-      "type": "reads",
-      "label": "value"
-    },
-    {
-      "from": "node:workspace/create-proj-name",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "error"
-    },
-    {
-      "from": "node:workspace/create-proj-name",
-      "to": "effect:proj-title-change",
-      "type": "handled-by",
-      "label": "change"
-    },
-    {
-      "from": "node:workspace/create-proj-name",
-      "to": "store:ui",
-      "type": "writes",
-      "label": "change → dialogNameError"
-    },
-    {
-      "from": "node:workspace/create-proj-name",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:workspace/create-proj-name",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "placeholder"
-    },
-    {
-      "from": "node:workspace/create-proj-slug",
-      "to": "part:console-auth-field",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/create-proj-slug",
-      "to": "store:forms",
-      "type": "reads",
-      "label": "value"
-    },
-    {
-      "from": "node:workspace/create-proj-slug",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "error"
-    },
-    {
-      "from": "node:workspace/create-proj-slug",
-      "to": "store:ui",
-      "type": "writes",
-      "label": "change → slugTouched"
-    },
-    {
-      "from": "node:workspace/create-proj-slug",
-      "to": "store:forms",
-      "type": "writes",
-      "label": "change → newProjectId"
-    },
-    {
-      "from": "node:workspace/create-proj-slug",
-      "to": "store:ui",
-      "type": "writes",
-      "label": "change → dialogSlugError"
-    },
-    {
-      "from": "node:workspace/create-proj-slug",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:workspace/create-proj-slug",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "placeholder"
-    },
-    {
-      "from": "node:workspace/create-proj-scope",
-      "to": "part:console-auth-field",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/create-proj-scope",
-      "to": "store:forms",
-      "type": "reads",
-      "label": "value"
-    },
-    {
-      "from": "node:workspace/create-proj-scope",
-      "to": "store:forms",
-      "type": "writes",
-      "label": "change → newProjectScope"
-    },
-    {
-      "from": "node:workspace/create-proj-scope",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:workspace/create-proj-scope",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "placeholder"
-    },
-    {
-      "from": "node:workspace/wizard-step-2-pane",
-      "to": "part:shadcn:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/wizard-step-2-pane",
-      "to": "derive:workspace-wizard-view",
-      "type": "reads",
-      "label": "when"
-    },
-    {
-      "from": "node:workspace/create-proj-preset-grid",
-      "to": "part:shadcn:radio-group",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/create-proj-preset-grid",
-      "to": "derive:workspace-wizard-view",
-      "type": "reads",
-      "label": "template.rows"
-    },
-    {
-      "from": "node:workspace/create-proj-preset-grid",
-      "to": "derive:workspace-wizard-view",
-      "type": "reads",
-      "label": "value"
-    },
-    {
-      "from": "node:workspace/create-proj-preset-grid",
-      "to": "store:forms",
-      "type": "writes",
-      "label": "change → newProjectPreset"
-    },
-    {
-      "from": "node:workspace/create-proj-preset-grid-card",
-      "to": "part:shadcn:radio-card",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/create-proj-preset-grid-title",
-      "to": "part:shadcn:text",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/create-proj-preset-grid-description",
-      "to": "part:shadcn:text",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/create-proj-pkg-kind",
-      "to": "part:shadcn:segmented",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/create-proj-pkg-kind",
-      "to": "derive:workspace-wizard-view",
-      "type": "reads",
-      "label": "template.rows"
-    },
-    {
-      "from": "node:workspace/create-proj-pkg-kind",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "value"
-    },
-    {
-      "from": "node:workspace/create-proj-pkg-kind",
-      "to": "store:ui",
-      "type": "writes",
-      "label": "change → newProjectKind"
-    },
-    {
-      "from": "node:workspace/create-proj-pkg-kind",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "ariaLabel"
-    },
-    {
-      "from": "node:workspace/create-proj-pkg-kind-segment",
-      "to": "part:shadcn:segment",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/wizard-step-3-pane",
-      "to": "part:shadcn:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/wizard-step-3-pane",
-      "to": "derive:workspace-wizard-view",
-      "type": "reads",
-      "label": "when"
-    },
-    {
-      "from": "node:workspace/create-proj-theme-mode-label",
-      "to": "part:shadcn:text",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/create-proj-theme-mode-label",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "text"
-    },
-    {
-      "from": "node:workspace/create-proj-theme-mode",
-      "to": "part:shadcn:segmented",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/create-proj-theme-mode",
-      "to": "derive:workspace-wizard-view",
-      "type": "reads",
-      "label": "template.rows"
-    },
-    {
-      "from": "node:workspace/create-proj-theme-mode",
-      "to": "store:forms",
-      "type": "reads",
-      "label": "value"
-    },
-    {
-      "from": "node:workspace/create-proj-theme-mode",
-      "to": "store:forms",
-      "type": "writes",
-      "label": "change → newProjectThemeMode"
-    },
-    {
-      "from": "node:workspace/create-proj-theme-mode",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "ariaLabel"
-    },
-    {
-      "from": "node:workspace/create-proj-theme-mode-segment",
-      "to": "part:shadcn:segment",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/wizard-advanced-toggle",
-      "to": "part:console-action-btn",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/wizard-advanced-toggle",
-      "to": "effect:toggle-advanced",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:workspace/wizard-advanced-toggle",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:workspace/wizard-advanced-pane",
-      "to": "part:shadcn:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/wizard-advanced-pane",
-      "to": "derive:workspace-wizard-view",
-      "type": "reads",
-      "label": "when"
-    },
-    {
-      "from": "node:workspace/create-proj-manifest-label",
-      "to": "part:shadcn:text",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/create-proj-manifest-label",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "text"
-    },
-    {
-      "from": "node:workspace/create-proj-manifest-preview",
-      "to": "part:shadcn:text",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/create-proj-manifest-preview",
-      "to": "derive:workspace-wizard-view",
-      "type": "reads",
-      "label": "text"
-    },
-    {
-      "from": "node:workspace/create-proj-entry-css",
-      "to": "part:shadcn:segmented",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/create-proj-entry-css",
-      "to": "derive:workspace-wizard-view",
-      "type": "reads",
-      "label": "template.rows"
-    },
-    {
-      "from": "node:workspace/create-proj-entry-css",
-      "to": "store:forms",
-      "type": "reads",
-      "label": "value"
-    },
-    {
-      "from": "node:workspace/create-proj-entry-css",
-      "to": "store:forms",
-      "type": "writes",
-      "label": "change → newProjectEntryCss"
-    },
-    {
-      "from": "node:workspace/create-proj-entry-css",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "ariaLabel"
-    },
-    {
-      "from": "node:workspace/create-proj-entry-css-segment",
-      "to": "part:shadcn:segment",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/create-proj-repo",
-      "to": "part:console-auth-field",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/create-proj-repo",
-      "to": "store:forms",
-      "type": "reads",
-      "label": "value"
-    },
-    {
-      "from": "node:workspace/create-proj-repo",
-      "to": "store:forms",
-      "type": "writes",
-      "label": "change → newProjectRepoUrl"
-    },
-    {
-      "from": "node:workspace/create-proj-repo",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:workspace/create-proj-repo",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "placeholder"
-    },
-    {
-      "from": "node:workspace/create-proj-custom-script",
-      "to": "part:console-auth-field",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/create-proj-custom-script",
-      "to": "store:forms",
-      "type": "reads",
-      "label": "value"
-    },
-    {
-      "from": "node:workspace/create-proj-custom-script",
-      "to": "store:forms",
-      "type": "writes",
-      "label": "change → newProjectCustomScript"
-    },
-    {
-      "from": "node:workspace/create-proj-custom-script",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:workspace/create-proj-custom-script",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "placeholder"
-    },
-    {
-      "from": "node:workspace/create-proj-form-error",
-      "to": "part:shadcn:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/create-proj-form-error",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "when"
-    },
-    {
-      "from": "node:workspace/create-proj-form-error-lead",
-      "to": "part:shadcn:text",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/create-proj-form-error-lead",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "text"
-    },
-    {
-      "from": "node:workspace/create-proj-form-error-message",
-      "to": "part:shadcn:text",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/create-proj-form-error-message",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "text"
-    },
-    {
-      "from": "node:workspace/create-proj-submit",
-      "to": "part:console-action-btn",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/create-proj-submit",
-      "to": "derive:workspace-wizard-view",
-      "type": "reads",
-      "label": "when"
-    },
-    {
-      "from": "node:workspace/create-proj-submit",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "disabled"
-    },
-    {
-      "from": "node:workspace/create-proj-submit",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "ariaBusy"
-    },
-    {
-      "from": "node:workspace/create-proj-submit",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
     },
     {
       "from": "node:workspace/workspace-manage-dialog",

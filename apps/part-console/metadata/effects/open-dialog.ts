@@ -66,6 +66,9 @@ export async function runOpenDialog(ctx: ICtx): Promise<void> {
       'app'
     )
     ctx.stores.forms.setField('newProjectScope', wsSlug)
+    ctx.stores.forms.setField('newProjectWorkspace', '')
+    ctx.stores.ui.setField('dialogWsNameError', '')
+    ctx.stores.ui.setField('dialogWsSlugError', '')
   }
   if (d === 'copyProjOpen') {
     const s = ctx.stores.session.get()

@@ -213,6 +213,7 @@ describe('Console-path staged/prod/rollback static app E2E (Addendum 28 Item 1)'
     await page.locator('[data-field-id="create-proj-slug"]').fill('shop-admin')
     await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="wizard-next-btn"]').click()
+    await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="create-project-submit-btn"]').click()
     await page.waitForURL((u) => u.pathname.endsWith('/p/shop-admin'), { timeout: 15_000 })
     const projPath = new URL(page.url()).pathname

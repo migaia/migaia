@@ -275,7 +275,7 @@ describe('no-seed click-only live journey (signup -> workspace -> project -> edi
     /** Step 3: toolchain — bun, oxlint kept, oxfmt off, an `@/*` alias. */
     await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="wizard-step-3-pane"]').waitFor({ state: 'visible' })
-    await wizard.getByRole('radio', { name: 'bun' }).click()
+    await wizard.getByRole('button', { name: 'bun', exact: true }).click()
     await wizard.getByRole('switch', { name: 'oxfmt' }).click()
     await wizard.getByPlaceholder('@/*').fill('@/*')
     await wizard.getByPlaceholder('./*').fill('./*')

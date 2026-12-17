@@ -9,14 +9,11 @@ import {
   useStore_forms,
   run_navigate_demo,
   run_navigate,
-  run_open_project_wizard,
-  type IState_ui,
-  run_close_dialog,
   createStore_forms,
   StoreContext_forms
 } from '../wiring.ts'
 import { memo, useRef, useCallback, useEffect, useMemo } from 'react'
-import { useT, useSelect, useStoreInstance } from '@migaia/part-plugin-react/runtime'
+import { useT, useStoreInstance } from '@migaia/part-plugin-react/runtime'
 import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
@@ -27,14 +24,7 @@ import { ShadcnTableHeader as Part_shadcn_table_header } from '@migaia/part-plug
 import { ShadcnTableCell as Part_shadcn_table_cell } from '@migaia/part-plugin-shadcn/parts/table-cell'
 import { ShadcnTableBody as Part_shadcn_table_body } from '@migaia/part-plugin-shadcn/parts/table-body'
 import { ShadcnTable as Part_shadcn_table } from '@migaia/part-plugin-shadcn/parts/table'
-import { ShadcnDialogTitle as Part_shadcn_dialog_title } from '@migaia/part-plugin-shadcn/parts/dialog-title'
-import { ShadcnDialogDescription as Part_shadcn_dialog_description } from '@migaia/part-plugin-shadcn/parts/dialog-description'
-import { ShadcnDialogHeader as Part_shadcn_dialog_header } from '@migaia/part-plugin-shadcn/parts/dialog-header'
-import { ShadcnDialogContent as Part_shadcn_dialog_content } from '@migaia/part-plugin-shadcn/parts/dialog-content'
-import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/parts/dialog'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
-
-const sel_ui_pickProjectWsOpen = (s: IState_ui) => s.pickProjectWsOpen
 
 /** Node "tenant-eyebrow" · part shadcn:text · pages/tenants.json */
 const Node_tenant_eyebrow = memo(function Node_tenant_eyebrow() {
@@ -66,8 +56,8 @@ const Node_tenant_subtitle = memo(function Node_tenant_subtitle() {
   )
 })
 
-/** Node "tenant-new-project-new-ws-btn" · part console-action-btn · pages/tenants.json */
-const Node_tenant_new_project_new_ws_btn = memo(function Node_tenant_new_project_new_ws_btn() {
+/** Node "tenant-new-project-btn" · part console-action-btn · pages/tenants.json */
+const Node_tenant_new_project_btn = memo(function Node_tenant_new_project_btn() {
   const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
@@ -76,7 +66,7 @@ const Node_tenant_new_project_new_ws_btn = memo(function Node_tenant_new_project
       mountedRef.current = false
     }
   }, [])
-  const cond_0 = (useDerive_home_view() as any)?.['canStartProjectInNewWorkspace']
+  const cond_0 = (useDerive_home_view() as any)?.['canWrite']
   const bind_variant = (useDerive_home_view() as any)?.['newProjectVariant']
   const genRef_press = useRef(0)
   const store_forms = useStore_forms()
@@ -84,48 +74,8 @@ const Node_tenant_new_project_new_ws_btn = memo(function Node_tenant_new_project
     async (_detail?: unknown) => {
       const __gen = ++genRef_press.current
       try {
-        store_ui.setField('projectAfterWorkspace', true)
-        await run_open_dialog({ dialog: 'createWsOpen' }, { forms: store_forms })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
-  if (!cond_0) return null
-  return (
-    <Part_console_action_btn
-      label={t('console:project.newBtn')}
-      tabIndex={0}
-      ariaLabel={t('console:project.newBtn')}
-      testId={'tenant-new-project-btn'}
-      variant={bind_variant}
-      onPress={onPress}
-    />
-  )
-})
-
-/** Node "tenant-new-project-pick-btn" · part console-action-btn · pages/tenants.json */
-const Node_tenant_new_project_pick_btn = memo(function Node_tenant_new_project_pick_btn() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const cond_0 = (useDerive_home_view() as any)?.['canPickProjectWorkspace']
-  const bind_variant = (useDerive_home_view() as any)?.['newProjectVariant']
-  const genRef_press = useRef(0)
-  const store_forms = useStore_forms()
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_open_dialog({ dialog: 'pickProjectWsOpen' }, { forms: store_forms })
+        store_ui.setField('newProjectKind', 'app')
+        await run_open_dialog({ dialog: 'createProjOpen' }, { forms: store_forms })
         if (!mountedRef.current || genRef_press.current !== __gen) return
       } catch (__unhandled) {
         if (!mountedRef.current || genRef_press.current !== __gen) return
@@ -230,8 +180,7 @@ const Node_tenant_hero_actions = memo(function Node_tenant_hero_actions() {
       gap={'2'}
       className={'console-hero-actions'}
     >
-      <Node_tenant_new_project_new_ws_btn />
-      <Node_tenant_new_project_pick_btn />
+      <Node_tenant_new_project_btn />
       <Node_tenant_create_ws_btn />
       <Node_tenant_ws_demo_cta />
     </Part_shadcn_stack>
@@ -876,133 +825,6 @@ const Node_tenant_telemetry_rail = memo(function Node_tenant_telemetry_rail() {
   )
 })
 
-/** Node "tenant-pick-project-ws-title" · part shadcn:dialog-title · pages/tenants.json */
-const Node_tenant_pick_project_ws_title = memo(function Node_tenant_pick_project_ws_title() {
-  const t = useT(i18n)
-  return <Part_shadcn_dialog_title text={t('console:project.pickWorkspaceTitle')} />
-})
-
-/** Node "tenant-pick-project-ws-description" · part shadcn:dialog-description · pages/tenants.json */
-const Node_tenant_pick_project_ws_description = memo(
-  function Node_tenant_pick_project_ws_description() {
-    const t = useT(i18n)
-    return <Part_shadcn_dialog_description text={t('console:project.pickWorkspaceDesc')} />
-  }
-)
-
-/** Node "tenant-pick-project-ws-header" · part shadcn:dialog-header · pages/tenants.json */
-const Node_tenant_pick_project_ws_header = memo(function Node_tenant_pick_project_ws_header() {
-  return (
-    <Part_shadcn_dialog_header className={'ts-dialog-h'}>
-      <Node_tenant_pick_project_ws_title />
-      <Node_tenant_pick_project_ws_description />
-    </Part_shadcn_dialog_header>
-  )
-})
-
-/** Node "tenant-pick-project-ws-row" · part console-action-btn · pages/tenants.json */
-const Node_tenant_pick_project_ws_row = memo(function Node_tenant_pick_project_ws_row(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  const bind_label = (item as any)?.['title']
-  const genRef_press = useRef(0)
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_open_project_wizard({ workspace: (item as any)?.['id'] })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [item, itemIndex]
-  )
-  return (
-    <Part_console_action_btn
-      variant={'ghost'}
-      tabIndex={0}
-      label={bind_label}
-      className={'console-menu-item px-2.5 justify-start w-full'}
-      onPress={onPress}
-    />
-  )
-})
-
-/** Node "tenant-pick-project-ws-list" · part shadcn:stack · pages/tenants.json */
-const Node_tenant_pick_project_ws_list = memo(function Node_tenant_pick_project_ws_list() {
-  const tplRows = (useDerive_home_view() as any)?.['workspaceRows']
-  return (
-    <Part_shadcn_stack gap={'1'} className={'ts-dialog-b'}>
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_tenant_pick_project_ws_row
-          key={String((item as any)?.['id'] ?? itemIndex)}
-          item={item}
-          itemIndex={itemIndex}
-        />
-      ))}
-    </Part_shadcn_stack>
-  )
-})
-
-const ATTRS_tenant_pick_project_ws_content = {
-  'data-testid': 'pick-project-workspace-dialog'
-} as const
-/** Node "tenant-pick-project-ws-content" · part shadcn:dialog-content · pages/tenants.json */
-const Node_tenant_pick_project_ws_content = memo(function Node_tenant_pick_project_ws_content() {
-  return (
-    <Part_shadcn_dialog_content
-      attrs={ATTRS_tenant_pick_project_ws_content}
-      className={'ts-dialog'}
-    >
-      <Node_tenant_pick_project_ws_header />
-      <Node_tenant_pick_project_ws_list />
-    </Part_shadcn_dialog_content>
-  )
-})
-
-/** Node "tenant-pick-project-ws-dialog" · part shadcn:dialog · pages/tenants.json */
-const Node_tenant_pick_project_ws_dialog = memo(function Node_tenant_pick_project_ws_dialog() {
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const cond_0 = useSelect(store_ui, sel_ui_pickProjectWsOpen)
-  const bind_open = useSelect(store_ui, sel_ui_pickProjectWsOpen)
-  const genRef_openChange = useRef(0)
-  const onOpenChange = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_openChange.current
-    try {
-      await run_close_dialog({ dialog: 'pickProjectWsOpen' })
-      if (!mountedRef.current || genRef_openChange.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_openChange.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
-      <Node_tenant_pick_project_ws_content />
-    </Part_shadcn_dialog>
-  )
-})
-
 const ATTRS_tenants_content = { 'data-testid': 'console-tenant-home' } as const
 /** Node "tenants-content" · part shadcn:stack · pages/tenants.json */
 const Node_tenants_content = memo(function Node_tenants_content() {
@@ -1016,7 +838,6 @@ const Node_tenants_content = memo(function Node_tenants_content() {
     >
       <Node_tenant_primary_col />
       <Node_tenant_telemetry_rail />
-      <Node_tenant_pick_project_ws_dialog />
     </Part_shadcn_stack>
   )
 })

@@ -124,11 +124,8 @@ export function computeHomeView(stores: {
     matrixRows: matrix.rows,
     wsHealthColumns: wsHealth.columns,
     wsHealthRows: wsHealth.rows,
-    canStartProjectInNewWorkspace: canWrite && isEmptyWorkspaces,
-    canPickProjectWorkspace: canWrite && !isEmptyWorkspaces,
     /** The page's one primary action yields to the primary of an open dialog. */
-    newProjectVariant:
-      u.createWsOpen || u.pickProjectWsOpen || u.createProjOpen ? 'default' : 'primary',
+    newProjectVariant: u.createWsOpen || u.createProjOpen ? 'default' : 'primary',
     workspaceEmptyVariant: u.createWsOpen ? 'default' : 'primary',
     previewWsSlug,
     effectiveTenantName,

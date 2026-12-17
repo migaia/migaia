@@ -1,10 +1,44 @@
-/** Reactive derivation for the 3-step Create Project wizard inside Workspace Home. */
+/**
+ * Reactive derivation for the four-step new-project wizard (basics, preset, toolchain, styles),
+ * opened from the organization home or a workspace page.
+ */
 import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import type { ITianshuPresetCard } from '@migaia/part-plugin-shadcn'
 import { deriveSlugFromTitle } from '../helpers/nav.ts'
 import { buildProjectManifestPreview } from '../helpers/project-manifest.ts'
 import { tConsole } from '../messages/console.ts'
+import {
+  NEW_WORKSPACE,
+  resolveWizardWorkspace,
+  routeWorkspaceOf,
+  workspaceIdsOf
+} from '../helpers/wizard-workspace.ts'
+
+/**
+ * Package managers the wizard offers, in display order; the ids the service's `applyScaffold`
+ * accepts. Their labels are the tools' own names.
+ */
+const PACKAGE_MANAGER_OPTIONS = [
+  { id: 'pnpm', label: 'pnpm' },
+  { id: 'npm', label: 'npm' },
+  { id: 'bun', label: 'bun' },
+  { id: 'aube', label: 'aube' }
+] as const
+
+/**
+ * Tool names and alias examples the toolchain step shows as they are written in code; they are
+ * names, not copy, so they stay out of the translated messages.
+ */
+const TOOLCHAIN_TEXT = {
+  lintTool: 'oxlint',
+  formatTool: 'oxfmt',
+  aliasPatternExample: '@/*',
+  aliasTargetExample: './*'
+} as const
+
+/** Wizard steps, first to last. */
+const WIZARD_STEPS = [1, 2, 3, 4] as const
 
 /** Computes preset cards, manifest preview, step flags, and option lists for the wizard. */
 export function computeWorkspaceWizardView(stores: {
@@ -62,7 +96,17 @@ export function computeWorkspaceWizardView(stores: {
     f,
     u.newProjectKind
   )
-  const createProjStep = u.createProjStep === 2 || u.createProjStep === 3 ? u.createProjStep : 1
+  const createProjStep = WIZARD_STEPS.find((step) => step === u.createProjStep) ?? 1
+  /** Workspace records of the organization. */
+  const rawWs = Array.isArray(c.workspaces)
+    ? (c.workspaces as readonly Record<string, unknown>[])
+    : []
+  /** Workspace the project goes into. */
+  const selectedWorkspace = resolveWizardWorkspace(
+    f.newProjectWorkspace,
+    routeWorkspaceOf(c.currentPath),
+    workspaceIdsOf(rawWs)
+  )
   return {
     presetCards,
     selectedPreset,
@@ -72,6 +116,24 @@ export function computeWorkspaceWizardView(stores: {
     isStep1: createProjStep === 1,
     isStep2: createProjStep === 2,
     isStep3: createProjStep === 3,
+    isStep4: createProjStep === 4,
+    selectedWorkspace,
+    isNewWorkspace: selectedWorkspace === NEW_WORKSPACE,
+    workspaceOptions: [
+      ...rawWs
+        .filter((ws) => typeof ws.id === 'string' && ws.id !== '')
+        .map((ws) => ({
+          id: String(ws.id),
+          label:
+            typeof ws.title === 'string' && ws.title.trim() !== '' ? ws.title.trim() : String(ws.id)
+        })),
+      { id: NEW_WORKSPACE, label: tConsole(locale, 'project.newWorkspaceOption') }
+    ],
+    packageManagerOptions: PACKAGE_MANAGER_OPTIONS,
+    ...TOOLCHAIN_TEXT,
+    selectedPackageManager: String(f.newProjectPackageManager || 'pnpm'),
+    lintOn: f.newProjectLint !== false,
+    formatOn: f.newProjectFormat !== false,
     wizardAdvancedOpen: u.wizardAdvancedOpen === true,
     nextWizardAdvancedOpen: u.wizardAdvancedOpen !== true,
     projectKindOptions: [

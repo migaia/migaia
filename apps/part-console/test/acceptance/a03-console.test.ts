@@ -45,6 +45,7 @@ beforeAll(async () => {
   await page.locator('[data-field-id="create-proj-name"]').fill('Shop Admin')
   await page.locator('[data-testid="wizard-next-btn"]').click()
   await page.locator('[data-testid="wizard-next-btn"]').click()
+  await page.locator('[data-testid="wizard-next-btn"]').click()
   await page.locator('[data-testid="create-project-submit-btn"]').click()
   await page.waitForURL((u) => u.pathname.includes('/p/'), { timeout: 20_000 })
   ownProject = new URL(page.url()).pathname

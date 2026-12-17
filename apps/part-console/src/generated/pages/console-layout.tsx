@@ -40,6 +40,10 @@ import {
   run_close_dialog_if_ok,
   run_close_dialog,
   run_create_tenant,
+  useDerive_workspace_wizard_view,
+  run_proj_title_change,
+  run_validate_proj,
+  run_create_project,
   useDerive_confirm_view,
   run_confirm_run,
   createStore_forms,
@@ -68,6 +72,13 @@ import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/p
 import { ShadcnDialogContent as Part_shadcn_dialog_content } from '@migaia/part-plugin-shadcn/parts/dialog-content'
 import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/parts/dialog'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
+import { ShadcnSelectTrigger as Part_shadcn_select_trigger } from '@migaia/part-plugin-shadcn/parts/select-trigger'
+import { ShadcnSelectItem as Part_shadcn_select_item } from '@migaia/part-plugin-shadcn/parts/select-item'
+import { ShadcnSelectContent as Part_shadcn_select_content } from '@migaia/part-plugin-shadcn/parts/select-content'
+import { ShadcnSelect as Part_shadcn_select } from '@migaia/part-plugin-shadcn/parts/select'
+import { ShadcnRadioCard as Part_shadcn_radio_card } from '@migaia/part-plugin-shadcn/parts/radio-card'
+import { ShadcnRadioGroup as Part_shadcn_radio_group } from '@migaia/part-plugin-shadcn/parts/radio-group'
+import { ShadcnSwitch as Part_shadcn_switch } from '@migaia/part-plugin-shadcn/parts/switch'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_ui_tenantMenuOpen = (s: IState_ui) => s.tenantMenuOpen
@@ -86,6 +97,21 @@ const sel_ui_dialogBusy = (s: IState_ui) => s.dialogBusy
 const sel_ui_createWsOpen = (s: IState_ui) => s.createWsOpen
 const sel_forms_newTenantName = (s: IState_forms) => s.newTenantName
 const sel_ui_createTenantOpen = (s: IState_ui) => s.createTenantOpen
+const sel_forms_newProjectTitle = (s: IState_forms) => s.newProjectTitle
+const sel_forms_newProjectId = (s: IState_forms) => s.newProjectId
+const sel_forms_newProjectScope = (s: IState_forms) => s.newProjectScope
+const sel_forms_newProjectWorkspaceTitle = (s: IState_forms) => s.newProjectWorkspaceTitle
+const sel_ui_dialogWsNameError = (s: IState_ui) => s.dialogWsNameError
+const sel_forms_newProjectWorkspaceId = (s: IState_forms) => s.newProjectWorkspaceId
+const sel_ui_dialogWsSlugError = (s: IState_ui) => s.dialogWsSlugError
+const sel_ui_newProjectKind = (s: IState_ui) => s.newProjectKind
+const sel_forms_newProjectAliasPattern = (s: IState_forms) => s.newProjectAliasPattern
+const sel_forms_newProjectAliasTarget = (s: IState_forms) => s.newProjectAliasTarget
+const sel_forms_newProjectThemeMode = (s: IState_forms) => s.newProjectThemeMode
+const sel_forms_newProjectEntryCss = (s: IState_forms) => s.newProjectEntryCss
+const sel_forms_newProjectRepoUrl = (s: IState_forms) => s.newProjectRepoUrl
+const sel_forms_newProjectCustomScript = (s: IState_forms) => s.newProjectCustomScript
+const sel_ui_createProjOpen = (s: IState_ui) => s.createProjOpen
 const sel_ui_confirmError = (s: IState_ui) => s.confirmError
 const sel_ui_confirmBusy = (s: IState_ui) => s.confirmBusy
 const sel_ui_confirmOpen = (s: IState_ui) => s.confirmOpen
@@ -2861,7 +2887,6 @@ const Node_console_layout_shell__shell_create_ws_dialog = memo(
       try {
         await run_close_dialog({ dialog: 'createWsOpen' })
         if (!mountedRef.current || genRef_openChange.current !== __gen) return
-        store_ui.setField('projectAfterWorkspace', false)
       } catch (__unhandled) {
         if (!mountedRef.current || genRef_openChange.current !== __gen) return
         reportAppError(__unhandled, i18n)
@@ -3125,6 +3150,1737 @@ const Node_console_layout_shell__shell_create_tenant_dialog = memo(
     return (
       <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
         <Node_console_layout_shell__shell_create_tenant_dialog__create_tenant_modal_content />
+      </Part_shadcn_dialog>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__workspace-create-proj-dialog-title" ·
+ * part shadcn:dialog-title · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__workspace_create_proj_dialog_title =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__workspace_create_proj_dialog_title() {
+      const t = useT(i18n)
+      return <Part_shadcn_dialog_title text={t('console:project.title')} />
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__workspace-create-proj-dialog-description" ·
+ * part shadcn:dialog-description · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__workspace_create_proj_dialog_description =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__workspace_create_proj_dialog_description() {
+      const t = useT(i18n)
+      return <Part_shadcn_dialog_description text={t('console:dialog.createProjectDesc')} />
+    }
+  )
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__workspace-create-proj-dialog-header" ·
+ * part shadcn:dialog-header · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__workspace_create_proj_dialog_header =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__workspace_create_proj_dialog_header() {
+      return (
+        <Part_shadcn_dialog_header className={'ts-dialog-h'}>
+          <Node_console_layout_shell__shell_create_project_dialog__workspace_create_proj_dialog_title />
+          <Node_console_layout_shell__shell_create_project_dialog__workspace_create_proj_dialog_description />
+        </Part_shadcn_dialog_header>
+      )
+    }
+  )
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__wizard-step-1-btn" · part
+ * console-action-btn · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_step_1_btn = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__wizard_step_1_btn() {
+    const t = useT(i18n)
+    const onPress = useCallback(async (_detail?: unknown) => {
+      try {
+        store_ui.setField('createProjStep', 1)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_console_action_btn
+        label={t('console:wizard.step1')}
+        variant={'ghost'}
+        size={'sm'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__wizard-step-2-btn" · part
+ * console-action-btn · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_step_2_btn = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__wizard_step_2_btn() {
+    const t = useT(i18n)
+    const onPress = useCallback(async (_detail?: unknown) => {
+      try {
+        store_ui.setField('createProjStep', 2)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_console_action_btn
+        label={t('console:wizard.step2')}
+        variant={'ghost'}
+        size={'sm'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__wizard-step-3-btn" · part
+ * console-action-btn · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_step_3_btn = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__wizard_step_3_btn() {
+    const t = useT(i18n)
+    const onPress = useCallback(async (_detail?: unknown) => {
+      try {
+        store_ui.setField('createProjStep', 3)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_console_action_btn
+        label={t('console:wizard.stepToolchain')}
+        variant={'ghost'}
+        size={'sm'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__wizard-step-4-btn" · part
+ * console-action-btn · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_step_4_btn = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__wizard_step_4_btn() {
+    const t = useT(i18n)
+    const onPress = useCallback(async (_detail?: unknown) => {
+      try {
+        store_ui.setField('createProjStep', 4)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_console_action_btn
+        label={t('console:wizard.step3')}
+        variant={'ghost'}
+        size={'sm'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__wizard-prev-to-1-btn" · part
+ * console-action-btn · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_prev_to_1_btn = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__wizard_prev_to_1_btn() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep2']
+    const onPress = useCallback(async (_detail?: unknown) => {
+      try {
+        store_ui.setField('createProjStep', 1)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:wizard.prevBtn')}
+        variant={'ghost'}
+        size={'sm'}
+        testId={'wizard-prev-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__wizard-prev-to-2-btn" · part
+ * console-action-btn · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_prev_to_2_btn = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__wizard_prev_to_2_btn() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep3']
+    const onPress = useCallback(async (_detail?: unknown) => {
+      try {
+        store_ui.setField('createProjStep', 2)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:wizard.prevBtn')}
+        variant={'ghost'}
+        size={'sm'}
+        testId={'wizard-prev-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__wizard-prev-to-3-btn" · part
+ * console-action-btn · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_prev_to_3_btn = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__wizard_prev_to_3_btn() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep4']
+    const onPress = useCallback(async (_detail?: unknown) => {
+      try {
+        store_ui.setField('createProjStep', 3)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:wizard.prevBtn')}
+        variant={'ghost'}
+        size={'sm'}
+        testId={'wizard-prev-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__wizard-next-to-2-btn" · part
+ * console-action-btn · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_next_to_2_btn = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__wizard_next_to_2_btn() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep1']
+    const onPress = useCallback(async (_detail?: unknown) => {
+      try {
+        store_ui.setField('createProjStep', 2)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:wizard.nextBtn')}
+        variant={'default'}
+        size={'sm'}
+        testId={'wizard-next-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__wizard-next-to-3-btn" · part
+ * console-action-btn · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_next_to_3_btn = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__wizard_next_to_3_btn() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep2']
+    const onPress = useCallback(async (_detail?: unknown) => {
+      try {
+        store_ui.setField('createProjStep', 3)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:wizard.nextBtn')}
+        variant={'default'}
+        size={'sm'}
+        testId={'wizard-next-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__wizard-next-to-4-btn" · part
+ * console-action-btn · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_next_to_4_btn = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__wizard_next_to_4_btn() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep3']
+    const onPress = useCallback(async (_detail?: unknown) => {
+      try {
+        store_ui.setField('createProjStep', 4)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:wizard.nextBtn')}
+        variant={'default'}
+        size={'sm'}
+        testId={'wizard-next-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__wizard-stepper-bar" · part shadcn:stack
+ * · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_stepper_bar = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__wizard_stepper_bar() {
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'2'} className={'v2-steps'}>
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_step_1_btn />
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_step_2_btn />
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_step_3_btn />
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_step_4_btn />
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_prev_to_1_btn />
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_prev_to_2_btn />
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_prev_to_3_btn />
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_next_to_2_btn />
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_next_to_3_btn />
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_next_to_4_btn />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-name" · part
+ * console-auth-field · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_name = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_name() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const store_forms = useStore_forms()
+    const bind_value = useSelect(store_forms, sel_forms_newProjectTitle)
+    const bind_error = useSelect(store_ui, sel_ui_dialogNameError)
+    const genRef_change = useRef(0)
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        const __gen = ++genRef_change.current
+        try {
+          await run_proj_title_change({ value: detail }, { forms: store_forms })
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+          store_ui.setField('dialogNameError', '')
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    return (
+      <Part_console_auth_field
+        fieldId={'create-proj-name'}
+        label={t('console:project.nameLabel')}
+        placeholder={t('console:dialog.projectNameExample')}
+        value={bind_value}
+        error={bind_error}
+        onChange={onChange}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-slug" · part
+ * console-auth-field · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_slug = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_slug() {
+    const t = useT(i18n)
+    const store_forms = useStore_forms()
+    const bind_value = useSelect(store_forms, sel_forms_newProjectId)
+    const bind_error = useSelect(store_ui, sel_ui_dialogSlugError)
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        try {
+          store_ui.setField('slugTouched', true)
+          store_forms.setField('newProjectId', detail)
+          store_ui.setField('dialogSlugError', '')
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    return (
+      <Part_console_auth_field
+        fieldId={'create-proj-slug'}
+        label={t('console:project.slugLabel')}
+        placeholder={t('console:dialog.projectSlugExample')}
+        value={bind_value}
+        error={bind_error}
+        onChange={onChange}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-scope" · part
+ * console-auth-field · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_scope = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_scope() {
+    const t = useT(i18n)
+    const store_forms = useStore_forms()
+    const bind_value = useSelect(store_forms, sel_forms_newProjectScope)
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        try {
+          store_forms.setField('newProjectScope', detail)
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    return (
+      <Part_console_auth_field
+        fieldId={'create-proj-scope'}
+        label={t('console:project.scopeLabel')}
+        placeholder={t('console:project.scopePlaceholder')}
+        value={bind_value}
+        onChange={onChange}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-workspace-label" · part
+ * shadcn:text · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_workspace_label = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_workspace_label() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text
+        text={t('console:project.workspaceLabel')}
+        className={'text-xs font-semibold uppercase tracking-wide text-[var(--text-2)]'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-workspace-trigger" · part
+ * shadcn:select-trigger · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_workspace_trigger = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_workspace_trigger() {
+    const t = useT(i18n)
+    const attr_aria_label = t('console:project.workspaceLabel')
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    return (
+      <Part_shadcn_select_trigger
+        id={'create-proj-workspace-trigger'}
+        testId={'create-proj-workspace-select'}
+        attrs={attrs}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-workspace-option" · part
+ * shadcn:select-item · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_workspace_option = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_workspace_option(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_value = (item as any)?.['id']
+    const bind_text = (item as any)?.['label']
+    return <Part_shadcn_select_item value={bind_value} text={bind_text} />
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-workspace-options" · part
+ * shadcn:select-content · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_workspace_options = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_workspace_options() {
+    const tplRows = (useDerive_workspace_wizard_view() as any)?.['workspaceOptions']
+    return (
+      <Part_shadcn_select_content>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_console_layout_shell__shell_create_project_dialog__create_proj_workspace_option
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_select_content>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-workspace" · part
+ * shadcn:select · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_workspace = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_workspace() {
+    const bind_value = (useDerive_workspace_wizard_view() as any)?.['selectedWorkspace']
+    const store_forms = useStore_forms()
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        try {
+          store_forms.setField('newProjectWorkspace', detail)
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    return (
+      <Part_shadcn_select value={bind_value} onChange={onChange}>
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_workspace_trigger />
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_workspace_options />
+      </Part_shadcn_select>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-new-ws-name" · part
+ * console-auth-field · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_new_ws_name = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_new_ws_name() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isNewWorkspace']
+    const store_forms = useStore_forms()
+    const bind_value = useSelect(store_forms, sel_forms_newProjectWorkspaceTitle)
+    const bind_error = useSelect(store_ui, sel_ui_dialogWsNameError)
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        try {
+          store_forms.setField('newProjectWorkspaceTitle', detail)
+          store_ui.setField('dialogWsNameError', '')
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    if (!cond_0) return null
+    return (
+      <Part_console_auth_field
+        fieldId={'create-proj-new-ws-name'}
+        label={t('console:project.newWorkspaceNameLabel')}
+        placeholder={t('console:dialog.workspaceNameExample')}
+        value={bind_value}
+        error={bind_error}
+        onChange={onChange}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-new-ws-slug" · part
+ * console-auth-field · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_new_ws_slug = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_new_ws_slug() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isNewWorkspace']
+    const store_forms = useStore_forms()
+    const bind_value = useSelect(store_forms, sel_forms_newProjectWorkspaceId)
+    const bind_error = useSelect(store_ui, sel_ui_dialogWsSlugError)
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        try {
+          store_forms.setField('newProjectWorkspaceId', detail)
+          store_ui.setField('dialogWsSlugError', '')
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    if (!cond_0) return null
+    return (
+      <Part_console_auth_field
+        fieldId={'create-proj-new-ws-slug'}
+        label={t('console:project.newWorkspaceSlugLabel')}
+        placeholder={t('console:dialog.workspaceSlugExample')}
+        value={bind_value}
+        error={bind_error}
+        onChange={onChange}
+      />
+    )
+  }
+)
+
+const ATTRS_console_layout_shell__shell_create_project_dialog__wizard_step_1_pane = {
+  'data-testid': 'wizard-step-1-pane'
+} as const
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__wizard-step-1-pane" · part shadcn:stack
+ * · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_step_1_pane = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__wizard_step_1_pane() {
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep1']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack
+        direction={'column'}
+        gap={'3'}
+        attrs={ATTRS_console_layout_shell__shell_create_project_dialog__wizard_step_1_pane}
+      >
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_name />
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_slug />
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_scope />
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_workspace_label />
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_workspace />
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_new_ws_name />
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_new_ws_slug />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-preset-grid-title" · part
+ * shadcn:text · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_preset_grid_title = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_preset_grid_title(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['title'] as any}
+        className={'font-bold'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-preset-grid-description" ·
+ * part shadcn:text · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_preset_grid_description =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__create_proj_preset_grid_description(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_text
+          text={(item as any)?.['description'] as any}
+          className={'ts-preset-desc'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-preset-grid-card" · part
+ * shadcn:radio-card · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_preset_grid_card = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_preset_grid_card(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_radio_card
+        value={(item as any)?.['id'] as any}
+        disabled={(item as any)?.['disabled'] as any}
+        className={'ts-preset'}
+      >
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_preset_grid_title
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_preset_grid_description
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_radio_card>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-preset-grid" · part
+ * shadcn:radio-group · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_preset_grid = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_preset_grid() {
+    const bind_value = (useDerive_workspace_wizard_view() as any)?.['selectedPreset']
+    const store_forms = useStore_forms()
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        try {
+          store_forms.setField('newProjectPreset', detail)
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    const tplRows = (useDerive_workspace_wizard_view() as any)?.['presetCards']
+    return (
+      <Part_shadcn_radio_group
+        orientation={'horizontal'}
+        value={bind_value}
+        className={'ts-presets'}
+        onChange={onChange}
+      >
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_console_layout_shell__shell_create_project_dialog__create_proj_preset_grid_card
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_radio_group>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-pkg-kind-segment" · part
+ * shadcn:segment · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_pkg_kind_segment = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_pkg_kind_segment(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_value = (item as any)?.['id']
+    const bind_text = (item as any)?.['label']
+    const bind_disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-pkg-kind" · part
+ * shadcn:segmented · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_pkg_kind = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_pkg_kind() {
+    const t = useT(i18n)
+    const bind_value = useSelect(store_ui, sel_ui_newProjectKind)
+    const onChange = useCallback(async (detail?: unknown) => {
+      try {
+        store_ui.setField('newProjectKind', detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    const tplRows = (useDerive_workspace_wizard_view() as any)?.['projectKindOptions']
+    return (
+      <Part_shadcn_segmented
+        ariaLabel={t('console:project.kindLabel')}
+        value={bind_value}
+        onChange={onChange}
+      >
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_console_layout_shell__shell_create_project_dialog__create_proj_pkg_kind_segment
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_segmented>
+    )
+  }
+)
+
+const ATTRS_console_layout_shell__shell_create_project_dialog__wizard_step_2_pane = {
+  'data-testid': 'wizard-step-2-pane'
+} as const
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__wizard-step-2-pane" · part shadcn:stack
+ * · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_step_2_pane = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__wizard_step_2_pane() {
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep2']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack
+        direction={'column'}
+        gap={'3'}
+        attrs={ATTRS_console_layout_shell__shell_create_project_dialog__wizard_step_2_pane}
+      >
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_preset_grid />
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_pkg_kind />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-pm-label" · part shadcn:text
+ * · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_pm_label = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_pm_label() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text
+        text={t('console:project.packageManagerLabel')}
+        className={'text-xs font-semibold uppercase tracking-wide text-[var(--text-2)]'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-pm-segment" · part
+ * shadcn:segment · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_pm_segment = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_pm_segment(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_value = (item as any)?.['id']
+    const bind_text = (item as any)?.['label']
+    return <Part_shadcn_segment value={bind_value} text={bind_text} />
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-pm" · part shadcn:segmented
+ * · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_pm = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_pm() {
+    const t = useT(i18n)
+    const bind_value = (useDerive_workspace_wizard_view() as any)?.['selectedPackageManager']
+    const store_forms = useStore_forms()
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        try {
+          store_forms.setField('newProjectPackageManager', detail)
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    const tplRows = (useDerive_workspace_wizard_view() as any)?.['packageManagerOptions']
+    return (
+      <Part_shadcn_segmented
+        ariaLabel={t('console:project.packageManagerLabel')}
+        value={bind_value}
+        onChange={onChange}
+      >
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_console_layout_shell__shell_create_project_dialog__create_proj_pm_segment
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_segmented>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-tools-label" · part
+ * shadcn:text · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_tools_label = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_tools_label() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text
+        text={t('console:project.toolsLabel')}
+        className={'text-xs font-semibold uppercase tracking-wide text-[var(--text-2)]'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-lint" · part shadcn:switch ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_lint = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_lint() {
+    const bind_checked = (useDerive_workspace_wizard_view() as any)?.['lintOn']
+    const attr_aria_label = (useDerive_workspace_wizard_view() as any)?.['lintTool']
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    const store_forms = useStore_forms()
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        try {
+          store_forms.setField('newProjectLint', detail)
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    return <Part_shadcn_switch checked={bind_checked} attrs={attrs} onChange={onChange} />
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-lint-name" · part
+ * shadcn:text · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_lint_name = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_lint_name() {
+    const bind_text = (useDerive_workspace_wizard_view() as any)?.['lintTool']
+    return <Part_shadcn_text text={bind_text} className={'text-sm font-medium'} />
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-lint-desc" · part
+ * shadcn:text · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_lint_desc = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_lint_desc() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text
+        text={t('console:project.lintDesc')}
+        className={'text-xs text-[var(--text-3)]'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-lint-text" · part
+ * shadcn:stack · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_lint_text = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_lint_text() {
+    return (
+      <Part_shadcn_stack direction={'column'} gap={'0'}>
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_lint_name />
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_lint_desc />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-lint-row" · part
+ * shadcn:stack · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_lint_row = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_lint_row() {
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'3'} align={'center'}>
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_lint />
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_lint_text />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-format" · part shadcn:switch
+ * · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_format = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_format() {
+    const bind_checked = (useDerive_workspace_wizard_view() as any)?.['formatOn']
+    const attr_aria_label = (useDerive_workspace_wizard_view() as any)?.['formatTool']
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    const store_forms = useStore_forms()
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        try {
+          store_forms.setField('newProjectFormat', detail)
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    return <Part_shadcn_switch checked={bind_checked} attrs={attrs} onChange={onChange} />
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-format-name" · part
+ * shadcn:text · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_format_name = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_format_name() {
+    const bind_text = (useDerive_workspace_wizard_view() as any)?.['formatTool']
+    return <Part_shadcn_text text={bind_text} className={'text-sm font-medium'} />
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-format-desc" · part
+ * shadcn:text · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_format_desc = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_format_desc() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text
+        text={t('console:project.formatDesc')}
+        className={'text-xs text-[var(--text-3)]'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-format-text" · part
+ * shadcn:stack · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_format_text = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_format_text() {
+    return (
+      <Part_shadcn_stack direction={'column'} gap={'0'}>
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_format_name />
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_format_desc />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-format-row" · part
+ * shadcn:stack · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_format_row = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_format_row() {
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'3'} align={'center'}>
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_format />
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_format_text />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-alias-label" · part
+ * shadcn:text · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_label = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_label() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text
+        text={t('console:project.aliasLabel')}
+        className={'text-xs font-semibold uppercase tracking-wide text-[var(--text-2)]'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-alias-desc" · part
+ * shadcn:text · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_desc = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_desc() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text
+        text={t('console:project.aliasDesc')}
+        className={'text-xs text-[var(--text-3)]'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-alias-pattern" · part
+ * console-auth-field · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_pattern = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_pattern() {
+    const t = useT(i18n)
+    const store_forms = useStore_forms()
+    const bind_value = useSelect(store_forms, sel_forms_newProjectAliasPattern)
+    const bind_placeholder = (useDerive_workspace_wizard_view() as any)?.['aliasPatternExample']
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        try {
+          store_forms.setField('newProjectAliasPattern', detail)
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    return (
+      <Part_console_auth_field
+        fieldId={'create-proj-alias-pattern'}
+        label={t('console:project.aliasPatternLabel')}
+        value={bind_value}
+        placeholder={bind_placeholder}
+        onChange={onChange}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-alias-target" · part
+ * console-auth-field · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_target = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_target() {
+    const t = useT(i18n)
+    const store_forms = useStore_forms()
+    const bind_value = useSelect(store_forms, sel_forms_newProjectAliasTarget)
+    const bind_placeholder = (useDerive_workspace_wizard_view() as any)?.['aliasTargetExample']
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        try {
+          store_forms.setField('newProjectAliasTarget', detail)
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    return (
+      <Part_console_auth_field
+        fieldId={'create-proj-alias-target'}
+        label={t('console:project.aliasTargetLabel')}
+        value={bind_value}
+        placeholder={bind_placeholder}
+        onChange={onChange}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-alias-row" · part
+ * shadcn:stack · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_row = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_row() {
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'3'}>
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_pattern />
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_target />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+const ATTRS_console_layout_shell__shell_create_project_dialog__wizard_step_3_pane = {
+  'data-testid': 'wizard-step-3-pane'
+} as const
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__wizard-step-3-pane" · part shadcn:stack
+ * · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_step_3_pane = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__wizard_step_3_pane() {
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep3']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack
+        direction={'column'}
+        gap={'3'}
+        attrs={ATTRS_console_layout_shell__shell_create_project_dialog__wizard_step_3_pane}
+      >
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_pm_label />
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_pm />
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_tools_label />
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_lint_row />
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_format_row />
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_label />
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_desc />
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_row />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-theme-mode-label" · part
+ * shadcn:text · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_theme_mode_label = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_theme_mode_label() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text
+        text={t('console:project.themeModeLabel')}
+        className={'text-xs font-semibold uppercase tracking-wide text-[var(--text-2)]'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-theme-mode-segment" · part
+ * shadcn:segment · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_theme_mode_segment = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_theme_mode_segment(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_value = (item as any)?.['id']
+    const bind_text = (item as any)?.['label']
+    const bind_disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-theme-mode" · part
+ * shadcn:segmented · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_theme_mode = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_theme_mode() {
+    const t = useT(i18n)
+    const store_forms = useStore_forms()
+    const bind_value = useSelect(store_forms, sel_forms_newProjectThemeMode)
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        try {
+          store_forms.setField('newProjectThemeMode', detail)
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    const tplRows = (useDerive_workspace_wizard_view() as any)?.['themeModeOptions']
+    return (
+      <Part_shadcn_segmented
+        ariaLabel={t('console:project.themeModeLabel')}
+        value={bind_value}
+        onChange={onChange}
+      >
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_console_layout_shell__shell_create_project_dialog__create_proj_theme_mode_segment
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_segmented>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__wizard-advanced-toggle" · part
+ * console-action-btn · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_advanced_toggle = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__wizard_advanced_toggle() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const genRef_press = useRef(0)
+    const onPress = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_toggle_advanced({ field: 'wizardAdvancedOpen' })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_console_action_btn
+        label={t('console:wizard.advancedToggle')}
+        variant={'disclosure'}
+        testId={'wizard-advanced-toggle'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-manifest-label" · part
+ * shadcn:text · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_manifest_label = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_manifest_label() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text
+        text={t('console:project.manifestPreviewLabel')}
+        className={'text-xs font-semibold uppercase tracking-wide text-[var(--text-2)]'}
+      />
+    )
+  }
+)
+
+const ATTRS_console_layout_shell__shell_create_project_dialog__create_proj_manifest_preview = {
+  'data-testid': 'derived-manifest-preview'
+} as const
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-manifest-preview" · part
+ * shadcn:text · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_manifest_preview = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_manifest_preview() {
+    const bind_text = (useDerive_workspace_wizard_view() as any)?.['derivedManifestPreview']
+    return (
+      <Part_shadcn_text
+        text={bind_text}
+        attrs={
+          ATTRS_console_layout_shell__shell_create_project_dialog__create_proj_manifest_preview
+        }
+        className={
+          'block whitespace-pre-wrap max-h-[200px] overflow-y-auto font-mono text-xs p-3 rounded border border-[var(--line-soft)] bg-[var(--bg)]'
+        }
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-entry-css-segment" · part
+ * shadcn:segment · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_entry_css_segment = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_entry_css_segment(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_value = (item as any)?.['id']
+    const bind_text = (item as any)?.['label']
+    const bind_disabled = (item as any)?.['disabled']
+    return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-entry-css" · part
+ * shadcn:segmented · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_entry_css = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_entry_css() {
+    const t = useT(i18n)
+    const store_forms = useStore_forms()
+    const bind_value = useSelect(store_forms, sel_forms_newProjectEntryCss)
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        try {
+          store_forms.setField('newProjectEntryCss', detail)
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    const tplRows = (useDerive_workspace_wizard_view() as any)?.['entryCssOptions']
+    return (
+      <Part_shadcn_segmented
+        ariaLabel={t('console:project.entryCssLabel')}
+        value={bind_value}
+        onChange={onChange}
+      >
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_console_layout_shell__shell_create_project_dialog__create_proj_entry_css_segment
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_segmented>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-repo" · part
+ * console-auth-field · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_repo = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_repo() {
+    const t = useT(i18n)
+    const store_forms = useStore_forms()
+    const bind_value = useSelect(store_forms, sel_forms_newProjectRepoUrl)
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        try {
+          store_forms.setField('newProjectRepoUrl', detail)
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    return (
+      <Part_console_auth_field
+        fieldId={'create-proj-repo'}
+        label={t('console:project.repoLabel')}
+        placeholder={t('console:project.repoPlaceholder')}
+        value={bind_value}
+        onChange={onChange}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-custom-script" · part
+ * console-auth-field · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_custom_script = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_custom_script() {
+    const t = useT(i18n)
+    const store_forms = useStore_forms()
+    const bind_value = useSelect(store_forms, sel_forms_newProjectCustomScript)
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        try {
+          store_forms.setField('newProjectCustomScript', detail)
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    return (
+      <Part_console_auth_field
+        fieldId={'create-proj-custom-script'}
+        label={t('console:project.customScriptLabel')}
+        placeholder={t('console:project.customScriptPlaceholder')}
+        value={bind_value}
+        onChange={onChange}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__wizard-advanced-pane" · part
+ * shadcn:stack · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_advanced_pane = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__wizard_advanced_pane() {
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['wizardAdvancedOpen']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack direction={'column'} gap={'3'}>
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_manifest_label />
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_manifest_preview />
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_entry_css />
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_repo />
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_custom_script />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+const ATTRS_console_layout_shell__shell_create_project_dialog__wizard_step_4_pane = {
+  'data-testid': 'wizard-step-4-pane'
+} as const
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__wizard-step-4-pane" · part shadcn:stack
+ * · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_step_4_pane = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__wizard_step_4_pane() {
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep4']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack
+        direction={'column'}
+        gap={'3'}
+        attrs={ATTRS_console_layout_shell__shell_create_project_dialog__wizard_step_4_pane}
+      >
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_theme_mode_label />
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_theme_mode />
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_advanced_toggle />
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_advanced_pane />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-form-error-lead" · part
+ * shadcn:text · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_form_error_lead = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_form_error_lead() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-form-error-message" · part
+ * shadcn:text · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_form_error_message = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_form_error_message() {
+    const bind_text = useSelect(store_ui, sel_ui_dialogError)
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+  }
+)
+
+const ATTRS_console_layout_shell__shell_create_project_dialog__create_proj_form_error = {
+  role: 'alert'
+} as const
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-form-error" · part
+ * shadcn:stack · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_form_error = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_form_error() {
+    const cond_0 = useSelect(store_ui, sel_ui_dialogError)
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack
+        direction={'row'}
+        gap={'3'}
+        align={'start'}
+        attrs={ATTRS_console_layout_shell__shell_create_project_dialog__create_proj_form_error}
+        className={'ts-alert'}
+      >
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_form_error_lead />
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_form_error_message />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-submit" · part
+ * console-action-btn · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_submit = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_submit() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep4']
+    const bind_disabled = useSelect(store_ui, sel_ui_dialogBusy)
+    const bind_ariaBusy = useSelect(store_ui, sel_ui_dialogBusy)
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:project.createBtn')}
+        variant={'primary'}
+        type={'submit'}
+        testId={'create-project-submit-btn'}
+        disabled={bind_disabled}
+        ariaBusy={bind_ariaBusy}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-form" · part
+ * console-form-box · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_form = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_form() {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const genRef_submit = useRef(0)
+    const store_forms = useStore_forms()
+    const onSubmit = useCallback(
+      async (detail?: unknown) => {
+        const __gen = ++genRef_submit.current
+        try {
+          await run_validate_proj(detail, { forms: store_forms })
+          if (!mountedRef.current || genRef_submit.current !== __gen) return
+          await run_create_project(detail, { forms: store_forms })
+          if (!mountedRef.current || genRef_submit.current !== __gen) return
+          await run_close_dialog_if_ok({ dialog: 'createProjOpen' })
+          if (!mountedRef.current || genRef_submit.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_submit.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    return (
+      <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_stepper_bar />
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_step_1_pane />
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_step_2_pane />
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_step_3_pane />
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_step_4_pane />
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_form_error />
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_submit />
+      </Part_console_form_box>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__workspace-create-proj-dialog-body" ·
+ * part shadcn:stack · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__workspace_create_proj_dialog_body =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__workspace_create_proj_dialog_body() {
+      return (
+        <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
+          <Node_console_layout_shell__shell_create_project_dialog__create_proj_form />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+const ATTRS_console_layout_shell__shell_create_project_dialog__workspace_create_proj_dialog_content =
+  { 'data-testid': 'create-project-dialog' } as const
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__workspace-create-proj-dialog-content" ·
+ * part shadcn:dialog-content · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__workspace_create_proj_dialog_content =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__workspace_create_proj_dialog_content() {
+      return (
+        <Part_shadcn_dialog_content
+          attrs={
+            ATTRS_console_layout_shell__shell_create_project_dialog__workspace_create_proj_dialog_content
+          }
+          className={'ts-dialog'}
+        >
+          <Node_console_layout_shell__shell_create_project_dialog__workspace_create_proj_dialog_header />
+          <Node_console_layout_shell__shell_create_project_dialog__workspace_create_proj_dialog_body />
+        </Part_shadcn_dialog_content>
+      )
+    }
+  )
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog" · part shadcn:dialog ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog = memo(
+  function Node_console_layout_shell__shell_create_project_dialog() {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const cond_0 = useSelect(store_ui, sel_ui_createProjOpen)
+    const bind_open = useSelect(store_ui, sel_ui_createProjOpen)
+    const genRef_openChange = useRef(0)
+    const onOpenChange = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_openChange.current
+      try {
+        await run_close_dialog({ dialog: 'createProjOpen' })
+        if (!mountedRef.current || genRef_openChange.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_openChange.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
+        <Node_console_layout_shell__shell_create_project_dialog__workspace_create_proj_dialog_content />
       </Part_shadcn_dialog>
     )
   }
@@ -3411,6 +5167,7 @@ const Node_console_layout_shell = memo(function Node_console_layout_shell() {
       <Node_console_layout_shell__shell_palette_dialog />
       <Node_console_layout_shell__shell_create_ws_dialog />
       <Node_console_layout_shell__shell_create_tenant_dialog />
+      <Node_console_layout_shell__shell_create_project_dialog />
       <Node_console_layout_shell__shell_confirm_dialog />
     </Part_shadcn_stack>
   )

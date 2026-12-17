@@ -85,11 +85,11 @@
                 },
                 "children": [
                   {
-                    "id": "tenant-new-project-new-ws-btn",
+                    "id": "tenant-new-project-btn",
                     "part": "console-action-btn",
                     "when": {
                       "derive": "home-view",
-                      "select": "canStartProjectInNewWorkspace"
+                      "select": "canWrite"
                     },
                     "props": {
                       "label": {
@@ -100,6 +100,12 @@
                         "$t": "console:project.newBtn"
                       },
                       "testId": "tenant-new-project-btn"
+                    },
+                    "bind": {
+                      "variant": {
+                        "derive": "home-view",
+                        "select": "newProjectVariant"
+                      }
                     },
                     "on": {
                       "press": {
@@ -107,59 +113,17 @@
                           {
                             "set": {
                               "store": "ui",
-                              "select": "projectAfterWorkspace"
+                              "select": "newProjectKind"
                             },
-                            "value": true
+                            "value": "app"
                           },
                           {
                             "effect": "open-dialog",
                             "args": {
-                              "dialog": "createWsOpen"
+                              "dialog": "createProjOpen"
                             }
                           }
                         ]
-                      }
-                    },
-                    "bind": {
-                      "variant": {
-                        "derive": "home-view",
-                        "select": "newProjectVariant"
-                      }
-                    }
-                  },
-                  {
-                    "id": "tenant-new-project-pick-btn",
-                    "part": "console-action-btn",
-                    "when": {
-                      "derive": "home-view",
-                      "select": "canPickProjectWorkspace"
-                    },
-                    "props": {
-                      "label": {
-                        "$t": "console:project.newBtn"
-                      },
-                      "tabIndex": 0,
-                      "ariaLabel": {
-                        "$t": "console:project.newBtn"
-                      },
-                      "testId": "tenant-new-project-btn"
-                    },
-                    "on": {
-                      "press": {
-                        "steps": [
-                          {
-                            "effect": "open-dialog",
-                            "args": {
-                              "dialog": "pickProjectWsOpen"
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "bind": {
-                      "variant": {
-                        "derive": "home-view",
-                        "select": "newProjectVariant"
                       }
                     }
                   },
@@ -706,114 +670,6 @@
                     "props": {
                       "text": {
                         "$t": "console:audit.empty"
-                      }
-                    }
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "id": "tenant-pick-project-ws-dialog",
-        "part": "shadcn:dialog",
-        "when": {
-          "store": "ui",
-          "select": "pickProjectWsOpen"
-        },
-        "bind": {
-          "open": {
-            "store": "ui",
-            "select": "pickProjectWsOpen"
-          }
-        },
-        "on": {
-          "openChange": {
-            "steps": [
-              {
-                "effect": "close-dialog",
-                "args": {
-                  "dialog": "pickProjectWsOpen"
-                }
-              }
-            ]
-          }
-        },
-        "children": [
-          {
-            "id": "tenant-pick-project-ws-content",
-            "part": "shadcn:dialog-content",
-            "className": "ts-dialog",
-            "data": {
-              "testid": "pick-project-workspace-dialog"
-            },
-            "children": [
-              {
-                "id": "tenant-pick-project-ws-header",
-                "part": "shadcn:dialog-header",
-                "className": "ts-dialog-h",
-                "children": [
-                  {
-                    "id": "tenant-pick-project-ws-title",
-                    "part": "shadcn:dialog-title",
-                    "props": {
-                      "text": {
-                        "$t": "console:project.pickWorkspaceTitle"
-                      }
-                    }
-                  },
-                  {
-                    "id": "tenant-pick-project-ws-description",
-                    "part": "shadcn:dialog-description",
-                    "props": {
-                      "text": {
-                        "$t": "console:project.pickWorkspaceDesc"
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "id": "tenant-pick-project-ws-list",
-                "part": "shadcn:stack",
-                "className": "ts-dialog-b",
-                "props": {
-                  "gap": "1"
-                },
-                "template": {
-                  "rows": {
-                    "derive": "home-view",
-                    "select": "workspaceRows"
-                  },
-                  "itemKey": "id"
-                },
-                "children": [
-                  {
-                    "id": "tenant-pick-project-ws-row",
-                    "part": "console-action-btn",
-                    "className": "console-menu-item px-2.5 justify-start w-full",
-                    "props": {
-                      "variant": "ghost",
-                      "tabIndex": 0
-                    },
-                    "bind": {
-                      "label": {
-                        "$item": "title"
-                      }
-                    },
-                    "on": {
-                      "press": {
-                        "steps": [
-                          {
-                            "effect": "open-project-wizard",
-                            "args": {
-                              "workspace": {
-                                "$item": "id"
-                              }
-                            }
-                          }
-                        ]
                       }
                     }
                   }

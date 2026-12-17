@@ -296,7 +296,9 @@ async function assertInventoryMechanicalChecks(
       document.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
         'form input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), form select, form textarea, .ts-dialog input:not([type="checkbox"]):not([type="radio"]), .ts-dialog select'
       )
-    ).filter(isVisible)
+    )
+      /** A Radix select keeps an aria-hidden native select for forms; its trigger carries the label. */
+      .filter((input) => isVisible(input) && input.getAttribute('aria-hidden') !== 'true')
 
     let unlabeledInputs = 0
     let placeholderAsLabel = 0
@@ -562,6 +564,7 @@ describe('console inventory audit (C-01..C-18 + D-01..D-08 across dark/light x z
     await page.locator('[data-testid="create-project-dialog"]').waitFor({ state: 'visible' })
     await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="wizard-next-btn"]').click()
+    await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="create-project-submit-btn"]').click()
     await page.locator('#create-proj-name-error').waitFor({ state: 'visible' })
     expect(
@@ -582,6 +585,7 @@ describe('console inventory audit (C-01..C-18 + D-01..D-08 across dark/light x z
     await setTheme(page, 'dark')
     await page.getByPlaceholder('例如：会员中心').fill('商品后台')
     await page.getByPlaceholder('例如：app-01').fill('product-admin')
+    await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="create-project-submit-btn"]').click()

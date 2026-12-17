@@ -1834,13 +1834,6 @@
                 "args": {
                   "dialog": "createWsOpen"
                 }
-              },
-              {
-                "set": {
-                  "store": "ui",
-                  "select": "projectAfterWorkspace"
-                },
-                "value": false
               }
             ]
           }
@@ -2109,6 +2102,10 @@
       {
         "id": "shell-create-tenant-dialog",
         "fragment": "create-tenant-dialog"
+      },
+      {
+        "id": "shell-create-project-dialog",
+        "fragment": "create-project-dialog"
       },
       {
         "id": "shell-confirm-dialog",
