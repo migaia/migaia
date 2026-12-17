@@ -58,12 +58,20 @@ export async function runOpenDialog(ctx: ICtx): Promise<void> {
   ctx.stores.ui.setField('dialogError', '')
   ctx.stores.ui.setField('advancedSlugOpen', false)
   ctx.stores.ui.setField('slugTouched', false)
-  if (d === 'createProjOpen') {
-    ctx.stores.ui.setField('createProjStep', 1)
-    ctx.stores.ui.setField('wizardAdvancedOpen', false)
+  if (d === 'createWsOpen') {
+    ctx.stores.ui.setField('createWsStep', 1)
+    ctx.stores.ui.setField('dialogScopeError', '')
+    ctx.stores.forms.setField('newWorkspaceMonorepo', false)
+    ctx.stores.forms.setField('newWorkspaceScope', '')
+  }
+  if (d === 'createWsOpen' || d === 'createProjOpen') {
     ctx.stores.ui.setField('wizardAliases', INITIAL_ALIAS_ROWS)
     ctx.stores.ui.setField('wizardRegistries', [])
     ctx.stores.ui.setField('wizardGitConfig', [])
+  }
+  if (d === 'createProjOpen') {
+    ctx.stores.ui.setField('createProjStep', 1)
+    ctx.stores.ui.setField('wizardAdvancedOpen', false)
   }
   if (d === 'copyProjOpen') {
     const s = ctx.stores.session.get()

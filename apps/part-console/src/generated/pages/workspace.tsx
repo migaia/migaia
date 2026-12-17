@@ -9,6 +9,7 @@ import {
   run_navigate,
   run_open_editor,
   run_project_open_manage,
+  useDerive_workspace_monorepo_view,
   run_project_restore,
   type IState_ui,
   run_project_archive,
@@ -405,6 +406,102 @@ const Node_workspace_projects_panel = memo(function Node_workspace_projects_pane
     <Part_shadcn_stack className={'ts-panel'}>
       <Node_workspace_project_list />
       <Node_workspace_projects_empty />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "workspace-monorepo-heading" · part shadcn:text · pages/workspace.json */
+const Node_workspace_monorepo_heading = memo(function Node_workspace_monorepo_heading() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      text={t('console:workspace.monorepoFilesTitle')}
+      className={'console-section-title'}
+    />
+  )
+})
+
+const ATTRS_workspace_monorepo_badge = { 'data-testid': 'workspace-monorepo-badge' } as const
+/** Node "workspace-monorepo-badge" · part shadcn:text · pages/workspace.json */
+const Node_workspace_monorepo_badge = memo(function Node_workspace_monorepo_badge() {
+  const bind_text = (useDerive_workspace_monorepo_view() as any)?.['badgeText']
+  return (
+    <Part_shadcn_text
+      text={bind_text}
+      attrs={ATTRS_workspace_monorepo_badge}
+      className={
+        'ts-mono inline-flex w-fit rounded-full border border-[var(--line-soft)] px-2.5 py-0.5 text-xs'
+      }
+    />
+  )
+})
+
+/** Node "workspace-monorepo-head" · part shadcn:stack · pages/workspace.json */
+const Node_workspace_monorepo_head = memo(function Node_workspace_monorepo_head() {
+  return (
+    <Part_shadcn_stack direction={'row'} gap={'3'} align={'center'}>
+      <Node_workspace_monorepo_heading />
+      <Node_workspace_monorepo_badge />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "workspace-monorepo-desc" · part shadcn:text · pages/workspace.json */
+const Node_workspace_monorepo_desc = memo(function Node_workspace_monorepo_desc() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text text={t('console:workspace.monorepoFilesDesc')} className={'ts-page-sub'} />
+  )
+})
+
+/** Node "workspace-monorepo-file" · part shadcn:text · pages/workspace.json */
+const Node_workspace_monorepo_file = memo(function Node_workspace_monorepo_file(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const bind_text = (item as any)?.['path']
+  return (
+    <Part_shadcn_text
+      text={bind_text}
+      className={'ts-mono rounded-md border border-[var(--line-soft)] px-2 py-1 text-xs'}
+    />
+  )
+})
+
+const ATTRS_workspace_monorepo_files = { 'data-testid': 'workspace-monorepo-files' } as const
+/** Node "workspace-monorepo-files" · part shadcn:stack · pages/workspace.json */
+const Node_workspace_monorepo_files = memo(function Node_workspace_monorepo_files() {
+  const tplRows = (useDerive_workspace_monorepo_view() as any)?.['files']
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      gap={'2'}
+      attrs={ATTRS_workspace_monorepo_files}
+      className={'flex flex-wrap gap-2'}
+    >
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_workspace_monorepo_file
+          key={String((item as any)?.['path'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "workspace-monorepo-panel" · part shadcn:stack · pages/workspace.json */
+const Node_workspace_monorepo_panel = memo(function Node_workspace_monorepo_panel() {
+  const cond_0 = (useDerive_workspace_monorepo_view() as any)?.['isMonorepo']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack direction={'column'} gap={'2'} className={'ts-panel'}>
+      <Node_workspace_monorepo_head />
+      <Node_workspace_monorepo_desc />
+      <Node_workspace_monorepo_files />
     </Part_shadcn_stack>
   )
 })
@@ -954,6 +1051,7 @@ const Node_workspace_content = memo(function Node_workspace_content() {
     <Part_shadcn_stack attrs={ATTRS_workspace_content} className={'ts-stack flex flex-col gap-5'}>
       <Node_workspace_head />
       <Node_workspace_projects_panel />
+      <Node_workspace_monorepo_panel />
       <Node_workspace_shelved_panel />
       <Node_workspace_activity_panel />
       <Node_workspace_manage_dialog />

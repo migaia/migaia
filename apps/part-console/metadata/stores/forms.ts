@@ -9,6 +9,10 @@ export const initialConsoleForms = {
   inviteRows: [{ id: 'invite-1', email: '', role: 'member' }],
   newWorkspaceId: '',
   newWorkspaceTitle: '',
+  /** Whether the new workspace is a monorepo root whose projects are packages; fixed once created. */
+  newWorkspaceMonorepo: false,
+  /** Npm scope of a new monorepo workspace; empty means its id. */
+  newWorkspaceScope: '',
   copySourceProject: '',
   copyTargetTenant: '',
   copyTargetWorkspace: '',

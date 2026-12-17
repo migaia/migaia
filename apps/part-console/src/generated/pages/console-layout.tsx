@@ -35,18 +35,20 @@ import {
   run_dismiss_toast,
   useDerive_command_palette_view,
   run_close_palette,
+  useDerive_workspace_create_view,
   type IState_forms,
   run_ws_title_change,
   run_toggle_advanced,
   run_validate_ws,
   run_create_workspace,
-  run_close_dialog_if_ok,
+  useDerive_workspace_wizard_view,
+  useDerive_wizard_config_view,
+  useDerive_new_project_draft,
+  model_workspace_root,
   run_close_dialog,
   run_create_tenant,
-  useDerive_workspace_wizard_view,
+  run_close_dialog_if_ok,
   run_proj_title_change,
-  useDerive_new_project_draft,
-  useDerive_wizard_config_view,
   run_create_project,
   model_new_project,
   useDerive_confirm_view,
@@ -76,29 +78,29 @@ import { ShadcnDialogHeader as Part_shadcn_dialog_header } from '@migaia/part-pl
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { ShadcnDialogContent as Part_shadcn_dialog_content } from '@migaia/part-plugin-shadcn/parts/dialog-content'
 import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/parts/dialog'
-import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
 import { ShadcnStepperStep as Part_shadcn_stepper_step } from '@migaia/part-plugin-shadcn/parts/stepper-step'
 import { ShadcnStepperList as Part_shadcn_stepper_list } from '@migaia/part-plugin-shadcn/parts/stepper-list'
+import { ShadcnSwitch as Part_shadcn_switch } from '@migaia/part-plugin-shadcn/parts/switch'
+import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
+import { ShadcnStepperPanel as Part_shadcn_stepper_panel } from '@migaia/part-plugin-shadcn/parts/stepper-panel'
 import {
   useRhfFieldHandle,
-  setRhfField,
   validateRhfFields,
   submitRhfForm,
-  useRhfFormController
+  useRhfFormController,
+  setRhfField
 } from '@migaia/part-plugin-form-rhf/runtime'
-import { ShadcnStepperPanel as Part_shadcn_stepper_panel } from '@migaia/part-plugin-shadcn/parts/stepper-panel'
-import { ShadcnRadioCard as Part_shadcn_radio_card } from '@migaia/part-plugin-shadcn/parts/radio-card'
-import { ShadcnRadioGroup as Part_shadcn_radio_group } from '@migaia/part-plugin-shadcn/parts/radio-group'
 import { ShadcnTooltipTrigger as Part_shadcn_tooltip_trigger } from '@migaia/part-plugin-shadcn/parts/tooltip-trigger'
 import { ShadcnTooltipContent as Part_shadcn_tooltip_content } from '@migaia/part-plugin-shadcn/parts/tooltip-content'
 import { ShadcnTooltip as Part_shadcn_tooltip } from '@migaia/part-plugin-shadcn/parts/tooltip'
-import { ShadcnSwitch as Part_shadcn_switch } from '@migaia/part-plugin-shadcn/parts/switch'
 import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
+import { ShadcnStepper as Part_shadcn_stepper } from '@migaia/part-plugin-shadcn/parts/stepper'
+import { ShadcnRadioCard as Part_shadcn_radio_card } from '@migaia/part-plugin-shadcn/parts/radio-card'
+import { ShadcnRadioGroup as Part_shadcn_radio_group } from '@migaia/part-plugin-shadcn/parts/radio-group'
 import { ShadcnSelectTrigger as Part_shadcn_select_trigger } from '@migaia/part-plugin-shadcn/parts/select-trigger'
 import { ShadcnSelectItem as Part_shadcn_select_item } from '@migaia/part-plugin-shadcn/parts/select-item'
 import { ShadcnSelectContent as Part_shadcn_select_content } from '@migaia/part-plugin-shadcn/parts/select-content'
 import { ShadcnSelect as Part_shadcn_select } from '@migaia/part-plugin-shadcn/parts/select'
-import { ShadcnStepper as Part_shadcn_stepper } from '@migaia/part-plugin-shadcn/parts/stepper'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_ui_tenantMenuOpen = (s: IState_ui) => s.tenantMenuOpen
@@ -112,8 +114,12 @@ const sel_ui_dialogNameError = (s: IState_ui) => s.dialogNameError
 const sel_ui_advancedSlugOpen = (s: IState_ui) => s.advancedSlugOpen
 const sel_forms_newWorkspaceId = (s: IState_forms) => s.newWorkspaceId
 const sel_ui_dialogSlugError = (s: IState_ui) => s.dialogSlugError
+const sel_forms_newWorkspaceMonorepo = (s: IState_forms) => s.newWorkspaceMonorepo
+const sel_forms_newWorkspaceScope = (s: IState_forms) => s.newWorkspaceScope
+const sel_ui_dialogScopeError = (s: IState_ui) => s.dialogScopeError
 const sel_ui_dialogError = (s: IState_ui) => s.dialogError
 const sel_ui_dialogBusy = (s: IState_ui) => s.dialogBusy
+const sel_ui_createWsStep = (s: IState_ui) => s.createWsStep
 const sel_ui_createWsOpen = (s: IState_ui) => s.createWsOpen
 const sel_forms_newTenantName = (s: IState_forms) => s.newTenantName
 const sel_ui_createTenantOpen = (s: IState_ui) => s.createTenantOpen
@@ -2589,8 +2595,8 @@ const Node_console_layout_shell__shell_create_ws_dialog_title = memo(
  */
 const Node_console_layout_shell__shell_create_ws_dialog_description = memo(
   function Node_console_layout_shell__shell_create_ws_dialog_description() {
-    const t = useT(i18n)
-    return <Part_shadcn_dialog_description text={t('console:dialog.createWorkspaceDesc')} />
+    const bind_text = (useDerive_workspace_create_view() as any)?.['description']
+    return <Part_shadcn_dialog_description text={bind_text} />
   }
 )
 
@@ -2605,6 +2611,53 @@ const Node_console_layout_shell__shell_create_ws_dialog_header = memo(
         <Node_console_layout_shell__shell_create_ws_dialog_title />
         <Node_console_layout_shell__shell_create_ws_dialog_description />
       </Part_shadcn_dialog_header>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-stepper-step" · part shadcn:stepper-step ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_stepper_step = memo(
+  function Node_console_layout_shell__ws_stepper_step(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_step = (item as any)?.['value']
+    const bind_label = (item as any)?.['label']
+    const bind_testId = (item as any)?.['testId']
+    return <Part_shadcn_stepper_step step={bind_step} label={bind_label} testId={bind_testId} />
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-stepper-list" · part shadcn:stepper-list ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_stepper_list = memo(
+  function Node_console_layout_shell__ws_stepper_list() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_workspace_create_view() as any)?.['monorepoOn']
+    const tplRows = (useDerive_workspace_create_view() as any)?.['steps']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stepper_list
+        ariaLabel={t('console:wizard.stepsLabel')}
+        testId={'ws-stepper'}
+        className={'mb-4'}
+      >
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_console_layout_shell__ws_stepper_step
+            key={String((item as any)?.['value'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_stepper_list>
     )
   }
 )
@@ -2728,6 +2781,132 @@ const Node_console_layout_shell__shell_create_ws_slug = memo(
 )
 
 /**
+ * Node "console-layout-shell__shell-create-ws-monorepo" · part shadcn:switch ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_ws_monorepo = memo(
+  function Node_console_layout_shell__shell_create_ws_monorepo() {
+    const store_forms = useStore_forms()
+    const bind_checked = useSelect(store_forms, sel_forms_newWorkspaceMonorepo)
+    const attr_aria_label = (useDerive_workspace_create_view() as any)?.['monorepoName']
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        try {
+          store_forms.setField('newWorkspaceMonorepo', detail)
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    return (
+      <Part_shadcn_switch
+        testId={'create-ws-monorepo'}
+        checked={bind_checked}
+        attrs={attrs}
+        onChange={onChange}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-ws-monorepo-name" · part shadcn:text ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_ws_monorepo_name = memo(
+  function Node_console_layout_shell__shell_create_ws_monorepo_name() {
+    const bind_text = (useDerive_workspace_create_view() as any)?.['monorepoName']
+    return <Part_shadcn_text text={bind_text} className={'text-sm font-medium'} />
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-ws-monorepo-desc" · part shadcn:text ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_ws_monorepo_desc = memo(
+  function Node_console_layout_shell__shell_create_ws_monorepo_desc() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text
+        text={t('console:workspace.monorepoDesc')}
+        className={'text-xs text-[var(--text-3)]'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-ws-monorepo-text" · part shadcn:stack ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_ws_monorepo_text = memo(
+  function Node_console_layout_shell__shell_create_ws_monorepo_text() {
+    return (
+      <Part_shadcn_stack direction={'column'} gap={'0'}>
+        <Node_console_layout_shell__shell_create_ws_monorepo_name />
+        <Node_console_layout_shell__shell_create_ws_monorepo_desc />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-ws-monorepo-row" · part shadcn:stack ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_ws_monorepo_row = memo(
+  function Node_console_layout_shell__shell_create_ws_monorepo_row() {
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'3'} align={'center'} className={'mt-1'}>
+        <Node_console_layout_shell__shell_create_ws_monorepo />
+        <Node_console_layout_shell__shell_create_ws_monorepo_text />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-create-ws-scope" · part console-auth-field ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_ws_scope = memo(
+  function Node_console_layout_shell__shell_create_ws_scope() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_workspace_create_view() as any)?.['monorepoOn']
+    const store_forms = useStore_forms()
+    const bind_value = useSelect(store_forms, sel_forms_newWorkspaceScope)
+    const bind_error = useSelect(store_ui, sel_ui_dialogScopeError)
+    const bind_placeholder = (useDerive_workspace_create_view() as any)?.['scopePlaceholder']
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        try {
+          store_forms.setField('newWorkspaceScope', detail)
+          store_ui.setField('dialogScopeError', '')
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    if (!cond_0) return null
+    return (
+      <Part_console_auth_field
+        fieldId={'create-ws-scope'}
+        label={t('console:workspace.scopeLabel')}
+        mono={true}
+        value={bind_value}
+        error={bind_error}
+        placeholder={bind_placeholder}
+        onChange={onChange}
+      />
+    )
+  }
+)
+
+/**
  * Node "console-layout-shell__shell-create-ws-form-error-lead" · part shadcn:text ·
  * pages/console-layout.json
  */
@@ -2779,17 +2958,17 @@ const Node_console_layout_shell__shell_create_ws_form_error = memo(
  */
 const Node_console_layout_shell__shell_create_ws_submit = memo(
   function Node_console_layout_shell__shell_create_ws_submit() {
-    const t = useT(i18n)
     const bind_disabled = useSelect(store_ui, sel_ui_dialogBusy)
     const bind_ariaBusy = useSelect(store_ui, sel_ui_dialogBusy)
+    const bind_label = (useDerive_workspace_create_view() as any)?.['submitLabel']
     return (
       <Part_console_action_btn
-        label={t('console:workspace.createBtn')}
         variant={'primary'}
         type={'submit'}
         testId={'create-workspace-submit-btn'}
         disabled={bind_disabled}
         ariaBusy={bind_ariaBusy}
+        label={bind_label}
       />
     )
   }
@@ -2810,31 +2989,2193 @@ const Node_console_layout_shell__shell_create_ws_form = memo(
     }, [])
     const genRef_submit = useRef(0)
     const store_forms = useStore_forms()
+    const stepCond_1 = (useDerive_workspace_create_view() as any)?.['monorepoOn']
+    const stepCond_2 = (useDerive_workspace_create_view() as any)?.['notMonorepo']
     const onSubmit = useCallback(
       async (detail?: unknown) => {
         const __gen = ++genRef_submit.current
         try {
-          await run_validate_ws(detail, { forms: store_forms })
+          const __res_0: unknown = await run_validate_ws(detail, { forms: store_forms })
           if (!mountedRef.current || genRef_submit.current !== __gen) return
-          await run_create_workspace(detail, { forms: store_forms })
-          if (!mountedRef.current || genRef_submit.current !== __gen) return
-          await run_close_dialog_if_ok({ dialog: 'createWsOpen' })
-          if (!mountedRef.current || genRef_submit.current !== __gen) return
+          if ((__res_0 as any)?.['ok'] && stepCond_1) {
+            store_ui.setField('createWsStep', 2)
+          }
+          if ((__res_0 as any)?.['ok'] && stepCond_2) {
+            await run_create_workspace(detail, { forms: store_forms })
+            if (!mountedRef.current || genRef_submit.current !== __gen) return
+          }
         } catch (__unhandled) {
           if (!mountedRef.current || genRef_submit.current !== __gen) return
           reportAppError(__unhandled, i18n)
         }
       },
-      [store_forms]
+      [store_forms, stepCond_1, stepCond_2]
     )
     return (
       <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
         <Node_console_layout_shell__shell_create_ws_name />
         <Node_console_layout_shell__shell_create_ws_adv_btn />
         <Node_console_layout_shell__shell_create_ws_slug />
+        <Node_console_layout_shell__shell_create_ws_monorepo_row />
+        <Node_console_layout_shell__shell_create_ws_scope />
         <Node_console_layout_shell__shell_create_ws_form_error />
         <Node_console_layout_shell__shell_create_ws_submit />
       </Part_console_form_box>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-step-1-pane" · part shadcn:stepper-panel ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_step_1_pane = memo(
+  function Node_console_layout_shell__ws_step_1_pane() {
+    return (
+      <Part_shadcn_stepper_panel step={1} testId={'ws-step-1-pane'}>
+        <Node_console_layout_shell__shell_create_ws_form />
+      </Part_shadcn_stepper_panel>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-pm-label" · part shadcn:text ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_pm_label = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_pm_label() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text
+        text={t('console:project.packageManagerLabel')}
+        className={'text-xs font-semibold text-[var(--text-2)]'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-pm-segment" · part shadcn:segment ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_pm_segment = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_pm_segment(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_value = (item as any)?.['id']
+    const bind_text = (item as any)?.['label']
+    return <Part_shadcn_segment value={bind_value} text={bind_text} />
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-pm" · part shadcn:segmented ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_pm = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_pm() {
+    const t = useT(i18n)
+    const formScope = useFormScope()
+    const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
+    const attr_id = fld_newProjectPackageManager.controlId
+    const attr_aria_invalid = fld_newProjectPackageManager.ariaInvalid
+    const attr_aria_describedby = fld_newProjectPackageManager.ariaDescribedBy
+    const attr_aria_required = fld_newProjectPackageManager.ariaRequired
+    const attrs = useMemo(
+      () => ({
+        id: attr_id,
+        name: 'newProjectPackageManager',
+        'data-field': 'newProjectPackageManager',
+        'aria-invalid': attr_aria_invalid,
+        'aria-describedby': attr_aria_describedby,
+        'aria-required': attr_aria_required
+      }),
+      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
+    )
+    const tplRows = (useDerive_workspace_wizard_view() as any)?.['packageManagerOptions']
+    return (
+      <Part_shadcn_segmented
+        value={fld_newProjectPackageManager.displayValue}
+        onChange={fld_newProjectPackageManager.onInputChange}
+        ariaLabel={t('console:project.packageManagerLabel')}
+        attrs={attrs}
+      >
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_console_layout_shell__ws_toolchain_fields__create_proj_pm_segment
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_segmented>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-tools-label" · part shadcn:text ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_tools_label = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_tools_label() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text
+        text={t('console:project.toolsLabel')}
+        className={'text-xs font-semibold text-[var(--text-2)]'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-tools-hint-btn" · part shadcn:button
+ * · pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_tools_hint_btn = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_tools_hint_btn() {
+    const t = useT(i18n)
+    const attr_aria_label = t('console:wizard.toolsHint')
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    return (
+      <Part_shadcn_button
+        variant={'ghost'}
+        size={'icon'}
+        icon={'info'}
+        testId={'create-proj-tools-hint-btn'}
+        attrs={attrs}
+        className={'size-6 text-[var(--text-3)] [&_svg]:size-3.5'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-tools-hint-trigger" · part
+ * shadcn:tooltip-trigger · pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_tools_hint_trigger = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_tools_hint_trigger() {
+    return (
+      <Part_shadcn_tooltip_trigger>
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_tools_hint_btn />
+      </Part_shadcn_tooltip_trigger>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-tools-hint-content" · part
+ * shadcn:tooltip-content · pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_tools_hint_content = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_tools_hint_content() {
+    const bind_text = (useDerive_wizard_config_view() as any)?.['toolsHintText']
+    return (
+      <Part_shadcn_tooltip_content
+        side={'top'}
+        text={bind_text}
+        className={'max-w-xs leading-relaxed'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-tools-hint" · part shadcn:tooltip ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_tools_hint = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_tools_hint() {
+    return (
+      <Part_shadcn_tooltip delayDuration={150}>
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_tools_hint_trigger />
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_tools_hint_content />
+      </Part_shadcn_tooltip>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-tools-heading" · part shadcn:stack ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_tools_heading = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_tools_heading() {
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'1'} align={'center'}>
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_tools_label />
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_tools_hint />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-lint" · part shadcn:switch ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_lint = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_lint() {
+    const formScope = useFormScope()
+    const fld_newProjectLint = useRhfFieldHandle(formScope, 'newProjectLint')
+    const attr_id = fld_newProjectLint.controlId
+    const attr_aria_invalid = fld_newProjectLint.ariaInvalid
+    const attr_aria_describedby = fld_newProjectLint.ariaDescribedBy
+    const attr_aria_required = fld_newProjectLint.ariaRequired
+    const attr_aria_label = (useDerive_workspace_wizard_view() as any)?.['lintTool']
+    const attrs = useMemo(
+      () => ({
+        id: attr_id,
+        name: 'newProjectLint',
+        'data-field': 'newProjectLint',
+        'aria-invalid': attr_aria_invalid,
+        'aria-describedby': attr_aria_describedby,
+        'aria-required': attr_aria_required,
+        'aria-label': attr_aria_label
+      }),
+      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
+    )
+    return (
+      <Part_shadcn_switch
+        checked={Boolean(fld_newProjectLint.value)}
+        onChange={fld_newProjectLint.onValueChange}
+        attrs={attrs}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-lint-name" · part shadcn:text ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_lint_name = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_lint_name() {
+    const bind_text = (useDerive_workspace_wizard_view() as any)?.['lintTool']
+    return <Part_shadcn_text text={bind_text} className={'text-sm font-medium'} />
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-lint-desc" · part shadcn:text ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_lint_desc = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_lint_desc() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text
+        text={t('console:project.lintDesc')}
+        className={'text-xs text-[var(--text-3)]'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-lint-text" · part shadcn:stack ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_lint_text = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_lint_text() {
+    return (
+      <Part_shadcn_stack direction={'column'} gap={'0'}>
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_lint_name />
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_lint_desc />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-lint-row" · part shadcn:stack ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_lint_row = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_lint_row() {
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'3'} align={'center'}>
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_lint />
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_lint_text />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-format" · part shadcn:switch ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_format = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_format() {
+    const formScope = useFormScope()
+    const fld_newProjectFormat = useRhfFieldHandle(formScope, 'newProjectFormat')
+    const attr_id = fld_newProjectFormat.controlId
+    const attr_aria_invalid = fld_newProjectFormat.ariaInvalid
+    const attr_aria_describedby = fld_newProjectFormat.ariaDescribedBy
+    const attr_aria_required = fld_newProjectFormat.ariaRequired
+    const attr_aria_label = (useDerive_workspace_wizard_view() as any)?.['formatTool']
+    const attrs = useMemo(
+      () => ({
+        id: attr_id,
+        name: 'newProjectFormat',
+        'data-field': 'newProjectFormat',
+        'aria-invalid': attr_aria_invalid,
+        'aria-describedby': attr_aria_describedby,
+        'aria-required': attr_aria_required,
+        'aria-label': attr_aria_label
+      }),
+      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
+    )
+    return (
+      <Part_shadcn_switch
+        checked={Boolean(fld_newProjectFormat.value)}
+        onChange={fld_newProjectFormat.onValueChange}
+        attrs={attrs}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-format-name" · part shadcn:text ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_format_name = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_format_name() {
+    const bind_text = (useDerive_workspace_wizard_view() as any)?.['formatTool']
+    return <Part_shadcn_text text={bind_text} className={'text-sm font-medium'} />
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-format-desc" · part shadcn:text ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_format_desc = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_format_desc() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text
+        text={t('console:project.formatDesc')}
+        className={'text-xs text-[var(--text-3)]'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-format-text" · part shadcn:stack ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_format_text = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_format_text() {
+    return (
+      <Part_shadcn_stack direction={'column'} gap={'0'}>
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_format_name />
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_format_desc />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-format-row" · part shadcn:stack ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_format_row = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_format_row() {
+    const formScope = useFormScope()
+    const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
+    const deriveParam_console_layout_shell__ws_toolchain_fields__create_proj_format_row_0_0_0 =
+      fld_newProjectPackageManager.value as any
+    const deriveParams_console_layout_shell__ws_toolchain_fields__create_proj_format_row_0_0 =
+      useMemo(
+        () => ({
+          packageManager:
+            deriveParam_console_layout_shell__ws_toolchain_fields__create_proj_format_row_0_0_0
+        }),
+        [deriveParam_console_layout_shell__ws_toolchain_fields__create_proj_format_row_0_0_0]
+      )
+    const cond_0 = (
+      useDerive_new_project_draft(
+        deriveParams_console_layout_shell__ws_toolchain_fields__create_proj_format_row_0_0
+      ) as any
+    )?.['notBun']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'3'} align={'center'}>
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_format />
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_format_text />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-bun-format" · part shadcn:switch ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_bun_format = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_bun_format() {
+    const formScope = useFormScope()
+    const fld_newProjectFormat = useRhfFieldHandle(formScope, 'newProjectFormat')
+    const attr_id = fld_newProjectFormat.controlId
+    const attr_aria_invalid = fld_newProjectFormat.ariaInvalid
+    const attr_aria_describedby = fld_newProjectFormat.ariaDescribedBy
+    const attr_aria_required = fld_newProjectFormat.ariaRequired
+    const attr_aria_label = (useDerive_workspace_wizard_view() as any)?.['bunFormatTool']
+    const attrs = useMemo(
+      () => ({
+        id: attr_id,
+        name: 'newProjectFormat',
+        'data-field': 'newProjectFormat',
+        'aria-invalid': attr_aria_invalid,
+        'aria-describedby': attr_aria_describedby,
+        'aria-required': attr_aria_required,
+        'aria-label': attr_aria_label
+      }),
+      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
+    )
+    return (
+      <Part_shadcn_switch
+        checked={Boolean(fld_newProjectFormat.value)}
+        onChange={fld_newProjectFormat.onValueChange}
+        attrs={attrs}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-bun-format-name" · part shadcn:text
+ * · pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_bun_format_name = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_bun_format_name() {
+    const bind_text = (useDerive_workspace_wizard_view() as any)?.['bunFormatTool']
+    return <Part_shadcn_text text={bind_text} className={'text-sm font-medium'} />
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-bun-format-desc" · part shadcn:text
+ * · pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_bun_format_desc = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_bun_format_desc() {
+    const bind_text = (useDerive_wizard_config_view() as any)?.['bunFormatDescText']
+    return <Part_shadcn_text text={bind_text} className={'text-xs text-[var(--text-3)]'} />
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-bun-format-text" · part shadcn:stack
+ * · pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_bun_format_text = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_bun_format_text() {
+    return (
+      <Part_shadcn_stack direction={'column'} gap={'0'}>
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_bun_format_name />
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_bun_format_desc />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-bun-format-row" · part shadcn:stack
+ * · pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_bun_format_row = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_bun_format_row() {
+    const formScope = useFormScope()
+    const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
+    const deriveParam_console_layout_shell__ws_toolchain_fields__create_proj_bun_format_row_0_0_0 =
+      fld_newProjectPackageManager.value as any
+    const deriveParams_console_layout_shell__ws_toolchain_fields__create_proj_bun_format_row_0_0 =
+      useMemo(
+        () => ({
+          packageManager:
+            deriveParam_console_layout_shell__ws_toolchain_fields__create_proj_bun_format_row_0_0_0
+        }),
+        [deriveParam_console_layout_shell__ws_toolchain_fields__create_proj_bun_format_row_0_0_0]
+      )
+    const cond_0 = (
+      useDerive_new_project_draft(
+        deriveParams_console_layout_shell__ws_toolchain_fields__create_proj_bun_format_row_0_0
+      ) as any
+    )?.['isBun']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'3'} align={'center'}>
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_bun_format />
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_bun_format_text />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-bun-check" · part shadcn:switch ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_bun_check = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_bun_check() {
+    const formScope = useFormScope()
+    const fld_newProjectBunCheck = useRhfFieldHandle(formScope, 'newProjectBunCheck')
+    const attr_id = fld_newProjectBunCheck.controlId
+    const attr_aria_invalid = fld_newProjectBunCheck.ariaInvalid
+    const attr_aria_describedby = fld_newProjectBunCheck.ariaDescribedBy
+    const attr_aria_required = fld_newProjectBunCheck.ariaRequired
+    const attr_aria_label = (useDerive_workspace_wizard_view() as any)?.['bunCheckTool']
+    const attrs = useMemo(
+      () => ({
+        id: attr_id,
+        name: 'newProjectBunCheck',
+        'data-field': 'newProjectBunCheck',
+        'aria-invalid': attr_aria_invalid,
+        'aria-describedby': attr_aria_describedby,
+        'aria-required': attr_aria_required,
+        'aria-label': attr_aria_label
+      }),
+      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
+    )
+    return (
+      <Part_shadcn_switch
+        checked={Boolean(fld_newProjectBunCheck.value)}
+        onChange={fld_newProjectBunCheck.onValueChange}
+        attrs={attrs}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-bun-check-name" · part shadcn:text ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_bun_check_name = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_bun_check_name() {
+    const bind_text = (useDerive_workspace_wizard_view() as any)?.['bunCheckTool']
+    return <Part_shadcn_text text={bind_text} className={'text-sm font-medium'} />
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-bun-check-desc" · part shadcn:text ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_bun_check_desc = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_bun_check_desc() {
+    const bind_text = (useDerive_wizard_config_view() as any)?.['bunCheckDescText']
+    return <Part_shadcn_text text={bind_text} className={'text-xs text-[var(--text-3)]'} />
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-bun-check-text" · part shadcn:stack
+ * · pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_bun_check_text = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_bun_check_text() {
+    return (
+      <Part_shadcn_stack direction={'column'} gap={'0'}>
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_bun_check_name />
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_bun_check_desc />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-bun-check-row" · part shadcn:stack ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_bun_check_row = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_bun_check_row() {
+    const formScope = useFormScope()
+    const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
+    const deriveParam_console_layout_shell__ws_toolchain_fields__create_proj_bun_check_row_0_0_0 =
+      fld_newProjectPackageManager.value as any
+    const deriveParams_console_layout_shell__ws_toolchain_fields__create_proj_bun_check_row_0_0 =
+      useMemo(
+        () => ({
+          packageManager:
+            deriveParam_console_layout_shell__ws_toolchain_fields__create_proj_bun_check_row_0_0_0
+        }),
+        [deriveParam_console_layout_shell__ws_toolchain_fields__create_proj_bun_check_row_0_0_0]
+      )
+    const cond_0 = (
+      useDerive_new_project_draft(
+        deriveParams_console_layout_shell__ws_toolchain_fields__create_proj_bun_check_row_0_0
+      ) as any
+    )?.['isBun']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'3'} align={'center'}>
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_bun_check />
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_bun_check_text />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-alias-label" · part shadcn:text ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_label = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_label() {
+    const bind_text = (useDerive_wizard_config_view() as any)?.['aliasLabelText']
+    return (
+      <Part_shadcn_text text={bind_text} className={'text-xs font-semibold text-[var(--text-2)]'} />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-alias-hint-btn" · part shadcn:button
+ * · pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_hint_btn = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_hint_btn() {
+    const t = useT(i18n)
+    const attr_aria_label = t('console:wizard.aliasHint')
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    return (
+      <Part_shadcn_button
+        variant={'ghost'}
+        size={'icon'}
+        icon={'info'}
+        testId={'create-proj-alias-hint-btn'}
+        attrs={attrs}
+        className={'size-6 text-[var(--text-3)] [&_svg]:size-3.5'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-alias-hint-trigger" · part
+ * shadcn:tooltip-trigger · pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_hint_trigger = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_hint_trigger() {
+    return (
+      <Part_shadcn_tooltip_trigger>
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_hint_btn />
+      </Part_shadcn_tooltip_trigger>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-alias-hint-content" · part
+ * shadcn:tooltip-content · pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_hint_content = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_hint_content() {
+    const bind_text = (useDerive_wizard_config_view() as any)?.['aliasHintText']
+    return (
+      <Part_shadcn_tooltip_content
+        side={'top'}
+        text={bind_text}
+        className={'max-w-xs leading-relaxed'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-alias-hint" · part shadcn:tooltip ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_hint = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_hint() {
+    return (
+      <Part_shadcn_tooltip delayDuration={150}>
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_hint_trigger />
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_hint_content />
+      </Part_shadcn_tooltip>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-alias-heading" · part shadcn:stack ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_heading = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_heading() {
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'1'} align={'center'}>
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_label />
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_hint />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-alias-pattern" · part shadcn:input ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_pattern = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_pattern(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_value = (item as any)?.['pattern']
+    const bind_placeholder = (useDerive_workspace_wizard_view() as any)?.['aliasPatternExample']
+    const attr_aria_label = (item as any)?.['patternLabel']
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        try {
+          store_ui.patch([
+            {
+              op: 'merge',
+              path: 'wizardAliases',
+              match: { key: (item as any)?.['key'] },
+              value: { pattern: detail }
+            }
+          ] as any)
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    return (
+      <Part_shadcn_input
+        value={bind_value}
+        placeholder={bind_placeholder}
+        attrs={attrs}
+        className={'h-9'}
+        onChange={onChange}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-alias-target" · part shadcn:input ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_target = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_target(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_value = (item as any)?.['target']
+    const bind_placeholder = (useDerive_workspace_wizard_view() as any)?.['aliasTargetExample']
+    const attr_aria_label = (item as any)?.['targetLabel']
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        try {
+          store_ui.patch([
+            {
+              op: 'merge',
+              path: 'wizardAliases',
+              match: { key: (item as any)?.['key'] },
+              value: { target: detail }
+            }
+          ] as any)
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    return (
+      <Part_shadcn_input
+        value={bind_value}
+        placeholder={bind_placeholder}
+        attrs={attrs}
+        className={'h-9'}
+        onChange={onChange}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-alias-remove" · part shadcn:button ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_remove = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_remove(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const attr_aria_label = (item as any)?.['removeLabel']
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        try {
+          store_ui.patch([
+            { op: 'remove', path: 'wizardAliases', match: { key: (item as any)?.['key'] } }
+          ] as any)
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    return (
+      <Part_shadcn_button
+        variant={'ghost'}
+        size={'icon'}
+        icon={'trash'}
+        attrs={attrs}
+        className={'size-9 text-[var(--text-3)]'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-alias-row-cells" · part shadcn:stack
+ * · pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_row_cells = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_row_cells(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_stack
+        direction={'row'}
+        gap={'2'}
+        className={'grid grid-cols-[1fr_1fr_auto] items-center gap-2'}
+      >
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_pattern
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_target
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_remove
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-alias-row-error" · part shadcn:text
+ * · pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_row_error = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_row_error(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_text = (item as any)?.['error']
+    if (!(item as any)?.['hasError']) return null
+    return <Part_shadcn_text text={bind_text} className={'text-xs text-[var(--danger)]'} />
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-alias-row" · part shadcn:stack ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_row = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_row(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_stack direction={'column'} gap={'1'}>
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_row_cells
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_row_error
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-alias-rows" · part shadcn:stack ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_rows = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_rows() {
+    const tplRows = (useDerive_wizard_config_view() as any)?.['aliasRows']
+    return (
+      <Part_shadcn_stack direction={'column'} gap={'2'}>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_row
+            key={String((item as any)?.['key'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-toolchain-fields__create-proj-alias-add" · part shadcn:button ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_add = memo(
+  function Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_add() {
+    const t = useT(i18n)
+    const stepVal_0 = (useDerive_wizard_config_view() as any)?.['nextRowKey']
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        try {
+          store_ui.patch([
+            {
+              op: 'insert',
+              path: 'wizardAliases',
+              at: 'end',
+              value: { key: stepVal_0, pattern: '', target: '' }
+            }
+          ] as any)
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [stepVal_0]
+    )
+    return (
+      <Part_shadcn_button
+        variant={'outline'}
+        size={'sm'}
+        icon={'plus'}
+        label={t('console:wizard.addAlias')}
+        testId={'create-proj-alias-add'}
+        className={'justify-self-start'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/** Node "console-layout-shell__ws-toolchain-fields" · part shadcn:stack · pages/console-layout.json */
+const Node_console_layout_shell__ws_toolchain_fields = memo(
+  function Node_console_layout_shell__ws_toolchain_fields() {
+    return (
+      <Part_shadcn_stack gap={'0'} className={'grid gap-4'}>
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_pm_label />
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_pm />
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_tools_heading />
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_lint_row />
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_format_row />
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_bun_format_row />
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_bun_check_row />
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_heading />
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_rows />
+        <Node_console_layout_shell__ws_toolchain_fields__create_proj_alias_add />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-step-2-pane" · part shadcn:stepper-panel ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_step_2_pane = memo(
+  function Node_console_layout_shell__ws_step_2_pane() {
+    return (
+      <Part_shadcn_stepper_panel step={2} testId={'ws-step-2-pane'} className={'grid gap-4'}>
+        <Node_console_layout_shell__ws_toolchain_fields />
+      </Part_shadcn_stepper_panel>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-repo-fields__create-proj-repo" · part console-auth-field ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_repo_fields__create_proj_repo = memo(
+  function Node_console_layout_shell__ws_repo_fields__create_proj_repo() {
+    const t = useT(i18n)
+    const formScope = useFormScope()
+    const fld_newProjectRepoUrl = useRhfFieldHandle(formScope, 'newProjectRepoUrl')
+    const bind_error = fld_newProjectRepoUrl.error
+    const attr_id = fld_newProjectRepoUrl.controlId
+    const attr_aria_invalid = fld_newProjectRepoUrl.ariaInvalid
+    const attr_aria_describedby = fld_newProjectRepoUrl.ariaDescribedBy
+    const attr_aria_required = fld_newProjectRepoUrl.ariaRequired
+    const attrs = useMemo(
+      () => ({
+        id: attr_id,
+        name: 'newProjectRepoUrl',
+        'data-field': 'newProjectRepoUrl',
+        'aria-invalid': attr_aria_invalid,
+        'aria-describedby': attr_aria_describedby,
+        'aria-required': attr_aria_required
+      }),
+      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
+    )
+    return (
+      <Part_console_auth_field
+        value={fld_newProjectRepoUrl.displayValue}
+        onChange={fld_newProjectRepoUrl.onInputChange}
+        fieldId={'create-proj-repo'}
+        label={t('console:project.repoLabel')}
+        placeholder={t('console:project.repoPlaceholder')}
+        error={bind_error}
+        attrs={attrs}
+        className={'!mb-0'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-repo-fields__create-proj-registry-label" · part shadcn:text ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_repo_fields__create_proj_registry_label = memo(
+  function Node_console_layout_shell__ws_repo_fields__create_proj_registry_label() {
+    const bind_text = (useDerive_wizard_config_view() as any)?.['registryLabelText']
+    return (
+      <Part_shadcn_text text={bind_text} className={'text-xs font-semibold text-[var(--text-2)]'} />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-repo-fields__create-proj-registry-hint-btn" · part shadcn:button ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_repo_fields__create_proj_registry_hint_btn = memo(
+  function Node_console_layout_shell__ws_repo_fields__create_proj_registry_hint_btn() {
+    const t = useT(i18n)
+    const attr_aria_label = t('console:wizard.registryHint')
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    return (
+      <Part_shadcn_button
+        variant={'ghost'}
+        size={'icon'}
+        icon={'info'}
+        testId={'create-proj-registry-hint-btn'}
+        attrs={attrs}
+        className={'size-6 text-[var(--text-3)] [&_svg]:size-3.5'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-repo-fields__create-proj-registry-hint-trigger" · part
+ * shadcn:tooltip-trigger · pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_repo_fields__create_proj_registry_hint_trigger = memo(
+  function Node_console_layout_shell__ws_repo_fields__create_proj_registry_hint_trigger() {
+    return (
+      <Part_shadcn_tooltip_trigger>
+        <Node_console_layout_shell__ws_repo_fields__create_proj_registry_hint_btn />
+      </Part_shadcn_tooltip_trigger>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-repo-fields__create-proj-registry-hint-content" · part
+ * shadcn:tooltip-content · pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_repo_fields__create_proj_registry_hint_content = memo(
+  function Node_console_layout_shell__ws_repo_fields__create_proj_registry_hint_content() {
+    const bind_text = (useDerive_wizard_config_view() as any)?.['registryHintText']
+    return (
+      <Part_shadcn_tooltip_content
+        side={'top'}
+        text={bind_text}
+        className={'max-w-xs leading-relaxed'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-repo-fields__create-proj-registry-hint" · part shadcn:tooltip ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_repo_fields__create_proj_registry_hint = memo(
+  function Node_console_layout_shell__ws_repo_fields__create_proj_registry_hint() {
+    return (
+      <Part_shadcn_tooltip delayDuration={150}>
+        <Node_console_layout_shell__ws_repo_fields__create_proj_registry_hint_trigger />
+        <Node_console_layout_shell__ws_repo_fields__create_proj_registry_hint_content />
+      </Part_shadcn_tooltip>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-repo-fields__create-proj-registry-heading" · part shadcn:stack ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_repo_fields__create_proj_registry_heading = memo(
+  function Node_console_layout_shell__ws_repo_fields__create_proj_registry_heading() {
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'1'} align={'center'}>
+        <Node_console_layout_shell__ws_repo_fields__create_proj_registry_label />
+        <Node_console_layout_shell__ws_repo_fields__create_proj_registry_hint />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-repo-fields__create-proj-registry-scope" · part shadcn:input ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_repo_fields__create_proj_registry_scope = memo(
+  function Node_console_layout_shell__ws_repo_fields__create_proj_registry_scope(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_value = (item as any)?.['scope']
+    const bind_placeholder = (useDerive_wizard_config_view() as any)?.[
+      'registryScopePlaceholderText'
+    ]
+    const attr_aria_label = (item as any)?.['scopeLabel']
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        try {
+          store_ui.patch([
+            {
+              op: 'merge',
+              path: 'wizardRegistries',
+              match: { key: (item as any)?.['key'] },
+              value: { scope: detail }
+            }
+          ] as any)
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    return (
+      <Part_shadcn_input
+        value={bind_value}
+        placeholder={bind_placeholder}
+        attrs={attrs}
+        className={'h-9'}
+        onChange={onChange}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-repo-fields__create-proj-registry-url" · part shadcn:input ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_repo_fields__create_proj_registry_url = memo(
+  function Node_console_layout_shell__ws_repo_fields__create_proj_registry_url(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_value = (item as any)?.['url']
+    const bind_placeholder = (useDerive_workspace_wizard_view() as any)?.['registryUrlExample']
+    const attr_aria_label = (item as any)?.['urlLabel']
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        try {
+          store_ui.patch([
+            {
+              op: 'merge',
+              path: 'wizardRegistries',
+              match: { key: (item as any)?.['key'] },
+              value: { url: detail }
+            }
+          ] as any)
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    return (
+      <Part_shadcn_input
+        value={bind_value}
+        placeholder={bind_placeholder}
+        attrs={attrs}
+        className={'h-9'}
+        onChange={onChange}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-repo-fields__create-proj-registry-token" · part shadcn:input ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_repo_fields__create_proj_registry_token = memo(
+  function Node_console_layout_shell__ws_repo_fields__create_proj_registry_token(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_value = (item as any)?.['tokenEnv']
+    const bind_placeholder = (useDerive_workspace_wizard_view() as any)?.['registryTokenExample']
+    const attr_aria_label = (item as any)?.['tokenLabel']
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        try {
+          store_ui.patch([
+            {
+              op: 'merge',
+              path: 'wizardRegistries',
+              match: { key: (item as any)?.['key'] },
+              value: { tokenEnv: detail }
+            }
+          ] as any)
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    return (
+      <Part_shadcn_input
+        value={bind_value}
+        placeholder={bind_placeholder}
+        attrs={attrs}
+        className={'h-9'}
+        onChange={onChange}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-repo-fields__create-proj-registry-remove" · part shadcn:button ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_repo_fields__create_proj_registry_remove = memo(
+  function Node_console_layout_shell__ws_repo_fields__create_proj_registry_remove(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const attr_aria_label = (item as any)?.['removeLabel']
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        try {
+          store_ui.patch([
+            { op: 'remove', path: 'wizardRegistries', match: { key: (item as any)?.['key'] } }
+          ] as any)
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    return (
+      <Part_shadcn_button
+        variant={'ghost'}
+        size={'icon'}
+        icon={'trash'}
+        attrs={attrs}
+        className={'size-9 text-[var(--text-3)]'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-repo-fields__create-proj-registry-row-cells" · part shadcn:stack ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_repo_fields__create_proj_registry_row_cells = memo(
+  function Node_console_layout_shell__ws_repo_fields__create_proj_registry_row_cells(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_stack
+        direction={'row'}
+        gap={'2'}
+        className={'grid grid-cols-[0.8fr_1.4fr_1fr_auto] items-center gap-2'}
+      >
+        <Node_console_layout_shell__ws_repo_fields__create_proj_registry_scope
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_console_layout_shell__ws_repo_fields__create_proj_registry_url
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_console_layout_shell__ws_repo_fields__create_proj_registry_token
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_console_layout_shell__ws_repo_fields__create_proj_registry_remove
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-repo-fields__create-proj-registry-row-error" · part shadcn:text ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_repo_fields__create_proj_registry_row_error = memo(
+  function Node_console_layout_shell__ws_repo_fields__create_proj_registry_row_error(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_text = (item as any)?.['error']
+    if (!(item as any)?.['hasError']) return null
+    return <Part_shadcn_text text={bind_text} className={'text-xs text-[var(--danger)]'} />
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-repo-fields__create-proj-registry-row" · part shadcn:stack ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_repo_fields__create_proj_registry_row = memo(
+  function Node_console_layout_shell__ws_repo_fields__create_proj_registry_row(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_stack direction={'column'} gap={'1'}>
+        <Node_console_layout_shell__ws_repo_fields__create_proj_registry_row_cells
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_console_layout_shell__ws_repo_fields__create_proj_registry_row_error
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-repo-fields__create-proj-registry-rows" · part shadcn:stack ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_repo_fields__create_proj_registry_rows = memo(
+  function Node_console_layout_shell__ws_repo_fields__create_proj_registry_rows() {
+    const tplRows = (useDerive_wizard_config_view() as any)?.['registryRows']
+    return (
+      <Part_shadcn_stack direction={'column'} gap={'2'}>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_console_layout_shell__ws_repo_fields__create_proj_registry_row
+            key={String((item as any)?.['key'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-repo-fields__create-proj-registry-add" · part shadcn:button ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_repo_fields__create_proj_registry_add = memo(
+  function Node_console_layout_shell__ws_repo_fields__create_proj_registry_add() {
+    const t = useT(i18n)
+    const stepVal_0 = (useDerive_wizard_config_view() as any)?.['nextRowKey']
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        try {
+          store_ui.patch([
+            {
+              op: 'insert',
+              path: 'wizardRegistries',
+              at: 'end',
+              value: { key: stepVal_0, scope: '', url: '', tokenEnv: '' }
+            }
+          ] as any)
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [stepVal_0]
+    )
+    return (
+      <Part_shadcn_button
+        variant={'outline'}
+        size={'sm'}
+        icon={'plus'}
+        label={t('console:wizard.addRegistry')}
+        testId={'create-proj-registry-add'}
+        className={'justify-self-start'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-repo-fields__create-proj-git-label" · part shadcn:text ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_repo_fields__create_proj_git_label = memo(
+  function Node_console_layout_shell__ws_repo_fields__create_proj_git_label() {
+    const bind_text = (useDerive_wizard_config_view() as any)?.['gitLabelText']
+    return (
+      <Part_shadcn_text text={bind_text} className={'text-xs font-semibold text-[var(--text-2)]'} />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-repo-fields__create-proj-git-hint-btn" · part shadcn:button ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_repo_fields__create_proj_git_hint_btn = memo(
+  function Node_console_layout_shell__ws_repo_fields__create_proj_git_hint_btn() {
+    const t = useT(i18n)
+    const attr_aria_label = t('console:wizard.gitHint')
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    return (
+      <Part_shadcn_button
+        variant={'ghost'}
+        size={'icon'}
+        icon={'info'}
+        testId={'create-proj-git-hint-btn'}
+        attrs={attrs}
+        className={'size-6 text-[var(--text-3)] [&_svg]:size-3.5'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-repo-fields__create-proj-git-hint-trigger" · part
+ * shadcn:tooltip-trigger · pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_repo_fields__create_proj_git_hint_trigger = memo(
+  function Node_console_layout_shell__ws_repo_fields__create_proj_git_hint_trigger() {
+    return (
+      <Part_shadcn_tooltip_trigger>
+        <Node_console_layout_shell__ws_repo_fields__create_proj_git_hint_btn />
+      </Part_shadcn_tooltip_trigger>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-repo-fields__create-proj-git-hint-content" · part
+ * shadcn:tooltip-content · pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_repo_fields__create_proj_git_hint_content = memo(
+  function Node_console_layout_shell__ws_repo_fields__create_proj_git_hint_content() {
+    const bind_text = (useDerive_wizard_config_view() as any)?.['gitHintText']
+    return (
+      <Part_shadcn_tooltip_content
+        side={'top'}
+        text={bind_text}
+        className={'max-w-xs leading-relaxed'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-repo-fields__create-proj-git-hint" · part shadcn:tooltip ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_repo_fields__create_proj_git_hint = memo(
+  function Node_console_layout_shell__ws_repo_fields__create_proj_git_hint() {
+    return (
+      <Part_shadcn_tooltip delayDuration={150}>
+        <Node_console_layout_shell__ws_repo_fields__create_proj_git_hint_trigger />
+        <Node_console_layout_shell__ws_repo_fields__create_proj_git_hint_content />
+      </Part_shadcn_tooltip>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-repo-fields__create-proj-git-heading" · part shadcn:stack ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_repo_fields__create_proj_git_heading = memo(
+  function Node_console_layout_shell__ws_repo_fields__create_proj_git_heading() {
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'1'} align={'center'}>
+        <Node_console_layout_shell__ws_repo_fields__create_proj_git_label />
+        <Node_console_layout_shell__ws_repo_fields__create_proj_git_hint />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-repo-fields__create-proj-git-name" · part shadcn:input ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_repo_fields__create_proj_git_name = memo(
+  function Node_console_layout_shell__ws_repo_fields__create_proj_git_name(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_value = (item as any)?.['name']
+    const bind_placeholder = (useDerive_workspace_wizard_view() as any)?.['gitKeyExample']
+    const attr_aria_label = (item as any)?.['nameLabel']
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        try {
+          store_ui.patch([
+            {
+              op: 'merge',
+              path: 'wizardGitConfig',
+              match: { key: (item as any)?.['key'] },
+              value: { name: detail }
+            }
+          ] as any)
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    return (
+      <Part_shadcn_input
+        value={bind_value}
+        placeholder={bind_placeholder}
+        attrs={attrs}
+        className={'h-9'}
+        onChange={onChange}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-repo-fields__create-proj-git-value" · part shadcn:input ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_repo_fields__create_proj_git_value = memo(
+  function Node_console_layout_shell__ws_repo_fields__create_proj_git_value(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_value = (item as any)?.['value']
+    const bind_placeholder = (useDerive_workspace_wizard_view() as any)?.['gitValueExample']
+    const attr_aria_label = (item as any)?.['valueLabel']
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        try {
+          store_ui.patch([
+            {
+              op: 'merge',
+              path: 'wizardGitConfig',
+              match: { key: (item as any)?.['key'] },
+              value: { value: detail }
+            }
+          ] as any)
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    return (
+      <Part_shadcn_input
+        value={bind_value}
+        placeholder={bind_placeholder}
+        attrs={attrs}
+        className={'h-9'}
+        onChange={onChange}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-repo-fields__create-proj-git-remove" · part shadcn:button ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_repo_fields__create_proj_git_remove = memo(
+  function Node_console_layout_shell__ws_repo_fields__create_proj_git_remove(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const attr_aria_label = (item as any)?.['removeLabel']
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        try {
+          store_ui.patch([
+            { op: 'remove', path: 'wizardGitConfig', match: { key: (item as any)?.['key'] } }
+          ] as any)
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    return (
+      <Part_shadcn_button
+        variant={'ghost'}
+        size={'icon'}
+        icon={'trash'}
+        attrs={attrs}
+        className={'size-9 text-[var(--text-3)]'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-repo-fields__create-proj-git-row-cells" · part shadcn:stack ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_repo_fields__create_proj_git_row_cells = memo(
+  function Node_console_layout_shell__ws_repo_fields__create_proj_git_row_cells(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_stack
+        direction={'row'}
+        gap={'2'}
+        className={'grid grid-cols-[1fr_1fr_auto] items-center gap-2'}
+      >
+        <Node_console_layout_shell__ws_repo_fields__create_proj_git_name
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_console_layout_shell__ws_repo_fields__create_proj_git_value
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_console_layout_shell__ws_repo_fields__create_proj_git_remove
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-repo-fields__create-proj-git-row-error" · part shadcn:text ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_repo_fields__create_proj_git_row_error = memo(
+  function Node_console_layout_shell__ws_repo_fields__create_proj_git_row_error(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_text = (item as any)?.['error']
+    if (!(item as any)?.['hasError']) return null
+    return <Part_shadcn_text text={bind_text} className={'text-xs text-[var(--danger)]'} />
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-repo-fields__create-proj-git-row" · part shadcn:stack ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_repo_fields__create_proj_git_row = memo(
+  function Node_console_layout_shell__ws_repo_fields__create_proj_git_row(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_stack direction={'column'} gap={'1'}>
+        <Node_console_layout_shell__ws_repo_fields__create_proj_git_row_cells
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_console_layout_shell__ws_repo_fields__create_proj_git_row_error
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-repo-fields__create-proj-git-rows" · part shadcn:stack ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_repo_fields__create_proj_git_rows = memo(
+  function Node_console_layout_shell__ws_repo_fields__create_proj_git_rows() {
+    const tplRows = (useDerive_wizard_config_view() as any)?.['gitRows']
+    return (
+      <Part_shadcn_stack direction={'column'} gap={'2'}>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_console_layout_shell__ws_repo_fields__create_proj_git_row
+            key={String((item as any)?.['key'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-repo-fields__create-proj-git-add" · part shadcn:button ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_repo_fields__create_proj_git_add = memo(
+  function Node_console_layout_shell__ws_repo_fields__create_proj_git_add() {
+    const t = useT(i18n)
+    const stepVal_0 = (useDerive_wizard_config_view() as any)?.['nextRowKey']
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        try {
+          store_ui.patch([
+            {
+              op: 'insert',
+              path: 'wizardGitConfig',
+              at: 'end',
+              value: { key: stepVal_0, name: '', value: '' }
+            }
+          ] as any)
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [stepVal_0]
+    )
+    return (
+      <Part_shadcn_button
+        variant={'outline'}
+        size={'sm'}
+        icon={'plus'}
+        label={t('console:wizard.addGitSetting')}
+        testId={'create-proj-git-add'}
+        className={'justify-self-start'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/** Node "console-layout-shell__ws-repo-fields" · part shadcn:stack · pages/console-layout.json */
+const Node_console_layout_shell__ws_repo_fields = memo(
+  function Node_console_layout_shell__ws_repo_fields() {
+    return (
+      <Part_shadcn_stack gap={'0'} className={'grid gap-4'}>
+        <Node_console_layout_shell__ws_repo_fields__create_proj_repo />
+        <Node_console_layout_shell__ws_repo_fields__create_proj_registry_heading />
+        <Node_console_layout_shell__ws_repo_fields__create_proj_registry_rows />
+        <Node_console_layout_shell__ws_repo_fields__create_proj_registry_add />
+        <Node_console_layout_shell__ws_repo_fields__create_proj_git_heading />
+        <Node_console_layout_shell__ws_repo_fields__create_proj_git_rows />
+        <Node_console_layout_shell__ws_repo_fields__create_proj_git_add />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-step-3-pane" · part shadcn:stepper-panel ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_step_3_pane = memo(
+  function Node_console_layout_shell__ws_step_3_pane() {
+    return (
+      <Part_shadcn_stepper_panel step={3} testId={'ws-step-3-pane'} className={'grid gap-4'}>
+        <Node_console_layout_shell__ws_repo_fields />
+      </Part_shadcn_stepper_panel>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-root-form-error-lead" · part shadcn:text ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_root_form_error_lead = memo(
+  function Node_console_layout_shell__ws_root_form_error_lead() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-root-form-error-message" · part shadcn:text ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_root_form_error_message = memo(
+  function Node_console_layout_shell__ws_root_form_error_message() {
+    const bind_text = useSelect(store_ui, sel_ui_dialogError)
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+  }
+)
+
+const ATTRS_console_layout_shell__ws_root_form_error = { role: 'alert' } as const
+/** Node "console-layout-shell__ws-root-form-error" · part shadcn:stack · pages/console-layout.json */
+const Node_console_layout_shell__ws_root_form_error = memo(
+  function Node_console_layout_shell__ws_root_form_error() {
+    const cond_0 = useSelect(store_ui, sel_ui_dialogError)
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack
+        direction={'row'}
+        gap={'3'}
+        align={'start'}
+        attrs={ATTRS_console_layout_shell__ws_root_form_error}
+        className={'ts-alert'}
+      >
+        <Node_console_layout_shell__ws_root_form_error_lead />
+        <Node_console_layout_shell__ws_root_form_error_message />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-prev-to-1-btn" · part console-action-btn ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_prev_to_1_btn = memo(
+  function Node_console_layout_shell__ws_prev_to_1_btn() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_workspace_create_view() as any)?.['isWsStep2']
+    const onPress = useCallback(async (_detail?: unknown) => {
+      try {
+        store_ui.setField('createWsStep', 1)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:wizard.prevBtn')}
+        variant={'ghost'}
+        type={'button'}
+        testId={'ws-prev-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-prev-to-2-btn" · part console-action-btn ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_prev_to_2_btn = memo(
+  function Node_console_layout_shell__ws_prev_to_2_btn() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_workspace_create_view() as any)?.['isWsStep3']
+    const onPress = useCallback(async (_detail?: unknown) => {
+      try {
+        store_ui.setField('createWsStep', 2)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:wizard.prevBtn')}
+        variant={'ghost'}
+        type={'button'}
+        testId={'ws-prev-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/** Node "console-layout-shell__ws-footer-spacer" · part shadcn:stack · pages/console-layout.json */
+const Node_console_layout_shell__ws_footer_spacer = memo(
+  function Node_console_layout_shell__ws_footer_spacer() {
+    return <Part_shadcn_stack direction={'row'} className={'flex-1'} />
+  }
+)
+
+/**
+ * Node "console-layout-shell__ws-next-to-3-btn" · part console-action-btn ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__ws_next_to_3_btn = memo(
+  function Node_console_layout_shell__ws_next_to_3_btn() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const cond_0 = (useDerive_workspace_create_view() as any)?.['isWsStep2']
+    const genRef_press = useRef(0)
+    const formScope = useFormScope()
+    const stepCond_1 = (useDerive_wizard_config_view() as any)?.['aliasesValid']
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          const __res_0: unknown = await validateRhfFields(formScope, ['newProjectPackageManager'])
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          if ((__res_0 as any)?.['ok'] && stepCond_1) {
+            store_ui.setField('createWsStep', 3)
+          }
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [stepCond_1]
+    )
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:wizard.nextBtn')}
+        variant={'primary'}
+        type={'button'}
+        testId={'ws-next-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/** Node "console-layout-shell__ws-create-btn" · part console-action-btn · pages/console-layout.json */
+const Node_console_layout_shell__ws_create_btn = memo(
+  function Node_console_layout_shell__ws_create_btn() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const cond_0 = (useDerive_workspace_create_view() as any)?.['isWsStep3']
+    const bind_disabled = useSelect(store_ui, sel_ui_dialogBusy)
+    const bind_ariaBusy = useSelect(store_ui, sel_ui_dialogBusy)
+    const genRef_press = useRef(0)
+    const formScope = useFormScope()
+    const store_forms = useStore_forms()
+    const stepCond_1 = (useDerive_wizard_config_view() as any)?.['repoConfigValid']
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          const __res_0: unknown = await submitRhfForm(formScope)
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          if ((__res_0 as any)?.['ok'] && stepCond_1) {
+            await run_create_workspace(
+              { values: (__res_0 as any)?.['values'] },
+              { forms: store_forms }
+            )
+            if (!mountedRef.current || genRef_press.current !== __gen) return
+          }
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms, stepCond_1]
+    )
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:workspace.createBtn')}
+        variant={'primary'}
+        type={'button'}
+        testId={'ws-create-btn'}
+        disabled={bind_disabled}
+        ariaBusy={bind_ariaBusy}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/** Node "console-layout-shell__ws-root-footer" · part shadcn:stack · pages/console-layout.json */
+const Node_console_layout_shell__ws_root_footer = memo(
+  function Node_console_layout_shell__ws_root_footer() {
+    return (
+      <Part_shadcn_stack
+        direction={'row'}
+        gap={'2'}
+        align={'center'}
+        className={'mt-2 border-t border-[var(--line-soft)] pt-4'}
+      >
+        <Node_console_layout_shell__ws_prev_to_1_btn />
+        <Node_console_layout_shell__ws_prev_to_2_btn />
+        <Node_console_layout_shell__ws_footer_spacer />
+        <Node_console_layout_shell__ws_next_to_3_btn />
+        <Node_console_layout_shell__ws_create_btn />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/** Node "console-layout-shell__ws-root-tail" · part shadcn:stack · pages/console-layout.json */
+const Node_console_layout_shell__ws_root_tail = memo(
+  function Node_console_layout_shell__ws_root_tail() {
+    const cond_0 = (useDerive_workspace_create_view() as any)?.['notWsStep1']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack direction={'column'} gap={'3'}>
+        <Node_console_layout_shell__ws_root_form_error />
+        <Node_console_layout_shell__ws_root_footer />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+const ATTRS_console_layout_shell__ws_root_form = {
+  id: 'console-layout-shell__ws-root-form'
+} as const
+/** Node "console-layout-shell__ws-root-form" · part console-form-box · pages/console-layout.json */
+const Node_console_layout_shell__ws_root_form = memo(
+  function Node_console_layout_shell__ws_root_form() {
+    const form_console_layout_shell__ws_root_form = useRhfFormController<Record<string, unknown>>({
+      model: model_workspace_root,
+      i18n,
+      defaultValues: {
+        newProjectPackageManager: 'pnpm',
+        newProjectLint: true,
+        newProjectFormat: true,
+        newProjectBunCheck: true,
+        newProjectRepoUrl: ''
+      },
+      requiredFields: ['newProjectPackageManager'],
+      shouldUnregister: true,
+      formId: 'console-layout-shell__ws-root-form'
+    })
+    const formScopeRef_console_layout_shell__ws_root_form = useFormScopeRef(
+      form_console_layout_shell__ws_root_form
+    )
+    const cond_0 = (useDerive_workspace_create_view() as any)?.['monorepoOn']
+    if (!cond_0) return null
+    return (
+      <FormScopeContext.Provider value={formScopeRef_console_layout_shell__ws_root_form}>
+        <Part_console_form_box
+          attrs={ATTRS_console_layout_shell__ws_root_form}
+          className={'ts-form !max-w-none'}
+        >
+          <Node_console_layout_shell__ws_step_2_pane />
+          <Node_console_layout_shell__ws_step_3_pane />
+          <Node_console_layout_shell__ws_root_tail />
+        </Part_console_form_box>
+      </FormScopeContext.Provider>
+    )
+  }
+)
+
+/** Node "console-layout-shell__ws-stepper" · part shadcn:stepper · pages/console-layout.json */
+const Node_console_layout_shell__ws_stepper = memo(
+  function Node_console_layout_shell__ws_stepper() {
+    const bind_value = useSelect(store_ui, sel_ui_createWsStep)
+    const onChange = useCallback(async (detail?: unknown) => {
+      try {
+        store_ui.setField('createWsStep', detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_shadcn_stepper testId={'ws-flow'} value={bind_value} onChange={onChange}>
+        <Node_console_layout_shell__ws_stepper_list />
+        <Node_console_layout_shell__ws_step_1_pane />
+        <Node_console_layout_shell__ws_root_form />
+      </Part_shadcn_stepper>
     )
   }
 )
@@ -2847,7 +5188,7 @@ const Node_console_layout_shell__shell_create_ws_dialog_body = memo(
   function Node_console_layout_shell__shell_create_ws_dialog_body() {
     return (
       <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
-        <Node_console_layout_shell__shell_create_ws_form />
+        <Node_console_layout_shell__ws_stepper />
       </Part_shadcn_stack>
     )
   }
@@ -3660,961 +6001,1072 @@ const Node_console_layout_shell__shell_create_project_dialog__wizard_step_2_pane
 )
 
 /**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-pm-label" · part shadcn:text
- * · pages/console-layout.json
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-pm-label"
+ * · part shadcn:text · pages/console-layout.json
  */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_pm_label = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_pm_label() {
-    const t = useT(i18n)
-    return (
-      <Part_shadcn_text
-        text={t('console:project.packageManagerLabel')}
-        className={'text-xs font-semibold text-[var(--text-2)]'}
-      />
-    )
-  }
-)
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm_label =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm_label() {
+      const t = useT(i18n)
+      return (
+        <Part_shadcn_text
+          text={t('console:project.packageManagerLabel')}
+          className={'text-xs font-semibold text-[var(--text-2)]'}
+        />
+      )
+    }
+  )
 
 /**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-pm-segment" · part
- * shadcn:segment · pages/console-layout.json
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-pm-segment"
+ * · part shadcn:segment · pages/console-layout.json
  */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_pm_segment = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_pm_segment(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const bind_value = (item as any)?.['id']
-    const bind_text = (item as any)?.['label']
-    return <Part_shadcn_segment value={bind_value} text={bind_text} />
-  }
-)
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm_segment =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm_segment(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const bind_value = (item as any)?.['id']
+      const bind_text = (item as any)?.['label']
+      return <Part_shadcn_segment value={bind_value} text={bind_text} />
+    }
+  )
 
 /**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-pm" · part shadcn:segmented
- * · pages/console-layout.json
+ * Node "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-pm"
+ * · part shadcn:segmented · pages/console-layout.json
  */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_pm = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_pm() {
-    const t = useT(i18n)
-    const formScope = useFormScope()
-    const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
-    const attr_id = fld_newProjectPackageManager.controlId
-    const attr_aria_invalid = fld_newProjectPackageManager.ariaInvalid
-    const attr_aria_describedby = fld_newProjectPackageManager.ariaDescribedBy
-    const attr_aria_required = fld_newProjectPackageManager.ariaRequired
-    const attrs = useMemo(
-      () => ({
-        id: attr_id,
-        name: 'newProjectPackageManager',
-        'data-field': 'newProjectPackageManager',
-        'aria-invalid': attr_aria_invalid,
-        'aria-describedby': attr_aria_describedby,
-        'aria-required': attr_aria_required
-      }),
-      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
-    )
-    const tplRows = (useDerive_workspace_wizard_view() as any)?.['packageManagerOptions']
-    return (
-      <Part_shadcn_segmented
-        value={fld_newProjectPackageManager.displayValue}
-        onChange={fld_newProjectPackageManager.onInputChange}
-        ariaLabel={t('console:project.packageManagerLabel')}
-        attrs={attrs}
-      >
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_console_layout_shell__shell_create_project_dialog__create_proj_pm_segment
-            key={String((item as any)?.['id'] ?? itemIndex)}
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm() {
+      const t = useT(i18n)
+      const formScope = useFormScope()
+      const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
+      const attr_id = fld_newProjectPackageManager.controlId
+      const attr_aria_invalid = fld_newProjectPackageManager.ariaInvalid
+      const attr_aria_describedby = fld_newProjectPackageManager.ariaDescribedBy
+      const attr_aria_required = fld_newProjectPackageManager.ariaRequired
+      const attrs = useMemo(
+        () => ({
+          id: attr_id,
+          name: 'newProjectPackageManager',
+          'data-field': 'newProjectPackageManager',
+          'aria-invalid': attr_aria_invalid,
+          'aria-describedby': attr_aria_describedby,
+          'aria-required': attr_aria_required
+        }),
+        [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
+      )
+      const tplRows = (useDerive_workspace_wizard_view() as any)?.['packageManagerOptions']
+      return (
+        <Part_shadcn_segmented
+          value={fld_newProjectPackageManager.displayValue}
+          onChange={fld_newProjectPackageManager.onInputChange}
+          ariaLabel={t('console:project.packageManagerLabel')}
+          attrs={attrs}
+        >
+          {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+            <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm_segment
+              key={String((item as any)?.['id'] ?? itemIndex)}
+              item={item}
+              itemIndex={itemIndex}
+            />
+          ))}
+        </Part_shadcn_segmented>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-tools-label"
+ * · part shadcn:text · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_tools_label =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_tools_label() {
+      const t = useT(i18n)
+      return (
+        <Part_shadcn_text
+          text={t('console:project.toolsLabel')}
+          className={'text-xs font-semibold text-[var(--text-2)]'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-tools-hint-btn"
+ * · part shadcn:button · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_tools_hint_btn =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_tools_hint_btn() {
+      const t = useT(i18n)
+      const attr_aria_label = t('console:wizard.toolsHint')
+      const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+      return (
+        <Part_shadcn_button
+          variant={'ghost'}
+          size={'icon'}
+          icon={'info'}
+          testId={'create-proj-tools-hint-btn'}
+          attrs={attrs}
+          className={'size-6 text-[var(--text-3)] [&_svg]:size-3.5'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-tools-hint-trigger"
+ * · part shadcn:tooltip-trigger · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_tools_hint_trigger =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_tools_hint_trigger() {
+      return (
+        <Part_shadcn_tooltip_trigger>
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_tools_hint_btn />
+        </Part_shadcn_tooltip_trigger>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-tools-hint-content"
+ * · part shadcn:tooltip-content · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_tools_hint_content =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_tools_hint_content() {
+      const bind_text = (useDerive_wizard_config_view() as any)?.['toolsHintText']
+      return (
+        <Part_shadcn_tooltip_content
+          side={'top'}
+          text={bind_text}
+          className={'max-w-xs leading-relaxed'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-tools-hint"
+ * · part shadcn:tooltip · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_tools_hint =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_tools_hint() {
+      return (
+        <Part_shadcn_tooltip delayDuration={150}>
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_tools_hint_trigger />
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_tools_hint_content />
+        </Part_shadcn_tooltip>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-tools-heading"
+ * · part shadcn:stack · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_tools_heading =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_tools_heading() {
+      return (
+        <Part_shadcn_stack direction={'row'} gap={'1'} align={'center'}>
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_tools_label />
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_tools_hint />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-lint" ·
+ * part shadcn:switch · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint() {
+      const formScope = useFormScope()
+      const fld_newProjectLint = useRhfFieldHandle(formScope, 'newProjectLint')
+      const attr_id = fld_newProjectLint.controlId
+      const attr_aria_invalid = fld_newProjectLint.ariaInvalid
+      const attr_aria_describedby = fld_newProjectLint.ariaDescribedBy
+      const attr_aria_required = fld_newProjectLint.ariaRequired
+      const attr_aria_label = (useDerive_workspace_wizard_view() as any)?.['lintTool']
+      const attrs = useMemo(
+        () => ({
+          id: attr_id,
+          name: 'newProjectLint',
+          'data-field': 'newProjectLint',
+          'aria-invalid': attr_aria_invalid,
+          'aria-describedby': attr_aria_describedby,
+          'aria-required': attr_aria_required,
+          'aria-label': attr_aria_label
+        }),
+        [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
+      )
+      return (
+        <Part_shadcn_switch
+          checked={Boolean(fld_newProjectLint.value)}
+          onChange={fld_newProjectLint.onValueChange}
+          attrs={attrs}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-lint-name"
+ * · part shadcn:text · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_name =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_name() {
+      const bind_text = (useDerive_workspace_wizard_view() as any)?.['lintTool']
+      return <Part_shadcn_text text={bind_text} className={'text-sm font-medium'} />
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-lint-desc"
+ * · part shadcn:text · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_desc =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_desc() {
+      const t = useT(i18n)
+      return (
+        <Part_shadcn_text
+          text={t('console:project.lintDesc')}
+          className={'text-xs text-[var(--text-3)]'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-lint-text"
+ * · part shadcn:stack · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_text =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_text() {
+      return (
+        <Part_shadcn_stack direction={'column'} gap={'0'}>
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_name />
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_desc />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-lint-row"
+ * · part shadcn:stack · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_row =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_row() {
+      return (
+        <Part_shadcn_stack direction={'row'} gap={'3'} align={'center'}>
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint />
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_text />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-format"
+ * · part shadcn:switch · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format() {
+      const formScope = useFormScope()
+      const fld_newProjectFormat = useRhfFieldHandle(formScope, 'newProjectFormat')
+      const attr_id = fld_newProjectFormat.controlId
+      const attr_aria_invalid = fld_newProjectFormat.ariaInvalid
+      const attr_aria_describedby = fld_newProjectFormat.ariaDescribedBy
+      const attr_aria_required = fld_newProjectFormat.ariaRequired
+      const attr_aria_label = (useDerive_workspace_wizard_view() as any)?.['formatTool']
+      const attrs = useMemo(
+        () => ({
+          id: attr_id,
+          name: 'newProjectFormat',
+          'data-field': 'newProjectFormat',
+          'aria-invalid': attr_aria_invalid,
+          'aria-describedby': attr_aria_describedby,
+          'aria-required': attr_aria_required,
+          'aria-label': attr_aria_label
+        }),
+        [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
+      )
+      return (
+        <Part_shadcn_switch
+          checked={Boolean(fld_newProjectFormat.value)}
+          onChange={fld_newProjectFormat.onValueChange}
+          attrs={attrs}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-format-name"
+ * · part shadcn:text · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_name =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_name() {
+      const bind_text = (useDerive_workspace_wizard_view() as any)?.['formatTool']
+      return <Part_shadcn_text text={bind_text} className={'text-sm font-medium'} />
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-format-desc"
+ * · part shadcn:text · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_desc =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_desc() {
+      const t = useT(i18n)
+      return (
+        <Part_shadcn_text
+          text={t('console:project.formatDesc')}
+          className={'text-xs text-[var(--text-3)]'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-format-text"
+ * · part shadcn:stack · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_text =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_text() {
+      return (
+        <Part_shadcn_stack direction={'column'} gap={'0'}>
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_name />
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_desc />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-format-row"
+ * · part shadcn:stack · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_row =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_row() {
+      const formScope = useFormScope()
+      const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
+      const deriveParam_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_row_0_0_0 =
+        fld_newProjectPackageManager.value as any
+      const deriveParams_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_row_0_0 =
+        useMemo(
+          () => ({
+            packageManager:
+              deriveParam_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_row_0_0_0
+          }),
+          [
+            deriveParam_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_row_0_0_0
+          ]
+        )
+      const cond_0 = (
+        useDerive_new_project_draft(
+          deriveParams_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_row_0_0
+        ) as any
+      )?.['notBun']
+      if (!cond_0) return null
+      return (
+        <Part_shadcn_stack direction={'row'} gap={'3'} align={'center'}>
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format />
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_text />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-bun-format"
+ * · part shadcn:switch · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format() {
+      const formScope = useFormScope()
+      const fld_newProjectFormat = useRhfFieldHandle(formScope, 'newProjectFormat')
+      const attr_id = fld_newProjectFormat.controlId
+      const attr_aria_invalid = fld_newProjectFormat.ariaInvalid
+      const attr_aria_describedby = fld_newProjectFormat.ariaDescribedBy
+      const attr_aria_required = fld_newProjectFormat.ariaRequired
+      const attr_aria_label = (useDerive_workspace_wizard_view() as any)?.['bunFormatTool']
+      const attrs = useMemo(
+        () => ({
+          id: attr_id,
+          name: 'newProjectFormat',
+          'data-field': 'newProjectFormat',
+          'aria-invalid': attr_aria_invalid,
+          'aria-describedby': attr_aria_describedby,
+          'aria-required': attr_aria_required,
+          'aria-label': attr_aria_label
+        }),
+        [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
+      )
+      return (
+        <Part_shadcn_switch
+          checked={Boolean(fld_newProjectFormat.value)}
+          onChange={fld_newProjectFormat.onValueChange}
+          attrs={attrs}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-bun-format-name"
+ * · part shadcn:text · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_name =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_name() {
+      const bind_text = (useDerive_workspace_wizard_view() as any)?.['bunFormatTool']
+      return <Part_shadcn_text text={bind_text} className={'text-sm font-medium'} />
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-bun-format-desc"
+ * · part shadcn:text · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_desc =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_desc() {
+      const bind_text = (useDerive_wizard_config_view() as any)?.['bunFormatDescText']
+      return <Part_shadcn_text text={bind_text} className={'text-xs text-[var(--text-3)]'} />
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-bun-format-text"
+ * · part shadcn:stack · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_text =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_text() {
+      return (
+        <Part_shadcn_stack direction={'column'} gap={'0'}>
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_name />
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_desc />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-bun-format-row"
+ * · part shadcn:stack · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_row =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_row() {
+      const formScope = useFormScope()
+      const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
+      const deriveParam_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_row_0_0_0 =
+        fld_newProjectPackageManager.value as any
+      const deriveParams_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_row_0_0 =
+        useMemo(
+          () => ({
+            packageManager:
+              deriveParam_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_row_0_0_0
+          }),
+          [
+            deriveParam_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_row_0_0_0
+          ]
+        )
+      const cond_0 = (
+        useDerive_new_project_draft(
+          deriveParams_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_row_0_0
+        ) as any
+      )?.['isBun']
+      if (!cond_0) return null
+      return (
+        <Part_shadcn_stack direction={'row'} gap={'3'} align={'center'}>
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format />
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_text />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-bun-check"
+ * · part shadcn:switch · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check() {
+      const formScope = useFormScope()
+      const fld_newProjectBunCheck = useRhfFieldHandle(formScope, 'newProjectBunCheck')
+      const attr_id = fld_newProjectBunCheck.controlId
+      const attr_aria_invalid = fld_newProjectBunCheck.ariaInvalid
+      const attr_aria_describedby = fld_newProjectBunCheck.ariaDescribedBy
+      const attr_aria_required = fld_newProjectBunCheck.ariaRequired
+      const attr_aria_label = (useDerive_workspace_wizard_view() as any)?.['bunCheckTool']
+      const attrs = useMemo(
+        () => ({
+          id: attr_id,
+          name: 'newProjectBunCheck',
+          'data-field': 'newProjectBunCheck',
+          'aria-invalid': attr_aria_invalid,
+          'aria-describedby': attr_aria_describedby,
+          'aria-required': attr_aria_required,
+          'aria-label': attr_aria_label
+        }),
+        [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
+      )
+      return (
+        <Part_shadcn_switch
+          checked={Boolean(fld_newProjectBunCheck.value)}
+          onChange={fld_newProjectBunCheck.onValueChange}
+          attrs={attrs}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-bun-check-name"
+ * · part shadcn:text · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_name =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_name() {
+      const bind_text = (useDerive_workspace_wizard_view() as any)?.['bunCheckTool']
+      return <Part_shadcn_text text={bind_text} className={'text-sm font-medium'} />
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-bun-check-desc"
+ * · part shadcn:text · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_desc =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_desc() {
+      const bind_text = (useDerive_wizard_config_view() as any)?.['bunCheckDescText']
+      return <Part_shadcn_text text={bind_text} className={'text-xs text-[var(--text-3)]'} />
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-bun-check-text"
+ * · part shadcn:stack · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_text =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_text() {
+      return (
+        <Part_shadcn_stack direction={'column'} gap={'0'}>
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_name />
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_desc />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-bun-check-row"
+ * · part shadcn:stack · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_row =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_row() {
+      const formScope = useFormScope()
+      const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
+      const deriveParam_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_row_0_0_0 =
+        fld_newProjectPackageManager.value as any
+      const deriveParams_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_row_0_0 =
+        useMemo(
+          () => ({
+            packageManager:
+              deriveParam_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_row_0_0_0
+          }),
+          [
+            deriveParam_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_row_0_0_0
+          ]
+        )
+      const cond_0 = (
+        useDerive_new_project_draft(
+          deriveParams_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_row_0_0
+        ) as any
+      )?.['isBun']
+      if (!cond_0) return null
+      return (
+        <Part_shadcn_stack direction={'row'} gap={'3'} align={'center'}>
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check />
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_text />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-alias-label"
+ * · part shadcn:text · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_label =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_label() {
+      const bind_text = (useDerive_wizard_config_view() as any)?.['aliasLabelText']
+      return (
+        <Part_shadcn_text
+          text={bind_text}
+          className={'text-xs font-semibold text-[var(--text-2)]'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-alias-hint-btn"
+ * · part shadcn:button · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_hint_btn =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_hint_btn() {
+      const t = useT(i18n)
+      const attr_aria_label = t('console:wizard.aliasHint')
+      const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+      return (
+        <Part_shadcn_button
+          variant={'ghost'}
+          size={'icon'}
+          icon={'info'}
+          testId={'create-proj-alias-hint-btn'}
+          attrs={attrs}
+          className={'size-6 text-[var(--text-3)] [&_svg]:size-3.5'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-alias-hint-trigger"
+ * · part shadcn:tooltip-trigger · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_hint_trigger =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_hint_trigger() {
+      return (
+        <Part_shadcn_tooltip_trigger>
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_hint_btn />
+        </Part_shadcn_tooltip_trigger>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-alias-hint-content"
+ * · part shadcn:tooltip-content · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_hint_content =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_hint_content() {
+      const bind_text = (useDerive_wizard_config_view() as any)?.['aliasHintText']
+      return (
+        <Part_shadcn_tooltip_content
+          side={'top'}
+          text={bind_text}
+          className={'max-w-xs leading-relaxed'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-alias-hint"
+ * · part shadcn:tooltip · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_hint =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_hint() {
+      return (
+        <Part_shadcn_tooltip delayDuration={150}>
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_hint_trigger />
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_hint_content />
+        </Part_shadcn_tooltip>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-alias-heading"
+ * · part shadcn:stack · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_heading =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_heading() {
+      return (
+        <Part_shadcn_stack direction={'row'} gap={'1'} align={'center'}>
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_label />
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_hint />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-alias-pattern"
+ * · part shadcn:input · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_pattern =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_pattern(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const bind_value = (item as any)?.['pattern']
+      const bind_placeholder = (useDerive_workspace_wizard_view() as any)?.['aliasPatternExample']
+      const attr_aria_label = (item as any)?.['patternLabel']
+      const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+      const onChange = useCallback(
+        async (detail?: unknown) => {
+          try {
+            store_ui.patch([
+              {
+                op: 'merge',
+                path: 'wizardAliases',
+                match: { key: (item as any)?.['key'] },
+                value: { pattern: detail }
+              }
+            ] as any)
+          } catch (__unhandled) {
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [item, itemIndex]
+      )
+      return (
+        <Part_shadcn_input
+          value={bind_value}
+          placeholder={bind_placeholder}
+          attrs={attrs}
+          className={'h-9'}
+          onChange={onChange}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-alias-target"
+ * · part shadcn:input · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_target =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_target(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const bind_value = (item as any)?.['target']
+      const bind_placeholder = (useDerive_workspace_wizard_view() as any)?.['aliasTargetExample']
+      const attr_aria_label = (item as any)?.['targetLabel']
+      const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+      const onChange = useCallback(
+        async (detail?: unknown) => {
+          try {
+            store_ui.patch([
+              {
+                op: 'merge',
+                path: 'wizardAliases',
+                match: { key: (item as any)?.['key'] },
+                value: { target: detail }
+              }
+            ] as any)
+          } catch (__unhandled) {
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [item, itemIndex]
+      )
+      return (
+        <Part_shadcn_input
+          value={bind_value}
+          placeholder={bind_placeholder}
+          attrs={attrs}
+          className={'h-9'}
+          onChange={onChange}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-alias-remove"
+ * · part shadcn:button · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_remove =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_remove(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const attr_aria_label = (item as any)?.['removeLabel']
+      const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+      const onPress = useCallback(
+        async (_detail?: unknown) => {
+          try {
+            store_ui.patch([
+              { op: 'remove', path: 'wizardAliases', match: { key: (item as any)?.['key'] } }
+            ] as any)
+          } catch (__unhandled) {
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [item, itemIndex]
+      )
+      return (
+        <Part_shadcn_button
+          variant={'ghost'}
+          size={'icon'}
+          icon={'trash'}
+          attrs={attrs}
+          className={'size-9 text-[var(--text-3)]'}
+          onPress={onPress}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-alias-row-cells"
+ * · part shadcn:stack · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_row_cells =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_row_cells(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_stack
+          direction={'row'}
+          gap={'2'}
+          className={'grid grid-cols-[1fr_1fr_auto] items-center gap-2'}
+        >
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_pattern
             item={item}
             itemIndex={itemIndex}
           />
-        ))}
-      </Part_shadcn_segmented>
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-tools-label" · part
- * shadcn:text · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_tools_label = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_tools_label() {
-    const t = useT(i18n)
-    return (
-      <Part_shadcn_text
-        text={t('console:project.toolsLabel')}
-        className={'text-xs font-semibold text-[var(--text-2)]'}
-      />
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-tools-hint-btn" · part
- * shadcn:button · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_tools_hint_btn = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_tools_hint_btn() {
-    const t = useT(i18n)
-    const attr_aria_label = t('console:wizard.toolsHint')
-    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-    return (
-      <Part_shadcn_button
-        variant={'ghost'}
-        size={'icon'}
-        icon={'info'}
-        testId={'create-proj-tools-hint-btn'}
-        attrs={attrs}
-        className={'size-6 text-[var(--text-3)] [&_svg]:size-3.5'}
-      />
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-tools-hint-trigger" · part
- * shadcn:tooltip-trigger · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_tools_hint_trigger = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_tools_hint_trigger() {
-    return (
-      <Part_shadcn_tooltip_trigger>
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_tools_hint_btn />
-      </Part_shadcn_tooltip_trigger>
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-tools-hint-content" · part
- * shadcn:tooltip-content · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_tools_hint_content = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_tools_hint_content() {
-    const bind_text = (useDerive_wizard_config_view() as any)?.['toolsHintText']
-    return (
-      <Part_shadcn_tooltip_content
-        side={'top'}
-        text={bind_text}
-        className={'max-w-xs leading-relaxed'}
-      />
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-tools-hint" · part
- * shadcn:tooltip · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_tools_hint = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_tools_hint() {
-    return (
-      <Part_shadcn_tooltip delayDuration={150}>
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_tools_hint_trigger />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_tools_hint_content />
-      </Part_shadcn_tooltip>
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-tools-heading" · part
- * shadcn:stack · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_tools_heading = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_tools_heading() {
-    return (
-      <Part_shadcn_stack direction={'row'} gap={'1'} align={'center'}>
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_tools_label />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_tools_hint />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-lint" · part shadcn:switch ·
- * pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_lint = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_lint() {
-    const formScope = useFormScope()
-    const fld_newProjectLint = useRhfFieldHandle(formScope, 'newProjectLint')
-    const attr_id = fld_newProjectLint.controlId
-    const attr_aria_invalid = fld_newProjectLint.ariaInvalid
-    const attr_aria_describedby = fld_newProjectLint.ariaDescribedBy
-    const attr_aria_required = fld_newProjectLint.ariaRequired
-    const attr_aria_label = (useDerive_workspace_wizard_view() as any)?.['lintTool']
-    const attrs = useMemo(
-      () => ({
-        id: attr_id,
-        name: 'newProjectLint',
-        'data-field': 'newProjectLint',
-        'aria-invalid': attr_aria_invalid,
-        'aria-describedby': attr_aria_describedby,
-        'aria-required': attr_aria_required,
-        'aria-label': attr_aria_label
-      }),
-      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
-    )
-    return (
-      <Part_shadcn_switch
-        checked={Boolean(fld_newProjectLint.value)}
-        onChange={fld_newProjectLint.onValueChange}
-        attrs={attrs}
-      />
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-lint-name" · part
- * shadcn:text · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_lint_name = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_lint_name() {
-    const bind_text = (useDerive_workspace_wizard_view() as any)?.['lintTool']
-    return <Part_shadcn_text text={bind_text} className={'text-sm font-medium'} />
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-lint-desc" · part
- * shadcn:text · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_lint_desc = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_lint_desc() {
-    const t = useT(i18n)
-    return (
-      <Part_shadcn_text
-        text={t('console:project.lintDesc')}
-        className={'text-xs text-[var(--text-3)]'}
-      />
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-lint-text" · part
- * shadcn:stack · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_lint_text = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_lint_text() {
-    return (
-      <Part_shadcn_stack direction={'column'} gap={'0'}>
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_lint_name />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_lint_desc />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-lint-row" · part
- * shadcn:stack · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_lint_row = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_lint_row() {
-    return (
-      <Part_shadcn_stack direction={'row'} gap={'3'} align={'center'}>
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_lint />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_lint_text />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-format" · part shadcn:switch
- * · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_format = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_format() {
-    const formScope = useFormScope()
-    const fld_newProjectFormat = useRhfFieldHandle(formScope, 'newProjectFormat')
-    const attr_id = fld_newProjectFormat.controlId
-    const attr_aria_invalid = fld_newProjectFormat.ariaInvalid
-    const attr_aria_describedby = fld_newProjectFormat.ariaDescribedBy
-    const attr_aria_required = fld_newProjectFormat.ariaRequired
-    const attr_aria_label = (useDerive_workspace_wizard_view() as any)?.['formatTool']
-    const attrs = useMemo(
-      () => ({
-        id: attr_id,
-        name: 'newProjectFormat',
-        'data-field': 'newProjectFormat',
-        'aria-invalid': attr_aria_invalid,
-        'aria-describedby': attr_aria_describedby,
-        'aria-required': attr_aria_required,
-        'aria-label': attr_aria_label
-      }),
-      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
-    )
-    return (
-      <Part_shadcn_switch
-        checked={Boolean(fld_newProjectFormat.value)}
-        onChange={fld_newProjectFormat.onValueChange}
-        attrs={attrs}
-      />
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-format-name" · part
- * shadcn:text · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_format_name = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_format_name() {
-    const bind_text = (useDerive_workspace_wizard_view() as any)?.['formatTool']
-    return <Part_shadcn_text text={bind_text} className={'text-sm font-medium'} />
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-format-desc" · part
- * shadcn:text · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_format_desc = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_format_desc() {
-    const t = useT(i18n)
-    return (
-      <Part_shadcn_text
-        text={t('console:project.formatDesc')}
-        className={'text-xs text-[var(--text-3)]'}
-      />
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-format-text" · part
- * shadcn:stack · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_format_text = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_format_text() {
-    return (
-      <Part_shadcn_stack direction={'column'} gap={'0'}>
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_format_name />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_format_desc />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-format-row" · part
- * shadcn:stack · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_format_row = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_format_row() {
-    const formScope = useFormScope()
-    const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
-    const deriveParam_console_layout_shell__shell_create_project_dialog__create_proj_format_row_0_0_0 =
-      fld_newProjectPackageManager.value as any
-    const deriveParams_console_layout_shell__shell_create_project_dialog__create_proj_format_row_0_0 =
-      useMemo(
-        () => ({
-          packageManager:
-            deriveParam_console_layout_shell__shell_create_project_dialog__create_proj_format_row_0_0_0
-        }),
-        [
-          deriveParam_console_layout_shell__shell_create_project_dialog__create_proj_format_row_0_0_0
-        ]
-      )
-    const cond_0 = (
-      useDerive_new_project_draft(
-        deriveParams_console_layout_shell__shell_create_project_dialog__create_proj_format_row_0_0
-      ) as any
-    )?.['notBun']
-    if (!cond_0) return null
-    return (
-      <Part_shadcn_stack direction={'row'} gap={'3'} align={'center'}>
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_format />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_format_text />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-bun-format" · part
- * shadcn:switch · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_bun_format = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_bun_format() {
-    const formScope = useFormScope()
-    const fld_newProjectFormat = useRhfFieldHandle(formScope, 'newProjectFormat')
-    const attr_id = fld_newProjectFormat.controlId
-    const attr_aria_invalid = fld_newProjectFormat.ariaInvalid
-    const attr_aria_describedby = fld_newProjectFormat.ariaDescribedBy
-    const attr_aria_required = fld_newProjectFormat.ariaRequired
-    const attr_aria_label = (useDerive_workspace_wizard_view() as any)?.['bunFormatTool']
-    const attrs = useMemo(
-      () => ({
-        id: attr_id,
-        name: 'newProjectFormat',
-        'data-field': 'newProjectFormat',
-        'aria-invalid': attr_aria_invalid,
-        'aria-describedby': attr_aria_describedby,
-        'aria-required': attr_aria_required,
-        'aria-label': attr_aria_label
-      }),
-      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
-    )
-    return (
-      <Part_shadcn_switch
-        checked={Boolean(fld_newProjectFormat.value)}
-        onChange={fld_newProjectFormat.onValueChange}
-        attrs={attrs}
-      />
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-bun-format-name" · part
- * shadcn:text · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_bun_format_name = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_bun_format_name() {
-    const bind_text = (useDerive_workspace_wizard_view() as any)?.['bunFormatTool']
-    return <Part_shadcn_text text={bind_text} className={'text-sm font-medium'} />
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-bun-format-desc" · part
- * shadcn:text · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_bun_format_desc = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_bun_format_desc() {
-    const bind_text = (useDerive_wizard_config_view() as any)?.['bunFormatDescText']
-    return <Part_shadcn_text text={bind_text} className={'text-xs text-[var(--text-3)]'} />
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-bun-format-text" · part
- * shadcn:stack · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_bun_format_text = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_bun_format_text() {
-    return (
-      <Part_shadcn_stack direction={'column'} gap={'0'}>
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_bun_format_name />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_bun_format_desc />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-bun-format-row" · part
- * shadcn:stack · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_bun_format_row = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_bun_format_row() {
-    const formScope = useFormScope()
-    const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
-    const deriveParam_console_layout_shell__shell_create_project_dialog__create_proj_bun_format_row_0_0_0 =
-      fld_newProjectPackageManager.value as any
-    const deriveParams_console_layout_shell__shell_create_project_dialog__create_proj_bun_format_row_0_0 =
-      useMemo(
-        () => ({
-          packageManager:
-            deriveParam_console_layout_shell__shell_create_project_dialog__create_proj_bun_format_row_0_0_0
-        }),
-        [
-          deriveParam_console_layout_shell__shell_create_project_dialog__create_proj_bun_format_row_0_0_0
-        ]
-      )
-    const cond_0 = (
-      useDerive_new_project_draft(
-        deriveParams_console_layout_shell__shell_create_project_dialog__create_proj_bun_format_row_0_0
-      ) as any
-    )?.['isBun']
-    if (!cond_0) return null
-    return (
-      <Part_shadcn_stack direction={'row'} gap={'3'} align={'center'}>
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_bun_format />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_bun_format_text />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-bun-check" · part
- * shadcn:switch · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_bun_check = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_bun_check() {
-    const formScope = useFormScope()
-    const fld_newProjectBunCheck = useRhfFieldHandle(formScope, 'newProjectBunCheck')
-    const attr_id = fld_newProjectBunCheck.controlId
-    const attr_aria_invalid = fld_newProjectBunCheck.ariaInvalid
-    const attr_aria_describedby = fld_newProjectBunCheck.ariaDescribedBy
-    const attr_aria_required = fld_newProjectBunCheck.ariaRequired
-    const attr_aria_label = (useDerive_workspace_wizard_view() as any)?.['bunCheckTool']
-    const attrs = useMemo(
-      () => ({
-        id: attr_id,
-        name: 'newProjectBunCheck',
-        'data-field': 'newProjectBunCheck',
-        'aria-invalid': attr_aria_invalid,
-        'aria-describedby': attr_aria_describedby,
-        'aria-required': attr_aria_required,
-        'aria-label': attr_aria_label
-      }),
-      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
-    )
-    return (
-      <Part_shadcn_switch
-        checked={Boolean(fld_newProjectBunCheck.value)}
-        onChange={fld_newProjectBunCheck.onValueChange}
-        attrs={attrs}
-      />
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-bun-check-name" · part
- * shadcn:text · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_bun_check_name = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_bun_check_name() {
-    const bind_text = (useDerive_workspace_wizard_view() as any)?.['bunCheckTool']
-    return <Part_shadcn_text text={bind_text} className={'text-sm font-medium'} />
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-bun-check-desc" · part
- * shadcn:text · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_bun_check_desc = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_bun_check_desc() {
-    const bind_text = (useDerive_wizard_config_view() as any)?.['bunCheckDescText']
-    return <Part_shadcn_text text={bind_text} className={'text-xs text-[var(--text-3)]'} />
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-bun-check-text" · part
- * shadcn:stack · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_bun_check_text = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_bun_check_text() {
-    return (
-      <Part_shadcn_stack direction={'column'} gap={'0'}>
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_bun_check_name />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_bun_check_desc />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-bun-check-row" · part
- * shadcn:stack · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_bun_check_row = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_bun_check_row() {
-    const formScope = useFormScope()
-    const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
-    const deriveParam_console_layout_shell__shell_create_project_dialog__create_proj_bun_check_row_0_0_0 =
-      fld_newProjectPackageManager.value as any
-    const deriveParams_console_layout_shell__shell_create_project_dialog__create_proj_bun_check_row_0_0 =
-      useMemo(
-        () => ({
-          packageManager:
-            deriveParam_console_layout_shell__shell_create_project_dialog__create_proj_bun_check_row_0_0_0
-        }),
-        [
-          deriveParam_console_layout_shell__shell_create_project_dialog__create_proj_bun_check_row_0_0_0
-        ]
-      )
-    const cond_0 = (
-      useDerive_new_project_draft(
-        deriveParams_console_layout_shell__shell_create_project_dialog__create_proj_bun_check_row_0_0
-      ) as any
-    )?.['isBun']
-    if (!cond_0) return null
-    return (
-      <Part_shadcn_stack direction={'row'} gap={'3'} align={'center'}>
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_bun_check />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_bun_check_text />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-alias-label" · part
- * shadcn:text · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_label = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_label() {
-    const bind_text = (useDerive_wizard_config_view() as any)?.['aliasLabelText']
-    return (
-      <Part_shadcn_text text={bind_text} className={'text-xs font-semibold text-[var(--text-2)]'} />
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-alias-hint-btn" · part
- * shadcn:button · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_hint_btn = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_hint_btn() {
-    const t = useT(i18n)
-    const attr_aria_label = t('console:wizard.aliasHint')
-    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-    return (
-      <Part_shadcn_button
-        variant={'ghost'}
-        size={'icon'}
-        icon={'info'}
-        testId={'create-proj-alias-hint-btn'}
-        attrs={attrs}
-        className={'size-6 text-[var(--text-3)] [&_svg]:size-3.5'}
-      />
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-alias-hint-trigger" · part
- * shadcn:tooltip-trigger · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_hint_trigger = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_hint_trigger() {
-    return (
-      <Part_shadcn_tooltip_trigger>
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_hint_btn />
-      </Part_shadcn_tooltip_trigger>
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-alias-hint-content" · part
- * shadcn:tooltip-content · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_hint_content = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_hint_content() {
-    const bind_text = (useDerive_wizard_config_view() as any)?.['aliasHintText']
-    return (
-      <Part_shadcn_tooltip_content
-        side={'top'}
-        text={bind_text}
-        className={'max-w-xs leading-relaxed'}
-      />
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-alias-hint" · part
- * shadcn:tooltip · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_hint = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_hint() {
-    return (
-      <Part_shadcn_tooltip delayDuration={150}>
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_hint_trigger />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_hint_content />
-      </Part_shadcn_tooltip>
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-alias-heading" · part
- * shadcn:stack · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_heading = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_heading() {
-    return (
-      <Part_shadcn_stack direction={'row'} gap={'1'} align={'center'}>
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_label />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_hint />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-alias-pattern" · part
- * shadcn:input · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_pattern = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_pattern(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const bind_value = (item as any)?.['pattern']
-    const bind_placeholder = (useDerive_workspace_wizard_view() as any)?.['aliasPatternExample']
-    const attr_aria_label = (item as any)?.['patternLabel']
-    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        try {
-          store_ui.patch([
-            {
-              op: 'merge',
-              path: 'wizardAliases',
-              match: { key: (item as any)?.['key'] },
-              value: { pattern: detail }
-            }
-          ] as any)
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [item, itemIndex]
-    )
-    return (
-      <Part_shadcn_input
-        value={bind_value}
-        placeholder={bind_placeholder}
-        attrs={attrs}
-        className={'h-9'}
-        onChange={onChange}
-      />
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-alias-target" · part
- * shadcn:input · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_target = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_target(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const bind_value = (item as any)?.['target']
-    const bind_placeholder = (useDerive_workspace_wizard_view() as any)?.['aliasTargetExample']
-    const attr_aria_label = (item as any)?.['targetLabel']
-    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        try {
-          store_ui.patch([
-            {
-              op: 'merge',
-              path: 'wizardAliases',
-              match: { key: (item as any)?.['key'] },
-              value: { target: detail }
-            }
-          ] as any)
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [item, itemIndex]
-    )
-    return (
-      <Part_shadcn_input
-        value={bind_value}
-        placeholder={bind_placeholder}
-        attrs={attrs}
-        className={'h-9'}
-        onChange={onChange}
-      />
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-alias-remove" · part
- * shadcn:button · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_remove = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_remove(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const attr_aria_label = (item as any)?.['removeLabel']
-    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-    const onPress = useCallback(
-      async (_detail?: unknown) => {
-        try {
-          store_ui.patch([
-            { op: 'remove', path: 'wizardAliases', match: { key: (item as any)?.['key'] } }
-          ] as any)
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [item, itemIndex]
-    )
-    return (
-      <Part_shadcn_button
-        variant={'ghost'}
-        size={'icon'}
-        icon={'trash'}
-        attrs={attrs}
-        className={'size-9 text-[var(--text-3)]'}
-        onPress={onPress}
-      />
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-alias-row-cells" · part
- * shadcn:stack · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_row_cells = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_row_cells(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_stack
-        direction={'row'}
-        gap={'2'}
-        className={'grid grid-cols-[1fr_1fr_auto] items-center gap-2'}
-      >
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_pattern
-          item={item}
-          itemIndex={itemIndex}
-        />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_target
-          item={item}
-          itemIndex={itemIndex}
-        />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_remove
-          item={item}
-          itemIndex={itemIndex}
-        />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-alias-row-error" · part
- * shadcn:text · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_row_error = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_row_error(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const bind_text = (item as any)?.['error']
-    if (!(item as any)?.['hasError']) return null
-    return <Part_shadcn_text text={bind_text} className={'text-xs text-[var(--danger)]'} />
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-alias-row" · part
- * shadcn:stack · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_row = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_row(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_stack direction={'column'} gap={'1'}>
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_row_cells
-          item={item}
-          itemIndex={itemIndex}
-        />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_row_error
-          item={item}
-          itemIndex={itemIndex}
-        />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-alias-rows" · part
- * shadcn:stack · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_rows = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_rows() {
-    const tplRows = (useDerive_wizard_config_view() as any)?.['aliasRows']
-    return (
-      <Part_shadcn_stack direction={'column'} gap={'2'}>
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_row
-            key={String((item as any)?.['key'] ?? itemIndex)}
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_target
             item={item}
             itemIndex={itemIndex}
           />
-        ))}
-      </Part_shadcn_stack>
-    )
-  }
-)
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_remove
+            item={item}
+            itemIndex={itemIndex}
+          />
+        </Part_shadcn_stack>
+      )
+    }
+  )
 
 /**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-alias-add" · part
- * shadcn:button · pages/console-layout.json
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-alias-row-error"
+ * · part shadcn:text · pages/console-layout.json
  */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_add = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_add() {
-    const t = useT(i18n)
-    const stepVal_0 = (useDerive_wizard_config_view() as any)?.['nextRowKey']
-    const onPress = useCallback(
-      async (_detail?: unknown) => {
-        try {
-          store_ui.patch([
-            {
-              op: 'insert',
-              path: 'wizardAliases',
-              at: 'end',
-              value: { key: stepVal_0, pattern: '', target: '' }
-            }
-          ] as any)
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [stepVal_0]
-    )
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_row_error =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_row_error(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const bind_text = (item as any)?.['error']
+      if (!(item as any)?.['hasError']) return null
+      return <Part_shadcn_text text={bind_text} className={'text-xs text-[var(--danger)]'} />
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-alias-row"
+ * · part shadcn:stack · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_row =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_row(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_stack direction={'column'} gap={'1'}>
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_row_cells
+            item={item}
+            itemIndex={itemIndex}
+          />
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_row_error
+            item={item}
+            itemIndex={itemIndex}
+          />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-alias-rows"
+ * · part shadcn:stack · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_rows =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_rows() {
+      const tplRows = (useDerive_wizard_config_view() as any)?.['aliasRows']
+      return (
+        <Part_shadcn_stack direction={'column'} gap={'2'}>
+          {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+            <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_row
+              key={String((item as any)?.['key'] ?? itemIndex)}
+              item={item}
+              itemIndex={itemIndex}
+            />
+          ))}
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-alias-add"
+ * · part shadcn:button · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_add =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_add() {
+      const t = useT(i18n)
+      const stepVal_0 = (useDerive_wizard_config_view() as any)?.['nextRowKey']
+      const onPress = useCallback(
+        async (_detail?: unknown) => {
+          try {
+            store_ui.patch([
+              {
+                op: 'insert',
+                path: 'wizardAliases',
+                at: 'end',
+                value: { key: stepVal_0, pattern: '', target: '' }
+              }
+            ] as any)
+          } catch (__unhandled) {
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [stepVal_0]
+      )
+      return (
+        <Part_shadcn_button
+          variant={'outline'}
+          size={'sm'}
+          icon={'plus'}
+          label={t('console:wizard.addAlias')}
+          testId={'create-proj-alias-add'}
+          className={'justify-self-start'}
+          onPress={onPress}
+        />
+      )
+    }
+  )
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__wizard-toolchain-fields" · part
+ * shadcn:stack · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields() {
     return (
-      <Part_shadcn_button
-        variant={'outline'}
-        size={'sm'}
-        icon={'plus'}
-        label={t('console:wizard.addAlias')}
-        testId={'create-proj-alias-add'}
-        className={'justify-self-start'}
-        onPress={onPress}
-      />
+      <Part_shadcn_stack gap={'0'} className={'grid gap-4'}>
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm_label />
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm />
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_tools_heading />
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_row />
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_row />
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_row />
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_row />
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_heading />
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_rows />
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_add />
+      </Part_shadcn_stack>
     )
   }
 )
@@ -4629,16 +7081,7 @@ const Node_console_layout_shell__shell_create_project_dialog__wizard_step_3_pane
     if (!cond_0) return null
     return (
       <Part_shadcn_stepper_panel step={3} testId={'wizard-step-3-pane'} className={'grid gap-4'}>
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_pm_label />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_pm />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_tools_heading />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_lint_row />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_format_row />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_bun_format_row />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_bun_check_row />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_heading />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_rows />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_add />
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_toolchain_fields />
       </Part_shadcn_stepper_panel>
     )
   }
@@ -5128,41 +7571,905 @@ const Node_console_layout_shell__shell_create_project_dialog__wizard_step_4_pane
 )
 
 /**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-repo" · part
- * console-auth-field · pages/console-layout.json
+ * Node "console-layout-shell__shell-create-project-dialog__wizard-repo-fields__create-proj-repo" ·
+ * part console-auth-field · pages/console-layout.json
  */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_repo = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_repo() {
-    const t = useT(i18n)
-    const formScope = useFormScope()
-    const fld_newProjectRepoUrl = useRhfFieldHandle(formScope, 'newProjectRepoUrl')
-    const bind_error = fld_newProjectRepoUrl.error
-    const attr_id = fld_newProjectRepoUrl.controlId
-    const attr_aria_invalid = fld_newProjectRepoUrl.ariaInvalid
-    const attr_aria_describedby = fld_newProjectRepoUrl.ariaDescribedBy
-    const attr_aria_required = fld_newProjectRepoUrl.ariaRequired
-    const attrs = useMemo(
-      () => ({
-        id: attr_id,
-        name: 'newProjectRepoUrl',
-        'data-field': 'newProjectRepoUrl',
-        'aria-invalid': attr_aria_invalid,
-        'aria-describedby': attr_aria_describedby,
-        'aria-required': attr_aria_required
-      }),
-      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
-    )
+const Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_repo =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_repo() {
+      const t = useT(i18n)
+      const formScope = useFormScope()
+      const fld_newProjectRepoUrl = useRhfFieldHandle(formScope, 'newProjectRepoUrl')
+      const bind_error = fld_newProjectRepoUrl.error
+      const attr_id = fld_newProjectRepoUrl.controlId
+      const attr_aria_invalid = fld_newProjectRepoUrl.ariaInvalid
+      const attr_aria_describedby = fld_newProjectRepoUrl.ariaDescribedBy
+      const attr_aria_required = fld_newProjectRepoUrl.ariaRequired
+      const attrs = useMemo(
+        () => ({
+          id: attr_id,
+          name: 'newProjectRepoUrl',
+          'data-field': 'newProjectRepoUrl',
+          'aria-invalid': attr_aria_invalid,
+          'aria-describedby': attr_aria_describedby,
+          'aria-required': attr_aria_required
+        }),
+        [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
+      )
+      return (
+        <Part_console_auth_field
+          value={fld_newProjectRepoUrl.displayValue}
+          onChange={fld_newProjectRepoUrl.onInputChange}
+          fieldId={'create-proj-repo'}
+          label={t('console:project.repoLabel')}
+          placeholder={t('console:project.repoPlaceholder')}
+          error={bind_error}
+          attrs={attrs}
+          className={'!mb-0'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-repo-fields__create-proj-registry-label"
+ * · part shadcn:text · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_label =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_label() {
+      const bind_text = (useDerive_wizard_config_view() as any)?.['registryLabelText']
+      return (
+        <Part_shadcn_text
+          text={bind_text}
+          className={'text-xs font-semibold text-[var(--text-2)]'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-repo-fields__create-proj-registry-hint-btn"
+ * · part shadcn:button · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_hint_btn =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_hint_btn() {
+      const t = useT(i18n)
+      const attr_aria_label = t('console:wizard.registryHint')
+      const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+      return (
+        <Part_shadcn_button
+          variant={'ghost'}
+          size={'icon'}
+          icon={'info'}
+          testId={'create-proj-registry-hint-btn'}
+          attrs={attrs}
+          className={'size-6 text-[var(--text-3)] [&_svg]:size-3.5'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-repo-fields__create-proj-registry-hint-trigger"
+ * · part shadcn:tooltip-trigger · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_hint_trigger =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_hint_trigger() {
+      return (
+        <Part_shadcn_tooltip_trigger>
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_hint_btn />
+        </Part_shadcn_tooltip_trigger>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-repo-fields__create-proj-registry-hint-content"
+ * · part shadcn:tooltip-content · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_hint_content =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_hint_content() {
+      const bind_text = (useDerive_wizard_config_view() as any)?.['registryHintText']
+      return (
+        <Part_shadcn_tooltip_content
+          side={'top'}
+          text={bind_text}
+          className={'max-w-xs leading-relaxed'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-repo-fields__create-proj-registry-hint"
+ * · part shadcn:tooltip · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_hint =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_hint() {
+      return (
+        <Part_shadcn_tooltip delayDuration={150}>
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_hint_trigger />
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_hint_content />
+        </Part_shadcn_tooltip>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-repo-fields__create-proj-registry-heading"
+ * · part shadcn:stack · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_heading =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_heading() {
+      return (
+        <Part_shadcn_stack direction={'row'} gap={'1'} align={'center'}>
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_label />
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_hint />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-repo-fields__create-proj-registry-scope"
+ * · part shadcn:input · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_scope =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_scope(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const bind_value = (item as any)?.['scope']
+      const bind_placeholder = (useDerive_wizard_config_view() as any)?.[
+        'registryScopePlaceholderText'
+      ]
+      const attr_aria_label = (item as any)?.['scopeLabel']
+      const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+      const onChange = useCallback(
+        async (detail?: unknown) => {
+          try {
+            store_ui.patch([
+              {
+                op: 'merge',
+                path: 'wizardRegistries',
+                match: { key: (item as any)?.['key'] },
+                value: { scope: detail }
+              }
+            ] as any)
+          } catch (__unhandled) {
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [item, itemIndex]
+      )
+      return (
+        <Part_shadcn_input
+          value={bind_value}
+          placeholder={bind_placeholder}
+          attrs={attrs}
+          className={'h-9'}
+          onChange={onChange}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-repo-fields__create-proj-registry-url"
+ * · part shadcn:input · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_url =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_url(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const bind_value = (item as any)?.['url']
+      const bind_placeholder = (useDerive_workspace_wizard_view() as any)?.['registryUrlExample']
+      const attr_aria_label = (item as any)?.['urlLabel']
+      const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+      const onChange = useCallback(
+        async (detail?: unknown) => {
+          try {
+            store_ui.patch([
+              {
+                op: 'merge',
+                path: 'wizardRegistries',
+                match: { key: (item as any)?.['key'] },
+                value: { url: detail }
+              }
+            ] as any)
+          } catch (__unhandled) {
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [item, itemIndex]
+      )
+      return (
+        <Part_shadcn_input
+          value={bind_value}
+          placeholder={bind_placeholder}
+          attrs={attrs}
+          className={'h-9'}
+          onChange={onChange}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-repo-fields__create-proj-registry-token"
+ * · part shadcn:input · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_token =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_token(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const bind_value = (item as any)?.['tokenEnv']
+      const bind_placeholder = (useDerive_workspace_wizard_view() as any)?.['registryTokenExample']
+      const attr_aria_label = (item as any)?.['tokenLabel']
+      const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+      const onChange = useCallback(
+        async (detail?: unknown) => {
+          try {
+            store_ui.patch([
+              {
+                op: 'merge',
+                path: 'wizardRegistries',
+                match: { key: (item as any)?.['key'] },
+                value: { tokenEnv: detail }
+              }
+            ] as any)
+          } catch (__unhandled) {
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [item, itemIndex]
+      )
+      return (
+        <Part_shadcn_input
+          value={bind_value}
+          placeholder={bind_placeholder}
+          attrs={attrs}
+          className={'h-9'}
+          onChange={onChange}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-repo-fields__create-proj-registry-remove"
+ * · part shadcn:button · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_remove =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_remove(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const attr_aria_label = (item as any)?.['removeLabel']
+      const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+      const onPress = useCallback(
+        async (_detail?: unknown) => {
+          try {
+            store_ui.patch([
+              { op: 'remove', path: 'wizardRegistries', match: { key: (item as any)?.['key'] } }
+            ] as any)
+          } catch (__unhandled) {
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [item, itemIndex]
+      )
+      return (
+        <Part_shadcn_button
+          variant={'ghost'}
+          size={'icon'}
+          icon={'trash'}
+          attrs={attrs}
+          className={'size-9 text-[var(--text-3)]'}
+          onPress={onPress}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-repo-fields__create-proj-registry-row-cells"
+ * · part shadcn:stack · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_row_cells =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_row_cells(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_stack
+          direction={'row'}
+          gap={'2'}
+          className={'grid grid-cols-[0.8fr_1.4fr_1fr_auto] items-center gap-2'}
+        >
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_scope
+            item={item}
+            itemIndex={itemIndex}
+          />
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_url
+            item={item}
+            itemIndex={itemIndex}
+          />
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_token
+            item={item}
+            itemIndex={itemIndex}
+          />
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_remove
+            item={item}
+            itemIndex={itemIndex}
+          />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-repo-fields__create-proj-registry-row-error"
+ * · part shadcn:text · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_row_error =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_row_error(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const bind_text = (item as any)?.['error']
+      if (!(item as any)?.['hasError']) return null
+      return <Part_shadcn_text text={bind_text} className={'text-xs text-[var(--danger)]'} />
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-repo-fields__create-proj-registry-row"
+ * · part shadcn:stack · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_row =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_row(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_stack direction={'column'} gap={'1'}>
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_row_cells
+            item={item}
+            itemIndex={itemIndex}
+          />
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_row_error
+            item={item}
+            itemIndex={itemIndex}
+          />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-repo-fields__create-proj-registry-rows"
+ * · part shadcn:stack · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_rows =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_rows() {
+      const tplRows = (useDerive_wizard_config_view() as any)?.['registryRows']
+      return (
+        <Part_shadcn_stack direction={'column'} gap={'2'}>
+          {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+            <Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_row
+              key={String((item as any)?.['key'] ?? itemIndex)}
+              item={item}
+              itemIndex={itemIndex}
+            />
+          ))}
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-repo-fields__create-proj-registry-add"
+ * · part shadcn:button · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_add =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_add() {
+      const t = useT(i18n)
+      const stepVal_0 = (useDerive_wizard_config_view() as any)?.['nextRowKey']
+      const onPress = useCallback(
+        async (_detail?: unknown) => {
+          try {
+            store_ui.patch([
+              {
+                op: 'insert',
+                path: 'wizardRegistries',
+                at: 'end',
+                value: { key: stepVal_0, scope: '', url: '', tokenEnv: '' }
+              }
+            ] as any)
+          } catch (__unhandled) {
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [stepVal_0]
+      )
+      return (
+        <Part_shadcn_button
+          variant={'outline'}
+          size={'sm'}
+          icon={'plus'}
+          label={t('console:wizard.addRegistry')}
+          testId={'create-proj-registry-add'}
+          className={'justify-self-start'}
+          onPress={onPress}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-repo-fields__create-proj-git-label" ·
+ * part shadcn:text · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_label =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_label() {
+      const bind_text = (useDerive_wizard_config_view() as any)?.['gitLabelText']
+      return (
+        <Part_shadcn_text
+          text={bind_text}
+          className={'text-xs font-semibold text-[var(--text-2)]'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-repo-fields__create-proj-git-hint-btn"
+ * · part shadcn:button · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_hint_btn =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_hint_btn() {
+      const t = useT(i18n)
+      const attr_aria_label = t('console:wizard.gitHint')
+      const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+      return (
+        <Part_shadcn_button
+          variant={'ghost'}
+          size={'icon'}
+          icon={'info'}
+          testId={'create-proj-git-hint-btn'}
+          attrs={attrs}
+          className={'size-6 text-[var(--text-3)] [&_svg]:size-3.5'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-repo-fields__create-proj-git-hint-trigger"
+ * · part shadcn:tooltip-trigger · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_hint_trigger =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_hint_trigger() {
+      return (
+        <Part_shadcn_tooltip_trigger>
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_hint_btn />
+        </Part_shadcn_tooltip_trigger>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-repo-fields__create-proj-git-hint-content"
+ * · part shadcn:tooltip-content · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_hint_content =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_hint_content() {
+      const bind_text = (useDerive_wizard_config_view() as any)?.['gitHintText']
+      return (
+        <Part_shadcn_tooltip_content
+          side={'top'}
+          text={bind_text}
+          className={'max-w-xs leading-relaxed'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-repo-fields__create-proj-git-hint" ·
+ * part shadcn:tooltip · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_hint =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_hint() {
+      return (
+        <Part_shadcn_tooltip delayDuration={150}>
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_hint_trigger />
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_hint_content />
+        </Part_shadcn_tooltip>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-repo-fields__create-proj-git-heading"
+ * · part shadcn:stack · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_heading =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_heading() {
+      return (
+        <Part_shadcn_stack direction={'row'} gap={'1'} align={'center'}>
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_label />
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_hint />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-repo-fields__create-proj-git-name" ·
+ * part shadcn:input · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_name =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_name(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const bind_value = (item as any)?.['name']
+      const bind_placeholder = (useDerive_workspace_wizard_view() as any)?.['gitKeyExample']
+      const attr_aria_label = (item as any)?.['nameLabel']
+      const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+      const onChange = useCallback(
+        async (detail?: unknown) => {
+          try {
+            store_ui.patch([
+              {
+                op: 'merge',
+                path: 'wizardGitConfig',
+                match: { key: (item as any)?.['key'] },
+                value: { name: detail }
+              }
+            ] as any)
+          } catch (__unhandled) {
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [item, itemIndex]
+      )
+      return (
+        <Part_shadcn_input
+          value={bind_value}
+          placeholder={bind_placeholder}
+          attrs={attrs}
+          className={'h-9'}
+          onChange={onChange}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-repo-fields__create-proj-git-value" ·
+ * part shadcn:input · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_value =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_value(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const bind_value = (item as any)?.['value']
+      const bind_placeholder = (useDerive_workspace_wizard_view() as any)?.['gitValueExample']
+      const attr_aria_label = (item as any)?.['valueLabel']
+      const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+      const onChange = useCallback(
+        async (detail?: unknown) => {
+          try {
+            store_ui.patch([
+              {
+                op: 'merge',
+                path: 'wizardGitConfig',
+                match: { key: (item as any)?.['key'] },
+                value: { value: detail }
+              }
+            ] as any)
+          } catch (__unhandled) {
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [item, itemIndex]
+      )
+      return (
+        <Part_shadcn_input
+          value={bind_value}
+          placeholder={bind_placeholder}
+          attrs={attrs}
+          className={'h-9'}
+          onChange={onChange}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-repo-fields__create-proj-git-remove" ·
+ * part shadcn:button · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_remove =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_remove(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const attr_aria_label = (item as any)?.['removeLabel']
+      const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+      const onPress = useCallback(
+        async (_detail?: unknown) => {
+          try {
+            store_ui.patch([
+              { op: 'remove', path: 'wizardGitConfig', match: { key: (item as any)?.['key'] } }
+            ] as any)
+          } catch (__unhandled) {
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [item, itemIndex]
+      )
+      return (
+        <Part_shadcn_button
+          variant={'ghost'}
+          size={'icon'}
+          icon={'trash'}
+          attrs={attrs}
+          className={'size-9 text-[var(--text-3)]'}
+          onPress={onPress}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-repo-fields__create-proj-git-row-cells"
+ * · part shadcn:stack · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_row_cells =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_row_cells(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_stack
+          direction={'row'}
+          gap={'2'}
+          className={'grid grid-cols-[1fr_1fr_auto] items-center gap-2'}
+        >
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_name
+            item={item}
+            itemIndex={itemIndex}
+          />
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_value
+            item={item}
+            itemIndex={itemIndex}
+          />
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_remove
+            item={item}
+            itemIndex={itemIndex}
+          />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-repo-fields__create-proj-git-row-error"
+ * · part shadcn:text · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_row_error =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_row_error(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const bind_text = (item as any)?.['error']
+      if (!(item as any)?.['hasError']) return null
+      return <Part_shadcn_text text={bind_text} className={'text-xs text-[var(--danger)]'} />
+    }
+  )
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__wizard-repo-fields__create-proj-git-row"
+ * · part shadcn:stack · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_row =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_row(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_stack direction={'column'} gap={'1'}>
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_row_cells
+            item={item}
+            itemIndex={itemIndex}
+          />
+          <Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_row_error
+            item={item}
+            itemIndex={itemIndex}
+          />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "console-layout-shell__shell-create-project-dialog__wizard-repo-fields__create-proj-git-rows" ·
+ * part shadcn:stack · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_rows =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_rows() {
+      const tplRows = (useDerive_wizard_config_view() as any)?.['gitRows']
+      return (
+        <Part_shadcn_stack direction={'column'} gap={'2'}>
+          {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+            <Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_row
+              key={String((item as any)?.['key'] ?? itemIndex)}
+              item={item}
+              itemIndex={itemIndex}
+            />
+          ))}
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__wizard-repo-fields__create-proj-git-add"
+ * · part shadcn:button · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_add =
+  memo(
+    function Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_add() {
+      const t = useT(i18n)
+      const stepVal_0 = (useDerive_wizard_config_view() as any)?.['nextRowKey']
+      const onPress = useCallback(
+        async (_detail?: unknown) => {
+          try {
+            store_ui.patch([
+              {
+                op: 'insert',
+                path: 'wizardGitConfig',
+                at: 'end',
+                value: { key: stepVal_0, name: '', value: '' }
+              }
+            ] as any)
+          } catch (__unhandled) {
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [stepVal_0]
+      )
+      return (
+        <Part_shadcn_button
+          variant={'outline'}
+          size={'sm'}
+          icon={'plus'}
+          label={t('console:wizard.addGitSetting')}
+          testId={'create-proj-git-add'}
+          className={'justify-self-start'}
+          onPress={onPress}
+        />
+      )
+    }
+  )
+
+/**
+ * Node "console-layout-shell__shell-create-project-dialog__wizard-repo-fields" · part shadcn:stack
+ * · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields() {
     return (
-      <Part_console_auth_field
-        value={fld_newProjectRepoUrl.displayValue}
-        onChange={fld_newProjectRepoUrl.onInputChange}
-        fieldId={'create-proj-repo'}
-        label={t('console:project.repoLabel')}
-        placeholder={t('console:project.repoPlaceholder')}
-        error={bind_error}
-        attrs={attrs}
-        className={'!mb-0'}
-      />
+      <Part_shadcn_stack gap={'0'} className={'grid gap-4'}>
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_repo />
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_heading />
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_rows />
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_registry_add />
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_heading />
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_rows />
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields__create_proj_git_add />
+      </Part_shadcn_stack>
     )
   }
 )
@@ -5208,789 +8515,6 @@ const Node_console_layout_shell__shell_create_project_dialog__create_proj_custom
 )
 
 /**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-registry-label" · part
- * shadcn:text · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_label = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_label() {
-    const bind_text = (useDerive_wizard_config_view() as any)?.['registryLabelText']
-    return (
-      <Part_shadcn_text text={bind_text} className={'text-xs font-semibold text-[var(--text-2)]'} />
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-registry-hint-btn" · part
- * shadcn:button · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_hint_btn = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_hint_btn() {
-    const t = useT(i18n)
-    const attr_aria_label = t('console:wizard.registryHint')
-    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-    return (
-      <Part_shadcn_button
-        variant={'ghost'}
-        size={'icon'}
-        icon={'info'}
-        testId={'create-proj-registry-hint-btn'}
-        attrs={attrs}
-        className={'size-6 text-[var(--text-3)] [&_svg]:size-3.5'}
-      />
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-registry-hint-trigger" ·
- * part shadcn:tooltip-trigger · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_hint_trigger =
-  memo(
-    function Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_hint_trigger() {
-      return (
-        <Part_shadcn_tooltip_trigger>
-          <Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_hint_btn />
-        </Part_shadcn_tooltip_trigger>
-      )
-    }
-  )
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-registry-hint-content" ·
- * part shadcn:tooltip-content · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_hint_content =
-  memo(
-    function Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_hint_content() {
-      const bind_text = (useDerive_wizard_config_view() as any)?.['registryHintText']
-      return (
-        <Part_shadcn_tooltip_content
-          side={'top'}
-          text={bind_text}
-          className={'max-w-xs leading-relaxed'}
-        />
-      )
-    }
-  )
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-registry-hint" · part
- * shadcn:tooltip · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_hint = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_hint() {
-    return (
-      <Part_shadcn_tooltip delayDuration={150}>
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_hint_trigger />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_hint_content />
-      </Part_shadcn_tooltip>
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-registry-heading" · part
- * shadcn:stack · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_heading = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_heading() {
-    return (
-      <Part_shadcn_stack direction={'row'} gap={'1'} align={'center'}>
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_label />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_hint />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-registry-scope" · part
- * shadcn:input · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_scope = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_scope(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const bind_value = (item as any)?.['scope']
-    const bind_placeholder = (useDerive_wizard_config_view() as any)?.[
-      'registryScopePlaceholderText'
-    ]
-    const attr_aria_label = (item as any)?.['scopeLabel']
-    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        try {
-          store_ui.patch([
-            {
-              op: 'merge',
-              path: 'wizardRegistries',
-              match: { key: (item as any)?.['key'] },
-              value: { scope: detail }
-            }
-          ] as any)
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [item, itemIndex]
-    )
-    return (
-      <Part_shadcn_input
-        value={bind_value}
-        placeholder={bind_placeholder}
-        attrs={attrs}
-        className={'h-9'}
-        onChange={onChange}
-      />
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-registry-url" · part
- * shadcn:input · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_url = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_url(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const bind_value = (item as any)?.['url']
-    const bind_placeholder = (useDerive_workspace_wizard_view() as any)?.['registryUrlExample']
-    const attr_aria_label = (item as any)?.['urlLabel']
-    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        try {
-          store_ui.patch([
-            {
-              op: 'merge',
-              path: 'wizardRegistries',
-              match: { key: (item as any)?.['key'] },
-              value: { url: detail }
-            }
-          ] as any)
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [item, itemIndex]
-    )
-    return (
-      <Part_shadcn_input
-        value={bind_value}
-        placeholder={bind_placeholder}
-        attrs={attrs}
-        className={'h-9'}
-        onChange={onChange}
-      />
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-registry-token" · part
- * shadcn:input · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_token = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_token(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const bind_value = (item as any)?.['tokenEnv']
-    const bind_placeholder = (useDerive_workspace_wizard_view() as any)?.['registryTokenExample']
-    const attr_aria_label = (item as any)?.['tokenLabel']
-    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        try {
-          store_ui.patch([
-            {
-              op: 'merge',
-              path: 'wizardRegistries',
-              match: { key: (item as any)?.['key'] },
-              value: { tokenEnv: detail }
-            }
-          ] as any)
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [item, itemIndex]
-    )
-    return (
-      <Part_shadcn_input
-        value={bind_value}
-        placeholder={bind_placeholder}
-        attrs={attrs}
-        className={'h-9'}
-        onChange={onChange}
-      />
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-registry-remove" · part
- * shadcn:button · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_remove = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_remove(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const attr_aria_label = (item as any)?.['removeLabel']
-    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-    const onPress = useCallback(
-      async (_detail?: unknown) => {
-        try {
-          store_ui.patch([
-            { op: 'remove', path: 'wizardRegistries', match: { key: (item as any)?.['key'] } }
-          ] as any)
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [item, itemIndex]
-    )
-    return (
-      <Part_shadcn_button
-        variant={'ghost'}
-        size={'icon'}
-        icon={'trash'}
-        attrs={attrs}
-        className={'size-9 text-[var(--text-3)]'}
-        onPress={onPress}
-      />
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-registry-row-cells" · part
- * shadcn:stack · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_row_cells = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_row_cells(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_stack
-        direction={'row'}
-        gap={'2'}
-        className={'grid grid-cols-[0.8fr_1.4fr_1fr_auto] items-center gap-2'}
-      >
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_scope
-          item={item}
-          itemIndex={itemIndex}
-        />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_url
-          item={item}
-          itemIndex={itemIndex}
-        />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_token
-          item={item}
-          itemIndex={itemIndex}
-        />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_remove
-          item={item}
-          itemIndex={itemIndex}
-        />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-registry-row-error" · part
- * shadcn:text · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_row_error = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_row_error(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const bind_text = (item as any)?.['error']
-    if (!(item as any)?.['hasError']) return null
-    return <Part_shadcn_text text={bind_text} className={'text-xs text-[var(--danger)]'} />
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-registry-row" · part
- * shadcn:stack · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_row = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_row(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_stack direction={'column'} gap={'1'}>
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_row_cells
-          item={item}
-          itemIndex={itemIndex}
-        />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_row_error
-          item={item}
-          itemIndex={itemIndex}
-        />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-registry-rows" · part
- * shadcn:stack · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_rows = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_rows() {
-    const tplRows = (useDerive_wizard_config_view() as any)?.['registryRows']
-    return (
-      <Part_shadcn_stack direction={'column'} gap={'2'}>
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_row
-            key={String((item as any)?.['key'] ?? itemIndex)}
-            item={item}
-            itemIndex={itemIndex}
-          />
-        ))}
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-registry-add" · part
- * shadcn:button · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_add = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_add() {
-    const t = useT(i18n)
-    const stepVal_0 = (useDerive_wizard_config_view() as any)?.['nextRowKey']
-    const onPress = useCallback(
-      async (_detail?: unknown) => {
-        try {
-          store_ui.patch([
-            {
-              op: 'insert',
-              path: 'wizardRegistries',
-              at: 'end',
-              value: { key: stepVal_0, scope: '', url: '', tokenEnv: '' }
-            }
-          ] as any)
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [stepVal_0]
-    )
-    return (
-      <Part_shadcn_button
-        variant={'outline'}
-        size={'sm'}
-        icon={'plus'}
-        label={t('console:wizard.addRegistry')}
-        testId={'create-proj-registry-add'}
-        className={'justify-self-start'}
-        onPress={onPress}
-      />
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-git-label" · part
- * shadcn:text · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_git_label = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_git_label() {
-    const bind_text = (useDerive_wizard_config_view() as any)?.['gitLabelText']
-    return (
-      <Part_shadcn_text text={bind_text} className={'text-xs font-semibold text-[var(--text-2)]'} />
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-git-hint-btn" · part
- * shadcn:button · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_git_hint_btn = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_git_hint_btn() {
-    const t = useT(i18n)
-    const attr_aria_label = t('console:wizard.gitHint')
-    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-    return (
-      <Part_shadcn_button
-        variant={'ghost'}
-        size={'icon'}
-        icon={'info'}
-        testId={'create-proj-git-hint-btn'}
-        attrs={attrs}
-        className={'size-6 text-[var(--text-3)] [&_svg]:size-3.5'}
-      />
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-git-hint-trigger" · part
- * shadcn:tooltip-trigger · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_git_hint_trigger = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_git_hint_trigger() {
-    return (
-      <Part_shadcn_tooltip_trigger>
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_git_hint_btn />
-      </Part_shadcn_tooltip_trigger>
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-git-hint-content" · part
- * shadcn:tooltip-content · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_git_hint_content = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_git_hint_content() {
-    const bind_text = (useDerive_wizard_config_view() as any)?.['gitHintText']
-    return (
-      <Part_shadcn_tooltip_content
-        side={'top'}
-        text={bind_text}
-        className={'max-w-xs leading-relaxed'}
-      />
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-git-hint" · part
- * shadcn:tooltip · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_git_hint = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_git_hint() {
-    return (
-      <Part_shadcn_tooltip delayDuration={150}>
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_git_hint_trigger />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_git_hint_content />
-      </Part_shadcn_tooltip>
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-git-heading" · part
- * shadcn:stack · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_git_heading = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_git_heading() {
-    return (
-      <Part_shadcn_stack direction={'row'} gap={'1'} align={'center'}>
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_git_label />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_git_hint />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-git-name" · part
- * shadcn:input · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_git_name = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_git_name(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const bind_value = (item as any)?.['name']
-    const bind_placeholder = (useDerive_workspace_wizard_view() as any)?.['gitKeyExample']
-    const attr_aria_label = (item as any)?.['nameLabel']
-    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        try {
-          store_ui.patch([
-            {
-              op: 'merge',
-              path: 'wizardGitConfig',
-              match: { key: (item as any)?.['key'] },
-              value: { name: detail }
-            }
-          ] as any)
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [item, itemIndex]
-    )
-    return (
-      <Part_shadcn_input
-        value={bind_value}
-        placeholder={bind_placeholder}
-        attrs={attrs}
-        className={'h-9'}
-        onChange={onChange}
-      />
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-git-value" · part
- * shadcn:input · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_git_value = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_git_value(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const bind_value = (item as any)?.['value']
-    const bind_placeholder = (useDerive_workspace_wizard_view() as any)?.['gitValueExample']
-    const attr_aria_label = (item as any)?.['valueLabel']
-    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        try {
-          store_ui.patch([
-            {
-              op: 'merge',
-              path: 'wizardGitConfig',
-              match: { key: (item as any)?.['key'] },
-              value: { value: detail }
-            }
-          ] as any)
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [item, itemIndex]
-    )
-    return (
-      <Part_shadcn_input
-        value={bind_value}
-        placeholder={bind_placeholder}
-        attrs={attrs}
-        className={'h-9'}
-        onChange={onChange}
-      />
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-git-remove" · part
- * shadcn:button · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_git_remove = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_git_remove(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const attr_aria_label = (item as any)?.['removeLabel']
-    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-    const onPress = useCallback(
-      async (_detail?: unknown) => {
-        try {
-          store_ui.patch([
-            { op: 'remove', path: 'wizardGitConfig', match: { key: (item as any)?.['key'] } }
-          ] as any)
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [item, itemIndex]
-    )
-    return (
-      <Part_shadcn_button
-        variant={'ghost'}
-        size={'icon'}
-        icon={'trash'}
-        attrs={attrs}
-        className={'size-9 text-[var(--text-3)]'}
-        onPress={onPress}
-      />
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-git-row-cells" · part
- * shadcn:stack · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_git_row_cells = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_git_row_cells(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_stack
-        direction={'row'}
-        gap={'2'}
-        className={'grid grid-cols-[1fr_1fr_auto] items-center gap-2'}
-      >
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_git_name
-          item={item}
-          itemIndex={itemIndex}
-        />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_git_value
-          item={item}
-          itemIndex={itemIndex}
-        />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_git_remove
-          item={item}
-          itemIndex={itemIndex}
-        />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-git-row-error" · part
- * shadcn:text · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_git_row_error = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_git_row_error(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const bind_text = (item as any)?.['error']
-    if (!(item as any)?.['hasError']) return null
-    return <Part_shadcn_text text={bind_text} className={'text-xs text-[var(--danger)]'} />
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-git-row" · part shadcn:stack
- * · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_git_row = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_git_row(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_stack direction={'column'} gap={'1'}>
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_git_row_cells
-          item={item}
-          itemIndex={itemIndex}
-        />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_git_row_error
-          item={item}
-          itemIndex={itemIndex}
-        />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-git-rows" · part
- * shadcn:stack · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_git_rows = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_git_rows() {
-    const tplRows = (useDerive_wizard_config_view() as any)?.['gitRows']
-    return (
-      <Part_shadcn_stack direction={'column'} gap={'2'}>
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_console_layout_shell__shell_create_project_dialog__create_proj_git_row
-            key={String((item as any)?.['key'] ?? itemIndex)}
-            item={item}
-            itemIndex={itemIndex}
-          />
-        ))}
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-create-project-dialog__create-proj-git-add" · part
- * shadcn:button · pages/console-layout.json
- */
-const Node_console_layout_shell__shell_create_project_dialog__create_proj_git_add = memo(
-  function Node_console_layout_shell__shell_create_project_dialog__create_proj_git_add() {
-    const t = useT(i18n)
-    const stepVal_0 = (useDerive_wizard_config_view() as any)?.['nextRowKey']
-    const onPress = useCallback(
-      async (_detail?: unknown) => {
-        try {
-          store_ui.patch([
-            {
-              op: 'insert',
-              path: 'wizardGitConfig',
-              at: 'end',
-              value: { key: stepVal_0, name: '', value: '' }
-            }
-          ] as any)
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [stepVal_0]
-    )
-    return (
-      <Part_shadcn_button
-        variant={'outline'}
-        size={'sm'}
-        icon={'plus'}
-        label={t('console:wizard.addGitSetting')}
-        testId={'create-proj-git-add'}
-        className={'justify-self-start'}
-        onPress={onPress}
-      />
-    )
-  }
-)
-
-/**
  * Node "console-layout-shell__shell-create-project-dialog__wizard-step-5-pane" · part
  * shadcn:stepper-panel · pages/console-layout.json
  */
@@ -6000,14 +8524,8 @@ const Node_console_layout_shell__shell_create_project_dialog__wizard_step_5_pane
     if (!cond_0) return null
     return (
       <Part_shadcn_stepper_panel step={5} testId={'wizard-step-5-pane'} className={'grid gap-4'}>
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_repo />
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_repo_fields />
         <Node_console_layout_shell__shell_create_project_dialog__create_proj_custom_script />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_heading />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_rows />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_registry_add />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_git_heading />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_git_rows />
-        <Node_console_layout_shell__shell_create_project_dialog__create_proj_git_add />
       </Part_shadcn_stepper_panel>
     )
   }

@@ -281,7 +281,8 @@ async function assertInventoryMechanicalChecks(
       isVisible
     )) {
       const radius = getComputedStyle(btn).borderRadius
-      if (radius !== '' && !allowedRadii.has(radius) && !radius.includes('999')) {
+      // A pill radius (999px, or Tailwind's full radius computed as a huge pixel value) is allowed.
+      if (radius !== '' && !allowedRadii.has(radius) && !(Number.parseFloat(radius) >= 999)) {
         disallowedRadiusCount += 1
       }
     }
@@ -333,9 +334,11 @@ async function assertInventoryMechanicalChecks(
       }
     }
 
+    // Switches are exempt: their visible track is short, but their hit area extends past it. So is
+    // the hidden checkbox a switch mirrors for native form posts.
     const controls = Array.from(
       document.querySelectorAll<HTMLElement>(
-        '[data-console-region="main"] button:not(.ts-seg-btn):not(.ts-seg-ctl button):not([data-testid="project-graph-map-3d"] button), [data-console-region="main"] .ts-seg-ctl, [data-console-region="main"] input, .ts-auth-card button, .ts-auth-card input, .ts-dialog button:not(.ts-seg-ctl button), .ts-dialog .ts-seg-ctl, .ts-dialog input'
+        '[data-console-region="main"] button:not(.ts-seg-btn):not([role="switch"]):not(.ts-seg-ctl button):not([data-testid="project-graph-map-3d"] button), [data-console-region="main"] .ts-seg-ctl, [data-console-region="main"] input:not([aria-hidden="true"]), .ts-auth-card button, .ts-auth-card input, .ts-dialog button:not(.ts-seg-ctl button):not([role="switch"]), .ts-dialog .ts-seg-ctl, .ts-dialog input:not([aria-hidden="true"])'
       )
     ).filter(isVisible)
     let minControlHeight = 999

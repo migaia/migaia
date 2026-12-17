@@ -16,7 +16,7 @@ function trimmed(value: unknown): string {
 }
 
 /** Npm scope without or with its `@`, as the service accepts it. */
-const SCOPE_PATTERN = /^@?[a-z0-9~][a-z0-9._~-]*$/
+export const NPM_SCOPE_PATTERN = /^@?[a-z0-9~][a-z0-9._~-]*$/
 
 /** Environment variable name, as the service accepts it for a registry token. */
 const ENV_NAME_PATTERN = /^[A-Z_][A-Z0-9_]*$/
@@ -58,7 +58,7 @@ export function registryRowErrors(rows: readonly IRegistryRow[]): readonly IRowP
     const token = trimmed(row.tokenEnv)
     if (url === '' && scope === '' && token === '') return ''
     if (!isHttpUrl(url)) return 'wizard.registryUrlInvalid'
-    if (scope !== '' && !SCOPE_PATTERN.test(scope)) return 'wizard.registryScopeInvalid'
+    if (scope !== '' && !NPM_SCOPE_PATTERN.test(scope)) return 'wizard.registryScopeInvalid'
     if (token !== '' && !ENV_NAME_PATTERN.test(token)) return 'wizard.registryTokenInvalid'
     if (seen.has(scope)) return 'wizard.registryDuplicate'
     seen.add(scope)

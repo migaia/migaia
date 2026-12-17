@@ -10,6 +10,7 @@ import {
   read_catalog_presets,
   read_catalog_governance,
   read_catalog_materials,
+  read_catalog_monorepoFiles,
   read_catalog_builds,
   read_catalog_outbox,
   read_catalog_sessions,
@@ -78,6 +79,10 @@ export function bootApp(): void {
     statusField: 'materialsStatus',
     skipOnErrorResult: true
   })
+  mirrorResourceRead(store_catalog, read_catalog_monorepoFiles, {
+    field: 'monorepoFiles',
+    skipOnErrorResult: true
+  })
   mirrorResourceRead(store_catalog, read_catalog_builds, {
     field: 'builds',
     statusField: 'buildsStatus',
@@ -137,6 +142,7 @@ export function bootApp(): void {
         presets: read_catalog_presets,
         governance: read_catalog_governance,
         materials: read_catalog_materials,
+        monorepoFiles: read_catalog_monorepoFiles,
         builds: read_catalog_builds,
         outbox: read_catalog_outbox,
         sessions: read_catalog_sessions,

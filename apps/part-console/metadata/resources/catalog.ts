@@ -428,6 +428,29 @@ export async function fetchGovernanceAssets(params?: {
   )
 }
 
+/**
+ * Root files of the open workspace when it is a monorepo root (`GET …/w/:workspace/monorepo`),
+ * rendered by the service from the workspace settings; empty for a plain workspace.
+ */
+export async function fetchMonorepoFiles(params?: {
+  readonly tenant?: string
+  readonly workspace?: string
+}): Promise<readonly unknown[]> {
+  /** Fallback route coordinates. */
+  const coords = routeCoords()
+  /** Resolved tenant and workspace ids. */
+  const tenant = params?.tenant || coords.tenant || ''
+  const workspace = params?.workspace || coords.workspace || ''
+  if (tenant === '' || workspace === '') return []
+  /** Service answer. */
+  const res = await fetch(
+    `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/monorepo`,
+    { method: 'GET', headers: { accept: 'application/json' } }
+  ).catch(() => undefined)
+  if (res === undefined || !res.ok) return []
+  return unwrapArrayField(await res.json().catch(() => undefined), 'files')
+}
+
 /** Lists materials and shared libraries grouped by scope (`material.list`). */
 export async function fetchMaterials(params?: {
   readonly tenant?: string
@@ -827,6 +850,7 @@ export default defineResource({
     presets: 'fetchPresets',
     governance: 'fetchGovernanceAssets',
     materials: 'fetchMaterials',
+    monorepoFiles: 'fetchMonorepoFiles',
     builds: 'fetchBuilds',
     outbox: 'fetchOutbox',
     sessions: 'fetchSessions',
@@ -852,6 +876,7 @@ export default defineResource({
     presets: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     governance: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     materials: { input: 'catalog-scope-query', output: 'catalog-list-result' },
+    monorepoFiles: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     builds: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     outbox: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     sessions: { input: 'catalog-scope-query', output: 'catalog-list-result' },
@@ -877,6 +902,7 @@ export default defineResource({
     'presets',
     'governance',
     'materials',
+    'monorepoFiles',
     'builds',
     'outbox',
     'sessions',

@@ -342,6 +342,97 @@
         ]
       },
       {
+        "id": "workspace-monorepo-panel",
+        "part": "shadcn:stack",
+        "className": "ts-panel",
+        "when": {
+          "derive": "workspace-monorepo-view",
+          "select": "isMonorepo"
+        },
+        "props": {
+          "direction": "column",
+          "gap": "2"
+        },
+        "children": [
+          {
+            "id": "workspace-monorepo-head",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "row",
+              "gap": "3",
+              "align": "center"
+            },
+            "children": [
+              {
+                "id": "workspace-monorepo-heading",
+                "part": "shadcn:text",
+                "className": "console-section-title",
+                "props": {
+                  "text": {
+                    "$t": "console:workspace.monorepoFilesTitle"
+                  }
+                }
+              },
+              {
+                "id": "workspace-monorepo-badge",
+                "part": "shadcn:text",
+                "className": "ts-mono inline-flex w-fit rounded-full border border-[var(--line-soft)] px-2.5 py-0.5 text-xs",
+                "data": {
+                  "testid": "workspace-monorepo-badge"
+                },
+                "bind": {
+                  "text": {
+                    "derive": "workspace-monorepo-view",
+                    "select": "badgeText"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "workspace-monorepo-desc",
+            "part": "shadcn:text",
+            "className": "ts-page-sub",
+            "props": {
+              "text": {
+                "$t": "console:workspace.monorepoFilesDesc"
+              }
+            }
+          },
+          {
+            "id": "workspace-monorepo-files",
+            "part": "shadcn:stack",
+            "className": "flex flex-wrap gap-2",
+            "data": {
+              "testid": "workspace-monorepo-files"
+            },
+            "props": {
+              "direction": "row",
+              "gap": "2"
+            },
+            "template": {
+              "rows": {
+                "derive": "workspace-monorepo-view",
+                "select": "files"
+              },
+              "itemKey": "path"
+            },
+            "children": [
+              {
+                "id": "workspace-monorepo-file",
+                "part": "shadcn:text",
+                "className": "ts-mono rounded-md border border-[var(--line-soft)] px-2 py-1 text-xs",
+                "bind": {
+                  "text": {
+                    "$item": "path"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "workspace-shelved-panel",
         "part": "shadcn:stack",
         "className": "ts-panel",

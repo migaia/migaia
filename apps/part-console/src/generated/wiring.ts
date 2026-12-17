@@ -29,6 +29,7 @@ import {
   fetchPresets as op_catalog_presets,
   fetchGovernanceAssets as op_catalog_governance,
   fetchMaterials as op_catalog_materials,
+  fetchMonorepoFiles as op_catalog_monorepoFiles,
   fetchBuilds as op_catalog_builds,
   fetchOutbox as op_catalog_outbox,
   fetchSessions as op_catalog_sessions,
@@ -48,6 +49,7 @@ import { computeShellView as compute_shell_view } from '../../metadata/derives/s
 import { useSelect } from '@migaia/part-plugin-react/runtime'
 import { computeHomeView as compute_home_view } from '../../metadata/derives/home-view.ts'
 import { computeWorkspaceView as compute_workspace_view } from '../../metadata/derives/workspace-view.ts'
+import { computeWorkspaceMonorepoView as compute_workspace_monorepo_view } from '../../metadata/derives/workspace-monorepo-view.ts'
 import { computeAccountView as compute_account_view } from '../../metadata/derives/account-view.ts'
 import { computeMembersOutboxView as compute_members_outbox_view } from '../../metadata/derives/members-outbox-view.ts'
 import { computeProjectView as compute_project_view } from '../../metadata/derives/project-view.ts'
@@ -67,6 +69,7 @@ import { computeAssetsView as compute_assets_view } from '../../metadata/derives
 import { computeWorkspaceWizardView as compute_workspace_wizard_view } from '../../metadata/derives/workspace-wizard-view.ts'
 import { computeShellNavView as compute_shell_nav_view } from '../../metadata/derives/shell-nav-view.ts'
 import { computeCommandPaletteView as compute_command_palette_view } from '../../metadata/derives/command-palette-view.ts'
+import { computeWorkspaceCreateView as compute_workspace_create_view } from '../../metadata/derives/workspace-create-view.ts'
 import { computeGovernanceView as compute_governance_view } from '../../metadata/derives/governance-view.ts'
 import { computeNewProjectDraft as compute_new_project_draft } from '../../metadata/derives/new-project-draft.ts'
 import { computeGovernanceEditorView as compute_governance_editor_view } from '../../metadata/derives/governance-editor-view.ts'
@@ -214,6 +217,9 @@ export const read_catalog_governance = new ResourceRead('catalog.governance', (o
 export const read_catalog_materials = new ResourceRead('catalog.materials', (opCtx) =>
   callReadOp(op_catalog_materials, opCtx)
 )
+export const read_catalog_monorepoFiles = new ResourceRead('catalog.monorepoFiles', (opCtx) =>
+  callReadOp(op_catalog_monorepoFiles, opCtx)
+)
 export const read_catalog_builds = new ResourceRead('catalog.builds', (opCtx) =>
   callReadOp(op_catalog_builds, opCtx)
 )
@@ -254,6 +260,7 @@ export const resource_catalog = {
   presets: () => callReadOp(op_catalog_presets, createOpContext()),
   governance: () => callReadOp(op_catalog_governance, createOpContext()),
   materials: () => callReadOp(op_catalog_materials, createOpContext()),
+  monorepoFiles: () => callReadOp(op_catalog_monorepoFiles, createOpContext()),
   builds: () => callReadOp(op_catalog_builds, createOpContext()),
   outbox: () => callReadOp(op_catalog_outbox, createOpContext()),
   sessions: () => callReadOp(op_catalog_sessions, createOpContext()),
@@ -276,6 +283,7 @@ export const resource_catalog = {
         read_catalog_presets,
         read_catalog_governance,
         read_catalog_materials,
+        read_catalog_monorepoFiles,
         read_catalog_builds,
         read_catalog_outbox,
         read_catalog_sessions,
@@ -302,6 +310,7 @@ export const resource_catalog = {
         read_catalog_presets,
         read_catalog_governance,
         read_catalog_materials,
+        read_catalog_monorepoFiles,
         read_catalog_builds,
         read_catalog_outbox,
         read_catalog_sessions,
@@ -331,6 +340,7 @@ export const resource_catalog = {
         read_catalog_presets,
         read_catalog_governance,
         read_catalog_materials,
+        read_catalog_monorepoFiles,
         read_catalog_builds,
         read_catalog_outbox,
         read_catalog_sessions,
@@ -377,6 +387,7 @@ export const resource_catalog = {
         read_catalog_presets,
         read_catalog_governance,
         read_catalog_materials,
+        read_catalog_monorepoFiles,
         read_catalog_builds,
         read_catalog_outbox,
         read_catalog_sessions,
@@ -401,6 +412,7 @@ export const resource_catalog = {
     read_catalog_presets.abort()
     read_catalog_governance.abort()
     read_catalog_materials.abort()
+    read_catalog_monorepoFiles.abort()
     read_catalog_builds.abort()
     read_catalog_outbox.abort()
     read_catalog_sessions.abort()
@@ -476,6 +488,21 @@ export function useDerive_workspace_view(params?: Readonly<Record<string, unknow
             params
           ),
     [read_session, read_ui, read_catalog, params]
+  )
+}
+const sharedDerive_workspace_monorepo_view = new SharedDeriveResult()
+export function useDerive_workspace_monorepo_view(params?: Readonly<Record<string, unknown>>) {
+  const read_catalog = useSelect(store_catalog, selectIdentity)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_workspace_monorepo_view.read(
+            [read_catalog],
+            { catalog: read_catalog },
+            compute_workspace_monorepo_view as any
+          )
+        : (compute_workspace_monorepo_view as any)({ catalog: read_catalog }, params),
+    [read_catalog, params]
   )
 }
 const sharedDerive_account_view = new SharedDeriveResult()
@@ -847,6 +874,27 @@ export function useDerive_command_palette_view(params?: Readonly<Record<string, 
     [read_session, read_ui, read_catalog, params]
   )
 }
+const sharedDerive_workspace_create_view = new SharedDeriveResult()
+export function useDerive_workspace_create_view(params?: Readonly<Record<string, unknown>>) {
+  const read_session = useSelect(store_session, selectIdentity)
+  const read_ui = useSelect(store_ui, selectIdentity)
+  const ctxStore_forms = useStore_forms()
+  const read_forms = useSelect(ctxStore_forms, selectIdentity)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_workspace_create_view.read(
+            [read_session, read_ui, read_forms],
+            { session: read_session, ui: read_ui, forms: read_forms },
+            compute_workspace_create_view as any
+          )
+        : (compute_workspace_create_view as any)(
+            { session: read_session, ui: read_ui, forms: read_forms },
+            params
+          ),
+    [read_session, read_ui, read_forms, params]
+  )
+}
 const sharedDerive_governance_view = new SharedDeriveResult()
 export function useDerive_governance_view(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
@@ -1108,6 +1156,44 @@ export function createForm_catalog_list_result<
 >(options?: Record<string, unknown>): FormRuntime<T> {
   return new FormRuntime<T>('catalog-list-result', model_catalog_list_result, {
     ...modelOptions_catalog_list_result,
+    ...options
+  } as any)
+}
+export const model_workspace_root = {
+  kind: 'model',
+  fields: {
+    newProjectPackageManager: {
+      type: 'enum',
+      label: 'console:project.packageManagerLabel',
+      default: 'pnpm',
+      required: true,
+      options: ['pnpm', 'npm', 'bun', 'aube']
+    },
+    newProjectLint: { type: 'boolean', label: 'console:project.toolsLabel', default: true },
+    newProjectFormat: { type: 'boolean', label: 'console:project.toolsLabel', default: true },
+    newProjectBunCheck: { type: 'boolean', label: 'console:project.toolsLabel', default: true },
+    newProjectRepoUrl: { type: 'string', label: 'console:project.repoLabel', default: '' }
+  }
+} as const
+export const modelOptions_workspace_root = {} as const
+export function createForm_workspace_root<
+  T extends Readonly<Record<string, unknown>> = Record<string, unknown>
+>(options?: Record<string, unknown>): FormRuntime<T> {
+  return new FormRuntime<T>('workspace-root', model_workspace_root, {
+    ...modelOptions_workspace_root,
+    ...options
+  } as any)
+}
+export const model_new_workspace_submit = {
+  kind: 'model',
+  fields: { values: { type: 'object', label: 'Monorepo root values' } }
+} as const
+export const modelOptions_new_workspace_submit = {} as const
+export function createForm_new_workspace_submit<
+  T extends Readonly<Record<string, unknown>> = Record<string, unknown>
+>(options?: Record<string, unknown>): FormRuntime<T> {
+  return new FormRuntime<T>('new-workspace-submit', model_new_workspace_submit, {
+    ...modelOptions_new_workspace_submit,
     ...options
   } as any)
 }

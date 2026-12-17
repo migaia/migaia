@@ -30,6 +30,10 @@ export const initialUi = {
    */
   newProjectKind: 'app',
   createProjStep: 1,
+  /** Step of the new-workspace dialog: 1 basics, then 2 toolchain and 3 repository for a monorepo. */
+  createWsStep: 1,
+  /** Error under the npm scope field of the new-workspace dialog. */
+  dialogScopeError: '',
   /** Path-alias rows of the new-project wizard (`IAliasRow`), edited with store patches. */
   wizardAliases: INITIAL_ALIAS_ROWS as readonly IAliasRow[],
   /** Package-registry rows of the new-project wizard (`IRegistryRow`). */

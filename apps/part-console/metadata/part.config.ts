@@ -73,6 +73,12 @@ export default defineProjectConfig({
         skipOnErrorResult: true
       },
       {
+        resource: 'catalog.monorepoFiles',
+        store: 'catalog',
+        field: 'monorepoFiles',
+        skipOnErrorResult: true
+      },
+      {
         resource: 'catalog.builds',
         store: 'catalog',
         field: 'builds',

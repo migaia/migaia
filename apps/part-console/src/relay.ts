@@ -27,6 +27,7 @@ const WHITELIST: readonly IRoute[] = [
   { methods: ['GET'], pattern: ['t', ':t', 'commands'] },
   { methods: ['POST'], pattern: ['t', ':t', 'w', ':w', 'cmd', ':n'] },
   { methods: ['GET'], pattern: ['t', ':t', 'w', ':w', 'commands'] },
+  { methods: ['GET'], pattern: ['t', ':t', 'w', ':w', 'monorepo'] },
   { methods: ['POST'], pattern: ['t', ':t', 'w', ':w', 'p', ':p', 'cmd', ':n'] },
   { methods: ['PUT'], pattern: ['me', 'avatar', ':h'] },
   { methods: ['GET'], pattern: ['avatars', ':u', ':h'] },

@@ -393,6 +393,15 @@ export const consoleMessages = {
     'workspace.subtitle': '管理当前工作空间的项目、预设与发布',
     'workspace.nameRequired': '请输入工作空间名称',
     'workspace.slugInvalid': '工作空间标识仅支持小写字母、数字和连字符',
+    'workspace.monorepoDesc':
+      '开启后，空间内的项目都是同一仓库下的包，共用作用域、工具链和仓库配置；创建后不能更改',
+    'workspace.scopeLabel': '包作用域',
+    'workspace.scopeExample': '例如：{scope}',
+    'workspace.scopeInvalid': '作用域只能包含小写字母、数字和 - . _ ~',
+    'workspace.stepToolchainDesc': '空间内所有包共用的包管理器和代码工具。',
+    'workspace.stepRepoDesc': '仓库地址、私有源和 Git 配置，写在根目录，所有包共用。',
+    'workspace.monorepoFilesTitle': '根目录文件',
+    'workspace.monorepoFilesDesc': '按空间设置生成，空间内的包都从这里继承工具链。',
     'workspace.emptyProjects': '当前工作空间暂无项目，基于预设新建第一个项目以开始编辑与发布。',
     'project.newBtn': '新建项目',
     'project.packageManagerLabel': '包管理器',
@@ -1259,6 +1268,17 @@ export const consoleMessages = {
     'workspace.subtitle': 'Manage projects, presets, and releases in this workspace',
     'workspace.nameRequired': 'Enter a workspace name',
     'workspace.slugInvalid': 'Workspace identifier must use lowercase letters, digits, and hyphens',
+    'workspace.monorepoDesc':
+      'Projects here become packages of one repository and share its scope, toolchain and repository settings. This cannot change later',
+    'workspace.scopeLabel': 'Package scope',
+    'workspace.scopeExample': 'e.g. {scope}',
+    'workspace.scopeInvalid': 'A scope holds lowercase letters, digits and - . _ ~ only',
+    'workspace.stepToolchainDesc': 'The package manager and code tools every package here shares.',
+    'workspace.stepRepoDesc':
+      'Repository, private registries and git settings, written at the root for every package.',
+    'workspace.monorepoFilesTitle': 'Root files',
+    'workspace.monorepoFilesDesc':
+      'Rendered from the workspace settings; every package here inherits its toolchain from them.',
     'workspace.emptyProjects':
       'No projects in this workspace yet. Create your first project from a preset to begin.',
     'project.newBtn': 'New project',

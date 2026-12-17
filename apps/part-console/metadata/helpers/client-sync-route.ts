@@ -69,7 +69,10 @@ export function runConsoleRouteSync(
       .orgSummary({ tenant: activeTenant })
       .then((s) => s !== null && stores.catalog.setField('orgSummary', s))
   }
-  if (coords.workspace !== '') void readers.materials?.refetch()
+  if (coords.workspace !== '') {
+    void readers.materials?.refetch()
+    void readers.monorepoFiles?.refetch()
+  }
   if (coords.project !== '') {
     refreshProjectScope(coords, stores.catalog, readers, fetchers)
   } else {

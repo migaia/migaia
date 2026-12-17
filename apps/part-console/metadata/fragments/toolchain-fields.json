@@ -1,0 +1,659 @@
+{
+  "id": "toolchain-fields",
+  "root": {
+    "id": "toolchain-fields-root",
+    "part": "shadcn:stack",
+    "className": "grid gap-4",
+    "props": {
+      "gap": "0"
+    },
+    "children": [
+      {
+        "id": "create-proj-pm-label",
+        "part": "shadcn:text",
+        "className": "text-xs font-semibold text-[var(--text-2)]",
+        "props": {
+          "text": {
+            "$t": "console:project.packageManagerLabel"
+          }
+        }
+      },
+      {
+        "id": "create-proj-pm",
+        "part": "shadcn:segmented",
+        "props": {
+          "ariaLabel": {
+            "$t": "console:project.packageManagerLabel"
+          }
+        },
+        "template": {
+          "rows": {
+            "derive": "workspace-wizard-view",
+            "select": "packageManagerOptions"
+          },
+          "itemKey": "id"
+        },
+        "children": [
+          {
+            "id": "create-proj-pm-segment",
+            "part": "shadcn:segment",
+            "bind": {
+              "value": {
+                "$item": "id"
+              },
+              "text": {
+                "$item": "label"
+              }
+            }
+          }
+        ],
+        "field": "newProjectPackageManager"
+      },
+      {
+        "id": "create-proj-tools-heading",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "row",
+          "gap": "1",
+          "align": "center"
+        },
+        "children": [
+          {
+            "id": "create-proj-tools-label",
+            "part": "shadcn:text",
+            "className": "text-xs font-semibold text-[var(--text-2)]",
+            "props": {
+              "text": {
+                "$t": "console:project.toolsLabel"
+              }
+            }
+          },
+          {
+            "id": "create-proj-tools-hint",
+            "part": "shadcn:tooltip",
+            "props": {
+              "delayDuration": 150
+            },
+            "children": [
+              {
+                "id": "create-proj-tools-hint-trigger",
+                "part": "shadcn:tooltip-trigger",
+                "props": {},
+                "children": [
+                  {
+                    "id": "create-proj-tools-hint-btn",
+                    "part": "shadcn:button",
+                    "props": {
+                      "variant": "ghost",
+                      "size": "icon",
+                      "icon": "info",
+                      "testId": "create-proj-tools-hint-btn"
+                    },
+                    "aria": {
+                      "label": {
+                        "$t": "console:wizard.toolsHint"
+                      }
+                    },
+                    "className": "size-6 text-[var(--text-3)] [&_svg]:size-3.5"
+                  }
+                ]
+              },
+              {
+                "id": "create-proj-tools-hint-content",
+                "part": "shadcn:tooltip-content",
+                "props": {
+                  "side": "top"
+                },
+                "className": "max-w-xs leading-relaxed",
+                "bind": {
+                  "text": {
+                    "derive": "wizard-config-view",
+                    "select": "toolsHintText"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "create-proj-lint-row",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "row",
+          "gap": "3",
+          "align": "center"
+        },
+        "children": [
+          {
+            "id": "create-proj-lint",
+            "part": "shadcn:switch",
+            "aria": {
+              "label": {
+                "derive": "workspace-wizard-view",
+                "select": "lintTool"
+              }
+            },
+            "field": "newProjectLint"
+          },
+          {
+            "id": "create-proj-lint-text",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "column",
+              "gap": "0"
+            },
+            "children": [
+              {
+                "id": "create-proj-lint-name",
+                "part": "shadcn:text",
+                "className": "text-sm font-medium",
+                "props": {},
+                "bind": {
+                  "text": {
+                    "derive": "workspace-wizard-view",
+                    "select": "lintTool"
+                  }
+                }
+              },
+              {
+                "id": "create-proj-lint-desc",
+                "part": "shadcn:text",
+                "className": "text-xs text-[var(--text-3)]",
+                "props": {
+                  "text": {
+                    "$t": "console:project.lintDesc"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "create-proj-format-row",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "row",
+          "gap": "3",
+          "align": "center"
+        },
+        "children": [
+          {
+            "id": "create-proj-format",
+            "part": "shadcn:switch",
+            "aria": {
+              "label": {
+                "derive": "workspace-wizard-view",
+                "select": "formatTool"
+              }
+            },
+            "field": "newProjectFormat"
+          },
+          {
+            "id": "create-proj-format-text",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "column",
+              "gap": "0"
+            },
+            "children": [
+              {
+                "id": "create-proj-format-name",
+                "part": "shadcn:text",
+                "className": "text-sm font-medium",
+                "props": {},
+                "bind": {
+                  "text": {
+                    "derive": "workspace-wizard-view",
+                    "select": "formatTool"
+                  }
+                }
+              },
+              {
+                "id": "create-proj-format-desc",
+                "part": "shadcn:text",
+                "className": "text-xs text-[var(--text-3)]",
+                "props": {
+                  "text": {
+                    "$t": "console:project.formatDesc"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "when": {
+          "derive": "new-project-draft",
+          "select": "notBun",
+          "params": {
+            "packageManager": {
+              "$field": "newProjectPackageManager"
+            }
+          }
+        }
+      },
+      {
+        "id": "create-proj-bun-format-row",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "row",
+          "gap": "3",
+          "align": "center"
+        },
+        "children": [
+          {
+            "id": "create-proj-bun-format",
+            "part": "shadcn:switch",
+            "aria": {
+              "label": {
+                "derive": "workspace-wizard-view",
+                "select": "bunFormatTool"
+              }
+            },
+            "field": "newProjectFormat"
+          },
+          {
+            "id": "create-proj-bun-format-text",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "column",
+              "gap": "0"
+            },
+            "children": [
+              {
+                "id": "create-proj-bun-format-name",
+                "part": "shadcn:text",
+                "className": "text-sm font-medium",
+                "props": {},
+                "bind": {
+                  "text": {
+                    "derive": "workspace-wizard-view",
+                    "select": "bunFormatTool"
+                  }
+                }
+              },
+              {
+                "id": "create-proj-bun-format-desc",
+                "part": "shadcn:text",
+                "className": "text-xs text-[var(--text-3)]",
+                "props": {},
+                "bind": {
+                  "text": {
+                    "derive": "wizard-config-view",
+                    "select": "bunFormatDescText"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "when": {
+          "derive": "new-project-draft",
+          "select": "isBun",
+          "params": {
+            "packageManager": {
+              "$field": "newProjectPackageManager"
+            }
+          }
+        }
+      },
+      {
+        "id": "create-proj-bun-check-row",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "row",
+          "gap": "3",
+          "align": "center"
+        },
+        "children": [
+          {
+            "id": "create-proj-bun-check",
+            "part": "shadcn:switch",
+            "aria": {
+              "label": {
+                "derive": "workspace-wizard-view",
+                "select": "bunCheckTool"
+              }
+            },
+            "field": "newProjectBunCheck"
+          },
+          {
+            "id": "create-proj-bun-check-text",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "column",
+              "gap": "0"
+            },
+            "children": [
+              {
+                "id": "create-proj-bun-check-name",
+                "part": "shadcn:text",
+                "className": "text-sm font-medium",
+                "props": {},
+                "bind": {
+                  "text": {
+                    "derive": "workspace-wizard-view",
+                    "select": "bunCheckTool"
+                  }
+                }
+              },
+              {
+                "id": "create-proj-bun-check-desc",
+                "part": "shadcn:text",
+                "className": "text-xs text-[var(--text-3)]",
+                "props": {},
+                "bind": {
+                  "text": {
+                    "derive": "wizard-config-view",
+                    "select": "bunCheckDescText"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "when": {
+          "derive": "new-project-draft",
+          "select": "isBun",
+          "params": {
+            "packageManager": {
+              "$field": "newProjectPackageManager"
+            }
+          }
+        }
+      },
+      {
+        "id": "create-proj-alias-heading",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "row",
+          "gap": "1",
+          "align": "center"
+        },
+        "children": [
+          {
+            "id": "create-proj-alias-label",
+            "part": "shadcn:text",
+            "className": "text-xs font-semibold text-[var(--text-2)]",
+            "props": {},
+            "bind": {
+              "text": {
+                "derive": "wizard-config-view",
+                "select": "aliasLabelText"
+              }
+            }
+          },
+          {
+            "id": "create-proj-alias-hint",
+            "part": "shadcn:tooltip",
+            "props": {
+              "delayDuration": 150
+            },
+            "children": [
+              {
+                "id": "create-proj-alias-hint-trigger",
+                "part": "shadcn:tooltip-trigger",
+                "props": {},
+                "children": [
+                  {
+                    "id": "create-proj-alias-hint-btn",
+                    "part": "shadcn:button",
+                    "props": {
+                      "variant": "ghost",
+                      "size": "icon",
+                      "icon": "info",
+                      "testId": "create-proj-alias-hint-btn"
+                    },
+                    "aria": {
+                      "label": {
+                        "$t": "console:wizard.aliasHint"
+                      }
+                    },
+                    "className": "size-6 text-[var(--text-3)] [&_svg]:size-3.5"
+                  }
+                ]
+              },
+              {
+                "id": "create-proj-alias-hint-content",
+                "part": "shadcn:tooltip-content",
+                "props": {
+                  "side": "top"
+                },
+                "className": "max-w-xs leading-relaxed",
+                "bind": {
+                  "text": {
+                    "derive": "wizard-config-view",
+                    "select": "aliasHintText"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "create-proj-alias-rows",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "column",
+          "gap": "2"
+        },
+        "template": {
+          "rows": {
+            "derive": "wizard-config-view",
+            "select": "aliasRows"
+          },
+          "itemKey": "key"
+        },
+        "children": [
+          {
+            "id": "create-proj-alias-row",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "column",
+              "gap": "1"
+            },
+            "children": [
+              {
+                "id": "create-proj-alias-row-cells",
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "row",
+                  "gap": "2"
+                },
+                "className": "grid grid-cols-[1fr_1fr_auto] items-center gap-2",
+                "children": [
+                  {
+                    "id": "create-proj-alias-pattern",
+                    "part": "shadcn:input",
+                    "className": "h-9",
+                    "props": {},
+                    "bind": {
+                      "value": {
+                        "$item": "pattern"
+                      },
+                      "placeholder": {
+                        "derive": "workspace-wizard-view",
+                        "select": "aliasPatternExample"
+                      }
+                    },
+                    "aria": {
+                      "label": {
+                        "$item": "patternLabel"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "patch": {
+                              "store": "ui",
+                              "ops": [
+                                {
+                                  "op": "merge",
+                                  "path": "wizardAliases",
+                                  "match": {
+                                    "key": {
+                                      "$item": "key"
+                                    }
+                                  },
+                                  "value": {
+                                    "pattern": {
+                                      "$event": true
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "create-proj-alias-target",
+                    "part": "shadcn:input",
+                    "className": "h-9",
+                    "props": {},
+                    "bind": {
+                      "value": {
+                        "$item": "target"
+                      },
+                      "placeholder": {
+                        "derive": "workspace-wizard-view",
+                        "select": "aliasTargetExample"
+                      }
+                    },
+                    "aria": {
+                      "label": {
+                        "$item": "targetLabel"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "patch": {
+                              "store": "ui",
+                              "ops": [
+                                {
+                                  "op": "merge",
+                                  "path": "wizardAliases",
+                                  "match": {
+                                    "key": {
+                                      "$item": "key"
+                                    }
+                                  },
+                                  "value": {
+                                    "target": {
+                                      "$event": true
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "create-proj-alias-remove",
+                    "part": "shadcn:button",
+                    "props": {
+                      "variant": "ghost",
+                      "size": "icon",
+                      "icon": "trash"
+                    },
+                    "aria": {
+                      "label": {
+                        "$item": "removeLabel"
+                      }
+                    },
+                    "className": "size-9 text-[var(--text-3)]",
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "patch": {
+                              "store": "ui",
+                              "ops": [
+                                {
+                                  "op": "remove",
+                                  "path": "wizardAliases",
+                                  "match": {
+                                    "key": {
+                                      "$item": "key"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "create-proj-alias-row-error",
+                "part": "shadcn:text",
+                "when": {
+                  "$item": "hasError"
+                },
+                "className": "text-xs text-[var(--danger)]",
+                "bind": {
+                  "text": {
+                    "$item": "error"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "create-proj-alias-add",
+        "part": "shadcn:button",
+        "className": "justify-self-start",
+        "props": {
+          "variant": "outline",
+          "size": "sm",
+          "icon": "plus",
+          "label": {
+            "$t": "console:wizard.addAlias"
+          },
+          "testId": "create-proj-alias-add"
+        },
+        "on": {
+          "press": {
+            "steps": [
+              {
+                "patch": {
+                  "store": "ui",
+                  "ops": [
+                    {
+                      "op": "insert",
+                      "path": "wizardAliases",
+                      "at": "end",
+                      "value": {
+                        "key": {
+                          "derive": "wizard-config-view",
+                          "select": "nextRowKey"
+                        },
+                        "pattern": "",
+                        "target": ""
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

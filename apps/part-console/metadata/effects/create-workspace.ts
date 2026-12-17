@@ -8,6 +8,7 @@ import {
 } from '../helpers/action-utils.ts'
 import { sendInDialog } from '../helpers/dialog-send.ts'
 import { navigateTo, SLUG_PATTERN } from '../helpers/nav.ts'
+import { monorepoPayload } from '../helpers/scaffold-payload.ts'
 import { tConsole } from '../messages/console.ts'
 
 type ICtx = {
@@ -24,12 +25,16 @@ type ICtx = {
       }): Promise<unknown>
     }
   }
-  readonly detail?: Readonly<Record<string, unknown>>
+  /** Root settings the form engine validated, for a monorepo workspace. */
+  readonly detail?: { readonly values?: Readonly<Record<string, unknown>> }
   readonly raise?: (code: string, params?: Readonly<Record<string, unknown>>) => never
   readonly signal?: AbortSignal
 }
 
-/** Validates workspace slug and submits `org.createWorkspace`. */
+/**
+ * Validates the workspace slug and submits `org.createWorkspace`; a monorepo workspace also sends
+ * its root settings. Closes the dialog once the service accepts.
+ */
 export async function runCreateWorkspace(ctx: ICtx): Promise<void> {
   const s = ctx.stores.session.get()
   const f = ctx.stores.forms.get()
@@ -37,6 +42,11 @@ export async function runCreateWorkspace(ctx: ICtx): Promise<void> {
   const tenant = String(routeCoordsFromLocation().tenant || s.activeTenant || '')
   const wsId = String(f.newWorkspaceId ?? '').trim()
   const wsTitle = String(f.newWorkspaceTitle ?? '').trim()
+  /** Npm scope of a monorepo workspace: the typed one without its `@`, else the workspace id. */
+  const scope =
+    String(f.newWorkspaceScope ?? '')
+      .trim()
+      .replace(/^@+/, '') || wsId
   if (!SLUG_PATTERN.test(wsId)) {
     ctx.stores.ui.setField('dialogSlugError', tConsole(locale, 'workspace.slugInvalid'))
     return
@@ -46,10 +56,17 @@ export async function runCreateWorkspace(ctx: ICtx): Promise<void> {
     ctx.stores.ui,
     ctx.resources.catalog,
     `/api/t/${encodeURIComponent(tenant)}/cmd/org.createWorkspace`,
-    { id: wsId, title: wsTitle || wsId },
+    {
+      id: wsId,
+      title: wsTitle || wsId,
+      ...(f.newWorkspaceMonorepo === true
+        ? { monorepo: monorepoPayload(ctx.detail?.values ?? {}, ctx.stores.ui.get(), scope) }
+        : {})
+    },
     locale
   )
   if (res === undefined) return
+  ctx.stores.ui.setField('createWsOpen', false)
   ctx.stores.session.setField('activeWorkspace', wsId)
   if (tenant !== '') {
     navigateTo(`/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(wsId)}`, {
@@ -64,6 +81,6 @@ export default defineEffect({
   reads: ['session', 'forms', 'ui'],
   writes: ['session', 'ui'],
   resources: ['catalog'],
-  input: 'console-action-input',
+  input: 'new-workspace-submit',
   result: 'action-result'
 })

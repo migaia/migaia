@@ -13,6 +13,8 @@ export const initialCatalog = {
   presets: [] as readonly unknown[],
   governance: [] as readonly unknown[],
   materials: [] as readonly unknown[],
+  /** Root files of the open monorepo workspace (`{ path, text }`), empty for a plain one. */
+  monorepoFiles: [] as readonly unknown[],
   builds: [] as readonly unknown[],
   outbox: [] as readonly unknown[],
   sessions: [] as readonly unknown[],

@@ -1,4 +1,4 @@
-/** Request body of `project.applyScaffold` built from the new-project wizard. */
+/** Request bodies the new-project and new-workspace dialogs send for their toolchain settings. */
 import { defineHelper } from '@migaia/part-host'
 import { parseCustomScripts } from './action-utils.ts'
 import { toolchainPayload } from './wizard-config.ts'
@@ -47,6 +47,33 @@ function standalonePayload(
     ...(scope !== '' ? { packageScope: scope } : {}),
     ...(repository !== '' ? { repository } : {}),
     ...toolchainPayload(values, ui)
+  }
+}
+
+/**
+ * `monorepo` settings of `org.createWorkspace` from the root form's `values` and the shared `ui`
+ * rows: the scope, the toolchain, aliases as pattern and target rows, and the repository.
+ */
+export function monorepoPayload(
+  values: Readonly<Record<string, unknown>>,
+  ui: Readonly<Record<string, unknown>>,
+  scope: string
+): Record<string, unknown> {
+  /** Toolchain as a project scaffold sends it (aliases as a pattern-to-target map). */
+  const { pathAliases, ...tools } = toolchainPayload(values, ui)
+  /** Repository address. */
+  const repository = String(values.newProjectRepoUrl ?? '').trim()
+  return {
+    scope,
+    ...tools,
+    ...(pathAliases !== undefined
+      ? {
+          pathAliases: Object.entries(pathAliases as Record<string, string>).map(
+            ([pattern, target]) => ({ pattern, target })
+          )
+        }
+      : {}),
+    ...(repository !== '' ? { repository } : {})
   }
 }
 
