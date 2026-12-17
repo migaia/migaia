@@ -99,9 +99,11 @@ describe('monorepo workspace', () => {
 
     // Step 2: the toolchain every package shares.
     await page.locator('[data-testid="ws-step-2-pane"]').waitFor({ state: 'visible' })
-    await dialog.getByRole('button', { name: 'bun', exact: true }).click()
+    expect(await dialog.locator('[data-testid="tool-pm-npm"]').count()).toBe(0)
+    await dialog.locator('[data-testid="tool-pm-bun"]').click()
+    await dialog.locator('[data-testid="tool-check-bun"]').click()
     expect(
-      await dialog.getByRole('switch', { name: 'bun check' }).getAttribute('aria-checked')
+      await dialog.locator('[data-testid="tool-check-bun"]').getAttribute('aria-checked')
     ).toBe('true')
     await page.locator('[data-testid="ws-next-btn"]').click()
 

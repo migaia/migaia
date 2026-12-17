@@ -305,19 +305,24 @@ describe('no-seed click-only live journey (signup -> workspace -> project -> edi
     await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="wizard-step-2-pane"]').waitFor({ state: 'visible' })
     /**
-     * Step 3: toolchain. Choosing bun swaps oxfmt for bun's own formatter and adds bun check; the
-     * alias list grows with its add button, and its explanation sits behind an info icon.
+     * Step 3: toolchain. Each job takes one tool from a group of choice cards (no switches); bun's
+     * own formatter and type checker are offered once bun is the package manager. The alias list
+     * grows with its add button, and its explanation sits behind an info icon.
      */
     await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="wizard-step-3-pane"]').waitFor({ state: 'visible' })
-    await wizard.getByRole('button', { name: 'bun', exact: true }).click()
-    expect(await wizard.getByRole('switch', { name: 'oxfmt' }).count()).toBe(0)
-    expect(await wizard.getByRole('switch', { name: 'bun fmt' }).getAttribute('aria-checked')).toBe(
-      'true'
-    )
+    expect(await wizard.getByRole('switch').count()).toBe(0)
+    expect(await wizard.locator('[data-testid="tool-fmt-bun"]').isDisabled()).toBe(true)
+    await wizard.locator('[data-testid="tool-pm-bun"]').click()
+    await wizard.locator('[data-testid="tool-fmt-bun"]').click()
+    await wizard.locator('[data-testid="tool-check-bun"]').click()
+    for (const id of ['tool-pm-bun', 'tool-lint-oxlint', 'tool-fmt-bun', 'tool-check-bun'])
+      expect(await wizard.locator(`[data-testid="${id}"]`).getAttribute('aria-checked'), id).toBe(
+        'true'
+      )
     expect(
-      await wizard.getByRole('switch', { name: 'bun check' }).getAttribute('aria-checked')
-    ).toBe('true')
+      await wizard.locator('[data-testid="tool-fmt-oxfmt"]').getAttribute('aria-checked')
+    ).toBe('false')
     await wizard.getByRole('button', { name: '路径别名说明' }).hover()
     await page
       .getByRole('tooltip')
