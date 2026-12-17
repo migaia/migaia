@@ -133,7 +133,7 @@ describe('monorepo workspace', () => {
     expect(String(rootPkg.packageManager)).toMatch(/^bun@/)
     expect(rootPkg.repository).toEqual({ type: 'git', url: 'https://git.example/acme.git' })
     expect(root.files.find((file) => file.path === 'bunfig.toml')?.text).toContain(
-      '"@acme" = { url = "https://npm.acme.dev/"'
+      'registry = "https://npm.acme.dev/"'
     )
 
     // The workspace home shows the scope, the manager and the root files.

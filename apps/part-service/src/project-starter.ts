@@ -14,9 +14,9 @@ import {
 } from '@migaia/part-host'
 import type { IResolvedProjectAssetFile } from './governance.ts'
 import {
-  BUNFIG_FMT,
   GIT_INCLUDE_SCRIPT,
   renderGitConfig,
+  renderBunfig,
   renderNpmrc,
   type IProjectGitSetting,
   type IProjectRegistry
@@ -79,7 +79,13 @@ export function isProjectPackageManager(value: unknown): value is ProjectPackage
 export const NODE_ENGINE = '>=22.0.0'
 
 /** Oxlint and oxfmt versions written as dev dependencies; the platform's own lint and format. */
-const TOOL_VERSIONS = { oxlint: '^1.77.0', oxfmt: '^0.79.0' } as const
+const TOOL_VERSIONS = { oxlint: '^1.77.0', oxfmt: '^0.79.0', tsgolint: '^7.0.2009' } as const
+
+/**
+ * `typecheck` script when oxlint type-checks the project: `--type-check` reports the TypeScript
+ * compiler's diagnostics and needs type-aware linting, which runs through tsgolint.
+ */
+const OXLINT_TYPECHECK = 'oxlint --type-aware --type-check'
 
 /** `.oxlintrc.json` of a new project: TypeScript and React plugins, correctness rules as errors. */
 const OXLINT_CONFIG = {
@@ -141,7 +147,7 @@ export type IProjectScaffoldInput = {
   /** Formatter when `format` is on: oxfmt, or for a bun project bun's built-in `bun fmt`. */
   readonly formatter?: 'oxfmt' | 'bun'
   /** Type checker of the `typecheck` script: tsc, or for a bun project `bun check`. */
-  readonly typeChecker?: 'tsc' | 'bun'
+  readonly typeChecker?: 'tsc' | 'bun' | 'oxlint'
   /** Package registries written to `.npmrc`. */
   readonly registries?: readonly IProjectRegistry[]
   /** Git settings written to `.gitconfig`, which a `prepare` script includes. */
@@ -195,6 +201,8 @@ export function buildScaffoldTreeChanges(
     format: input.format ?? true,
     bunFormat: input.formatter === 'bun',
     bunCheck: input.typeChecker === 'bun',
+    oxlintCheck: input.typeChecker === 'oxlint',
+    bunConfig: manager === 'bun',
     gitInclude: !inMonorepo && (input.gitConfig?.length ?? 0) > 0
   }
   /** Repository of the manifest: the workspace's, at the package folder, in a monorepo. */
@@ -295,8 +303,9 @@ function repositoryOf(ref: IProjectRef, input: IProjectScaffoldInput) {
 }
 
 /**
- * Config files that sit at the root of a repository: lint and format configs, `.npmrc` and
- * `.gitconfig`. A standalone project carries them; a monorepo root renders them for its packages.
+ * Config files that sit at the root of a repository: lint and format configs, the registries
+ * (`bunfig.toml` for bun, `.npmrc` otherwise) and `.gitconfig`. A standalone project carries them;
+ * a monorepo root renders them for its packages.
  */
 export function rootConfigFiles(
   tools: IProjectTools,
@@ -306,9 +315,14 @@ export function rootConfigFiles(
   const out: ITreeChangeInput[] = []
   if (tools.lint) out.push(jsonFile('.oxlintrc.json', OXLINT_CONFIG))
   if (tools.format && !tools.bunFormat) out.push(jsonFile('.oxfmtrc.json', OXFMT_CONFIG))
-  if (tools.format && tools.bunFormat) out.push(treeFile('bunfig.toml', BUNFIG_FMT))
-  if (input.registries !== undefined && input.registries.length > 0)
-    out.push(treeFile('.npmrc', renderNpmrc(input.registries)))
+  /** Registries the root writes, when any. */
+  const registries =
+    input.registries !== undefined && input.registries.length > 0 ? input.registries : []
+  /** `bunfig.toml` text of a bun project: its registries and its formatter settings. */
+  const bunfig = tools.bunConfig ? renderBunfig(registries, tools.format && tools.bunFormat) : ''
+  if (bunfig !== '') out.push(treeFile('bunfig.toml', bunfig))
+  if (!tools.bunConfig && registries.length > 0)
+    out.push(treeFile('.npmrc', renderNpmrc(registries)))
   if (input.gitConfig !== undefined && input.gitConfig.length > 0)
     out.push(treeFile('.gitconfig', renderGitConfig(input.gitConfig)))
   return out
@@ -329,6 +343,10 @@ export type IProjectTools = {
   readonly bunFormat: boolean
   /** The `typecheck` script runs `bun check` instead of tsc. */
   readonly bunCheck: boolean
+  /** The `typecheck` script runs oxlint's type check (through tsgolint) instead of tsc. */
+  readonly oxlintCheck: boolean
+  /** Bun reads its settings, registries included, from `bunfig.toml` instead of `.npmrc`. */
+  readonly bunConfig: boolean
   /** A `prepare` script includes the project's `.gitconfig`. */
   readonly gitInclude: boolean
 }
@@ -337,7 +355,8 @@ export type IProjectTools = {
 export function toolDevDependencies(tools: IProjectTools): Record<string, string> {
   return {
     ...(tools.lint ? { oxlint: TOOL_VERSIONS.oxlint } : {}),
-    ...(tools.format && !tools.bunFormat ? { oxfmt: TOOL_VERSIONS.oxfmt } : {})
+    ...(tools.format && !tools.bunFormat ? { oxfmt: TOOL_VERSIONS.oxfmt } : {}),
+    ...(tools.oxlintCheck ? { 'oxlint-tsgolint': TOOL_VERSIONS.tsgolint } : {})
   }
 }
 
@@ -356,6 +375,7 @@ function toolScripts(
   if (!tools.format) delete out.fmt
   else if (tools.bunFormat) out.fmt = 'bun fmt src test'
   if (tools.bunCheck) out.typecheck = 'bun check'
+  if (tools.oxlintCheck) out.typecheck = OXLINT_TYPECHECK
   if (tools.gitInclude) out.prepare = GIT_INCLUDE_SCRIPT
   return out
 }

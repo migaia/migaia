@@ -35,15 +35,23 @@ export function readToolchain(
 }
 
 /**
- * Bun's formatter and type checker of a payload. Throws `COMMAND_INPUT_INVALID` for an unknown
- * tool, or for a bun tool in a project whose package manager is not bun.
+ * Formatter and type checker of a payload, one tool per job. Throws `COMMAND_INPUT_INVALID` for an
+ * unknown tool, for a bun tool in a project whose package manager is not bun, or for the oxlint
+ * type check in a project that does not lint with oxlint.
  */
 function readBunTools(payload: Readonly<Record<string, unknown>>): Partial<IProjectScaffoldInput> {
   const { formatter, typeChecker } = payload
   if (formatter !== undefined && formatter !== 'oxfmt' && formatter !== 'bun')
     throw inputIssue('formatter', OrgText.formatterInvalid)
-  if (typeChecker !== undefined && typeChecker !== 'tsc' && typeChecker !== 'bun')
+  if (
+    typeChecker !== undefined &&
+    typeChecker !== 'tsc' &&
+    typeChecker !== 'bun' &&
+    typeChecker !== 'oxlint'
+  )
     throw inputIssue('typeChecker', OrgText.typeCheckerInvalid)
+  if (typeChecker === 'oxlint' && payload.lint === false)
+    throw inputIssue('typeChecker', OrgText.oxlintCheckNeedsLint)
   if (payload.packageManager !== 'bun' && (formatter === 'bun' || typeChecker === 'bun'))
     throw inputIssue(formatter === 'bun' ? 'formatter' : 'typeChecker', OrgText.bunToolsNeedBun)
   return {
@@ -126,13 +134,16 @@ const ROOT_OWNED_KEYS = [
 
 /**
  * Checked monorepo settings of `org.createWorkspace`. Throws `COMMAND_INPUT_INVALID` for a scope
- * npm refuses, repeated alias patterns, or a toolchain a project scaffold would refuse.
+ * npm refuses, npm as the package manager, repeated alias patterns, or a toolchain a project
+ * scaffold would refuse.
  */
 export function readMonorepo(input: IWorkspaceMonorepoInput): IWorkspaceMonorepo {
   /** Scope without its `@`. */
   const scope = input.scope.trim().replace(/^@+/, '')
   if (!NPM_SCOPE_PATTERN.test(scope))
     throw inputIssue('monorepo.scope', OrgText.monorepoScopeInvalid)
+  if (input.packageManager === 'npm')
+    throw inputIssue('monorepo.packageManager', OrgText.monorepoManagerInvalid)
   /** Repository address, when given. */
   const repository = input.repository?.trim()
   return {

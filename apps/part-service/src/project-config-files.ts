@@ -97,6 +97,33 @@ function normalizedRegistryUrl(raw: unknown): string | undefined {
 }
 
 /**
+ * `bunfig.toml` text of a bun project: the default registry under `[install]`, scoped registries
+ * under `[install.scopes]` with a token read from the environment (`$NAME`), and the formatter
+ * settings when the project formats with `bun fmt`. Empty when there is nothing to write.
+ */
+export function renderBunfig(registries: readonly IProjectRegistry[], bunFormat: boolean): string {
+  /** File sections. */
+  const sections: string[] = []
+  /** Default registry, when given. */
+  const fallback = registries.find((registry) => registry.scope === undefined)
+  if (fallback !== undefined) sections.push(`[install]\nregistry = ${bunRegistryValue(fallback)}\n`)
+  /** Scoped registry lines. */
+  const scoped: string[] = []
+  for (const registry of registries)
+    if (registry.scope !== undefined)
+      scoped.push(`${JSON.stringify(registry.scope)} = ${bunRegistryValue(registry)}`)
+  if (scoped.length > 0) sections.push(`[install.scopes]\n${scoped.join('\n')}\n`)
+  if (bunFormat) sections.push(BUNFIG_FMT)
+  return sections.join('\n')
+}
+
+/** Bunfig value of one registry: its address, or an inline table with the token variable. */
+function bunRegistryValue(registry: IProjectRegistry): string {
+  if (registry.tokenEnv === undefined) return JSON.stringify(registry.url)
+  return `{ url = ${JSON.stringify(registry.url)}, token = "$${registry.tokenEnv}" }`
+}
+
+/**
  * `.npmrc` text of `registries`: one `registry=` line each (scoped ones as `@scope:registry=`) and,
  * for a token variable, the `_authToken` line that reads it from the environment.
  */

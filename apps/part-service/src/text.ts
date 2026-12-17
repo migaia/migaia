@@ -530,8 +530,21 @@ export const OrgText = {
   pathAliasesInvalid: 'pathAliases must map patterns to ./ targets inside the project',
   /** Input issue message when `project.applyScaffold` names a formatter other than oxfmt or bun. */
   formatterInvalid: 'formatter must be oxfmt or bun',
-  /** Input issue message when `project.applyScaffold` names a type checker other than tsc or bun. */
-  typeCheckerInvalid: 'typeChecker must be tsc or bun',
+  /**
+   * Input issue message when `project.applyScaffold` names a type checker other than tsc, bun or
+   * oxlint.
+   */
+  typeCheckerInvalid: 'typeChecker must be tsc, bun or oxlint',
+  /**
+   * Input issue message when oxlint is asked to type-check a project that does not lint with
+   * oxlint; the type check runs inside oxlint, so one tool serves both jobs or neither.
+   */
+  oxlintCheckNeedsLint: 'typeChecker oxlint needs lint',
+  /**
+   * Input issue message when a monorepo workspace names npm, which has no workspace protocol for
+   * packages that depend on each other; bun, pnpm and aube are offered.
+   */
+  monorepoManagerInvalid: 'a monorepo uses bun, pnpm or aube',
   /** Input issue message when bun fmt or bun check is asked for a project that does not use bun. */
   bunToolsNeedBun: 'bun fmt and bun check need packageManager bun',
   /**

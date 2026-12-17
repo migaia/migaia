@@ -43,6 +43,8 @@ function toolsOf(monorepo: IWorkspaceMonorepo): IProjectTools {
     format: toolchain.format ?? true,
     bunFormat: toolchain.formatter === 'bun',
     bunCheck: toolchain.typeChecker === 'bun',
+    oxlintCheck: toolchain.typeChecker === 'oxlint',
+    bunConfig: toolchain.packageManager === 'bun',
     gitInclude: (toolchain.gitConfig?.length ?? 0) > 0
   }
 }
