@@ -6,6 +6,7 @@
 import type { IModelConfig, IModelFieldSpec } from '@migaia/part-host'
 import type { IFormEmitCtx, IFormEmitter, IPartPlugin } from '@migaia/part-host'
 import { ident, spec } from '@migaia/part-host/emit'
+import { projectHasI18n } from '@migaia/part-plugin-react'
 
 /** Absolute path to the `form-rhf` runtime module. */
 const RUNTIME_PATH = '@migaia/part-plugin-form-rhf/runtime'
@@ -57,6 +58,40 @@ function mergeDependencies(
   return Object.keys(merged).length > 0 ? merged : undefined
 }
 
+/**
+ * Adds the options that make the resolver enforce the model like the built-in engine: the model
+ * config from `wiring.ts`, its field `validator` and form `validate` exports, and the app i18n
+ * runtime when the project has message catalogs (rule messages and message keys follow the page
+ * language).
+ */
+function emitModelRules(ctx: IFormEmitCtx, modelSpec: string, entries: string[]): void {
+  /** Relative import specifier of the generated `wiring.ts`. */
+  const wiringSpec = spec(ctx.file, ctx.wiringFile)
+  ctx.imports.add(wiringSpec, `model_${ctx.mid}`)
+  entries.push(`model: model_${ctx.mid}`)
+  /** Emitted field validator map entries (`field: alias`). */
+  const validatorEntries: string[] = []
+  for (const [fieldName, fieldSpec] of Object.entries(ctx.modelConfig.fields)) {
+    if (fieldSpec.validator === undefined) continue
+    /** Imported validator alias scoped to this model and field. */
+    const alias = `check_${ctx.mid}_${ident(fieldName)}`
+    ctx.imports.add(modelSpec, `${fieldSpec.validator} as ${alias}`)
+    validatorEntries.push(`${JSON.stringify(fieldName)}: ${alias}`)
+  }
+  if (validatorEntries.length > 0)
+    entries.push(`fieldValidators: { ${validatorEntries.join(', ')} }`)
+  if (ctx.modelConfig.validate !== undefined) {
+    /** Imported form validator alias scoped to this model. */
+    const alias = `checkForm_${ctx.mid}`
+    ctx.imports.add(modelSpec, `${ctx.modelConfig.validate} as ${alias}`)
+    entries.push(`formValidator: ${alias}`)
+  }
+  if (projectHasI18n(ctx.project)) {
+    ctx.imports.add(wiringSpec, 'i18n')
+    entries.push('i18n')
+  }
+}
+
 /** Emits a native `useRhfFormController(...)` setup into a page node declaring `node.form`. */
 function emitRhfForm(ctx: IFormEmitCtx): void {
   /** Extended model config carrying optional Standard Schema export and dependencies. */
@@ -75,6 +110,8 @@ function emitRhfForm(ctx: IFormEmitCtx): void {
     ctx.imports.add(modelSpec, `${model.schema} as ${schemaAlias}`)
     entries.push(`schema: ${schemaAlias}`)
   }
+
+  emitModelRules(ctx, modelSpec, entries)
 
   /** Serialized default values derived from the model declaration. */
   const defaults = buildModelDefaults(ctx.modelConfig)

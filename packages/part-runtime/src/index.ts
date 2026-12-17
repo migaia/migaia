@@ -59,6 +59,7 @@ export {
   buildErrorSummary,
   buildFieldAria,
   buildSubmitControlState,
+  collectLocalFormErrors,
   focusFirstInvalidElement,
   isStandardSchema,
   validateModelField,

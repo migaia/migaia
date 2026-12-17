@@ -3,10 +3,14 @@
  * `useRhfWatch`, `useRhfSubmitState`).
  */
 import type {
+  IFieldValidator,
   IFormSetFieldOptions,
   IFormValidateOutcome,
+  IFormValidator,
+  IModelConfig,
   IStandardSchemaV1
 } from '@migaia/part-runtime'
+import type { I18nRuntime } from '@migaia/part-runtime/shell'
 import type {
   Control,
   DefaultValues,
@@ -28,6 +32,18 @@ import type {
 export type IRhfFormControllerOptions<T extends FieldValues = Record<string, unknown>> = {
   /** Standard Schema v1 instance (Zod v4, Valibot v1, ArkType, etc.). */
   readonly schema?: IStandardSchemaV1 | IStandardSchemaV1
+  /**
+   * Model whose declarative field rules (required, length, pattern, range, enum options) the
+   * resolver enforces like the built-in engine; with `schema` the schema owns the field rules and
+   * only the validator exports run besides it.
+   */
+  readonly model?: IModelConfig
+  /** Field `validator` exports of the model, keyed by field name. */
+  readonly fieldValidators?: Readonly<Record<string, IFieldValidator>>
+  /** Form-level `validate` export of the model. */
+  readonly formValidator?: IFormValidator
+  /** App i18n runtime; rule messages and message keys then follow the page language. */
+  readonly i18n?: I18nRuntime
   /** Initial default values forwarded to `useForm`. */
   readonly defaultValues?: DefaultValues<T>
   /** Discriminator field name for discriminated-union branch switching. */

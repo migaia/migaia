@@ -290,6 +290,21 @@ function i18nRuleText(i18n: I18nRuntime | undefined, _version: number): IFieldRu
 }
 
 /**
+ * Rule message language of the app's `i18n` runtime for any form engine (built-in `useFormModel`,
+ * `form-rhf`): a new object after every locale switch or catalog load, so the caller rewrites the
+ * errors it shows. Undefined without an i18n runtime (English rules, labels as written).
+ */
+export function useI18nRuleText(i18n: I18nRuntime | undefined): IFieldRuleText | undefined {
+  /** Locale and catalog revision of `i18n`; 0 without one. */
+  const version = useSyncExternalStore(
+    i18n?.subscribe ?? subscribeNothing,
+    i18n?.getVersion ?? noVersion,
+    i18n?.getVersion ?? noVersion
+  )
+  return useMemo(() => i18nRuleText(i18n, version), [i18n, version])
+}
+
+/**
  * React hook owning a `FormRuntime` for a `defineModel` schema, with optional dirty-state
  * `beforeunload` leave prompt.
  */
@@ -304,14 +319,8 @@ export function useFormModel<T extends Readonly<Record<string, unknown>> = Recor
 ): IUseFormModelResult<T> {
   /** App i18n runtime the rule messages follow, if any. */
   const i18n = options?.i18n
-  /** Locale and catalog revision of `i18n`; 0 without one. */
-  const version = useSyncExternalStore(
-    i18n?.subscribe ?? subscribeNothing,
-    i18n?.getVersion ?? noVersion,
-    i18n?.getVersion ?? noVersion
-  )
-  /** Rule message language at that revision. */
-  const ruleText = useMemo(() => i18nRuleText(i18n, version), [i18n, version])
+  /** Rule message language of `i18n` at its current revision. */
+  const ruleText = useI18nRuleText(i18n)
   /** Stable `FormRuntime` instance for the lifetime of the component mount. */
   const runtime = useStoreInstance(
     () =>

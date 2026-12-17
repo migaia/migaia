@@ -4,6 +4,7 @@
  * focus-first-invalid submit execution, and leave-prompt subscription.
  */
 import type {
+  IFieldRuleText,
   IFormSetFieldOptions,
   IFormValidateOutcome,
   IStandardSchemaV1
@@ -14,6 +15,7 @@ import type {
   FieldPathValue,
   FieldValues,
   Resolver,
+  ResolverOptions,
   UseFormReturn
 } from 'react-hook-form'
 import {
@@ -31,6 +33,7 @@ import {
   type IRhfFieldParser,
   type IRhfSubmitLinkage
 } from './helpers.ts'
+import { resolveModelRules, type IRhfModelRules } from './model-resolver.ts'
 import { createStandardSchemaResolver } from './standard-resolver.ts'
 import type { IRhfFormControllerOptions, IRhfSubmitResult } from './types.ts'
 
@@ -310,4 +313,44 @@ export function runRhfSetField<T extends FieldValues>(
     shouldValidate: form.getFieldState(name as FieldPath<T>).invalid
   })
   return true
+}
+
+/**
+ * Resolver of a controller: with `model` the model-backed resolver (declarative rules, validator
+ * exports and the schema, messages in `ruleText`); otherwise the schema resolver alone. An invalid
+ * schema throws `INVALID_SCHEMA` either way.
+ */
+export function resolveControllerResolver<T extends FieldValues>(
+  options: IRhfFormControllerOptions<T>,
+  ruleText: IFieldRuleText | undefined
+): Resolver<T> | undefined {
+  /** Schema resolver; also checks the schema is a Standard Schema. */
+  const schemaResolver = resolveSchemaOption<T>(options.schema)
+  /** Model whose declarative rules apply. */
+  const model = options.model
+  if (model === undefined) return schemaResolver
+  /** Rules read by the model resolver for this render. */
+  const rules: IRhfModelRules = {
+    model,
+    fieldValidators: options.fieldValidators,
+    formValidator: options.formValidator,
+    discriminator: options.discriminator,
+    branchFields: options.branchFields,
+    schema: options.schema,
+    ruleText
+  }
+  return (values, context, resolverOptions) =>
+    resolveModelRules(
+      rules,
+      values,
+      context,
+      resolverOptions as ResolverOptions<FieldValues>
+    ) as ReturnType<Resolver<T>>
+}
+
+/** Re-validates the fields showing an error, so their messages follow a new rule language. */
+export function revalidateShownErrors<T extends FieldValues>(form: UseFormReturn<T>): void {
+  /** Fields with an error now. */
+  const shown = Object.keys(form.getErrors() as Readonly<Record<string, unknown>>)
+  if (shown.length > 0) void form.trigger(shown as FieldPath<T>[])
 }

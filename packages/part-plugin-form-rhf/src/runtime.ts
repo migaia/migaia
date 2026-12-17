@@ -16,12 +16,14 @@ import {
   type FieldPathValue,
   type FieldValues
 } from 'react-hook-form'
+import { useI18nRuleText } from '@migaia/part-plugin-react/runtime'
 import {
   attachRhfLeaveGuard,
   formatRhfValue,
   parseRhfInput,
   readNonSubscribingLinkage,
-  resolveSchemaOption,
+  resolveControllerResolver,
+  revalidateShownErrors,
   runRhfSetField,
   runRhfSubmit,
   runRhfValidateFields,
@@ -81,8 +83,10 @@ export function useRhfFormController<T extends FieldValues = Record<string, unkn
   const reactId = useId()
   /** Effective form id prefix. */
   const formId = options.formId ?? `rhf-${reactId}`
-  /** Resolver wrapping the user's Standard Schema v1 instance when supplied. */
-  const resolver = resolveSchemaOption<T>(options.schema)
+  /** Rule message language of the page i18n runtime, when the form has one. */
+  const ruleText = useI18nRuleText(options.i18n)
+  /** Model-backed or schema-only resolver for this render (RHF reads the latest one). */
+  const resolver = resolveControllerResolver<T>(options, ruleText)
   /**
    * Native RHF form instance (explicit `switchBranch` & `unregister` drop inactive branch fields
    * without stripping untouched defaults).
@@ -122,6 +126,7 @@ export function useRhfFormController<T extends FieldValues = Record<string, unkn
   /** Optional leave-prompt setting watched by the `beforeunload` effect. */
   const leavePrompt = options.leavePrompt
   useEffect(() => attachRhfLeaveGuard(form, guardRef.current, leavePrompt), [form, leavePrompt])
+  useEffect(() => revalidateShownErrors(form), [form, ruleText])
 
   return {
     formId,
