@@ -521,6 +521,13 @@ export const OrgText = {
    * string path plus a string value; the Material Center's structured tables send that shape.
    */
   inspectEditInvalid: 'edit must be { path: string[], value: string }',
+  /**
+   * Input issue message when `project.applyScaffold` names a package manager new projects cannot
+   * pin.
+   */
+  packageManagerInvalid: 'packageManager must be one of pnpm, npm, bun or aube',
+  /** Input issue message when `project.applyScaffold` carries aliases that leave the project. */
+  pathAliasesInvalid: 'pathAliases must map patterns to ./ targets inside the project',
   /** Note issue message of a missing required title. */
   titleRequired: 'this command requires a title',
   /** Annotation issue message when text and tags are both empty. */

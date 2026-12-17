@@ -49,6 +49,61 @@ const DEFAULT_DARK_TOKENS: Readonly<Record<string, string>> = {
 /** Default Org overrides (empty; no hardcoded `esbuild` override). */
 const DEFAULT_ORG_OVERRIDES = [] as const
 
+/**
+ * Package managers a new project may pin. Each pins the version the platform is tested with and
+ * names its `engines` key; the console's wizard offers exactly these ids.
+ */
+export const ProjectPackageManager = {
+  pnpm: { pin: 'pnpm@12.11.2', engine: '>=12.11.2' },
+  npm: { pin: 'npm@11.13.0', engine: '>=11.13.0' },
+  bun: { pin: 'bun@1.4.3', engine: '>=1.4.3' },
+  aube: { pin: 'aube@1.21.0', engine: '>=1.21.0' }
+} as const
+
+export type ProjectPackageManager = keyof typeof ProjectPackageManager
+
+/** Whether `value` names a package manager a new project may pin. */
+export function isProjectPackageManager(value: unknown): value is ProjectPackageManager {
+  return typeof value === 'string' && Object.hasOwn(ProjectPackageManager, value)
+}
+
+/** Node engine every new project requires, whatever its package manager. */
+const NODE_ENGINE = '>=22.0.0'
+
+/** Oxlint and oxfmt versions written as dev dependencies; the platform's own lint and format. */
+const TOOL_VERSIONS = { oxlint: '^1.77.0', oxfmt: '^0.79.0' } as const
+
+/** `.oxlintrc.json` of a new project: TypeScript and React plugins, correctness rules as errors. */
+const OXLINT_CONFIG = {
+  $schema: './node_modules/oxlint/configuration_schema.json',
+  plugins: ['typescript', 'react', 'oxc'],
+  categories: { correctness: 'error' }
+} as const
+
+/** `.oxfmtrc.json` of a new project, in the platform's own code style. */
+const OXFMT_CONFIG = {
+  $schema: './node_modules/oxfmt/configuration_schema.json',
+  ignorePatterns: ['**/dist/**', '**/node_modules/**'],
+  semi: false,
+  trailingComma: 'none',
+  singleQuote: true,
+  endOfLine: 'lf'
+} as const
+
+/** Compiler options of a new project's `tsconfig.json`: bundler resolution, real `.ts` specifiers. */
+const TSCONFIG_OPTIONS = {
+  target: 'ES2022',
+  lib: ['ES2022', 'DOM', 'DOM.Iterable'],
+  module: 'ESNext',
+  moduleResolution: 'bundler',
+  jsx: 'react-jsx',
+  strict: true,
+  skipLibCheck: true,
+  noEmit: true,
+  allowImportingTsExtensions: true,
+  isolatedModules: true
+} as const
+
 /** Optional scaffold customization accepted by `project.applyScaffold`. */
 export type IProjectScaffoldInput = {
   readonly presetId?: string
@@ -69,6 +124,17 @@ export type IProjectScaffoldInput = {
   readonly repository?: string
   readonly customScripts?: Readonly<Record<string, string>>
   readonly projectOverrides?: Readonly<Record<string, string>>
+  /** Package manager pinned in `package.json`; pnpm when left out. */
+  readonly packageManager?: ProjectPackageManager
+  /** Whether the project lints with oxlint; true when left out. */
+  readonly lint?: boolean
+  /** Whether the project formats with oxfmt; true when left out. */
+  readonly format?: boolean
+  /**
+   * Path aliases of `tsconfig.json`, pattern to target (`{ '@/*': './*' }`); part-host resolves
+   * project imports through them in dev, build, checks and eject.
+   */
+  readonly pathAliases?: Readonly<Record<string, string>>
 }
 
 /**
@@ -97,6 +163,11 @@ export function buildScaffoldTreeChanges(
           locked: false
         }))
       : undefined
+  /** Pinned package manager. */
+  const manager = input.packageManager ?? 'pnpm'
+  /** Whether oxlint and oxfmt are part of the project. */
+  const lint = input.lint ?? true
+  const format = input.format ?? true
   /** Clean npm scope (user-chosen scope or workspace slug, never raw random org id). */
   const pkgScope = input.packageScope?.trim().replace(/^@+/, '') || ref.workspace.trim() || 'app'
   /** Derived `package.json` manifest using published semver versions and user-chosen scope. */
@@ -116,6 +187,9 @@ export function buildScaffoldTreeChanges(
       sync: 'partom pull',
       ...input.customScripts
     },
+    packageManager: ProjectPackageManager[manager].pin,
+    engines: { node: NODE_ENGINE, [manager]: ProjectPackageManager[manager].engine },
+    extraDevDependencies: toolDevDependencies(lint, format),
     orgOverrides: [...DEFAULT_ORG_OVERRIDES],
     ...(projectOverrideRules !== undefined ? { projectOverrides: projectOverrideRules } : {})
   })
@@ -141,7 +215,7 @@ export function buildScaffoldTreeChanges(
           ...(pkgResult.files ? { files: pkgResult.files } : {}),
           engines: pkgResult.engines,
           packageManager: pkgResult.packageManager,
-          scripts: pkgResult.scripts,
+          scripts: toolScripts(pkgResult.scripts, lint, format),
           dependencies: pkgResult.dependencies,
           devDependencies: pkgResult.devDependencies,
           ...(pkgResult.peerDependencies ? { peerDependencies: pkgResult.peerDependencies } : {}),
@@ -150,11 +224,56 @@ export function buildScaffoldTreeChanges(
         null,
         2
       )}\n`
-    )
+    ),
+    jsonFile('tsconfig.json', {
+      compilerOptions: {
+        ...TSCONFIG_OPTIONS,
+        ...(input.pathAliases !== undefined && Object.keys(input.pathAliases).length > 0
+          ? { paths: aliasPaths(input.pathAliases) }
+          : {})
+      },
+      exclude: ['node_modules', 'dist']
+    })
   ]
+  if (lint) out.push(jsonFile('.oxlintrc.json', OXLINT_CONFIG))
+  if (format) out.push(jsonFile('.oxfmtrc.json', OXFMT_CONFIG))
   for (const [cssFile, cssContent] of Object.entries(themeCssEntries)) {
     out.push(treeFile(`themes/${cssFile}`, `${cssContent}\n`))
   }
+  return out
+}
+
+/** Encodes `value` as a pretty-printed JSON tree file. */
+function jsonFile(path: string, value: unknown): ITreeChangeInput {
+  return treeFile(path, `${JSON.stringify(value, null, 2)}\n`)
+}
+
+/** Dev dependencies of the chosen lint and format tools. */
+function toolDevDependencies(lint: boolean, format: boolean): Record<string, string> {
+  return {
+    ...(lint ? { oxlint: TOOL_VERSIONS.oxlint } : {}),
+    ...(format ? { oxfmt: TOOL_VERSIONS.oxfmt } : {})
+  }
+}
+
+/** `scripts` without `lint` or `fmt` when their tool is left out of the project. */
+function toolScripts(
+  scripts: Readonly<Record<string, string>>,
+  lint: boolean,
+  format: boolean
+): Record<string, string> {
+  /** Kept scripts. */
+  const out: Record<string, string> = { ...scripts }
+  if (!lint) delete out.lint
+  if (!format) delete out.fmt
+  return out
+}
+
+/** `compilerOptions.paths` of `aliases`: each pattern maps to its one target. */
+function aliasPaths(aliases: Readonly<Record<string, string>>): Record<string, readonly string[]> {
+  /** Paths entries. */
+  const out: Record<string, readonly string[]> = {}
+  for (const [pattern, target] of Object.entries(aliases)) out[pattern] = [target]
   return out
 }
 

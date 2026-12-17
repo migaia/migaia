@@ -1,8 +1,8 @@
 /**
  * The new-project wizard sets a project's toolchain when it applies the scaffold: the package
- * manager pinned in `package.json`, oxlint and oxfmt with their scripts, dev dependencies and config
- * files, and the path aliases of `tsconfig.json`. Left out, each keeps its default; a package
- * manager the platform does not offer is refused.
+ * manager pinned in `package.json`, oxlint and oxfmt with their scripts, dev dependencies and
+ * config files, and the path aliases of `tsconfig.json`. Left out, each keeps its default; a
+ * package manager the platform does not offer is refused.
  */
 import { afterEach, describe, expect, it } from 'vitest'
 import { PartCatalogErrorCode } from '../src/error-code.ts'

@@ -18,7 +18,11 @@ import {
 import { LinkCodeService } from './link-code.ts'
 import { findPreset } from './presets/index.ts'
 import { prefixOf, readProject, type IProjectRef } from './project-core.ts'
-import { buildScaffoldTreeChanges, type IProjectScaffoldInput } from './project-starter.ts'
+import {
+  buildScaffoldTreeChanges,
+  isProjectPackageManager,
+  type IProjectScaffoldInput
+} from './project-starter.ts'
 import { ProjectTreeStore, sha256Bytes, type ITreeChangeInput } from './project-tree/index.ts'
 import type { IProjectRecord } from './records.ts'
 import type { ScopeQueue } from './scope-queue.ts'
@@ -748,7 +752,8 @@ export class GovernanceRoutes {
         : {}),
       ...(payload.projectOverrides !== null && typeof payload.projectOverrides === 'object'
         ? { projectOverrides: payload.projectOverrides as Readonly<Record<string, string>> }
-        : {})
+        : {}),
+      ...readToolchain(payload)
     }
     /** Committed revision and written paths. */
     const { rev, files } = await this.#deps.queue.run([prefix], () =>
@@ -899,4 +904,34 @@ export class GovernanceRoutes {
     )
     return ok({ output: { removed }, removed })
   }
+}
+
+/**
+ * Toolchain choices of an `applyScaffold` payload: package manager, lint, format and path aliases.
+ * Throws `COMMAND_INPUT_INVALID` for a package manager the platform does not offer or aliases that
+ * are not string patterns to `./` targets.
+ */
+function readToolchain(payload: Readonly<Record<string, unknown>>): Partial<IProjectScaffoldInput> {
+  if (payload.packageManager !== undefined && !isProjectPackageManager(payload.packageManager))
+    throw inputIssue('packageManager', OrgText.packageManagerInvalid)
+  /** Raw aliases. */
+  const aliases = payload.pathAliases
+  if (aliases !== undefined && !isPathAliasMap(aliases))
+    throw inputIssue('pathAliases', OrgText.pathAliasesInvalid)
+  return {
+    ...(payload.packageManager !== undefined ? { packageManager: payload.packageManager } : {}),
+    ...(typeof payload.lint === 'boolean' ? { lint: payload.lint } : {}),
+    ...(typeof payload.format === 'boolean' ? { format: payload.format } : {}),
+    ...(aliases !== undefined ? { pathAliases: aliases } : {})
+  }
+}
+
+/** Whether `value` maps non-empty patterns to targets inside the project (`./…`). */
+function isPathAliasMap(value: unknown): value is Readonly<Record<string, string>> {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return false
+  for (const [pattern, target] of Object.entries(value)) {
+    if (pattern.trim() === '' || typeof target !== 'string') return false
+    if (!target.startsWith('./') || target.split('/').includes('..')) return false
+  }
+  return true
 }
