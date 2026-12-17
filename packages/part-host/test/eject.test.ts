@@ -237,6 +237,28 @@ describe('ejectProject', () => {
     expect(existsSync(out)).toBe(false)
   })
 
+  it('finds the React version for a project whose pages bind no store', async () => {
+    /** Project with one static part and no store, so no platform runtime is imported. */
+    const root = tempDir('tianshu-eject-plain-')
+    put(root, 'part.project.json', JSON.stringify({ org: 'acme', project: 'plain' }))
+    put(root, 'parts/hero-card/index.tsx', PART)
+    put(
+      root,
+      'pages/home.json',
+      JSON.stringify({
+        id: 'home',
+        route: '/',
+        root: { id: 'hero', part: 'hero-card', props: { heading: 'Hi' } }
+      })
+    )
+    /** Output directory. */
+    const out = join(tempDir('tianshu-eject-out-'), 'app')
+    /** Eject result. */
+    const result = await ejectProject({ projectDir: root, outDir: out, target: reactTarget })
+    expect(result.dependencies.react).toMatch(/^\d+\.\d+\.\d+/)
+    expect(result.dependencies['react-dom']).toMatch(/^\d+\.\d+\.\d+/)
+  })
+
   it('fails a project with problems before creating the output', async () => {
     /** Project whose page names a missing part. */
     const root = project({
