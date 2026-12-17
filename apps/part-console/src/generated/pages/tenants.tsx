@@ -77,6 +77,7 @@ const Node_tenant_new_project_new_ws_btn = memo(function Node_tenant_new_project
     }
   }, [])
   const cond_0 = (useDerive_home_view() as any)?.['canStartProjectInNewWorkspace']
+  const bind_variant = (useDerive_home_view() as any)?.['newProjectVariant']
   const genRef_press = useRef(0)
   const store_forms = useStore_forms()
   const onPress = useCallback(
@@ -97,10 +98,10 @@ const Node_tenant_new_project_new_ws_btn = memo(function Node_tenant_new_project
   return (
     <Part_console_action_btn
       label={t('console:project.newBtn')}
-      variant={'primary'}
       tabIndex={0}
       ariaLabel={t('console:project.newBtn')}
       testId={'tenant-new-project-btn'}
+      variant={bind_variant}
       onPress={onPress}
     />
   )
@@ -117,6 +118,7 @@ const Node_tenant_new_project_pick_btn = memo(function Node_tenant_new_project_p
     }
   }, [])
   const cond_0 = (useDerive_home_view() as any)?.['canPickProjectWorkspace']
+  const bind_variant = (useDerive_home_view() as any)?.['newProjectVariant']
   const genRef_press = useRef(0)
   const store_forms = useStore_forms()
   const onPress = useCallback(
@@ -136,10 +138,10 @@ const Node_tenant_new_project_pick_btn = memo(function Node_tenant_new_project_p
   return (
     <Part_console_action_btn
       label={t('console:project.newBtn')}
-      variant={'primary'}
       tabIndex={0}
       ariaLabel={t('console:project.newBtn')}
       testId={'tenant-new-project-btn'}
+      variant={bind_variant}
       onPress={onPress}
     />
   )

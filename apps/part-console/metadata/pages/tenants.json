@@ -95,7 +95,6 @@
                       "label": {
                         "$t": "console:project.newBtn"
                       },
-                      "variant": "primary",
                       "tabIndex": 0,
                       "ariaLabel": {
                         "$t": "console:project.newBtn"
@@ -120,6 +119,12 @@
                           }
                         ]
                       }
+                    },
+                    "bind": {
+                      "variant": {
+                        "derive": "home-view",
+                        "select": "newProjectVariant"
+                      }
                     }
                   },
                   {
@@ -133,7 +138,6 @@
                       "label": {
                         "$t": "console:project.newBtn"
                       },
-                      "variant": "primary",
                       "tabIndex": 0,
                       "ariaLabel": {
                         "$t": "console:project.newBtn"
@@ -150,6 +154,12 @@
                             }
                           }
                         ]
+                      }
+                    },
+                    "bind": {
+                      "variant": {
+                        "derive": "home-view",
+                        "select": "newProjectVariant"
                       }
                     }
                   },
