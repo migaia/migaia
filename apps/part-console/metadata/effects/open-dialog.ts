@@ -60,15 +60,6 @@ export async function runOpenDialog(ctx: ICtx): Promise<void> {
   if (d === 'createProjOpen') {
     ctx.stores.ui.setField('createProjStep', 1)
     ctx.stores.ui.setField('wizardAdvancedOpen', false)
-    const coords = routeCoordsFromLocation()
-    const wsSlug = deriveSlugFromTitle(
-      String(coords.workspace || ctx.stores.session.get().activeWorkspace || ''),
-      'app'
-    )
-    ctx.stores.forms.setField('newProjectScope', wsSlug)
-    ctx.stores.forms.setField('newProjectWorkspace', '')
-    ctx.stores.ui.setField('dialogWsNameError', '')
-    ctx.stores.ui.setField('dialogWsSlugError', '')
   }
   if (d === 'copyProjOpen') {
     const s = ctx.stores.session.get()

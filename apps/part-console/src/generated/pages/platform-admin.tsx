@@ -6,6 +6,10 @@ import {
   useT,
   useSelect,
   useNodeBehavior,
+  useFormScope,
+  useFormScopeRef,
+  useFormValues,
+  FormScopeContext,
   useStoreInstance
 } from '@migaia/part-plugin-react/runtime'
 import {
@@ -44,8 +48,9 @@ import {
   run_create_tenant,
   useDerive_workspace_wizard_view,
   run_proj_title_change,
-  run_validate_proj,
+  useDerive_new_project_draft,
   run_create_project,
+  model_new_project,
   useDerive_confirm_view,
   run_confirm_run,
   createStore_forms,
@@ -80,10 +85,22 @@ import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/p
 import { ShadcnDialogContent as Part_shadcn_dialog_content } from '@migaia/part-plugin-shadcn/parts/dialog-content'
 import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/parts/dialog'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
+import { ShadcnStepperStep as Part_shadcn_stepper_step } from '@migaia/part-plugin-shadcn/parts/stepper-step'
+import { ShadcnStepper as Part_shadcn_stepper } from '@migaia/part-plugin-shadcn/parts/stepper'
+import {
+  useRhfFieldHandle,
+  setRhfField,
+  validateRhfFields,
+  submitRhfForm,
+  useRhfFormController,
+  resetRhfForm
+} from '@migaia/part-plugin-form-rhf/runtime'
+import { ShadcnLabel as Part_shadcn_label } from '@migaia/part-plugin-shadcn/parts/label'
 import { ShadcnSelectTrigger as Part_shadcn_select_trigger } from '@migaia/part-plugin-shadcn/parts/select-trigger'
 import { ShadcnSelectItem as Part_shadcn_select_item } from '@migaia/part-plugin-shadcn/parts/select-item'
 import { ShadcnSelectContent as Part_shadcn_select_content } from '@migaia/part-plugin-shadcn/parts/select-content'
 import { ShadcnSelect as Part_shadcn_select } from '@migaia/part-plugin-shadcn/parts/select'
+import { ShadcnFieldError as Part_shadcn_field_error } from '@migaia/part-plugin-shadcn/parts/field-error'
 import { ShadcnRadioCard as Part_shadcn_radio_card } from '@migaia/part-plugin-shadcn/parts/radio-card'
 import { ShadcnRadioGroup as Part_shadcn_radio_group } from '@migaia/part-plugin-shadcn/parts/radio-group'
 import { ShadcnSwitch as Part_shadcn_switch } from '@migaia/part-plugin-shadcn/parts/switch'
@@ -105,20 +122,7 @@ const sel_ui_dialogBusy = (s: IState_ui) => s.dialogBusy
 const sel_ui_createWsOpen = (s: IState_ui) => s.createWsOpen
 const sel_forms_newTenantName = (s: IState_forms) => s.newTenantName
 const sel_ui_createTenantOpen = (s: IState_ui) => s.createTenantOpen
-const sel_forms_newProjectTitle = (s: IState_forms) => s.newProjectTitle
-const sel_forms_newProjectId = (s: IState_forms) => s.newProjectId
-const sel_forms_newProjectScope = (s: IState_forms) => s.newProjectScope
-const sel_forms_newProjectWorkspaceTitle = (s: IState_forms) => s.newProjectWorkspaceTitle
-const sel_ui_dialogWsNameError = (s: IState_ui) => s.dialogWsNameError
-const sel_forms_newProjectWorkspaceId = (s: IState_forms) => s.newProjectWorkspaceId
-const sel_ui_dialogWsSlugError = (s: IState_ui) => s.dialogWsSlugError
 const sel_ui_newProjectKind = (s: IState_ui) => s.newProjectKind
-const sel_forms_newProjectAliasPattern = (s: IState_forms) => s.newProjectAliasPattern
-const sel_forms_newProjectAliasTarget = (s: IState_forms) => s.newProjectAliasTarget
-const sel_forms_newProjectThemeMode = (s: IState_forms) => s.newProjectThemeMode
-const sel_forms_newProjectEntryCss = (s: IState_forms) => s.newProjectEntryCss
-const sel_forms_newProjectRepoUrl = (s: IState_forms) => s.newProjectRepoUrl
-const sel_forms_newProjectCustomScript = (s: IState_forms) => s.newProjectCustomScript
 const sel_ui_createProjOpen = (s: IState_ui) => s.createProjOpen
 const sel_ui_confirmError = (s: IState_ui) => s.confirmError
 const sel_ui_confirmBusy = (s: IState_ui) => s.confirmBusy
@@ -4271,8 +4275,8 @@ const Node_platform_admin_shell__shell_create_project_dialog__workspace_create_p
 const Node_platform_admin_shell__shell_create_project_dialog__workspace_create_proj_dialog_description =
   memo(
     function Node_platform_admin_shell__shell_create_project_dialog__workspace_create_proj_dialog_description() {
-      const t = useT(i18n)
-      return <Part_shadcn_dialog_description text={t('console:dialog.createProjectDesc')} />
+      const bind_text = (useDerive_workspace_wizard_view() as any)?.['stepDescription']
+      return <Part_shadcn_dialog_description text={bind_text} />
     }
   )
 
@@ -4293,24 +4297,39 @@ const Node_platform_admin_shell__shell_create_project_dialog__workspace_create_p
   )
 
 /**
- * Node "platform-admin-shell__shell-create-project-dialog__wizard-step-1-btn" · part
- * console-action-btn · pages/platform-admin.json
+ * Node "platform-admin-shell__shell-create-project-dialog__wizard-stepper-step" · part
+ * shadcn:stepper-step · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_create_project_dialog__wizard_step_1_btn = memo(
-  function Node_platform_admin_shell__shell_create_project_dialog__wizard_step_1_btn() {
-    const t = useT(i18n)
-    const onPress = useCallback(async (_detail?: unknown) => {
-      try {
-        store_ui.setField('createProjStep', 1)
-      } catch (__unhandled) {
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
+const Node_platform_admin_shell__shell_create_project_dialog__wizard_stepper_step = memo(
+  function Node_platform_admin_shell__shell_create_project_dialog__wizard_stepper_step(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_index = (item as any)?.['value']
+    const bind_label = (item as any)?.['label']
+    const bind_state = (item as any)?.['state']
+    const bind_disabled = (item as any)?.['disabled']
+    const bind_testId = (item as any)?.['testId']
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        try {
+          store_ui.setField('createProjStep', (item as any)?.['value'])
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
     return (
-      <Part_console_action_btn
-        label={t('console:wizard.step1')}
-        variant={'ghost'}
-        size={'sm'}
+      <Part_shadcn_stepper_step
+        index={bind_index}
+        label={bind_label}
+        state={bind_state}
+        disabled={bind_disabled}
+        testId={bind_testId}
         onPress={onPress}
       />
     )
@@ -4318,267 +4337,23 @@ const Node_platform_admin_shell__shell_create_project_dialog__wizard_step_1_btn 
 )
 
 /**
- * Node "platform-admin-shell__shell-create-project-dialog__wizard-step-2-btn" · part
- * console-action-btn · pages/platform-admin.json
+ * Node "platform-admin-shell__shell-create-project-dialog__wizard-stepper" · part shadcn:stepper ·
+ * pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_create_project_dialog__wizard_step_2_btn = memo(
-  function Node_platform_admin_shell__shell_create_project_dialog__wizard_step_2_btn() {
+const Node_platform_admin_shell__shell_create_project_dialog__wizard_stepper = memo(
+  function Node_platform_admin_shell__shell_create_project_dialog__wizard_stepper() {
     const t = useT(i18n)
-    const onPress = useCallback(async (_detail?: unknown) => {
-      try {
-        store_ui.setField('createProjStep', 2)
-      } catch (__unhandled) {
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
+    const tplRows = (useDerive_workspace_wizard_view() as any)?.['steps']
     return (
-      <Part_console_action_btn
-        label={t('console:wizard.step2')}
-        variant={'ghost'}
-        size={'sm'}
-        onPress={onPress}
-      />
-    )
-  }
-)
-
-/**
- * Node "platform-admin-shell__shell-create-project-dialog__wizard-step-3-btn" · part
- * console-action-btn · pages/platform-admin.json
- */
-const Node_platform_admin_shell__shell_create_project_dialog__wizard_step_3_btn = memo(
-  function Node_platform_admin_shell__shell_create_project_dialog__wizard_step_3_btn() {
-    const t = useT(i18n)
-    const onPress = useCallback(async (_detail?: unknown) => {
-      try {
-        store_ui.setField('createProjStep', 3)
-      } catch (__unhandled) {
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
-    return (
-      <Part_console_action_btn
-        label={t('console:wizard.stepToolchain')}
-        variant={'ghost'}
-        size={'sm'}
-        onPress={onPress}
-      />
-    )
-  }
-)
-
-/**
- * Node "platform-admin-shell__shell-create-project-dialog__wizard-step-4-btn" · part
- * console-action-btn · pages/platform-admin.json
- */
-const Node_platform_admin_shell__shell_create_project_dialog__wizard_step_4_btn = memo(
-  function Node_platform_admin_shell__shell_create_project_dialog__wizard_step_4_btn() {
-    const t = useT(i18n)
-    const onPress = useCallback(async (_detail?: unknown) => {
-      try {
-        store_ui.setField('createProjStep', 4)
-      } catch (__unhandled) {
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
-    return (
-      <Part_console_action_btn
-        label={t('console:wizard.step3')}
-        variant={'ghost'}
-        size={'sm'}
-        onPress={onPress}
-      />
-    )
-  }
-)
-
-/**
- * Node "platform-admin-shell__shell-create-project-dialog__wizard-prev-to-1-btn" · part
- * console-action-btn · pages/platform-admin.json
- */
-const Node_platform_admin_shell__shell_create_project_dialog__wizard_prev_to_1_btn = memo(
-  function Node_platform_admin_shell__shell_create_project_dialog__wizard_prev_to_1_btn() {
-    const t = useT(i18n)
-    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep2']
-    const onPress = useCallback(async (_detail?: unknown) => {
-      try {
-        store_ui.setField('createProjStep', 1)
-      } catch (__unhandled) {
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
-    if (!cond_0) return null
-    return (
-      <Part_console_action_btn
-        label={t('console:wizard.prevBtn')}
-        variant={'ghost'}
-        size={'sm'}
-        testId={'wizard-prev-btn'}
-        onPress={onPress}
-      />
-    )
-  }
-)
-
-/**
- * Node "platform-admin-shell__shell-create-project-dialog__wizard-prev-to-2-btn" · part
- * console-action-btn · pages/platform-admin.json
- */
-const Node_platform_admin_shell__shell_create_project_dialog__wizard_prev_to_2_btn = memo(
-  function Node_platform_admin_shell__shell_create_project_dialog__wizard_prev_to_2_btn() {
-    const t = useT(i18n)
-    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep3']
-    const onPress = useCallback(async (_detail?: unknown) => {
-      try {
-        store_ui.setField('createProjStep', 2)
-      } catch (__unhandled) {
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
-    if (!cond_0) return null
-    return (
-      <Part_console_action_btn
-        label={t('console:wizard.prevBtn')}
-        variant={'ghost'}
-        size={'sm'}
-        testId={'wizard-prev-btn'}
-        onPress={onPress}
-      />
-    )
-  }
-)
-
-/**
- * Node "platform-admin-shell__shell-create-project-dialog__wizard-prev-to-3-btn" · part
- * console-action-btn · pages/platform-admin.json
- */
-const Node_platform_admin_shell__shell_create_project_dialog__wizard_prev_to_3_btn = memo(
-  function Node_platform_admin_shell__shell_create_project_dialog__wizard_prev_to_3_btn() {
-    const t = useT(i18n)
-    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep4']
-    const onPress = useCallback(async (_detail?: unknown) => {
-      try {
-        store_ui.setField('createProjStep', 3)
-      } catch (__unhandled) {
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
-    if (!cond_0) return null
-    return (
-      <Part_console_action_btn
-        label={t('console:wizard.prevBtn')}
-        variant={'ghost'}
-        size={'sm'}
-        testId={'wizard-prev-btn'}
-        onPress={onPress}
-      />
-    )
-  }
-)
-
-/**
- * Node "platform-admin-shell__shell-create-project-dialog__wizard-next-to-2-btn" · part
- * console-action-btn · pages/platform-admin.json
- */
-const Node_platform_admin_shell__shell_create_project_dialog__wizard_next_to_2_btn = memo(
-  function Node_platform_admin_shell__shell_create_project_dialog__wizard_next_to_2_btn() {
-    const t = useT(i18n)
-    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep1']
-    const onPress = useCallback(async (_detail?: unknown) => {
-      try {
-        store_ui.setField('createProjStep', 2)
-      } catch (__unhandled) {
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
-    if (!cond_0) return null
-    return (
-      <Part_console_action_btn
-        label={t('console:wizard.nextBtn')}
-        variant={'default'}
-        size={'sm'}
-        testId={'wizard-next-btn'}
-        onPress={onPress}
-      />
-    )
-  }
-)
-
-/**
- * Node "platform-admin-shell__shell-create-project-dialog__wizard-next-to-3-btn" · part
- * console-action-btn · pages/platform-admin.json
- */
-const Node_platform_admin_shell__shell_create_project_dialog__wizard_next_to_3_btn = memo(
-  function Node_platform_admin_shell__shell_create_project_dialog__wizard_next_to_3_btn() {
-    const t = useT(i18n)
-    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep2']
-    const onPress = useCallback(async (_detail?: unknown) => {
-      try {
-        store_ui.setField('createProjStep', 3)
-      } catch (__unhandled) {
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
-    if (!cond_0) return null
-    return (
-      <Part_console_action_btn
-        label={t('console:wizard.nextBtn')}
-        variant={'default'}
-        size={'sm'}
-        testId={'wizard-next-btn'}
-        onPress={onPress}
-      />
-    )
-  }
-)
-
-/**
- * Node "platform-admin-shell__shell-create-project-dialog__wizard-next-to-4-btn" · part
- * console-action-btn · pages/platform-admin.json
- */
-const Node_platform_admin_shell__shell_create_project_dialog__wizard_next_to_4_btn = memo(
-  function Node_platform_admin_shell__shell_create_project_dialog__wizard_next_to_4_btn() {
-    const t = useT(i18n)
-    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep3']
-    const onPress = useCallback(async (_detail?: unknown) => {
-      try {
-        store_ui.setField('createProjStep', 4)
-      } catch (__unhandled) {
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
-    if (!cond_0) return null
-    return (
-      <Part_console_action_btn
-        label={t('console:wizard.nextBtn')}
-        variant={'default'}
-        size={'sm'}
-        testId={'wizard-next-btn'}
-        onPress={onPress}
-      />
-    )
-  }
-)
-
-/**
- * Node "platform-admin-shell__shell-create-project-dialog__wizard-stepper-bar" · part shadcn:stack
- * · pages/platform-admin.json
- */
-const Node_platform_admin_shell__shell_create_project_dialog__wizard_stepper_bar = memo(
-  function Node_platform_admin_shell__shell_create_project_dialog__wizard_stepper_bar() {
-    return (
-      <Part_shadcn_stack direction={'row'} gap={'2'} className={'v2-steps'}>
-        <Node_platform_admin_shell__shell_create_project_dialog__wizard_step_1_btn />
-        <Node_platform_admin_shell__shell_create_project_dialog__wizard_step_2_btn />
-        <Node_platform_admin_shell__shell_create_project_dialog__wizard_step_3_btn />
-        <Node_platform_admin_shell__shell_create_project_dialog__wizard_step_4_btn />
-        <Node_platform_admin_shell__shell_create_project_dialog__wizard_prev_to_1_btn />
-        <Node_platform_admin_shell__shell_create_project_dialog__wizard_prev_to_2_btn />
-        <Node_platform_admin_shell__shell_create_project_dialog__wizard_prev_to_3_btn />
-        <Node_platform_admin_shell__shell_create_project_dialog__wizard_next_to_2_btn />
-        <Node_platform_admin_shell__shell_create_project_dialog__wizard_next_to_3_btn />
-        <Node_platform_admin_shell__shell_create_project_dialog__wizard_next_to_4_btn />
-      </Part_shadcn_stack>
+      <Part_shadcn_stepper ariaLabel={t('console:wizard.stepsLabel')} testId={'wizard-stepper'}>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_platform_admin_shell__shell_create_project_dialog__wizard_stepper_step
+            key={String((item as any)?.['value'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_stepper>
     )
   }
 )
@@ -4597,31 +4372,45 @@ const Node_platform_admin_shell__shell_create_project_dialog__create_proj_name =
         mountedRef.current = false
       }
     }, [])
-    const store_forms = useStore_forms()
-    const bind_value = useSelect(store_forms, sel_forms_newProjectTitle)
-    const bind_error = useSelect(store_ui, sel_ui_dialogNameError)
-    const genRef_change = useRef(0)
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        const __gen = ++genRef_change.current
-        try {
-          await run_proj_title_change({ value: detail }, { forms: store_forms })
-          if (!mountedRef.current || genRef_change.current !== __gen) return
-          store_ui.setField('dialogNameError', '')
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_change.current !== __gen) return
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
+    const formScope = useFormScope()
+    const fld_newProjectTitle = useRhfFieldHandle(formScope, 'newProjectTitle')
+    const bind_error = fld_newProjectTitle.error
+    const attr_id = fld_newProjectTitle.controlId
+    const attr_aria_invalid = fld_newProjectTitle.ariaInvalid
+    const attr_aria_describedby = fld_newProjectTitle.ariaDescribedBy
+    const attr_aria_required = fld_newProjectTitle.ariaRequired
+    const attrs = useMemo(
+      () => ({
+        id: attr_id,
+        name: 'newProjectTitle',
+        'data-field': 'newProjectTitle',
+        'aria-invalid': attr_aria_invalid,
+        'aria-describedby': attr_aria_describedby,
+        'aria-required': attr_aria_required
+      }),
+      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
     )
+    const genRef_change = useRef(0)
+    const onChange = useCallback(async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        setRhfField(formScope, 'newProjectTitle', detail, false)
+        const __res_0: unknown = await run_proj_title_change({ value: detail })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        setRhfField(formScope, 'newProjectId', __res_0, true)
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
     return (
       <Part_console_auth_field
+        value={fld_newProjectTitle.displayValue}
         fieldId={'create-proj-name'}
         label={t('console:project.nameLabel')}
         placeholder={t('console:dialog.projectNameExample')}
-        value={bind_value}
         error={bind_error}
+        attrs={attrs}
         onChange={onChange}
       />
     )
@@ -4635,29 +4424,34 @@ const Node_platform_admin_shell__shell_create_project_dialog__create_proj_name =
 const Node_platform_admin_shell__shell_create_project_dialog__create_proj_slug = memo(
   function Node_platform_admin_shell__shell_create_project_dialog__create_proj_slug() {
     const t = useT(i18n)
-    const store_forms = useStore_forms()
-    const bind_value = useSelect(store_forms, sel_forms_newProjectId)
-    const bind_error = useSelect(store_ui, sel_ui_dialogSlugError)
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        try {
-          store_ui.setField('slugTouched', true)
-          store_forms.setField('newProjectId', detail)
-          store_ui.setField('dialogSlugError', '')
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
+    const formScope = useFormScope()
+    const fld_newProjectId = useRhfFieldHandle(formScope, 'newProjectId')
+    const bind_error = fld_newProjectId.error
+    const attr_id = fld_newProjectId.controlId
+    const attr_aria_invalid = fld_newProjectId.ariaInvalid
+    const attr_aria_describedby = fld_newProjectId.ariaDescribedBy
+    const attr_aria_required = fld_newProjectId.ariaRequired
+    const attrs = useMemo(
+      () => ({
+        id: attr_id,
+        name: 'newProjectId',
+        'data-field': 'newProjectId',
+        'aria-invalid': attr_aria_invalid,
+        'aria-describedby': attr_aria_describedby,
+        'aria-required': attr_aria_required
+      }),
+      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
     )
     return (
       <Part_console_auth_field
+        value={fld_newProjectId.displayValue}
+        onChange={fld_newProjectId.onInputChange}
         fieldId={'create-proj-slug'}
         label={t('console:project.slugLabel')}
         placeholder={t('console:dialog.projectSlugExample')}
-        value={bind_value}
+        mono={true}
         error={bind_error}
-        onChange={onChange}
+        attrs={attrs}
       />
     )
   }
@@ -4670,41 +4464,68 @@ const Node_platform_admin_shell__shell_create_project_dialog__create_proj_slug =
 const Node_platform_admin_shell__shell_create_project_dialog__create_proj_scope = memo(
   function Node_platform_admin_shell__shell_create_project_dialog__create_proj_scope() {
     const t = useT(i18n)
-    const store_forms = useStore_forms()
-    const bind_value = useSelect(store_forms, sel_forms_newProjectScope)
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        try {
-          store_forms.setField('newProjectScope', detail)
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
+    const formScope = useFormScope()
+    const fld_newProjectScope = useRhfFieldHandle(formScope, 'newProjectScope')
+    const bind_error = fld_newProjectScope.error
+    const attr_id = fld_newProjectScope.controlId
+    const attr_aria_invalid = fld_newProjectScope.ariaInvalid
+    const attr_aria_describedby = fld_newProjectScope.ariaDescribedBy
+    const attr_aria_required = fld_newProjectScope.ariaRequired
+    const attrs = useMemo(
+      () => ({
+        id: attr_id,
+        name: 'newProjectScope',
+        'data-field': 'newProjectScope',
+        'aria-invalid': attr_aria_invalid,
+        'aria-describedby': attr_aria_describedby,
+        'aria-required': attr_aria_required
+      }),
+      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
     )
     return (
       <Part_console_auth_field
+        value={fld_newProjectScope.displayValue}
+        onChange={fld_newProjectScope.onInputChange}
         fieldId={'create-proj-scope'}
         label={t('console:project.scopeLabel')}
         placeholder={t('console:project.scopePlaceholder')}
-        value={bind_value}
-        onChange={onChange}
+        error={bind_error}
+        attrs={attrs}
       />
     )
   }
 )
 
 /**
+ * Node "platform-admin-shell__shell-create-project-dialog__create-proj-id-row" · part shadcn:stack
+ * · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_create_project_dialog__create_proj_id_row = memo(
+  function Node_platform_admin_shell__shell_create_project_dialog__create_proj_id_row() {
+    return (
+      <Part_shadcn_stack
+        direction={'row'}
+        gap={'3'}
+        className={'grid grid-cols-2 items-start gap-3 [&>*]:mb-0'}
+      >
+        <Node_platform_admin_shell__shell_create_project_dialog__create_proj_slug />
+        <Node_platform_admin_shell__shell_create_project_dialog__create_proj_scope />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
  * Node "platform-admin-shell__shell-create-project-dialog__create-proj-workspace-label" · part
- * shadcn:text · pages/platform-admin.json
+ * shadcn:label · pages/platform-admin.json
  */
 const Node_platform_admin_shell__shell_create_project_dialog__create_proj_workspace_label = memo(
   function Node_platform_admin_shell__shell_create_project_dialog__create_proj_workspace_label() {
     const t = useT(i18n)
     return (
-      <Part_shadcn_text
+      <Part_shadcn_label
         text={t('console:project.workspaceLabel')}
-        className={'text-xs font-semibold uppercase tracking-wide text-[var(--text-2)]'}
+        htmlFor={'create-proj-workspace-trigger'}
       />
     )
   }
@@ -4724,6 +4545,7 @@ const Node_platform_admin_shell__shell_create_project_dialog__create_proj_worksp
         id={'create-proj-workspace-trigger'}
         testId={'create-proj-workspace-select'}
         attrs={attrs}
+        className={'w-full'}
       />
     )
   }
@@ -4774,24 +4596,47 @@ const Node_platform_admin_shell__shell_create_project_dialog__create_proj_worksp
  */
 const Node_platform_admin_shell__shell_create_project_dialog__create_proj_workspace = memo(
   function Node_platform_admin_shell__shell_create_project_dialog__create_proj_workspace() {
-    const bind_value = (useDerive_workspace_wizard_view() as any)?.['selectedWorkspace']
-    const store_forms = useStore_forms()
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        try {
-          store_forms.setField('newProjectWorkspace', detail)
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
+    const formScope = useFormScope()
+    const fld_newProjectWorkspace = useRhfFieldHandle(formScope, 'newProjectWorkspace')
+    const attr_id = fld_newProjectWorkspace.controlId
+    const attr_aria_invalid = fld_newProjectWorkspace.ariaInvalid
+    const attr_aria_describedby = fld_newProjectWorkspace.ariaDescribedBy
+    const attr_aria_required = fld_newProjectWorkspace.ariaRequired
+    const attrs = useMemo(
+      () => ({
+        id: attr_id,
+        name: 'newProjectWorkspace',
+        'data-field': 'newProjectWorkspace',
+        'aria-invalid': attr_aria_invalid,
+        'aria-describedby': attr_aria_describedby,
+        'aria-required': attr_aria_required
+      }),
+      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
     )
     return (
-      <Part_shadcn_select value={bind_value} onChange={onChange}>
+      <Part_shadcn_select
+        value={fld_newProjectWorkspace.displayValue}
+        onChange={fld_newProjectWorkspace.onInputChange}
+        attrs={attrs}
+      >
         <Node_platform_admin_shell__shell_create_project_dialog__create_proj_workspace_trigger />
         <Node_platform_admin_shell__shell_create_project_dialog__create_proj_workspace_options />
       </Part_shadcn_select>
     )
+  }
+)
+
+/**
+ * Node "platform-admin-shell__shell-create-project-dialog__create-proj-workspace-error" · part
+ * shadcn:field-error · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_create_project_dialog__create_proj_workspace_error = memo(
+  function Node_platform_admin_shell__shell_create_project_dialog__create_proj_workspace_error() {
+    const formScope = useFormScope()
+    const fld_newProjectWorkspace = useRhfFieldHandle(formScope, 'newProjectWorkspace')
+    const bind_message = fld_newProjectWorkspace.error
+    const bind_errorId = fld_newProjectWorkspace.errorId
+    return <Part_shadcn_field_error message={bind_message} errorId={bind_errorId} />
   }
 )
 
@@ -4802,30 +4647,33 @@ const Node_platform_admin_shell__shell_create_project_dialog__create_proj_worksp
 const Node_platform_admin_shell__shell_create_project_dialog__create_proj_new_ws_name = memo(
   function Node_platform_admin_shell__shell_create_project_dialog__create_proj_new_ws_name() {
     const t = useT(i18n)
-    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isNewWorkspace']
-    const store_forms = useStore_forms()
-    const bind_value = useSelect(store_forms, sel_forms_newProjectWorkspaceTitle)
-    const bind_error = useSelect(store_ui, sel_ui_dialogWsNameError)
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        try {
-          store_forms.setField('newProjectWorkspaceTitle', detail)
-          store_ui.setField('dialogWsNameError', '')
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
+    const formScope = useFormScope()
+    const fld_newProjectWorkspaceTitle = useRhfFieldHandle(formScope, 'newProjectWorkspaceTitle')
+    const bind_error = fld_newProjectWorkspaceTitle.error
+    const attr_id = fld_newProjectWorkspaceTitle.controlId
+    const attr_aria_invalid = fld_newProjectWorkspaceTitle.ariaInvalid
+    const attr_aria_describedby = fld_newProjectWorkspaceTitle.ariaDescribedBy
+    const attr_aria_required = fld_newProjectWorkspaceTitle.ariaRequired
+    const attrs = useMemo(
+      () => ({
+        id: attr_id,
+        name: 'newProjectWorkspaceTitle',
+        'data-field': 'newProjectWorkspaceTitle',
+        'aria-invalid': attr_aria_invalid,
+        'aria-describedby': attr_aria_describedby,
+        'aria-required': attr_aria_required
+      }),
+      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
     )
-    if (!cond_0) return null
     return (
       <Part_console_auth_field
+        value={fld_newProjectWorkspaceTitle.displayValue}
+        onChange={fld_newProjectWorkspaceTitle.onInputChange}
         fieldId={'create-proj-new-ws-name'}
         label={t('console:project.newWorkspaceNameLabel')}
         placeholder={t('console:dialog.workspaceNameExample')}
-        value={bind_value}
         error={bind_error}
-        onChange={onChange}
+        attrs={attrs}
       />
     )
   }
@@ -4838,31 +4686,78 @@ const Node_platform_admin_shell__shell_create_project_dialog__create_proj_new_ws
 const Node_platform_admin_shell__shell_create_project_dialog__create_proj_new_ws_slug = memo(
   function Node_platform_admin_shell__shell_create_project_dialog__create_proj_new_ws_slug() {
     const t = useT(i18n)
-    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isNewWorkspace']
-    const store_forms = useStore_forms()
-    const bind_value = useSelect(store_forms, sel_forms_newProjectWorkspaceId)
-    const bind_error = useSelect(store_ui, sel_ui_dialogWsSlugError)
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        try {
-          store_forms.setField('newProjectWorkspaceId', detail)
-          store_ui.setField('dialogWsSlugError', '')
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
+    const formScope = useFormScope()
+    const fld_newProjectWorkspaceId = useRhfFieldHandle(formScope, 'newProjectWorkspaceId')
+    const bind_error = fld_newProjectWorkspaceId.error
+    const attr_id = fld_newProjectWorkspaceId.controlId
+    const attr_aria_invalid = fld_newProjectWorkspaceId.ariaInvalid
+    const attr_aria_describedby = fld_newProjectWorkspaceId.ariaDescribedBy
+    const attr_aria_required = fld_newProjectWorkspaceId.ariaRequired
+    const attrs = useMemo(
+      () => ({
+        id: attr_id,
+        name: 'newProjectWorkspaceId',
+        'data-field': 'newProjectWorkspaceId',
+        'aria-invalid': attr_aria_invalid,
+        'aria-describedby': attr_aria_describedby,
+        'aria-required': attr_aria_required
+      }),
+      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
     )
-    if (!cond_0) return null
     return (
       <Part_console_auth_field
+        value={fld_newProjectWorkspaceId.displayValue}
+        onChange={fld_newProjectWorkspaceId.onInputChange}
         fieldId={'create-proj-new-ws-slug'}
         label={t('console:project.newWorkspaceSlugLabel')}
         placeholder={t('console:dialog.workspaceSlugExample')}
-        value={bind_value}
         error={bind_error}
-        onChange={onChange}
+        attrs={attrs}
       />
+    )
+  }
+)
+
+/**
+ * Node "platform-admin-shell__shell-create-project-dialog__create-proj-new-ws-row" · part
+ * shadcn:stack · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_create_project_dialog__create_proj_new_ws_row = memo(
+  function Node_platform_admin_shell__shell_create_project_dialog__create_proj_new_ws_row() {
+    const formScope = useFormScope()
+    const fld_newProjectWorkspace = useRhfFieldHandle(formScope, 'newProjectWorkspace')
+    const cond_0 = fld_newProjectWorkspace.value as any
+    if (!(cond_0 === '__new__')) return null
+    return (
+      <Part_shadcn_stack
+        direction={'row'}
+        gap={'3'}
+        className={'grid grid-cols-2 items-start gap-3 [&>*]:mb-0'}
+      >
+        <Node_platform_admin_shell__shell_create_project_dialog__create_proj_new_ws_name />
+        <Node_platform_admin_shell__shell_create_project_dialog__create_proj_new_ws_slug />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "platform-admin-shell__shell-create-project-dialog__create-proj-workspace-block" · part
+ * shadcn:stack · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_create_project_dialog__create_proj_workspace_block = memo(
+  function Node_platform_admin_shell__shell_create_project_dialog__create_proj_workspace_block() {
+    return (
+      <Part_shadcn_stack
+        direction={'column'}
+        gap={'3'}
+        className={'rounded-lg border border-[var(--line-soft)] bg-[var(--bg)] p-4'}
+      >
+        <Node_platform_admin_shell__shell_create_project_dialog__create_proj_workspace_label />
+        <Node_platform_admin_shell__shell_create_project_dialog__create_proj_workspace />
+        <Node_platform_admin_shell__shell_create_project_dialog__create_proj_workspace_error />
+        <Node_platform_admin_shell__shell_create_project_dialog__create_proj_new_ws_row />
+      </Part_shadcn_stack>
     )
   }
 )
@@ -4876,21 +4771,17 @@ const ATTRS_platform_admin_shell__shell_create_project_dialog__wizard_step_1_pan
  */
 const Node_platform_admin_shell__shell_create_project_dialog__wizard_step_1_pane = memo(
   function Node_platform_admin_shell__shell_create_project_dialog__wizard_step_1_pane() {
-    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep1']
-    if (!cond_0) return null
+    const bind_className = (useDerive_workspace_wizard_view() as any)?.['pane1Class']
     return (
       <Part_shadcn_stack
         direction={'column'}
-        gap={'3'}
+        gap={'4'}
         attrs={ATTRS_platform_admin_shell__shell_create_project_dialog__wizard_step_1_pane}
+        className={bind_className}
       >
         <Node_platform_admin_shell__shell_create_project_dialog__create_proj_name />
-        <Node_platform_admin_shell__shell_create_project_dialog__create_proj_slug />
-        <Node_platform_admin_shell__shell_create_project_dialog__create_proj_scope />
-        <Node_platform_admin_shell__shell_create_project_dialog__create_proj_workspace_label />
-        <Node_platform_admin_shell__shell_create_project_dialog__create_proj_workspace />
-        <Node_platform_admin_shell__shell_create_project_dialog__create_proj_new_ws_name />
-        <Node_platform_admin_shell__shell_create_project_dialog__create_proj_new_ws_slug />
+        <Node_platform_admin_shell__shell_create_project_dialog__create_proj_id_row />
+        <Node_platform_admin_shell__shell_create_project_dialog__create_proj_workspace_block />
       </Part_shadcn_stack>
     )
   }
@@ -4977,25 +4868,31 @@ const Node_platform_admin_shell__shell_create_project_dialog__create_proj_preset
  */
 const Node_platform_admin_shell__shell_create_project_dialog__create_proj_preset_grid = memo(
   function Node_platform_admin_shell__shell_create_project_dialog__create_proj_preset_grid() {
-    const bind_value = (useDerive_workspace_wizard_view() as any)?.['selectedPreset']
-    const store_forms = useStore_forms()
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        try {
-          store_forms.setField('newProjectPreset', detail)
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
+    const formScope = useFormScope()
+    const fld_newProjectPreset = useRhfFieldHandle(formScope, 'newProjectPreset')
+    const attr_id = fld_newProjectPreset.controlId
+    const attr_aria_invalid = fld_newProjectPreset.ariaInvalid
+    const attr_aria_describedby = fld_newProjectPreset.ariaDescribedBy
+    const attr_aria_required = fld_newProjectPreset.ariaRequired
+    const attrs = useMemo(
+      () => ({
+        id: attr_id,
+        name: 'newProjectPreset',
+        'data-field': 'newProjectPreset',
+        'aria-invalid': attr_aria_invalid,
+        'aria-describedby': attr_aria_describedby,
+        'aria-required': attr_aria_required
+      }),
+      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
     )
     const tplRows = (useDerive_workspace_wizard_view() as any)?.['presetCards']
     return (
       <Part_shadcn_radio_group
+        value={fld_newProjectPreset.displayValue}
+        onChange={fld_newProjectPreset.onInputChange}
         orientation={'horizontal'}
-        value={bind_value}
+        attrs={attrs}
         className={'ts-presets'}
-        onChange={onChange}
       >
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
           <Node_platform_admin_shell__shell_create_project_dialog__create_proj_preset_grid_card
@@ -5071,13 +4968,13 @@ const ATTRS_platform_admin_shell__shell_create_project_dialog__wizard_step_2_pan
  */
 const Node_platform_admin_shell__shell_create_project_dialog__wizard_step_2_pane = memo(
   function Node_platform_admin_shell__shell_create_project_dialog__wizard_step_2_pane() {
-    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep2']
-    if (!cond_0) return null
+    const bind_className = (useDerive_workspace_wizard_view() as any)?.['pane2Class']
     return (
       <Part_shadcn_stack
         direction={'column'}
-        gap={'3'}
+        gap={'4'}
         attrs={ATTRS_platform_admin_shell__shell_create_project_dialog__wizard_step_2_pane}
+        className={bind_className}
       >
         <Node_platform_admin_shell__shell_create_project_dialog__create_proj_preset_grid />
         <Node_platform_admin_shell__shell_create_project_dialog__create_proj_pkg_kind />
@@ -5127,24 +5024,30 @@ const Node_platform_admin_shell__shell_create_project_dialog__create_proj_pm_seg
 const Node_platform_admin_shell__shell_create_project_dialog__create_proj_pm = memo(
   function Node_platform_admin_shell__shell_create_project_dialog__create_proj_pm() {
     const t = useT(i18n)
-    const bind_value = (useDerive_workspace_wizard_view() as any)?.['selectedPackageManager']
-    const store_forms = useStore_forms()
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        try {
-          store_forms.setField('newProjectPackageManager', detail)
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
+    const formScope = useFormScope()
+    const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
+    const attr_id = fld_newProjectPackageManager.controlId
+    const attr_aria_invalid = fld_newProjectPackageManager.ariaInvalid
+    const attr_aria_describedby = fld_newProjectPackageManager.ariaDescribedBy
+    const attr_aria_required = fld_newProjectPackageManager.ariaRequired
+    const attrs = useMemo(
+      () => ({
+        id: attr_id,
+        name: 'newProjectPackageManager',
+        'data-field': 'newProjectPackageManager',
+        'aria-invalid': attr_aria_invalid,
+        'aria-describedby': attr_aria_describedby,
+        'aria-required': attr_aria_required
+      }),
+      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
     )
     const tplRows = (useDerive_workspace_wizard_view() as any)?.['packageManagerOptions']
     return (
       <Part_shadcn_segmented
+        value={fld_newProjectPackageManager.displayValue}
+        onChange={fld_newProjectPackageManager.onInputChange}
         ariaLabel={t('console:project.packageManagerLabel')}
-        value={bind_value}
-        onChange={onChange}
+        attrs={attrs}
       >
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
           <Node_platform_admin_shell__shell_create_project_dialog__create_proj_pm_segment
@@ -5180,21 +5083,32 @@ const Node_platform_admin_shell__shell_create_project_dialog__create_proj_tools_
  */
 const Node_platform_admin_shell__shell_create_project_dialog__create_proj_lint = memo(
   function Node_platform_admin_shell__shell_create_project_dialog__create_proj_lint() {
-    const bind_checked = (useDerive_workspace_wizard_view() as any)?.['lintOn']
+    const formScope = useFormScope()
+    const fld_newProjectLint = useRhfFieldHandle(formScope, 'newProjectLint')
+    const attr_id = fld_newProjectLint.controlId
+    const attr_aria_invalid = fld_newProjectLint.ariaInvalid
+    const attr_aria_describedby = fld_newProjectLint.ariaDescribedBy
+    const attr_aria_required = fld_newProjectLint.ariaRequired
     const attr_aria_label = (useDerive_workspace_wizard_view() as any)?.['lintTool']
-    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-    const store_forms = useStore_forms()
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        try {
-          store_forms.setField('newProjectLint', detail)
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
+    const attrs = useMemo(
+      () => ({
+        id: attr_id,
+        name: 'newProjectLint',
+        'data-field': 'newProjectLint',
+        'aria-invalid': attr_aria_invalid,
+        'aria-describedby': attr_aria_describedby,
+        'aria-required': attr_aria_required,
+        'aria-label': attr_aria_label
+      }),
+      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
     )
-    return <Part_shadcn_switch checked={bind_checked} attrs={attrs} onChange={onChange} />
+    return (
+      <Part_shadcn_switch
+        checked={Boolean(fld_newProjectLint.value)}
+        onChange={fld_newProjectLint.onValueChange}
+        attrs={attrs}
+      />
+    )
   }
 )
 
@@ -5261,21 +5175,32 @@ const Node_platform_admin_shell__shell_create_project_dialog__create_proj_lint_r
  */
 const Node_platform_admin_shell__shell_create_project_dialog__create_proj_format = memo(
   function Node_platform_admin_shell__shell_create_project_dialog__create_proj_format() {
-    const bind_checked = (useDerive_workspace_wizard_view() as any)?.['formatOn']
+    const formScope = useFormScope()
+    const fld_newProjectFormat = useRhfFieldHandle(formScope, 'newProjectFormat')
+    const attr_id = fld_newProjectFormat.controlId
+    const attr_aria_invalid = fld_newProjectFormat.ariaInvalid
+    const attr_aria_describedby = fld_newProjectFormat.ariaDescribedBy
+    const attr_aria_required = fld_newProjectFormat.ariaRequired
     const attr_aria_label = (useDerive_workspace_wizard_view() as any)?.['formatTool']
-    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-    const store_forms = useStore_forms()
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        try {
-          store_forms.setField('newProjectFormat', detail)
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
+    const attrs = useMemo(
+      () => ({
+        id: attr_id,
+        name: 'newProjectFormat',
+        'data-field': 'newProjectFormat',
+        'aria-invalid': attr_aria_invalid,
+        'aria-describedby': attr_aria_describedby,
+        'aria-required': attr_aria_required,
+        'aria-label': attr_aria_label
+      }),
+      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
     )
-    return <Part_shadcn_switch checked={bind_checked} attrs={attrs} onChange={onChange} />
+    return (
+      <Part_shadcn_switch
+        checked={Boolean(fld_newProjectFormat.value)}
+        onChange={fld_newProjectFormat.onValueChange}
+        attrs={attrs}
+      />
+    )
   }
 )
 
@@ -5375,26 +5300,34 @@ const Node_platform_admin_shell__shell_create_project_dialog__create_proj_alias_
 const Node_platform_admin_shell__shell_create_project_dialog__create_proj_alias_pattern = memo(
   function Node_platform_admin_shell__shell_create_project_dialog__create_proj_alias_pattern() {
     const t = useT(i18n)
-    const store_forms = useStore_forms()
-    const bind_value = useSelect(store_forms, sel_forms_newProjectAliasPattern)
+    const formScope = useFormScope()
+    const fld_newProjectAliasPattern = useRhfFieldHandle(formScope, 'newProjectAliasPattern')
     const bind_placeholder = (useDerive_workspace_wizard_view() as any)?.['aliasPatternExample']
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        try {
-          store_forms.setField('newProjectAliasPattern', detail)
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
+    const bind_error = fld_newProjectAliasPattern.error
+    const attr_id = fld_newProjectAliasPattern.controlId
+    const attr_aria_invalid = fld_newProjectAliasPattern.ariaInvalid
+    const attr_aria_describedby = fld_newProjectAliasPattern.ariaDescribedBy
+    const attr_aria_required = fld_newProjectAliasPattern.ariaRequired
+    const attrs = useMemo(
+      () => ({
+        id: attr_id,
+        name: 'newProjectAliasPattern',
+        'data-field': 'newProjectAliasPattern',
+        'aria-invalid': attr_aria_invalid,
+        'aria-describedby': attr_aria_describedby,
+        'aria-required': attr_aria_required
+      }),
+      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
     )
     return (
       <Part_console_auth_field
+        value={fld_newProjectAliasPattern.displayValue}
+        onChange={fld_newProjectAliasPattern.onInputChange}
         fieldId={'create-proj-alias-pattern'}
         label={t('console:project.aliasPatternLabel')}
-        value={bind_value}
         placeholder={bind_placeholder}
-        onChange={onChange}
+        error={bind_error}
+        attrs={attrs}
       />
     )
   }
@@ -5407,26 +5340,34 @@ const Node_platform_admin_shell__shell_create_project_dialog__create_proj_alias_
 const Node_platform_admin_shell__shell_create_project_dialog__create_proj_alias_target = memo(
   function Node_platform_admin_shell__shell_create_project_dialog__create_proj_alias_target() {
     const t = useT(i18n)
-    const store_forms = useStore_forms()
-    const bind_value = useSelect(store_forms, sel_forms_newProjectAliasTarget)
+    const formScope = useFormScope()
+    const fld_newProjectAliasTarget = useRhfFieldHandle(formScope, 'newProjectAliasTarget')
     const bind_placeholder = (useDerive_workspace_wizard_view() as any)?.['aliasTargetExample']
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        try {
-          store_forms.setField('newProjectAliasTarget', detail)
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
+    const bind_error = fld_newProjectAliasTarget.error
+    const attr_id = fld_newProjectAliasTarget.controlId
+    const attr_aria_invalid = fld_newProjectAliasTarget.ariaInvalid
+    const attr_aria_describedby = fld_newProjectAliasTarget.ariaDescribedBy
+    const attr_aria_required = fld_newProjectAliasTarget.ariaRequired
+    const attrs = useMemo(
+      () => ({
+        id: attr_id,
+        name: 'newProjectAliasTarget',
+        'data-field': 'newProjectAliasTarget',
+        'aria-invalid': attr_aria_invalid,
+        'aria-describedby': attr_aria_describedby,
+        'aria-required': attr_aria_required
+      }),
+      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
     )
     return (
       <Part_console_auth_field
+        value={fld_newProjectAliasTarget.displayValue}
+        onChange={fld_newProjectAliasTarget.onInputChange}
         fieldId={'create-proj-alias-target'}
         label={t('console:project.aliasTargetLabel')}
-        value={bind_value}
         placeholder={bind_placeholder}
-        onChange={onChange}
+        error={bind_error}
+        attrs={attrs}
       />
     )
   }
@@ -5439,7 +5380,11 @@ const Node_platform_admin_shell__shell_create_project_dialog__create_proj_alias_
 const Node_platform_admin_shell__shell_create_project_dialog__create_proj_alias_row = memo(
   function Node_platform_admin_shell__shell_create_project_dialog__create_proj_alias_row() {
     return (
-      <Part_shadcn_stack direction={'row'} gap={'3'}>
+      <Part_shadcn_stack
+        direction={'row'}
+        gap={'3'}
+        className={'grid grid-cols-2 items-start gap-3 [&>*]:mb-0'}
+      >
         <Node_platform_admin_shell__shell_create_project_dialog__create_proj_alias_pattern />
         <Node_platform_admin_shell__shell_create_project_dialog__create_proj_alias_target />
       </Part_shadcn_stack>
@@ -5456,13 +5401,13 @@ const ATTRS_platform_admin_shell__shell_create_project_dialog__wizard_step_3_pan
  */
 const Node_platform_admin_shell__shell_create_project_dialog__wizard_step_3_pane = memo(
   function Node_platform_admin_shell__shell_create_project_dialog__wizard_step_3_pane() {
-    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep3']
-    if (!cond_0) return null
+    const bind_className = (useDerive_workspace_wizard_view() as any)?.['pane3Class']
     return (
       <Part_shadcn_stack
         direction={'column'}
-        gap={'3'}
+        gap={'4'}
         attrs={ATTRS_platform_admin_shell__shell_create_project_dialog__wizard_step_3_pane}
+        className={bind_className}
       >
         <Node_platform_admin_shell__shell_create_project_dialog__create_proj_pm_label />
         <Node_platform_admin_shell__shell_create_project_dialog__create_proj_pm />
@@ -5519,24 +5464,30 @@ const Node_platform_admin_shell__shell_create_project_dialog__create_proj_theme_
 const Node_platform_admin_shell__shell_create_project_dialog__create_proj_theme_mode = memo(
   function Node_platform_admin_shell__shell_create_project_dialog__create_proj_theme_mode() {
     const t = useT(i18n)
-    const store_forms = useStore_forms()
-    const bind_value = useSelect(store_forms, sel_forms_newProjectThemeMode)
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        try {
-          store_forms.setField('newProjectThemeMode', detail)
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
+    const formScope = useFormScope()
+    const fld_newProjectThemeMode = useRhfFieldHandle(formScope, 'newProjectThemeMode')
+    const attr_id = fld_newProjectThemeMode.controlId
+    const attr_aria_invalid = fld_newProjectThemeMode.ariaInvalid
+    const attr_aria_describedby = fld_newProjectThemeMode.ariaDescribedBy
+    const attr_aria_required = fld_newProjectThemeMode.ariaRequired
+    const attrs = useMemo(
+      () => ({
+        id: attr_id,
+        name: 'newProjectThemeMode',
+        'data-field': 'newProjectThemeMode',
+        'aria-invalid': attr_aria_invalid,
+        'aria-describedby': attr_aria_describedby,
+        'aria-required': attr_aria_required
+      }),
+      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
     )
     const tplRows = (useDerive_workspace_wizard_view() as any)?.['themeModeOptions']
     return (
       <Part_shadcn_segmented
+        value={fld_newProjectThemeMode.displayValue}
+        onChange={fld_newProjectThemeMode.onInputChange}
         ariaLabel={t('console:project.themeModeLabel')}
-        value={bind_value}
-        onChange={onChange}
+        attrs={attrs}
       >
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
           <Node_platform_admin_shell__shell_create_project_dialog__create_proj_theme_mode_segment
@@ -5611,7 +5562,65 @@ const ATTRS_platform_admin_shell__shell_create_project_dialog__create_proj_manif
  */
 const Node_platform_admin_shell__shell_create_project_dialog__create_proj_manifest_preview = memo(
   function Node_platform_admin_shell__shell_create_project_dialog__create_proj_manifest_preview() {
-    const bind_text = (useDerive_workspace_wizard_view() as any)?.['derivedManifestPreview']
+    const formScope = useFormScope()
+    const fld_newProjectTitle = useRhfFieldHandle(formScope, 'newProjectTitle')
+    const deriveParam_platform_admin_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_0 =
+      fld_newProjectTitle.value as any
+    const fld_newProjectId = useRhfFieldHandle(formScope, 'newProjectId')
+    const deriveParam_platform_admin_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_1 =
+      fld_newProjectId.value as any
+    const fld_newProjectPreset = useRhfFieldHandle(formScope, 'newProjectPreset')
+    const deriveParam_platform_admin_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_2 =
+      fld_newProjectPreset.value as any
+    const fld_newProjectScope = useRhfFieldHandle(formScope, 'newProjectScope')
+    const deriveParam_platform_admin_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_3 =
+      fld_newProjectScope.value as any
+    const fld_newProjectThemeMode = useRhfFieldHandle(formScope, 'newProjectThemeMode')
+    const deriveParam_platform_admin_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_4 =
+      fld_newProjectThemeMode.value as any
+    const fld_newProjectEntryCss = useRhfFieldHandle(formScope, 'newProjectEntryCss')
+    const deriveParam_platform_admin_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_5 =
+      fld_newProjectEntryCss.value as any
+    const fld_newProjectRepoUrl = useRhfFieldHandle(formScope, 'newProjectRepoUrl')
+    const deriveParam_platform_admin_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_6 =
+      fld_newProjectRepoUrl.value as any
+    const fld_newProjectCustomScript = useRhfFieldHandle(formScope, 'newProjectCustomScript')
+    const deriveParam_platform_admin_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_7 =
+      fld_newProjectCustomScript.value as any
+    const deriveParams_platform_admin_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0 =
+      useMemo(
+        () => ({
+          title:
+            deriveParam_platform_admin_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_0,
+          id: deriveParam_platform_admin_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_1,
+          preset:
+            deriveParam_platform_admin_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_2,
+          scope:
+            deriveParam_platform_admin_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_3,
+          themeMode:
+            deriveParam_platform_admin_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_4,
+          entryCss:
+            deriveParam_platform_admin_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_5,
+          repo: deriveParam_platform_admin_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_6,
+          script:
+            deriveParam_platform_admin_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_7
+        }),
+        [
+          deriveParam_platform_admin_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_0,
+          deriveParam_platform_admin_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_1,
+          deriveParam_platform_admin_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_2,
+          deriveParam_platform_admin_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_3,
+          deriveParam_platform_admin_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_4,
+          deriveParam_platform_admin_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_5,
+          deriveParam_platform_admin_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_6,
+          deriveParam_platform_admin_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_7
+        ]
+      )
+    const bind_text = (
+      useDerive_new_project_draft(
+        deriveParams_platform_admin_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0
+      ) as any
+    )?.['derivedManifestPreview']
     return (
       <Part_shadcn_text
         text={bind_text}
@@ -5652,24 +5661,30 @@ const Node_platform_admin_shell__shell_create_project_dialog__create_proj_entry_
 const Node_platform_admin_shell__shell_create_project_dialog__create_proj_entry_css = memo(
   function Node_platform_admin_shell__shell_create_project_dialog__create_proj_entry_css() {
     const t = useT(i18n)
-    const store_forms = useStore_forms()
-    const bind_value = useSelect(store_forms, sel_forms_newProjectEntryCss)
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        try {
-          store_forms.setField('newProjectEntryCss', detail)
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
+    const formScope = useFormScope()
+    const fld_newProjectEntryCss = useRhfFieldHandle(formScope, 'newProjectEntryCss')
+    const attr_id = fld_newProjectEntryCss.controlId
+    const attr_aria_invalid = fld_newProjectEntryCss.ariaInvalid
+    const attr_aria_describedby = fld_newProjectEntryCss.ariaDescribedBy
+    const attr_aria_required = fld_newProjectEntryCss.ariaRequired
+    const attrs = useMemo(
+      () => ({
+        id: attr_id,
+        name: 'newProjectEntryCss',
+        'data-field': 'newProjectEntryCss',
+        'aria-invalid': attr_aria_invalid,
+        'aria-describedby': attr_aria_describedby,
+        'aria-required': attr_aria_required
+      }),
+      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
     )
     const tplRows = (useDerive_workspace_wizard_view() as any)?.['entryCssOptions']
     return (
       <Part_shadcn_segmented
+        value={fld_newProjectEntryCss.displayValue}
+        onChange={fld_newProjectEntryCss.onInputChange}
         ariaLabel={t('console:project.entryCssLabel')}
-        value={bind_value}
-        onChange={onChange}
+        attrs={attrs}
       >
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
           <Node_platform_admin_shell__shell_create_project_dialog__create_proj_entry_css_segment
@@ -5690,25 +5705,33 @@ const Node_platform_admin_shell__shell_create_project_dialog__create_proj_entry_
 const Node_platform_admin_shell__shell_create_project_dialog__create_proj_repo = memo(
   function Node_platform_admin_shell__shell_create_project_dialog__create_proj_repo() {
     const t = useT(i18n)
-    const store_forms = useStore_forms()
-    const bind_value = useSelect(store_forms, sel_forms_newProjectRepoUrl)
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        try {
-          store_forms.setField('newProjectRepoUrl', detail)
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
+    const formScope = useFormScope()
+    const fld_newProjectRepoUrl = useRhfFieldHandle(formScope, 'newProjectRepoUrl')
+    const bind_error = fld_newProjectRepoUrl.error
+    const attr_id = fld_newProjectRepoUrl.controlId
+    const attr_aria_invalid = fld_newProjectRepoUrl.ariaInvalid
+    const attr_aria_describedby = fld_newProjectRepoUrl.ariaDescribedBy
+    const attr_aria_required = fld_newProjectRepoUrl.ariaRequired
+    const attrs = useMemo(
+      () => ({
+        id: attr_id,
+        name: 'newProjectRepoUrl',
+        'data-field': 'newProjectRepoUrl',
+        'aria-invalid': attr_aria_invalid,
+        'aria-describedby': attr_aria_describedby,
+        'aria-required': attr_aria_required
+      }),
+      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
     )
     return (
       <Part_console_auth_field
+        value={fld_newProjectRepoUrl.displayValue}
+        onChange={fld_newProjectRepoUrl.onInputChange}
         fieldId={'create-proj-repo'}
         label={t('console:project.repoLabel')}
         placeholder={t('console:project.repoPlaceholder')}
-        value={bind_value}
-        onChange={onChange}
+        error={bind_error}
+        attrs={attrs}
       />
     )
   }
@@ -5721,25 +5744,33 @@ const Node_platform_admin_shell__shell_create_project_dialog__create_proj_repo =
 const Node_platform_admin_shell__shell_create_project_dialog__create_proj_custom_script = memo(
   function Node_platform_admin_shell__shell_create_project_dialog__create_proj_custom_script() {
     const t = useT(i18n)
-    const store_forms = useStore_forms()
-    const bind_value = useSelect(store_forms, sel_forms_newProjectCustomScript)
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        try {
-          store_forms.setField('newProjectCustomScript', detail)
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
+    const formScope = useFormScope()
+    const fld_newProjectCustomScript = useRhfFieldHandle(formScope, 'newProjectCustomScript')
+    const bind_error = fld_newProjectCustomScript.error
+    const attr_id = fld_newProjectCustomScript.controlId
+    const attr_aria_invalid = fld_newProjectCustomScript.ariaInvalid
+    const attr_aria_describedby = fld_newProjectCustomScript.ariaDescribedBy
+    const attr_aria_required = fld_newProjectCustomScript.ariaRequired
+    const attrs = useMemo(
+      () => ({
+        id: attr_id,
+        name: 'newProjectCustomScript',
+        'data-field': 'newProjectCustomScript',
+        'aria-invalid': attr_aria_invalid,
+        'aria-describedby': attr_aria_describedby,
+        'aria-required': attr_aria_required
+      }),
+      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
     )
     return (
       <Part_console_auth_field
+        value={fld_newProjectCustomScript.displayValue}
+        onChange={fld_newProjectCustomScript.onInputChange}
         fieldId={'create-proj-custom-script'}
         label={t('console:project.customScriptLabel')}
         placeholder={t('console:project.customScriptPlaceholder')}
-        value={bind_value}
-        onChange={onChange}
+        error={bind_error}
+        attrs={attrs}
       />
     )
   }
@@ -5774,13 +5805,13 @@ const ATTRS_platform_admin_shell__shell_create_project_dialog__wizard_step_4_pan
  */
 const Node_platform_admin_shell__shell_create_project_dialog__wizard_step_4_pane = memo(
   function Node_platform_admin_shell__shell_create_project_dialog__wizard_step_4_pane() {
-    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep4']
-    if (!cond_0) return null
+    const bind_className = (useDerive_workspace_wizard_view() as any)?.['pane4Class']
     return (
       <Part_shadcn_stack
         direction={'column'}
-        gap={'3'}
+        gap={'4'}
         attrs={ATTRS_platform_admin_shell__shell_create_project_dialog__wizard_step_4_pane}
+        className={bind_className}
       >
         <Node_platform_admin_shell__shell_create_project_dialog__create_proj_theme_mode_label />
         <Node_platform_admin_shell__shell_create_project_dialog__create_proj_theme_mode />
@@ -5840,35 +5871,103 @@ const Node_platform_admin_shell__shell_create_project_dialog__create_proj_form_e
 )
 
 /**
- * Node "platform-admin-shell__shell-create-project-dialog__create-proj-submit" · part
+ * Node "platform-admin-shell__shell-create-project-dialog__wizard-prev-to-1-btn" · part
  * console-action-btn · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_create_project_dialog__create_proj_submit = memo(
-  function Node_platform_admin_shell__shell_create_project_dialog__create_proj_submit() {
+const Node_platform_admin_shell__shell_create_project_dialog__wizard_prev_to_1_btn = memo(
+  function Node_platform_admin_shell__shell_create_project_dialog__wizard_prev_to_1_btn() {
     const t = useT(i18n)
-    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep4']
-    const bind_disabled = useSelect(store_ui, sel_ui_dialogBusy)
-    const bind_ariaBusy = useSelect(store_ui, sel_ui_dialogBusy)
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep2']
+    const onPress = useCallback(async (_detail?: unknown) => {
+      try {
+        store_ui.setField('createProjStep', 1)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
     if (!cond_0) return null
     return (
       <Part_console_action_btn
-        label={t('console:project.createBtn')}
-        variant={'primary'}
-        type={'submit'}
-        testId={'create-project-submit-btn'}
-        disabled={bind_disabled}
-        ariaBusy={bind_ariaBusy}
+        label={t('console:wizard.prevBtn')}
+        variant={'ghost'}
+        testId={'wizard-prev-btn'}
+        onPress={onPress}
       />
     )
   }
 )
 
 /**
- * Node "platform-admin-shell__shell-create-project-dialog__create-proj-form" · part
- * console-form-box · pages/platform-admin.json
+ * Node "platform-admin-shell__shell-create-project-dialog__wizard-prev-to-2-btn" · part
+ * console-action-btn · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_create_project_dialog__create_proj_form = memo(
-  function Node_platform_admin_shell__shell_create_project_dialog__create_proj_form() {
+const Node_platform_admin_shell__shell_create_project_dialog__wizard_prev_to_2_btn = memo(
+  function Node_platform_admin_shell__shell_create_project_dialog__wizard_prev_to_2_btn() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep3']
+    const onPress = useCallback(async (_detail?: unknown) => {
+      try {
+        store_ui.setField('createProjStep', 2)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:wizard.prevBtn')}
+        variant={'ghost'}
+        testId={'wizard-prev-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "platform-admin-shell__shell-create-project-dialog__wizard-prev-to-3-btn" · part
+ * console-action-btn · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_create_project_dialog__wizard_prev_to_3_btn = memo(
+  function Node_platform_admin_shell__shell_create_project_dialog__wizard_prev_to_3_btn() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep4']
+    const onPress = useCallback(async (_detail?: unknown) => {
+      try {
+        store_ui.setField('createProjStep', 3)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:wizard.prevBtn')}
+        variant={'ghost'}
+        testId={'wizard-prev-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "platform-admin-shell__shell-create-project-dialog__wizard-footer-spacer" · part
+ * shadcn:stack · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_create_project_dialog__wizard_footer_spacer = memo(
+  function Node_platform_admin_shell__shell_create_project_dialog__wizard_footer_spacer() {
+    return <Part_shadcn_stack direction={'row'} className={'flex-1'} />
+  }
+)
+
+/**
+ * Node "platform-admin-shell__shell-create-project-dialog__wizard-next-to-2-btn" · part
+ * console-action-btn · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_create_project_dialog__wizard_next_to_2_btn = memo(
+  function Node_platform_admin_shell__shell_create_project_dialog__wizard_next_to_2_btn() {
+    const t = useT(i18n)
     const mountedRef = useRef(true)
     useEffect(() => {
       mountedRef.current = true
@@ -5876,35 +5975,273 @@ const Node_platform_admin_shell__shell_create_project_dialog__create_proj_form =
         mountedRef.current = false
       }
     }, [])
-    const genRef_submit = useRef(0)
-    const store_forms = useStore_forms()
-    const onSubmit = useCallback(
-      async (detail?: unknown) => {
-        const __gen = ++genRef_submit.current
-        try {
-          await run_validate_proj(detail, { forms: store_forms })
-          if (!mountedRef.current || genRef_submit.current !== __gen) return
-          await run_create_project(detail, { forms: store_forms })
-          if (!mountedRef.current || genRef_submit.current !== __gen) return
-          await run_close_dialog_if_ok({ dialog: 'createProjOpen' })
-          if (!mountedRef.current || genRef_submit.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_submit.current !== __gen) return
-          reportAppError(__unhandled, i18n)
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep1']
+    const genRef_press = useRef(0)
+    const formScope = useFormScope()
+    const onPress = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        const __res_0: unknown = await validateRhfFields(formScope, [
+          'newProjectTitle',
+          'newProjectId',
+          'newProjectScope',
+          'newProjectWorkspace',
+          'newProjectWorkspaceTitle',
+          'newProjectWorkspaceId'
+        ])
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        if ((__res_0 as any)?.['ok']) {
+          store_ui.setField('createProjStep', 2)
         }
-      },
-      [store_forms]
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:wizard.nextBtn')}
+        variant={'primary'}
+        testId={'wizard-next-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "platform-admin-shell__shell-create-project-dialog__wizard-next-to-3-btn" · part
+ * console-action-btn · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_create_project_dialog__wizard_next_to_3_btn = memo(
+  function Node_platform_admin_shell__shell_create_project_dialog__wizard_next_to_3_btn() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep2']
+    const genRef_press = useRef(0)
+    const formScope = useFormScope()
+    const onPress = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        const __res_0: unknown = await validateRhfFields(formScope, ['newProjectPreset'])
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        if ((__res_0 as any)?.['ok']) {
+          store_ui.setField('createProjStep', 3)
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:wizard.nextBtn')}
+        variant={'primary'}
+        testId={'wizard-next-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "platform-admin-shell__shell-create-project-dialog__wizard-next-to-4-btn" · part
+ * console-action-btn · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_create_project_dialog__wizard_next_to_4_btn = memo(
+  function Node_platform_admin_shell__shell_create_project_dialog__wizard_next_to_4_btn() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep3']
+    const genRef_press = useRef(0)
+    const formScope = useFormScope()
+    const onPress = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        const __res_0: unknown = await validateRhfFields(formScope, [
+          'newProjectPackageManager',
+          'newProjectAliasPattern',
+          'newProjectAliasTarget'
+        ])
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        if ((__res_0 as any)?.['ok']) {
+          store_ui.setField('createProjStep', 4)
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:wizard.nextBtn')}
+        variant={'primary'}
+        testId={'wizard-next-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "platform-admin-shell__shell-create-project-dialog__create-proj-submit" · part
+ * console-action-btn · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_create_project_dialog__create_proj_submit = memo(
+  function Node_platform_admin_shell__shell_create_project_dialog__create_proj_submit() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep4']
+    const bind_disabled = useSelect(store_ui, sel_ui_dialogBusy)
+    const bind_ariaBusy = useSelect(store_ui, sel_ui_dialogBusy)
+    const genRef_press = useRef(0)
+    const formScope = useFormScope()
+    const onPress = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        const __res_0: unknown = await submitRhfForm(formScope)
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        if ((__res_0 as any)?.['ok']) {
+          await run_create_project({ values: (__res_0 as any)?.['values'] })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:project.createBtn')}
+        variant={'primary'}
+        type={'button'}
+        testId={'create-project-submit-btn'}
+        disabled={bind_disabled}
+        ariaBusy={bind_ariaBusy}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "platform-admin-shell__shell-create-project-dialog__create-proj-footer" · part shadcn:stack
+ * · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_create_project_dialog__create_proj_footer = memo(
+  function Node_platform_admin_shell__shell_create_project_dialog__create_proj_footer() {
+    return (
+      <Part_shadcn_stack
+        direction={'row'}
+        gap={'2'}
+        align={'center'}
+        className={'mt-2 border-t border-[var(--line-soft)] pt-4'}
+      >
+        <Node_platform_admin_shell__shell_create_project_dialog__wizard_prev_to_1_btn />
+        <Node_platform_admin_shell__shell_create_project_dialog__wizard_prev_to_2_btn />
+        <Node_platform_admin_shell__shell_create_project_dialog__wizard_prev_to_3_btn />
+        <Node_platform_admin_shell__shell_create_project_dialog__wizard_footer_spacer />
+        <Node_platform_admin_shell__shell_create_project_dialog__wizard_next_to_2_btn />
+        <Node_platform_admin_shell__shell_create_project_dialog__wizard_next_to_3_btn />
+        <Node_platform_admin_shell__shell_create_project_dialog__wizard_next_to_4_btn />
+        <Node_platform_admin_shell__shell_create_project_dialog__create_proj_submit />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+const ATTRS_platform_admin_shell__shell_create_project_dialog__create_proj_form = {
+  id: 'platform-admin-shell__shell-create-project-dialog__create-proj-form'
+} as const
+/**
+ * Node "platform-admin-shell__shell-create-project-dialog__create-proj-form" · part
+ * console-form-box · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_create_project_dialog__create_proj_form = memo(
+  function Node_platform_admin_shell__shell_create_project_dialog__create_proj_form() {
+    const form_platform_admin_shell__shell_create_project_dialog__create_proj_form =
+      useRhfFormController<Record<string, unknown>>({
+        model: model_new_project,
+        i18n,
+        defaultValues: {
+          newProjectTitle: '',
+          newProjectId: '',
+          newProjectScope: '',
+          newProjectWorkspace: '',
+          newProjectWorkspaceTitle: '',
+          newProjectWorkspaceId: '',
+          newProjectPreset: 'nova-zinc',
+          newProjectPackageManager: 'pnpm',
+          newProjectLint: true,
+          newProjectFormat: true,
+          newProjectAliasPattern: '',
+          newProjectAliasTarget: '',
+          newProjectThemeMode: 'hybrid',
+          newProjectEntryCss: 'root.css',
+          newProjectRepoUrl: '',
+          newProjectCustomScript: ''
+        },
+        discriminator: 'newProjectWorkspace',
+        branchFields: { __new__: ['newProjectWorkspaceTitle', 'newProjectWorkspaceId'] },
+        requiredFields: [
+          'newProjectTitle',
+          'newProjectId',
+          'newProjectWorkspace',
+          'newProjectWorkspaceTitle',
+          'newProjectWorkspaceId',
+          'newProjectPackageManager'
+        ],
+        shouldUnregister: true,
+        formId: 'platform-admin-shell__shell-create-project-dialog__create-proj-form'
+      })
+    const formScopeRef_platform_admin_shell__shell_create_project_dialog__create_proj_form =
+      useFormScopeRef(form_platform_admin_shell__shell_create_project_dialog__create_proj_form)
+    const formValues_platform_admin_shell__shell_create_project_dialog__create_proj_form = (
+      useDerive_workspace_wizard_view() as any
+    )?.['formDefaults']
+    useFormValues(
+      formScopeRef_platform_admin_shell__shell_create_project_dialog__create_proj_form,
+      formValues_platform_admin_shell__shell_create_project_dialog__create_proj_form,
+      resetRhfForm
     )
     return (
-      <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
-        <Node_platform_admin_shell__shell_create_project_dialog__wizard_stepper_bar />
-        <Node_platform_admin_shell__shell_create_project_dialog__wizard_step_1_pane />
-        <Node_platform_admin_shell__shell_create_project_dialog__wizard_step_2_pane />
-        <Node_platform_admin_shell__shell_create_project_dialog__wizard_step_3_pane />
-        <Node_platform_admin_shell__shell_create_project_dialog__wizard_step_4_pane />
-        <Node_platform_admin_shell__shell_create_project_dialog__create_proj_form_error />
-        <Node_platform_admin_shell__shell_create_project_dialog__create_proj_submit />
-      </Part_console_form_box>
+      <FormScopeContext.Provider
+        value={formScopeRef_platform_admin_shell__shell_create_project_dialog__create_proj_form}
+      >
+        <Part_console_form_box
+          attrs={ATTRS_platform_admin_shell__shell_create_project_dialog__create_proj_form}
+          className={'ts-form !max-w-none'}
+        >
+          <Node_platform_admin_shell__shell_create_project_dialog__wizard_step_1_pane />
+          <Node_platform_admin_shell__shell_create_project_dialog__wizard_step_2_pane />
+          <Node_platform_admin_shell__shell_create_project_dialog__wizard_step_3_pane />
+          <Node_platform_admin_shell__shell_create_project_dialog__wizard_step_4_pane />
+          <Node_platform_admin_shell__shell_create_project_dialog__create_proj_form_error />
+          <Node_platform_admin_shell__shell_create_project_dialog__create_proj_footer />
+        </Part_console_form_box>
+      </FormScopeContext.Provider>
     )
   }
 )
@@ -5938,9 +6275,10 @@ const Node_platform_admin_shell__shell_create_project_dialog__workspace_create_p
           attrs={
             ATTRS_platform_admin_shell__shell_create_project_dialog__workspace_create_proj_dialog_content
           }
-          className={'ts-dialog'}
+          className={'ts-dialog !w-[min(680px,calc(100vw-2rem))] !max-w-none'}
         >
           <Node_platform_admin_shell__shell_create_project_dialog__workspace_create_proj_dialog_header />
+          <Node_platform_admin_shell__shell_create_project_dialog__wizard_stepper />
           <Node_platform_admin_shell__shell_create_project_dialog__workspace_create_proj_dialog_body />
         </Part_shadcn_dialog_content>
       )

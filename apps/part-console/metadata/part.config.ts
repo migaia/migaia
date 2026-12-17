@@ -15,7 +15,8 @@ export default defineProjectConfig({
     'query-tanstack',
     'query-ahooks',
     'store-zustand',
-    'form-mini'
+    'form-mini',
+    'form-rhf'
   ],
   router: 'react-router',
   strictMetadata: true,

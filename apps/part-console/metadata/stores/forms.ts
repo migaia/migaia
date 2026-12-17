@@ -9,28 +9,6 @@ export const initialConsoleForms = {
   inviteRows: [{ id: 'invite-1', email: '', role: 'member' }],
   newWorkspaceId: '',
   newWorkspaceTitle: '',
-  newProjectId: '',
-  newProjectTitle: '',
-  newProjectScope: '',
-  newProjectPreset: 'nova-zinc',
-  newProjectThemeMode: 'hybrid',
-  newProjectEntryCss: 'root.css',
-  newProjectRepoUrl: '',
-  newProjectCustomScript: '',
-  /** Workspace the wizard creates the project in; empty picks the default, `__new__` a new one. */
-  newProjectWorkspace: '',
-  /** Name and identifier of the workspace the wizard creates with the project. */
-  newProjectWorkspaceTitle: '',
-  newProjectWorkspaceId: '',
-  /** Package manager pinned in the new project's `package.json`. */
-  newProjectPackageManager: 'pnpm',
-  /** Whether the new project lints with oxlint and formats with oxfmt. */
-  newProjectLint: true,
-  newProjectFormat: true,
-  /** One `tsconfig.json` path alias of the new project: pattern and target; empty for none. */
-  newProjectAliasPattern: '',
-  newProjectAliasTarget: '',
-  projectIdError: '',
   copySourceProject: '',
   copyTargetTenant: '',
   copyTargetWorkspace: '',

@@ -13,18 +13,13 @@ import {
 } from '../helpers/action-utils.ts'
 import { sendInDialog } from '../helpers/dialog-send.ts'
 import { localizeCatalogError } from '../helpers/error-messages.ts'
-import { navigateTo, SLUG_PATTERN } from '../helpers/nav.ts'
+import { navigateTo } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
-import {
-  NEW_WORKSPACE,
-  resolveWizardWorkspace,
-  workspaceIdsOf
-} from '../helpers/wizard-workspace.ts'
+import { NEW_WORKSPACE, workspaceIdsOf } from '../helpers/wizard-workspace.ts'
 
 type ICtx = {
   readonly stores: {
     readonly session: IMutableStore
-    readonly forms: IMutableStore
     readonly ui: IMutableStore
     readonly catalog: IMutableStore
   }
@@ -36,7 +31,8 @@ type ICtx = {
       }): Promise<unknown>
     }
   }
-  readonly detail?: Readonly<Record<string, unknown>>
+  /** Submitted wizard values, as the form engine validated them. */
+  readonly detail?: { readonly values?: Readonly<Record<string, unknown>> }
   readonly raise?: (code: string, params?: Readonly<Record<string, unknown>>) => never
   readonly signal?: AbortSignal
 }
@@ -44,20 +40,15 @@ type ICtx = {
 /** Validates project slug, creates the project, and applies preset scaffold options. */
 export async function runCreateProject(ctx: ICtx): Promise<void> {
   const s = ctx.stores.session.get()
-  const f = ctx.stores.forms.get()
+  const f = ctx.detail?.values ?? {}
   const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
   const coords = routeCoordsFromLocation()
   const tenant = String(coords.tenant || s.activeTenant || '')
   /** Workspace the project goes into; created first when the wizard names a new one. */
-  const workspace = await ensureWizardWorkspace(ctx, tenant, String(coords.workspace ?? ''), locale)
+  const workspace = await ensureWizardWorkspace(ctx, tenant, f, locale)
   if (workspace === undefined) return
   const wBase = `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}`
   const pid = String(f.newProjectId ?? '').trim()
-  if (!SLUG_PATTERN.test(pid)) {
-    ctx.stores.forms.setField('projectIdError', tConsole(locale, 'project.errInvalidSlug'))
-    return
-  }
-  ctx.stores.forms.setField('projectIdError', '')
   const preset = String(f.newProjectPreset ?? '').trim()
   /** Service answer; `undefined` when refused (shown inside the dialog). */
   const res = await sendInDialog(
@@ -97,6 +88,7 @@ export async function runCreateProject(ctx: ICtx): Promise<void> {
     }
   })) as Parameters<typeof localizeCatalogError>[0]
   ctx.stores.session.setField('activeProject', pid)
+  ctx.stores.ui.setField('createProjOpen', false)
   if (tenant !== '' && workspace !== '') {
     navigateTo(
       `/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(pid)}`,
@@ -114,32 +106,25 @@ export async function runCreateProject(ctx: ICtx): Promise<void> {
 }
 
 /**
- * Workspace id the wizard creates the project in. For a new workspace, creates it first through
- * `org.createWorkspace` (the refusal shows inside the dialog, answering `undefined`) and selects
- * it, so a retry after a later refusal reuses it instead of creating it again.
+ * Workspace id the wizard creates the project in: the chosen one, or, for a new workspace, one
+ * created first through `org.createWorkspace` (the refusal shows inside the dialog, answering
+ * `undefined`). A created workspace becomes the active one, so a retry after a later refusal opens
+ * on it.
  */
 async function ensureWizardWorkspace(
   ctx: ICtx,
   tenant: string,
-  openWorkspace: string,
+  f: Readonly<Record<string, unknown>>,
   locale: string
 ): Promise<string | undefined> {
-  /** Form values. */
-  const f = ctx.stores.forms.get()
   /** Chosen target. */
-  const target = resolveWizardWorkspace(
-    f.newProjectWorkspace,
-    openWorkspace,
-    workspaceIdsOf(ctx.stores.catalog.get().workspaces)
-  )
+  const target = String(f.newProjectWorkspace ?? '')
   if (target !== NEW_WORKSPACE) return target
-  /** Field errors validation left on the new workspace. */
-  const ui = ctx.stores.ui.get()
-  if (String(ui.dialogWsNameError ?? '') !== '' || String(ui.dialogWsSlugError ?? '') !== '')
-    return undefined
   /** New workspace identifier and name, as validated. */
   const id = String(f.newProjectWorkspaceId ?? '').trim()
   const title = String(f.newProjectWorkspaceTitle ?? '').trim()
+  /** Workspaces the organization already has; a retry finds the one created before. */
+  if (workspaceIdsOf(ctx.stores.catalog.get().workspaces).includes(id)) return id
   /** Service answer; `undefined` when refused. */
   const res = await sendInDialog(
     ctx.stores.ui,
@@ -149,7 +134,6 @@ async function ensureWizardWorkspace(
     locale
   )
   if (res === undefined) return undefined
-  ctx.stores.forms.setField('newProjectWorkspace', id)
   ctx.stores.session.setField('activeWorkspace', id)
   return id
 }
@@ -173,9 +157,9 @@ function toolchainPayload(f: Readonly<Record<string, unknown>>): Record<string, 
 
 export default defineEffect({
   run: 'runCreateProject',
-  reads: ['session', 'forms', 'ui', 'catalog'],
-  writes: ['session', 'forms', 'ui'],
+  reads: ['session', 'ui', 'catalog'],
+  writes: ['session', 'ui'],
   resources: ['catalog'],
-  input: 'console-action-input',
+  input: 'new-project-submit',
   result: 'action-result'
 })

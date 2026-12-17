@@ -1,24 +1,22 @@
-/** Updates `forms.newProjectTitle` and auto-derives `forms.newProjectId` until manually edited. */
 import { defineEffect } from '@migaia/part-host'
-import { type IMutableStore } from '../helpers/action-utils.ts'
 import { deriveSlugFromTitle } from '../helpers/nav.ts'
 
 type ICtx = {
   readonly detail?: { readonly value?: string }
-  readonly stores: { readonly ui: IMutableStore; readonly forms: IMutableStore }
+  readonly stores: Readonly<Record<string, never>>
   readonly resources?: Readonly<Record<string, unknown>>
   readonly raise?: (code: string, params?: Readonly<Record<string, unknown>>) => never
   readonly signal?: AbortSignal
 }
 
-/** Syncs title input and derived slug. */
-export async function runProjTitleChange(ctx: ICtx): Promise<void> {
-  const next = String(ctx.detail?.value ?? '')
-  ctx.stores.ui.setField('dialogNameError', '')
-  ctx.stores.forms.setField('newProjectTitle', next)
-  if (!ctx.stores.ui.get().slugTouched && next.trim() !== '') {
-    ctx.stores.forms.setField('newProjectId', deriveSlugFromTitle(next, 'proj'))
-  }
+/**
+ * Project identifier suggested for a typed project name: its slug, or empty for a blank name. The
+ * wizard writes it into the identifier field until the user edits that field.
+ */
+export async function runProjTitleChange(ctx: ICtx): Promise<string> {
+  /** Typed project name. */
+  const title = String(ctx.detail?.value ?? '').trim()
+  return title === '' ? '' : deriveSlugFromTitle(title, 'proj')
 }
 
-export default defineEffect({ run: 'runProjTitleChange', reads: ['ui'], writes: ['ui', 'forms'] })
+export default defineEffect({ run: 'runProjTitleChange', reads: [], writes: [] })

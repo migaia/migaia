@@ -250,6 +250,9 @@ importers:
       '@migaia/part-plugin-form-mini':
         specifier: workspace:^
         version: link:../../packages/part-plugin-form-mini
+      '@migaia/part-plugin-form-rhf':
+        specifier: workspace:^
+        version: link:../../packages/part-plugin-form-rhf
       '@migaia/part-plugin-graphics':
         specifier: workspace:^
         version: link:../../packages/part-plugin-graphics

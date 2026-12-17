@@ -53,10 +53,6 @@ export const initialUi = {
   slugTouched: false,
   dialogNameError: '',
   dialogSlugError: '',
-  /** Error under the new-project wizard's new workspace name; empty when valid. */
-  dialogWsNameError: '',
-  /** Error under the new-project wizard's new workspace identifier; empty when valid. */
-  dialogWsSlugError: '',
   /** Copy dialog: why the target organization cannot take the copy (it has no workspace). */
   dialogWorkspaceError: '',
   searchQuery: '',

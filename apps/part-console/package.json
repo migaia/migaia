@@ -22,6 +22,7 @@
     "@migaia/part-plugin-devtools": "workspace:^",
     "@migaia/part-plugin-dom": "workspace:^",
     "@migaia/part-plugin-form-mini": "workspace:^",
+    "@migaia/part-plugin-form-rhf": "workspace:^",
     "@migaia/part-plugin-graphics": "workspace:^",
     "@migaia/part-plugin-query-ahooks": "workspace:^",
     "@migaia/part-plugin-query-tanstack": "workspace:^",

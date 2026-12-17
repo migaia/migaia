@@ -6,7 +6,6 @@ import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import type { ITianshuPresetCard } from '@migaia/part-plugin-shadcn'
 import { deriveSlugFromTitle } from '../helpers/nav.ts'
-import { buildProjectManifestPreview } from '../helpers/project-manifest.ts'
 import { tConsole } from '../messages/console.ts'
 import {
   NEW_WORKSPACE,
@@ -37,22 +36,44 @@ const TOOLCHAIN_TEXT = {
   aliasTargetExample: './*'
 } as const
 
-/** Wizard steps, first to last. */
-const WIZARD_STEPS = [1, 2, 3, 4] as const
+/** Wizard steps, first to last, with the message keys of their label and dialog description. */
+const WIZARD_STEPS = [
+  { value: 1, label: 'wizard.step1', description: 'wizard.step1Desc' },
+  { value: 2, label: 'wizard.step2', description: 'wizard.step2Desc' },
+  { value: 3, label: 'wizard.stepToolchain', description: 'wizard.step3Desc' },
+  { value: 4, label: 'wizard.step3', description: 'wizard.step4Desc' }
+] as const
+
+/**
+ * Stepper state of one step: done before the current step, current, or ahead. Steps ahead are
+ * locked, so the only way forward is Next, which validates the current step first.
+ */
+function stepState(value: number, current: number): 'complete' | 'current' | 'upcoming' {
+  if (value < current) return 'complete'
+  return value === current ? 'current' : 'upcoming'
+}
 
 /** Computes preset cards, manifest preview, step flags, and option lists for the wizard. */
+/**
+ * Class of a step pane that is not the current step. Panes stay mounted so the form keeps the
+ * values of steps the user left; an unmounted field drops its value from the form.
+ */
+const HIDDEN_PANE_CLASS = 'hidden'
+
+/** Class of step pane `pane`: none for the current step, hidden for the others. */
+function stepPaneClass(current: number, pane: number): string {
+  return current === pane ? '' : HIDDEN_PANE_CLASS
+}
+
 export function computeWorkspaceWizardView(stores: {
   readonly session: Record<string, unknown>
   readonly ui: Record<string, unknown>
   readonly catalog: Record<string, unknown>
-  readonly forms: Record<string, unknown>
 }) {
   const s = stores.session
   const u = stores.ui
   const c = stores.catalog
-  const f = stores.forms
   const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
-  const tenant = String(s.activeTenant ?? '')
   const presetCards: ITianshuPresetCard[] = [
     {
       id: 'nova-zinc',
@@ -83,42 +104,41 @@ export function computeWorkspaceWizardView(stores: {
       description: id
     })
   }
-  const previewProjSlug =
-    String(f.newProjectId ?? '').trim() ||
-    (String(f.newProjectTitle ?? '').trim() !== ''
-      ? deriveSlugFromTitle(String(f.newProjectTitle ?? ''), 'proj')
-      : 'project')
-  const selectedPreset = String(f.newProjectPreset || presetCards[0]?.id || 'nova-zinc')
-  const derivedManifestPreview = buildProjectManifestPreview(
-    tenant,
-    previewProjSlug,
-    selectedPreset,
-    f,
-    u.newProjectKind
-  )
-  const createProjStep = WIZARD_STEPS.find((step) => step === u.createProjStep) ?? 1
+  const createProjStep = WIZARD_STEPS.find((step) => step.value === u.createProjStep)?.value ?? 1
   /** Workspace records of the organization. */
   const rawWs = Array.isArray(c.workspaces)
     ? (c.workspaces as readonly Record<string, unknown>[])
     : []
-  /** Workspace the project goes into. */
-  const selectedWorkspace = resolveWizardWorkspace(
-    f.newProjectWorkspace,
-    routeWorkspaceOf(c.currentPath),
-    workspaceIdsOf(rawWs)
-  )
+  /** Workspace open in the route; empty on the organization home. */
+  const openWorkspace = routeWorkspaceOf(c.currentPath)
+  /** Workspace the form starts on: the open one, else the first, else a new one. */
+  const defaultWorkspace = resolveWizardWorkspace(undefined, openWorkspace, workspaceIdsOf(rawWs))
   return {
     presetCards,
-    selectedPreset,
-    derivedManifestPreview,
-    previewProjSlug,
     createProjStep,
+    steps: WIZARD_STEPS.map((step) => ({
+      value: step.value,
+      label: tConsole(locale, step.label),
+      state: stepState(step.value, createProjStep),
+      disabled: step.value > createProjStep,
+      testId: `wizard-step-${step.value}-btn`
+    })),
+    stepDescription: tConsole(
+      locale,
+      WIZARD_STEPS.find((step) => step.value === createProjStep)?.description ?? 'wizard.step1Desc'
+    ),
+    formDefaults: {
+      newProjectWorkspace: defaultWorkspace,
+      newProjectScope: openWorkspace === '' ? '' : deriveSlugFromTitle(openWorkspace, 'app')
+    },
+    pane1Class: stepPaneClass(createProjStep, 1),
+    pane2Class: stepPaneClass(createProjStep, 2),
+    pane3Class: stepPaneClass(createProjStep, 3),
+    pane4Class: stepPaneClass(createProjStep, 4),
     isStep1: createProjStep === 1,
     isStep2: createProjStep === 2,
     isStep3: createProjStep === 3,
     isStep4: createProjStep === 4,
-    selectedWorkspace,
-    isNewWorkspace: selectedWorkspace === NEW_WORKSPACE,
     workspaceOptions: [
       ...rawWs
         .filter((ws) => typeof ws.id === 'string' && ws.id !== '')
@@ -131,9 +151,6 @@ export function computeWorkspaceWizardView(stores: {
     ],
     packageManagerOptions: PACKAGE_MANAGER_OPTIONS,
     ...TOOLCHAIN_TEXT,
-    selectedPackageManager: String(f.newProjectPackageManager || 'pnpm'),
-    lintOn: f.newProjectLint !== false,
-    formatOn: f.newProjectFormat !== false,
     wizardAdvancedOpen: u.wizardAdvancedOpen === true,
     nextWizardAdvancedOpen: u.wizardAdvancedOpen !== true,
     projectKindOptions: [
@@ -153,6 +170,6 @@ export function computeWorkspaceWizardView(stores: {
 }
 
 export default defineDerive({
-  reads: ['session', 'ui', 'catalog', 'forms'],
+  reads: ['session', 'ui', 'catalog'],
   compute: 'computeWorkspaceWizardView'
 })
