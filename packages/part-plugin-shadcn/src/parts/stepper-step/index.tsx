@@ -99,7 +99,7 @@ export function ShadcnStepperStep(props: IShadcnStepperStepProps) {
         data-state={state}
         aria-current={state === StepState.current ? ARIA_CURRENT_STEP : undefined}
         disabled={stepLocked(step, props.disabled === true, stepper)}
-        className={`flex shrink-0 items-center gap-2 rounded-md text-left outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 enabled:cursor-pointer disabled:cursor-not-allowed ${props.className ?? ''}`}
+        className={`flex min-h-9 shrink-0 items-center gap-2 rounded-md px-1 text-left outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 enabled:cursor-pointer disabled:cursor-not-allowed ${props.className ?? ''}`}
         style={props.style}
         {...(props.attrs as object)}
         {...testIdAttr(props.testId)}
