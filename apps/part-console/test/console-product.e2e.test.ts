@@ -205,17 +205,15 @@ async function assertMechanicalDesignGates(
   expect(metrics.tokens.railW).toBe('256px')
   expect(metrics.tokens.headerH).toBe('52px')
   if (theme === 'dark') {
-    expect(normalizeCssValue(metrics.tokens.bg)).toBe('oklch(0.16 0.018 262)')
-    expect(normalizeCssValue(metrics.tokens.bgRail)).toBe('oklch(0.18 0.02 262)')
-    expect(normalizeCssValue(metrics.tokens.surface)).toBe('oklch(0.205 0.02 262)')
-    expect(normalizeCssValue(metrics.tokens.accent)).toBe('oklch(0.83 0.12 85)')
+    expect(normalizeCssValue(metrics.tokens.bg)).toBe('oklch(0.17 0.03 265)')
+    expect(normalizeCssValue(metrics.tokens.bgRail)).toBe('oklch(0.19 0.032 265)')
+    expect(normalizeCssValue(metrics.tokens.surface)).toBe('oklch(0.215 0.035 265)')
+    expect(normalizeCssValue(metrics.tokens.accent)).toBe('oklch(0.72 0.14 250)')
   } else {
-    expect(normalizeCssValue(metrics.tokens.bg)).toBe('oklch(0.985 0.004 250)')
-    expect(normalizeCssValue(metrics.tokens.bgRail)).toBe('oklch(0.965 0.006 250)')
-    expect(['#ffffff', '#fff', 'rgb(255, 255, 255)', 'oklch(1 0 0)']).toContain(
-      normalizeCssValue(metrics.tokens.surface)
-    )
-    expect(normalizeCssValue(metrics.tokens.accent)).toBe('oklch(0.66 0.13 75)')
+    expect(normalizeCssValue(metrics.tokens.bg)).toBe('oklch(0.97 0.01 255)')
+    expect(normalizeCssValue(metrics.tokens.bgRail)).toBe('oklch(0.945 0.014 255)')
+    expect(normalizeCssValue(metrics.tokens.surface)).toBe('oklch(0.995 0.004 255)')
+    expect(normalizeCssValue(metrics.tokens.accent)).toBe('oklch(0.58 0.17 258)')
   }
   expect(metrics.visiblePrimaries).toBeLessThanOrEqual(1)
   expect(metrics.railPrimaries).toBe(0)

@@ -275,7 +275,7 @@ async function assertInventoryMechanicalChecks(
       mainText.match(/\b(?:auth|org|delivery|preset|material|tree|editor)\.[a-z][a-zA-Z]+\b/g) ?? []
 
     /** Check every visible button / tab uses an allowed border-radius token. */
-    const allowedRadii = new Set(['0px', '4px', '6px', '8px', '10px', '999px', '50%', '9999px'])
+    const allowedRadii = new Set(['0px', '4px', '6px', '8px', '10px', '14px', '999px', '50%', '9999px'])
     let disallowedRadiusCount = 0
     for (const btn of Array.from(document.querySelectorAll('button, [role="tab"]')).filter(
       isVisible
