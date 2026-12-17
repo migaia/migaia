@@ -1,8 +1,9 @@
 /**
  * The new-project wizard sets a project's toolchain when it applies the scaffold: the package
  * manager pinned in `package.json`, oxlint and oxfmt with their scripts, dev dependencies and
- * config files, and the path aliases of `tsconfig.json`. Left out, each keeps its default; a
- * package manager the platform does not offer is refused.
+ * config files, and the path aliases of `tsconfig.json`; with bun, its built-in formatter and type
+ * checker; the project's package registries (`.npmrc`) and git settings (`.gitconfig`). Left out,
+ * each keeps its default; a choice the platform does not offer is refused.
  */
 import { afterEach, describe, expect, it } from 'vitest'
 import { PartCatalogErrorCode } from '../src/error-code.ts'
@@ -27,8 +28,8 @@ async function treeOf(org: Org, project: string): Promise<readonly ITreeEntry[]>
   return tree.body.files as ITreeEntry[]
 }
 
-/** Parsed JSON file `path` of project `project`. */
-async function jsonOf(org: Org, project: string, path: string): Promise<Record<string, unknown>> {
+/** Text of file `path` of project `project`. */
+async function textOf(org: Org, project: string, path: string): Promise<string> {
   /** Entry of the file. */
   const entry = (await treeOf(org, project)).find((f) => f.path === path)
   expect(entry, path).toBeDefined()
@@ -39,7 +40,12 @@ async function jsonOf(org: Org, project: string, path: string): Promise<Record<s
     undefined,
     { session: org.owner.session }
   )
-  return JSON.parse(blob.text) as Record<string, unknown>
+  return blob.text
+}
+
+/** Parsed JSON file `path` of project `project`. */
+async function jsonOf(org: Org, project: string, path: string): Promise<Record<string, unknown>> {
+  return JSON.parse(await textOf(org, project, path)) as Record<string, unknown>
 }
 
 /** Creates project `id` and applies the scaffold with `toolchain` added to the console's input. */
@@ -75,8 +81,8 @@ describe('project toolchain from the new-project wizard', () => {
     expect(answer.status).toBe(200)
     /** Written manifest. */
     const pkg = await jsonOf(org, 'tooled', 'package.json')
-    expect(pkg.packageManager).toBe('bun@1.4.3')
-    expect(pkg.engines).toMatchObject({ bun: '>=1.4.3' })
+    expect(pkg.packageManager).toBe('bun@1.4.4')
+    expect(pkg.engines).toMatchObject({ bun: '>=1.4.4' })
     expect(pkg.engines).not.toHaveProperty('pnpm')
     expect(pkg.scripts).toHaveProperty('lint')
     expect(pkg.scripts).not.toHaveProperty('fmt')
@@ -118,6 +124,119 @@ describe('project toolchain from the new-project wizard', () => {
     open.push(org)
     /** Answer for an unknown package manager. */
     const answer = await scaffold(org, 'odd', { packageManager: 'cargo' })
+    expect(answer.status).toBe(422)
+    expect(codeOf(answer)).toBe(PartCatalogErrorCode.commandInputInvalid)
+  })
+
+  it('uses bun fmt and bun check for a bun project when asked', async () => {
+    /** Fixture with owner and workspace `shop`. */
+    const org = await Org.open()
+    open.push(org)
+    /** Scaffold answer. */
+    const answer = await scaffold(org, 'bunny', {
+      packageManager: 'bun',
+      format: true,
+      formatter: 'bun',
+      typeChecker: 'bun'
+    })
+    expect(answer.status).toBe(200)
+    /** Written manifest. */
+    const pkg = await jsonOf(org, 'bunny', 'package.json')
+    expect(pkg.scripts).toMatchObject({ fmt: 'bun fmt src test', typecheck: 'bun check' })
+    expect(pkg.devDependencies).not.toHaveProperty('oxfmt')
+    /** Written file paths. */
+    const paths = (await treeOf(org, 'bunny')).map((f) => f.path)
+    expect(paths).not.toContain('.oxfmtrc.json')
+    expect(await textOf(org, 'bunny', 'bunfig.toml')).toBe(
+      '[fmt]\nsemi = false\nsingleQuote = true\ntrailingComma = "none"\nendOfLine = "lf"\n'
+    )
+  })
+
+  it('refuses the bun tools for a project that does not use bun', async () => {
+    /** Fixture with owner and workspace `shop`. */
+    const org = await Org.open()
+    open.push(org)
+    /** Answer for bun fmt under pnpm. */
+    const answer = await scaffold(org, 'mixed', { packageManager: 'pnpm', formatter: 'bun' })
+    expect(answer.status).toBe(422)
+    expect(codeOf(answer)).toBe(PartCatalogErrorCode.commandInputInvalid)
+  })
+
+  it('writes the package registries to .npmrc, tokens only as environment variables', async () => {
+    /** Fixture with owner and workspace `shop`. */
+    const org = await Org.open()
+    open.push(org)
+    /** Scaffold answer. */
+    const answer = await scaffold(org, 'private', {
+      registries: [
+        { url: 'https://registry.npmmirror.com/' },
+        { scope: '@acme', url: 'https://npm.acme.dev/repo', tokenEnv: 'ACME_NPM_TOKEN' }
+      ]
+    })
+    expect(answer.status).toBe(200)
+    expect(await textOf(org, 'private', '.npmrc')).toBe(
+      [
+        'registry=https://registry.npmmirror.com/',
+        '@acme:registry=https://npm.acme.dev/repo/',
+        '//npm.acme.dev/repo/:_authToken=${ACME_NPM_TOKEN}',
+        ''
+      ].join('\n')
+    )
+  })
+
+  it('refuses a registry that is not an http(s) address or a token that is not a variable name', async () => {
+    /** Fixture with owner and workspace `shop`. */
+    const org = await Org.open()
+    open.push(org)
+    for (const registries of [
+      [{ url: 'file:///etc' }],
+      [{ scope: '@acme', url: 'https://npm.acme.dev/', tokenEnv: 'npm_abc123secret' }],
+      [{ url: 'https://a.dev/' }, { url: 'https://b.dev/' }]
+    ]) {
+      /** Answer for the bad registries. */
+      const answer = await scaffold(org, `bad-${open.length}-${registries.length}`, { registries })
+      expect(answer.status, JSON.stringify(registries)).toBe(422)
+      expect(codeOf(answer)).toBe(PartCatalogErrorCode.commandInputInvalid)
+    }
+  })
+
+  it('writes the git settings to .gitconfig and includes it on install', async () => {
+    /** Fixture with owner and workspace `shop`. */
+    const org = await Org.open()
+    open.push(org)
+    /** Scaffold answer. */
+    const answer = await scaffold(org, 'gitted', {
+      gitConfig: [
+        { key: 'core.autocrlf', value: 'false' },
+        { key: 'pull.rebase', value: 'true' },
+        { key: 'core.eol', value: 'lf' },
+        { key: 'branch.main.mergeoptions', value: '--ff-only' }
+      ]
+    })
+    expect(answer.status).toBe(200)
+    expect(await textOf(org, 'gitted', '.gitconfig')).toBe(
+      [
+        '[core]',
+        '\tautocrlf = false',
+        '\teol = lf',
+        '[pull]',
+        '\trebase = true',
+        '[branch "main"]',
+        '\tmergeoptions = --ff-only',
+        ''
+      ].join('\n')
+    )
+    /** Written manifest. */
+    const pkg = await jsonOf(org, 'gitted', 'package.json')
+    expect(String((pkg.scripts as Record<string, string>).prepare)).toContain('include.path')
+  })
+
+  it('refuses a git setting whose key is not section.name', async () => {
+    /** Fixture with owner and workspace `shop`. */
+    const org = await Org.open()
+    open.push(org)
+    /** Answer for a key without a section. */
+    const answer = await scaffold(org, 'badgit', { gitConfig: [{ key: 'autocrlf', value: 'x' }] })
     expect(answer.status).toBe(422)
     expect(codeOf(answer)).toBe(PartCatalogErrorCode.commandInputInvalid)
   })
