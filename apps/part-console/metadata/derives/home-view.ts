@@ -125,7 +125,7 @@ export function computeHomeView(stores: {
     wsHealthColumns: wsHealth.columns,
     wsHealthRows: wsHealth.rows,
     /** The page's one primary action yields to the primary of an open dialog. */
-    newProjectVariant: u.createWsOpen || u.createProjOpen ? 'default' : 'primary',
+    createWorkspaceVariant: u.createWsOpen ? 'default' : 'primary',
     workspaceEmptyVariant: u.createWsOpen ? 'default' : 'primary',
     previewWsSlug,
     effectiveTenantName,

@@ -8,7 +8,6 @@ import {
   useNodeBehavior,
   useFormScope,
   useFormScopeRef,
-  useFormValues,
   FormScopeContext,
   useStoreInstance
 } from '@migaia/part-plugin-react/runtime'
@@ -101,10 +100,8 @@ import {
   setRhfField,
   validateRhfFields,
   submitRhfForm,
-  useRhfFormController,
-  resetRhfForm
+  useRhfFormController
 } from '@migaia/part-plugin-form-rhf/runtime'
-import { ShadcnFieldError as Part_shadcn_field_error } from '@migaia/part-plugin-shadcn/parts/field-error'
 import { ShadcnStepperPanel as Part_shadcn_stepper_panel } from '@migaia/part-plugin-shadcn/parts/stepper-panel'
 import { ShadcnRadioCard as Part_shadcn_radio_card } from '@migaia/part-plugin-shadcn/parts/radio-card'
 import { ShadcnRadioGroup as Part_shadcn_radio_group } from '@migaia/part-plugin-shadcn/parts/radio-group'
@@ -4740,28 +4737,7 @@ const Node_profile_shell__shell_create_project_dialog__create_proj_scope = memo(
     const formScope = useFormScope()
     const fld_newProjectScope = useRhfFieldHandle(formScope, 'newProjectScope')
     const bind_error = fld_newProjectScope.error
-    const fld_newProjectWorkspace = useRhfFieldHandle(formScope, 'newProjectWorkspace')
-    const deriveParam_profile_shell__shell_create_project_dialog__create_proj_scope_0_3_0 =
-      fld_newProjectWorkspace.value as any
-    const fld_newProjectWorkspaceId = useRhfFieldHandle(formScope, 'newProjectWorkspaceId')
-    const deriveParam_profile_shell__shell_create_project_dialog__create_proj_scope_0_3_1 =
-      fld_newProjectWorkspaceId.value as any
-    const deriveParams_profile_shell__shell_create_project_dialog__create_proj_scope_0_3 = useMemo(
-      () => ({
-        workspace: deriveParam_profile_shell__shell_create_project_dialog__create_proj_scope_0_3_0,
-        newWorkspaceId:
-          deriveParam_profile_shell__shell_create_project_dialog__create_proj_scope_0_3_1
-      }),
-      [
-        deriveParam_profile_shell__shell_create_project_dialog__create_proj_scope_0_3_0,
-        deriveParam_profile_shell__shell_create_project_dialog__create_proj_scope_0_3_1
-      ]
-    )
-    const bind_placeholder = (
-      useDerive_new_project_draft(
-        deriveParams_profile_shell__shell_create_project_dialog__create_proj_scope_0_3
-      ) as any
-    )?.['scopePlaceholder']
+    const bind_placeholder = (useDerive_new_project_draft() as any)?.['scopePlaceholder']
     const attr_id = fld_newProjectScope.controlId
     const attr_aria_invalid = fld_newProjectScope.ariaInvalid
     const attr_aria_describedby = fld_newProjectScope.ariaDescribedBy
@@ -4812,255 +4788,6 @@ const Node_profile_shell__shell_create_project_dialog__create_proj_id_row = memo
 )
 
 /**
- * Node "profile-shell__shell-create-project-dialog__create-proj-workspace-label" · part
- * shadcn:label · pages/profile-outbox.json
- */
-const Node_profile_shell__shell_create_project_dialog__create_proj_workspace_label = memo(
-  function Node_profile_shell__shell_create_project_dialog__create_proj_workspace_label() {
-    const t = useT(i18n)
-    return (
-      <Part_shadcn_label
-        text={t('console:project.workspaceLabel')}
-        htmlFor={'create-proj-workspace-trigger'}
-      />
-    )
-  }
-)
-
-/**
- * Node "profile-shell__shell-create-project-dialog__create-proj-workspace-trigger" · part
- * shadcn:select-trigger · pages/profile-outbox.json
- */
-const Node_profile_shell__shell_create_project_dialog__create_proj_workspace_trigger = memo(
-  function Node_profile_shell__shell_create_project_dialog__create_proj_workspace_trigger() {
-    const t = useT(i18n)
-    const attr_aria_label = t('console:project.workspaceLabel')
-    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-    return (
-      <Part_shadcn_select_trigger
-        id={'create-proj-workspace-trigger'}
-        testId={'create-proj-workspace-select'}
-        attrs={attrs}
-        className={'w-full'}
-      />
-    )
-  }
-)
-
-/**
- * Node "profile-shell__shell-create-project-dialog__create-proj-workspace-option" · part
- * shadcn:select-item · pages/profile-outbox.json
- */
-const Node_profile_shell__shell_create_project_dialog__create_proj_workspace_option = memo(
-  function Node_profile_shell__shell_create_project_dialog__create_proj_workspace_option(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const bind_value = (item as any)?.['id']
-    const bind_text = (item as any)?.['label']
-    return <Part_shadcn_select_item value={bind_value} text={bind_text} />
-  }
-)
-
-/**
- * Node "profile-shell__shell-create-project-dialog__create-proj-workspace-options" · part
- * shadcn:select-content · pages/profile-outbox.json
- */
-const Node_profile_shell__shell_create_project_dialog__create_proj_workspace_options = memo(
-  function Node_profile_shell__shell_create_project_dialog__create_proj_workspace_options() {
-    const tplRows = (useDerive_workspace_wizard_view() as any)?.['workspaceOptions']
-    return (
-      <Part_shadcn_select_content>
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_profile_shell__shell_create_project_dialog__create_proj_workspace_option
-            key={String((item as any)?.['id'] ?? itemIndex)}
-            item={item}
-            itemIndex={itemIndex}
-          />
-        ))}
-      </Part_shadcn_select_content>
-    )
-  }
-)
-
-/**
- * Node "profile-shell__shell-create-project-dialog__create-proj-workspace" · part shadcn:select ·
- * pages/profile-outbox.json
- */
-const Node_profile_shell__shell_create_project_dialog__create_proj_workspace = memo(
-  function Node_profile_shell__shell_create_project_dialog__create_proj_workspace() {
-    const formScope = useFormScope()
-    const fld_newProjectWorkspace = useRhfFieldHandle(formScope, 'newProjectWorkspace')
-    const attr_id = fld_newProjectWorkspace.controlId
-    const attr_aria_invalid = fld_newProjectWorkspace.ariaInvalid
-    const attr_aria_describedby = fld_newProjectWorkspace.ariaDescribedBy
-    const attr_aria_required = fld_newProjectWorkspace.ariaRequired
-    const attrs = useMemo(
-      () => ({
-        id: attr_id,
-        name: 'newProjectWorkspace',
-        'data-field': 'newProjectWorkspace',
-        'aria-invalid': attr_aria_invalid,
-        'aria-describedby': attr_aria_describedby,
-        'aria-required': attr_aria_required
-      }),
-      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
-    )
-    return (
-      <Part_shadcn_select
-        value={fld_newProjectWorkspace.displayValue}
-        onChange={fld_newProjectWorkspace.onInputChange}
-        attrs={attrs}
-      >
-        <Node_profile_shell__shell_create_project_dialog__create_proj_workspace_trigger />
-        <Node_profile_shell__shell_create_project_dialog__create_proj_workspace_options />
-      </Part_shadcn_select>
-    )
-  }
-)
-
-/**
- * Node "profile-shell__shell-create-project-dialog__create-proj-workspace-error" · part
- * shadcn:field-error · pages/profile-outbox.json
- */
-const Node_profile_shell__shell_create_project_dialog__create_proj_workspace_error = memo(
-  function Node_profile_shell__shell_create_project_dialog__create_proj_workspace_error() {
-    const formScope = useFormScope()
-    const fld_newProjectWorkspace = useRhfFieldHandle(formScope, 'newProjectWorkspace')
-    const bind_message = fld_newProjectWorkspace.error
-    const bind_errorId = fld_newProjectWorkspace.errorId
-    return <Part_shadcn_field_error message={bind_message} errorId={bind_errorId} />
-  }
-)
-
-/**
- * Node "profile-shell__shell-create-project-dialog__create-proj-new-ws-name" · part
- * console-auth-field · pages/profile-outbox.json
- */
-const Node_profile_shell__shell_create_project_dialog__create_proj_new_ws_name = memo(
-  function Node_profile_shell__shell_create_project_dialog__create_proj_new_ws_name() {
-    const t = useT(i18n)
-    const formScope = useFormScope()
-    const fld_newProjectWorkspaceTitle = useRhfFieldHandle(formScope, 'newProjectWorkspaceTitle')
-    const bind_error = fld_newProjectWorkspaceTitle.error
-    const attr_id = fld_newProjectWorkspaceTitle.controlId
-    const attr_aria_invalid = fld_newProjectWorkspaceTitle.ariaInvalid
-    const attr_aria_describedby = fld_newProjectWorkspaceTitle.ariaDescribedBy
-    const attr_aria_required = fld_newProjectWorkspaceTitle.ariaRequired
-    const attrs = useMemo(
-      () => ({
-        id: attr_id,
-        name: 'newProjectWorkspaceTitle',
-        'data-field': 'newProjectWorkspaceTitle',
-        'aria-invalid': attr_aria_invalid,
-        'aria-describedby': attr_aria_describedby,
-        'aria-required': attr_aria_required
-      }),
-      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
-    )
-    return (
-      <Part_console_auth_field
-        value={fld_newProjectWorkspaceTitle.displayValue}
-        onChange={fld_newProjectWorkspaceTitle.onInputChange}
-        fieldId={'create-proj-new-ws-name'}
-        label={t('console:project.newWorkspaceNameLabel')}
-        placeholder={t('console:dialog.workspaceNameExample')}
-        error={bind_error}
-        attrs={attrs}
-        className={'!mb-0'}
-      />
-    )
-  }
-)
-
-/**
- * Node "profile-shell__shell-create-project-dialog__create-proj-new-ws-slug" · part
- * console-auth-field · pages/profile-outbox.json
- */
-const Node_profile_shell__shell_create_project_dialog__create_proj_new_ws_slug = memo(
-  function Node_profile_shell__shell_create_project_dialog__create_proj_new_ws_slug() {
-    const t = useT(i18n)
-    const formScope = useFormScope()
-    const fld_newProjectWorkspaceId = useRhfFieldHandle(formScope, 'newProjectWorkspaceId')
-    const bind_error = fld_newProjectWorkspaceId.error
-    const attr_id = fld_newProjectWorkspaceId.controlId
-    const attr_aria_invalid = fld_newProjectWorkspaceId.ariaInvalid
-    const attr_aria_describedby = fld_newProjectWorkspaceId.ariaDescribedBy
-    const attr_aria_required = fld_newProjectWorkspaceId.ariaRequired
-    const attrs = useMemo(
-      () => ({
-        id: attr_id,
-        name: 'newProjectWorkspaceId',
-        'data-field': 'newProjectWorkspaceId',
-        'aria-invalid': attr_aria_invalid,
-        'aria-describedby': attr_aria_describedby,
-        'aria-required': attr_aria_required
-      }),
-      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
-    )
-    return (
-      <Part_console_auth_field
-        value={fld_newProjectWorkspaceId.displayValue}
-        onChange={fld_newProjectWorkspaceId.onInputChange}
-        fieldId={'create-proj-new-ws-slug'}
-        label={t('console:project.newWorkspaceSlugLabel')}
-        placeholder={t('console:dialog.workspaceSlugExample')}
-        error={bind_error}
-        attrs={attrs}
-        className={'!mb-0'}
-      />
-    )
-  }
-)
-
-/**
- * Node "profile-shell__shell-create-project-dialog__create-proj-new-ws-row" · part shadcn:stack ·
- * pages/profile-outbox.json
- */
-const Node_profile_shell__shell_create_project_dialog__create_proj_new_ws_row = memo(
-  function Node_profile_shell__shell_create_project_dialog__create_proj_new_ws_row() {
-    const formScope = useFormScope()
-    const fld_newProjectWorkspace = useRhfFieldHandle(formScope, 'newProjectWorkspace')
-    const cond_0 = fld_newProjectWorkspace.value as any
-    if (!(cond_0 === '__new__')) return null
-    return (
-      <Part_shadcn_stack
-        direction={'row'}
-        gap={'3'}
-        className={'grid grid-cols-2 items-start gap-3'}
-      >
-        <Node_profile_shell__shell_create_project_dialog__create_proj_new_ws_name />
-        <Node_profile_shell__shell_create_project_dialog__create_proj_new_ws_slug />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "profile-shell__shell-create-project-dialog__create-proj-workspace-block" · part
- * shadcn:stack · pages/profile-outbox.json
- */
-const Node_profile_shell__shell_create_project_dialog__create_proj_workspace_block = memo(
-  function Node_profile_shell__shell_create_project_dialog__create_proj_workspace_block() {
-    return (
-      <Part_shadcn_stack
-        direction={'column'}
-        gap={'3'}
-        className={'rounded-lg border border-[var(--line-soft)] bg-[var(--bg)] p-4'}
-      >
-        <Node_profile_shell__shell_create_project_dialog__create_proj_workspace_label />
-        <Node_profile_shell__shell_create_project_dialog__create_proj_workspace />
-        <Node_profile_shell__shell_create_project_dialog__create_proj_workspace_error />
-        <Node_profile_shell__shell_create_project_dialog__create_proj_new_ws_row />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
  * Node "profile-shell__shell-create-project-dialog__wizard-step-1-pane" · part shadcn:stepper-panel
  * · pages/profile-outbox.json
  */
@@ -5070,7 +4797,6 @@ const Node_profile_shell__shell_create_project_dialog__wizard_step_1_pane = memo
       <Part_shadcn_stepper_panel step={1} testId={'wizard-step-1-pane'} className={'grid gap-4'}>
         <Node_profile_shell__shell_create_project_dialog__create_proj_name />
         <Node_profile_shell__shell_create_project_dialog__create_proj_id_row />
-        <Node_profile_shell__shell_create_project_dialog__create_proj_workspace_block />
       </Part_shadcn_stepper_panel>
     )
   }
@@ -5856,12 +5582,6 @@ const Node_profile_shell__shell_create_project_dialog__create_proj_manifest_prev
     const fld_newProjectCustomScript = useRhfFieldHandle(formScope, 'newProjectCustomScript')
     const deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_7 =
       fld_newProjectCustomScript.value as any
-    const fld_newProjectWorkspace = useRhfFieldHandle(formScope, 'newProjectWorkspace')
-    const deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_8 =
-      fld_newProjectWorkspace.value as any
-    const fld_newProjectWorkspaceId = useRhfFieldHandle(formScope, 'newProjectWorkspaceId')
-    const deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_9 =
-      fld_newProjectWorkspaceId.value as any
     const deriveParams_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0 =
       useMemo(
         () => ({
@@ -5878,11 +5598,7 @@ const Node_profile_shell__shell_create_project_dialog__create_proj_manifest_prev
             deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_5,
           repo: deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_6,
           script:
-            deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_7,
-          workspace:
-            deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_8,
-          newWorkspaceId:
-            deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_9
+            deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_7
         }),
         [
           deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_0,
@@ -5892,9 +5608,7 @@ const Node_profile_shell__shell_create_project_dialog__create_proj_manifest_prev
           deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_4,
           deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_5,
           deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_6,
-          deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_7,
-          deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_8,
-          deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_9
+          deriveParam_profile_shell__shell_create_project_dialog__create_proj_manifest_preview_0_0_7
         ]
       )
     const bind_text = (
@@ -6256,10 +5970,7 @@ const Node_profile_shell__shell_create_project_dialog__wizard_next_to_2_btn = me
         const __res_0: unknown = await validateRhfFields(formScope, [
           'newProjectTitle',
           'newProjectId',
-          'newProjectScope',
-          'newProjectWorkspace',
-          'newProjectWorkspaceTitle',
-          'newProjectWorkspaceId'
+          'newProjectScope'
         ])
         if (!mountedRef.current || genRef_press.current !== __gen) return
         if ((__res_0 as any)?.['ok']) {
@@ -6462,9 +6173,6 @@ const Node_profile_shell__shell_create_project_dialog__create_proj_form = memo(
         newProjectTitle: '',
         newProjectId: '',
         newProjectScope: '',
-        newProjectWorkspace: '',
-        newProjectWorkspaceTitle: '',
-        newProjectWorkspaceId: '',
         newProjectPreset: 'nova-zinc',
         newProjectPackageManager: 'pnpm',
         newProjectLint: true,
@@ -6476,29 +6184,12 @@ const Node_profile_shell__shell_create_project_dialog__create_proj_form = memo(
         newProjectRepoUrl: '',
         newProjectCustomScript: ''
       },
-      discriminator: 'newProjectWorkspace',
-      branchFields: { __new__: ['newProjectWorkspaceTitle', 'newProjectWorkspaceId'] },
-      requiredFields: [
-        'newProjectTitle',
-        'newProjectId',
-        'newProjectWorkspace',
-        'newProjectWorkspaceTitle',
-        'newProjectWorkspaceId',
-        'newProjectPackageManager'
-      ],
+      requiredFields: ['newProjectTitle', 'newProjectId', 'newProjectPackageManager'],
       shouldUnregister: true,
       formId: 'profile-shell__shell-create-project-dialog__create-proj-form'
     })
     const formScopeRef_profile_shell__shell_create_project_dialog__create_proj_form =
       useFormScopeRef(form_profile_shell__shell_create_project_dialog__create_proj_form)
-    const formValues_profile_shell__shell_create_project_dialog__create_proj_form = (
-      useDerive_workspace_wizard_view() as any
-    )?.['formDefaults']
-    useFormValues(
-      formScopeRef_profile_shell__shell_create_project_dialog__create_proj_form,
-      formValues_profile_shell__shell_create_project_dialog__create_proj_form,
-      resetRhfForm
-    )
     return (
       <FormScopeContext.Provider
         value={formScopeRef_profile_shell__shell_create_project_dialog__create_proj_form}

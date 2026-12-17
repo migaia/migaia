@@ -85,7 +85,7 @@ const CASES: readonly ICase[] = [
     run: runCreateProject as IRun,
     ui: {},
     forms: {},
-    detail: { values: { newProjectId: 'site', newProjectWorkspace: 'shop' } }
+    detail: { values: { newProjectId: 'site' } }
   },
   {
     name: 'copy project',
@@ -365,7 +365,7 @@ describe('create project scaffold', () => {
       { ok: false, error: { code: 'X', message: 'disk full' } }
     ]
     await runCreateProject({
-      detail: { values: { newProjectId: 'site', newProjectWorkspace: 'shop' } },
+      detail: { values: { newProjectId: 'site' } },
       stores: {
         session: store(s),
         ui: store({}),

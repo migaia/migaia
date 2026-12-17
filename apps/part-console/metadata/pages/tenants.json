@@ -85,49 +85,6 @@
                 },
                 "children": [
                   {
-                    "id": "tenant-new-project-btn",
-                    "part": "console-action-btn",
-                    "when": {
-                      "derive": "home-view",
-                      "select": "canWrite"
-                    },
-                    "props": {
-                      "label": {
-                        "$t": "console:project.newBtn"
-                      },
-                      "tabIndex": 0,
-                      "ariaLabel": {
-                        "$t": "console:project.newBtn"
-                      },
-                      "testId": "tenant-new-project-btn"
-                    },
-                    "bind": {
-                      "variant": {
-                        "derive": "home-view",
-                        "select": "newProjectVariant"
-                      }
-                    },
-                    "on": {
-                      "press": {
-                        "steps": [
-                          {
-                            "set": {
-                              "store": "ui",
-                              "select": "newProjectKind"
-                            },
-                            "value": "app"
-                          },
-                          {
-                            "effect": "open-dialog",
-                            "args": {
-                              "dialog": "createProjOpen"
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  },
-                  {
                     "id": "tenant-create-ws-btn",
                     "part": "console-action-btn",
                     "when": {
@@ -142,8 +99,7 @@
                       "ariaLabel": {
                         "$t": "console:workspace.createBtn"
                       },
-                      "testId": "tenant-home-primary-btn",
-                      "variant": "default"
+                      "testId": "tenant-home-primary-btn"
                     },
                     "on": {
                       "press": {
@@ -155,6 +111,12 @@
                             }
                           }
                         ]
+                      }
+                    },
+                    "bind": {
+                      "variant": {
+                        "derive": "home-view",
+                        "select": "createWorkspaceVariant"
                       }
                     }
                   },

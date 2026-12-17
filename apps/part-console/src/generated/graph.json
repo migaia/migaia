@@ -55,7 +55,7 @@
       "path": "derives/workspace-wizard-view.ts",
       "loc": {
         "file": "apps/part-console/metadata/derives/workspace-wizard-view.ts",
-        "line": 47,
+        "line": 41,
         "column": 8
       },
       "origin": "project",
@@ -263,7 +263,7 @@
       "path": "derives/new-project-draft.ts",
       "loc": {
         "file": "apps/part-console/metadata/derives/new-project-draft.ts",
-        "line": 39,
+        "line": 28,
         "column": 8
       },
       "origin": "project",
@@ -677,7 +677,7 @@
       "path": "effects/create-project.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/create-project.ts",
-        "line": 41,
+        "line": 39,
         "column": 8
       },
       "origin": "project",
@@ -1848,7 +1848,7 @@
       "path": "models/new-project.ts",
       "loc": {
         "file": "apps/part-console/metadata/models/new-project.ts",
-        "line": 9,
+        "line": 8,
         "column": 16
       },
       "origin": "project"
@@ -2148,7 +2148,7 @@
       "path": "helpers/wizard-workspace.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/wizard-workspace.ts",
-        "line": 43,
+        "line": 11,
         "column": 16
       },
       "origin": "project"
@@ -9376,133 +9376,13 @@
       }
     },
     {
-      "key": "node:fragment:create-project-dialog/create-proj-workspace-block",
-      "kind": "node",
-      "id": "fragment:create-project-dialog/create-proj-workspace-block",
-      "path": "fragments/create-project-dialog.json",
-      "loc": {
-        "file": "fragments/create-project-dialog.json",
-        "line": 256,
-        "column": 27,
-        "pointer": "/root/children/0/children/1/children/0/children/1/children/0/children/2"
-      }
-    },
-    {
-      "key": "node:fragment:create-project-dialog/create-proj-workspace-label",
-      "kind": "node",
-      "id": "fragment:create-project-dialog/create-proj-workspace-label",
-      "path": "fragments/create-project-dialog.json",
-      "loc": {
-        "file": "fragments/create-project-dialog.json",
-        "line": 265,
-        "column": 31,
-        "pointer": "/root/children/0/children/1/children/0/children/1/children/0/children/2/children/0"
-      }
-    },
-    {
-      "key": "node:fragment:create-project-dialog/create-proj-workspace",
-      "kind": "node",
-      "id": "fragment:create-project-dialog/create-proj-workspace",
-      "path": "fragments/create-project-dialog.json",
-      "loc": {
-        "file": "fragments/create-project-dialog.json",
-        "line": 275,
-        "column": 31,
-        "pointer": "/root/children/0/children/1/children/0/children/1/children/0/children/2/children/1"
-      }
-    },
-    {
-      "key": "node:fragment:create-project-dialog/create-proj-workspace-trigger",
-      "kind": "node",
-      "id": "fragment:create-project-dialog/create-proj-workspace-trigger",
-      "path": "fragments/create-project-dialog.json",
-      "loc": {
-        "file": "fragments/create-project-dialog.json",
-        "line": 279,
-        "column": 35,
-        "pointer": "/root/children/0/children/1/children/0/children/1/children/0/children/2/children/1/children/0"
-      }
-    },
-    {
-      "key": "node:fragment:create-project-dialog/create-proj-workspace-options",
-      "kind": "node",
-      "id": "fragment:create-project-dialog/create-proj-workspace-options",
-      "path": "fragments/create-project-dialog.json",
-      "loc": {
-        "file": "fragments/create-project-dialog.json",
-        "line": 293,
-        "column": 35,
-        "pointer": "/root/children/0/children/1/children/0/children/1/children/0/children/2/children/1/children/1"
-      }
-    },
-    {
-      "key": "node:fragment:create-project-dialog/create-proj-workspace-option",
-      "kind": "node",
-      "id": "fragment:create-project-dialog/create-proj-workspace-option",
-      "path": "fragments/create-project-dialog.json",
-      "loc": {
-        "file": "fragments/create-project-dialog.json",
-        "line": 304,
-        "column": 39,
-        "pointer": "/root/children/0/children/1/children/0/children/1/children/0/children/2/children/1/children/1/children/0"
-      }
-    },
-    {
-      "key": "node:fragment:create-project-dialog/create-proj-workspace-error",
-      "kind": "node",
-      "id": "fragment:create-project-dialog/create-proj-workspace-error",
-      "path": "fragments/create-project-dialog.json",
-      "loc": {
-        "file": "fragments/create-project-dialog.json",
-        "line": 321,
-        "column": 31,
-        "pointer": "/root/children/0/children/1/children/0/children/1/children/0/children/2/children/2"
-      }
-    },
-    {
-      "key": "node:fragment:create-project-dialog/create-proj-new-ws-row",
-      "kind": "node",
-      "id": "fragment:create-project-dialog/create-proj-new-ws-row",
-      "path": "fragments/create-project-dialog.json",
-      "loc": {
-        "file": "fragments/create-project-dialog.json",
-        "line": 335,
-        "column": 31,
-        "pointer": "/root/children/0/children/1/children/0/children/1/children/0/children/2/children/3"
-      }
-    },
-    {
-      "key": "node:fragment:create-project-dialog/create-proj-new-ws-name",
-      "kind": "node",
-      "id": "fragment:create-project-dialog/create-proj-new-ws-name",
-      "path": "fragments/create-project-dialog.json",
-      "loc": {
-        "file": "fragments/create-project-dialog.json",
-        "line": 344,
-        "column": 35,
-        "pointer": "/root/children/0/children/1/children/0/children/1/children/0/children/2/children/3/children/0"
-      }
-    },
-    {
-      "key": "node:fragment:create-project-dialog/create-proj-new-ws-slug",
-      "kind": "node",
-      "id": "fragment:create-project-dialog/create-proj-new-ws-slug",
-      "path": "fragments/create-project-dialog.json",
-      "loc": {
-        "file": "fragments/create-project-dialog.json",
-        "line": 365,
-        "column": 35,
-        "pointer": "/root/children/0/children/1/children/0/children/1/children/0/children/2/children/3/children/1"
-      }
-    },
-    {
       "key": "node:fragment:create-project-dialog/wizard-step-2-pane",
       "kind": "node",
       "id": "fragment:create-project-dialog/wizard-step-2-pane",
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 401,
+        "line": 251,
         "column": 23,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/1"
       }
@@ -9514,7 +9394,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 409,
+        "line": 259,
         "column": 27,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/1/children/0"
       }
@@ -9526,7 +9406,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 424,
+        "line": 274,
         "column": 31,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/1/children/0/children/0"
       }
@@ -9538,7 +9418,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 437,
+        "line": 287,
         "column": 35,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/1/children/0/children/0/children/0"
       }
@@ -9550,7 +9430,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 448,
+        "line": 298,
         "column": 35,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/1/children/0/children/0/children/1"
       }
@@ -9562,7 +9442,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 463,
+        "line": 313,
         "column": 27,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/1/children/1"
       }
@@ -9574,7 +9454,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 500,
+        "line": 350,
         "column": 31,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/1/children/1/children/0"
       }
@@ -9586,7 +9466,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 520,
+        "line": 370,
         "column": 23,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/2"
       }
@@ -9598,7 +9478,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 528,
+        "line": 378,
         "column": 27,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/2/children/0"
       }
@@ -9610,7 +9490,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 538,
+        "line": 388,
         "column": 27,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/2/children/1"
       }
@@ -9622,7 +9502,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 554,
+        "line": 404,
         "column": 31,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/2/children/1/children/0"
       }
@@ -9634,7 +9514,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 569,
+        "line": 419,
         "column": 27,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/2/children/2"
       }
@@ -9646,7 +9526,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 579,
+        "line": 429,
         "column": 27,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/2/children/3"
       }
@@ -9658,7 +9538,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 588,
+        "line": 438,
         "column": 31,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/2/children/3/children/0"
       }
@@ -9670,7 +9550,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 599,
+        "line": 449,
         "column": 31,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/2/children/3/children/1"
       }
@@ -9682,7 +9562,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 607,
+        "line": 457,
         "column": 35,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/2/children/3/children/1/children/0"
       }
@@ -9694,7 +9574,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 619,
+        "line": 469,
         "column": 35,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/2/children/3/children/1/children/1"
       }
@@ -9706,7 +9586,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 633,
+        "line": 483,
         "column": 27,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/2/children/4"
       }
@@ -9718,7 +9598,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 642,
+        "line": 492,
         "column": 31,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/2/children/4/children/0"
       }
@@ -9730,7 +9610,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 653,
+        "line": 503,
         "column": 31,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/2/children/4/children/1"
       }
@@ -9742,7 +9622,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 661,
+        "line": 511,
         "column": 35,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/2/children/4/children/1/children/0"
       }
@@ -9754,7 +9634,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 673,
+        "line": 523,
         "column": 35,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/2/children/4/children/1/children/1"
       }
@@ -9766,7 +9646,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 687,
+        "line": 537,
         "column": 27,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/2/children/5"
       }
@@ -9778,7 +9658,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 697,
+        "line": 547,
         "column": 27,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/2/children/6"
       }
@@ -9790,7 +9670,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 707,
+        "line": 557,
         "column": 27,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/2/children/7"
       }
@@ -9802,7 +9682,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 715,
+        "line": 565,
         "column": 31,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/2/children/7/children/0"
       }
@@ -9814,7 +9694,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 737,
+        "line": 587,
         "column": 31,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/2/children/7/children/1"
       }
@@ -9826,7 +9706,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 765,
+        "line": 615,
         "column": 23,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/3"
       }
@@ -9838,7 +9718,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 773,
+        "line": 623,
         "column": 27,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/3/children/0"
       }
@@ -9850,7 +9730,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 783,
+        "line": 633,
         "column": 27,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/3/children/1"
       }
@@ -9862,7 +9742,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 799,
+        "line": 649,
         "column": 31,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/3/children/1/children/0"
       }
@@ -9874,7 +9754,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 817,
+        "line": 667,
         "column": 27,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/3/children/2"
       }
@@ -9886,7 +9766,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 840,
+        "line": 690,
         "column": 27,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/3/children/3"
       }
@@ -9898,7 +9778,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 852,
+        "line": 702,
         "column": 31,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/3/children/3/children/0"
       }
@@ -9910,7 +9790,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 862,
+        "line": 712,
         "column": 31,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/3/children/3/children/1"
       }
@@ -9922,7 +9802,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 908,
+        "line": 752,
         "column": 31,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/3/children/3/children/2"
       }
@@ -9934,7 +9814,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 924,
+        "line": 768,
         "column": 35,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/3/children/3/children/2/children/0"
       }
@@ -9946,7 +9826,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 942,
+        "line": 786,
         "column": 31,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/3/children/3/children/3"
       }
@@ -9958,7 +9838,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 963,
+        "line": 807,
         "column": 31,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/3/children/3/children/4"
       }
@@ -9970,7 +9850,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 989,
+        "line": 833,
         "column": 23,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/4"
       }
@@ -9982,7 +9862,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 1006,
+        "line": 850,
         "column": 27,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/4/children/0"
       }
@@ -9994,7 +9874,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 1016,
+        "line": 860,
         "column": 27,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/4/children/1"
       }
@@ -10006,7 +9886,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 1031,
+        "line": 875,
         "column": 23,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/5"
       }
@@ -10018,7 +9898,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 1041,
+        "line": 885,
         "column": 27,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/5/children/0"
       }
@@ -10030,7 +9910,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 1069,
+        "line": 913,
         "column": 27,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/5/children/1"
       }
@@ -10042,7 +9922,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 1097,
+        "line": 941,
         "column": 27,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/5/children/2"
       }
@@ -10054,7 +9934,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 1125,
+        "line": 969,
         "column": 27,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/5/children/3"
       }
@@ -10066,7 +9946,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 1133,
+        "line": 977,
         "column": 27,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/5/children/4"
       }
@@ -10078,7 +9958,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 1176,
+        "line": 1017,
         "column": 27,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/5/children/5"
       }
@@ -10090,7 +9970,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 1212,
+        "line": 1053,
         "column": 27,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/5/children/6"
       }
@@ -10102,7 +9982,7 @@
       "path": "fragments/create-project-dialog.json",
       "loc": {
         "file": "fragments/create-project-dialog.json",
-        "line": 1252,
+        "line": 1093,
         "column": 27,
         "pointer": "/root/children/0/children/1/children/0/children/1/children/5/children/7"
       }
@@ -13067,9 +12947,9 @@
       }
     },
     {
-      "key": "node:tenants/tenant-new-project-btn",
+      "key": "node:tenants/tenant-create-ws-btn",
       "kind": "node",
-      "id": "tenants/tenant-new-project-btn",
+      "id": "tenants/tenant-create-ws-btn",
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
@@ -13079,27 +12959,15 @@
       }
     },
     {
-      "key": "node:tenants/tenant-create-ws-btn",
-      "kind": "node",
-      "id": "tenants/tenant-create-ws-btn",
-      "path": "pages/tenants.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 130,
-        "column": 19,
-        "pointer": "/root/children/0/children/0/children/3/children/1"
-      }
-    },
-    {
       "key": "node:tenants/tenant-ws-demo-cta",
       "kind": "node",
       "id": "tenants/tenant-ws-demo-cta",
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 161,
+        "line": 123,
         "column": 19,
-        "pointer": "/root/children/0/children/0/children/3/children/2"
+        "pointer": "/root/children/0/children/0/children/3/children/1"
       }
     },
     {
@@ -13109,7 +12977,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 193,
+        "line": 155,
         "column": 11,
         "pointer": "/root/children/0/children/1"
       }
@@ -13121,7 +12989,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 201,
+        "line": 163,
         "column": 11,
         "pointer": "/root/children/0/children/2"
       }
@@ -13133,7 +13001,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 209,
+        "line": 171,
         "column": 15,
         "pointer": "/root/children/0/children/2/children/0"
       }
@@ -13145,7 +13013,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 224,
+        "line": 186,
         "column": 19,
         "pointer": "/root/children/0/children/2/children/0/children/0"
       }
@@ -13157,7 +13025,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 232,
+        "line": 194,
         "column": 23,
         "pointer": "/root/children/0/children/2/children/0/children/0/children/0"
       }
@@ -13169,7 +13037,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 242,
+        "line": 204,
         "column": 23,
         "pointer": "/root/children/0/children/2/children/0/children/0/children/1"
       }
@@ -13181,7 +13049,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 258,
+        "line": 220,
         "column": 11,
         "pointer": "/root/children/0/children/3"
       }
@@ -13193,7 +13061,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 276,
+        "line": 238,
         "column": 15,
         "pointer": "/root/children/0/children/3/children/0"
       }
@@ -13205,7 +13073,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 286,
+        "line": 248,
         "column": 15,
         "pointer": "/root/children/0/children/3/children/1"
       }
@@ -13217,7 +13085,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 305,
+        "line": 267,
         "column": 19,
         "pointer": "/root/children/0/children/3/children/1/children/0"
       }
@@ -13229,7 +13097,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 335,
+        "line": 297,
         "column": 15,
         "pointer": "/root/children/0/children/3/children/2"
       }
@@ -13241,7 +13109,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 351,
+        "line": 313,
         "column": 11,
         "pointer": "/root/children/0/children/4"
       }
@@ -13253,7 +13121,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 363,
+        "line": 325,
         "column": 15,
         "pointer": "/root/children/0/children/4/children/0"
       }
@@ -13265,7 +13133,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 373,
+        "line": 335,
         "column": 15,
         "pointer": "/root/children/0/children/4/children/1"
       }
@@ -13277,7 +13145,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 378,
+        "line": 340,
         "column": 19,
         "pointer": "/root/children/0/children/4/children/1/children/0"
       }
@@ -13289,7 +13157,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 382,
+        "line": 344,
         "column": 23,
         "pointer": "/root/children/0/children/4/children/1/children/0/children/0"
       }
@@ -13301,7 +13169,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 386,
+        "line": 348,
         "column": 27,
         "pointer": "/root/children/0/children/4/children/1/children/0/children/0/children/0"
       }
@@ -13313,7 +13181,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 395,
+        "line": 357,
         "column": 27,
         "pointer": "/root/children/0/children/4/children/1/children/0/children/0/children/1"
       }
@@ -13325,7 +13193,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 406,
+        "line": 368,
         "column": 27,
         "pointer": "/root/children/0/children/4/children/1/children/0/children/0/children/2"
       }
@@ -13337,7 +13205,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 417,
+        "line": 379,
         "column": 27,
         "pointer": "/root/children/0/children/4/children/1/children/0/children/0/children/3"
       }
@@ -13349,7 +13217,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 428,
+        "line": 390,
         "column": 27,
         "pointer": "/root/children/0/children/4/children/1/children/0/children/0/children/4"
       }
@@ -13361,7 +13229,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 443,
+        "line": 405,
         "column": 19,
         "pointer": "/root/children/0/children/4/children/1/children/1"
       }
@@ -13373,7 +13241,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 454,
+        "line": 416,
         "column": 23,
         "pointer": "/root/children/0/children/4/children/1/children/1/children/0"
       }
@@ -13385,7 +13253,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 458,
+        "line": 420,
         "column": 27,
         "pointer": "/root/children/0/children/4/children/1/children/1/children/0/children/0"
       }
@@ -13397,7 +13265,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 463,
+        "line": 425,
         "column": 31,
         "pointer": "/root/children/0/children/4/children/1/children/1/children/0/children/0/children/0"
       }
@@ -13409,7 +13277,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 476,
+        "line": 438,
         "column": 27,
         "pointer": "/root/children/0/children/4/children/1/children/1/children/0/children/1"
       }
@@ -13421,7 +13289,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 488,
+        "line": 450,
         "column": 27,
         "pointer": "/root/children/0/children/4/children/1/children/1/children/0/children/2"
       }
@@ -13433,7 +13301,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 500,
+        "line": 462,
         "column": 27,
         "pointer": "/root/children/0/children/4/children/1/children/1/children/0/children/3"
       }
@@ -13445,7 +13313,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 512,
+        "line": 474,
         "column": 27,
         "pointer": "/root/children/0/children/4/children/1/children/1/children/0/children/4"
       }
@@ -13457,7 +13325,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 534,
+        "line": 496,
         "column": 7,
         "pointer": "/root/children/1"
       }
@@ -13469,7 +13337,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 549,
+        "line": 511,
         "column": 11,
         "pointer": "/root/children/1/children/0"
       }
@@ -13481,7 +13349,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 567,
+        "line": 529,
         "column": 15,
         "pointer": "/root/children/1/children/0/children/0"
       }
@@ -13493,7 +13361,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 577,
+        "line": 539,
         "column": 15,
         "pointer": "/root/children/1/children/0/children/1"
       }
@@ -13505,7 +13373,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 585,
+        "line": 547,
         "column": 19,
         "pointer": "/root/children/1/children/0/children/1/children/0"
       }
@@ -13517,7 +13385,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 607,
+        "line": 569,
         "column": 23,
         "pointer": "/root/children/1/children/0/children/1/children/0/children/0"
       }
@@ -13529,7 +13397,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 617,
+        "line": 579,
         "column": 27,
         "pointer": "/root/children/1/children/0/children/1/children/0/children/0/children/0"
       }
@@ -13541,7 +13409,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 627,
+        "line": 589,
         "column": 27,
         "pointer": "/root/children/1/children/0/children/1/children/0/children/0/children/1"
       }
@@ -13553,7 +13421,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 634,
+        "line": 596,
         "column": 31,
         "pointer": "/root/children/1/children/0/children/1/children/0/children/0/children/1/children/0"
       }
@@ -13565,7 +13433,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 644,
+        "line": 606,
         "column": 31,
         "pointer": "/root/children/1/children/0/children/1/children/0/children/0/children/1/children/1"
       }
@@ -13577,7 +13445,7 @@
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 660,
+        "line": 622,
         "column": 19,
         "pointer": "/root/children/1/children/0/children/1/children/1"
       }
@@ -27591,11 +27459,6 @@
       "type": "uses-helper"
     },
     {
-      "from": "derive:workspace-wizard-view",
-      "to": "helper:wizard-workspace",
-      "type": "uses-helper"
-    },
-    {
       "from": "derive:shell-nav-view",
       "to": "store:session",
       "type": "reads"
@@ -28053,6 +27916,11 @@
     {
       "from": "derive:new-project-draft",
       "to": "store:ui",
+      "type": "reads"
+    },
+    {
+      "from": "derive:new-project-draft",
+      "to": "store:catalog",
       "type": "reads"
     },
     {
@@ -28570,11 +28438,6 @@
     },
     {
       "from": "effect:create-project",
-      "to": "store:catalog",
-      "type": "reads"
-    },
-    {
-      "from": "effect:create-project",
       "to": "store:session",
       "type": "writes"
     },
@@ -28611,11 +28474,6 @@
     {
       "from": "effect:create-project",
       "to": "helper:nav",
-      "type": "uses-helper"
-    },
-    {
-      "from": "effect:create-project",
-      "to": "helper:wizard-workspace",
       "type": "uses-helper"
     },
     {
@@ -31393,12 +31251,6 @@
       "label": "form"
     },
     {
-      "from": "node:fragment:create-project-dialog/create-proj-form",
-      "to": "derive:workspace-wizard-view",
-      "type": "reads",
-      "label": "form.values"
-    },
-    {
       "from": "node:fragment:create-project-dialog/wizard-step-1-pane",
       "to": "part:shadcn:stepper-panel",
       "type": "instance-of"
@@ -31464,98 +31316,6 @@
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "label"
-    },
-    {
-      "from": "node:fragment:create-project-dialog/create-proj-workspace-block",
-      "to": "part:shadcn:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:create-project-dialog/create-proj-workspace-label",
-      "to": "part:shadcn:label",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:create-project-dialog/create-proj-workspace-label",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "text"
-    },
-    {
-      "from": "node:fragment:create-project-dialog/create-proj-workspace",
-      "to": "part:shadcn:select",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:create-project-dialog/create-proj-workspace-trigger",
-      "to": "part:shadcn:select-trigger",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:create-project-dialog/create-proj-workspace-trigger",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "aria-label"
-    },
-    {
-      "from": "node:fragment:create-project-dialog/create-proj-workspace-options",
-      "to": "part:shadcn:select-content",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:create-project-dialog/create-proj-workspace-options",
-      "to": "derive:workspace-wizard-view",
-      "type": "reads",
-      "label": "template.rows"
-    },
-    {
-      "from": "node:fragment:create-project-dialog/create-proj-workspace-option",
-      "to": "part:shadcn:select-item",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:create-project-dialog/create-proj-workspace-error",
-      "to": "part:shadcn:field-error",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:create-project-dialog/create-proj-new-ws-row",
-      "to": "part:shadcn:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:create-project-dialog/create-proj-new-ws-name",
-      "to": "part:console-auth-field",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:create-project-dialog/create-proj-new-ws-name",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:fragment:create-project-dialog/create-proj-new-ws-name",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "placeholder"
-    },
-    {
-      "from": "node:fragment:create-project-dialog/create-proj-new-ws-slug",
-      "to": "part:console-auth-field",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:create-project-dialog/create-proj-new-ws-slug",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:fragment:create-project-dialog/create-proj-new-ws-slug",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "placeholder"
     },
     {
       "from": "node:fragment:create-project-dialog/wizard-step-2-pane",
@@ -34603,56 +34363,21 @@
       "type": "instance-of"
     },
     {
-      "from": "node:tenants/tenant-new-project-btn",
+      "from": "node:tenants/tenant-create-ws-btn",
       "to": "part:console-action-btn",
       "type": "instance-of"
     },
     {
-      "from": "node:tenants/tenant-new-project-btn",
+      "from": "node:tenants/tenant-create-ws-btn",
       "to": "derive:home-view",
       "type": "reads",
       "label": "when"
     },
     {
-      "from": "node:tenants/tenant-new-project-btn",
+      "from": "node:tenants/tenant-create-ws-btn",
       "to": "derive:home-view",
       "type": "reads",
       "label": "variant"
-    },
-    {
-      "from": "node:tenants/tenant-new-project-btn",
-      "to": "store:ui",
-      "type": "writes",
-      "label": "press → newProjectKind"
-    },
-    {
-      "from": "node:tenants/tenant-new-project-btn",
-      "to": "effect:open-dialog",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:tenants/tenant-new-project-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:tenants/tenant-new-project-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "ariaLabel"
-    },
-    {
-      "from": "node:tenants/tenant-create-ws-btn",
-      "to": "part:console-action-btn",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:tenants/tenant-create-ws-btn",
-      "to": "derive:home-view",
-      "type": "reads",
-      "label": "when"
     },
     {
       "from": "node:tenants/tenant-create-ws-btn",

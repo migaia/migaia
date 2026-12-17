@@ -371,7 +371,6 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
     const values: Record<string, unknown> = {
       newProjectId: 'billing-app',
       newProjectTitle: 'Billing App',
-      newProjectWorkspace: 'main',
       newProjectPreset: 'nova-zinc',
       newProjectScope: '@billing',
       newProjectThemeMode: 'hybrid',
@@ -395,8 +394,7 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
             sessionState[k] = v
           }
         },
-        ui: { get: () => ({ newProjectKind: 'app' }), setField: () => undefined },
-        catalog: { get: () => ({ workspaces: [{ id: 'main' }] }), setField: () => undefined }
+        ui: { get: () => ({ newProjectKind: 'app' }), setField: () => undefined }
       },
       resources: {
         catalog: {

@@ -886,16 +886,20 @@ const sharedDerive_new_project_draft = new SharedDeriveResult()
 export function useDerive_new_project_draft(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
   const read_ui = useSelect(store_ui, selectIdentity)
+  const read_catalog = useSelect(store_catalog, selectIdentity)
   return useMemo(
     () =>
       params === undefined
         ? sharedDerive_new_project_draft.read(
-            [read_session, read_ui],
-            { session: read_session, ui: read_ui },
+            [read_session, read_ui, read_catalog],
+            { session: read_session, ui: read_ui, catalog: read_catalog },
             compute_new_project_draft as any
           )
-        : (compute_new_project_draft as any)({ session: read_session, ui: read_ui }, params),
-    [read_session, read_ui, params]
+        : (compute_new_project_draft as any)(
+            { session: read_session, ui: read_ui, catalog: read_catalog },
+            params
+          ),
+    [read_session, read_ui, read_catalog, params]
   )
 }
 const sharedDerive_confirm_view = new SharedDeriveResult()
@@ -1153,26 +1157,6 @@ export const model_new_project = {
       pattern: '^[a-z0-9][a-z0-9-]*$'
     },
     newProjectScope: { type: 'string', label: 'console:project.scopeLabel', default: '' },
-    newProjectWorkspace: {
-      type: 'string',
-      label: 'console:project.workspaceLabel',
-      default: '',
-      required: true
-    },
-    newProjectWorkspaceTitle: {
-      type: 'string',
-      label: 'console:project.newWorkspaceNameLabel',
-      default: '',
-      required: true,
-      message: 'console:workspace.nameRequired'
-    },
-    newProjectWorkspaceId: {
-      type: 'string',
-      label: 'console:project.newWorkspaceSlugLabel',
-      default: '',
-      required: true,
-      pattern: '^[a-z0-9][a-z0-9-]*$'
-    },
     newProjectPreset: {
       type: 'string',
       label: 'console:project.presetLabel',
@@ -1884,7 +1868,7 @@ export const run_toggle_advanced = (detail?: unknown, signal?: AbortSignal) => {
 export const run_create_project = (detail?: unknown, signal?: AbortSignal) => {
   return effect_create_project({
     detail: detail as never,
-    stores: { session: store_session, ui: store_ui, catalog: store_catalog },
+    stores: { session: store_session, ui: store_ui },
     resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal

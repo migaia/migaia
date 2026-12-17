@@ -1,17 +1,11 @@
 /**
  * Reactive derivation for the four-step new-project wizard (basics, preset, toolchain, styles),
- * opened from the organization home or a workspace page.
+ * opened from a workspace page; the project is created in that workspace.
  */
 import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import type { ITianshuPresetCard } from '@migaia/part-plugin-shadcn'
 import { tConsole } from '../messages/console.ts'
-import {
-  NEW_WORKSPACE,
-  resolveWizardWorkspace,
-  routeWorkspaceOf,
-  workspaceIdsOf
-} from '../helpers/wizard-workspace.ts'
 
 /**
  * Package managers the wizard offers, in display order; the ids the service's `applyScaffold`
@@ -84,14 +78,6 @@ export function computeWorkspaceWizardView(stores: {
     })
   }
   const createProjStep = WIZARD_STEPS.find((step) => step.value === u.createProjStep)?.value ?? 1
-  /** Workspace records of the organization. */
-  const rawWs = Array.isArray(c.workspaces)
-    ? (c.workspaces as readonly Record<string, unknown>[])
-    : []
-  /** Workspace open in the route; empty on the organization home. */
-  const openWorkspace = routeWorkspaceOf(c.currentPath)
-  /** Workspace the form starts on: the open one, else the first, else a new one. */
-  const defaultWorkspace = resolveWizardWorkspace(undefined, openWorkspace, workspaceIdsOf(rawWs))
   return {
     presetCards,
     createProjStep,
@@ -104,21 +90,10 @@ export function computeWorkspaceWizardView(stores: {
       locale,
       WIZARD_STEPS.find((step) => step.value === createProjStep)?.description ?? 'wizard.step1Desc'
     ),
-    formDefaults: { newProjectWorkspace: defaultWorkspace },
     isStep1: createProjStep === 1,
     isStep2: createProjStep === 2,
     isStep3: createProjStep === 3,
     isStep4: createProjStep === 4,
-    workspaceOptions: [
-      ...rawWs
-        .filter((ws) => typeof ws.id === 'string' && ws.id !== '')
-        .map((ws) => ({
-          id: String(ws.id),
-          label:
-            typeof ws.title === 'string' && ws.title.trim() !== '' ? ws.title.trim() : String(ws.id)
-        })),
-      { id: NEW_WORKSPACE, label: tConsole(locale, 'project.newWorkspaceOption') }
-    ],
     packageManagerOptions: PACKAGE_MANAGER_OPTIONS,
     ...TOOLCHAIN_TEXT,
     wizardAdvancedOpen: u.wizardAdvancedOpen === true,

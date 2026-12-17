@@ -4,7 +4,6 @@ import {
   useDerive_shell_view,
   i18n,
   useDerive_home_view,
-  store_ui,
   run_open_dialog,
   useStore_forms,
   run_navigate_demo,
@@ -56,47 +55,6 @@ const Node_tenant_subtitle = memo(function Node_tenant_subtitle() {
   )
 })
 
-/** Node "tenant-new-project-btn" · part console-action-btn · pages/tenants.json */
-const Node_tenant_new_project_btn = memo(function Node_tenant_new_project_btn() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const cond_0 = (useDerive_home_view() as any)?.['canWrite']
-  const bind_variant = (useDerive_home_view() as any)?.['newProjectVariant']
-  const genRef_press = useRef(0)
-  const store_forms = useStore_forms()
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        store_ui.setField('newProjectKind', 'app')
-        await run_open_dialog({ dialog: 'createProjOpen' }, { forms: store_forms })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
-  if (!cond_0) return null
-  return (
-    <Part_console_action_btn
-      label={t('console:project.newBtn')}
-      tabIndex={0}
-      ariaLabel={t('console:project.newBtn')}
-      testId={'tenant-new-project-btn'}
-      variant={bind_variant}
-      onPress={onPress}
-    />
-  )
-})
-
 /** Node "tenant-create-ws-btn" · part console-action-btn · pages/tenants.json */
 const Node_tenant_create_ws_btn = memo(function Node_tenant_create_ws_btn() {
   const t = useT(i18n)
@@ -108,6 +66,7 @@ const Node_tenant_create_ws_btn = memo(function Node_tenant_create_ws_btn() {
     }
   }, [])
   const cond_0 = (useDerive_home_view() as any)?.['canWrite']
+  const bind_variant = (useDerive_home_view() as any)?.['createWorkspaceVariant']
   const genRef_press = useRef(0)
   const store_forms = useStore_forms()
   const onPress = useCallback(
@@ -130,7 +89,7 @@ const Node_tenant_create_ws_btn = memo(function Node_tenant_create_ws_btn() {
       tabIndex={0}
       ariaLabel={t('console:workspace.createBtn')}
       testId={'tenant-home-primary-btn'}
-      variant={'default'}
+      variant={bind_variant}
       onPress={onPress}
     />
   )
@@ -180,7 +139,6 @@ const Node_tenant_hero_actions = memo(function Node_tenant_hero_actions() {
       gap={'2'}
       className={'console-hero-actions'}
     >
-      <Node_tenant_new_project_btn />
       <Node_tenant_create_ws_btn />
       <Node_tenant_ws_demo_cta />
     </Part_shadcn_stack>

@@ -238,160 +238,10 @@
                                   },
                                   "placeholder": {
                                     "derive": "new-project-draft",
-                                    "select": "scopePlaceholder",
-                                    "params": {
-                                      "workspace": {
-                                        "$field": "newProjectWorkspace"
-                                      },
-                                      "newWorkspaceId": {
-                                        "$field": "newProjectWorkspaceId"
-                                      }
-                                    }
+                                    "select": "scopePlaceholder"
                                   }
                                 },
                                 "className": "!mb-0"
-                              }
-                            ]
-                          },
-                          {
-                            "id": "create-proj-workspace-block",
-                            "part": "shadcn:stack",
-                            "className": "rounded-lg border border-[var(--line-soft)] bg-[var(--bg)] p-4",
-                            "props": {
-                              "direction": "column",
-                              "gap": "3"
-                            },
-                            "children": [
-                              {
-                                "id": "create-proj-workspace-label",
-                                "part": "shadcn:label",
-                                "props": {
-                                  "text": {
-                                    "$t": "console:project.workspaceLabel"
-                                  },
-                                  "htmlFor": "create-proj-workspace-trigger"
-                                }
-                              },
-                              {
-                                "id": "create-proj-workspace",
-                                "part": "shadcn:select",
-                                "children": [
-                                  {
-                                    "id": "create-proj-workspace-trigger",
-                                    "part": "shadcn:select-trigger",
-                                    "props": {
-                                      "id": "create-proj-workspace-trigger",
-                                      "testId": "create-proj-workspace-select"
-                                    },
-                                    "aria": {
-                                      "label": {
-                                        "$t": "console:project.workspaceLabel"
-                                      }
-                                    },
-                                    "className": "w-full"
-                                  },
-                                  {
-                                    "id": "create-proj-workspace-options",
-                                    "part": "shadcn:select-content",
-                                    "template": {
-                                      "rows": {
-                                        "derive": "workspace-wizard-view",
-                                        "select": "workspaceOptions"
-                                      },
-                                      "itemKey": "id"
-                                    },
-                                    "children": [
-                                      {
-                                        "id": "create-proj-workspace-option",
-                                        "part": "shadcn:select-item",
-                                        "bind": {
-                                          "value": {
-                                            "$item": "id"
-                                          },
-                                          "text": {
-                                            "$item": "label"
-                                          }
-                                        }
-                                      }
-                                    ]
-                                  }
-                                ],
-                                "field": "newProjectWorkspace"
-                              },
-                              {
-                                "id": "create-proj-workspace-error",
-                                "part": "shadcn:field-error",
-                                "bind": {
-                                  "message": {
-                                    "$field": "newProjectWorkspace",
-                                    "select": "error"
-                                  },
-                                  "errorId": {
-                                    "$field": "newProjectWorkspace",
-                                    "select": "errorId"
-                                  }
-                                }
-                              },
-                              {
-                                "id": "create-proj-new-ws-row",
-                                "part": "shadcn:stack",
-                                "className": "grid grid-cols-2 items-start gap-3",
-                                "props": {
-                                  "direction": "row",
-                                  "gap": "3"
-                                },
-                                "children": [
-                                  {
-                                    "id": "create-proj-new-ws-name",
-                                    "part": "console-auth-field",
-                                    "field": "newProjectWorkspaceTitle",
-                                    "props": {
-                                      "fieldId": "create-proj-new-ws-name",
-                                      "label": {
-                                        "$t": "console:project.newWorkspaceNameLabel"
-                                      },
-                                      "placeholder": {
-                                        "$t": "console:dialog.workspaceNameExample"
-                                      }
-                                    },
-                                    "bind": {
-                                      "error": {
-                                        "$field": "newProjectWorkspaceTitle",
-                                        "select": "error"
-                                      }
-                                    },
-                                    "className": "!mb-0"
-                                  },
-                                  {
-                                    "id": "create-proj-new-ws-slug",
-                                    "part": "console-auth-field",
-                                    "field": "newProjectWorkspaceId",
-                                    "props": {
-                                      "fieldId": "create-proj-new-ws-slug",
-                                      "label": {
-                                        "$t": "console:project.newWorkspaceSlugLabel"
-                                      },
-                                      "placeholder": {
-                                        "$t": "console:dialog.workspaceSlugExample"
-                                      }
-                                    },
-                                    "bind": {
-                                      "error": {
-                                        "$field": "newProjectWorkspaceId",
-                                        "select": "error"
-                                      }
-                                    },
-                                    "className": "!mb-0"
-                                  }
-                                ],
-                                "when": {
-                                  "$eq": [
-                                    {
-                                      "$field": "newProjectWorkspace"
-                                    },
-                                    "__new__"
-                                  ]
-                                }
                               }
                             ]
                           }
@@ -894,12 +744,6 @@
                                       },
                                       "script": {
                                         "$field": "newProjectCustomScript"
-                                      },
-                                      "workspace": {
-                                        "$field": "newProjectWorkspace"
-                                      },
-                                      "newWorkspaceId": {
-                                        "$field": "newProjectWorkspaceId"
                                       }
                                     }
                                   }
@@ -1151,10 +995,7 @@
                                     "validateForm": [
                                       "newProjectTitle",
                                       "newProjectId",
-                                      "newProjectScope",
-                                      "newProjectWorkspace",
-                                      "newProjectWorkspaceTitle",
-                                      "newProjectWorkspaceId"
+                                      "newProjectScope"
                                     ],
                                     "then": [
                                       {
@@ -1302,15 +1143,7 @@
                     ],
                     "form": {
                       "model": "new-project",
-                      "engine": "rhf",
-                      "values": {
-                        "derive": "workspace-wizard-view",
-                        "select": "formDefaults"
-                      },
-                      "discriminator": "newProjectWorkspace",
-                      "branches": {
-                        "__new__": ["newProjectWorkspaceTitle", "newProjectWorkspaceId"]
-                      }
+                      "engine": "rhf"
                     }
                   }
                 ]

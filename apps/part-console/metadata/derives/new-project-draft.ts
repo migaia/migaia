@@ -6,7 +6,7 @@ import { defineDerive } from '@migaia/part-host'
 import { formatMessage } from '@migaia/part-runtime'
 import { deriveSlugFromTitle } from '../helpers/nav.ts'
 import { buildProjectManifestPreview } from '../helpers/project-manifest.ts'
-import { NEW_WORKSPACE } from '../helpers/wizard-workspace.ts'
+import { routeWorkspaceOf } from '../helpers/wizard-workspace.ts'
 import { tConsole } from '../messages/console.ts'
 
 /** Form field values the preview reads, bound through `$field` params. */
@@ -19,17 +19,6 @@ type INewProjectDraftParams = {
   readonly entryCss?: unknown
   readonly repo?: unknown
   readonly script?: unknown
-  /** Chosen workspace, or `__new__` when the wizard creates one. */
-  readonly workspace?: unknown
-  /** Identifier of the workspace the wizard creates. */
-  readonly newWorkspaceId?: unknown
-}
-
-/** Workspace the project goes into: the new workspace's identifier, else the chosen one. */
-function projectWorkspaceOf(params: INewProjectDraftParams): string {
-  return String(
-    (params.workspace === NEW_WORKSPACE ? params.newWorkspaceId : params.workspace) ?? ''
-  ).trim()
 }
 
 /**
@@ -37,8 +26,12 @@ function projectWorkspaceOf(params: INewProjectDraftParams): string {
  * from the title, then to `project`, so the preview reads well before the id is typed.
  */
 export function computeNewProjectDraft(
-  stores: { readonly session: Record<string, unknown>; readonly ui: Record<string, unknown> },
-  params: INewProjectDraftParams
+  stores: {
+    readonly session: Record<string, unknown>
+    readonly ui: Record<string, unknown>
+    readonly catalog: Record<string, unknown>
+  },
+  params: INewProjectDraftParams = {}
 ) {
   /** Typed project id, or the title's slug while the id is empty. */
   const slug =
@@ -46,8 +39,8 @@ export function computeNewProjectDraft(
     (String(params.title ?? '').trim() !== ''
       ? deriveSlugFromTitle(String(params.title), 'proj')
       : 'project')
-  /** Scope an empty package scope falls back to. */
-  const fallbackScope = projectWorkspaceOf(params)
+  /** Scope an empty package scope falls back to: the workspace the wizard is opened in. */
+  const fallbackScope = routeWorkspaceOf(stores.catalog.currentPath)
   /** Language of the session. */
   const locale = String(stores.session.locale ?? '')
   return {
@@ -72,6 +65,6 @@ export function computeNewProjectDraft(
 }
 
 export default defineDerive({
-  reads: ['session', 'ui'],
+  reads: ['session', 'ui', 'catalog'],
   compute: 'computeNewProjectDraft'
 })

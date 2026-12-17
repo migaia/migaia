@@ -15,13 +15,11 @@ import { sendInDialog } from '../helpers/dialog-send.ts'
 import { localizeCatalogError } from '../helpers/error-messages.ts'
 import { navigateTo } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
-import { NEW_WORKSPACE, workspaceIdsOf } from '../helpers/wizard-workspace.ts'
 
 type ICtx = {
   readonly stores: {
     readonly session: IMutableStore
     readonly ui: IMutableStore
-    readonly catalog: IMutableStore
   }
   readonly resources: {
     readonly catalog: {
@@ -44,9 +42,8 @@ export async function runCreateProject(ctx: ICtx): Promise<void> {
   const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
   const coords = routeCoordsFromLocation()
   const tenant = String(coords.tenant || s.activeTenant || '')
-  /** Workspace the project goes into; created first when the wizard names a new one. */
-  const workspace = await ensureWizardWorkspace(ctx, tenant, f, locale)
-  if (workspace === undefined) return
+  /** Workspace the wizard was opened in; the project is always created there. */
+  const workspace = String(coords.workspace || s.activeWorkspace || '')
   const wBase = `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}`
   const pid = String(f.newProjectId ?? '').trim()
   const preset = String(f.newProjectPreset ?? '').trim()
@@ -106,39 +103,6 @@ export async function runCreateProject(ctx: ICtx): Promise<void> {
 }
 
 /**
- * Workspace id the wizard creates the project in: the chosen one, or, for a new workspace, one
- * created first through `org.createWorkspace` (the refusal shows inside the dialog, answering
- * `undefined`). A created workspace becomes the active one, so a retry after a later refusal opens
- * on it.
- */
-async function ensureWizardWorkspace(
-  ctx: ICtx,
-  tenant: string,
-  f: Readonly<Record<string, unknown>>,
-  locale: string
-): Promise<string | undefined> {
-  /** Chosen target. */
-  const target = String(f.newProjectWorkspace ?? '')
-  if (target !== NEW_WORKSPACE) return target
-  /** New workspace identifier and name, as validated. */
-  const id = String(f.newProjectWorkspaceId ?? '').trim()
-  const title = String(f.newProjectWorkspaceTitle ?? '').trim()
-  /** Workspaces the organization already has; a retry finds the one created before. */
-  if (workspaceIdsOf(ctx.stores.catalog.get().workspaces).includes(id)) return id
-  /** Service answer; `undefined` when refused. */
-  const res = await sendInDialog(
-    ctx.stores.ui,
-    ctx.resources.catalog,
-    `/api/t/${encodeURIComponent(tenant)}/cmd/org.createWorkspace`,
-    { id, title: title || id },
-    locale
-  )
-  if (res === undefined) return undefined
-  ctx.stores.session.setField('activeWorkspace', id)
-  return id
-}
-
-/**
  * Toolchain part of the scaffold payload from the wizard's toolchain step: package manager, oxlint
  * and oxfmt switches, and the one path alias when its pattern is filled (target `./*` when left
  * empty).
@@ -157,7 +121,7 @@ function toolchainPayload(f: Readonly<Record<string, unknown>>): Record<string, 
 
 export default defineEffect({
   run: 'runCreateProject',
-  reads: ['session', 'ui', 'catalog'],
+  reads: ['session', 'ui'],
   writes: ['session', 'ui'],
   resources: ['catalog'],
   input: 'new-project-submit',

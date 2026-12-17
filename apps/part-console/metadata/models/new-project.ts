@@ -2,9 +2,8 @@ import { defineModel } from '@migaia/part-host'
 
 /**
  * Values of the new-project wizard, validated by the form engine step by step. Messages and labels
- * are message keys, so they show in the page language. The new workspace's name and identifier are
- * a branch of `newProjectWorkspace`: the form checks them only when that field picks a new
- * workspace.
+ * are message keys, so they show in the page language. The project goes into the workspace the
+ * wizard is opened in, so the form has no workspace field.
  */
 export default defineModel({
   fields: {
@@ -23,26 +22,6 @@ export default defineModel({
       pattern: '^[a-z0-9][a-z0-9-]*$'
     },
     newProjectScope: { type: 'string', label: 'console:project.scopeLabel', default: '' },
-    newProjectWorkspace: {
-      type: 'string',
-      label: 'console:project.workspaceLabel',
-      default: '',
-      required: true
-    },
-    newProjectWorkspaceTitle: {
-      type: 'string',
-      label: 'console:project.newWorkspaceNameLabel',
-      default: '',
-      required: true,
-      message: 'console:workspace.nameRequired'
-    },
-    newProjectWorkspaceId: {
-      type: 'string',
-      label: 'console:project.newWorkspaceSlugLabel',
-      default: '',
-      required: true,
-      pattern: '^[a-z0-9][a-z0-9-]*$'
-    },
     newProjectPreset: {
       type: 'string',
       label: 'console:project.presetLabel',
