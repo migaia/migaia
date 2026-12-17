@@ -177,6 +177,14 @@ describe('Console layout regression (1440x900 & 390x844, dark & light)', () => {
         return style.position === 'absolute' || style.position === 'fixed'
       })
     ).toBe(true)
+    /** The menu is drawn on top, not clipped: its lower half is what a click there reaches. */
+    expect(
+      await switcherMenu.evaluate((el) => {
+        const box = el.getBoundingClientRect()
+        const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height * 0.75)
+        return hit !== null && el.contains(hit)
+      })
+    ).toBe(true)
     await page.keyboard.press('Escape')
     await switcherMenu.waitFor({ state: 'hidden' })
 
