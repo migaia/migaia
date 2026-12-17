@@ -82,6 +82,8 @@ describe('workspace materials and presets', () => {
     // A materials domain in the workspace rail opens the workspace's materials page.
     await page.goto(`${stack.consoleUrl}${wsPath}`, { waitUntil: 'networkidle' })
     await rail.getByRole('button', { name: new RegExp(en('gov.domainThemePreset')) }).click()
+    // The expanded domain lists its kinds; a kind opens the workspace's materials page.
+    await rail.locator('.rail-domain-subitem').first().click()
     await expect.poll(() => new URL(page.url()).pathname, POLL).toBe(`${wsPath}/governance`)
     await page.locator('[data-testid="console-governance-view"]').waitFor({ state: 'visible' })
     expect(problems.pageErrors).toEqual([])
