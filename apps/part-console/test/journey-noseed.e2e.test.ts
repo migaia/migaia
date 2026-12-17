@@ -280,7 +280,7 @@ describe('no-seed click-only live journey (signup -> workspace -> project -> edi
     expect(
       await wizard.locator('[data-testid="wizard-step-1-btn"]').getAttribute('aria-current')
     ).toBe('step')
-    for (const n of [2, 3, 4])
+    for (const n of [2, 3, 4, 5])
       expect(await wizard.locator(`[data-testid="wizard-step-${n}-btn"]`).isDisabled()).toBe(true)
     /** Next with empty required fields stays on step 1, shows the error and focuses the name. */
     await page.locator('[data-testid="wizard-next-btn"]').click()
@@ -304,16 +304,47 @@ describe('no-seed click-only live journey (signup -> workspace -> project -> edi
     expect(await wizard.getByPlaceholder('例如：app-01').inputValue()).toBe('orders')
     await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="wizard-step-2-pane"]').waitFor({ state: 'visible' })
-    /** Step 3: toolchain — bun, oxlint kept, oxfmt off, an `@/*` alias. */
+    /**
+     * Step 3: toolchain. Choosing bun swaps oxfmt for bun's own formatter and adds bun check; the
+     * alias list grows with its add button, and its explanation sits behind an info icon.
+     */
     await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="wizard-step-3-pane"]').waitFor({ state: 'visible' })
     await wizard.getByRole('button', { name: 'bun', exact: true }).click()
-    await wizard.getByRole('switch', { name: 'oxfmt' }).click()
-    await wizard.getByPlaceholder('@/*').fill('@/*')
-    await wizard.getByPlaceholder('./*').fill('./*')
-    /** Step 4: styles and repository, then create. */
+    expect(await wizard.getByRole('switch', { name: 'oxfmt' }).count()).toBe(0)
+    expect(await wizard.getByRole('switch', { name: 'bun fmt' }).getAttribute('aria-checked')).toBe(
+      'true'
+    )
+    expect(
+      await wizard.getByRole('switch', { name: 'bun check' }).getAttribute('aria-checked')
+    ).toBe('true')
+    await wizard.getByRole('button', { name: '路径别名说明' }).hover()
+    await page
+      .getByRole('tooltip')
+      .filter({ hasText: 'Vite' })
+      .first()
+      .waitFor({ state: 'visible' })
+    await wizard.getByRole('textbox', { name: '别名 1' }).fill('@/*')
+    await wizard.getByRole('textbox', { name: '指向 1' }).fill('./*')
+    await wizard.getByRole('button', { name: '添加别名' }).click()
+    await wizard.getByRole('textbox', { name: '别名 2' }).fill('~/*')
+    await wizard.getByRole('textbox', { name: '指向 2' }).fill('./src/*')
+    /** Step 4: styles. The theme choice is a select, not a tab-like control. */
     await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="wizard-step-4-pane"]').waitFor({ state: 'visible' })
+    expect(await wizard.getByRole('button', { name: '混合模式' }).count()).toBe(0)
+    await wizard.getByRole('combobox', { name: '主题方案' }).click()
+    await page.getByRole('option', { name: '样式钩子' }).click()
+    /** Step 5: repository, a private registry and a git setting, then create. */
+    await page.locator('[data-testid="wizard-next-btn"]').click()
+    await page.locator('[data-testid="wizard-step-5-pane"]').waitFor({ state: 'visible' })
+    await wizard.getByRole('button', { name: '添加源' }).click()
+    await wizard.getByRole('textbox', { name: 'Scope 1' }).fill('@acme')
+    await wizard.getByRole('textbox', { name: '地址 1' }).fill('https://npm.acme.dev/')
+    await wizard.getByRole('textbox', { name: '令牌变量 1' }).fill('ACME_NPM_TOKEN')
+    await wizard.getByRole('button', { name: '添加配置' }).click()
+    await wizard.getByRole('textbox', { name: '键 1' }).fill('core.autocrlf')
+    await wizard.getByRole('textbox', { name: '值 1' }).fill('false')
     await page.locator('[data-testid="create-project-submit-btn"]').click()
     await page.getByText('项目已创建').first().waitFor({ timeout: 10_000 })
     await page.waitForURL((url) => url.pathname === `${tenantPath}/w/shop/p/orders`, {
@@ -331,26 +362,35 @@ describe('no-seed click-only live journey (signup -> workspace -> project -> edi
       const tree = (await (await fetch(`${base}/tree`, { credentials: 'include' })).json()) as {
         readonly files: readonly { readonly path: string; readonly hash: string }[]
       }
-      /** Parsed JSON files by path. */
-      const json: Record<string, Record<string, unknown>> = {}
+      /** Text of the files the toolchain writes, by path. */
+      const text: Record<string, string> = {}
       for (const file of tree.files) {
-        if (file.path !== 'package.json' && file.path !== 'tsconfig.json') continue
+        if (!['package.json', 'tsconfig.json', '.npmrc', '.gitconfig'].includes(file.path)) continue
         /** Blob answer. */
         const blob = await fetch(`${base}/tree/blobs/${encodeURIComponent(file.hash)}`)
-        json[file.path] = (await blob.json()) as Record<string, unknown>
+        text[file.path] = await blob.text()
       }
       return {
         paths: tree.files.map((file) => file.path),
-        pkg: json['package.json'] ?? {},
-        tsconfig: json['tsconfig.json'] ?? {}
+        pkg: JSON.parse(text['package.json'] ?? '{}') as Record<string, unknown>,
+        tsconfig: JSON.parse(text['tsconfig.json'] ?? '{}') as Record<string, unknown>,
+        npmrc: text['.npmrc'] ?? '',
+        gitconfig: text['.gitconfig'] ?? ''
       }
     }, tenantId)
-    expect(written.pkg.packageManager).toBe('bun@1.4.3')
+    expect(written.pkg.packageManager).toBe('bun@1.4.4')
     expect(written.pkg.devDependencies).toHaveProperty('oxlint')
     expect(written.pkg.devDependencies).not.toHaveProperty('oxfmt')
-    expect(written.paths).toContain('.oxlintrc.json')
+    expect(written.pkg.scripts).toMatchObject({ fmt: 'bun fmt src test', typecheck: 'bun check' })
+    expect(written.paths).toEqual(expect.arrayContaining(['.oxlintrc.json', 'bunfig.toml']))
     expect(written.paths).not.toContain('.oxfmtrc.json')
-    expect(written.tsconfig.compilerOptions).toMatchObject({ paths: { '@/*': ['./*'] } })
+    expect(written.tsconfig.compilerOptions).toMatchObject({
+      paths: { '@/*': ['./*'], '~/*': ['./src/*'] }
+    })
+    expect(written.npmrc).toBe(
+      '@acme:registry=https://npm.acme.dev/\n//npm.acme.dev/:_authToken=${ACME_NPM_TOKEN}\n'
+    )
+    expect(written.gitconfig).toBe('[core]\n\tautocrlf = false\n')
 
     await page.goto(`${consoleUrl}${tenantPath}/w/shop`, { waitUntil: 'networkidle' })
 
