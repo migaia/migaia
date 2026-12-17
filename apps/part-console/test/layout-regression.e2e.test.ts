@@ -185,6 +185,8 @@ describe('Console layout regression (1440x900 & 390x844, dark & light)', () => {
         return hit !== null && el.contains(hit)
       })
     ).toBe(true)
+    /** The organizations at the end of the menu have their own heading. */
+    expect(await switcherMenu.innerText()).toContain('切换组织')
     await page.keyboard.press('Escape')
     await switcherMenu.waitFor({ state: 'hidden' })
 
