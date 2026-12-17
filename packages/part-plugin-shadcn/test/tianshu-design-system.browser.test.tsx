@@ -814,7 +814,7 @@ describe('Tianshu normative tokens and shared parts in real Chromium', () => {
     }
   })
 
-  it('enforces Addendum 12 menus, 24/24/16 list spacing, 36px toolbar controls, 6px button radius, red field validation, and transient toasts', () => {
+  it('enforces Addendum 12 menus, 24/24/16 list spacing, 36px toolbar controls, 10px button radius, red field validation, and transient toasts', () => {
     document.documentElement.dataset.theme = 'dark'
     const mount = mountInBrowser(
       createElement(
@@ -936,9 +936,9 @@ describe('Tianshu normative tokens and shared parts in real Chromium', () => {
     expect(Math.round(searchRect.height)).toBe(36)
     expect(Math.round(segRect.height)).toBe(36)
 
-    // Single 6px button radius token.
+    // Single 10px button radius token.
     const radiusBtn = mount.container.querySelector<HTMLElement>('#radius-check-btn')!
-    expect(getComputedStyle(radiusBtn).borderRadius).toBe('6px')
+    expect(getComputedStyle(radiusBtn).borderRadius).toBe('10px')
 
     // Inline red validation & floating toast stack.
     const errEl = mount.container.querySelector<HTMLElement>('#bad-email-err')!

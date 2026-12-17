@@ -59,14 +59,14 @@ export function TianshuProjectCard(props: ITianshuProjectCardProps): ReactElemen
       </div>
       <div className="grid gap-[6px]">
         {props.rows.map((row) => (
-          <div key={row.id} className="ts-proj" onClick={row.onClick}>
+          <button key={row.id} type="button" className="ts-proj" onClick={row.onClick}>
             <span className={toneDotClass(row.tone)} />
             <div className="ts-name">
               <span>{row.title}</span>
               {row.subtitle !== undefined ? <small>{row.subtitle}</small> : null}
             </div>
             <span className="ts-tag">{row.tag}</span>
-          </div>
+          </button>
         ))}
       </div>
       {props.footerLeft !== undefined || props.footerRight !== undefined ? (

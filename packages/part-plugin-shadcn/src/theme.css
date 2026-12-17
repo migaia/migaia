@@ -61,8 +61,8 @@
   --s10: 40px;
   --s12: 48px;
   --s16: 64px;
-  --r-ctl: 6px;
-  --r-panel: 10px;
+  --r-ctl: 10px;
+  --r-panel: 14px;
   --r-pill: 999px;
   --font: ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --mono: ui-monospace, 'SF Mono', Menlo, monospace;
@@ -79,24 +79,27 @@
 :root,
 :root[data-theme='light'],
 [data-theme='light'] {
-  --bg: oklch(0.985 0.004 250);
-  --bg-rail: oklch(0.965 0.006 250);
-  --surface: oklch(1 0 0);
-  --surface-2: oklch(0.97 0.005 250);
-  --line: oklch(0.88 0.01 255);
-  --line-soft: oklch(0.92 0.008 255);
-  --text: oklch(0.2 0.02 262);
-  --text-2: oklch(0.42 0.02 262);
-  --text-3: oklch(0.56 0.018 262);
-  --accent: oklch(0.66 0.13 75);
-  --accent-ink: oklch(0.99 0.01 85);
-  --accent-soft: oklch(0.66 0.13 75 / 0.12);
-  --accent-glow: 0 0 0 3px oklch(0.66 0.13 75 / 0.2);
+  --bg: oklch(0.97 0.01 255);
+  --bg-rail: oklch(0.945 0.014 255);
+  --surface: oklch(0.995 0.004 255);
+  --surface-2: oklch(0.955 0.012 255);
+  --line: oklch(0.9 0.015 258);
+  --line-soft: oklch(0.93 0.012 258);
+  --text: oklch(0.24 0.04 262);
+  --text-2: oklch(0.45 0.035 262);
+  --text-3: oklch(0.53 0.03 262);
+  --accent: oklch(0.54 0.18 258);
+  --accent-ink: oklch(0.99 0 0);
+  --accent-soft: oklch(0.54 0.18 258 / 0.12);
+  --accent-glow: 0 0 0 3px oklch(0.54 0.18 258 / 0.2);
   --indigo: oklch(0.5 0.12 275);
   --ok: oklch(0.55 0.11 155);
   --warn: oklch(0.62 0.12 70);
   --danger: oklch(0.55 0.16 25);
   --shadow-pop: 0 12px 32px oklch(0.3 0.02 262 / 0.12);
+  /* Resting and lifted surfaces: soft tinted layers with blur, never a zero-blur outline. */
+  --sh-rest: 0 1px 2px oklch(0.3 0.04 262 / 0.06), 0 4px 14px oklch(0.3 0.04 262 / 0.06);
+  --sh-lift: 0 2px 6px oklch(0.3 0.04 262 / 0.08), 0 18px 44px oklch(0.3 0.04 262 / 0.14);
 
   --background: var(--bg);
   --foreground: var(--text);
@@ -104,9 +107,9 @@
   --card-foreground: var(--text);
   --popover: var(--surface);
   --popover-foreground: var(--text);
-  --btn-primary-bg: color-mix(in oklch, var(--accent) 72%, black);
-  --btn-primary-bg-hover: color-mix(in oklch, var(--accent) 64%, black);
-  --btn-primary-bg-active: color-mix(in oklch, var(--accent) 56%, black);
+  --btn-primary-bg: var(--accent);
+  --btn-primary-bg-hover: color-mix(in oklch, var(--accent) 90%, black);
+  --btn-primary-bg-active: color-mix(in oklch, var(--accent) 82%, black);
   --btn-primary-fg: var(--accent-ink);
   --primary: var(--btn-primary-bg);
   --primary-foreground: var(--btn-primary-fg);
@@ -134,24 +137,27 @@
 .dark,
 :root[data-theme='dark'],
 [data-theme='dark'] {
-  --bg: oklch(0.165 0.018 262);
-  --bg-rail: oklch(0.185 0.02 262);
-  --surface: oklch(0.205 0.02 262);
-  --surface-2: oklch(0.235 0.022 262);
-  --line: oklch(0.3 0.02 262);
-  --line-soft: oklch(0.26 0.018 262);
-  --text: oklch(0.95 0.008 85);
-  --text-2: oklch(0.76 0.012 262);
-  --text-3: oklch(0.6 0.014 262);
-  --accent: oklch(0.83 0.12 85);
-  --accent-ink: oklch(0.22 0.03 85);
-  --accent-soft: oklch(0.83 0.12 85 / 0.14);
-  --accent-glow: 0 0 0 3px oklch(0.83 0.12 85 / 0.18), 0 0 12px oklch(0.83 0.12 85 / 0.35);
+  --bg: oklch(0.17 0.03 265);
+  --bg-rail: oklch(0.19 0.032 265);
+  --surface: oklch(0.215 0.035 265);
+  --surface-2: oklch(0.245 0.036 265);
+  --line: oklch(0.31 0.035 262);
+  --line-soft: oklch(0.265 0.033 262);
+  --text: oklch(0.95 0.01 255);
+  --text-2: oklch(0.78 0.025 258);
+  --text-3: oklch(0.66 0.03 258);
+  --accent: oklch(0.72 0.14 250);
+  --accent-ink: oklch(0.18 0.03 265);
+  --accent-soft: oklch(0.72 0.14 250 / 0.14);
+  --accent-glow: 0 0 0 3px oklch(0.72 0.14 250 / 0.18), 0 0 12px oklch(0.72 0.14 250 / 0.35);
   --indigo: oklch(0.72 0.09 275);
   --ok: oklch(0.74 0.09 155);
   --warn: oklch(0.8 0.1 75);
   --danger: oklch(0.68 0.13 25);
   --shadow-pop: 0 12px 32px oklch(0.08 0.02 262 / 0.5);
+  /* Resting and lifted surfaces on the night base: darker, wider layers. */
+  --sh-rest: 0 1px 2px oklch(0.05 0.02 265 / 0.35), 0 6px 18px oklch(0.05 0.02 265 / 0.25);
+  --sh-lift: 0 4px 10px oklch(0.05 0.02 265 / 0.4), 0 22px 52px oklch(0.05 0.02 265 / 0.45);
 
   --background: var(--bg);
   --foreground: var(--text);
@@ -189,6 +195,17 @@
   * {
     box-sizing: border-box;
     border-color: var(--line);
+  }
+
+  /* Continuous corners on every rounded box where the browser supports them. */
+  @supports (corner-shape: squircle) {
+    * {
+      corner-shape: squircle;
+    }
+
+    [data-shape='circle'] {
+      corner-shape: round;
+    }
   }
 
   body {
@@ -256,9 +273,11 @@
   background: color-mix(in oklch, var(--surface-2) 86%, var(--text));
   color: var(--text);
 }
-.ts-btn:focus-visible {
-  outline: none;
-  box-shadow: var(--accent-glow);
+@layer base {
+  .ts-btn:focus-visible {
+    outline: none;
+    box-shadow: var(--accent-glow);
+  }
 }
 .ts-btn:disabled {
   background: var(--surface-2);
@@ -842,16 +861,13 @@
   gap: var(--s4);
 }
 .ts-card {
-  border: 1px solid var(--line-soft);
+  border: 1px solid transparent;
   border-radius: var(--r-panel);
   background: var(--surface);
+  box-shadow: var(--sh-rest);
   padding: var(--s5);
   display: grid;
   gap: var(--s4);
-  transition: border-color var(--t-med) var(--ease-out);
-}
-.ts-card:hover {
-  border-color: var(--line);
 }
 .ts-card-head {
   display: flex;
@@ -868,6 +884,13 @@
 }
 .ts-proj {
   display: grid;
+  width: calc(100% + 2 * var(--s3));
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: var(--s3);
@@ -896,9 +919,10 @@
   color: var(--text-3);
 }
 .ts-panel {
-  border: 1px solid var(--line-soft);
+  border: 1px solid transparent;
   border-radius: var(--r-panel);
   background: var(--surface);
+  box-shadow: var(--sh-rest);
   padding: var(--s5);
 }
 .ts-timeline {
@@ -1081,6 +1105,7 @@
   display: grid;
   grid-template-columns: 1.1fr 1fr;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
 }
 .ts-auth-art {
@@ -1126,6 +1151,7 @@
   display: grid;
   grid-template-rows: 48px 1fr;
   height: 100vh;
+  height: 100dvh;
 }
 .ts-ed-bar {
   display: flex;
@@ -1183,7 +1209,7 @@
   font-weight: 600;
   box-shadow:
     0 1px 3px oklch(0 0 0 / 0.16),
-    0 0 0 1px color-mix(in oklch, var(--text) 9%, transparent);
+    0 2px 8px color-mix(in oklch, var(--text) 8%, transparent);
 }
 .ts-sync {
   display: inline-flex;
@@ -1590,9 +1616,9 @@
   width: 560px;
   max-width: calc(100vw - 32px);
   background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  box-shadow: var(--shadow-pop);
+  border: 1px solid transparent;
+  border-radius: var(--r-panel);
+  box-shadow: var(--sh-lift);
   display: grid;
 }
 /* A composed shadcn dialog panel drops its own padding and gap; header and body own spacing. */
@@ -1890,5 +1916,14 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Borders come back when the system forces its own colours, since shadows are dropped there. */
+@media (forced-colors: active) {
+  .ts-card,
+  .ts-panel,
+  .ts-dialog {
+    border-color: CanvasText;
   }
 }

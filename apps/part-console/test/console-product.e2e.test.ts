@@ -213,7 +213,7 @@ async function assertMechanicalDesignGates(
     expect(normalizeCssValue(metrics.tokens.bg)).toBe('oklch(0.97 0.01 255)')
     expect(normalizeCssValue(metrics.tokens.bgRail)).toBe('oklch(0.945 0.014 255)')
     expect(normalizeCssValue(metrics.tokens.surface)).toBe('oklch(0.995 0.004 255)')
-    expect(normalizeCssValue(metrics.tokens.accent)).toBe('oklch(0.58 0.17 258)')
+    expect(normalizeCssValue(metrics.tokens.accent)).toBe('oklch(0.54 0.18 258)')
   }
   expect(metrics.visiblePrimaries).toBeLessThanOrEqual(1)
   expect(metrics.railPrimaries).toBe(0)
