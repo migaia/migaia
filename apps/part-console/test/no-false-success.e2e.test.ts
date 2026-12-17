@@ -209,6 +209,7 @@ describe('console no-false-success & single-flight auth submission', () => {
     await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="wizard-next-btn"]').click()
+    await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="create-project-submit-btn"]').click()
     // A dialog reports its refusal inside itself, next to the fields it is about.
     await page

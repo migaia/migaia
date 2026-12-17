@@ -15,6 +15,7 @@ import { sendInDialog } from '../helpers/dialog-send.ts'
 import { localizeCatalogError } from '../helpers/error-messages.ts'
 import { navigateTo } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
+import { toolchainPayload } from '../helpers/wizard-config.ts'
 
 type ICtx = {
   readonly stores: {
@@ -81,7 +82,7 @@ export async function runCreateProject(ctx: ICtx): Promise<void> {
       sideEffects: false,
       ...(repository !== '' ? { repository } : {}),
       ...(Object.keys(customScripts).length > 0 ? { customScripts } : {}),
-      ...toolchainPayload(f)
+      ...toolchainPayload(f, ctx.stores.ui.get())
     }
   })) as Parameters<typeof localizeCatalogError>[0]
   ctx.stores.session.setField('activeProject', pid)
@@ -100,23 +101,6 @@ export async function runCreateProject(ctx: ICtx): Promise<void> {
     return
   }
   succeedAction(ctx.stores.session, tConsole(locale, 'project.created'))
-}
-
-/**
- * Toolchain part of the scaffold payload from the wizard's toolchain step: package manager, oxlint
- * and oxfmt switches, and the one path alias when its pattern is filled (target `./*` when left
- * empty).
- */
-function toolchainPayload(f: Readonly<Record<string, unknown>>): Record<string, unknown> {
-  /** Alias pattern and target. */
-  const pattern = String(f.newProjectAliasPattern ?? '').trim()
-  const target = String(f.newProjectAliasTarget ?? '').trim() || './*'
-  return {
-    packageManager: String(f.newProjectPackageManager || 'pnpm'),
-    lint: f.newProjectLint !== false,
-    format: f.newProjectFormat !== false,
-    ...(pattern !== '' ? { pathAliases: { [pattern]: target } } : {})
-  }
 }
 
 export default defineEffect({

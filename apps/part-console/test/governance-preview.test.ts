@@ -145,12 +145,10 @@ describe('project wizard step 4', () => {
     const pane = findNode(readFragment('create-project-dialog'), 'wizard-step-4-pane')
     /** Ids of the pane's children, in order. */
     const ids = (pane?.children ?? []).map((child) => child.id)
-    /** Label node. */
-    const label = (pane?.children ?? []).find(
-      (child) => child.id === 'create-proj-theme-mode-label'
-    )
+    /** Label node, inside the heading that sits right above the select. */
+    const label = pane ? findNode(pane, 'create-proj-theme-mode-label') : undefined
     expect(label?.props?.text).toEqual({ $t: 'console:project.themeModeLabel' })
-    expect(ids.indexOf('create-proj-theme-mode-label')).toBe(
+    expect(ids.indexOf('create-proj-theme-mode-heading')).toBe(
       ids.indexOf('create-proj-theme-mode') - 1
     )
   })

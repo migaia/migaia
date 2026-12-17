@@ -19,6 +19,8 @@ type INewProjectDraftParams = {
   readonly entryCss?: unknown
   readonly repo?: unknown
   readonly script?: unknown
+  /** Chosen package manager; bun unlocks bun fmt and bun check. */
+  readonly packageManager?: unknown
 }
 
 /**
@@ -43,7 +45,11 @@ export function computeNewProjectDraft(
   const fallbackScope = routeWorkspaceOf(stores.catalog.currentPath)
   /** Language of the session. */
   const locale = String(stores.session.locale ?? '')
+  /** Whether the draft uses bun, whose own formatter and type checker the toolchain step offers. */
+  const isBun = params.packageManager === 'bun'
   return {
+    isBun,
+    notBun: !isBun,
     scopePlaceholder:
       fallbackScope === ''
         ? tConsole(locale, 'project.scopePlaceholder')

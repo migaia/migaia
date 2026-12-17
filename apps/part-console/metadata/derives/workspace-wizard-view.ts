@@ -25,8 +25,14 @@ const PACKAGE_MANAGER_OPTIONS = [
 const TOOLCHAIN_TEXT = {
   lintTool: 'oxlint',
   formatTool: 'oxfmt',
+  bunFormatTool: 'bun fmt',
+  bunCheckTool: 'bun check',
   aliasPatternExample: '@/*',
-  aliasTargetExample: './*'
+  aliasTargetExample: './*',
+  registryUrlExample: 'https://registry.npmjs.org/',
+  registryTokenExample: 'NPM_TOKEN',
+  gitKeyExample: 'core.autocrlf',
+  gitValueExample: 'false'
 } as const
 
 /** Wizard steps, first to last, with the message keys of their label and dialog description. */
@@ -34,7 +40,8 @@ const WIZARD_STEPS = [
   { value: 1, label: 'wizard.step1', description: 'wizard.step1Desc' },
   { value: 2, label: 'wizard.step2', description: 'wizard.step2Desc' },
   { value: 3, label: 'wizard.stepToolchain', description: 'wizard.step3Desc' },
-  { value: 4, label: 'wizard.step3', description: 'wizard.step4Desc' }
+  { value: 4, label: 'wizard.step3', description: 'wizard.step4Desc' },
+  { value: 5, label: 'wizard.stepRepo', description: 'wizard.step5Desc' }
 ] as const
 
 /** Computes preset cards, manifest preview, step flags, and option lists for the wizard. */
@@ -94,6 +101,7 @@ export function computeWorkspaceWizardView(stores: {
     isStep2: createProjStep === 2,
     isStep3: createProjStep === 3,
     isStep4: createProjStep === 4,
+    isStep5: createProjStep === 5,
     packageManagerOptions: PACKAGE_MANAGER_OPTIONS,
     ...TOOLCHAIN_TEXT,
     wizardAdvancedOpen: u.wizardAdvancedOpen === true,

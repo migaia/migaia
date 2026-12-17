@@ -339,7 +339,7 @@ describe('no-seed click-only live journey (signup -> workspace -> project -> edi
     await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="wizard-step-5-pane"]').waitFor({ state: 'visible' })
     await wizard.getByRole('button', { name: '添加源' }).click()
-    await wizard.getByRole('textbox', { name: 'Scope 1' }).fill('@acme')
+    await wizard.getByRole('textbox', { name: '作用域 1' }).fill('@acme')
     await wizard.getByRole('textbox', { name: '地址 1' }).fill('https://npm.acme.dev/')
     await wizard.getByRole('textbox', { name: '令牌变量 1' }).fill('ACME_NPM_TOKEN')
     await wizard.getByRole('button', { name: '添加配置' }).click()

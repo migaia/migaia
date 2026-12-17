@@ -36,20 +36,8 @@ export default defineModel({
     },
     newProjectLint: { type: 'boolean', label: 'console:project.toolsLabel', default: true },
     newProjectFormat: { type: 'boolean', label: 'console:project.toolsLabel', default: true },
-    newProjectAliasPattern: {
-      type: 'string',
-      label: 'console:project.aliasPatternLabel',
-      default: '',
-      pattern: '^\\S+$',
-      message: 'console:project.aliasPatternInvalid'
-    },
-    newProjectAliasTarget: {
-      type: 'string',
-      label: 'console:project.aliasTargetLabel',
-      default: '',
-      pattern: '^\\./(?!.*\\.\\.)\\S*$',
-      message: 'console:project.aliasTargetInvalid'
-    },
+    /** Whether a bun project type checks with `bun check`; only offered when bun is chosen. */
+    newProjectBunCheck: { type: 'boolean', label: 'console:project.toolsLabel', default: true },
     newProjectThemeMode: {
       type: 'string',
       label: 'console:project.themeModeLabel',

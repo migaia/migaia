@@ -1,5 +1,11 @@
 /** App-scoped UI interaction store replacing all legacy component `useState` hooks. */
 import { defineStore } from '@migaia/part-host'
+import {
+  INITIAL_ALIAS_ROWS,
+  type IAliasRow,
+  type IGitRow,
+  type IRegistryRow
+} from '../helpers/wizard-config.ts'
 
 /** Initial UI state for shell menus, dialogs, list filters, and 3D graph inspector. */
 export const initialUi = {
@@ -24,6 +30,12 @@ export const initialUi = {
    */
   newProjectKind: 'app',
   createProjStep: 1,
+  /** Path-alias rows of the new-project wizard (`IAliasRow`), edited with store patches. */
+  wizardAliases: INITIAL_ALIAS_ROWS as readonly IAliasRow[],
+  /** Package-registry rows of the new-project wizard (`IRegistryRow`). */
+  wizardRegistries: [] as readonly IRegistryRow[],
+  /** Git-setting rows of the new-project wizard (`IGitRow`). */
+  wizardGitConfig: [] as readonly IGitRow[],
   wizardAdvancedOpen: false,
   copyProjOpen: false,
   buildLogOpen: false,

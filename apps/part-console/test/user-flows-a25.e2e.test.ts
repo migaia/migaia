@@ -145,7 +145,7 @@ describe('Addendum 25 §1 Console user flows (UI-driven Chromium E2E)', () => {
     const wsUrl = new URL(page.url()).pathname
     expect(wsUrl).toMatch(new RegExp(`^/t/${ownTenantId}/w/[a-z0-9-]+$`))
 
-    /** 3. Create Project via REAL 4-step wizard (Item 6 + Item 7). */
+    /** 3. Create Project via REAL 5-step wizard (Item 6 + Item 7). */
     await page.locator('[data-testid="workspace-create-project-btn"]').click()
     await page.locator('[data-testid="wizard-step-1-pane"]').waitFor({ state: 'visible' })
     expect(await page.locator('[data-testid="wizard-step-2-pane"]').isVisible()).toBe(false)
@@ -183,6 +183,11 @@ describe('Addendum 25 §1 Console user flows (UI-driven Chromium E2E)', () => {
       .innerText()
     expect(manifestPreview).toContain('@acme/orders-portal')
     expect(manifestPreview).not.toContain('esbuild')
+
+    /** Step 5 (repository and config) holds the create button. */
+    await page.locator('[data-testid="wizard-next-btn"]').click()
+    await page.locator('[data-testid="wizard-step-5-pane"]').waitFor({ state: 'visible' })
+    expect(await page.locator('[data-testid="wizard-step-4-pane"]').isVisible()).toBe(false)
 
     /** Submit wizard -> verify immediate navigation to project route (Item 7). */
     await page.locator('[data-testid="create-project-submit-btn"]').click()

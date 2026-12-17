@@ -174,6 +174,7 @@ async function createProject(page: Page, wsPath: string, title: string, id: stri
   await page.locator('[data-testid="wizard-next-btn"]').click()
   await page.locator('[data-testid="wizard-next-btn"]').click()
   await page.locator('[data-testid="wizard-next-btn"]').click()
+  await page.locator('[data-testid="wizard-next-btn"]').click()
   await page.locator('[data-testid="create-project-submit-btn"]').click()
 }
 

@@ -4,6 +4,7 @@ import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import { routeCoordsFromLocation, type IMutableStore } from '../helpers/action-utils.ts'
 import { deriveSlugFromTitle } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
+import { INITIAL_ALIAS_ROWS } from '../helpers/wizard-config.ts'
 
 type ICtx = {
   readonly detail?: {
@@ -60,6 +61,9 @@ export async function runOpenDialog(ctx: ICtx): Promise<void> {
   if (d === 'createProjOpen') {
     ctx.stores.ui.setField('createProjStep', 1)
     ctx.stores.ui.setField('wizardAdvancedOpen', false)
+    ctx.stores.ui.setField('wizardAliases', INITIAL_ALIAS_ROWS)
+    ctx.stores.ui.setField('wizardRegistries', [])
+    ctx.stores.ui.setField('wizardGitConfig', [])
   }
   if (d === 'copyProjOpen') {
     const s = ctx.stores.session.get()

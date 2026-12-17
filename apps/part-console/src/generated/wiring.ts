@@ -72,6 +72,7 @@ import { computeCommandPaletteView as compute_command_palette_view } from '../..
 import { computeNewProjectDraft as compute_new_project_draft } from '../../metadata/derives/new-project-draft.ts'
 import { computeConfirmView as compute_confirm_view } from '../../metadata/derives/confirm-view.ts'
 import { computeSessionSummary as compute_session_summary } from '../../metadata/derives/session-summary.ts'
+import { computeWizardConfigView as compute_wizard_config_view } from '../../metadata/derives/wizard-config-view.ts'
 import { runAuthSignup as effect_auth_signup } from '../../metadata/effects/auth-signup.ts'
 import { runOpenDialog as effect_open_dialog } from '../../metadata/effects/open-dialog.ts'
 import { runNavigateDemo as effect_navigate_demo } from '../../metadata/effects/navigate-demo.ts'
@@ -938,6 +939,22 @@ export function useDerive_session_summary(params?: Readonly<Record<string, unkno
     [read_session, params]
   )
 }
+const sharedDerive_wizard_config_view = new SharedDeriveResult()
+export function useDerive_wizard_config_view(params?: Readonly<Record<string, unknown>>) {
+  const read_session = useSelect(store_session, selectIdentity)
+  const read_ui = useSelect(store_ui, selectIdentity)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_wizard_config_view.read(
+            [read_session, read_ui],
+            { session: read_session, ui: read_ui },
+            compute_wizard_config_view as any
+          )
+        : (compute_wizard_config_view as any)({ session: read_session, ui: read_ui }, params),
+    [read_session, read_ui, params]
+  )
+}
 
 // models
 export const model_login_model = {
@@ -1171,20 +1188,7 @@ export const model_new_project = {
     },
     newProjectLint: { type: 'boolean', label: 'console:project.toolsLabel', default: true },
     newProjectFormat: { type: 'boolean', label: 'console:project.toolsLabel', default: true },
-    newProjectAliasPattern: {
-      type: 'string',
-      label: 'console:project.aliasPatternLabel',
-      default: '',
-      pattern: '^\\S+$',
-      message: 'console:project.aliasPatternInvalid'
-    },
-    newProjectAliasTarget: {
-      type: 'string',
-      label: 'console:project.aliasTargetLabel',
-      default: '',
-      pattern: '^\\./(?!.*\\.\\.)\\S*$',
-      message: 'console:project.aliasTargetInvalid'
-    },
+    newProjectBunCheck: { type: 'boolean', label: 'console:project.toolsLabel', default: true },
     newProjectThemeMode: {
       type: 'string',
       label: 'console:project.themeModeLabel',
