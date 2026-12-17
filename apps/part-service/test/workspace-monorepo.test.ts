@@ -8,6 +8,7 @@
  */
 import { afterEach, describe, expect, it } from 'vitest'
 import { PartCatalogErrorCode } from '../src/error-code.ts'
+import { key } from './identity/harness.ts'
 import { codeOf, Org } from './org.ts'
 
 /** Open fixtures closed after each test. */
@@ -41,7 +42,7 @@ async function monoOrg(): Promise<Org> {
   open.push(org)
   await org.h.call(
     'org.createWorkspace',
-    { idempotencyKey: 'k-mono', id: 'mono', title: 'Mono', monorepo: MONOREPO },
+    { idempotencyKey: key(), id: 'mono', title: 'Mono', monorepo: MONOREPO },
     { session: org.owner.session, tenant: org.tenant }
   )
   return org
@@ -196,7 +197,7 @@ describe('monorepo workspaces', () => {
       /** Refused creation. */
       const answer = await org.h.call(
         'org.createWorkspace',
-        { idempotencyKey: `k-bad-${index}`, id: `bad-${index}`, title: 'Bad', monorepo },
+        { idempotencyKey: key(), id: `bad-${index}`, title: 'Bad', monorepo },
         { session: org.owner.session, tenant: org.tenant }
       )
       expect(answer.status, JSON.stringify(monorepo)).toBe(422)
