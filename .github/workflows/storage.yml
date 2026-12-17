@@ -47,7 +47,7 @@ jobs:
           version: '12.11.2'
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: '1.4.3'
+          bun-version: '1.4.5'
       - name: Install workspace packages without the website
         # The root postinstall installs the website from GitHub Packages, which this job cannot
         # read yet and does not test. Skip lifecycle scripts, then build the Linux entries of

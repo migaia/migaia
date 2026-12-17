@@ -64,7 +64,7 @@ const DEFAULT_ORG_OVERRIDES = [] as const
 export const ProjectPackageManager = {
   pnpm: { pin: 'pnpm@12.11.2', engine: '>=12.11.2' },
   npm: { pin: 'npm@11.13.0', engine: '>=11.13.0' },
-  bun: { pin: 'bun@1.4.4', engine: '>=1.4.4' },
+  bun: { pin: 'bun@1.4.5', engine: '>=1.4.5' },
   aube: { pin: 'aube@1.21.0', engine: '>=1.21.0' }
 } as const
 

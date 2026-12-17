@@ -42,7 +42,7 @@
     "@migaia/rpc-host": "workspace:^",
     "@migaia/rpc-plugin-browser": "workspace:^",
     "@migaia/store-react": "workspace:^",
-    "@types/bun": "1.4.4",
+    "@types/bun": "1.4.5",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "echarts": "^6.1.0",
