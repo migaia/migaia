@@ -45,7 +45,7 @@ const ARG_KINDS = new Set([
 describe('STEP_CATALOG', () => {
   it('has one entry per IStep member', () => {
     expect(uncovered).toBe(true)
-    expect(Object.keys(STEP_CATALOG)).toHaveLength(17)
+    expect(Object.keys(STEP_CATALOG)).toHaveLength(19)
   })
 
   it('titles and describes every step type in both languages', () => {

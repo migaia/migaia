@@ -18,12 +18,14 @@ import type { IModelConfig } from '@migaia/part-host'
 import {
   FormScopeContext,
   resetBuiltinForm,
+  setBuiltinField,
   submitBuiltinForm,
   useBuiltinFieldHandle,
   useBuiltinFormState,
   useFormScope,
   useFormScopeRef,
   useFormValues,
+  validateBuiltinFields,
   type IFormScopeRef
 } from '../src/runtime/form-scope.ts'
 import { useFormField, type IUseFormFieldResult } from '../src/runtime/form-hooks.ts'
@@ -316,6 +318,52 @@ describe('built-in form state and submit', () => {
       <ValuesNode scope={scopeOut.current as IFormScopeRef} values={loaded} reset={reset} />
     )
     expect(resets).toEqual([loaded])
+  })
+})
+
+describe('built-in field steps', () => {
+  it('validates listed fields only, counting their errors and focusing the first one', async () => {
+    /** Runtime of the form. */
+    const runtime = paymentForm('vf')
+    /** Scope ref. */
+    const scopeOut: IHolder<IFormScopeRef> = {}
+    /** Card field handle. */
+    const card: IHolder<IFormFieldHandle> = {}
+    const root = await render(
+      <FormNode controller={{ runtime, formId: 'vf' }} scopeOut={scopeOut}>
+        <FieldNode name="card" out={card} />
+      </FormNode>
+    )
+    /** Validation outcome. */
+    let outcome: Awaited<ReturnType<typeof validateBuiltinFields>> | undefined
+    await flush(async () => {
+      outcome = await validateBuiltinFields(scopeOut.current as IFormScopeRef, ['card'])
+    })
+    expect(outcome).toEqual({ ok: false, errorCount: 1 })
+    expect(runtime.getSnapshot().errors).not.toHaveProperty('iban')
+    expect(card.current?.invalid).toBe(true)
+    expect(document.activeElement).toBe(root.container.querySelector('input'))
+    runtime.setValue('card', '4242')
+    expect(await validateBuiltinFields(scopeOut.current as IFormScopeRef, ['card'])).toEqual({
+      ok: true
+    })
+  })
+
+  it('sets a field value, skipping a field the user edited when only pristine fields fill', async () => {
+    /** Runtime of the form. */
+    const runtime = paymentForm('sf')
+    /** Scope ref. */
+    const scopeOut: IHolder<IFormScopeRef> = {}
+    await render(<FormNode controller={{ runtime, formId: 'sf' }} scopeOut={scopeOut} />)
+    /** Scope of the form. */
+    const scope = scopeOut.current as IFormScopeRef
+    setBuiltinField(scope, 'note', 'auto', true)
+    expect(runtime.getSnapshot().values.note).toBe('auto')
+    runtime.setValue('note', 'mine')
+    setBuiltinField(scope, 'note', 'auto2', true)
+    expect(runtime.getSnapshot().values.note).toBe('mine')
+    setBuiltinField(scope, 'note', 'forced', false)
+    expect(runtime.getSnapshot().values.note).toBe('forced')
   })
 })
 
