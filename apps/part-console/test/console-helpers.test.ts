@@ -318,6 +318,24 @@ describe('console metadata helper and derive regressions', () => {
     ])
   })
 
+  it('ends a workspace page breadcrumb with the page, not the workspace', () => {
+    for (const [path, label] of [
+      ['/t/acme/w/ws/presets', 'Presets'],
+      ['/t/acme/w/ws/governance', 'Material Center']
+    ] as const) {
+      /** Crumbs for the workspace page. */
+      const crumbs = buildShellCrumbs('acme', 'Acme', '/t/acme', 'ws', '', path, 'WS', '', 'en')
+      expect(
+        crumbs.map((crumb) => [crumb.label, crumb.current === true]),
+        path
+      ).toEqual([
+        ['Acme ▾', false],
+        ['WS ▾', false],
+        [label, true]
+      ])
+    }
+  })
+
   it('flags labelled token rows and whether the message matrix shows Chinese', () => {
     /** Tokens view with one labelled and one bare token. */
     const view = computeMaterialsTokensView({
