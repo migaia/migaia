@@ -257,41 +257,80 @@ describe('no-seed click-only live journey (signup -> workspace -> project -> edi
     const tenantPath = new URL(page.url()).pathname
 
     /**
-     * 2. Start a project from the org home: with no workspace yet, "新建项目" first creates one, then
-     *    lands on it with the project wizard already open.
+     * 2. Start a project from the org home. "新建项目" opens the project wizard itself; with no workspace
+     *    yet, its first step names the workspace the project goes into.
      */
     await page.locator('[data-testid="tenant-new-project-btn"]').click()
-    await page.locator('[data-testid="create-workspace-dialog"]').waitFor({ state: 'visible' })
-    await page.getByPlaceholder('例如：商城').fill('商城')
-    await page.locator('[data-testid="create-workspace-dialog"] .ts-disclosure-btn').click()
-    await page.getByPlaceholder('例如：ws-01').fill('shop')
-    await page.locator('[data-testid="create-workspace-submit-btn"]').click()
-    await page.getByText('工作空间已创建').first().waitFor({ timeout: 10_000 })
-
-    /** 3. The new workspace page opens with the project wizard; create a project from a preset. */
-    await page.waitForURL((url) => url.pathname === `${tenantPath}/w/shop`, { timeout: 10_000 })
-    await page.locator('[data-testid="create-project-dialog"]').waitFor({ state: 'visible' })
-    await page.getByPlaceholder('例如：会员中心').fill('订单后台')
-    await page.getByPlaceholder('例如：app-01').fill('orders')
+    /** The project wizard. */
+    const wizard = page.locator('[data-testid="create-project-dialog"]')
+    await wizard.waitFor({ state: 'visible' })
+    expect(await page.locator('[data-testid="create-workspace-dialog"]').count()).toBe(0)
+    await wizard.getByPlaceholder('例如：会员中心').fill('订单后台')
+    await wizard.getByPlaceholder('例如：app-01').fill('orders')
+    await wizard.getByPlaceholder('例如：商城').fill('商城')
+    await wizard.getByPlaceholder('例如：ws-01').fill('shop')
+    /** Step 2: preset. */
     await page.locator('[data-testid="wizard-next-btn"]').click()
+    await page.locator('[data-testid="wizard-step-2-pane"]').waitFor({ state: 'visible' })
+    /** Step 3: toolchain — bun, oxlint kept, oxfmt off, an `@/*` alias. */
     await page.locator('[data-testid="wizard-next-btn"]').click()
+    await page.locator('[data-testid="wizard-step-3-pane"]').waitFor({ state: 'visible' })
+    await wizard.getByRole('radio', { name: 'bun' }).click()
+    await wizard.getByRole('switch', { name: 'oxfmt' }).click()
+    await wizard.getByPlaceholder('@/*').fill('@/*')
+    await wizard.getByPlaceholder('./*').fill('./*')
+    /** Step 4: styles and repository, then create. */
+    await page.locator('[data-testid="wizard-next-btn"]').click()
+    await page.locator('[data-testid="wizard-step-4-pane"]').waitFor({ state: 'visible' })
     await page.locator('[data-testid="create-project-submit-btn"]').click()
     await page.getByText('项目已创建').first().waitFor({ timeout: 10_000 })
+    await page.waitForURL((url) => url.pathname === `${tenantPath}/w/shop/p/orders`, {
+      timeout: 10_000
+    })
 
-    /** 3b. With a workspace present, "新建项目" on the org home asks which workspace to use. */
+    /** 3. The project carries the chosen toolchain. */
+    /** Tenant id of the journey org. */
+    const tenantId = tenantPath.split('/')[2] ?? ''
+    /** Written files of the new project, read through the service. */
+    const written = await page.evaluate(async (t) => {
+      /** Project base path. */
+      const base = `/api/t/${t}/w/shop/p/orders`
+      /** Tree listing. */
+      const tree = (await (await fetch(`${base}/tree`, { credentials: 'include' })).json()) as {
+        readonly files: readonly { readonly path: string; readonly hash: string }[]
+      }
+      /** Parsed JSON files by path. */
+      const json: Record<string, Record<string, unknown>> = {}
+      for (const file of tree.files) {
+        if (file.path !== 'package.json' && file.path !== 'tsconfig.json') continue
+        /** Blob answer. */
+        const blob = await fetch(`${base}/tree/blobs/${encodeURIComponent(file.hash)}`)
+        json[file.path] = (await blob.json()) as Record<string, unknown>
+      }
+      return {
+        paths: tree.files.map((file) => file.path),
+        pkg: json['package.json'] ?? {},
+        tsconfig: json['tsconfig.json'] ?? {}
+      }
+    }, tenantId)
+    expect(written.pkg.packageManager).toBe('bun@1.4.3')
+    expect(written.pkg.devDependencies).toHaveProperty('oxlint')
+    expect(written.pkg.devDependencies).not.toHaveProperty('oxfmt')
+    expect(written.paths).toContain('.oxlintrc.json')
+    expect(written.paths).not.toContain('.oxfmtrc.json')
+    expect(written.tsconfig.compilerOptions).toMatchObject({ paths: { '@/*': ['./*'] } })
+
+    /** 3b. With a workspace present, the wizard opens on the org home with it selected. */
     await page.goto(`${consoleUrl}${tenantPath}`, { waitUntil: 'networkidle' })
     await page.locator('[data-testid="tenant-new-project-btn"]').click()
-    await page
-      .locator('[data-testid="pick-project-workspace-dialog"]')
-      .waitFor({ state: 'visible' })
-    await page
-      .locator('[data-testid="pick-project-workspace-dialog"]')
-      .getByRole('button', { name: '商城' })
-      .click()
-    await page.waitForURL((url) => url.pathname === `${tenantPath}/w/shop`, { timeout: 10_000 })
-    await page.locator('[data-testid="create-project-dialog"]').waitFor({ state: 'visible' })
+    await wizard.waitFor({ state: 'visible' })
+    expect(
+      await wizard.locator('[data-testid="create-proj-workspace-select"]').innerText()
+    ).toContain('商城')
+    expect(await wizard.getByPlaceholder('例如：ws-01').count()).toBe(0)
     await page.keyboard.press('Escape')
-    await page.locator('[data-testid="create-project-dialog"]').waitFor({ state: 'hidden' })
+    await wizard.waitFor({ state: 'hidden' })
+    await page.goto(`${consoleUrl}${tenantPath}/w/shop`, { waitUntil: 'networkidle' })
 
     /** 4. Open Project Home by clicking project card -> verify rich preset map & delivery pipeline. */
     await page.reload({ waitUntil: 'networkidle' })
