@@ -790,7 +790,7 @@ export class GovernanceRoutes {
     const saved =
       preset === undefined
         ? undefined
-        : await findPreset(this.#deps.store.kv, ref.tenant, preset.id)
+        : await findPreset(this.#deps.store.kv, ref.tenant, ref.workspace, preset.id)
     /** Files to write. */
     const changes = scaffoldChanges(ref, {
       ...input,

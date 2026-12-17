@@ -71,18 +71,18 @@ function validateEnvironments(environments: IProjectRecord['environments'] | und
 }
 
 /**
- * Saved preset `presetId` of `tenant` (or of the platform) a new project starts from; undefined for
- * no preset or a built-in starter. Throws `COMMAND_INPUT_INVALID` when the id names neither, so a
- * mistyped id never falls back to the admin starter.
+ * Saved preset `presetId` of the project's workspace, tenant or platform a new project starts from;
+ * undefined for no preset or a built-in starter. Throws `COMMAND_INPUT_INVALID` when the id names
+ * neither, so a mistyped id never falls back to the admin starter.
  */
 async function savedPreset(
   context: ICommandContext,
-  tenant: string,
+  ref: { readonly tenant: string; readonly workspace: string },
   presetId: string
 ): Promise<IPresetRecord | undefined> {
   if (presetId === '' || isBuiltInPreset(presetId)) return undefined
   /** Stored preset. */
-  const found = await findPreset(context.tx, tenant, presetId)
+  const found = await findPreset(context.tx, ref.tenant, ref.workspace, presetId)
   if (found !== undefined) return found
   throw new CatalogFailure(Code.commandInputInvalid, {
     extra: { issues: [{ path: 'preset', message: OrgText.presetUnknown }] }
@@ -191,7 +191,7 @@ export class ProjectCommands {
     /** Chosen preset id, when one is named. */
     const presetId = input.preset?.trim() ?? ''
     /** Saved preset the project starts from, when the id is not a built-in starter. */
-    const saved = await savedPreset(context, ref.tenant, presetId)
+    const saved = await savedPreset(context, ref, presetId)
     /** New record. */
     const record: IProjectRecord = {
       id: input.id,

@@ -16,10 +16,11 @@ import {
 } from '../project-tree/index.ts'
 import type { CatalogStore, ICatalogKv } from '../store.ts'
 
-/** Scope where a preset is owned (platform-wide or tenant-specific). */
+/** Scope where a preset is owned: platform-wide, one tenant, or one workspace of a tenant. */
 export type IPresetScope =
   | { readonly level: 'platform' }
   | { readonly level: 'tenant'; readonly tenant: string }
+  | { readonly level: 'workspace'; readonly tenant: string; readonly workspace: string }
 
 /** Shadcn initialization configuration stored in a preset. */
 export type IPresetShadcnConfig = {
@@ -64,29 +65,40 @@ export type IPresetFileDiff = {
   readonly after: string
 }
 
-/** Key helpers for platform and tenant presets. */
+/**
+ * Key helpers for platform, tenant and workspace presets. Workspace presets live under their own
+ * `wpreset/` segment so a scan of the tenant prefix never lists them.
+ */
 const PresetKey = {
   platformPrefix: (): string => 'preset/platform/',
   platform: (id: string): string => `preset/platform/${id}`,
   tenantPrefix: (tenant: string): string => `t/${tenant}/preset/`,
-  tenant: (tenant: string, id: string): string => `t/${tenant}/preset/${id}`
+  tenant: (tenant: string, id: string): string => `t/${tenant}/preset/${id}`,
+  workspacePrefix: (tenant: string, workspace: string): string =>
+    `t/${tenant}/wpreset/${workspace}/`,
+  workspace: (tenant: string, workspace: string, id: string): string =>
+    `t/${tenant}/wpreset/${workspace}/${id}`
 } as const
 
 /** Resolves the storage key for `scope` + `id`. */
 function keyOf(scope: IPresetScope, id: string): string {
-  return scope.level === 'platform' ? PresetKey.platform(id) : PresetKey.tenant(scope.tenant, id)
+  if (scope.level === 'platform') return PresetKey.platform(id)
+  if (scope.level === 'tenant') return PresetKey.tenant(scope.tenant, id)
+  return PresetKey.workspace(scope.tenant, scope.workspace, id)
 }
 
 /**
- * Preset `id` a project of `tenant` starts from: the tenant's own preset first, then the
- * platform's; undefined when neither stores one.
+ * Preset `id` a project in `workspace` of `tenant` starts from: the workspace's own preset first,
+ * then the tenant's, then the platform's; undefined when none stores one.
  */
 export async function findPreset(
   tx: ICatalogKv,
   tenant: string,
+  workspace: string,
   id: string
 ): Promise<IPresetRecord | undefined> {
   return (
+    (await tx.json<IPresetRecord>(PresetKey.workspace(tenant, workspace, id))) ??
     (await tx.json<IPresetRecord>(PresetKey.tenant(tenant, id))) ??
     tx.json<IPresetRecord>(PresetKey.platform(id))
   )
@@ -137,7 +149,7 @@ export function renderPresetFiles(preset: IPresetRecord): Readonly<Record<string
   }
 }
 
-/** Manages platform- and tenant-scoped versioned presets and project preset application. */
+/** Manages platform-, tenant- and workspace-scoped versioned presets and preset application. */
 export class PresetService {
   /** Backing catalog store. */
   readonly #store: CatalogStore
@@ -192,6 +204,21 @@ export class PresetService {
       await tx.put(key, next)
       return next
     })
+  }
+
+  /**
+   * Presets visible in `workspace` of `tenant`: platform, tenant and workspace presets, where a
+   * narrower scope replaces a wider preset of the same id, as `findPreset` resolves it.
+   */
+  async listForWorkspace(tenant: string, workspace: string): Promise<readonly IPresetRecord[]> {
+    /** Visible presets by id, wider scopes first so narrower ones overwrite them. */
+    const byId = new Map<string, IPresetRecord>()
+    for (const preset of await this.list(tenant)) byId.set(preset.id, preset)
+    for (const entry of await this.#store.kv.scan<IPresetRecord>(
+      PresetKey.workspacePrefix(tenant, workspace)
+    ))
+      byId.set(entry.value.id, entry.value)
+    return [...byId.values()]
   }
 
   /** Lists all visible presets (platform presets plus optional tenant presets). */

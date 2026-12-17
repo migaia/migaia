@@ -117,6 +117,14 @@ export const ByteRouteId = {
   presetListCmd: 'presetListCmd',
   /** Console command alias for creating presets (`POST /t/:tenant/cmd/preset.create`). */
   presetCreateCmd: 'presetCreateCmd',
+  /** Presets visible in one workspace (`GET /t/:tenant/w/:workspace/presets`). */
+  workspacePresetList: 'workspacePresetList',
+  /** Create a workspace versioned preset (`POST /t/:tenant/w/:workspace/presets`). */
+  workspacePresetCreate: 'workspacePresetCreate',
+  /** Console alias for listing workspace presets (`POST /t/:t/w/:w/cmd/preset.list`). */
+  workspacePresetListCmd: 'workspacePresetListCmd',
+  /** Console alias for creating workspace presets (`POST /t/:t/w/:w/cmd/preset.create`). */
+  workspacePresetCreateCmd: 'workspacePresetCreateCmd',
   /**
    * Console command alias for listing builds (`POST
    * /t/:tenant/w/:workspace/cmd/delivery.listBuilds`).
@@ -165,6 +173,7 @@ type IByteAccessSpec =
   | 'write'
   | { readonly kind: 'release' }
   | { readonly kind: 'tenant'; readonly role: 'member' | 'admin' }
+  | { readonly kind: 'workspace'; readonly access: 'read' | 'admin' }
 
 /** Static description of one byte or delivery route. */
 type IByteRouteSpec = {
@@ -516,6 +525,38 @@ const BYTE_ROUTES: readonly IByteRouteSpec[] = [
     commandAlias: true
   },
   {
+    id: 'workspacePresetList',
+    method: 'GET',
+    pattern: ['t', ':tenant', 'w', ':workspace', 'presets'],
+    accepts: TENANT_READERS,
+    access: { kind: 'workspace', access: 'read' },
+    readOnly: true
+  },
+  {
+    id: 'workspacePresetCreate',
+    method: 'POST',
+    pattern: ['t', ':tenant', 'w', ':workspace', 'presets'],
+    accepts: WRITERS,
+    access: { kind: 'workspace', access: 'admin' }
+  },
+  {
+    id: 'workspacePresetListCmd',
+    method: 'POST',
+    pattern: ['t', ':tenant', 'w', ':workspace', 'cmd', 'preset.list'],
+    accepts: TENANT_READERS,
+    access: { kind: 'workspace', access: 'read' },
+    readOnly: true,
+    commandAlias: true
+  },
+  {
+    id: 'workspacePresetCreateCmd',
+    method: 'POST',
+    pattern: ['t', ':tenant', 'w', ':workspace', 'cmd', 'preset.create'],
+    accepts: WRITERS,
+    access: { kind: 'workspace', access: 'admin' },
+    commandAlias: true
+  },
+  {
     id: 'auditListTenantCmd',
     method: 'POST',
     pattern: ['t', ':tenant', 'cmd', 'audit.list'],
@@ -649,6 +690,7 @@ function requirementOf(access: IByteAccessSpec | undefined): ICommandRequirement
   if (access === undefined) return { kind: 'user' }
   if (access === 'read' || access === 'write') return { kind: 'project', access }
   if (access.kind === 'release') return { kind: 'release' }
+  if (access.kind === 'workspace') return { kind: 'workspace', access: access.access }
   return { kind: 'tenant', role: access.role }
 }
 

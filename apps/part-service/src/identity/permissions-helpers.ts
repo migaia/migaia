@@ -81,6 +81,8 @@ export const BYTE_READS: ReadonlySet<string> = new Set([
   'libraryRead',
   'presetList',
   'presetListCmd',
+  'workspacePresetList',
+  'workspacePresetListCmd',
   'deliveryListBuildsCmd',
   'governanceListCmd',
   'governanceOrgSummaryCmd',

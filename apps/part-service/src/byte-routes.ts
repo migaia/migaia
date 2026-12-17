@@ -172,6 +172,10 @@ export class ProjectBytes {
       presetCreate: (c) => this.#presetCreate(c, false),
       presetListCmd: (c) => this.#presetList(c, true),
       presetCreateCmd: (c) => this.#presetCreate(c, true),
+      workspacePresetList: (c) => this.#presetList(c, false),
+      workspacePresetCreate: (c) => this.#presetCreate(c, false),
+      workspacePresetListCmd: (c) => this.#presetList(c, true),
+      workspacePresetCreateCmd: (c) => this.#presetCreate(c, true),
       deliveryListBuildsCmd: (c) => this.#deliveryListBuildsCmd(c),
       auditListTenantCmd: (c) => this.#auditListTenantCmd(c),
       governanceListCmd: (c) => this.#govRoutes.list(c),
@@ -1332,17 +1336,28 @@ export class ProjectBytes {
     })
   }
 
-  /** `GET /t/:t/presets` and `POST /t/:t/cmd/preset.list`: lists tenant-visible presets. */
+  /**
+   * `GET …/presets` and `POST …/cmd/preset.list` at tenant or workspace level: lists the presets
+   * visible there (a workspace also sees its own, which replace wider presets of the same id).
+   */
   async #presetList(context: IByteContext, asCommand: boolean): Promise<Response> {
     if (asCommand) await readJsonObject(context.request, true)
     /** Tenant id. */
     const tenant = context.params.tenant as string
-    /** Visible platform and tenant presets. */
-    const presets = await this.#presets.list(tenant)
+    /** Workspace id on the workspace routes. */
+    const workspace = context.params.workspace
+    /** Visible presets. */
+    const presets =
+      workspace === undefined
+        ? await this.#presets.list(tenant)
+        : await this.#presets.listForWorkspace(tenant, workspace)
     return asCommand ? ok({ output: { presets }, presets }) : ok({ presets })
   }
 
-  /** `POST /t/:t/presets` and `POST /t/:t/cmd/preset.create`: creates one tenant preset. */
+  /**
+   * `POST …/presets` and `POST …/cmd/preset.create` at tenant or workspace level: creates one
+   * preset owned by that tenant or workspace.
+   */
   async #presetCreate(context: IByteContext, asCommand: boolean): Promise<Response> {
     this.#admitWrite(context)
     /** Tenant id. */
@@ -1354,7 +1369,10 @@ export class ProjectBytes {
     const preset = await this.#options.queue.run([StoreKey.tenant.scope(tenant)], () =>
       this.#presets.create({
         ...parsed,
-        scope: { level: 'tenant', tenant },
+        scope:
+          context.params.workspace === undefined
+            ? { level: 'tenant', tenant }
+            : { level: 'workspace', tenant, workspace: context.params.workspace },
         updatedAt: context.now()
       })
     )
