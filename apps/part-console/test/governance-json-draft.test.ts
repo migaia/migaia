@@ -271,7 +271,10 @@ describe('JSON material drafts', () => {
   it('clears the name error when a name is typed', () => {
     /** Name field steps. */
     const page = JSON.parse(
-      readFileSync(join(import.meta.dirname, '..', 'metadata', 'pages', 'governance.json'), 'utf8')
+      readFileSync(
+        join(import.meta.dirname, '..', 'metadata', 'fragments', 'governance-body.json'),
+        'utf8'
+      )
     )
     /** Change steps of the name field. */
     const steps = JSON.stringify(findById(page.root, 'gov-draft-name')?.on?.change?.steps)

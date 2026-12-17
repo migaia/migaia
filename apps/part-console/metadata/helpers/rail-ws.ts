@@ -17,6 +17,12 @@ export function buildWsRail(a: IRailScopeArgs, tPrefix: string, wPrefix: string)
       active: currentPath === wPrefix
     },
     {
+      id: 'ws-presets',
+      label: tConsole(locale, 'nav.presets'),
+      href: `${wPrefix}/presets`,
+      active: currentPath === `${wPrefix}/presets`
+    },
+    {
       id: 'ws-members',
       label: tConsole(locale, 'nav.members'),
       href: `${tPrefix}/members`,

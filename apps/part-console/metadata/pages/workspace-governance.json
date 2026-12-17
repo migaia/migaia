@@ -1,0 +1,13 @@
+{
+  "id": "workspace-governance",
+  "route": "/t/:tenant/w/:workspace/governance",
+  "parent": "console-layout",
+  "lazy": false,
+  "title": {
+    "$t": "console:gov.title"
+  },
+  "root": {
+    "id": "workspace-governance-body-ref",
+    "fragment": "governance-body"
+  }
+}

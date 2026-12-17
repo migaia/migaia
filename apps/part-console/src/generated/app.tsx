@@ -10,6 +10,7 @@ import { Page_signup } from './pages/signup.tsx'
 import { i18n } from './wiring.ts'
 import { Page_tenants } from './pages/tenants.tsx'
 import { Page_workspace } from './pages/workspace.tsx'
+import { Page_workspace_presets } from './pages/workspace-presets.tsx'
 import { Page_select_tenant } from './pages/select-tenant.tsx'
 import { Page_profile_outbox } from './pages/profile-outbox.tsx'
 import { Page_workspaces_projects } from './pages/workspaces-projects.tsx'
@@ -17,6 +18,7 @@ import { Page_reset_link } from './pages/reset-link.tsx'
 import { Page_presets } from './pages/presets.tsx'
 import { Page_invite_accept } from './pages/invite-accept.tsx'
 import { Page_history } from './pages/history.tsx'
+import { Page_workspace_governance } from './pages/workspace-governance.tsx'
 import { Page_builds_envs } from './pages/builds-envs.tsx'
 import { Page_members } from './pages/members.tsx'
 import { Page_tenant_audit } from './pages/tenant-audit.tsx'
@@ -59,6 +61,13 @@ export const ROUTES: readonly IRouteRecord[] = [
     component: Page_workspace,
     parent: 'console-layout',
     title: () => i18n.t('console:nav.projects')
+  },
+  {
+    id: 'workspace-presets',
+    path: '/t/:tenant/w/:workspace/presets',
+    component: Page_workspace_presets,
+    parent: 'console-layout',
+    title: () => i18n.t('console:preset.title')
   },
   {
     id: 'select-tenant',
@@ -104,6 +113,13 @@ export const ROUTES: readonly IRouteRecord[] = [
     component: Page_history,
     parent: 'console-layout',
     title: () => i18n.t('console:history.title')
+  },
+  {
+    id: 'workspace-governance',
+    path: '/t/:tenant/w/:workspace/governance',
+    component: Page_workspace_governance,
+    parent: 'console-layout',
+    title: () => i18n.t('console:gov.title')
   },
   {
     id: 'builds-envs',

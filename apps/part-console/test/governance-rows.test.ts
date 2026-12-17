@@ -74,7 +74,7 @@ describe('material center rows', () => {
     const page = (
       JSON.parse(
         readFileSync(
-          join(import.meta.dirname, '..', 'metadata', 'pages', 'governance.json'),
+          join(import.meta.dirname, '..', 'metadata', 'fragments', 'governance-body.json'),
           'utf8'
         )
       ) as { readonly root: INode }

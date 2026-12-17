@@ -42,7 +42,10 @@ function findNode(node: INode, id: string): INode | undefined {
 function governancePage(): INode {
   return (
     JSON.parse(
-      readFileSync(join(import.meta.dirname, '..', 'metadata', 'pages', 'governance.json'), 'utf8')
+      readFileSync(
+        join(import.meta.dirname, '..', 'metadata', 'fragments', 'governance-body.json'),
+        'utf8'
+      )
     ) as { readonly root: INode }
   ).root
 }

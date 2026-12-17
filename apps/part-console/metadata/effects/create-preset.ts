@@ -1,4 +1,4 @@
-/** Creates a tenant preset via `preset.create`. */
+/** Creates a preset of the open workspace, or of the tenant outside one, via `preset.create`. */
 import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import {
@@ -9,6 +9,7 @@ import {
 import { sendInDialog } from '../helpers/dialog-send.ts'
 import { SLUG_PATTERN } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
+import { presetScopePath } from '../helpers/scope-paths.ts'
 
 type ICtx = {
   readonly stores: {
@@ -52,7 +53,7 @@ export async function runCreatePreset(ctx: ICtx): Promise<void> {
   const res = await sendInDialog(
     ctx.stores.ui,
     ctx.resources.catalog,
-    `/api/t/${encodeURIComponent(tenant)}/cmd/preset.create`,
+    `${presetScopePath(tenant, routeCoordsFromLocation().workspace)}/preset.create`,
     {
       id,
       name,

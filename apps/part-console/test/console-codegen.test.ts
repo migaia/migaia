@@ -217,6 +217,8 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
       'tenant-settings',
       'tenants',
       'workspace',
+      'workspace-governance',
+      'workspace-presets',
       'workspaces-projects'
     ])
 

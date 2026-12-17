@@ -1,0 +1,13 @@
+{
+  "id": "workspace-presets",
+  "route": "/t/:tenant/w/:workspace/presets",
+  "parent": "console-layout",
+  "lazy": false,
+  "title": {
+    "$t": "console:preset.title"
+  },
+  "root": {
+    "id": "workspace-presets-body-ref",
+    "fragment": "presets-body"
+  }
+}

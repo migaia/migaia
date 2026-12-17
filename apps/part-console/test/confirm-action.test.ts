@@ -296,7 +296,7 @@ describe('the buttons ask first', () => {
     expect(steps('pages/members.json', 'members-revoke-btn')).toEqual([
       { effect: 'confirm-open', args: { kind: 'revokeGrant' } }
     ])
-    expect(steps('pages/governance.json', 'governance-delete-btn')).toEqual([
+    expect(steps('fragments/governance-body.json', 'governance-delete-btn')).toEqual([
       {
         effect: 'confirm-open',
         args: {

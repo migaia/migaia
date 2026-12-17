@@ -36,10 +36,12 @@ function findNode(node: INode, id: string): INode | undefined {
   return undefined
 }
 
-/** Root node of the governance page. */
+/** Root node of the governance page body. */
 function governancePage(): INode {
   return (
-    JSON.parse(readFileSync(join(PAGES, 'governance.json'), 'utf8')) as { readonly root: INode }
+    JSON.parse(readFileSync(join(PAGES, '..', 'fragments', 'governance-body.json'), 'utf8')) as {
+      readonly root: INode
+    }
   ).root
 }
 

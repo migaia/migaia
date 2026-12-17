@@ -1,4 +1,5 @@
 import { hashBytes, readTsFailure, TsHeader } from '@migaia/part-contract'
+import { presetScopePath } from '../helpers/scope-paths.ts'
 import { TenantRole } from '@migaia/part-contract/commands'
 import { defineResource } from '@migaia/part-host'
 import { navigateTo, readLastTenant } from '../helpers/nav.ts'
@@ -350,15 +351,24 @@ export async function fetchInvites(params?: {
   })
 }
 
-/** Lists versioned presets visible to the active tenant. */
+/**
+ * Lists versioned presets visible in the open scope: inside a workspace its own presets with the
+ * organization's and platform's, else the organization's and platform's.
+ */
 export async function fetchPresets(params?: {
   readonly tenant?: string
+  readonly workspace?: string
 }): Promise<readonly unknown[]> {
+  /** Route coordinates. */
+  const coords = routeCoords()
   /** Resolved tenant id. */
-  const tenant = params?.tenant || routeCoords().tenant || ''
+  const tenant = params?.tenant || coords.tenant || ''
   if (tenant === '') return []
   return unwrapArrayField(
-    await postCommand(`/api/t/${encodeURIComponent(tenant)}/cmd/preset.list`, {}),
+    await postCommand(
+      `${presetScopePath(tenant, params?.workspace ?? coords.workspace)}/preset.list`,
+      {}
+    ),
     'presets'
   )
 }

@@ -233,7 +233,7 @@ function rootOf(file: string): INode {
 const DIALOGS = [
   { file: 'pages/members.json', form: 'members-role-form', submit: 'members-role-submit' },
   { file: 'pages/members.json', form: 'members-grant-form', submit: 'members-grant-submit' },
-  { file: 'pages/presets.json', form: 'presets-create-form', submit: 'preset-submit-btn' },
+  { file: 'fragments/presets-body.json', form: 'presets-create-form', submit: 'preset-submit-btn' },
   {
     file: 'fragments/create-project-dialog.json',
     form: 'create-proj-form',
@@ -245,7 +245,7 @@ const DIALOGS = [
     form: 'settings-team-form',
     submit: 'settings-create-team-btn'
   },
-  { file: 'pages/governance.json', form: 'gov-ship-form', submit: 'gov-ship-submit' },
+  { file: 'fragments/governance-body.json', form: 'gov-ship-form', submit: 'gov-ship-submit' },
   {
     file: 'fragments/create-tenant-dialog.json',
     form: 'create-tenant-form',

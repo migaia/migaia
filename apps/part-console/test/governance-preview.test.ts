@@ -45,12 +45,6 @@ function readFragment(name: string): INode {
   ).root
 }
 
-/** Root node of page `name`. */
-function readPage(name: string): INode {
-  return (JSON.parse(readFileSync(join(PAGES, `${name}.json`), 'utf8')) as { readonly root: INode })
-    .root
-}
-
 /** In-memory store with the `get`/`setField` surface the effect uses. */
 class FakeStore {
   /** Current fields. */
@@ -126,14 +120,14 @@ describe('material center preview', () => {
 
   it('renders the source block as preformatted monospace text', () => {
     /** Source block node. */
-    const spec = findNode(readPage('governance'), 'gov-preview-spec')
+    const spec = findNode(readFragment('governance-body'), 'gov-preview-spec')
     expect(spec?.className).toContain('whitespace-pre-wrap')
     expect(spec?.className).toContain('font-mono')
   })
 
   it('renders the ship dialog diff as preformatted monospace text', () => {
     /** Diff block node of the ship dialog. */
-    const diff = findNode(readPage('governance'), 'gov-ship-diff-preview')
+    const diff = findNode(readFragment('governance-body'), 'gov-ship-diff-preview')
     expect(diff?.className).toContain('whitespace-pre-wrap')
     expect(diff?.className).toContain('font-mono')
   })
