@@ -167,7 +167,7 @@ describe('monorepo workspaces', () => {
     const pkg = JSON.parse(files.get('package.json') ?? '{}')
     expect(pkg.private).toBe(true)
     expect(pkg.workspaces).toEqual(['packages/*'])
-    expect(pkg.packageManager).toBe('bun@1.4.4')
+    expect(pkg.packageManager).toBe('bun@1.4.5')
     expect(pkg.devDependencies).toHaveProperty('oxlint')
     expect(pkg.scripts.typecheck).toBe("bun run --filter '*' typecheck")
     expect(pkg.scripts.prepare).toContain('include.path')

@@ -81,8 +81,8 @@ describe('project toolchain from the new-project wizard', () => {
     expect(answer.status).toBe(200)
     /** Written manifest. */
     const pkg = await jsonOf(org, 'tooled', 'package.json')
-    expect(pkg.packageManager).toBe('bun@1.4.4')
-    expect(pkg.engines).toMatchObject({ bun: '>=1.4.4' })
+    expect(pkg.packageManager).toBe('bun@1.4.5')
+    expect(pkg.engines).toMatchObject({ bun: '>=1.4.5' })
     expect(pkg.engines).not.toHaveProperty('pnpm')
     expect(pkg.scripts).toHaveProperty('lint')
     expect(pkg.scripts).not.toHaveProperty('fmt')

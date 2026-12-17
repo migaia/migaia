@@ -378,7 +378,7 @@ describe('no-seed click-only live journey (signup -> workspace -> project -> edi
         gitconfig: text['.gitconfig'] ?? ''
       }
     }, tenantId)
-    expect(written.pkg.packageManager).toBe('bun@1.4.4')
+    expect(written.pkg.packageManager).toBe('bun@1.4.5')
     expect(written.pkg.devDependencies).toHaveProperty('oxlint')
     expect(written.pkg.devDependencies).not.toHaveProperty('oxfmt')
     expect(written.pkg.scripts).toMatchObject({ fmt: 'bun fmt src test', typecheck: 'bun check' })
