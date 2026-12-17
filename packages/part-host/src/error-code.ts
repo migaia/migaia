@@ -462,7 +462,14 @@ export const HostErrorCode = {
    * project, so the export would not render the same pages. The message lists the modules; the
    * output is removed. This points to a generator that depends on the project location.
    */
-  EJECT_OUTPUT_DIVERGED: 'EJECT_OUTPUT_DIVERGED'
+  EJECT_OUTPUT_DIVERGED: 'EJECT_OUTPUT_DIVERGED',
+  /**
+   * The project's `tsconfig.json` is not valid JSON, so its `compilerOptions.paths` aliases cannot
+   * be read and imports through them would resolve differently from the editor. Thrown by the
+   * project scan; the parse error is on `cause`. Fix the file (comments and trailing commas are not
+   * accepted) and scan again.
+   */
+  PROJECT_TSCONFIG_INVALID: 'PROJECT_TSCONFIG_INVALID'
 } as const
 
 /** Union of all host toolchain error code strings. */

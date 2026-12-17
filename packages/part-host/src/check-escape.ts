@@ -17,6 +17,7 @@ import {
 import { PartEscapeKind, type IPartEscape } from './define.ts'
 import { hasMeaningfulExamples } from './check-metadata-discipline.ts'
 import { HostErrorCode } from './error-code.ts'
+import { resolveProjectAlias, type IProjectAliases } from './project-aliases.ts'
 import type { IFragmentUnit, IPageNode, IProject, IUnit } from './scan.ts'
 import { hostErrorText } from './text.ts'
 
@@ -490,15 +491,25 @@ function eventOf(callbackKey: string): string {
   return callbackKey.charAt(2).toLowerCase() + callbackKey.slice(3)
 }
 
-/** Value imports of `program` resolved against `file`, as absolute paths (relative imports only). */
-function relativeImports(program: INode, file: string): readonly string[] {
+/**
+ * Value imports of `program` resolved against `file`, as absolute paths: relative imports and
+ * imports a project tsconfig alias (`aliases`) maps to a file.
+ */
+function relativeImports(
+  program: INode,
+  file: string,
+  aliases: IProjectAliases | undefined
+): readonly string[] {
   /** Resolved import paths. */
   const out: string[] = []
   for (const statement of (program.body as INode[] | undefined) ?? []) {
     if (statement.type !== 'ImportDeclaration' || statement.importKind === 'type') continue
     /** Import specifier. */
     const spec = String((statement.source as INode).value)
-    if (spec.startsWith('.')) out.push(resolve(dirname(file), spec))
+    /** File a project alias maps the specifier to. */
+    const aliased = resolveProjectAlias(aliases, spec)
+    if (aliased !== undefined) out.push(aliased)
+    else if (spec.startsWith('.')) out.push(resolve(dirname(file), spec))
   }
   return out
 }
@@ -711,8 +722,12 @@ function folderLines(files: readonly string[]): number {
   return total
 }
 
-/** Checks one hand-written part. */
-function checkEscapeLeaf(unit: IUnit, findings: IFinding[]): void {
+/** Checks one hand-written part; imports through the project path `aliases` are followed. */
+function checkEscapeLeaf(
+  unit: IUnit,
+  aliases: IProjectAliases | undefined,
+  findings: IFinding[]
+): void {
   if (unit.config.kind !== 'part') return
   /** Escape declaration. */
   const escape = escapeOf(unit)
@@ -749,7 +764,7 @@ function checkEscapeLeaf(unit: IUnit, findings: IFinding[]): void {
   const scan = new LeafScan(naming.name, naming.locals, transient)
   if (isPassThroughPart(component, naming.name))
     report(findings, unit, HostErrorCode.PASS_THROUGH, hostErrorText.passThrough(`part:${unit.id}`))
-  checkLeafSources(unit, files, scan, findings)
+  checkLeafSources(unit, files, scan, aliases, findings)
   reportScan(unit, scan, escape?.kind, findings)
   reportExampleCoverage(unit, findings)
 }
@@ -762,6 +777,7 @@ function checkLeafSources(
   unit: IUnit,
   files: readonly string[],
   scan: LeafScan,
+  aliases: IProjectAliases | undefined,
   findings: IFinding[]
 ): void {
   /** Folder of the part. */
@@ -771,7 +787,7 @@ function checkLeafSources(
   /** Files to walk, in discovery order. */
   const queue = [...files]
   for (let index = 0; index < queue.length; index += 1) {
-    for (const path of checkLeafFile(unit, queue[index] as string, scan, findings)) {
+    for (const path of checkLeafFile(unit, queue[index] as string, scan, aliases, findings)) {
       if (seen.has(path) || !isRenderedModule(path, folder)) continue
       seen.add(path)
       queue.push(path)
@@ -803,6 +819,7 @@ function checkLeafFile(
   unit: IUnit,
   file: string,
   scan: LeafScan,
+  aliases: IProjectAliases | undefined,
   findings: IFinding[]
 ): readonly string[] {
   /** File text. */
@@ -812,7 +829,7 @@ function checkLeafFile(
   scan.startFile(source)
   walk(program, TOP, scan)
   /** Relative value imports of the file. */
-  const imports = relativeImports(program, file)
+  const imports = relativeImports(program, file, aliases)
   checkImports(unit, imports, dirname(unit.file), findings)
   if (unit.origin !== 'project') checkPartFetchesAst(unit, program, findings)
   return imports
@@ -845,7 +862,7 @@ export function checkEscapeLeaves(project: IProject, findings: IFinding[]): void
   for (const unit of project.units.values()) {
     if (unit.kind !== 'part' || unit.config.kind !== 'part') continue
     if (!/\.tsx?$/.test(unit.file) || !existsSync(unit.file)) continue
-    checkEscapeLeaf(unit, findings)
+    checkEscapeLeaf(unit, project.aliases, findings)
   }
   for (const fragment of project.fragments.values()) {
     if (!isPassThroughFragment(fragment)) continue

@@ -19,6 +19,7 @@ import { generate } from '../generate.ts'
 import { buildGraph, type IGraph } from '../graph.ts'
 import { extractUnitMessageCatalogs } from '../messages.ts'
 import type { IPluginModuleLoader } from '../scan-plugins.ts'
+import { resolveProjectAlias } from '../project-aliases.ts'
 import { discoverProjects, scanProject, type IDiscoveredProject, type IProject } from '../scan.ts'
 import { hostErrorText } from '../text.ts'
 import {
@@ -53,6 +54,25 @@ export type IVitePluginLike = {
   hotUpdate?: (options: { readonly file: string }) => readonly unknown[] | undefined
   /** Runs when the build ends or the dev server closes; Vite awaits it before `close()` resolves. */
   closeBundle?: () => Promise<void> | void
+}
+
+/** Pre-phase Vite plugin mapping specifiers through the importing project's path aliases. */
+type IAliasPlugin = IVitePluginLike & {
+  readonly enforce: 'pre'
+  readonly resolveId: (
+    this: IAliasResolveContext,
+    source: string,
+    importer?: string
+  ) => Promise<string | null>
+}
+
+/** Subset of Vite's `resolveId` hook context the project alias resolver uses. */
+type IAliasResolveContext = {
+  readonly resolve?: (
+    source: string,
+    importer: string | undefined,
+    options: { readonly skipSelf: boolean }
+  ) => Promise<{ readonly id: string } | null>
 }
 
 /** Optional extra dev-server middleware hook (e.g. app mock APIs or preset endpoints). */
@@ -304,6 +324,13 @@ class PartCodegenHost {
   readonly #pluginsRoot: string
   /** Active project slots keyed by `<org>/<name>`. */
   readonly #slots = new Map<string, IProjectSlot>()
+  /**
+   * Active project slots keyed by project root, both as discovered and as real path (Vite reports
+   * importers by real path), so an importer finds its project in O(1).
+   */
+  readonly #slotsByRoot = new Map<string, IProjectSlot>()
+  /** `options.projectsRoot` as given and as real path; project roots sit two folders below it. */
+  readonly #projectsRoots: readonly string[]
   /** Generated files a refresh wrote and pushed, by written and real path. */
   readonly #pushedOutputs = new Set<string>()
   /** Code of the recent hot versions this host pushed, served to late requests for them. */
@@ -326,6 +353,7 @@ class PartCodegenHost {
     this.#options = options
     this.#outDir = options.outDir
     this.#pluginsRoot = options.pluginsRoot ?? resolve(options.projectsRoot, '..', 'plugins')
+    this.#projectsRoots = [...new Set([options.projectsRoot, realPathOf(options.projectsRoot)])]
     this.#syncDiscoveredProjects()
   }
 
@@ -350,6 +378,36 @@ class PartCodegenHost {
     for (const existingId of this.#slots.keys()) {
       if (!activeIds.has(existingId)) this.#slots.delete(existingId)
     }
+    this.#slotsByRoot.clear()
+    for (const slot of this.#slots.values()) {
+      this.#slotsByRoot.set(slot.info.root, slot)
+      this.#slotsByRoot.set(realPathOf(slot.info.root), slot)
+    }
+  }
+
+  /** Slot of the project whose `<projectsRoot>/<org>/<name>` folder holds `file`, if any. */
+  #slotOfFile(file: string): IProjectSlot | undefined {
+    for (const root of this.#projectsRoots) {
+      if (!file.startsWith(`${root}/`)) continue
+      /** Path segments below the projects root. */
+      const segments = file.slice(root.length + 1).split('/', 2)
+      /** Project folder holding the file. */
+      const slot = this.#slotsByRoot.get(join(root, segments[0] ?? '', segments[1] ?? ''))
+      if (slot !== undefined) return slot
+    }
+    return undefined
+  }
+
+  /**
+   * File `source` names through the tsconfig path aliases of the project holding `importer` (as of
+   * its last scan), or undefined when the importer is outside every project or no alias matches.
+   */
+  resolveProjectAlias(source: string, importer: string | undefined): string | undefined {
+    if (importer === undefined) return undefined
+    return resolveProjectAlias(
+      this.#slotOfFile(importer.split('?')[0] as string)?.last?.project.aliases,
+      source
+    )
   }
 
   /** Returns the default project id (`options.defaultProject` or first non-studio app project). */
@@ -1032,5 +1090,30 @@ export function partCodegen(options: IPartCodegenOptions): readonly IVitePluginL
     }
   }
 
-  return [codegenPlugin, ...partReactRefresh(), ...(partTailwind() as readonly IVitePluginLike[])]
+  /**
+   * Maps specifiers through the tsconfig path aliases of the importing project, before Vite's own
+   * resolver. One Vite server serves many projects, each with its own aliases, so this resolves per
+   * importer instead of a global `resolve.alias`.
+   */
+  const aliasPlugin: IAliasPlugin = {
+    name: 'part-project-aliases',
+    enforce: 'pre',
+    async resolveId(source, importer) {
+      /** Aliased file, possibly without its extension. */
+      const aliased = host.resolveProjectAlias(source, importer)
+      if (aliased === undefined) return null
+      /** The aliased path resolved by the rest of the chain (extensions, index files). */
+      const resolved = await this.resolve?.(aliased, importer, { skipSelf: true })
+      return resolved?.id ?? aliased
+    }
+  }
+
+  // `codegenPlugin` stays first: callers destructure it (`const [plugin] = partCodegen(...)`);
+  // `enforce: 'pre'` already runs the alias resolver ahead of Vite's own.
+  return [
+    codegenPlugin,
+    aliasPlugin,
+    ...partReactRefresh(),
+    ...(partTailwind() as readonly IVitePluginLike[])
+  ]
 }

@@ -1,5 +1,6 @@
 /** Shared scanner metadata types and pure lookup/guard helpers (`framework/scan-types.ts`). */
 import type { IColumn, IConfig, IDocumentSpec, IDocumentText, IProjectConfig } from './define.ts'
+import type { IProjectAliases } from './project-aliases.ts'
 import type { ILineCol } from './loc.ts'
 import type { IPluginRegistry } from './plugin-registry.ts'
 import type {
@@ -407,6 +408,11 @@ export type IProject = {
   readonly pages: readonly IPage[]
   /** Initial state keys of every store, used by the editor to list bindable fields. */
   readonly storeShapes: ReadonlyMap<string, readonly string[]>
+  /**
+   * Path aliases from the project `tsconfig.json` (`compilerOptions.paths`), read once per scan.
+   * Optional so hand-built project objects stay valid; absent means no aliases.
+   */
+  readonly aliases?: IProjectAliases
 }
 
 /** Unit key: `<kind>:<id>`. */

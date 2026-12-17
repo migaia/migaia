@@ -4,7 +4,7 @@
  * rules, and effect store/resource usage contracts.
  */
 import { existsSync, readFileSync } from 'node:fs'
-import { basename, dirname, resolve } from 'node:path'
+import { basename, dirname, relative, resolve } from 'node:path'
 import { parseSync } from 'oxc-parser'
 import type { IFinding } from './check.ts'
 import {
@@ -26,6 +26,7 @@ import {
   type IProject,
   type IUnit
 } from './scan.ts'
+import { resolveProjectAlias } from './project-aliases.ts'
 import { isRuntimeImportDeclaration } from './static-read.ts'
 import { hostErrorText } from './text.ts'
 
@@ -169,7 +170,10 @@ function handedHandles(program: any): IHandedHandles {
   return handed
 }
 
-/** Resolves a relative/absolute import specifier from `fromDir` to an existing file path. */
+/**
+ * Resolves a relative or absolute import specifier (an aliased one already mapped to its absolute
+ * path) from `fromDir` to an existing file path.
+ */
 function resolveImportFile(fromDir: string, specifier: string): string | undefined {
   /** Candidate file paths covering explicit and omitted extensions. */
   const candidates = [
@@ -225,11 +229,18 @@ function checkRuntimeImport(
     })
     return
   }
+  /** File an alias of the project tsconfig maps the specifier to, if any. */
+  const aliased = resolveProjectAlias(project.aliases, specifier)
   // Bare package specifiers (framework packages, plugins, libraries) are visible dependencies.
-  if (!specifier.startsWith('.') && !specifier.startsWith('/') && !specifier.startsWith('@/'))
+  if (
+    aliased === undefined &&
+    !specifier.startsWith('.') &&
+    !specifier.startsWith('/') &&
+    !specifier.startsWith('@/')
+  )
     return
 
-  if (specifier.startsWith('@/')) {
+  if (aliased === undefined && specifier.startsWith('@/')) {
     findings.push({
       level: 'error',
       path: unit.path,
@@ -239,7 +250,7 @@ function checkRuntimeImport(
   }
 
   /** Resolved absolute path of the imported local file. */
-  const resolved = resolveImportFile(dirname(unit.file), specifier)
+  const resolved = resolveImportFile(dirname(unit.file), aliased ?? specifier)
   if (resolved !== undefined) {
     for (const pluginRoot of project.pluginRoots) {
       if (isInsideDir(resolved, pluginRoot)) return
@@ -254,7 +265,8 @@ function checkRuntimeImport(
       unit.kind === 'layout' ||
       unit.kind === 'hook' ||
       unit.kind === 'helper') &&
-    HIDDEN_EDGE.test(`/${specifier}`)
+    (HIDDEN_EDGE.test(`/${specifier}`) ||
+      (aliased !== undefined && HIDDEN_EDGE.test(`/${relative(project.root, aliased)}`)))
   ) {
     findings.push({
       level: 'error',

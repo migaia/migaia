@@ -57,9 +57,13 @@ import {
   type IUnit
 } from './scan.ts'
 import { agentEventsOf } from './page-agent.ts'
+import { resolveProjectAlias } from './project-aliases.ts'
 import { hostErrorText } from './text.ts'
 
-/** Resolves a relative import specifier to an existing absolute file path, if present on disk. */
+/**
+ * Resolves a relative import specifier (or an aliased one already mapped to its absolute path) to
+ * an existing absolute file path, if present on disk.
+ */
 function resolveLocalModule(fromDir: string, specifier: string): string | undefined {
   if (!specifier.startsWith('.') && !specifier.startsWith('/')) return undefined
   /** Candidate paths with and without TypeScript extensions. */
@@ -870,7 +874,10 @@ export function buildGraph(project: IProject): IGraph {
     /** Record edges to any declared `helper` unit imported at runtime. */
     const unitDir = dirname(unit.file)
     for (const specifier of unit.runtimeImports) {
-      const targetFile = resolveLocalModule(unitDir, specifier)
+      const targetFile = resolveLocalModule(
+        unitDir,
+        resolveProjectAlias(project.aliases, specifier) ?? specifier
+      )
       if (targetFile === undefined) continue
       const helper = helperByFile.get(targetFile)
       if (helper !== undefined)

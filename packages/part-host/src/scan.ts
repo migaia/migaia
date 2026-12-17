@@ -9,6 +9,7 @@ import type { IConfig } from './define.ts'
 import { createHostError, HostErrorCode } from './error-code.ts'
 import { indexJsonFilePointers, toRepoRelativePath } from './loc.ts'
 import { createPluginRegistry } from './plugin-registry.ts'
+import { readProjectAliases } from './project-aliases.ts'
 import {
   DEFAULTS,
   DEFINE_OF,
@@ -126,6 +127,8 @@ export async function scanProject(
     : { org: 'local', project: 'app' }
   /** Optional `part.config.ts` settings. */
   const config = readProjectConfig(root)
+  /** Path aliases from the project `tsconfig.json`, read once for this scan. */
+  const aliases = readProjectAliases(root)
   /** All scanned units keyed by `<kind>:<id>`. */
   const units = new Map<string, IUnit>()
   /** Absolute file paths of all registered units for O(1) hidden-import checks. */
@@ -276,6 +279,7 @@ export async function scanProject(
     libraryStores,
     fragments,
     pages,
-    storeShapes
+    storeShapes,
+    aliases
   }
 }

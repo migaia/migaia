@@ -7,6 +7,7 @@
 import { dirname, relative, resolve } from 'node:path'
 import type { IFinding } from './check.ts'
 import { HostErrorCode } from './error-code.ts'
+import { resolveProjectAlias, type IProjectAliases } from './project-aliases.ts'
 import { isRuntimeImportDeclaration } from './static-read.ts'
 import { hostErrorText } from './text.ts'
 
@@ -40,11 +41,14 @@ function checkSpecifier(
   baseDir: string,
   specifier: string,
   isTypeOnly: boolean,
+  aliases: IProjectAliases | undefined,
   findings: IFinding[]
 ): void {
-  if (specifier.startsWith('.') || specifier.startsWith('/')) {
+  /** File a tsconfig path alias maps the specifier to. */
+  const aliased = resolveProjectAlias(aliases, specifier)
+  if (aliased !== undefined || specifier.startsWith('.') || specifier.startsWith('/')) {
     /** Target path normalized relative to the workspace root. */
-    const targetRel = relative(baseDir, resolve(dirname(file), specifier))
+    const targetRel = relative(baseDir, aliased ?? resolve(dirname(file), specifier))
     if (!targetRel.startsWith('framework/') && targetRel !== 'framework') {
       findings.push({
         level: 'error',
@@ -69,6 +73,7 @@ function walkDynamicImports(
   file: string,
   relFile: string,
   baseDir: string,
+  aliases: IProjectAliases | undefined,
   findings: IFinding[]
 ): void {
   if (node === null || typeof node !== 'object') return
@@ -77,44 +82,46 @@ function walkDynamicImports(
     node.source?.type === 'Literal' &&
     typeof node.source.value === 'string'
   ) {
-    checkSpecifier(file, relFile, baseDir, node.source.value, false, findings)
+    checkSpecifier(file, relFile, baseDir, node.source.value, false, aliases, findings)
     return
   }
   for (const [k, value] of Object.entries(node)) {
     if (k === 'start' || k === 'end' || k === 'loc' || k === 'type') continue
     if (Array.isArray(value)) {
-      for (const item of value) walkDynamicImports(item, file, relFile, baseDir, findings)
+      for (const item of value) walkDynamicImports(item, file, relFile, baseDir, aliases, findings)
     } else if (value && typeof value === 'object') {
-      walkDynamicImports(value, file, relFile, baseDir, findings)
+      walkDynamicImports(value, file, relFile, baseDir, aliases, findings)
     }
   }
 }
 
 /**
  * Checks all static imports, re-exports, and literal dynamic imports of one `framework/` file
- * against the framework dependency boundary rule.
+ * against the framework dependency boundary rule. Specifiers a tsconfig path alias (`aliases`) maps
+ * to a file are judged by that file, like relative ones.
  */
 export function checkFrameworkImports(
   file: string,
   relFile: string,
   program: any,
   baseDir: string,
-  findings: IFinding[]
+  findings: IFinding[],
+  aliases?: IProjectAliases
 ): void {
   if (!relFile.startsWith('framework/')) return
   for (const stmt of program.body ?? []) {
     if (stmt.type === 'ImportDeclaration' && typeof stmt.source?.value === 'string') {
       /** True when the entire import declaration is erased at runtime (`import type`). */
       const isTypeOnly = !isRuntimeImportDeclaration(stmt)
-      checkSpecifier(file, relFile, baseDir, stmt.source.value, isTypeOnly, findings)
+      checkSpecifier(file, relFile, baseDir, stmt.source.value, isTypeOnly, aliases, findings)
     } else if (
       (stmt.type === 'ExportNamedDeclaration' || stmt.type === 'ExportAllDeclaration') &&
       typeof stmt.source?.value === 'string'
     ) {
       /** True when the re-export declaration is type-only (`export type ... from`). */
       const isTypeOnly = stmt.exportKind === 'type'
-      checkSpecifier(file, relFile, baseDir, stmt.source.value, isTypeOnly, findings)
+      checkSpecifier(file, relFile, baseDir, stmt.source.value, isTypeOnly, aliases, findings)
     }
   }
-  walkDynamicImports(program, file, relFile, baseDir, findings)
+  walkDynamicImports(program, file, relFile, baseDir, aliases, findings)
 }

@@ -202,6 +202,10 @@ export const hostErrorText = {
   ejectOutputDiverged(files: readonly string[]): string {
     return `ejected generated modules differ from the original project: ${files.join(', ')}`
   },
+  /** Thrown by the project scan when the project tsconfig at `file` is not valid JSON. */
+  projectTsconfigInvalid(file: string): string {
+    return `project tsconfig is not valid JSON, so its path aliases cannot be read: ${file}`
+  },
   /** Contract check message for node `nodeId` whose `agent` declaration breaks rule `detail`. */
   agentEventInvalid(nodeId: string, detail: string): string {
     return `node "${nodeId}" ${detail}`

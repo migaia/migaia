@@ -38,6 +38,12 @@ import {
 } from './prod-build.ts'
 import { scanProject, type IProject } from './scan.ts'
 import { hostErrorText } from './text.ts'
+import {
+  escapeRegExp,
+  projectAliasEntries,
+  type IProjectAliasEntry,
+  type IProjectAliases
+} from './project-aliases.ts'
 import { generateProjectTypes } from './types-gen.ts'
 import { HOST_PACKAGE_DIR, WORKSPACE_ROOT_DIR } from './vite/resolve.ts'
 
@@ -100,6 +106,77 @@ const VITE_CONFIG = `import { defineConfig } from 'vite'
 
 export default defineConfig({ resolve: { dedupe: ['react', 'react-dom'] } })
 `
+
+/**
+ * `tsconfig.json` text of the ejected project at `outDir`: `TSCONFIG` plus the project path aliases
+ * rebased onto the ejected layout (paths relative to `outDir`, no `baseUrl`).
+ */
+function ejectedTsconfig(aliases: IProjectAliases | undefined, outDir: string): string {
+  /** Aliases in match order. */
+  const entries = projectAliasEntries(aliases)
+  /** Rebased `paths`. */
+  const paths: Record<string, string[]> = {}
+  for (const entry of entries) paths[entry.pattern] = [relativeTarget(outDir, entry.target)]
+  /** Config written. */
+  const config =
+    entries.length === 0
+      ? TSCONFIG
+      : { ...TSCONFIG, compilerOptions: { ...TSCONFIG.compilerOptions, paths } }
+  return `${JSON.stringify(config, null, 2)}\n`
+}
+
+/** `target` relative to `outDir` as a `./`-prefixed POSIX path (`*` kept). */
+function relativeTarget(outDir: string, target: string): string {
+  /** POSIX relative path. */
+  const rel = relative(outDir, target).split('\\').join('/')
+  return rel.startsWith('..') ? rel : `./${rel}`
+}
+
+/** One `resolve.alias` line of the ejected Vite config for `entry`, relative to the config folder. */
+function ejectedViteAliasLine(entry: IProjectAliasEntry, outDir: string): string {
+  /** Target relative to the config folder, without its `./`. */
+  const rel = relativeTarget(outDir, entry.target).replace(/^\.\//, '')
+  /** True for a wildcard pattern (ends in its only `*`). */
+  const wildcard = entry.pattern.endsWith('*')
+  /** Regular expression source matching the specifier. */
+  const find = wildcard
+    ? `^${escapeRegExp(entry.pattern.slice(0, -1))}(.*)$`
+    : `^${escapeRegExp(entry.pattern)}$`
+  /** Replacement relative to the config folder (`$1` is the wildcard match). */
+  const replacement = wildcard ? rel.split('*').join('$1') : rel
+  return `      { find: /${find}/, replacement: \`\${root}${replacement}\` }`
+}
+
+/**
+ * `vite.config.ts` text of the ejected project at `outDir`: `VITE_CONFIG` when the project has no
+ * path aliases, else the same config with one `resolve.alias` entry per alias, in match order,
+ * built from the config file's own folder so the output can move.
+ */
+function ejectedViteConfig(aliases: IProjectAliases | undefined, outDir: string): string {
+  /** Aliases in match order. */
+  const entries = projectAliasEntries(aliases)
+  if (entries.length === 0) return VITE_CONFIG
+  /** One `{ find, replacement }` line per alias. */
+  const lines: string[] = []
+  for (const entry of entries) lines.push(ejectedViteAliasLine(entry, outDir))
+  return [
+    `import { fileURLToPath } from 'node:url'`,
+    `import { defineConfig } from 'vite'`,
+    '',
+    `/** Folder of this config; alias targets are relative to it. */`,
+    `const root = fileURLToPath(new URL('./', import.meta.url))`,
+    '',
+    `export default defineConfig({`,
+    `  resolve: {`,
+    `    dedupe: ['react', 'react-dom'],`,
+    `    alias: [`,
+    lines.join(',\n'),
+    `    ]`,
+    `  }`,
+    `})`,
+    ''
+  ].join('\n')
+}
 
 /** Name of the generated code folder inside `src`, as project code already imports it. */
 const GENERATED_DIR = '.generated'
@@ -236,7 +313,9 @@ async function writeEjected(
   /** Files the app reaches from its entry and generated code. */
   const walk = walkImports([main, ...listFilesUnder(genDir)], outDir, {
     copyDir: srcDir,
-    sourceDir: original.dir
+    sourceDir: original.dir,
+    ...(project.aliases === undefined ? {} : { copyAliases: project.aliases }),
+    ...(original.project.aliases === undefined ? {} : { sourceAliases: original.project.aliases })
   })
   if (walk.outside.length > 0)
     throw createHostError(
@@ -267,8 +346,8 @@ async function writeEjected(
       2
     )}\n`
   )
-  writeText(join(outDir, 'tsconfig.json'), `${JSON.stringify(TSCONFIG, null, 2)}\n`)
-  writeText(join(outDir, 'vite.config.ts'), VITE_CONFIG)
+  writeText(join(outDir, 'tsconfig.json'), ejectedTsconfig(project.aliases, outDir))
+  writeText(join(outDir, 'vite.config.ts'), ejectedViteConfig(project.aliases, outDir))
   writeText(
     join(outDir, 'index.html'),
     prodIndexHtml(

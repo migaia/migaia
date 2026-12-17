@@ -14,6 +14,7 @@ import {
   statSync
 } from 'node:fs'
 import { dirname, extname, join, relative, resolve } from 'node:path'
+import { resolveProjectAlias, type IProjectAliases } from './project-aliases.ts'
 import { WORKSPACE_ROOT_DIR } from './vite/resolve.ts'
 
 /** Folder names never copied from a project: generated output, installed packages, build output. */
@@ -90,10 +91,19 @@ export function packageNameOf(spec: string): string {
   return spec.startsWith('@') ? `${parts[0]}/${parts[1] ?? ''}` : (parts[0] as string)
 }
 
-/** File relative import `spec` of `fromFile` names, or undefined when no candidate exists. */
-function resolveRelativeImport(fromFile: string, spec: string): string | undefined {
+/**
+ * File local import `spec` of `fromFile` names (relative, or mapped by a project path alias in
+ * `aliases`), or undefined when no candidate exists.
+ */
+function resolveLocalImport(
+  fromFile: string,
+  spec: string,
+  aliases: IProjectAliases | undefined
+): string | undefined {
+  /** Specifier without a query. */
+  const path = spec.split('?')[0] as string
   /** Path the specifier names. */
-  const base = resolve(dirname(fromFile), spec.split('?')[0] as string)
+  const base = resolveProjectAlias(aliases, path) ?? resolve(dirname(fromFile), path)
   for (const suffix of IMPORT_SUFFIXES) {
     /** Candidate path. */
     const candidate = `${base}${suffix}`
@@ -108,12 +118,16 @@ export type ICopyOrigin = {
   readonly copyDir: string
   /** Folder the copy was made from. */
   readonly sourceDir: string
+  /** Path aliases of the copy (its copied `tsconfig.json`), followed by the walk. */
+  readonly copyAliases?: IProjectAliases
+  /** Path aliases of the original project, for imports that resolve only from the original. */
+  readonly sourceAliases?: IProjectAliases
 }
 
 /**
- * File relative import `spec` of `file` reaches, and whether it leaves `outDir`. An import of a
- * copied file that resolves only from the file's original place (a path outside the project, or a
- * folder the copy skips) leaves the output too.
+ * File local import `spec` of `file` reaches, and whether it leaves `outDir`. An import of a copied
+ * file that resolves only from the file's original place (a path outside the project, or a folder
+ * the copy skips) leaves the output too.
  */
 function locateImport(
   file: string,
@@ -122,19 +136,22 @@ function locateImport(
   origin: ICopyOrigin
 ): { readonly target?: string; readonly outside: boolean } {
   /** Imported file inside the output. */
-  const target = resolveRelativeImport(file, spec)
+  const target = resolveLocalImport(file, spec, origin.copyAliases)
   if (target !== undefined) return { target, outside: relative(outDir, target).startsWith('..') }
   /** Path of `file` inside the copy. */
   const copied = relative(origin.copyDir, file)
   if (copied.startsWith('..')) return { outside: false }
-  return { outside: resolveRelativeImport(join(origin.sourceDir, copied), spec) !== undefined }
+  return {
+    outside:
+      resolveLocalImport(join(origin.sourceDir, copied), spec, origin.sourceAliases) !== undefined
+  }
 }
 
 /**
- * Follows the imports of `entries` inside `outDir`: records each reached file, each relative import
- * leaving `outDir` (as `file -> import`, file relative to `outDir`; see `locateImport`), and the
- * package name of each bare import (`node:` builtins left out). A relative import naming no file
- * anywhere is skipped.
+ * Follows the imports of `entries` inside `outDir` (relative ones, and those a path alias of the
+ * copy maps to a file): records each reached file, each local import leaving `outDir` (as `file ->
+ * import`, file relative to `outDir`; see `locateImport`), and the package name of each bare import
+ * (`node:` builtins left out). A relative import naming no file anywhere is skipped.
  */
 export function walkImports(
   entries: readonly string[],
@@ -157,7 +174,9 @@ export function walkImports(
       /** Import specifier. */
       const spec = match[2] as string
       if (spec.startsWith('node:')) continue
-      if (!spec.startsWith('.')) {
+      /** True when a path alias of the copy maps the specifier to a file. */
+      const aliased = resolveProjectAlias(origin.copyAliases, spec.split('?')[0] as string)
+      if (aliased === undefined && !spec.startsWith('.')) {
         if (!spec.startsWith('/') && !spec.startsWith('virtual:')) packages.add(packageNameOf(spec))
         continue
       }

@@ -4,8 +4,9 @@
  * shape); a derive's shape is its compute function's declared return type (else the literal shape
  * of what it returns); a resource's shape has one field per operation, the operation's declared
  * return type with `Promise` unwrapped; a model's shape is its declared field types. Type aliases
- * declared in the unit file, or imported from a relative path, are resolved. Anything else is
- * `unknown`. Node only (reads files and parses with `oxc-parser`).
+ * declared in the unit file, or imported from a relative path or through a project tsconfig path
+ * alias, are resolved. Anything else is `unknown`. Node only (reads files and parses with
+ * `oxc-parser`).
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
@@ -13,6 +14,7 @@ import { parseSync } from 'oxc-parser'
 import type { IBindingSourceUnit } from './binding-sources.ts'
 import { StreamFold, type IResourceStreamConfig } from './define.ts'
 import { extractUnitMessageCatalogs } from './messages.ts'
+import { resolveProjectAlias, type IProjectAliases } from './project-aliases.ts'
 import type { IProject, IUnit } from './scan-types.ts'
 import { UNKNOWN_SHAPE, type ITypeShape } from './type-shape.ts'
 
@@ -95,18 +97,24 @@ function annotation(node: INode | undefined): INode | undefined {
   return child(child(node, 'typeAnnotation'), 'typeAnnotation')
 }
 
-/** Records one top-level statement of a module into `facts`. */
+/**
+ * Records one top-level statement of a module into `facts`. Imports are followed when relative or
+ * mapped by a project tsconfig alias (`pathAliases`).
+ */
 function recordStatement(
   statement: INode,
   file: string,
-  facts: { aliases: Map<string, INode>; imports: Map<string, string>; values: Map<string, INode> }
+  facts: { aliases: Map<string, INode>; imports: Map<string, string>; values: Map<string, INode> },
+  pathAliases: IProjectAliases | undefined
 ): void {
   if (statement.type === 'ImportDeclaration') {
     /** Import specifier text. */
     const spec = String(child(statement, 'source')?.value ?? '')
-    if (!spec.startsWith('.')) return
+    /** File a project alias maps the specifier to. */
+    const aliased = resolveProjectAlias(pathAliases, spec)
+    if (aliased === undefined && !spec.startsWith('.')) return
     /** Absolute imported file. */
-    const target = resolve(dirname(file), spec)
+    const target = aliased ?? resolve(dirname(file), spec)
     for (const specifier of children(statement, 'specifiers'))
       facts.imports.set(String(child(specifier, 'local')?.name), target)
     return
@@ -135,7 +143,10 @@ function recordStatement(
  * Parses `file` into its type facts; undefined when the parser reports errors (the project scan
  * reports parse failures of unit files itself).
  */
-function readModuleTypes(file: string): IModuleTypes | undefined {
+function readModuleTypes(
+  file: string,
+  pathAliases: IProjectAliases | undefined
+): IModuleTypes | undefined {
   /** Collected facts. */
   const facts = { file, aliases: new Map(), imports: new Map(), values: new Map() }
   /** Parse result. */
@@ -143,7 +154,8 @@ function readModuleTypes(file: string): IModuleTypes | undefined {
   if (parsed.errors.length > 0) return undefined
   /** Parsed program. */
   const program = parsed.program as unknown as INode
-  for (const statement of children(program, 'body')) recordStatement(statement, file, facts)
+  for (const statement of children(program, 'body'))
+    recordStatement(statement, file, facts, pathAliases)
   return facts
 }
 
@@ -174,6 +186,14 @@ export class UnitTypeReader {
   /** Alias names being resolved (`<file>#<name>`); a recursive alias resolves to `unknown`. */
   readonly #resolving = new Set<string>()
 
+  /** Path aliases of the project whose units are read; imports through them are followed. */
+  readonly #pathAliases: IProjectAliases | undefined
+
+  /** Creates a reader following imports through the project path aliases `pathAliases`. */
+  constructor(pathAliases?: IProjectAliases) {
+    this.#pathAliases = pathAliases
+  }
+
   /** Shape of `unit`, or undefined for unit kinds with no data shape. */
   readUnit(unit: IUnit): ITypeShape | undefined {
     /** Unit config. */
@@ -192,7 +212,7 @@ export class UnitTypeReader {
   #module(file: string): IModuleTypes | undefined {
     if (this.#modules.has(file)) return this.#modules.get(file)
     /** Parsed facts; a missing file, or one the parser rejects, has none. */
-    const facts = existsSync(file) ? readModuleTypes(file) : undefined
+    const facts = existsSync(file) ? readModuleTypes(file, this.#pathAliases) : undefined
     this.#modules.set(file, facts)
     return facts
   }
@@ -484,12 +504,14 @@ const unitTypesByProject = new WeakMap<object, Record<string, ITypeShape>>()
  * Type shapes of every store, derive, resource and model unit of `project`, keyed `<kind>:<id>`.
  * Parses each unit file and each imported type file once per scanned project.
  */
-export function projectUnitTypes(project: Pick<IProject, 'units'>): Record<string, ITypeShape> {
+export function projectUnitTypes(
+  project: Pick<IProject, 'units' | 'aliases'>
+): Record<string, ITypeShape> {
   /** Shapes read for this scan before. */
   const cached = unitTypesByProject.get(project)
   if (cached !== undefined) return cached
   /** Reader shared by all units, so shared type files parse once. */
-  const reader = new UnitTypeReader()
+  const reader = new UnitTypeReader(project.aliases)
   /** Shapes by unit key. */
   const out: Record<string, ITypeShape> = {}
   for (const [key, unit] of project.units) {

@@ -12,6 +12,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { parseSync } from 'oxc-parser'
 import { checkFrameworkImports } from './check-imports.ts'
+import type { IProjectAliases } from './project-aliases.ts'
 import { HostErrorCode } from './error-code.ts'
 import type { IFinding } from './check.ts'
 import { hostErrorText } from './text.ts'
@@ -431,9 +432,14 @@ function collectSourceFiles(dir: string, out: string[]): void {
 
 /**
  * Checks every `.ts`/`.tsx` file under `roots` against the source-size and one-component-per-`.tsx`
- * rules. Returns coded `IFinding[]` diagnostics ready for `bun run check`.
+ * rules. Returns coded `IFinding[]` diagnostics ready for `bun run check`. Imports through the
+ * tsconfig path `aliases` are judged by the file they name.
  */
-export function checkSourceStructure(roots: readonly string[], baseDir: string): IFinding[] {
+export function checkSourceStructure(
+  roots: readonly string[],
+  baseDir: string,
+  aliases?: IProjectAliases
+): IFinding[] {
   /** Discovered source files to inspect. */
   const files: string[] = []
   for (const root of roots) collectSourceFiles(root, files)
@@ -452,7 +458,7 @@ export function checkSourceStructure(roots: readonly string[], baseDir: string):
       })
       continue
     }
-    checkFrameworkImports(file, rel, program, baseDir, findings)
+    checkFrameworkImports(file, rel, program, baseDir, findings, aliases)
     if (metrics.codeLines > MAX_FILE_CODE_LINES) {
       findings.push({
         level: 'error',

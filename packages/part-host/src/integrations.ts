@@ -21,6 +21,7 @@ import {
   type IDerivedPackageJson,
   type IIntegrationEntry
 } from './integrations-registry.ts'
+import { resolveProjectAlias, type IProjectAliases } from './project-aliases.ts'
 import type { IProject } from './scan.ts'
 import { hostErrorText } from './text.ts'
 
@@ -101,11 +102,15 @@ export function deriveProjectPackageJson(
 }
 
 /**
- * Extracts the bare npm package name from an import specifier (returns undefined for
- * relative/node).
+ * Extracts the bare npm package name from an import specifier (returns undefined for relative/node
+ * specifiers and for specifiers a project tsconfig alias maps to a file).
  */
-function barePackageName(specifier: string): string | undefined {
+function barePackageName(
+  specifier: string,
+  aliases: IProjectAliases | undefined
+): string | undefined {
   if (
+    resolveProjectAlias(aliases, specifier) !== undefined ||
     specifier.startsWith('.') ||
     specifier.startsWith('/') ||
     specifier.startsWith('@/') ||
@@ -148,7 +153,7 @@ export function findIntegrationReferrers(
   for (const unit of project.units.values()) {
     if (unit.origin !== 'project') continue
     for (const spec of unit.runtimeImports) {
-      const pkg = barePackageName(spec)
+      const pkg = barePackageName(spec, project.aliases)
       if (pkg !== undefined && pkgSet.has(pkg)) {
         referrers.add(`${unit.kind}:${unit.id}`)
       }
@@ -218,7 +223,7 @@ export function checkProjectIntegrations(
   for (const unit of project.units.values()) {
     if (unit.origin !== 'project') continue
     for (const spec of unit.runtimeImports) {
-      const pkg = barePackageName(spec)
+      const pkg = barePackageName(spec, project.aliases)
       if (pkg === undefined || pkg.startsWith('@migaia/')) continue
       if (!allowedPkgs.has(pkg)) {
         findings.push({

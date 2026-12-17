@@ -25,6 +25,7 @@ import { compileProjectTailwindCss } from './compile-tailwind.ts'
 import type { IGenerateTarget } from './emit/kit.ts'
 import { createHostError, HostErrorCode } from './error-code.ts'
 import { generate, generateProject } from './generate.ts'
+import { projectViteAliases, type IProjectAliases } from './project-aliases.ts'
 import type { IProject } from './scan.ts'
 import { hostErrorText } from './text.ts'
 import {
@@ -199,8 +200,14 @@ function resolveWorkspacePackageSpecifier(specifier: string): string | undefined
   return undefined
 }
 
-/** Builds exact-match Vite `resolve.alias` entries for React and `@migaia/part-host`. */
-function buildProdViteAliases(projectDir: string): readonly IViteAliasEntry[] {
+/**
+ * Builds Vite `resolve.alias` entries: exact-match React and `@migaia/part-host` entries, then the
+ * project tsconfig path `projectAliases` (same files as every other host resolver).
+ */
+function buildProdViteAliases(
+  projectDir: string,
+  projectAliases: IProjectAliases | undefined
+): readonly IViteAliasEntry[] {
   /** Exact-match Vite aliases reusing shared React deduplication. */
   const aliases: IViteAliasEntry[] = [...buildReactDedupeAliases(projectDir)]
   /** Browser-safe `@migaia/part-host` entry (tree-shakes `defineXXX`, zero Node.js imports). */
@@ -208,6 +215,7 @@ function buildProdViteAliases(projectDir: string): readonly IViteAliasEntry[] {
   if (existsSync(hostDefine)) {
     aliases.push({ find: /^@migaia\/part-host$/, replacement: hostDefine })
   }
+  aliases.push(...projectViteAliases(projectAliases))
   return aliases
 }
 
@@ -554,7 +562,7 @@ export async function buildProdStaticApp(options: IProdBuildOptions): Promise<IP
       define: { 'process.env.NODE_ENV': '"production"' },
       resolve: {
         conditions: [...PROD_BROWSER_CONDITIONS],
-        alias: buildProdViteAliases(projectDir),
+        alias: buildProdViteAliases(projectDir, project.aliases),
         dedupe: ['react', 'react-dom']
       },
       build: {
