@@ -17,7 +17,7 @@ import {
 } from '@migaia/part-plugin-form-mini/runtime'
 import type { IFormScopeRef } from '@migaia/part-plugin-react/runtime'
 import formRhfPlugin from '../src/plugin.ts'
-import { setRhfField, validateRhfFields } from '../src/scope.ts'
+import { resetRhfForm, setRhfField, validateRhfFields } from '../src/scope.ts'
 import { useRhfField, useRhfFormController, type IRhfFormController } from '../src/runtime.ts'
 
 /** Enables React 19 `act(...)` flushing inside jsdom. */
@@ -138,6 +138,20 @@ describe('rhf field steps', () => {
       setRhfField(scope, 'id', 'forced', false)
     })
     expect(ctrl.getValues('id')).toBe('forced')
+  })
+})
+
+describe('rhf form values', () => {
+  it('keeps the model defaults of fields a partial values record leaves out', async () => {
+    /** Scope of the mounted form, whose defaults are EMPTY. */
+    const scope = await mountRhf()
+    /** Controller of the form. */
+    const ctrl = scope.current as IRhfFormController
+    await act(async () => {
+      ctrl.setValue('owner', 'ops')
+      resetRhfForm(scope, { title: 'Orders' })
+    })
+    expect(ctrl.getValues()).toEqual({ title: 'Orders', id: '', owner: '' })
   })
 })
 
