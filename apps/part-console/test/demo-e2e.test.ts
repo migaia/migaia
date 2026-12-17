@@ -199,6 +199,14 @@ describe('Demo space end-to-end journey for pre-existing users', () => {
       .toContain('Acme')
     /** 3b. F-13b: Demo tenant hides write actions ("新建工作空间", "租户设置"). */
     expect(await page.locator('[data-testid="tenant-home-primary-btn"]').count()).toBe(0)
+    /**
+     * 3c. The org overview counts projects across every workspace: Demo has 3 in Acme, 2 in
+     * Platform.
+     */
+    const statCells = page.locator('.ts-stats .ts-stat')
+    await expect
+      .poll(async () => (await statCells.allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim()))
+      .toEqual(expect.arrayContaining(['工作空间 2', '项目 5']))
 
     await page
       .locator('[data-console-region="main"]')
