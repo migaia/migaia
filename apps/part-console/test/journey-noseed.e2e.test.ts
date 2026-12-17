@@ -265,11 +265,34 @@ describe('no-seed click-only live journey (signup -> workspace -> project -> edi
     const wizard = page.locator('[data-testid="create-project-dialog"]')
     await wizard.waitFor({ state: 'visible' })
     expect(await page.locator('[data-testid="create-workspace-dialog"]').count()).toBe(0)
+    /** The stepper marks step 1 current and locks the steps ahead. */
+    expect(
+      await wizard.locator('[data-testid="wizard-step-1-btn"]').getAttribute('aria-current')
+    ).toBe('step')
+    for (const n of [2, 3, 4])
+      expect(await wizard.locator(`[data-testid="wizard-step-${n}-btn"]`).isDisabled()).toBe(true)
+    /** Next with empty required fields stays on step 1, shows the error and focuses the name. */
+    await page.locator('[data-testid="wizard-next-btn"]').click()
+    await wizard.getByText('请输入项目名称').waitFor({ state: 'visible' })
+    expect(await page.locator('[data-testid="wizard-step-1-pane"]').isVisible()).toBe(true)
+    expect(await page.evaluate(() => document.activeElement?.getAttribute('name'))).toBe(
+      'newProjectTitle'
+    )
+    /** Typing a name fills the identifier until the identifier is edited. */
+    await wizard.getByPlaceholder('例如：会员中心').fill('Orders Admin')
+    expect(await wizard.getByPlaceholder('例如：app-01').inputValue()).toBe('orders-admin')
     await wizard.getByPlaceholder('例如：会员中心').fill('订单后台')
     await wizard.getByPlaceholder('例如：app-01').fill('orders')
     await wizard.getByPlaceholder('例如：商城').fill('商城')
     await wizard.getByPlaceholder('例如：ws-01').fill('shop')
     /** Step 2: preset. */
+    await page.locator('[data-testid="wizard-next-btn"]').click()
+    await page.locator('[data-testid="wizard-step-2-pane"]').waitFor({ state: 'visible' })
+    /** A done step can be reopened from the stepper; steps ahead stay locked. */
+    expect(await wizard.locator('[data-testid="wizard-step-4-btn"]').isDisabled()).toBe(true)
+    await wizard.locator('[data-testid="wizard-step-1-btn"]').click()
+    await page.locator('[data-testid="wizard-step-1-pane"]').waitFor({ state: 'visible' })
+    expect(await wizard.getByPlaceholder('例如：app-01').inputValue()).toBe('orders')
     await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="wizard-step-2-pane"]').waitFor({ state: 'visible' })
     /** Step 3: toolchain — bun, oxlint kept, oxfmt off, an `@/*` alias. */

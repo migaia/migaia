@@ -44,6 +44,8 @@ type ICase = {
   readonly run: IRun
   readonly ui: Record<string, unknown>
   readonly forms: Record<string, unknown>
+  /** Event detail, for effects that take the submitted form values. */
+  readonly detail?: Readonly<Record<string, unknown>>
 }
 
 /** Every form dialog whose send goes through the shared dialog step. */
@@ -82,7 +84,8 @@ const CASES: readonly ICase[] = [
     name: 'create project',
     run: runCreateProject as IRun,
     ui: {},
-    forms: { newProjectId: 'site' }
+    forms: {},
+    detail: { values: { newProjectId: 'site', newProjectWorkspace: 'shop' } }
   },
   {
     name: 'copy project',
@@ -106,6 +109,7 @@ async function runCase(c: ICase, answer: unknown) {
   /** Busy flag seen by each send. */
   const busy: unknown[] = []
   await c.run({
+    detail: c.detail,
     stores: {
       session: store(s),
       ui: store(ui),
@@ -361,10 +365,10 @@ describe('create project scaffold', () => {
       { ok: false, error: { code: 'X', message: 'disk full' } }
     ]
     await runCreateProject({
+      detail: { values: { newProjectId: 'site', newProjectWorkspace: 'shop' } },
       stores: {
         session: store(s),
         ui: store({}),
-        forms: store({ newProjectId: 'site' }),
         catalog: store({ workspaces: [{ id: 'shop' }] })
       },
       resources: {

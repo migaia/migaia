@@ -562,11 +562,12 @@ describe('console inventory audit (C-01..C-18 + D-01..D-08 across dark/light x z
     await spaNavigate(page, `${personalTenantPath}/w/acme`)
     await page.locator('[data-testid="workspace-create-project-btn"]').click()
     await page.locator('[data-testid="create-project-dialog"]').waitFor({ state: 'visible' })
+    /** Next with the first step empty stays there and marks its required fields. */
     await page.locator('[data-testid="wizard-next-btn"]').click()
-    await page.locator('[data-testid="wizard-next-btn"]').click()
-    await page.locator('[data-testid="wizard-next-btn"]').click()
-    await page.locator('[data-testid="create-project-submit-btn"]').click()
-    await page.locator('#create-proj-name-error').waitFor({ state: 'visible' })
+    await page
+      .locator('[data-testid="create-project-dialog"] input[aria-invalid="true"]')
+      .first()
+      .waitFor({ state: 'visible' })
     expect(
       await page.locator('[data-testid="create-project-dialog"] input[aria-invalid="true"]').count()
     ).toBeGreaterThan(0)

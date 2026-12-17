@@ -367,21 +367,22 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
       statusMessage: '',
       errorMessage: ''
     }
-    const formsState: Record<string, unknown> = {
+    /** Values the wizard submits. */
+    const values: Record<string, unknown> = {
       newProjectId: 'billing-app',
       newProjectTitle: 'Billing App',
+      newProjectWorkspace: 'main',
       newProjectPreset: 'nova-zinc',
       newProjectScope: '@billing',
       newProjectThemeMode: 'hybrid',
-      newProjectEntryCss: 'main.css',
-      projectIdError: ''
+      newProjectEntryCss: 'main.css'
     }
     const mutations: {
       readonly path: string
       readonly payload: Readonly<Record<string, unknown>>
     }[] = []
     await runCreateProject({
-      detail: { newProjectId: 'billing-app' },
+      detail: { values },
       raise: (code: string): never => {
         throw new Error(code)
       },
@@ -392,14 +393,6 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
           update: (fn) => Object.assign(sessionState, fn(sessionState)),
           setField: (k, v) => {
             sessionState[k] = v
-          }
-        },
-        forms: {
-          get: () => formsState as never,
-          set: (next) => Object.assign(formsState, next),
-          update: (fn) => Object.assign(formsState, fn(formsState as never)),
-          setField: (k, v) => {
-            formsState[k as string] = v
           }
         },
         ui: { get: () => ({ newProjectKind: 'app' }), setField: () => undefined },

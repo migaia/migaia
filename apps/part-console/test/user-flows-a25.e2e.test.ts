@@ -148,9 +148,9 @@ describe('Addendum 25 §1 Console user flows (UI-driven Chromium E2E)', () => {
     /** 3. Create Project via REAL 4-step wizard (Item 6 + Item 7). */
     await page.locator('[data-testid="workspace-create-project-btn"]').click()
     await page.locator('[data-testid="wizard-step-1-pane"]').waitFor({ state: 'visible' })
-    expect(await page.locator('[data-testid="wizard-step-2-pane"]').count()).toBe(0)
-    expect(await page.locator('[data-testid="wizard-step-3-pane"]').count()).toBe(0)
-    expect(await page.locator('[data-testid="wizard-step-4-pane"]').count()).toBe(0)
+    expect(await page.locator('[data-testid="wizard-step-2-pane"]').isVisible()).toBe(false)
+    expect(await page.locator('[data-testid="wizard-step-3-pane"]').isVisible()).toBe(false)
+    expect(await page.locator('[data-testid="wizard-step-4-pane"]').isVisible()).toBe(false)
     /** Slug & Scope fields are directly visible in Step 1. */
     await page.locator('[data-field-id="create-proj-name"]').fill('Orders Portal')
     await page.locator('[data-field-id="create-proj-slug"]').fill('orders-portal')
@@ -159,14 +159,14 @@ describe('Addendum 25 §1 Console user flows (UI-driven Chromium E2E)', () => {
     /** Advance to Step 2: ONLY Step 2 visible. */
     await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="wizard-step-2-pane"]').waitFor({ state: 'visible' })
-    expect(await page.locator('[data-testid="wizard-step-1-pane"]').count()).toBe(0)
-    expect(await page.locator('[data-testid="wizard-step-3-pane"]').count()).toBe(0)
+    expect(await page.locator('[data-testid="wizard-step-1-pane"]').isVisible()).toBe(false)
+    expect(await page.locator('[data-testid="wizard-step-3-pane"]').isVisible()).toBe(false)
 
     /** Advance to Step 3 (toolchain): ONLY Step 3 visible. */
     await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="wizard-step-3-pane"]').waitFor({ state: 'visible' })
-    expect(await page.locator('[data-testid="wizard-step-2-pane"]').count()).toBe(0)
-    expect(await page.locator('[data-testid="wizard-step-4-pane"]').count()).toBe(0)
+    expect(await page.locator('[data-testid="wizard-step-2-pane"]').isVisible()).toBe(false)
+    expect(await page.locator('[data-testid="wizard-step-4-pane"]').isVisible()).toBe(false)
 
     /**
      * Advance to Step 4: ONLY Step 4 visible, manifest preview uses `@acme/orders-portal` without
@@ -174,8 +174,8 @@ describe('Addendum 25 §1 Console user flows (UI-driven Chromium E2E)', () => {
      */
     await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="wizard-step-4-pane"]').waitFor({ state: 'visible' })
-    expect(await page.locator('[data-testid="wizard-step-1-pane"]').count()).toBe(0)
-    expect(await page.locator('[data-testid="wizard-step-3-pane"]').count()).toBe(0)
+    expect(await page.locator('[data-testid="wizard-step-1-pane"]').isVisible()).toBe(false)
+    expect(await page.locator('[data-testid="wizard-step-3-pane"]').isVisible()).toBe(false)
     expect(await page.locator('[data-testid="derived-manifest-preview"]').count()).toBe(0)
     await page.locator('[data-testid="wizard-advanced-toggle"]').click()
     const manifestPreview = await page
