@@ -78,7 +78,7 @@ import { ShadcnDialogContent as Part_shadcn_dialog_content } from '@migaia/part-
 import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/parts/dialog'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
 import { ShadcnStepperStep as Part_shadcn_stepper_step } from '@migaia/part-plugin-shadcn/parts/stepper-step'
-import { ShadcnStepper as Part_shadcn_stepper } from '@migaia/part-plugin-shadcn/parts/stepper'
+import { ShadcnStepperList as Part_shadcn_stepper_list } from '@migaia/part-plugin-shadcn/parts/stepper-list'
 import {
   useRhfFieldHandle,
   setRhfField,
@@ -93,9 +93,11 @@ import { ShadcnSelectItem as Part_shadcn_select_item } from '@migaia/part-plugin
 import { ShadcnSelectContent as Part_shadcn_select_content } from '@migaia/part-plugin-shadcn/parts/select-content'
 import { ShadcnSelect as Part_shadcn_select } from '@migaia/part-plugin-shadcn/parts/select'
 import { ShadcnFieldError as Part_shadcn_field_error } from '@migaia/part-plugin-shadcn/parts/field-error'
+import { ShadcnStepperPanel as Part_shadcn_stepper_panel } from '@migaia/part-plugin-shadcn/parts/stepper-panel'
 import { ShadcnRadioCard as Part_shadcn_radio_card } from '@migaia/part-plugin-shadcn/parts/radio-card'
 import { ShadcnRadioGroup as Part_shadcn_radio_group } from '@migaia/part-plugin-shadcn/parts/radio-group'
 import { ShadcnSwitch as Part_shadcn_switch } from '@migaia/part-plugin-shadcn/parts/switch'
+import { ShadcnStepper as Part_shadcn_stepper } from '@migaia/part-plugin-shadcn/parts/stepper'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_ui_tenantMenuOpen = (s: IState_ui) => s.tenantMenuOpen
@@ -115,6 +117,7 @@ const sel_ui_createWsOpen = (s: IState_ui) => s.createWsOpen
 const sel_forms_newTenantName = (s: IState_forms) => s.newTenantName
 const sel_ui_createTenantOpen = (s: IState_ui) => s.createTenantOpen
 const sel_ui_newProjectKind = (s: IState_ui) => s.newProjectKind
+const sel_ui_createProjStep = (s: IState_ui) => s.createProjStep
 const sel_ui_createProjOpen = (s: IState_ui) => s.createProjOpen
 const sel_ui_confirmError = (s: IState_ui) => s.confirmError
 const sel_ui_confirmBusy = (s: IState_ui) => s.confirmBusy
@@ -3212,44 +3215,26 @@ const Node_console_layout_shell__shell_create_project_dialog__wizard_stepper_ste
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const bind_index = (item as any)?.['value']
+    const bind_step = (item as any)?.['value']
     const bind_label = (item as any)?.['label']
-    const bind_state = (item as any)?.['state']
-    const bind_disabled = (item as any)?.['disabled']
     const bind_testId = (item as any)?.['testId']
-    const onPress = useCallback(
-      async (_detail?: unknown) => {
-        try {
-          store_ui.setField('createProjStep', (item as any)?.['value'])
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [item, itemIndex]
-    )
-    return (
-      <Part_shadcn_stepper_step
-        index={bind_index}
-        label={bind_label}
-        state={bind_state}
-        disabled={bind_disabled}
-        testId={bind_testId}
-        onPress={onPress}
-      />
-    )
+    return <Part_shadcn_stepper_step step={bind_step} label={bind_label} testId={bind_testId} />
   }
 )
 
 /**
- * Node "console-layout-shell__shell-create-project-dialog__wizard-stepper" · part shadcn:stepper ·
- * pages/console-layout.json
+ * Node "console-layout-shell__shell-create-project-dialog__wizard-stepper" · part
+ * shadcn:stepper-list · pages/console-layout.json
  */
 const Node_console_layout_shell__shell_create_project_dialog__wizard_stepper = memo(
   function Node_console_layout_shell__shell_create_project_dialog__wizard_stepper() {
     const t = useT(i18n)
     const tplRows = (useDerive_workspace_wizard_view() as any)?.['steps']
     return (
-      <Part_shadcn_stepper ariaLabel={t('console:wizard.stepsLabel')} testId={'wizard-stepper'}>
+      <Part_shadcn_stepper_list
+        ariaLabel={t('console:wizard.stepsLabel')}
+        testId={'wizard-stepper'}
+      >
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
           <Node_console_layout_shell__shell_create_project_dialog__wizard_stepper_step
             key={String((item as any)?.['value'] ?? itemIndex)}
@@ -3257,7 +3242,7 @@ const Node_console_layout_shell__shell_create_project_dialog__wizard_stepper = m
             itemIndex={itemIndex}
           />
         ))}
-      </Part_shadcn_stepper>
+      </Part_shadcn_stepper_list>
     )
   }
 )
@@ -3315,6 +3300,7 @@ const Node_console_layout_shell__shell_create_project_dialog__create_proj_name =
         placeholder={t('console:dialog.projectNameExample')}
         error={bind_error}
         attrs={attrs}
+        className={'!mb-0'}
         onChange={onChange}
       />
     )
@@ -3356,6 +3342,7 @@ const Node_console_layout_shell__shell_create_project_dialog__create_proj_slug =
         mono={true}
         error={bind_error}
         attrs={attrs}
+        className={'!mb-0'}
       />
     )
   }
@@ -3395,6 +3382,7 @@ const Node_console_layout_shell__shell_create_project_dialog__create_proj_scope 
         placeholder={t('console:project.scopePlaceholder')}
         error={bind_error}
         attrs={attrs}
+        className={'!mb-0'}
       />
     )
   }
@@ -3410,7 +3398,7 @@ const Node_console_layout_shell__shell_create_project_dialog__create_proj_id_row
       <Part_shadcn_stack
         direction={'row'}
         gap={'3'}
-        className={'grid grid-cols-2 items-start gap-3 [&>*]:mb-0'}
+        className={'grid grid-cols-2 items-start gap-3'}
       >
         <Node_console_layout_shell__shell_create_project_dialog__create_proj_slug />
         <Node_console_layout_shell__shell_create_project_dialog__create_proj_scope />
@@ -3578,6 +3566,7 @@ const Node_console_layout_shell__shell_create_project_dialog__create_proj_new_ws
         placeholder={t('console:dialog.workspaceNameExample')}
         error={bind_error}
         attrs={attrs}
+        className={'!mb-0'}
       />
     )
   }
@@ -3617,6 +3606,7 @@ const Node_console_layout_shell__shell_create_project_dialog__create_proj_new_ws
         placeholder={t('console:dialog.workspaceSlugExample')}
         error={bind_error}
         attrs={attrs}
+        className={'!mb-0'}
       />
     )
   }
@@ -3636,7 +3626,7 @@ const Node_console_layout_shell__shell_create_project_dialog__create_proj_new_ws
       <Part_shadcn_stack
         direction={'row'}
         gap={'3'}
-        className={'grid grid-cols-2 items-start gap-3 [&>*]:mb-0'}
+        className={'grid grid-cols-2 items-start gap-3'}
       >
         <Node_console_layout_shell__shell_create_project_dialog__create_proj_new_ws_name />
         <Node_console_layout_shell__shell_create_project_dialog__create_proj_new_ws_slug />
@@ -3666,27 +3656,18 @@ const Node_console_layout_shell__shell_create_project_dialog__create_proj_worksp
   }
 )
 
-const ATTRS_console_layout_shell__shell_create_project_dialog__wizard_step_1_pane = {
-  'data-testid': 'wizard-step-1-pane'
-} as const
 /**
- * Node "console-layout-shell__shell-create-project-dialog__wizard-step-1-pane" · part shadcn:stack
- * · pages/console-layout.json
+ * Node "console-layout-shell__shell-create-project-dialog__wizard-step-1-pane" · part
+ * shadcn:stepper-panel · pages/console-layout.json
  */
 const Node_console_layout_shell__shell_create_project_dialog__wizard_step_1_pane = memo(
   function Node_console_layout_shell__shell_create_project_dialog__wizard_step_1_pane() {
-    const bind_className = (useDerive_workspace_wizard_view() as any)?.['pane1Class']
     return (
-      <Part_shadcn_stack
-        direction={'column'}
-        gap={'4'}
-        attrs={ATTRS_console_layout_shell__shell_create_project_dialog__wizard_step_1_pane}
-        className={bind_className}
-      >
+      <Part_shadcn_stepper_panel step={1} testId={'wizard-step-1-pane'} className={'grid gap-4'}>
         <Node_console_layout_shell__shell_create_project_dialog__create_proj_name />
         <Node_console_layout_shell__shell_create_project_dialog__create_proj_id_row />
         <Node_console_layout_shell__shell_create_project_dialog__create_proj_workspace_block />
-      </Part_shadcn_stack>
+      </Part_shadcn_stepper_panel>
     )
   }
 )
@@ -3863,26 +3844,17 @@ const Node_console_layout_shell__shell_create_project_dialog__create_proj_pkg_ki
   }
 )
 
-const ATTRS_console_layout_shell__shell_create_project_dialog__wizard_step_2_pane = {
-  'data-testid': 'wizard-step-2-pane'
-} as const
 /**
- * Node "console-layout-shell__shell-create-project-dialog__wizard-step-2-pane" · part shadcn:stack
- * · pages/console-layout.json
+ * Node "console-layout-shell__shell-create-project-dialog__wizard-step-2-pane" · part
+ * shadcn:stepper-panel · pages/console-layout.json
  */
 const Node_console_layout_shell__shell_create_project_dialog__wizard_step_2_pane = memo(
   function Node_console_layout_shell__shell_create_project_dialog__wizard_step_2_pane() {
-    const bind_className = (useDerive_workspace_wizard_view() as any)?.['pane2Class']
     return (
-      <Part_shadcn_stack
-        direction={'column'}
-        gap={'4'}
-        attrs={ATTRS_console_layout_shell__shell_create_project_dialog__wizard_step_2_pane}
-        className={bind_className}
-      >
+      <Part_shadcn_stepper_panel step={2} testId={'wizard-step-2-pane'} className={'grid gap-4'}>
         <Node_console_layout_shell__shell_create_project_dialog__create_proj_preset_grid />
         <Node_console_layout_shell__shell_create_project_dialog__create_proj_pkg_kind />
-      </Part_shadcn_stack>
+      </Part_shadcn_stepper_panel>
     )
   }
 )
@@ -4232,6 +4204,7 @@ const Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_
         placeholder={bind_placeholder}
         error={bind_error}
         attrs={attrs}
+        className={'!mb-0'}
       />
     )
   }
@@ -4272,6 +4245,7 @@ const Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_
         placeholder={bind_placeholder}
         error={bind_error}
         attrs={attrs}
+        className={'!mb-0'}
       />
     )
   }
@@ -4287,7 +4261,7 @@ const Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_
       <Part_shadcn_stack
         direction={'row'}
         gap={'3'}
-        className={'grid grid-cols-2 items-start gap-3 [&>*]:mb-0'}
+        className={'grid grid-cols-2 items-start gap-3'}
       >
         <Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_pattern />
         <Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_target />
@@ -4296,23 +4270,14 @@ const Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_
   }
 )
 
-const ATTRS_console_layout_shell__shell_create_project_dialog__wizard_step_3_pane = {
-  'data-testid': 'wizard-step-3-pane'
-} as const
 /**
- * Node "console-layout-shell__shell-create-project-dialog__wizard-step-3-pane" · part shadcn:stack
- * · pages/console-layout.json
+ * Node "console-layout-shell__shell-create-project-dialog__wizard-step-3-pane" · part
+ * shadcn:stepper-panel · pages/console-layout.json
  */
 const Node_console_layout_shell__shell_create_project_dialog__wizard_step_3_pane = memo(
   function Node_console_layout_shell__shell_create_project_dialog__wizard_step_3_pane() {
-    const bind_className = (useDerive_workspace_wizard_view() as any)?.['pane3Class']
     return (
-      <Part_shadcn_stack
-        direction={'column'}
-        gap={'4'}
-        attrs={ATTRS_console_layout_shell__shell_create_project_dialog__wizard_step_3_pane}
-        className={bind_className}
-      >
+      <Part_shadcn_stepper_panel step={3} testId={'wizard-step-3-pane'} className={'grid gap-4'}>
         <Node_console_layout_shell__shell_create_project_dialog__create_proj_pm_label />
         <Node_console_layout_shell__shell_create_project_dialog__create_proj_pm />
         <Node_console_layout_shell__shell_create_project_dialog__create_proj_tools_label />
@@ -4321,7 +4286,7 @@ const Node_console_layout_shell__shell_create_project_dialog__wizard_step_3_pane
         <Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_label />
         <Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_desc />
         <Node_console_layout_shell__shell_create_project_dialog__create_proj_alias_row />
-      </Part_shadcn_stack>
+      </Part_shadcn_stepper_panel>
     )
   }
 )
@@ -4636,6 +4601,7 @@ const Node_console_layout_shell__shell_create_project_dialog__create_proj_repo =
         placeholder={t('console:project.repoPlaceholder')}
         error={bind_error}
         attrs={attrs}
+        className={'!mb-0'}
       />
     )
   }
@@ -4675,6 +4641,7 @@ const Node_console_layout_shell__shell_create_project_dialog__create_proj_custom
         placeholder={t('console:project.customScriptPlaceholder')}
         error={bind_error}
         attrs={attrs}
+        className={'!mb-0'}
       />
     )
   }
@@ -4700,28 +4667,19 @@ const Node_console_layout_shell__shell_create_project_dialog__wizard_advanced_pa
   }
 )
 
-const ATTRS_console_layout_shell__shell_create_project_dialog__wizard_step_4_pane = {
-  'data-testid': 'wizard-step-4-pane'
-} as const
 /**
- * Node "console-layout-shell__shell-create-project-dialog__wizard-step-4-pane" · part shadcn:stack
- * · pages/console-layout.json
+ * Node "console-layout-shell__shell-create-project-dialog__wizard-step-4-pane" · part
+ * shadcn:stepper-panel · pages/console-layout.json
  */
 const Node_console_layout_shell__shell_create_project_dialog__wizard_step_4_pane = memo(
   function Node_console_layout_shell__shell_create_project_dialog__wizard_step_4_pane() {
-    const bind_className = (useDerive_workspace_wizard_view() as any)?.['pane4Class']
     return (
-      <Part_shadcn_stack
-        direction={'column'}
-        gap={'4'}
-        attrs={ATTRS_console_layout_shell__shell_create_project_dialog__wizard_step_4_pane}
-        className={bind_className}
-      >
+      <Part_shadcn_stepper_panel step={4} testId={'wizard-step-4-pane'} className={'grid gap-4'}>
         <Node_console_layout_shell__shell_create_project_dialog__create_proj_theme_mode_label />
         <Node_console_layout_shell__shell_create_project_dialog__create_proj_theme_mode />
         <Node_console_layout_shell__shell_create_project_dialog__wizard_advanced_toggle />
         <Node_console_layout_shell__shell_create_project_dialog__wizard_advanced_pane />
-      </Part_shadcn_stack>
+      </Part_shadcn_stepper_panel>
     )
   }
 )
@@ -5151,6 +5109,29 @@ const Node_console_layout_shell__shell_create_project_dialog__create_proj_form =
 )
 
 /**
+ * Node "console-layout-shell__shell-create-project-dialog__create-proj-stepper" · part
+ * shadcn:stepper · pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_create_project_dialog__create_proj_stepper = memo(
+  function Node_console_layout_shell__shell_create_project_dialog__create_proj_stepper() {
+    const bind_value = useSelect(store_ui, sel_ui_createProjStep)
+    const onChange = useCallback(async (detail?: unknown) => {
+      try {
+        store_ui.setField('createProjStep', detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_shadcn_stepper testId={'wizard-flow'} value={bind_value} onChange={onChange}>
+        <Node_console_layout_shell__shell_create_project_dialog__wizard_stepper />
+        <Node_console_layout_shell__shell_create_project_dialog__create_proj_form />
+      </Part_shadcn_stepper>
+    )
+  }
+)
+
+/**
  * Node "console-layout-shell__shell-create-project-dialog__workspace-create-proj-dialog-body" ·
  * part shadcn:stack · pages/console-layout.json
  */
@@ -5159,7 +5140,7 @@ const Node_console_layout_shell__shell_create_project_dialog__workspace_create_p
     function Node_console_layout_shell__shell_create_project_dialog__workspace_create_proj_dialog_body() {
       return (
         <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
-          <Node_console_layout_shell__shell_create_project_dialog__create_proj_form />
+          <Node_console_layout_shell__shell_create_project_dialog__create_proj_stepper />
         </Part_shadcn_stack>
       )
     }
@@ -5179,10 +5160,9 @@ const Node_console_layout_shell__shell_create_project_dialog__workspace_create_p
           attrs={
             ATTRS_console_layout_shell__shell_create_project_dialog__workspace_create_proj_dialog_content
           }
-          className={'ts-dialog !w-[min(680px,calc(100vw-2rem))] !max-w-none'}
+          className={'ts-dialog sm:!w-[680px] !max-w-[calc(100vw-2rem)]'}
         >
           <Node_console_layout_shell__shell_create_project_dialog__workspace_create_proj_dialog_header />
-          <Node_console_layout_shell__shell_create_project_dialog__wizard_stepper />
           <Node_console_layout_shell__shell_create_project_dialog__workspace_create_proj_dialog_body />
         </Part_shadcn_dialog_content>
       )

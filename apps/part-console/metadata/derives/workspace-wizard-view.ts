@@ -44,27 +44,7 @@ const WIZARD_STEPS = [
   { value: 4, label: 'wizard.step3', description: 'wizard.step4Desc' }
 ] as const
 
-/**
- * Stepper state of one step: done before the current step, current, or ahead. Steps ahead are
- * locked, so the only way forward is Next, which validates the current step first.
- */
-function stepState(value: number, current: number): 'complete' | 'current' | 'upcoming' {
-  if (value < current) return 'complete'
-  return value === current ? 'current' : 'upcoming'
-}
-
 /** Computes preset cards, manifest preview, step flags, and option lists for the wizard. */
-/**
- * Class of a step pane that is not the current step. Panes stay mounted so the form keeps the
- * values of steps the user left; an unmounted field drops its value from the form.
- */
-const HIDDEN_PANE_CLASS = 'hidden'
-
-/** Class of step pane `pane`: none for the current step, hidden for the others. */
-function stepPaneClass(current: number, pane: number): string {
-  return current === pane ? '' : HIDDEN_PANE_CLASS
-}
-
 export function computeWorkspaceWizardView(stores: {
   readonly session: Record<string, unknown>
   readonly ui: Record<string, unknown>
@@ -119,8 +99,6 @@ export function computeWorkspaceWizardView(stores: {
     steps: WIZARD_STEPS.map((step) => ({
       value: step.value,
       label: tConsole(locale, step.label),
-      state: stepState(step.value, createProjStep),
-      disabled: step.value > createProjStep,
       testId: `wizard-step-${step.value}-btn`
     })),
     stepDescription: tConsole(
@@ -131,10 +109,6 @@ export function computeWorkspaceWizardView(stores: {
       newProjectWorkspace: defaultWorkspace,
       newProjectScope: openWorkspace === '' ? '' : deriveSlugFromTitle(openWorkspace, 'app')
     },
-    pane1Class: stepPaneClass(createProjStep, 1),
-    pane2Class: stepPaneClass(createProjStep, 2),
-    pane3Class: stepPaneClass(createProjStep, 3),
-    pane4Class: stepPaneClass(createProjStep, 4),
     isStep1: createProjStep === 1,
     isStep2: createProjStep === 2,
     isStep3: createProjStep === 3,
