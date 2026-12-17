@@ -15,12 +15,12 @@ import {
   type IState_ui,
   run_toggle_tenant_menu,
   run_navigate,
-  run_toggle_rail_domain,
-  run_open_governance_kind,
   run_close_menus,
   useDerive_shell_view,
   run_open_dialog,
   useStore_forms,
+  run_toggle_rail_domain,
+  run_open_governance_kind,
   run_toggle_rail,
   run_open_palette,
   run_toggle_menu,
@@ -246,14 +246,413 @@ const Node_console_layout_shell__shell_rail_tree_tenant_switch = memo(
 )
 
 /**
+ * Node "console-layout-shell__shell-tenant-switch-sec" · part shadcn:text ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_tenant_switch_sec = memo(
+  function Node_console_layout_shell__shell_tenant_switch_sec() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text
+        text={t('console:workspace.switchLabel')}
+        className={'console-menu-sec px-2.5 pt-2 pb-1 text-xs font-medium text-[var(--text-3)]'}
+      />
+    )
+  }
+)
+
+/** Node "console-layout-shell__shell-workspace-empty" · part shadcn:text · pages/console-layout.json */
+const Node_console_layout_shell__shell_workspace_empty = memo(
+  function Node_console_layout_shell__shell_workspace_empty() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_shell_nav_view() as any)?.['hasNoWorkspaces']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_text
+        text={t('console:workspace.emptyMenu')}
+        className={'console-menu-empty px-2.5 py-1 text-sm text-[var(--text-3)]'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-tenant-item" · part console-action-btn ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_tenant_item = memo(
+  function Node_console_layout_shell__shell_tenant_item(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_label = (item as any)?.['name']
+    const genRef_press = useRef(0)
+    const onPress = useCallback(
+      async (detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_navigate({ path: (item as any)?.['href'] })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          await run_close_menus(detail)
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    return (
+      <Part_console_action_btn
+        variant={'ghost'}
+        tabIndex={0}
+        label={bind_label}
+        className={'console-menu-item px-2.5 justify-start w-full'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/** Node "console-layout-shell__shell-tenant-list" · part shadcn:stack · pages/console-layout.json */
+const Node_console_layout_shell__shell_tenant_list = memo(
+  function Node_console_layout_shell__shell_tenant_list() {
+    const tplRows = (useDerive_shell_nav_view() as any)?.['workspaceMenuItems']
+    return (
+      <Part_shadcn_stack gap={'0'}>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_console_layout_shell__shell_tenant_item
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-workspace-create-btn" · part console-action-btn ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_workspace_create_btn = memo(
+  function Node_console_layout_shell__shell_workspace_create_btn() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const cond_0 = (useDerive_shell_view() as any)?.['canWrite']
+    const genRef_press = useRef(0)
+    const store_forms = useStore_forms()
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_open_dialog({ dialog: 'createWsOpen' }, { forms: store_forms })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:workspace.createBtn')}
+        ariaLabel={t('console:workspace.createBtn')}
+        variant={'ghost'}
+        tabIndex={0}
+        testId={'rail-create-workspace-btn'}
+        className={'console-menu-item px-2.5 justify-start w-full'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/** Node "console-layout-shell__shell-tenant-sep" · part shadcn:separator · pages/console-layout.json */
+const Node_console_layout_shell__shell_tenant_sep = memo(
+  function Node_console_layout_shell__shell_tenant_sep() {
+    return <Part_shadcn_separator orientation={'horizontal'} className={'console-menu-sep my-1'} />
+  }
+)
+
+/** Node "console-layout-shell__shell-tenant-nav-sec" · part shadcn:text · pages/console-layout.json */
+const Node_console_layout_shell__shell_tenant_nav_sec = memo(
+  function Node_console_layout_shell__shell_tenant_nav_sec() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text
+        text={t('console:nav.tenantSettings')}
+        className={'console-menu-sec px-2.5 pt-2 pb-1 text-xs font-medium text-[var(--text-3)]'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-tenant-page-item" · part console-action-btn ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_tenant_page_item = memo(
+  function Node_console_layout_shell__shell_tenant_page_item(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_label = (item as any)?.['label']
+    const genRef_press = useRef(0)
+    const onPress = useCallback(
+      async (detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_navigate({ path: (item as any)?.['href'] })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          await run_close_menus(detail)
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    return (
+      <Part_console_action_btn
+        variant={'ghost'}
+        tabIndex={0}
+        label={bind_label}
+        className={'console-menu-item px-2.5 justify-start w-full'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-tenant-pages-list" · part shadcn:stack ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_tenant_pages_list = memo(
+  function Node_console_layout_shell__shell_tenant_pages_list() {
+    const tplRows = (useDerive_shell_nav_view() as any)?.['tenantPages']
+    return (
+      <Part_shadcn_stack gap={'0'}>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_console_layout_shell__shell_tenant_page_item
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-tenant-menu-card" · part shadcn:stack ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_tenant_menu_card = memo(
+  function Node_console_layout_shell__shell_tenant_menu_card() {
+    return (
+      <Part_shadcn_stack gap={'0'} className={'console-menu-card console-tenant-menu-card'}>
+        <Node_console_layout_shell__shell_tenant_switch_sec />
+        <Node_console_layout_shell__shell_workspace_empty />
+        <Node_console_layout_shell__shell_tenant_list />
+        <Node_console_layout_shell__shell_workspace_create_btn />
+        <Node_console_layout_shell__shell_tenant_sep />
+        <Node_console_layout_shell__shell_tenant_nav_sec />
+        <Node_console_layout_shell__shell_tenant_pages_list />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-tenant-orgs-sep" · part shadcn:separator ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_tenant_orgs_sep = memo(
+  function Node_console_layout_shell__shell_tenant_orgs_sep() {
+    return <Part_shadcn_separator orientation={'horizontal'} className={'console-menu-sep my-1'} />
+  }
+)
+
+/** Node "console-layout-shell__shell-tenant-orgs-sec" · part shadcn:text · pages/console-layout.json */
+const Node_console_layout_shell__shell_tenant_orgs_sec = memo(
+  function Node_console_layout_shell__shell_tenant_orgs_sec() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text
+        text={t('console:tenant.switchAction')}
+        className={'console-menu-sec px-2.5 pt-2 pb-1 text-xs font-medium text-[var(--text-3)]'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-tenant-menu-row" · part console-action-btn ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_tenant_menu_row = memo(
+  function Node_console_layout_shell__shell_tenant_menu_row(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_label = (item as any)?.['menuLabel']
+    const bind_ariaLabel = (item as any)?.['name']
+    const genRef_press = useRef(0)
+    const onPress = useCallback(
+      async (detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_navigate({ path: (item as any)?.['href'] })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          await run_close_menus(detail)
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    return (
+      <Part_console_action_btn
+        variant={'ghost'}
+        size={'sm'}
+        label={bind_label}
+        ariaLabel={bind_ariaLabel}
+        className={'console-menu-item px-2.5 justify-start w-full'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-tenant-menu-list" · part shadcn:stack ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_tenant_menu_list = memo(
+  function Node_console_layout_shell__shell_tenant_menu_list() {
+    const tplRows = (useDerive_shell_nav_view() as any)?.['tenantMenuItems']
+    return (
+      <Part_shadcn_stack gap={'1'}>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_console_layout_shell__shell_tenant_menu_row
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-tenant-menu-wrap" · part shadcn:stack ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_tenant_menu_wrap = memo(
+  function Node_console_layout_shell__shell_tenant_menu_wrap() {
+    const t = useT(i18n)
+    const obsRef = useRef<HTMLDivElement | null>(null)
+    const cond_0 = useSelect(store_ui, sel_ui_tenantMenuOpen)
+    const behaviorOpen = Boolean(useSelect(store_ui, sel_ui_tenantMenuOpen))
+    const onBehaviorDismiss = useCallback(async (detail?: unknown) => {
+      try {
+        await run_close_menus(detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    useNodeBehavior(obsRef, {
+      id: 'console-layout-shell__shell-tenant-menu-wrap',
+      open: cond_0 && behaviorOpen,
+      escDismiss: true,
+      outsideDismiss: true,
+      focusTrap: false,
+      returnFocus: false,
+      onDismiss: onBehaviorDismiss
+    })
+    const attr_aria_expanded = useSelect(store_ui, sel_ui_tenantMenuOpen)
+    const attr_aria_label = t('console:workspace.switchLabel')
+    const attrs = useMemo(
+      () => ({ 'aria-expanded': attr_aria_expanded, role: 'menu', 'aria-label': attr_aria_label }),
+      [attr_aria_expanded, attr_aria_label]
+    )
+    if (!cond_0) return null
+    return (
+      <div ref={obsRef} style={{ display: 'contents' }}>
+        <Part_shadcn_stack
+          gap={'0'}
+          testId={'workspace-switcher-menu'}
+          attrs={attrs}
+          className={
+            'console-tenant-menu-pop absolute left-0 right-0 top-full mt-1 z-[60] p-2 max-h-[70vh] overflow-y-auto bg-[var(--surface)] border border-[var(--line)] rounded-[var(--r-panel)] shadow-2xl'
+          }
+        >
+          <Node_console_layout_shell__shell_tenant_menu_card />
+          <Node_console_layout_shell__shell_tenant_orgs_sep />
+          <Node_console_layout_shell__shell_tenant_orgs_sec />
+          <Node_console_layout_shell__shell_tenant_menu_list />
+        </Part_shadcn_stack>
+      </div>
+    )
+  }
+)
+
+/**
  * Node "console-layout-shell__shell-rail-tree-tenant" · part shadcn:stack ·
  * pages/console-layout.json
  */
 const Node_console_layout_shell__shell_rail_tree_tenant = memo(
   function Node_console_layout_shell__shell_rail_tree_tenant() {
     return (
-      <Part_shadcn_stack gap={'0'} className={'ts-tenant-wrap'}>
+      <Part_shadcn_stack gap={'0'} className={'ts-tenant-wrap relative'}>
         <Node_console_layout_shell__shell_rail_tree_tenant_switch />
+        <Node_console_layout_shell__shell_tenant_menu_wrap />
       </Part_shadcn_stack>
     )
   }
@@ -269,7 +668,11 @@ const Node_console_layout_shell__shell_rail_tree = memo(
       [attr_aria_label]
     )
     return (
-      <Part_shadcn_stack gap={'0'} attrs={attrs} className={'ts-rail ts-rail-compact'}>
+      <Part_shadcn_stack
+        gap={'0'}
+        attrs={attrs}
+        className={'ts-rail ts-rail-compact !overflow-visible'}
+      >
         <Node_console_layout_shell__shell_rail_tree_brand />
         <Node_console_layout_shell__shell_rail_tree_tenant />
       </Part_shadcn_stack>
@@ -785,368 +1188,6 @@ const Node_console_layout_shell__shell_scoped_footer_wrap = memo(
   }
 )
 
-/**
- * Node "console-layout-shell__shell-tenant-switch-sec" · part shadcn:text ·
- * pages/console-layout.json
- */
-const Node_console_layout_shell__shell_tenant_switch_sec = memo(
-  function Node_console_layout_shell__shell_tenant_switch_sec() {
-    const t = useT(i18n)
-    return (
-      <Part_shadcn_text text={t('console:workspace.switchLabel')} className={'console-menu-sec'} />
-    )
-  }
-)
-
-/** Node "console-layout-shell__shell-workspace-empty" · part shadcn:text · pages/console-layout.json */
-const Node_console_layout_shell__shell_workspace_empty = memo(
-  function Node_console_layout_shell__shell_workspace_empty() {
-    const t = useT(i18n)
-    const cond_0 = (useDerive_shell_nav_view() as any)?.['hasNoWorkspaces']
-    if (!cond_0) return null
-    return (
-      <Part_shadcn_text text={t('console:workspace.emptyMenu')} className={'console-menu-empty'} />
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-tenant-item" · part console-action-btn ·
- * pages/console-layout.json
- */
-const Node_console_layout_shell__shell_tenant_item = memo(
-  function Node_console_layout_shell__shell_tenant_item(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const mountedRef = useRef(true)
-    useEffect(() => {
-      mountedRef.current = true
-      return () => {
-        mountedRef.current = false
-      }
-    }, [])
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const bind_label = (item as any)?.['name']
-    const genRef_press = useRef(0)
-    const onPress = useCallback(
-      async (detail?: unknown) => {
-        const __gen = ++genRef_press.current
-        try {
-          await run_navigate({ path: (item as any)?.['href'] })
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-          await run_close_menus(detail)
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [item, itemIndex]
-    )
-    return (
-      <Part_console_action_btn
-        variant={'ghost'}
-        tabIndex={0}
-        label={bind_label}
-        className={'console-menu-item'}
-        onPress={onPress}
-      />
-    )
-  }
-)
-
-/** Node "console-layout-shell__shell-tenant-list" · part shadcn:stack · pages/console-layout.json */
-const Node_console_layout_shell__shell_tenant_list = memo(
-  function Node_console_layout_shell__shell_tenant_list() {
-    const tplRows = (useDerive_shell_nav_view() as any)?.['workspaceMenuItems']
-    return (
-      <Part_shadcn_stack gap={'0'}>
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_console_layout_shell__shell_tenant_item
-            key={String((item as any)?.['id'] ?? itemIndex)}
-            item={item}
-            itemIndex={itemIndex}
-          />
-        ))}
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-workspace-create-btn" · part console-action-btn ·
- * pages/console-layout.json
- */
-const Node_console_layout_shell__shell_workspace_create_btn = memo(
-  function Node_console_layout_shell__shell_workspace_create_btn() {
-    const t = useT(i18n)
-    const mountedRef = useRef(true)
-    useEffect(() => {
-      mountedRef.current = true
-      return () => {
-        mountedRef.current = false
-      }
-    }, [])
-    const cond_0 = (useDerive_shell_view() as any)?.['canWrite']
-    const genRef_press = useRef(0)
-    const store_forms = useStore_forms()
-    const onPress = useCallback(
-      async (_detail?: unknown) => {
-        const __gen = ++genRef_press.current
-        try {
-          await run_open_dialog({ dialog: 'createWsOpen' }, { forms: store_forms })
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
-    )
-    if (!cond_0) return null
-    return (
-      <Part_console_action_btn
-        label={t('console:workspace.createBtn')}
-        ariaLabel={t('console:workspace.createBtn')}
-        variant={'ghost'}
-        tabIndex={0}
-        testId={'rail-create-workspace-btn'}
-        className={'console-menu-item'}
-        onPress={onPress}
-      />
-    )
-  }
-)
-
-/** Node "console-layout-shell__shell-tenant-sep" · part shadcn:separator · pages/console-layout.json */
-const Node_console_layout_shell__shell_tenant_sep = memo(
-  function Node_console_layout_shell__shell_tenant_sep() {
-    return <Part_shadcn_separator orientation={'horizontal'} className={'console-menu-sep'} />
-  }
-)
-
-/** Node "console-layout-shell__shell-tenant-nav-sec" · part shadcn:text · pages/console-layout.json */
-const Node_console_layout_shell__shell_tenant_nav_sec = memo(
-  function Node_console_layout_shell__shell_tenant_nav_sec() {
-    const t = useT(i18n)
-    return (
-      <Part_shadcn_text text={t('console:nav.tenantSettings')} className={'console-menu-sec'} />
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-tenant-page-item" · part console-action-btn ·
- * pages/console-layout.json
- */
-const Node_console_layout_shell__shell_tenant_page_item = memo(
-  function Node_console_layout_shell__shell_tenant_page_item(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const mountedRef = useRef(true)
-    useEffect(() => {
-      mountedRef.current = true
-      return () => {
-        mountedRef.current = false
-      }
-    }, [])
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const bind_label = (item as any)?.['label']
-    const genRef_press = useRef(0)
-    const onPress = useCallback(
-      async (detail?: unknown) => {
-        const __gen = ++genRef_press.current
-        try {
-          await run_navigate({ path: (item as any)?.['href'] })
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-          await run_close_menus(detail)
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [item, itemIndex]
-    )
-    return (
-      <Part_console_action_btn
-        variant={'ghost'}
-        tabIndex={0}
-        label={bind_label}
-        className={'console-menu-item'}
-        onPress={onPress}
-      />
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-tenant-pages-list" · part shadcn:stack ·
- * pages/console-layout.json
- */
-const Node_console_layout_shell__shell_tenant_pages_list = memo(
-  function Node_console_layout_shell__shell_tenant_pages_list() {
-    const tplRows = (useDerive_shell_nav_view() as any)?.['tenantPages']
-    return (
-      <Part_shadcn_stack gap={'0'}>
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_console_layout_shell__shell_tenant_page_item
-            key={String((item as any)?.['id'] ?? itemIndex)}
-            item={item}
-            itemIndex={itemIndex}
-          />
-        ))}
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-tenant-menu-card" · part shadcn:stack ·
- * pages/console-layout.json
- */
-const Node_console_layout_shell__shell_tenant_menu_card = memo(
-  function Node_console_layout_shell__shell_tenant_menu_card() {
-    return (
-      <Part_shadcn_stack gap={'0'} className={'console-menu-card console-tenant-menu-card'}>
-        <Node_console_layout_shell__shell_tenant_switch_sec />
-        <Node_console_layout_shell__shell_workspace_empty />
-        <Node_console_layout_shell__shell_tenant_list />
-        <Node_console_layout_shell__shell_workspace_create_btn />
-        <Node_console_layout_shell__shell_tenant_sep />
-        <Node_console_layout_shell__shell_tenant_nav_sec />
-        <Node_console_layout_shell__shell_tenant_pages_list />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-tenant-menu-row" · part console-action-btn ·
- * pages/console-layout.json
- */
-const Node_console_layout_shell__shell_tenant_menu_row = memo(
-  function Node_console_layout_shell__shell_tenant_menu_row(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const mountedRef = useRef(true)
-    useEffect(() => {
-      mountedRef.current = true
-      return () => {
-        mountedRef.current = false
-      }
-    }, [])
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const bind_label = (item as any)?.['menuLabel']
-    const bind_ariaLabel = (item as any)?.['name']
-    const genRef_press = useRef(0)
-    const onPress = useCallback(
-      async (detail?: unknown) => {
-        const __gen = ++genRef_press.current
-        try {
-          await run_navigate({ path: (item as any)?.['href'] })
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-          await run_close_menus(detail)
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [item, itemIndex]
-    )
-    return (
-      <Part_console_action_btn
-        variant={'ghost'}
-        size={'sm'}
-        label={bind_label}
-        ariaLabel={bind_ariaLabel}
-        className={'v2-rail-nav-btn'}
-        onPress={onPress}
-      />
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-tenant-menu-list" · part shadcn:stack ·
- * pages/console-layout.json
- */
-const Node_console_layout_shell__shell_tenant_menu_list = memo(
-  function Node_console_layout_shell__shell_tenant_menu_list() {
-    const tplRows = (useDerive_shell_nav_view() as any)?.['tenantMenuItems']
-    return (
-      <Part_shadcn_stack gap={'1'}>
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_console_layout_shell__shell_tenant_menu_row
-            key={String((item as any)?.['id'] ?? itemIndex)}
-            item={item}
-            itemIndex={itemIndex}
-          />
-        ))}
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "console-layout-shell__shell-tenant-menu-wrap" · part shadcn:stack ·
- * pages/console-layout.json
- */
-const Node_console_layout_shell__shell_tenant_menu_wrap = memo(
-  function Node_console_layout_shell__shell_tenant_menu_wrap() {
-    const t = useT(i18n)
-    const obsRef = useRef<HTMLDivElement | null>(null)
-    const cond_0 = useSelect(store_ui, sel_ui_tenantMenuOpen)
-    const behaviorOpen = Boolean(useSelect(store_ui, sel_ui_tenantMenuOpen))
-    const onBehaviorDismiss = useCallback(async (detail?: unknown) => {
-      try {
-        await run_close_menus(detail)
-      } catch (__unhandled) {
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
-    useNodeBehavior(obsRef, {
-      id: 'console-layout-shell__shell-tenant-menu-wrap',
-      open: cond_0 && behaviorOpen,
-      escDismiss: true,
-      outsideDismiss: true,
-      focusTrap: false,
-      returnFocus: false,
-      onDismiss: onBehaviorDismiss
-    })
-    const attr_aria_expanded = useSelect(store_ui, sel_ui_tenantMenuOpen)
-    const attr_aria_label = t('console:workspace.switchLabel')
-    const attrs = useMemo(
-      () => ({ 'aria-expanded': attr_aria_expanded, role: 'menu', 'aria-label': attr_aria_label }),
-      [attr_aria_expanded, attr_aria_label]
-    )
-    if (!cond_0) return null
-    return (
-      <div ref={obsRef} style={{ display: 'contents' }}>
-        <Part_shadcn_stack
-          gap={'0'}
-          testId={'workspace-switcher-menu'}
-          attrs={attrs}
-          className={'console-tenant-menu-pop'}
-        >
-          <Node_console_layout_shell__shell_tenant_menu_card />
-          <Node_console_layout_shell__shell_tenant_menu_list />
-        </Part_shadcn_stack>
-      </div>
-    )
-  }
-)
-
 /** Node "console-layout-shell__shell-rail-wrap" · part shadcn:stack · pages/console-layout.json */
 const Node_console_layout_shell__shell_rail_wrap = memo(
   function Node_console_layout_shell__shell_rail_wrap() {
@@ -1178,7 +1219,6 @@ const Node_console_layout_shell__shell_rail_wrap = memo(
         <Node_console_layout_shell__shell_scoped_secondary_wrap />
         <Node_console_layout_shell__shell_domain_nav_wrap />
         <Node_console_layout_shell__shell_scoped_footer_wrap />
-        <Node_console_layout_shell__shell_tenant_menu_wrap />
       </Part_shadcn_stack>
     )
   }
