@@ -73,7 +73,7 @@ describe('workspace presets', () => {
       { session: org.owner.session }
     )
     expect(saved.status).toBe(200)
-    expect(saved.body.preset.scope).toEqual({
+    expect((saved.body.preset as { readonly scope: unknown }).scope).toEqual({
       level: 'workspace',
       tenant: org.tenant,
       workspace: 'shop'
@@ -92,12 +92,16 @@ describe('workspace presets', () => {
       (listed.body.output.presets as readonly { readonly id: string }[]).map((p) => p.id)
     ).toContain('shop-brand')
     /** A project in the workspace starts from it; one in another workspace is refused. */
-    const created = await org.ok('org.createProject', { id: 'shopped', preset: 'shop-brand' })
+    const created = await org.ok('org.createProject', {
+      id: 'shopped',
+      title: 'Shopped',
+      preset: 'shop-brand'
+    })
     expect(created.project.preset).toEqual({ id: 'shop-brand', version: 1 })
     /** Refusal in `ops`. */
     const refused = await org.cmd(
       'org.createProject',
-      { idempotencyKey: 'k-ops-refused', id: 'opsed', preset: 'shop-brand' },
+      { idempotencyKey: 'k-ops-refused', id: 'opsed', title: 'Opsed', preset: 'shop-brand' },
       org.owner.session,
       'ops'
     )
@@ -119,8 +123,13 @@ describe('workspace presets', () => {
       })
       expect(answer.status, path).toBe(200)
     }
-    await org.ok('org.createProject', { id: 'in-shop', preset: 'brand' })
-    await org.ok('org.createProject', { id: 'in-ops', preset: 'brand' }, org.owner.session, 'ops')
+    await org.ok('org.createProject', { id: 'in-shop', title: 'In shop', preset: 'brand' })
+    await org.ok(
+      'org.createProject',
+      { id: 'in-ops', title: 'In ops', preset: 'brand' },
+      org.owner.session,
+      'ops'
+    )
     expect(await fileText(org, 'shop', 'in-shop', 'part.config.ts')).toContain("'chart-recharts'")
     expect(await fileText(org, 'ops', 'in-ops', 'part.config.ts')).not.toContain("'chart-recharts'")
   })
