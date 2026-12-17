@@ -1,33 +1,30 @@
 /**
- * Shadcn stepper step part (`shadcn:stepper-step`): one step inside a `shadcn:stepper`, purely
- * presentational. Metadata gives it its number, label, `state` and `disabled`; the step shows a
- * check mark while complete, carries `aria-current="step"` while current, and reports `press` only
- * when it is neither disabled nor current. The connector after the last step is hidden by CSS.
+ * Shadcn stepper step part (`shadcn:stepper-step`): one step in a `shadcn:stepper-list`. Its state
+ * (complete, current, upcoming) and lock come from the enclosing `shadcn:stepper`; every step after
+ * the first draws the connector from the previous step, filled once reached.
  */
 import { CheckIcon } from 'lucide-react'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
-
-/**
- * Position of the step in the flow, written to `data-state` for styling: `complete` before the
- * current step, `current` for it, `upcoming` after it.
- */
-const StepState = { complete: 'complete', current: 'current', upcoming: 'upcoming' } as const
-
-type StepState = keyof typeof StepState
+import {
+  StepState,
+  stepButtonId,
+  stepPanelId,
+  stepLocked,
+  stepStateOf,
+  useStepper
+} from '../../stepper-context.ts'
 
 /** Value of `aria-current` on the current step, as WAI-ARIA defines it for step indicators. */
 const ARIA_CURRENT_STEP = 'step'
 
 /** Props accepted by `ShadcnStepperStep`. */
 type IShadcnStepperStepProps = {
-  readonly index?: number
+  readonly step?: number
   readonly label?: string
   readonly description?: string
-  readonly state?: StepState
   readonly disabled?: boolean
   readonly testId?: string
-  readonly onPress?: () => void
 } & IRootProps
 
 export default definePart({
@@ -35,40 +32,35 @@ export default definePart({
   library: 'shadcn',
   component: 'ShadcnStepperStep',
   props: {
-    index: 'number',
+    step: 'number',
     label: 'string',
     description: 'string',
-    state: {
-      type: 'string',
-      options: ['complete', 'current', 'upcoming'],
-      optionLabels: {
-        complete: { zh: '已完成', en: 'Complete' },
-        current: { zh: '当前', en: 'Current' },
-        upcoming: { zh: '未开始', en: 'Upcoming' }
-      }
-    },
     disabled: 'boolean',
     className: 'string',
     testId: 'string'
   },
-  events: ['press'],
+  events: [],
   editor: {
-    preview: { parents: [{ part: 'shadcn:stepper', props: { ariaLabel: 'Steps' } }] },
+    preview: {
+      parents: [
+        { part: 'shadcn:stepper', props: { value: 2 } },
+        { part: 'shadcn:stepper-list', props: { ariaLabel: 'Steps' } }
+      ]
+    },
     category: 'navigation',
     title: { zh: '步骤项', en: 'Stepper step' },
     label: 'Stepper step',
     description: {
-      zh: '步骤条中的一步：显示序号或对勾，非当前且未禁用时点击上报 press',
-      en: 'One step of a stepper; shows its number or a check and reports press unless current or disabled.'
+      zh: '步骤栏中的一步：状态由所在步骤流程决定，并用连线接上前一步',
+      en: 'One step of a stepper list; its state comes from the stepper and a connector joins it to the previous step.'
     },
     examples: [
       {
-        index: 2,
+        step: 2,
         label: { zh: '名称', en: 'Name' },
         description: { zh: '项目标识', en: 'Project id' },
-        state: 'current',
         disabled: false,
-        className: 'min-w-32',
+        className: 'pr-1',
         testId: 'shadcn-stepper-step'
       }
     ],
@@ -76,39 +68,44 @@ export default definePart({
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
 
-/** State written to `data-state`; an unset or unknown state renders as upcoming. */
-function stateOf(props: IShadcnStepperStepProps): StepState {
-  return props.state !== undefined && Object.hasOwn(StepState, props.state)
-    ? props.state
-    : StepState.upcoming
-}
-
-/** Reports `press` unless the step is current; a disabled button never receives the click. */
-function pressStep(props: IShadcnStepperStepProps): void {
-  if (stateOf(props) !== StepState.current) props.onPress?.()
-}
-
-/** One step row: the step button (indicator and texts) followed by the connector line. */
+/** One step: connector from the previous step (not on step 1), then the step button. */
 export function ShadcnStepperStep(props: IShadcnStepperStepProps) {
-  /** Effective state of the step. */
-  const state = stateOf(props)
+  /** Enclosing stepper. */
+  const stepper = useStepper()
+  /** Number of this step. */
+  const step = props.step ?? 1
+  /** Position of this step relative to the current one. */
+  const state = stepStateOf(step, stepper.value)
   return (
-    <li
+    <div
+      role="listitem"
       data-slot="stepper-item"
       data-state={state}
-      className="group/step flex flex-1 items-center gap-2 last:flex-none group-data-[orientation=vertical]/stepper:flex-col group-data-[orientation=vertical]/stepper:items-start"
+      className={`group/step flex min-w-0 items-center ${step > 1 ? 'flex-1' : 'flex-none'} group-data-[orientation=vertical]/stepper:flex-col group-data-[orientation=vertical]/stepper:items-start`}
     >
+      {step > 1 ? (
+        <span
+          aria-hidden="true"
+          data-slot="stepper-separator"
+          data-state={step <= stepper.value ? StepState.complete : StepState.upcoming}
+          className="mx-2 h-px min-w-6 flex-1 bg-border transition-colors data-[state=complete]:bg-primary group-data-[orientation=vertical]/stepper:mx-0 group-data-[orientation=vertical]/stepper:ml-[1.125rem] group-data-[orientation=vertical]/stepper:h-5 group-data-[orientation=vertical]/stepper:w-px group-data-[orientation=vertical]/stepper:min-w-0 group-data-[orientation=vertical]/stepper:flex-none"
+        />
+      ) : null}
       <button
         type="button"
+        id={stepButtonId(stepper.baseId, step)}
+        aria-controls={stepPanelId(stepper.baseId, step)}
         data-slot="stepper-step"
         data-state={state}
         aria-current={state === StepState.current ? ARIA_CURRENT_STEP : undefined}
-        disabled={props.disabled === true}
-        className={`flex min-w-0 items-center gap-2 rounded-md p-1 text-left outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 enabled:cursor-pointer enabled:hover:bg-accent/50 disabled:cursor-not-allowed disabled:opacity-50 ${props.className ?? ''}`}
+        disabled={stepLocked(step, props.disabled === true, stepper)}
+        className={`flex shrink-0 items-center gap-2 rounded-md text-left outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 enabled:cursor-pointer disabled:cursor-not-allowed ${props.className ?? ''}`}
         style={props.style}
         {...(props.attrs as object)}
         {...testIdAttr(props.testId)}
-        onClick={() => pressStep(props)}
+        onClick={() => {
+          if (state !== StepState.current) stepper.select(step)
+        }}
       >
         <span
           data-slot="stepper-indicator"
@@ -120,29 +117,24 @@ export function ShadcnStepperStep(props: IShadcnStepperStepProps) {
             className="hidden size-4 group-data-[state=complete]/step:block"
           />
           <span data-slot="stepper-number" className="group-data-[state=complete]/step:hidden">
-            {props.index}
+            {step}
           </span>
         </span>
         <span className="flex min-w-0 flex-col">
           <span
             data-slot="stepper-label"
-            className="truncate text-sm font-medium text-muted-foreground group-data-[state=complete]/step:text-foreground group-data-[state=current]/step:text-foreground"
+            className="whitespace-nowrap text-sm font-medium text-muted-foreground group-data-[state=complete]/step:text-foreground group-data-[state=current]/step:text-foreground"
           >
             {props.label}
           </span>
           <span
             data-slot="stepper-description"
-            className="truncate text-xs text-muted-foreground empty:hidden"
+            className="whitespace-nowrap text-xs text-muted-foreground empty:hidden"
           >
             {props.description}
           </span>
         </span>
       </button>
-      <span
-        aria-hidden="true"
-        data-slot="stepper-separator"
-        className="h-px min-w-4 flex-1 bg-border group-last/step:hidden group-data-[state=complete]/step:bg-primary group-data-[orientation=vertical]/stepper:ml-4 group-data-[orientation=vertical]/stepper:h-6 group-data-[orientation=vertical]/stepper:w-px group-data-[orientation=vertical]/stepper:flex-none"
-      />
-    </li>
+    </div>
   )
 }
