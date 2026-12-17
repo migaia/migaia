@@ -1,4 +1,5 @@
 import { isPlatformId } from '@migaia/part-contract'
+import { readMonorepo } from '../toolchain-input.ts'
 import {
   GrantAccess,
   MailKind,
@@ -83,6 +84,14 @@ function workspaceSummary(
     id: record.id,
     title: record.title,
     ...(record.description === undefined ? {} : { description: record.description }),
+    ...(record.monorepo === undefined
+      ? {}
+      : {
+          monorepo: {
+            scope: record.monorepo.scope,
+            packageManager: record.monorepo.toolchain.packageManager ?? 'pnpm'
+          }
+        }),
     can
   }
 }
@@ -836,6 +845,8 @@ export class OrgCommands {
       throw new CatalogFailure(Code.commandInputInvalid, {
         extra: { issues: [{ path: 'id', message: IdentityText.workspaceIdInvalid }] }
       })
+    /** Checked monorepo settings, when the workspace is a monorepo root. */
+    const monorepo = input.monorepo === undefined ? undefined : readMonorepo(input.monorepo)
     if ((await this.#services.workspaces.get(context.tx, tenant, input.id)) !== undefined)
       throw new CatalogFailure(Code.workspaceExists)
     /** Dev-mode read-only guard: non-admin members of the Demo tenant cannot create workspaces. */
@@ -854,6 +865,7 @@ export class OrgCommands {
       id: input.id,
       title: input.title,
       ...(input.description === undefined ? {} : { description: input.description }),
+      ...(monorepo === undefined ? {} : { monorepo }),
       createdBy: context.principal.id,
       createdAt: context.now(),
       updatedAt: context.now(),

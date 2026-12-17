@@ -1,4 +1,5 @@
 import type { AuditCredential } from '@migaia/part-contract'
+import type { IWorkspaceMonorepo } from '../toolchain-input.ts'
 import type {
   GrantAccess,
   InviteStatus,
@@ -122,6 +123,8 @@ export type IWorkspaceRecord = {
   readonly createdAt: string
   readonly updatedAt: string
   readonly ruleSeverity?: Readonly<Record<string, 'error' | 'warning' | 'off'>>
+  /** Set when the workspace is a monorepo root; fixed when the workspace is created. */
+  readonly monorepo?: IWorkspaceMonorepo
   readonly version: number
 }
 

@@ -1,4 +1,5 @@
 import type { ICommandInput, IRuleSetting } from '@migaia/part-contract/commands'
+import { workspaceMonorepoOf } from '../toolchain-input.ts'
 import { emptyDraft } from '../drafts.ts'
 import { CatalogFailure, Code } from '../failure.ts'
 import { GovernanceService } from '../governance.ts'
@@ -233,7 +234,8 @@ export class ProjectCommands {
                 plugins: saved.defaultPlugins,
                 lightVars: saved.tailwind.lightVars,
                 darkVars: saved.tailwind.darkVars
-              }
+              },
+          (await workspaceMonorepoOf(context.tx, ref.tenant, ref.workspace))?.scope
         ),
         actor: context.principal.actor,
         now: context.now(),

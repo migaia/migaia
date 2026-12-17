@@ -16,19 +16,15 @@ import {
   type IGovernanceProjectHead
 } from './governance.ts'
 import { LinkCodeService } from './link-code.ts'
-import { readGitSettings, readRegistries } from './project-config-files.ts'
 import { findPreset } from './presets/index.ts'
 import { prefixOf, readProject, type IProjectRef } from './project-core.ts'
-import {
-  buildScaffoldTreeChanges,
-  isProjectPackageManager,
-  type IProjectScaffoldInput
-} from './project-starter.ts'
+import { buildScaffoldTreeChanges, type IProjectScaffoldInput } from './project-starter.ts'
 import { ProjectTreeStore, sha256Bytes, type ITreeChangeInput } from './project-tree/index.ts'
 import type { IProjectRecord } from './records.ts'
 import type { ScopeQueue } from './scope-queue.ts'
 import type { CatalogStore, ICatalogKv } from './store.ts'
 import { OrgText, StoreKey } from './text.ts'
+import { readToolchain, rejectRootOwned, workspaceMonorepoOf } from './toolchain-input.ts'
 import {
   inputIssue,
   ok,
@@ -719,6 +715,9 @@ export class GovernanceRoutes {
       payload.themeStrategy !== null && typeof payload.themeStrategy === 'object'
         ? (payload.themeStrategy as Record<string, unknown>)
         : undefined
+    /** Monorepo settings of the project's workspace, when it is a monorepo root. */
+    const monorepo = await workspaceMonorepoOf(this.#deps.store.kv, ref.tenant, ref.workspace)
+    if (monorepo !== undefined) rejectRootOwned(payload)
     const scaffoldInput: IProjectScaffoldInput = {
       ...(typeof payload.presetId === 'string' ? { presetId: payload.presetId } : {}),
       ...(typeof payload.packageScope === 'string' ? { packageScope: payload.packageScope } : {}),
@@ -754,7 +753,15 @@ export class GovernanceRoutes {
       ...(payload.projectOverrides !== null && typeof payload.projectOverrides === 'object'
         ? { projectOverrides: payload.projectOverrides as Readonly<Record<string, string>> }
         : {}),
-      ...readToolchain(payload)
+      ...(monorepo === undefined
+        ? readToolchain(payload)
+        : {
+            ...monorepo.toolchain,
+            monorepo: {
+              scope: monorepo.scope,
+              ...(monorepo.repository === undefined ? {} : { repository: monorepo.repository })
+            }
+          })
     }
     /** Committed revision and written paths. */
     const { rev, files } = await this.#deps.queue.run([prefix], () =>
@@ -905,76 +912,4 @@ export class GovernanceRoutes {
     )
     return ok({ output: { removed }, removed })
   }
-}
-
-/**
- * Toolchain choices of an `applyScaffold` payload: package manager, lint, format and path aliases.
- * Throws `COMMAND_INPUT_INVALID` for a package manager the platform does not offer or aliases that
- * are not string patterns to `./` targets.
- */
-function readToolchain(payload: Readonly<Record<string, unknown>>): Partial<IProjectScaffoldInput> {
-  if (payload.packageManager !== undefined && !isProjectPackageManager(payload.packageManager))
-    throw inputIssue('packageManager', OrgText.packageManagerInvalid)
-  /** Raw aliases. */
-  const aliases = payload.pathAliases
-  if (aliases !== undefined && !isPathAliasMap(aliases))
-    throw inputIssue('pathAliases', OrgText.pathAliasesInvalid)
-  return {
-    ...(payload.packageManager !== undefined ? { packageManager: payload.packageManager } : {}),
-    ...(typeof payload.lint === 'boolean' ? { lint: payload.lint } : {}),
-    ...(typeof payload.format === 'boolean' ? { format: payload.format } : {}),
-    ...(aliases !== undefined ? { pathAliases: aliases } : {}),
-    ...readBunTools(payload),
-    ...readProjectConfig(payload)
-  }
-}
-
-/**
- * Bun's formatter and type checker of a payload. Throws `COMMAND_INPUT_INVALID` for an unknown
- * tool, or for a bun tool in a project whose package manager is not bun.
- */
-function readBunTools(payload: Readonly<Record<string, unknown>>): Partial<IProjectScaffoldInput> {
-  const { formatter, typeChecker } = payload
-  if (formatter !== undefined && formatter !== 'oxfmt' && formatter !== 'bun')
-    throw inputIssue('formatter', OrgText.formatterInvalid)
-  if (typeChecker !== undefined && typeChecker !== 'tsc' && typeChecker !== 'bun')
-    throw inputIssue('typeChecker', OrgText.typeCheckerInvalid)
-  if (payload.packageManager !== 'bun' && (formatter === 'bun' || typeChecker === 'bun'))
-    throw inputIssue(formatter === 'bun' ? 'formatter' : 'typeChecker', OrgText.bunToolsNeedBun)
-  return {
-    ...(formatter !== undefined ? { formatter } : {}),
-    ...(typeChecker !== undefined ? { typeChecker } : {})
-  }
-}
-
-/**
- * Package registries and git settings of a payload. Throws `COMMAND_INPUT_INVALID` when either is
- * not what `.npmrc` or `.gitconfig` can safely hold.
- */
-function readProjectConfig(
-  payload: Readonly<Record<string, unknown>>
-): Partial<IProjectScaffoldInput> {
-  /** Read registries, when given. */
-  const registries =
-    payload.registries !== undefined ? readRegistries(payload.registries) : undefined
-  if (payload.registries !== undefined && registries === undefined)
-    throw inputIssue('registries', OrgText.registriesInvalid)
-  /** Read git settings, when given. */
-  const gitConfig = payload.gitConfig !== undefined ? readGitSettings(payload.gitConfig) : undefined
-  if (payload.gitConfig !== undefined && gitConfig === undefined)
-    throw inputIssue('gitConfig', OrgText.gitConfigInvalid)
-  return {
-    ...(registries !== undefined ? { registries } : {}),
-    ...(gitConfig !== undefined ? { gitConfig } : {})
-  }
-}
-
-/** Whether `value` maps non-empty patterns to targets inside the project (`./…`). */
-function isPathAliasMap(value: unknown): value is Readonly<Record<string, string>> {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) return false
-  for (const [pattern, target] of Object.entries(value)) {
-    if (pattern.trim() === '' || typeof target !== 'string') return false
-    if (!target.startsWith('./') || target.split('/').includes('..')) return false
-  }
-  return true
 }

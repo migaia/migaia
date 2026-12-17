@@ -11,6 +11,7 @@ import {
   ID,
   INVITE_INPUT,
   INVITE_SUMMARY,
+  MONOREPO_INPUT,
   MEMBER_ENTRY,
   MEMBERSHIP,
   NAME80,
@@ -268,8 +269,12 @@ export const orgTenantCommands = {
     kind: 'write',
     level: 'tenant',
     title: 'Create workspace',
-    description: 'Creates a workspace in the tenant.',
-    input: obj({ id: ID, title: NAME80, description: str(2000) }, ['id', 'title']),
+    description:
+      'Creates a workspace in the tenant; with `monorepo` it is the root of a monorepo whose projects are packages.',
+    input: obj({ id: ID, title: NAME80, description: str(2000), monorepo: MONOREPO_INPUT }, [
+      'id',
+      'title'
+    ]),
     output: WORKSPACE_OUT,
     requires: MEMBER,
     agent: false,

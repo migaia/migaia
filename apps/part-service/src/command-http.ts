@@ -125,6 +125,8 @@ export const ByteRouteId = {
   workspacePresetListCmd: 'workspacePresetListCmd',
   /** Console alias for creating workspace presets (`POST /t/:t/w/:w/cmd/preset.create`). */
   workspacePresetCreateCmd: 'workspacePresetCreateCmd',
+  /** Root files of a monorepo workspace (`GET /t/:tenant/w/:workspace/monorepo`). */
+  workspaceMonorepoRead: 'workspaceMonorepoRead',
   /**
    * Console command alias for listing builds (`POST
    * /t/:tenant/w/:workspace/cmd/delivery.listBuilds`).
@@ -523,6 +525,14 @@ const BYTE_ROUTES: readonly IByteRouteSpec[] = [
     accepts: WRITERS,
     access: { kind: 'tenant', role: 'admin' },
     commandAlias: true
+  },
+  {
+    id: 'workspaceMonorepoRead',
+    method: 'GET',
+    pattern: ['t', ':tenant', 'w', ':workspace', 'monorepo'],
+    accepts: TENANT_READERS,
+    access: { kind: 'workspace', access: 'read' },
+    readOnly: true
   },
   {
     id: 'workspacePresetList',

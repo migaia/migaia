@@ -145,10 +145,32 @@ export type IMemberEntry = {
   readonly access?: readonly GrantAccess[]
 }
 /** One workspace. */
+/**
+ * Monorepo settings of a workspace (`org.createWorkspace` `monorepo`): the npm scope of its
+ * packages and the root toolchain. Fixed once the workspace exists.
+ */
+export type IWorkspaceMonorepoInput = {
+  readonly scope: string
+  readonly packageManager: string
+  readonly lint?: boolean
+  readonly format?: boolean
+  readonly formatter?: string
+  readonly typeChecker?: string
+  readonly pathAliases?: readonly { readonly pattern: string; readonly target: string }[]
+  readonly registries?: readonly {
+    readonly scope?: string
+    readonly url: string
+    readonly tokenEnv?: string
+  }[]
+  readonly gitConfig?: readonly { readonly key: string; readonly value: string }[]
+  readonly repository?: string
+}
 export type IWorkspaceSummary = {
   readonly id: string
   readonly title: string
   readonly description?: string
+  /** Set when the workspace is a monorepo root: its package scope and package manager. */
+  readonly monorepo?: { readonly scope: string; readonly packageManager: string }
   readonly can: { readonly read: boolean; readonly write: boolean; readonly admin: boolean }
 }
 /** Editor session after redeeming a ticket. */
@@ -523,7 +545,12 @@ export type ICommandTypes = {
   'auth.listPersonalTokens': { input: IPageInput; output: IPage<IPersonalTokenSummary> }
   'auth.revokePersonalToken': { input: IKey & { readonly id: string }; output: IRemoved }
   'org.createWorkspace': {
-    input: IKey & { readonly id: string; readonly title: string; readonly description?: string }
+    input: IKey & {
+      readonly id: string
+      readonly title: string
+      readonly description?: string
+      readonly monorepo?: IWorkspaceMonorepoInput
+    }
     output: { readonly workspace: IWorkspaceSummary }
   }
   'org.listWorkspaces': { input: IPageInput; output: IPage<IWorkspaceSummary> }

@@ -101,6 +101,7 @@ export type {
   ITreeChangeInput,
   ITreeChangeResult,
   IUser,
+  IWorkspaceMonorepoInput,
   IWorkspaceSummary
 } from './types.ts'
 export type { ITreeDiff } from '../platform/delivery.ts'

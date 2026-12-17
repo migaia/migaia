@@ -274,12 +274,34 @@ export const MEMBER_ENTRY: IJsonSchema = obj(
   },
   ['principal', 'kind', 'displayName']
 )
+/**
+ * Monorepo settings of a workspace, given once when it is created: the npm scope its packages carry
+ * and the root toolchain. The service checks the values (package manager, tools, registry
+ * addresses, git keys, alias targets); the schema fixes only the shape.
+ */
+export const MONOREPO_INPUT: IJsonSchema = obj(
+  {
+    scope: str(214, 1),
+    packageManager: str(20, 1),
+    lint: BOOL,
+    format: BOOL,
+    formatter: str(20, 1),
+    typeChecker: str(20, 1),
+    pathAliases: arr(obj({ pattern: str(200, 1), target: str(200, 1) }, ['pattern', 'target']), 20),
+    registries: arr(obj({ scope: str(214), url: str(2000, 1), tokenEnv: str(200) }, ['url']), 20),
+    gitConfig: arr(obj({ key: str(200, 1), value: str(2000) }, ['key', 'value']), 50),
+    repository: str(2000)
+  },
+  ['scope', 'packageManager']
+)
+
 /** `IWorkspaceSummary`. */
 export const WORKSPACE_SUMMARY: IJsonSchema = obj(
   {
     id: TEXT,
     title: TEXT,
     description: TEXT,
+    monorepo: obj({ scope: TEXT, packageManager: TEXT }, ['scope', 'packageManager']),
     can: obj({ read: BOOL, write: BOOL, admin: BOOL }, ['read', 'write', 'admin'])
   },
   ['id', 'title', 'can']

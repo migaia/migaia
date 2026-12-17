@@ -76,7 +76,7 @@ export function isProjectPackageManager(value: unknown): value is ProjectPackage
 }
 
 /** Node engine every new project requires, whatever its package manager. */
-const NODE_ENGINE = '>=22.0.0'
+export const NODE_ENGINE = '>=22.0.0'
 
 /** Oxlint and oxfmt versions written as dev dependencies; the platform's own lint and format. */
 const TOOL_VERSIONS = { oxlint: '^1.77.0', oxfmt: '^0.79.0' } as const
@@ -151,6 +151,12 @@ export type IProjectScaffoldInput = {
    * project imports through them in dev, build, checks and eject.
    */
   readonly pathAliases?: Readonly<Record<string, string>>
+  /**
+   * Set when the project is a package of a monorepo workspace: the workspace's npm scope and git
+   * repository. The package then leaves the package manager, the tool dependencies and the root
+   * config files to the workspace root, and its repository points at `packages/<project>`.
+   */
+  readonly monorepo?: { readonly scope: string; readonly repository?: string }
 }
 
 /**
@@ -181,19 +187,21 @@ export function buildScaffoldTreeChanges(
       : undefined
   /** Pinned package manager. */
   const manager = input.packageManager ?? 'pnpm'
+  /** Whether the project is a package whose root files live in its monorepo workspace. */
+  const inMonorepo = input.monorepo !== undefined
   /** Chosen lint, format and type-check tools. */
   const tools: IProjectTools = {
     lint: input.lint ?? true,
     format: input.format ?? true,
     bunFormat: input.formatter === 'bun',
     bunCheck: input.typeChecker === 'bun',
-    gitInclude: (input.gitConfig?.length ?? 0) > 0
+    gitInclude: !inMonorepo && (input.gitConfig?.length ?? 0) > 0
   }
-  /** Clean npm scope (user-chosen scope or workspace slug, never raw random org id). */
-  const pkgScope = input.packageScope?.trim().replace(/^@+/, '') || ref.workspace.trim() || 'app'
+  /** Repository of the manifest: the workspace's, at the package folder, in a monorepo. */
+  const repository = repositoryOf(ref, input)
   /** Derived `package.json` manifest using published semver versions and user-chosen scope. */
   const pkgResult = deriveProjectPackageManifest({
-    packageName: `@${pkgScope}/${ref.project}`,
+    packageName: packageNameOf(ref, input),
     version: '0.1.0',
     projectKind: input.projectKind === 'library' ? 'library' : 'app',
     presetId: input.presetId ?? 'admin',
@@ -201,16 +209,16 @@ export function buildScaffoldTreeChanges(
     themeStrategy,
     private: input.private ?? input.projectKind !== 'library',
     sideEffects: input.sideEffects ?? ['*.css'],
-    ...(input.repository && input.repository.trim().length > 0
-      ? { repository: { type: 'git', url: input.repository.trim() } }
-      : {}),
+    ...(repository !== undefined ? { repository } : {}),
     customScripts: {
       sync: 'partom pull',
       ...input.customScripts
     },
     packageManager: ProjectPackageManager[manager].pin,
-    engines: { node: NODE_ENGINE, [manager]: ProjectPackageManager[manager].engine },
-    extraDevDependencies: toolDevDependencies(tools),
+    engines: inMonorepo
+      ? { node: NODE_ENGINE }
+      : { node: NODE_ENGINE, [manager]: ProjectPackageManager[manager].engine },
+    extraDevDependencies: inMonorepo ? {} : toolDevDependencies(tools),
     orgOverrides: [...DEFAULT_ORG_OVERRIDES],
     ...(projectOverrideRules !== undefined ? { projectOverrides: projectOverrideRules } : {})
   })
@@ -235,7 +243,7 @@ export function buildScaffoldTreeChanges(
           ...(pkgResult.exports ? { exports: pkgResult.exports } : {}),
           ...(pkgResult.files ? { files: pkgResult.files } : {}),
           engines: pkgResult.engines,
-          packageManager: pkgResult.packageManager,
+          ...(inMonorepo ? {} : { packageManager: pkgResult.packageManager }),
           scripts: toolScripts(pkgResult.scripts, tools),
           dependencies: pkgResult.dependencies,
           devDependencies: pkgResult.devDependencies,
@@ -256,6 +264,46 @@ export function buildScaffoldTreeChanges(
       exclude: ['node_modules', 'dist']
     })
   ]
+  if (!inMonorepo) out.push(...rootConfigFiles(tools, input))
+  for (const [cssFile, cssContent] of Object.entries(themeCssEntries)) {
+    out.push(treeFile(`themes/${cssFile}`, `${cssContent}\n`))
+  }
+  return out
+}
+
+/**
+ * Package name of the project: `@<workspace scope>/<project>` in a monorepo; else the project's own
+ * scope when it names one, or its id alone, since an app outside a monorepo shares no prefix.
+ */
+function packageNameOf(
+  ref: IProjectRef,
+  input: Pick<IProjectScaffoldInput, 'monorepo' | 'packageScope'>
+): string {
+  /** Scope without its `@`. */
+  const scope = (input.monorepo?.scope ?? input.packageScope ?? '').trim().replace(/^@+/, '')
+  return scope === '' ? ref.project : `@${scope}/${ref.project}`
+}
+
+/** Git repository of the manifest; in a monorepo the workspace's, at `packages/<project>`. */
+function repositoryOf(ref: IProjectRef, input: IProjectScaffoldInput) {
+  /** Repository address. */
+  const url = (input.monorepo === undefined ? input.repository : input.monorepo.repository)?.trim()
+  if (url === undefined || url === '') return undefined
+  return input.monorepo === undefined
+    ? { type: 'git' as const, url }
+    : { type: 'git' as const, url, directory: `packages/${ref.project}` }
+}
+
+/**
+ * Config files that sit at the root of a repository: lint and format configs, `.npmrc` and
+ * `.gitconfig`. A standalone project carries them; a monorepo root renders them for its packages.
+ */
+export function rootConfigFiles(
+  tools: IProjectTools,
+  input: Pick<IProjectScaffoldInput, 'registries' | 'gitConfig'>
+): readonly ITreeChangeInput[] {
+  /** Files to write. */
+  const out: ITreeChangeInput[] = []
   if (tools.lint) out.push(jsonFile('.oxlintrc.json', OXLINT_CONFIG))
   if (tools.format && !tools.bunFormat) out.push(jsonFile('.oxfmtrc.json', OXFMT_CONFIG))
   if (tools.format && tools.bunFormat) out.push(treeFile('bunfig.toml', BUNFIG_FMT))
@@ -263,9 +311,6 @@ export function buildScaffoldTreeChanges(
     out.push(treeFile('.npmrc', renderNpmrc(input.registries)))
   if (input.gitConfig !== undefined && input.gitConfig.length > 0)
     out.push(treeFile('.gitconfig', renderGitConfig(input.gitConfig)))
-  for (const [cssFile, cssContent] of Object.entries(themeCssEntries)) {
-    out.push(treeFile(`themes/${cssFile}`, `${cssContent}\n`))
-  }
   return out
 }
 
@@ -275,7 +320,7 @@ function jsonFile(path: string, value: unknown): ITreeChangeInput {
 }
 
 /** Tool choices of a scaffold, as they shape `package.json` and the config files. */
-type IProjectTools = {
+export type IProjectTools = {
   /** Oxlint and its `lint` script. */
   readonly lint: boolean
   /** A formatter and its `fmt` script. */
@@ -289,7 +334,7 @@ type IProjectTools = {
 }
 
 /** Dev dependencies of the chosen lint and format tools; bun's own tools need none. */
-function toolDevDependencies(tools: IProjectTools): Record<string, string> {
+export function toolDevDependencies(tools: IProjectTools): Record<string, string> {
   return {
     ...(tools.lint ? { oxlint: TOOL_VERSIONS.oxlint } : {}),
     ...(tools.format && !tools.bunFormat ? { oxfmt: TOOL_VERSIONS.oxfmt } : {})
@@ -386,14 +431,17 @@ export type IStarterPreset = {
 /**
  * Builds a valid, zero-strict-diagnostic starter Tianshu project tree for `ref` using `title`,
  * `preset` (`admin`, `landing`, `blank`, `tianshu-web`, or a saved preset id), and inherited
- * governance assets. A saved preset starts from the admin starter with `custom` laid over it.
+ * governance assets. A saved preset starts from the admin starter with `custom` laid over it. The
+ * package is named `@<scope>/<project>` when the workspace is a monorepo with `scope`, else by the
+ * project id alone; the scaffold step may set a standalone project's own scope later.
  */
 export function buildStarterTreeChanges(
   ref: IProjectRef,
   title: string,
   preset: string,
   inheritedAssets: readonly IResolvedProjectAssetFile[] = [],
-  custom?: IStarterPreset
+  custom?: IStarterPreset,
+  scope?: string
 ): readonly ITreeChangeInput[] {
   /** Starter kind; a saved preset starts from the admin starter. */
   const normalizedPreset = BUILT_IN_PRESETS.get(preset) ?? 'admin'
@@ -416,14 +464,12 @@ export function buildStarterTreeChanges(
     tokenCss: 'token.css' as const,
     importTokensInEntry: true
   }
-  /** Clean npm scope derived from the workspace slug (never a raw random org id). */
-  const pkgScope = ref.workspace.trim() || 'app'
   /**
    * Derived `package.json` manifest from the chosen preset (no `workspace:*`, no `esbuild`
    * override).
    */
   const pkgResult = deriveProjectPackageManifest({
-    packageName: `@${pkgScope}/${ref.project}`,
+    packageName: packageNameOf(ref, scope === undefined ? {} : { monorepo: { scope } }),
     version: '0.1.0',
     projectKind: 'app',
     presetId: normalizedPreset,

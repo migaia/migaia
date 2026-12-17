@@ -546,6 +546,16 @@ export const OrgText = {
    */
   gitConfigInvalid:
     'gitConfig keys must be section.name or section.subsection.name, values one line',
+  /**
+   * Input issue message when a monorepo workspace names an npm scope npm would refuse; every
+   * package name of the workspace starts with it.
+   */
+  monorepoScopeInvalid: 'monorepo scope must be a lowercase npm scope such as acme',
+  /**
+   * Input issue message when the scaffold of a monorepo package sets something the workspace root
+   * owns (package scope, package manager, tools, aliases, registries, git settings, repository).
+   */
+  monorepoOwned: 'this setting belongs to the monorepo workspace and cannot be set per package',
   /** Note issue message of a missing required title. */
   titleRequired: 'this command requires a title',
   /** Annotation issue message when text and tags are both empty. */

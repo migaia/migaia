@@ -1,4 +1,6 @@
 import { isPlatformId, type AuditAction, type IAuditTarget } from '@migaia/part-contract'
+import { renderMonorepoRoot } from './monorepo-root.ts'
+import { workspaceMonorepoOf } from './toolchain-input.ts'
 import type { AuditTrail, IAuditFilter } from './audit.ts'
 import { DeliveryBuildService } from './build/index.ts'
 import { renderPublishedAppHtml } from './build/app-html.ts'
@@ -173,6 +175,7 @@ export class ProjectBytes {
       presetListCmd: (c) => this.#presetList(c, true),
       presetCreateCmd: (c) => this.#presetCreate(c, true),
       workspacePresetList: (c) => this.#presetList(c, false),
+      workspaceMonorepoRead: (c) => this.#monorepoRead(c),
       workspacePresetCreate: (c) => this.#presetCreate(c, false),
       workspacePresetListCmd: (c) => this.#presetList(c, true),
       workspacePresetCreateCmd: (c) => this.#presetCreate(c, true),
@@ -1334,6 +1337,21 @@ export class ProjectBytes {
       workspace: resolved.library.ref.workspace,
       ...resolved.tree
     })
+  }
+
+  /**
+   * `GET /t/:t/w/:w/monorepo`: the workspace's monorepo scope and the root files rendered from its
+   * settings; `monorepo: null` and no files when the workspace is not a monorepo root.
+   */
+  async #monorepoRead(context: IByteContext): Promise<Response> {
+    /** Stored monorepo settings. */
+    const monorepo = await workspaceMonorepoOf(
+      this.#options.store.kv,
+      context.params.tenant as string,
+      context.params.workspace as string
+    )
+    if (monorepo === undefined) return ok({ monorepo: null, files: [] })
+    return ok({ monorepo, files: renderMonorepoRoot(monorepo) })
   }
 
   /**
