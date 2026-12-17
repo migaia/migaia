@@ -79,6 +79,8 @@ export function leafCrumb(
 ): { readonly id: string; readonly label: string } | undefined {
   if (path.endsWith('/members')) return { id: 'members', label: tConsole(locale, 'nav.members') }
   if (path.endsWith('/presets')) return { id: 'presets', label: tConsole(locale, 'nav.presets') }
+  if (path.endsWith('/governance'))
+    return { id: 'governance', label: tConsole(locale, 'gov.title') }
   if (path.endsWith('/audit')) return { id: 'audit', label: tConsole(locale, 'nav.audit') }
   if (path.endsWith('/settings'))
     return { id: 'settings', label: tConsole(locale, 'nav.tenantSettings') }

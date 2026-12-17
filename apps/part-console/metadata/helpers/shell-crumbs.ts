@@ -16,7 +16,8 @@ export function buildShellCrumbs(
   locale: string
 ): readonly ITianshuCrumb[] {
   const crumbs: ITianshuCrumb[] = []
-  const leaf = workspace === '' && project === '' ? leafCrumb(currentPath, locale) : undefined
+  /** Page of the tenant or workspace the path ends in (none on project pages). */
+  const leaf = project === '' ? leafCrumb(currentPath, locale) : undefined
   if (tenant !== '') {
     crumbs.push({
       id: 'tenant',
@@ -25,7 +26,7 @@ export function buildShellCrumbs(
       current: workspace === '' && project === '' && leaf === undefined
     })
   }
-  if (leaf !== undefined) {
+  if (leaf !== undefined && workspace === '') {
     crumbs.push({ id: leaf.id, label: leaf.label, current: true })
     return crumbs
   }
@@ -35,8 +36,9 @@ export function buildShellCrumbs(
       id: 'workspace',
       label: `${wsTitle} ▾`,
       href: wsHref,
-      current: project === ''
+      current: project === '' && leaf === undefined
     })
+    if (leaf !== undefined) crumbs.push({ id: leaf.id, label: leaf.label, current: true })
   }
   if (project !== '') {
     const pHref = `${tPrefix}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(project)}`
