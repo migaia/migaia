@@ -256,8 +256,11 @@ describe('no-seed click-only live journey (signup -> workspace -> project -> edi
     }
     const tenantPath = new URL(page.url()).pathname
 
-    /** 2. Create workspace via TianshuDialog (click-only). */
-    await page.locator('[data-testid="tenant-home-primary-btn"]').click()
+    /**
+     * 2. Start a project from the org home: with no workspace yet, "新建项目" first creates one, then
+     *    lands on it with the project wizard already open.
+     */
+    await page.locator('[data-testid="tenant-new-project-btn"]').click()
     await page.locator('[data-testid="create-workspace-dialog"]').waitFor({ state: 'visible' })
     await page.getByPlaceholder('例如：商城').fill('商城')
     await page.locator('[data-testid="create-workspace-dialog"] .ts-disclosure-btn').click()
@@ -265,11 +268,8 @@ describe('no-seed click-only live journey (signup -> workspace -> project -> edi
     await page.locator('[data-testid="create-workspace-submit-btn"]').click()
     await page.getByText('工作空间已创建').first().waitFor({ timeout: 10_000 })
 
-    /** 3. Click workspace in rail -> create project from preset via TianshuDialog on Workspace page. */
-    await page.reload({ waitUntil: 'networkidle' })
-    await page.getByRole('button', { name: '商城' }).first().click()
+    /** 3. The new workspace page opens with the project wizard; create a project from a preset. */
     await page.waitForURL((url) => url.pathname === `${tenantPath}/w/shop`, { timeout: 10_000 })
-    await page.locator('[data-testid="workspace-create-project-btn"]').click()
     await page.locator('[data-testid="create-project-dialog"]').waitFor({ state: 'visible' })
     await page.getByPlaceholder('例如：会员中心').fill('订单后台')
     await page.getByPlaceholder('例如：app-01').fill('orders')
@@ -277,6 +277,21 @@ describe('no-seed click-only live journey (signup -> workspace -> project -> edi
     await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="create-project-submit-btn"]').click()
     await page.getByText('项目已创建').first().waitFor({ timeout: 10_000 })
+
+    /** 3b. With a workspace present, "新建项目" on the org home asks which workspace to use. */
+    await page.goto(`${consoleUrl}${tenantPath}`, { waitUntil: 'networkidle' })
+    await page.locator('[data-testid="tenant-new-project-btn"]').click()
+    await page
+      .locator('[data-testid="pick-project-workspace-dialog"]')
+      .waitFor({ state: 'visible' })
+    await page
+      .locator('[data-testid="pick-project-workspace-dialog"]')
+      .getByRole('button', { name: '商城' })
+      .click()
+    await page.waitForURL((url) => url.pathname === `${tenantPath}/w/shop`, { timeout: 10_000 })
+    await page.locator('[data-testid="create-project-dialog"]').waitFor({ state: 'visible' })
+    await page.keyboard.press('Escape')
+    await page.locator('[data-testid="create-project-dialog"]').waitFor({ state: 'hidden' })
 
     /** 4. Open Project Home by clicking project card -> verify rich preset map & delivery pipeline. */
     await page.reload({ waitUntil: 'networkidle' })
