@@ -291,7 +291,7 @@ describe('built-in form state and submit', () => {
     expect(document.activeElement).toBe(root.container.querySelector('input'))
   })
 
-  it('resets to given values and on every new values record', async () => {
+  it('resets to given values and again only when their content changes', async () => {
     /** Runtime of the form. */
     const runtime = paymentForm('rs')
     /** Scope ref. */
@@ -318,6 +318,18 @@ describe('built-in form state and submit', () => {
       <ValuesNode scope={scopeOut.current as IFormScopeRef} values={loaded} reset={reset} />
     )
     expect(resets).toEqual([loaded])
+    /** Same content under a new identity, as a derive recomputes it. */
+    const recomputed = { note: 'loaded' }
+    await root.rerender(
+      <ValuesNode scope={scopeOut.current as IFormScopeRef} values={recomputed} reset={reset} />
+    )
+    expect(resets).toEqual([loaded])
+    /** Changed content. */
+    const reloaded = { note: 'reloaded' }
+    await root.rerender(
+      <ValuesNode scope={scopeOut.current as IFormScopeRef} values={reloaded} reset={reset} />
+    )
+    expect(resets).toEqual([loaded, reloaded])
   })
 })
 
