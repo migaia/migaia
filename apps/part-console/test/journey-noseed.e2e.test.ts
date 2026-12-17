@@ -257,14 +257,25 @@ describe('no-seed click-only live journey (signup -> workspace -> project -> edi
     const tenantPath = new URL(page.url()).pathname
 
     /**
-     * 2. Start a project from the org home. "新建项目" opens the project wizard itself; with no workspace
-     *    yet, its first step names the workspace the project goes into.
+     * 2. A project lives in a workspace: the org home offers no project entry, so create the workspace
+     *    first, then start the project inside it. The wizard has no workspace choice.
      */
-    await page.locator('[data-testid="tenant-new-project-btn"]').click()
+    expect(await page.locator('[data-testid="tenant-new-project-btn"]').count()).toBe(0)
+    await page.locator('[data-testid="tenant-home-primary-btn"]').click()
+    await page.getByPlaceholder('例如：商城').fill('商城')
+    await page.locator('[data-testid="create-workspace-dialog"] .ts-disclosure-btn').click()
+    await page.getByPlaceholder('例如：ws-01').fill('shop')
+    await page.locator('[data-testid="create-workspace-submit-btn"]').click()
+    await page.waitForURL((url) => url.pathname === `${tenantPath}/w/shop`, { timeout: 10_000 })
+    await page.locator('[data-testid="workspace-create-project-btn"]').click()
     /** The project wizard. */
     const wizard = page.locator('[data-testid="create-project-dialog"]')
     await wizard.waitFor({ state: 'visible' })
-    expect(await page.locator('[data-testid="create-workspace-dialog"]').count()).toBe(0)
+    expect(await wizard.locator('[data-testid="create-proj-workspace-select"]').count()).toBe(0)
+    /** An empty package scope will use the workspace, and the field says so. */
+    expect(await wizard.locator('input[name="newProjectScope"]').getAttribute('placeholder')).toBe(
+      '默认：shop'
+    )
     /** The stepper marks step 1 current and locks the steps ahead. */
     expect(
       await wizard.locator('[data-testid="wizard-step-1-btn"]').getAttribute('aria-current')
@@ -283,8 +294,6 @@ describe('no-seed click-only live journey (signup -> workspace -> project -> edi
     expect(await wizard.getByPlaceholder('例如：app-01').inputValue()).toBe('orders-admin')
     await wizard.getByPlaceholder('例如：会员中心').fill('订单后台')
     await wizard.getByPlaceholder('例如：app-01').fill('orders')
-    await wizard.getByPlaceholder('例如：商城').fill('商城')
-    await wizard.getByPlaceholder('例如：ws-01').fill('shop')
     /** Step 2: preset. */
     await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="wizard-step-2-pane"]').waitFor({ state: 'visible' })
@@ -343,16 +352,6 @@ describe('no-seed click-only live journey (signup -> workspace -> project -> edi
     expect(written.paths).not.toContain('.oxfmtrc.json')
     expect(written.tsconfig.compilerOptions).toMatchObject({ paths: { '@/*': ['./*'] } })
 
-    /** 3b. With a workspace present, the wizard opens on the org home with it selected. */
-    await page.goto(`${consoleUrl}${tenantPath}`, { waitUntil: 'networkidle' })
-    await page.locator('[data-testid="tenant-new-project-btn"]').click()
-    await wizard.waitFor({ state: 'visible' })
-    expect(
-      await wizard.locator('[data-testid="create-proj-workspace-select"]').innerText()
-    ).toContain('商城')
-    expect(await wizard.getByPlaceholder('例如：ws-01').count()).toBe(0)
-    await page.keyboard.press('Escape')
-    await wizard.waitFor({ state: 'hidden' })
     await page.goto(`${consoleUrl}${tenantPath}/w/shop`, { waitUntil: 'networkidle' })
 
     /** 4. Open Project Home by clicking project card -> verify rich preset map & delivery pipeline. */
