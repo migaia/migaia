@@ -1,0 +1,124 @@
+/**
+ * The new-project wizard sets a project's toolchain when it applies the scaffold: the package
+ * manager pinned in `package.json`, oxlint and oxfmt with their scripts, dev dependencies and config
+ * files, and the path aliases of `tsconfig.json`. Left out, each keeps its default; a package
+ * manager the platform does not offer is refused.
+ */
+import { afterEach, describe, expect, it } from 'vitest'
+import { PartCatalogErrorCode } from '../src/error-code.ts'
+import { codeOf, Org } from './org.ts'
+
+/** Open fixtures closed after each test. */
+const open: Org[] = []
+
+afterEach(async () => {
+  for (const org of open.splice(0)) await org.close()
+})
+
+/** Tree listing entry. */
+type ITreeEntry = { readonly path: string; readonly hash: string }
+
+/** Paths and blob hashes of project `project` in workspace `shop`. */
+async function treeOf(org: Org, project: string): Promise<readonly ITreeEntry[]> {
+  /** Tree listing. */
+  const tree = await org.h.request('GET', `/t/${org.tenant}/w/shop/p/${project}/tree`, undefined, {
+    session: org.owner.session
+  })
+  return tree.body.files as ITreeEntry[]
+}
+
+/** Parsed JSON file `path` of project `project`. */
+async function jsonOf(org: Org, project: string, path: string): Promise<Record<string, unknown>> {
+  /** Entry of the file. */
+  const entry = (await treeOf(org, project)).find((f) => f.path === path)
+  expect(entry, path).toBeDefined()
+  /** Blob answer. */
+  const blob = await org.h.request(
+    'GET',
+    `/t/${org.tenant}/w/shop/p/${project}/tree/blobs/${encodeURIComponent(entry?.hash ?? '')}`,
+    undefined,
+    { session: org.owner.session }
+  )
+  return JSON.parse(blob.text) as Record<string, unknown>
+}
+
+/** Creates project `id` and applies the scaffold with `toolchain` added to the console's input. */
+async function scaffold(org: Org, id: string, toolchain: Record<string, unknown>) {
+  await org.ok('org.createProject', { id, title: id, preset: 'admin' })
+  return org.h.request(
+    'POST',
+    `/t/${org.tenant}/w/shop/p/${id}/cmd/project.applyScaffold`,
+    {
+      input: {
+        presetId: 'admin',
+        projectKind: 'app',
+        themeStrategy: { mode: 'hybrid', entryCss: 'root.css' },
+        ...toolchain
+      }
+    },
+    { session: org.owner.session }
+  )
+}
+
+describe('project toolchain from the new-project wizard', () => {
+  it('pins the chosen package manager, keeps oxlint, drops oxfmt and writes the aliases', async () => {
+    /** Fixture with owner and workspace `shop`. */
+    const org = await Org.open()
+    open.push(org)
+    /** Scaffold answer. */
+    const answer = await scaffold(org, 'tooled', {
+      packageManager: 'bun',
+      lint: true,
+      format: false,
+      pathAliases: { '@/*': './*' }
+    })
+    expect(answer.status).toBe(200)
+    /** Written manifest. */
+    const pkg = await jsonOf(org, 'tooled', 'package.json')
+    expect(pkg.packageManager).toBe('bun@1.4.3')
+    expect(pkg.engines).toMatchObject({ bun: '>=1.4.3' })
+    expect(pkg.engines).not.toHaveProperty('pnpm')
+    expect(pkg.scripts).toHaveProperty('lint')
+    expect(pkg.scripts).not.toHaveProperty('fmt')
+    expect(pkg.devDependencies).toHaveProperty('oxlint')
+    expect(pkg.devDependencies).not.toHaveProperty('oxfmt')
+    /** Written file paths. */
+    const paths = (await treeOf(org, 'tooled')).map((f) => f.path)
+    expect(paths).toContain('.oxlintrc.json')
+    expect(paths).not.toContain('.oxfmtrc.json')
+    /** Written TypeScript config. */
+    const tsconfig = await jsonOf(org, 'tooled', 'tsconfig.json')
+    expect(tsconfig.compilerOptions).toMatchObject({ paths: { '@/*': ['./*'] } })
+  })
+
+  it('defaults to pnpm with oxlint, oxfmt and no aliases', async () => {
+    /** Fixture with owner and workspace `shop`. */
+    const org = await Org.open()
+    open.push(org)
+    expect((await scaffold(org, 'plain', {})).status).toBe(200)
+    /** Written manifest. */
+    const pkg = await jsonOf(org, 'plain', 'package.json')
+    expect(pkg.packageManager).toBe('pnpm@12.11.2')
+    expect(pkg.scripts).toMatchObject({ lint: expect.any(String), fmt: expect.any(String) })
+    expect(pkg.devDependencies).toMatchObject({
+      oxlint: expect.any(String),
+      oxfmt: expect.any(String)
+    })
+    /** Written file paths. */
+    const paths = (await treeOf(org, 'plain')).map((f) => f.path)
+    expect(paths).toEqual(expect.arrayContaining(['.oxlintrc.json', '.oxfmtrc.json']))
+    /** Written TypeScript config. */
+    const tsconfig = await jsonOf(org, 'plain', 'tsconfig.json')
+    expect(tsconfig.compilerOptions).not.toHaveProperty('paths')
+  })
+
+  it('refuses a package manager the platform does not offer', async () => {
+    /** Fixture with owner and workspace `shop`. */
+    const org = await Org.open()
+    open.push(org)
+    /** Answer for an unknown package manager. */
+    const answer = await scaffold(org, 'odd', { packageManager: 'cargo' })
+    expect(answer.status).toBe(422)
+    expect(codeOf(answer)).toBe(PartCatalogErrorCode.commandInputInvalid)
+  })
+})
