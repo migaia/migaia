@@ -65,7 +65,7 @@ describe('search trigger split', () => {
   it('offers only the glyphs metadata uses', () => {
     expect(iconPart.props.name).toEqual({
       type: 'string',
-      options: ['search', 'chevrons', 'close', 'undo', 'redo']
+      options: ['search', 'chevrons', 'close', 'undo', 'redo', 'info', 'plus', 'trash']
     })
     expect(
       ['undo', 'redo'].map((name) =>

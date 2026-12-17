@@ -34,7 +34,10 @@ export default definePart({
   marker: 'attrs',
   props: {
     label: 'string',
-    icon: { type: 'string', options: ['search', 'chevrons', 'close', 'undo', 'redo'] },
+    icon: {
+      type: 'string',
+      options: ['search', 'chevrons', 'close', 'undo', 'redo', 'info', 'plus', 'trash']
+    },
     variant: {
       type: 'string',
       options: ['default', 'outline', 'secondary', 'ghost', 'destructive', 'link'],

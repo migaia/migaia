@@ -18,7 +18,10 @@ export default definePart({
   library: 'shadcn',
   component: 'ShadcnIcon',
   props: {
-    name: { type: 'string', options: ['search', 'chevrons', 'close', 'undo', 'redo'] },
+    name: {
+      type: 'string',
+      options: ['search', 'chevrons', 'close', 'undo', 'redo', 'info', 'plus', 'trash']
+    },
     className: 'string',
     testId: 'string'
   },
