@@ -528,6 +528,24 @@ export const OrgText = {
   packageManagerInvalid: 'packageManager must be one of pnpm, npm, bun or aube',
   /** Input issue message when `project.applyScaffold` carries aliases that leave the project. */
   pathAliasesInvalid: 'pathAliases must map patterns to ./ targets inside the project',
+  /** Input issue message when `project.applyScaffold` names a formatter other than oxfmt or bun. */
+  formatterInvalid: 'formatter must be oxfmt or bun',
+  /** Input issue message when `project.applyScaffold` names a type checker other than tsc or bun. */
+  typeCheckerInvalid: 'typeChecker must be tsc or bun',
+  /** Input issue message when bun fmt or bun check is asked for a project that does not use bun. */
+  bunToolsNeedBun: 'bun fmt and bun check need packageManager bun',
+  /**
+   * Input issue message when `project.applyScaffold` carries registries that are not http(s)
+   * addresses, repeat a scope, or name a token that is not an environment variable name.
+   */
+  registriesInvalid:
+    'registries must be http(s) addresses, one per scope, with tokens given as environment variable names',
+  /**
+   * Input issue message when `project.applyScaffold` carries git settings without a section.name
+   * key.
+   */
+  gitConfigInvalid:
+    'gitConfig keys must be section.name or section.subsection.name, values one line',
   /** Note issue message of a missing required title. */
   titleRequired: 'this command requires a title',
   /** Annotation issue message when text and tags are both empty. */

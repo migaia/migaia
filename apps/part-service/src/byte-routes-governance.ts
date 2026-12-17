@@ -16,6 +16,7 @@ import {
   type IGovernanceProjectHead
 } from './governance.ts'
 import { LinkCodeService } from './link-code.ts'
+import { readGitSettings, readRegistries } from './project-config-files.ts'
 import { findPreset } from './presets/index.ts'
 import { prefixOf, readProject, type IProjectRef } from './project-core.ts'
 import {
@@ -922,7 +923,49 @@ function readToolchain(payload: Readonly<Record<string, unknown>>): Partial<IPro
     ...(payload.packageManager !== undefined ? { packageManager: payload.packageManager } : {}),
     ...(typeof payload.lint === 'boolean' ? { lint: payload.lint } : {}),
     ...(typeof payload.format === 'boolean' ? { format: payload.format } : {}),
-    ...(aliases !== undefined ? { pathAliases: aliases } : {})
+    ...(aliases !== undefined ? { pathAliases: aliases } : {}),
+    ...readBunTools(payload),
+    ...readProjectConfig(payload)
+  }
+}
+
+/**
+ * Bun's formatter and type checker of a payload. Throws `COMMAND_INPUT_INVALID` for an unknown
+ * tool, or for a bun tool in a project whose package manager is not bun.
+ */
+function readBunTools(payload: Readonly<Record<string, unknown>>): Partial<IProjectScaffoldInput> {
+  const { formatter, typeChecker } = payload
+  if (formatter !== undefined && formatter !== 'oxfmt' && formatter !== 'bun')
+    throw inputIssue('formatter', OrgText.formatterInvalid)
+  if (typeChecker !== undefined && typeChecker !== 'tsc' && typeChecker !== 'bun')
+    throw inputIssue('typeChecker', OrgText.typeCheckerInvalid)
+  if (payload.packageManager !== 'bun' && (formatter === 'bun' || typeChecker === 'bun'))
+    throw inputIssue(formatter === 'bun' ? 'formatter' : 'typeChecker', OrgText.bunToolsNeedBun)
+  return {
+    ...(formatter !== undefined ? { formatter } : {}),
+    ...(typeChecker !== undefined ? { typeChecker } : {})
+  }
+}
+
+/**
+ * Package registries and git settings of a payload. Throws `COMMAND_INPUT_INVALID` when either is
+ * not what `.npmrc` or `.gitconfig` can safely hold.
+ */
+function readProjectConfig(
+  payload: Readonly<Record<string, unknown>>
+): Partial<IProjectScaffoldInput> {
+  /** Read registries, when given. */
+  const registries =
+    payload.registries !== undefined ? readRegistries(payload.registries) : undefined
+  if (payload.registries !== undefined && registries === undefined)
+    throw inputIssue('registries', OrgText.registriesInvalid)
+  /** Read git settings, when given. */
+  const gitConfig = payload.gitConfig !== undefined ? readGitSettings(payload.gitConfig) : undefined
+  if (payload.gitConfig !== undefined && gitConfig === undefined)
+    throw inputIssue('gitConfig', OrgText.gitConfigInvalid)
+  return {
+    ...(registries !== undefined ? { registries } : {}),
+    ...(gitConfig !== undefined ? { gitConfig } : {})
   }
 }
 

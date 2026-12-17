@@ -188,13 +188,13 @@ describe('project toolchain from the new-project wizard', () => {
     /** Fixture with owner and workspace `shop`. */
     const org = await Org.open()
     open.push(org)
-    for (const registries of [
+    for (const [index, registries] of [
       [{ url: 'file:///etc' }],
       [{ scope: '@acme', url: 'https://npm.acme.dev/', tokenEnv: 'npm_abc123secret' }],
       [{ url: 'https://a.dev/' }, { url: 'https://b.dev/' }]
-    ]) {
+    ].entries()) {
       /** Answer for the bad registries. */
-      const answer = await scaffold(org, `bad-${open.length}-${registries.length}`, { registries })
+      const answer = await scaffold(org, `bad-${index}`, { registries })
       expect(answer.status, JSON.stringify(registries)).toBe(422)
       expect(codeOf(answer)).toBe(PartCatalogErrorCode.commandInputInvalid)
     }

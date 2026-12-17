@@ -13,6 +13,14 @@ import {
   starterConfigSource
 } from '@migaia/part-host'
 import type { IResolvedProjectAssetFile } from './governance.ts'
+import {
+  BUNFIG_FMT,
+  GIT_INCLUDE_SCRIPT,
+  renderGitConfig,
+  renderNpmrc,
+  type IProjectGitSetting,
+  type IProjectRegistry
+} from './project-config-files.ts'
 import type { IProjectRef } from './project-core.ts'
 import type { ITreeChangeInput } from './project-tree/index.ts'
 
@@ -56,7 +64,7 @@ const DEFAULT_ORG_OVERRIDES = [] as const
 export const ProjectPackageManager = {
   pnpm: { pin: 'pnpm@12.11.2', engine: '>=12.11.2' },
   npm: { pin: 'npm@11.13.0', engine: '>=11.13.0' },
-  bun: { pin: 'bun@1.4.3', engine: '>=1.4.3' },
+  bun: { pin: 'bun@1.4.4', engine: '>=1.4.4' },
   aube: { pin: 'aube@1.21.0', engine: '>=1.21.0' }
 } as const
 
@@ -128,8 +136,16 @@ export type IProjectScaffoldInput = {
   readonly packageManager?: ProjectPackageManager
   /** Whether the project lints with oxlint; true when left out. */
   readonly lint?: boolean
-  /** Whether the project formats with oxfmt; true when left out. */
+  /** Whether the project formats; true when left out. */
   readonly format?: boolean
+  /** Formatter when `format` is on: oxfmt, or for a bun project bun's built-in `bun fmt`. */
+  readonly formatter?: 'oxfmt' | 'bun'
+  /** Type checker of the `typecheck` script: tsc, or for a bun project `bun check`. */
+  readonly typeChecker?: 'tsc' | 'bun'
+  /** Package registries written to `.npmrc`. */
+  readonly registries?: readonly IProjectRegistry[]
+  /** Git settings written to `.gitconfig`, which a `prepare` script includes. */
+  readonly gitConfig?: readonly IProjectGitSetting[]
   /**
    * Path aliases of `tsconfig.json`, pattern to target (`{ '@/*': './*' }`); part-host resolves
    * project imports through them in dev, build, checks and eject.
@@ -165,9 +181,14 @@ export function buildScaffoldTreeChanges(
       : undefined
   /** Pinned package manager. */
   const manager = input.packageManager ?? 'pnpm'
-  /** Whether oxlint and oxfmt are part of the project. */
-  const lint = input.lint ?? true
-  const format = input.format ?? true
+  /** Chosen lint, format and type-check tools. */
+  const tools: IProjectTools = {
+    lint: input.lint ?? true,
+    format: input.format ?? true,
+    bunFormat: input.formatter === 'bun',
+    bunCheck: input.typeChecker === 'bun',
+    gitInclude: (input.gitConfig?.length ?? 0) > 0
+  }
   /** Clean npm scope (user-chosen scope or workspace slug, never raw random org id). */
   const pkgScope = input.packageScope?.trim().replace(/^@+/, '') || ref.workspace.trim() || 'app'
   /** Derived `package.json` manifest using published semver versions and user-chosen scope. */
@@ -189,7 +210,7 @@ export function buildScaffoldTreeChanges(
     },
     packageManager: ProjectPackageManager[manager].pin,
     engines: { node: NODE_ENGINE, [manager]: ProjectPackageManager[manager].engine },
-    extraDevDependencies: toolDevDependencies(lint, format),
+    extraDevDependencies: toolDevDependencies(tools),
     orgOverrides: [...DEFAULT_ORG_OVERRIDES],
     ...(projectOverrideRules !== undefined ? { projectOverrides: projectOverrideRules } : {})
   })
@@ -215,7 +236,7 @@ export function buildScaffoldTreeChanges(
           ...(pkgResult.files ? { files: pkgResult.files } : {}),
           engines: pkgResult.engines,
           packageManager: pkgResult.packageManager,
-          scripts: toolScripts(pkgResult.scripts, lint, format),
+          scripts: toolScripts(pkgResult.scripts, tools),
           dependencies: pkgResult.dependencies,
           devDependencies: pkgResult.devDependencies,
           ...(pkgResult.peerDependencies ? { peerDependencies: pkgResult.peerDependencies } : {}),
@@ -235,8 +256,13 @@ export function buildScaffoldTreeChanges(
       exclude: ['node_modules', 'dist']
     })
   ]
-  if (lint) out.push(jsonFile('.oxlintrc.json', OXLINT_CONFIG))
-  if (format) out.push(jsonFile('.oxfmtrc.json', OXFMT_CONFIG))
+  if (tools.lint) out.push(jsonFile('.oxlintrc.json', OXLINT_CONFIG))
+  if (tools.format && !tools.bunFormat) out.push(jsonFile('.oxfmtrc.json', OXFMT_CONFIG))
+  if (tools.format && tools.bunFormat) out.push(treeFile('bunfig.toml', BUNFIG_FMT))
+  if (input.registries !== undefined && input.registries.length > 0)
+    out.push(treeFile('.npmrc', renderNpmrc(input.registries)))
+  if (input.gitConfig !== undefined && input.gitConfig.length > 0)
+    out.push(treeFile('.gitconfig', renderGitConfig(input.gitConfig)))
   for (const [cssFile, cssContent] of Object.entries(themeCssEntries)) {
     out.push(treeFile(`themes/${cssFile}`, `${cssContent}\n`))
   }
@@ -248,24 +274,44 @@ function jsonFile(path: string, value: unknown): ITreeChangeInput {
   return treeFile(path, `${JSON.stringify(value, null, 2)}\n`)
 }
 
-/** Dev dependencies of the chosen lint and format tools. */
-function toolDevDependencies(lint: boolean, format: boolean): Record<string, string> {
+/** Tool choices of a scaffold, as they shape `package.json` and the config files. */
+type IProjectTools = {
+  /** Oxlint and its `lint` script. */
+  readonly lint: boolean
+  /** A formatter and its `fmt` script. */
+  readonly format: boolean
+  /** The formatter is `bun fmt` (config in `bunfig.toml`) instead of oxfmt. */
+  readonly bunFormat: boolean
+  /** The `typecheck` script runs `bun check` instead of tsc. */
+  readonly bunCheck: boolean
+  /** A `prepare` script includes the project's `.gitconfig`. */
+  readonly gitInclude: boolean
+}
+
+/** Dev dependencies of the chosen lint and format tools; bun's own tools need none. */
+function toolDevDependencies(tools: IProjectTools): Record<string, string> {
   return {
-    ...(lint ? { oxlint: TOOL_VERSIONS.oxlint } : {}),
-    ...(format ? { oxfmt: TOOL_VERSIONS.oxfmt } : {})
+    ...(tools.lint ? { oxlint: TOOL_VERSIONS.oxlint } : {}),
+    ...(tools.format && !tools.bunFormat ? { oxfmt: TOOL_VERSIONS.oxfmt } : {})
   }
 }
 
-/** `scripts` without `lint` or `fmt` when their tool is left out of the project. */
+/**
+ * `scripts` for the chosen tools: without `lint` or `fmt` when their tool is left out, with bun's
+ * `fmt` and `typecheck` commands when chosen, and with the `prepare` script that includes the
+ * project's `.gitconfig`.
+ */
 function toolScripts(
   scripts: Readonly<Record<string, string>>,
-  lint: boolean,
-  format: boolean
+  tools: IProjectTools
 ): Record<string, string> {
   /** Kept scripts. */
   const out: Record<string, string> = { ...scripts }
-  if (!lint) delete out.lint
-  if (!format) delete out.fmt
+  if (!tools.lint) delete out.lint
+  if (!tools.format) delete out.fmt
+  else if (tools.bunFormat) out.fmt = 'bun fmt src test'
+  if (tools.bunCheck) out.typecheck = 'bun check'
+  if (tools.gitInclude) out.prepare = GIT_INCLUDE_SCRIPT
   return out
 }
 
