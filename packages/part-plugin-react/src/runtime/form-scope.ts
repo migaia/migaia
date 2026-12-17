@@ -196,15 +196,36 @@ export function resetBuiltinForm(
 }
 
 /**
- * Resets the owning form through `reset` whenever the `values` record changes identity; runs before
- * paint so loaded values never flash model defaults.
+ * True when `a` and `b` hold the same keys with `Object.is`-equal values. One pass over each
+ * record's own keys.
+ */
+function sameValues(
+  a: Readonly<Record<string, unknown>>,
+  b: Readonly<Record<string, unknown>>
+): boolean {
+  /** Keys of `a`. */
+  const keys = Object.keys(a)
+  if (keys.length !== Object.keys(b).length) return false
+  for (const key of keys) if (!Object.hasOwn(b, key) || !Object.is(a[key], b[key])) return false
+  return true
+}
+
+/**
+ * Resets the owning form through `reset` whenever the content of the `values` record changes; runs
+ * before paint so loaded values never flash model defaults. A record recomputed with the same
+ * content (a derive re-running) does not reset, so what the user typed stays.
  */
 export function useFormValues(
   scope: IFormScopeRef,
   values: Readonly<Record<string, unknown>> | undefined,
   reset: (scope: IFormScopeRef, values: Readonly<Record<string, unknown>>) => void
 ): void {
+  /** Values record last applied to this scope, compared by content on the next render. */
+  const applied = useRef<Readonly<Record<string, unknown>> | undefined>(undefined)
   useLayoutEffect(() => {
-    if (values !== undefined) reset(scope, values)
+    if (values === undefined) return
+    if (applied.current !== undefined && sameValues(applied.current, values)) return
+    applied.current = values
+    reset(scope, values)
   }, [scope, values, reset])
 }
