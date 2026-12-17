@@ -74,10 +74,11 @@ import { runAuthSignup as effect_auth_signup } from '../../metadata/effects/auth
 import { runOpenDialog as effect_open_dialog } from '../../metadata/effects/open-dialog.ts'
 import { runNavigateDemo as effect_navigate_demo } from '../../metadata/effects/navigate-demo.ts'
 import { runNavigate as effect_navigate } from '../../metadata/effects/navigate.ts'
+import { runCloseDialog as effect_close_dialog } from '../../metadata/effects/close-dialog.ts'
+import { runOpenProjectWizard as effect_open_project_wizard } from '../../metadata/effects/open-project-wizard.ts'
 import { runOpenEditor as effect_open_editor } from '../../metadata/effects/open-editor.ts'
 import { runProjectOpenManage as effect_project_open_manage } from '../../metadata/effects/project-open-manage.ts'
 import { runProjectRestore as effect_project_restore } from '../../metadata/effects/project-restore.ts'
-import { runCloseDialog as effect_close_dialog } from '../../metadata/effects/close-dialog.ts'
 import { runValidateProj as effect_validate_proj } from '../../metadata/effects/validate-proj.ts'
 import { runCreateProject as effect_create_project } from '../../metadata/effects/create-project.ts'
 import { runCloseDialogIfOk as effect_close_dialog_if_ok } from '../../metadata/effects/close-dialog-if-ok.ts'
@@ -1192,6 +1193,24 @@ export const run_navigate = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
+export const run_close_dialog = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_close_dialog({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_open_project_wizard = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_open_project_wizard({
+    detail: detail as never,
+    stores: { session: store_session, ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
 export const run_open_editor = (detail?: unknown, signal?: AbortSignal) => {
   return effect_open_editor({
     detail: detail as never,
@@ -1215,15 +1234,6 @@ export const run_project_restore = (detail?: unknown, signal?: AbortSignal) => {
     detail: detail as never,
     stores: { session: store_session },
     resources: { catalog: resource_catalog } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_close_dialog = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_close_dialog({
-    detail: detail as never,
-    stores: { ui: store_ui },
-    resources: {} as never,
     raise: raiseAppError,
     signal
   })

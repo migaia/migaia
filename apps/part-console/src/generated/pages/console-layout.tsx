@@ -2861,6 +2861,7 @@ const Node_console_layout_shell__shell_create_ws_dialog = memo(
       try {
         await run_close_dialog({ dialog: 'createWsOpen' })
         if (!mountedRef.current || genRef_openChange.current !== __gen) return
+        store_ui.setField('projectAfterWorkspace', false)
       } catch (__unhandled) {
         if (!mountedRef.current || genRef_openChange.current !== __gen) return
         reportAppError(__unhandled, i18n)

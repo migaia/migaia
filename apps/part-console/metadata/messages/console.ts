@@ -394,6 +394,8 @@ export const consoleMessages = {
     'workspace.slugInvalid': '工作空间标识仅支持小写字母、数字和连字符',
     'workspace.emptyProjects': '当前工作空间暂无项目，基于预设新建第一个项目以开始编辑与发布。',
     'project.newBtn': '新建项目',
+    'project.pickWorkspaceTitle': '选择工作空间',
+    'project.pickWorkspaceDesc': '新项目会放进所选的工作空间。',
     'project.nameLabel': '项目名称',
     'project.slugLabel': '项目标识',
     'project.nameRequired': '请输入项目名称',
@@ -1207,6 +1209,8 @@ export const consoleMessages = {
     'workspace.emptyProjects':
       'No projects in this workspace yet. Create your first project from a preset to begin.',
     'project.newBtn': 'New project',
+    'project.pickWorkspaceTitle': 'Choose a workspace',
+    'project.pickWorkspaceDesc': 'The new project goes into the workspace you choose.',
     'project.nameLabel': 'Project name',
     'project.slugLabel': 'Project identifier',
     'project.nameRequired': 'Enter a project name',

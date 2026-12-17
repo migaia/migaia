@@ -18,6 +18,14 @@ export const initialUi = {
   grantWorkspaceId: '',
   grantAccess: 'write',
   createProjOpen: false,
+  /** Workspace picker of the org home's "new project" entry, shown when workspaces exist. */
+  pickProjectWsOpen: false,
+  /**
+   * Set when the org home's "new project" entry opens the create-workspace dialog because the
+   * organization has no workspace yet: a successful creation then opens the project wizard on the
+   * new workspace. Cleared when that dialog closes or the wizard opens.
+   */
+  projectAfterWorkspace: false,
   /**
    * Package kind picked in the new-project wizard (`app` or `library`). Kept here, not in the
    * page-scoped form store, so the materials page can open the workspace wizard as a library.
