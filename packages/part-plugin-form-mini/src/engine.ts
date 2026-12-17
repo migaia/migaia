@@ -20,6 +20,7 @@ import {
   type IMiniFieldAria,
   type IMiniStandardSchema
 } from './helpers.ts'
+import type { IFormSetFieldOptions } from '@migaia/part-runtime'
 import type {
   IMiniFieldFormatter,
   IMiniFieldParser,
@@ -112,6 +113,11 @@ class MiniFormEngine<T extends Readonly<Record<string, unknown>>> implements IMi
   readonly #dirtyFields = new Set<string>()
   /** Set of touched field names. */
   readonly #touchedFields = new Set<string>()
+  /**
+   * Value each field holds after its last programmatic write (`setFieldValue`). A field still
+   * holding it was not edited by the user since, so `onlyIfPristine` writes may replace it.
+   */
+  readonly #filled = new Map<string, unknown>()
   /** Cached per-field snapshots so `useSyncExternalStore` keeps stable object identity. */
   readonly #fieldSnapshots = new Map<string, IMiniFieldSnapshot<unknown>>()
   /** Per-field subscriber map guaranteeing 1-field re-render isolation. */
@@ -207,6 +213,26 @@ class MiniFormEngine<T extends Readonly<Record<string, unknown>>> implements IMi
     } else if (field in this.#errors || this.#submitted) {
       void this.validate([field])
     }
+  }
+
+  /**
+   * True when the user has not edited `field`: it is not dirty against its default, or it still
+   * holds the value the last `setFieldValue` left there.
+   */
+  isFieldPristine(field: string): boolean {
+    if (!this.#dirtyFields.has(field)) return true
+    return this.#filled.has(field) && Object.is(this.#values[field], this.#filled.get(field))
+  }
+
+  /**
+   * Programmatic write of one field (`setField` step), validated like a user edit. With
+   * `onlyIfPristine` it does nothing once the user edited the field; returns whether it wrote.
+   */
+  setFieldValue(field: string, value: unknown, options?: IFormSetFieldOptions): boolean {
+    if (options?.onlyIfPristine === true && !this.isFieldPristine(field)) return false
+    this.#filled.set(field, value)
+    this.setValue(field as keyof T & string, value as T[keyof T & string])
+    return true
   }
 
   /** Parses raw input text via registered parser and writes the result with `setValue`. */
@@ -345,6 +371,7 @@ class MiniFormEngine<T extends Readonly<Record<string, unknown>>> implements IMi
     this.#touchedFields.clear()
     this.#submitting = false
     this.#submitted = false
+    this.#filled.clear()
     this.#leaveGuard.setDirty(false)
     for (const key of affected) this.#refreshField(key)
     this.#refreshFormSnapshot()

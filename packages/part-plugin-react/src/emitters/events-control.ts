@@ -13,6 +13,7 @@ import {
   storeScopeOf
 } from '../layer-emitter.ts'
 import { emitAllStep, emitDownloadStep, emitTransactionStep } from './events-steps.ts'
+import { emitSetFieldExpr } from './form-scope-emit.ts'
 import {
   emitRuntimeCondition,
   emitStepValueWithScope,
@@ -40,6 +41,7 @@ function stepsNeedStaleGuard(steps: readonly IStep[]): boolean {
       'download' in step ||
       'all' in step ||
       'submitForm' in step ||
+      'validateForm' in step ||
       'transaction' in step ||
       step.into !== undefined ||
       step.then !== undefined ||
@@ -224,6 +226,21 @@ function emitPrimaryAction(
   if ('download' in step) return emitDownloadStep(ectx, step, scope)
   if ('all' in step) return emitAllStep(ectx, step, scope, emitStepList)
   if ('transaction' in step) return emitTransactionStep(ectx, step, scope, emitStepList)
+  if ('setField' in step) {
+    /** Emitted step value written into the form field. */
+    const fieldValue = emitStepValueWithScope(step.setField.value, scope, ectx)
+    return {
+      expr: emitSetFieldExpr(
+        ctx,
+        state,
+        step.setField.field,
+        fieldValue,
+        step.setField.onlyIfPristine === true
+      ),
+      awaited: false,
+      producesValue: false
+    }
+  }
   if ('set' in step) {
     const valueExpr = emitStepValueWithScope(step.value, scope, ectx)
     return {

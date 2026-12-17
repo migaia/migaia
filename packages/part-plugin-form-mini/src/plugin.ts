@@ -131,7 +131,9 @@ export const miniFormEmitter: IFormEmitter = {
     fieldHandle: 'useMiniFieldHandle',
     stateHandle: 'useMiniFormStateHandle',
     submit: 'submitMiniForm',
-    reset: 'resetMiniForm'
+    reset: 'resetMiniForm',
+    validate: 'validateMiniFields',
+    setField: 'setMiniField'
   }
 }
 

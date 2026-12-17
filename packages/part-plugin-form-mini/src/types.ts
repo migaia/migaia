@@ -2,6 +2,7 @@
  * Public TypeScript contracts for `plugins/form-mini/` (`createMiniForm`, `useMiniForm`,
  * `useMiniFormField`, `useMiniFormState`).
  */
+import type { IFormSetFieldOptions } from '@migaia/part-runtime'
 import type { IMiniErrorSummary, IMiniFieldAria, IMiniStandardSchema } from './helpers.ts'
 
 /** Formats a typed field value into an input display string. */
@@ -91,6 +92,8 @@ export type IMiniForm<T extends Readonly<Record<string, unknown>> = Record<strin
   setValue<K extends keyof T & string>(field: K, value: T[K]): void
   setInputValue<K extends keyof T & string>(field: K, raw: string): void
   setTouched(field: string): void
+  isFieldPristine(field: string): boolean
+  setFieldValue(field: string, value: unknown, options?: IFormSetFieldOptions): boolean
   unregister(fields: readonly string[]): void
   switchBranch(nextBranch: string): readonly string[]
   validate(fields?: readonly string[]): Promise<Readonly<Record<string, string>>>

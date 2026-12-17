@@ -66,7 +66,7 @@ export type IFormEmitCtx = {
  * the owning `node.form`.
  */
 export type IFormScopeRuntime = {
-  /** Absolute path to the module exporting the three adapters. */
+  /** Absolute path to the module exporting the adapters. */
   readonly modulePath: string
   /**
    * Hook `(scope, name) => IFormFieldHandle` used by metadata `field` nodes and `{ $field }`
@@ -79,6 +79,16 @@ export type IFormScopeRuntime = {
   readonly submit: string
   /** Function `(scope, values) => void` used when `node.form.values` changes. */
   readonly reset: string
+  /**
+   * Async function `(scope, names) => Promise<IFormValidateOutcome>` used by `{ validateForm: [...]
+   * }` steps: validates only `names`, shows their errors and focuses the first invalid control.
+   */
+  readonly validate: string
+  /**
+   * Function `(scope, name, value, onlyIfPristine) => void` used by `{ setField }` steps; with
+   * `onlyIfPristine` it leaves a field the user edited untouched.
+   */
+  readonly setField: string
 }
 
 /** Pluggable form engine emitter selected by `node.form.engine`. */

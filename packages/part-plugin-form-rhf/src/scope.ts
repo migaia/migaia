@@ -8,7 +8,8 @@ import {
   formStatusText,
   type IFormFieldHandle,
   type IFormStateHandle,
-  type IFormSubmitOutcome
+  type IFormSubmitOutcome,
+  type IFormValidateOutcome
 } from '@migaia/part-runtime'
 import type { IFormScopeRef } from '@migaia/part-plugin-react/runtime'
 import { useRhfField, useRhfSubmitState } from './runtime.ts'
@@ -76,4 +77,30 @@ export function resetRhfForm(
   values: Readonly<Record<string, unknown>>
 ): void {
   ;(scope.current as IRhfFormController).reset(values)
+}
+
+/**
+ * Validates only `names` of the RHF form (`validateForm` step); RHF errors render on those fields
+ * and the first invalid one is focused.
+ */
+export function validateRhfFields(
+  scope: IFormScopeRef,
+  names: readonly string[]
+): Promise<IFormValidateOutcome> {
+  /** RHF controller published by the owning form node. */
+  const ctrl = scope.current as IRhfFormController
+  return ctrl.validateFields(names, document.getElementById(ctrl.formId))
+}
+
+/**
+ * Writes `value` into `name` of the RHF form (`setField` step); with `onlyIfPristine` a field the
+ * user edited keeps its value.
+ */
+export function setRhfField(
+  scope: IFormScopeRef,
+  name: string,
+  value: unknown,
+  onlyIfPristine: boolean
+): void {
+  ;(scope.current as IRhfFormController).setFieldValue(name, value, { onlyIfPristine })
 }

@@ -22,7 +22,9 @@ import {
   parseRhfInput,
   readNonSubscribingLinkage,
   resolveSchemaOption,
+  runRhfSetField,
   runRhfSubmit,
+  runRhfValidateFields,
   runSwitchBranch
 } from './controller-ops.ts'
 import {
@@ -97,6 +99,14 @@ export function useRhfFormController<T extends FieldValues = Record<string, unkn
   /** Ref holding the `beforeunload` dirty guard without re-rendering the form owner. */
   const guardRef = useRef<BeforeUnloadGuard | null>(null)
   if (guardRef.current === null) guardRef.current = new BeforeUnloadGuard()
+  /**
+   * Values of the last programmatic `setFieldValue` write per field, so an `onlyIfPristine` write
+   * can tell its own earlier fill from a user edit.
+   */
+  const filledRef = useRef<Map<string, unknown> | null>(null)
+  if (filledRef.current === null) filledRef.current = new Map()
+  /** Programmatic-write record of this form. */
+  const filled = filledRef.current
 
   /** Set of required fields built once per render for O(1) ARIA checks. */
   const requiredSet = new Set(options.requiredFields ?? [])
@@ -161,7 +171,9 @@ export function useRhfFormController<T extends FieldValues = Record<string, unkn
     getSubmitLinkage: () =>
       readNonSubscribingLinkage(form, optionsRef.current.requireDirtyToSubmit),
     submit: (onValid, onInvalid, rootEl) =>
-      runRhfSubmit(form, formId, optionsRef.current, onValid, onInvalid, rootEl)
+      runRhfSubmit(form, formId, optionsRef.current, onValid, onInvalid, rootEl),
+    validateFields: (names, rootEl) => runRhfValidateFields(form, formId, names, rootEl),
+    setFieldValue: (name, value, options) => runRhfSetField(form, filled, name, value, options)
   }
 }
 

@@ -58,6 +58,15 @@ export type IFormSubmitOutcome =
   | { readonly ok: true; readonly values: Readonly<Record<string, unknown>> }
   | { readonly ok: false; readonly errorCount: number }
 
+/**
+ * Result of a `{ validateForm: [...] }` event step: `ok` when every listed field is valid, else the
+ * number of listed fields that show an error. `then` + `when: { $result: 'ok' }` gates the next
+ * step on it, e.g. a wizard's "Next".
+ */
+export type IFormValidateOutcome =
+  | { readonly ok: true }
+  | { readonly ok: false; readonly errorCount: number }
+
 /** Keys of `IFormStateHandle` readable through `{ $form: '<key>' }`; bounded by the type above. */
 export const FORM_STATE_KEYS: ReadonlySet<string> = new Set([
   'canSubmit',
@@ -79,4 +88,13 @@ export function formStatusText(canSubmit: boolean, errorCount: number, dirty: bo
   if (errorCount > 0) return `${errorCount} field${errorCount === 1 ? '' : 's'} need attention`
   if (!canSubmit) return 'Submitting…'
   return dirty ? 'Ready to submit' : 'Fill required fields to submit'
+}
+
+/** Options of a programmatic field write (`{ setField }` event step). */
+export type IFormSetFieldOptions = {
+  /**
+   * Skip the write when the user has edited the field: its value differs both from its default and
+   * from the value the last programmatic write left there.
+   */
+  readonly onlyIfPristine?: boolean
 }

@@ -15,11 +15,13 @@ import {
 } from 'react'
 import {
   fieldControlId,
+  focusFirstInvalidElement,
   formStatusText,
   type FormRuntime,
   type IFormFieldHandle,
   type IFormStateHandle,
-  type IFormSubmitOutcome
+  type IFormSubmitOutcome,
+  type IFormValidateOutcome
 } from '@migaia/part-runtime'
 import { useFormField } from './form-hooks.ts'
 
@@ -148,6 +150,41 @@ export async function submitBuiltinForm(scope: IFormScopeRef): Promise<IFormSubm
   if (ok) return { ok: true, values }
   runtime.focusFirstInvalid(document.getElementById(formId))
   return { ok: false, errorCount: runtime.getErrorSummary().count }
+}
+
+/**
+ * Validates only `names` of a built-in form (`validateForm` step) and marks them touched; on
+ * failure focuses the first invalid listed control inside the form root.
+ */
+export async function validateBuiltinFields(
+  scope: IFormScopeRef,
+  names: readonly string[]
+): Promise<IFormValidateOutcome> {
+  /** Built-in controller published by the owning form node. */
+  const { runtime, formId, discriminator, branches } = scope.current as IBuiltinScope
+  if (discriminator !== undefined && branches !== undefined) {
+    pruneInactiveBranches(runtime, discriminator, branches)
+  }
+  /** Errors of the listed fields, in list order. */
+  const errors = await runtime.validateFields(names)
+  /** Number of listed fields showing an error. */
+  const errorCount = Object.keys(errors).length
+  if (errorCount === 0) return { ok: true }
+  focusFirstInvalidElement(document.getElementById(formId), errors)
+  return { ok: false, errorCount }
+}
+
+/**
+ * Writes `value` into `name` of a built-in form (`setField` step); with `onlyIfPristine` a field
+ * the user edited keeps its value.
+ */
+export function setBuiltinField(
+  scope: IFormScopeRef,
+  name: string,
+  value: unknown,
+  onlyIfPristine: boolean
+): void {
+  ;(scope.current as IBuiltinScope).runtime.setFieldValue(name, value, { onlyIfPristine })
 }
 
 /** Resets the built-in form to `values` (model defaults fill missing fields). */

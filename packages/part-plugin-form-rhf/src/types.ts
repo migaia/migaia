@@ -2,7 +2,11 @@
  * Public TypeScript contracts for `plugins/form-rhf/` (`useRhfFormController`, `useRhfField`,
  * `useRhfWatch`, `useRhfSubmitState`).
  */
-import type { IStandardSchemaV1 } from '@migaia/part-runtime'
+import type {
+  IFormSetFieldOptions,
+  IFormValidateOutcome,
+  IStandardSchemaV1
+} from '@migaia/part-runtime'
 import type {
   Control,
   DefaultValues,
@@ -92,6 +96,19 @@ export type IRhfFormController<T extends FieldValues = Record<string, unknown>> 
     onInvalid?: (errors: FieldErrors<T>, summary: IRhfErrorSummary) => void,
     rootEl?: Element | null
   ) => Promise<IRhfSubmitResult<T>>
+  /**
+   * Validates only `names` (`validateForm` step) through `trigger`, focusing the first invalid one
+   * (RHF ref focus, then a DOM lookup inside `rootEl`).
+   */
+  readonly validateFields: (
+    names: readonly string[],
+    rootEl?: Element | null
+  ) => Promise<IFormValidateOutcome>
+  /**
+   * Programmatic write of one field (`setField` step); with `onlyIfPristine` it skips a field the
+   * user edited. Returns whether it wrote.
+   */
+  readonly setFieldValue: (name: string, value: unknown, options?: IFormSetFieldOptions) => boolean
 }
 
 /** Isolated per-field state and handlers returned by `useRhfField`. */

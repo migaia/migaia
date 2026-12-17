@@ -13,7 +13,7 @@ export type IStepText = { readonly zh: string; readonly en: string }
  * - `store-path`: a field of the store chosen in the sibling `store` argument;
  * - `value`: any JSON value or binding (`$event`, store reads);
  * - `text`: a message, zh and en side by side, written as `{ $t }`;
- * - `string`: a plain token (dialog name, locale, theme, MIME type);
+ * - `string`: a plain token (dialog name, locale, theme, MIME type, form field name);
  * - `route`: a route path;
  * - `enum`: one of `options`;
  * - `boolean`, `number`;
@@ -44,7 +44,7 @@ export type IStepArgSpec = {
   readonly name: string
   readonly kind: StepArgKind
   readonly required?: boolean
-  /** True when the argument holds a list of ids (`invalidate`, `transaction.stores`). */
+  /** True when the argument holds a list (`invalidate`, `transaction.stores`, `validateForm`). */
   readonly multiple?: boolean
   /** Allowed values of an `enum` argument. */
   readonly options?: readonly string[]
@@ -197,6 +197,26 @@ export const STEP_CATALOG = {
     description: { zh: '校验并提交最近的表单。', en: 'Validates and submits the nearest form.' },
     args: []
   },
+  validateForm: {
+    title: { zh: '校验字段', en: 'Validate fields' },
+    description: {
+      zh: '只校验最近表单中列出的字段，显示它们的错误并聚焦第一个出错的字段；结果可用于决定是否进入下一步。',
+      en: 'Validates only the listed fields of the nearest form, shows their errors and focuses the first invalid one; the result can gate the next step.'
+    },
+    args: [{ name: 'validateForm', kind: 'string', required: true, multiple: true, default: [] }]
+  },
+  setField: {
+    title: { zh: '设置字段', en: 'Set field' },
+    description: {
+      zh: '把一个值写入最近表单的某个字段；可选择在用户改过该字段后不再覆盖。',
+      en: 'Writes a value into one field of the nearest form; optionally stops once the user has edited that field.'
+    },
+    args: [
+      { name: 'setField.field', kind: 'string', required: true },
+      { name: 'setField.value', kind: 'value', required: true },
+      { name: 'setField.onlyIfPristine', kind: 'boolean' }
+    ]
+  },
   all: {
     title: { zh: '并行执行', en: 'Run in parallel' },
     description: {
@@ -272,6 +292,10 @@ export const STEP_ARG_LABELS = {
   'download.args': { zh: '资源参数', en: 'Resource arguments' },
   'download.filename': { zh: '文件名', en: 'File name' },
   'download.mimeType': { zh: '文件类型', en: 'MIME type' },
+  validateForm: { zh: '要校验的字段', en: 'Fields to validate' },
+  'setField.field': { zh: '字段', en: 'Field' },
+  'setField.value': { zh: '值', en: 'Value' },
+  'setField.onlyIfPristine': { zh: '仅在用户未修改时写入', en: 'Only if not edited by the user' },
   all: { zh: '并行步骤', en: 'Parallel steps' },
   'transaction.stores': { zh: '参与的状态仓库', en: 'Stores' },
   'transaction.steps': { zh: '事务步骤', en: 'Steps' }

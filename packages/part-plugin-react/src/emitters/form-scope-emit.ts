@@ -27,7 +27,9 @@ const BUILTIN_SCOPE: IFormScopeRuntime = {
   fieldHandle: 'useBuiltinFieldHandle',
   stateHandle: 'useBuiltinFormState',
   submit: 'submitBuiltinForm',
-  reset: 'resetBuiltinForm'
+  reset: 'resetBuiltinForm',
+  validate: 'validateBuiltinFields',
+  setField: 'setBuiltinField'
 }
 
 /** Key under which the per-node `useFormScope()` variable is recorded in `state.nodeContextVars`. */
@@ -122,4 +124,40 @@ export function emitSubmitExpr(ctx: IPageEmitCtx, state: INodeEmitState): string
   const scopeVar = ensureScopeVar(ctx, state)
   ctx.imports.add(spec(ctx.file, runtime.modulePath), runtime.submit)
   return `await ${runtime.submit}(${scopeVar})`
+}
+
+/**
+ * Emits the awaited field-subset validation of the owning form's engine (used by `{ validateForm:
+ * [...] }`); the call yields `{ ok }` / `{ ok: false, errorCount }`.
+ */
+export function emitValidateExpr(
+  ctx: IPageEmitCtx,
+  state: INodeEmitState,
+  fields: readonly string[]
+): string {
+  /** Scope adapters of the owning form's engine. */
+  const runtime = scopeRuntimeOf(ctx, nearestFormNode(ctx, state.name))
+  /** Per-node form scope variable. */
+  const scopeVar = ensureScopeVar(ctx, state)
+  ctx.imports.add(spec(ctx.file, runtime.modulePath), runtime.validate)
+  return `await ${runtime.validate}(${scopeVar}, ${JSON.stringify(fields)})`
+}
+
+/**
+ * Emits the programmatic field write of the owning form's engine (used by `{ setField }`);
+ * `valueExpr` is the already emitted step value.
+ */
+export function emitSetFieldExpr(
+  ctx: IPageEmitCtx,
+  state: INodeEmitState,
+  field: string,
+  valueExpr: string,
+  onlyIfPristine: boolean
+): string {
+  /** Scope adapters of the owning form's engine. */
+  const runtime = scopeRuntimeOf(ctx, nearestFormNode(ctx, state.name))
+  /** Per-node form scope variable. */
+  const scopeVar = ensureScopeVar(ctx, state)
+  ctx.imports.add(spec(ctx.file, runtime.modulePath), runtime.setField)
+  return `${runtime.setField}(${scopeVar}, ${JSON.stringify(field)}, ${valueExpr}, ${onlyIfPristine})`
 }

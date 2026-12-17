@@ -3,7 +3,11 @@
  * (`framework/graph-steps.ts`). Extracted from `graph-build.ts` to keep every module under the 300
  * code-line ceiling.
  */
-import { dispatchStepProblem, resourceStepProblem } from './check-step-targets.ts'
+import {
+  dispatchStepProblem,
+  resourceStepProblem,
+  validateFormStepProblem
+} from './check-step-targets.ts'
 import { streamStepProblem } from './check-streams.ts'
 import type { IEdge, IEdgeType } from './graph-types.ts'
 import {
@@ -279,6 +283,10 @@ export function walkEventSteps(gctx: IGraphStepCtx, steps: readonly IStep[], eve
           `${event} → ${step.download.onProgressStore.select}`
         )
       }
+    } else if ('validateForm' in step) {
+      /** Problem when the step lists no fields. */
+      const fieldsProblem = validateFormStepProblem(step.validateForm)
+      if (fieldsProblem !== undefined) problems.push(`${where}: ${fieldsProblem}`)
     } else if ('all' in step) {
       walkEventSteps(gctx, step.all, event)
     } else if ('transaction' in step) {

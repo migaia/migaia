@@ -340,6 +340,13 @@ export const hostErrorText = {
     return `stream operation "${resource}.${op}" ${detail}`
   },
   /**
+   * Reported when a `validateForm` step names no field: it would validate nothing and let a
+   * multi-step form advance unchecked.
+   */
+  validateFormFieldsMissing(): string {
+    return 'validateForm step must list at least one field of the form to validate'
+  },
+  /**
    * Reported when a `resource` step names operation `op` (empty: none) that resource `resource`
    * does not declare; `declared` lists the operations it has.
    */

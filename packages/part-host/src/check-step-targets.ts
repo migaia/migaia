@@ -2,7 +2,7 @@
  * Contract checks of what page steps call: a `resource` step calls one operation the resource
  * declares (`RESOURCE_OP_UNKNOWN`), and a `dispatch` step sends an action the store's reducer
  * accepts (`STORE_ACTION_UNKNOWN`). The runtime would otherwise fail only when the user triggers
- * the step.
+ * the step. A `validateForm` step must list the fields it validates (`FORM_STEP_INVALID`).
  */
 import { HostErrorCode } from './error-code.ts'
 import { unitKey, type IProject } from './scan.ts'
@@ -50,4 +50,13 @@ export function dispatchStepProblem(
   }
   if (config.actions === undefined || Object.hasOwn(config.actions, type)) return undefined
   return `[${HostErrorCode.STORE_ACTION_UNKNOWN}] ${hostErrorText.storeActionUnknown(store, type, declared)}`
+}
+
+/**
+ * Problem text when a `validateForm` step lists no fields (empty, or not a list), which would
+ * validate nothing and let a multi-step form advance unchecked; undefined when it names fields.
+ */
+export function validateFormStepProblem(fields: unknown): string | undefined {
+  if (Array.isArray(fields) && fields.length > 0) return undefined
+  return `[${HostErrorCode.FORM_STEP_INVALID}] ${hostErrorText.validateFormFieldsMissing()}`
 }

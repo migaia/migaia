@@ -85,7 +85,9 @@ export {
   formStatusText,
   type IFormFieldHandle,
   type IFormStateHandle,
-  type IFormSubmitOutcome
+  type IFormSetFieldOptions,
+  type IFormSubmitOutcome,
+  type IFormValidateOutcome
 } from './form-handle.ts'
 export {
   formatDateTime,

@@ -7,6 +7,9 @@
  *   drops that field from validation and submitted values (branch unregister).
  * - `{ submitForm: true }` steps validate and submit the nearest form, yielding `{ ok, values }` / `{
  *   ok: false, errorCount }` for `then` + `when: { $result: 'ok' }`.
+ * - `{ validateForm: [...] }` steps validate only the listed fields of the nearest form, yielding `{
+ *   ok: true }` / `{ ok: false, errorCount }` the same way (`setField` needs step values and is
+ *   emitted with the other value steps in `events-control.ts`).
  */
 import type { IPageNode, IStep, IUnit } from '@migaia/part-host'
 import type {
@@ -15,7 +18,7 @@ import type {
   IPageEmitCtx,
   IStepEmission
 } from '../layer-emitter.ts'
-import { emitSubmitExpr, ensureFieldVar } from './form-scope-emit.ts'
+import { emitSubmitExpr, emitValidateExpr, ensureFieldVar } from './form-scope-emit.ts'
 
 /** How a part receives a field value: as text, as a typed value, or as a checked flag. */
 type IFieldValueMode = 'text' | 'value' | 'checked'
@@ -45,7 +48,7 @@ function partEmits(part: IUnit, event: string): boolean {
   return part.config.kind === 'part' && (part.config.events ?? []).includes(event)
 }
 
-/** Layer emitter for `node.field` and the `submitForm` step. */
+/** Layer emitter for `node.field` and the `submitForm` / `validateForm` steps. */
 export const fieldLayerEmitter: ILayerEmitter = {
   name: 'field',
   beforeRender(ctx: IPageEmitCtx, state: INodeEmitState, node: IPageNode, part: IUnit): void {
@@ -71,7 +74,15 @@ export const fieldLayerEmitter: ILayerEmitter = {
     state.extraAttrs.set('aria-required', { $field: node.field, select: 'ariaRequired' })
   },
   emitStep(ctx: IPageEmitCtx, state: INodeEmitState, step: IStep): IStepEmission | undefined {
-    if (!('submitForm' in step)) return undefined
-    return { expr: emitSubmitExpr(ctx, state), awaited: true, producesValue: true }
+    if ('submitForm' in step)
+      return { expr: emitSubmitExpr(ctx, state), awaited: true, producesValue: true }
+    if ('validateForm' in step) {
+      return {
+        expr: emitValidateExpr(ctx, state, step.validateForm),
+        awaited: true,
+        producesValue: true
+      }
+    }
+    return undefined
   }
 }

@@ -31,6 +31,7 @@ import {
   type IStandardSchemaV1,
   type ISubmitControlState
 } from './form-standard.ts'
+import type { IFormSetFieldOptions } from './form-handle.ts'
 import { coreErrorText } from './text.ts'
 
 export * from './form-standard.ts'
@@ -76,6 +77,12 @@ export class FormRuntime<T extends Readonly<Record<string, unknown>> = Record<st
   readonly #fieldListeners = new Map<string, Set<() => void>>()
   /** Cached per-field snapshots for referential stability in `useSyncExternalStore`. */
   readonly #fieldSnapshots = new Map<string, IFormFieldSnapshot<unknown>>()
+  /**
+   * Value each field holds after its last programmatic write (`setFieldValue`). A field still
+   * holding that value was not edited by the user since, so `onlyIfPristine` writes may replace it.
+   * Cleared by `reset`.
+   */
+  readonly #filled = new Map<string, unknown>()
   /** Message returned to browser `beforeunload` dialog while dirty. */
   #leaveMessage = 'You have unsaved changes.'
 
@@ -376,6 +383,80 @@ export class FormRuntime<T extends Readonly<Record<string, unknown>> = Record<st
   }
 
   /**
+   * Validates only `fields` (field rules, form validator and Standard Schema, awaited), marks them
+   * touched and returns their errors in list order. Errors of other fields stay as they are;
+   * unregistered fields are skipped. Backs the `validateForm` step of a multi-step form.
+   */
+  async validateFields(fields: readonly string[]): Promise<Readonly<Record<string, string>>> {
+    /** Values the rules and the schema read. */
+    const active = this.getSubmittableValues()
+    /** Errors of every registered field; the listed ones are picked below. */
+    const all = this.#collectLocalErrors(active)
+    if (this.#schema !== undefined) {
+      /** Schema verdict over the active values. */
+      const outcome = await validateStandardSchema(this.#schema, active)
+      if (!outcome.ok) {
+        for (const [k, msg] of Object.entries(outcome.errors)) if (!(k in all)) all[k] = msg
+      }
+    }
+    return this.#applyFieldErrors(fields, all)
+  }
+
+  /** Writes the errors `all` holds for the registered `fields` and marks them touched. */
+  #applyFieldErrors(
+    fields: readonly string[],
+    all: Readonly<Record<string, string>>
+  ): Readonly<Record<string, string>> {
+    /** Errors of the listed fields, in list order. */
+    const picked: Record<string, string> = {}
+    /** Error map after the write. */
+    const errors: Record<string, string> = { ...this.#snapshot.errors }
+    /** Touched flags after the write. */
+    const touched: Record<string, boolean> = { ...this.#snapshot.touched }
+    /** Listed fields that are registered. */
+    const checked: string[] = []
+    for (const field of fields) {
+      if (this.#unregistered.has(field)) continue
+      checked.push(field)
+      touched[field] = true
+      /** Message of the field, when invalid. */
+      const msg = all[field]
+      if (msg === undefined) delete errors[field]
+      else {
+        errors[field] = msg
+        picked[field] = msg
+      }
+    }
+    this.#commit(
+      { ...this.#snapshot, errors, touched, valid: Object.keys(errors).length === 0 },
+      checked
+    )
+    return picked
+  }
+
+  /**
+   * True when the user has not edited `field`: it holds its default value, or the value the last
+   * `setFieldValue` left there.
+   */
+  isFieldPristine(field: string): boolean {
+    /** Current value of the field. */
+    const value = this.#snapshot.values[field]
+    if (Object.is(value, this.#initial[field])) return true
+    return this.#filled.has(field) && Object.is(value, this.#filled.get(field))
+  }
+
+  /**
+   * Programmatic write of one field (`setField` step), validated like a user edit. With
+   * `onlyIfPristine` it does nothing once the user edited the field; returns whether it wrote.
+   */
+  setFieldValue(field: string, value: unknown, options?: IFormSetFieldOptions): boolean {
+    if (options?.onlyIfPristine === true && !this.isFieldPristine(field)) return false
+    this.#filled.set(field, value)
+    this.setValue(field as keyof T & string, value as T[keyof T & string])
+    return true
+  }
+
+  /**
    * Validates (including async Standard Schema) and invokes `handler` with stripped submittable
    * values.
    */
@@ -416,6 +497,7 @@ export class FormRuntime<T extends Readonly<Record<string, unknown>> = Record<st
   reset(nextInitial?: Partial<T>): void {
     if (nextInitial !== undefined) this.#initial = buildInitialValues<T>(this.#config, nextInitial)
     if (!this.#registerOnMount) this.#unregistered.clear()
+    this.#filled.clear()
     this.#commit({
       values: this.#initial,
       errors: {},

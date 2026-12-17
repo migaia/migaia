@@ -71,6 +71,12 @@ export const HostErrorCode = {
    * that declares `scope`.
    */
   FORM_SCOPE_MISSING: 'FORM_SCOPE_MISSING',
+  /**
+   * A `validateForm` page step lists no fields (an empty or missing list), so it would validate
+   * nothing and a wizard would advance unchecked. Reported as a graph problem; list the fields of
+   * the current step.
+   */
+  FORM_STEP_INVALID: 'FORM_STEP_INVALID',
   /** Project or unit config names an unregistered plugin emitter or feature. */
   UNKNOWN_PLUGIN_EXTENSION: 'UNKNOWN_PLUGIN_EXTENSION',
   /** Framework source file violated the dependency boundary (disallowed external or plugin import). */

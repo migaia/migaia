@@ -134,7 +134,9 @@ export const rhfFormEmitter: IFormEmitter = {
     fieldHandle: 'useRhfFieldHandle',
     stateHandle: 'useRhfFormStateHandle',
     submit: 'submitRhfForm',
-    reset: 'resetRhfForm'
+    reset: 'resetRhfForm',
+    validate: 'validateRhfFields',
+    setField: 'setRhfField'
   }
 }
 

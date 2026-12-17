@@ -3,7 +3,11 @@
  * Schema resolver wiring, discriminated-union branch switching, non-subscribing linkage,
  * focus-first-invalid submit execution, and leave-prompt subscription.
  */
-import type { IStandardSchemaV1 } from '@migaia/part-runtime'
+import type {
+  IFormSetFieldOptions,
+  IFormValidateOutcome,
+  IStandardSchemaV1
+} from '@migaia/part-runtime'
 import type {
   FieldErrors,
   FieldPath,
@@ -237,4 +241,73 @@ export function parseRhfInput(
   /** Registered input parser for `fieldName`. */
   const parser = parsers?.[fieldName]
   return parser !== undefined ? parser(raw) : raw
+}
+
+/** Number of `names` showing an error in `form`, and the first of them in list order. */
+function countInvalidFields<T extends FieldValues>(
+  form: UseFormReturn<T>,
+  names: readonly string[]
+): { readonly count: number; readonly first: string | undefined } {
+  /** Invalid listed fields counted so far. */
+  let count = 0
+  /** First invalid listed field. */
+  let first: string | undefined
+  for (const name of names) {
+    if (!form.getFieldState(name as FieldPath<T>).invalid) continue
+    count += 1
+    first ??= name
+  }
+  return { count, first }
+}
+
+/**
+ * Validates only `names` with `trigger` (`shouldFocus` focuses fields holding an RHF ref), then
+ * focuses the first invalid listed control inside `rootEl` for controlled fields without a ref.
+ * Yields `{ ok: true }` or `{ ok: false, errorCount }`.
+ */
+export async function runRhfValidateFields<T extends FieldValues>(
+  form: UseFormReturn<T>,
+  formId: string,
+  names: readonly string[],
+  rootEl?: Element | null
+): Promise<IFormValidateOutcome> {
+  await form.trigger(names as FieldPath<T>[], { shouldFocus: true })
+  /** Invalid listed fields after validation. */
+  const invalid = countInvalidFields(form, names)
+  if (invalid.first === undefined) return { ok: true }
+  focusInvalidDomField(rootEl, formId, invalid.first)
+  return { ok: false, errorCount: invalid.count }
+}
+
+/**
+ * True when the user has not edited `name`: RHF does not count it dirty against its default, or it
+ * still holds the value the last programmatic write (`filled`) left there.
+ */
+function isRhfFieldPristine<T extends FieldValues>(
+  form: UseFormReturn<T>,
+  filled: ReadonlyMap<string, unknown>,
+  name: string
+): boolean {
+  if (!form.getFieldState(name as FieldPath<T>).isDirty) return true
+  return filled.has(name) && Object.is(form.getValues(name as FieldPath<T>), filled.get(name))
+}
+
+/**
+ * Programmatic write of `name` (`setField` step), recorded in `filled` so later `onlyIfPristine`
+ * writes can tell it from a user edit. A field already showing an error is re-validated.
+ */
+export function runRhfSetField<T extends FieldValues>(
+  form: UseFormReturn<T>,
+  filled: Map<string, unknown>,
+  name: string,
+  value: unknown,
+  options?: IFormSetFieldOptions
+): boolean {
+  if (options?.onlyIfPristine === true && !isRhfFieldPristine(form, filled, name)) return false
+  filled.set(name, value)
+  form.setValue(name as FieldPath<T>, value as FieldPathValue<T, FieldPath<T>>, {
+    shouldDirty: true,
+    shouldValidate: form.getFieldState(name as FieldPath<T>).invalid
+  })
+  return true
 }

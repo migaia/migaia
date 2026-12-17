@@ -104,7 +104,8 @@ export type IStepMessage = string | { readonly $t: string }
 
 /**
  * One step of an event chain: effect, store set/patch/dispatch, resource, invalidate, dialog,
- * download, all, transaction, locale, theme, title, clipboard, scrollTo, or navigate.
+ * download, all, transaction, locale, theme, title, clipboard, scrollTo, navigate, or the form
+ * steps submitForm, validateForm and setField.
  */
 export type IStep = IStepControlFlow &
   (
@@ -162,6 +163,22 @@ export type IStep = IStepControlFlow &
      * false, errorCount }`.
      */
     | { readonly submitForm: true }
+    /**
+     * Validates the listed fields of the nearest ancestor `node.form` (at least one) and marks them
+     * touched; yields `{ ok: true }` or `{ ok: false, errorCount }`.
+     */
+    | { readonly validateForm: readonly string[] }
+    /**
+     * Writes `value` (a literal or any step value binding) into `field` of the nearest form; with
+     * `onlyIfPristine` it skips a field the user has edited.
+     */
+    | {
+        readonly setField: {
+          readonly field: string
+          readonly value: unknown
+          readonly onlyIfPristine?: true
+        }
+      }
     | { readonly all: readonly IStep[] }
     | {
         readonly transaction: {
