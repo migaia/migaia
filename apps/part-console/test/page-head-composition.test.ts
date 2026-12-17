@@ -476,8 +476,8 @@ describe('console page heads, empty states and alerts', () => {
         picker.part,
         picker.props?.orientation,
         // Bound to a store, or to a form field the form engine reads and writes.
-        picker.bind?.value !== undefined || picker.field !== undefined,
-        picker.on?.change !== undefined || picker.field !== undefined,
+        picker.bind?.value !== undefined || (picker as { field?: unknown }).field !== undefined,
+        picker.on?.change !== undefined || (picker as { field?: unknown }).field !== undefined,
         picker.template?.itemKey,
         card?.part,
         card?.className,

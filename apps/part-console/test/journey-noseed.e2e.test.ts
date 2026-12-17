@@ -272,9 +272,9 @@ describe('no-seed click-only live journey (signup -> workspace -> project -> edi
     const wizard = page.locator('[data-testid="create-project-dialog"]')
     await wizard.waitFor({ state: 'visible' })
     expect(await wizard.locator('[data-testid="create-proj-workspace-select"]').count()).toBe(0)
-    /** An empty package scope will use the workspace, and the field says so. */
+    /** An empty package scope leaves the name unscoped; the field offers an example scope. */
     expect(await wizard.locator('input[name="newProjectScope"]').getAttribute('placeholder')).toBe(
-      '默认：shop'
+      '例如：acme'
     )
     /** The stepper marks step 1 current and locks the steps ahead. */
     expect(
