@@ -17,6 +17,33 @@ function text(path: string): string {
   return readFileSync(new URL(path, METADATA), 'utf8')
 }
 
+/** Metadata node read by this test. */
+type INode = {
+  readonly id: string
+  readonly when?: unknown
+  readonly children?: readonly INode[]
+}
+
+/** Node `id` at or under `node`. */
+function findNode(node: INode, id: string): INode | undefined {
+  if (node.id === id) return node
+  for (const child of node.children ?? []) {
+    const found = findNode(child, id)
+    if (found !== undefined) return found
+  }
+  return undefined
+}
+
+/** Node `id` of a metadata file. */
+function nodeOf(file: string, id: string): INode | undefined {
+  return findNode((JSON.parse(text(file)) as { readonly root: INode }).root, id)
+}
+
+/** Ids of the direct children of node `id`. */
+function childIds(file: string, id: string): readonly string[] {
+  return (nodeOf(file, id)?.children ?? []).map((child) => child.id)
+}
+
 /** The two creation pages: file, address and the stepper's test id. */
 const PAGES = [
   { file: 'pages/create-workspace.json', route: '/t/:tenant/new', flow: 'ws-flow' },
@@ -141,5 +168,32 @@ describe('form spacing', () => {
     const body = text('pages/create-workspace.json')
     expect(body).toContain('"testid": "create-ws-monorepo-warning"')
     expect(body).toContain('console:workspace.monorepoLocked')
+  })
+
+  it('shows an empty list only as its add button, with no blank gap above it', () => {
+    /** Row lists of the toolchain and repository steps, by file. */
+    const lists = [
+      ['fragments/toolchain-fields.json', 'create-proj-alias-rows', 'hasAliasRows'],
+      ['fragments/repo-settings-fields.json', 'create-proj-registry-rows', 'hasRegistryRows'],
+      ['fragments/repo-settings-fields.json', 'create-proj-git-rows', 'hasGitRows']
+    ] as const
+    for (const [file, id, flag] of lists)
+      expect(nodeOf(file, id)?.when, id).toEqual({ derive: 'wizard-config-view', select: flag })
+  })
+
+  it('keeps the wizard actions a direct part of the form, so they stick while a long step scrolls', () => {
+    expect(childIds('pages/create-workspace.json', 'ws-root-form')).toContain('ws-root-footer')
+    expect(childIds('pages/create-project.json', 'create-proj-form')).toContain(
+      'create-proj-footer'
+    )
+  })
+
+  it('gives every wizard label the one shared label style', () => {
+    for (const file of [
+      'fragments/toolchain-fields.json',
+      'fragments/repo-settings-fields.json',
+      'pages/create-project.json'
+    ])
+      expect(text(file), file).not.toContain('text-xs font-semibold')
   })
 })
