@@ -65,7 +65,37 @@ describe('search trigger split', () => {
   it('offers only the glyphs metadata uses', () => {
     expect(iconPart.props.name).toEqual({
       type: 'string',
-      options: ['search', 'chevrons', 'close', 'undo', 'redo', 'info', 'plus', 'trash']
+      options: [
+        'search',
+        'chevrons',
+        'close',
+        'undo',
+        'redo',
+        'info',
+        'plus',
+        'trash',
+        'back',
+        'dashboard',
+        'users',
+        'sliders',
+        'palette',
+        'logic',
+        'layout',
+        'languages',
+        'audit',
+        'settings',
+        'projects',
+        'map',
+        'box',
+        'package',
+        'database',
+        'rocket',
+        'history',
+        'org',
+        'user',
+        'shield',
+        'logout'
+      ]
     })
     expect(
       ['undo', 'redo'].map((name) =>

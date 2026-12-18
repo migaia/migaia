@@ -1,8 +1,8 @@
 /**
  * `shadcn:nav-item` is one row of a side navigation: an optional glyph, a label and an optional
  * count. With `href` it is a link that marks the current page and hands a plain click to `press`,
- * so the app navigates without a page load while a modified click still opens a new tab. With
- * `disclosure` it is a button that opens and closes a group of rows and reports its state.
+ * so the app navigates without a page load while a modified click still opens a new tab.
+ * `shadcn:nav-toggle` is the row that opens and closes a group of rows and reports its state.
  */
 import './dom-setup.ts'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -14,6 +14,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { checkEscapeLeaves, scanProject, type IFinding, type IProject } from '@migaia/part-host'
 import { testDomWindow } from './dom-setup.ts'
 import { ShadcnNavItem } from '../src/parts/nav-item/index.tsx'
+import { ShadcnNavToggle } from '../src/parts/nav-toggle/index.tsx'
 
 /** Temporary project that enables only the shadcn plugin. */
 let root = ''
@@ -58,14 +59,18 @@ function mount(element: ReturnType<typeof h>): HTMLElement {
 }
 
 describe('nav item', () => {
-  it('is a clean escape leaf', () => {
+  it('is two clean escape leaves', () => {
     /** Findings of every plugin part. */
     const findings: IFinding[] = []
     checkEscapeLeaves(project, findings)
-    expect([...project.units.values()].some((unit) => unit.id === 'shadcn:nav-item')).toBe(true)
+    /** Ids of the scanned parts. */
+    const ids = new Set([...project.units.values()].map((unit) => unit.id))
+    expect([ids.has('shadcn:nav-item'), ids.has('shadcn:nav-toggle')]).toEqual([true, true])
     expect(
       findings
-        .filter((finding) => finding.address === 'part:shadcn:nav-item')
+        .filter((finding) =>
+          ['part:shadcn:nav-item', 'part:shadcn:nav-toggle'].includes(finding.address)
+        )
         .map((finding) => finding.message)
     ).toEqual([])
   })
@@ -97,10 +102,10 @@ describe('nav item', () => {
         row.getAttribute('aria-current'),
         row.querySelector('svg') !== null,
         row.querySelector('[data-slot="nav-item-label"]')?.textContent,
-        row.querySelector('[data-slot="nav-item-count"]')?.textContent ?? null
+        row.querySelector('[data-slot="nav-item-count"]')?.textContent
       ])
     ).toEqual([
-      ['A', '/t/a', 'page', true, 'Overview', null],
+      ['A', '/t/a', 'page', true, 'Overview', ''],
       ['A', '/t/a/members', null, true, 'Members', '3']
     ])
     /** Plain click on the current row. */
@@ -122,21 +127,20 @@ describe('nav item', () => {
     expect(onPress).toHaveBeenCalledTimes(1)
   })
 
-  it('opens and closes a group as a disclosure button', () => {
+  it('opens and closes a group as a toggle button', () => {
     /** Press listener. */
     const onPress = vi.fn()
     /** Host element. */
     const host = mount(
-      h(ShadcnNavItem, {
+      h(ShadcnNavToggle, {
         label: 'Theme',
         icon: 'palette',
-        disclosure: true,
         expanded: false,
         onPress
       })
     )
     /** The row. */
-    const row = host.querySelector('[data-slot="nav-item"]') as HTMLElement
+    const row = host.querySelector('[data-slot="nav-toggle"]') as HTMLElement
     expect([row.tagName, row.getAttribute('type'), row.getAttribute('aria-expanded')]).toEqual([
       'BUTTON',
       'button',

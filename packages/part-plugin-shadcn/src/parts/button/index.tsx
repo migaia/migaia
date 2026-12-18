@@ -36,7 +36,37 @@ export default definePart({
     label: 'string',
     icon: {
       type: 'string',
-      options: ['search', 'chevrons', 'close', 'undo', 'redo', 'info', 'plus', 'trash']
+      options: [
+        'search',
+        'chevrons',
+        'close',
+        'undo',
+        'redo',
+        'info',
+        'plus',
+        'trash',
+        'back',
+        'dashboard',
+        'users',
+        'sliders',
+        'palette',
+        'logic',
+        'layout',
+        'languages',
+        'audit',
+        'settings',
+        'projects',
+        'map',
+        'box',
+        'package',
+        'database',
+        'rocket',
+        'history',
+        'org',
+        'user',
+        'shield',
+        'logout'
+      ]
     },
     variant: {
       type: 'string',
