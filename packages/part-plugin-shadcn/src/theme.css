@@ -83,6 +83,7 @@
   --bg-rail: oklch(0.945 0.014 255);
   --surface: oklch(0.995 0.004 255);
   --surface-2: oklch(0.955 0.012 255);
+  --table-head: oklch(0.925 0.02 255);
   --line: oklch(0.9 0.015 258);
   --line-soft: oklch(0.93 0.012 258);
   --text: oklch(0.24 0.04 262);
@@ -141,6 +142,7 @@
   --bg-rail: oklch(0.19 0.032 265);
   --surface: oklch(0.215 0.035 265);
   --surface-2: oklch(0.245 0.036 265);
+  --table-head: oklch(0.29 0.045 265);
   --line: oklch(0.31 0.035 262);
   --line-soft: oklch(0.265 0.033 262);
   --text: oklch(0.95 0.01 255);
@@ -1497,11 +1499,14 @@
 .ts-table th {
   text-align: left;
   font-weight: 500;
-  font-size: 12px;
-  color: var(--text-3);
-  padding: var(--s3) var(--s5);
-  border-bottom: 1px solid var(--line-soft);
-  background: var(--bg-rail);
+  font-size: 13px;
+  color: var(--text-2);
+  height: 44px;
+  padding: 0 var(--s5);
+  border-bottom: 1px solid var(--line);
+  background: var(--table-head);
+  /* Covers the hairline between cells of fractional width. */
+  box-shadow: 1px 0 0 var(--table-head);
 }
 .ts-table td {
   padding: 0 var(--s5);
@@ -2735,7 +2740,7 @@
 .ts-overview {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--s6);
+  gap: var(--s10);
   align-items: start;
 }
 .ts-page-head .ts-stats {
@@ -2768,16 +2773,16 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--s3);
-  min-height: 56px;
-  padding: var(--s3) var(--s5);
+  min-height: 72px;
+  padding: var(--s4) var(--s6);
 }
 .ts-table-card-title {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--text);
 }
 .ts-table-card-empty {
-  padding: var(--s3) var(--s5) var(--s6);
+  padding: var(--s3) var(--s6) var(--s6);
   color: var(--text-2);
 }
 .ts-table-card .ts-table {
@@ -2785,8 +2790,15 @@
   border-top: 1px solid var(--line-soft);
   border-radius: 0;
 }
+.ts-table-card .ts-table th,
 .ts-table-card .ts-table td {
-  height: 44px;
+  padding-inline: var(--s6);
+}
+.ts-table-card .ts-table td {
+  height: 56px;
+}
+.ts-overview-main {
+  gap: var(--s10);
 }
 /* A figure with the icon that opens the page managing it. */
 .ts-fig {

@@ -1662,7 +1662,7 @@ const Node_workspace_delete_dialog = memo(function Node_workspace_delete_dialog(
 /** Node "tenant-primary-col" · part shadcn:stack · pages/tenants.json */
 const Node_tenant_primary_col = memo(function Node_tenant_primary_col() {
   return (
-    <Part_shadcn_stack gap={'6'} direction={'column'} className={'min-w-0'}>
+    <Part_shadcn_stack gap={'6'} direction={'column'} className={'min-w-0 ts-overview-main'}>
       <Node_tenant_hero />
       <Node_tenant_workspaces_panel />
       <Node_org_matrix_section />

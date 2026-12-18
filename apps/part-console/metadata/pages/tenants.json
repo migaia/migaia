@@ -17,7 +17,7 @@
       {
         "id": "tenant-primary-col",
         "part": "shadcn:stack",
-        "className": "min-w-0",
+        "className": "min-w-0 ts-overview-main",
         "props": {
           "gap": "6",
           "direction": "column"
