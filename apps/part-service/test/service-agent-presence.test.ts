@@ -93,6 +93,12 @@ describe('hosted agent presence', () => {
       { session: viewer.session, origin: CONSOLE }
     )
     expect(set.status).toBe(200)
+    /** Focus as the console reads it, with the address an agent connects to. */
+    const seen = await org.h.request('GET', `${base}/agent/focus`, undefined, {
+      session: viewer.session
+    })
+    expect((seen.body.focus as { readonly address: string }).address).toBe('node:home/hero-1')
+    expect(new URL(String(seen.body.endpoint)).pathname).toBe(`${base}/mcp`)
     /** Focus the agent reads. */
     const focus = await callTool(org, base, viewer.session, 'graph_focus')
     expect((focus.focus as { readonly address: string }).address).toBe('node:home/hero-1')
