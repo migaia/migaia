@@ -99,10 +99,13 @@ describe('theme strategy of a new project', () => {
     open.push(org)
     await org.ok('org.createProject', { id: 'empty', title: 'Empty', preset: 'blank' })
     await scaffold(org, 'empty', 'hybrid')
-    const page = JSON.parse((await filesOf(org, 'empty')).get('pages/home.json') ?? '') as {
+    const files = await filesOf(org, 'empty')
+    const page = JSON.parse(files.get('pages/home.json') ?? '') as {
       readonly root: { readonly children: readonly unknown[] }
     }
     expect(page.root.children).toEqual([])
+    // The editor lists pages by title, so a blank project's page reads as its home page.
+    expect(files.get('messages/common.ts')).toContain('"app.title": "首页"')
   })
 
   it('writes no card when the request names no strategy', async () => {
