@@ -2319,7 +2319,7 @@
       "path": "helpers/unit-kinds.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/unit-kinds.ts",
-        "line": 34,
+        "line": 35,
         "column": 16
       },
       "origin": "project"
@@ -3250,6 +3250,958 @@
       "material": "studioMessages"
     },
     {
+      "key": "style:shadcn:system-preferences",
+      "kind": "style",
+      "id": "shadcn:system-preferences",
+      "title": {
+        "zh": "系统偏好",
+        "en": "System preferences"
+      },
+      "description": "Honor reduced-motion preference: zero movement, instant state transitions.",
+      "path": "plugins/shadcn/./src/styles/system-preferences.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/system-preferences.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:side-panel",
+      "kind": "style",
+      "id": "shadcn:side-panel",
+      "title": {
+        "zh": "二级侧栏",
+        "en": "Side panel"
+      },
+      "path": "plugins/shadcn/./src/styles/side-panel.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/side-panel.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:alert",
+      "kind": "style",
+      "id": "shadcn:alert",
+      "title": {
+        "zh": "提示条",
+        "en": "Alert"
+      },
+      "path": "plugins/shadcn/./src/styles/alert.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/alert.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:preset-card",
+      "kind": "style",
+      "id": "shadcn:preset-card",
+      "title": {
+        "zh": "预设卡片",
+        "en": "Preset card"
+      },
+      "path": "plugins/shadcn/./src/styles/preset-card.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/preset-card.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:header-bar",
+      "kind": "style",
+      "id": "shadcn:header-bar",
+      "title": {
+        "zh": "页头栏",
+        "en": "Header bar"
+      },
+      "description": "Sticky 56px header & connected-point breadcrumb.",
+      "path": "plugins/shadcn/./src/styles/header-bar.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/header-bar.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:token-swatch",
+      "kind": "style",
+      "id": "shadcn:token-swatch",
+      "title": {
+        "zh": "取值色块",
+        "en": "Token swatch"
+      },
+      "path": "plugins/shadcn/./src/styles/token-swatch.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/token-swatch.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:page-links",
+      "kind": "style",
+      "id": "shadcn:page-links",
+      "title": {
+        "zh": "页面链接",
+        "en": "Page links"
+      },
+      "description": "Pages of the open scope: text links, the shown one underlined on the bar's lower edge.",
+      "path": "plugins/shadcn/./src/styles/page-links.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/page-links.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:panel",
+      "kind": "style",
+      "id": "shadcn:panel",
+      "title": {
+        "zh": "面板与时间线",
+        "en": "Panel and timeline"
+      },
+      "path": "plugins/shadcn/./src/styles/panel.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/panel.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:sign-in",
+      "kind": "style",
+      "id": "shadcn:sign-in",
+      "title": {
+        "zh": "登录布局",
+        "en": "Sign-in layout"
+      },
+      "description": "Split sign-in layout: exact single-viewport fit with zero page scroll.",
+      "path": "plugins/shadcn/./src/styles/sign-in.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/sign-in.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:table",
+      "kind": "style",
+      "id": "shadcn:table",
+      "title": {
+        "zh": "表格",
+        "en": "Table"
+      },
+      "path": "plugins/shadcn/./src/styles/table.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/table.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:side-nav",
+      "kind": "style",
+      "id": "shadcn:side-nav",
+      "title": {
+        "zh": "侧边导航",
+        "en": "Side navigation"
+      },
+      "description": "Side navigation (星图 rail): rows of `shadcn:nav-item` links and `shadcn:nav-toggle` group rows under small section headings. The current row gets a tinted fill and an accent tick on its edge; group rows turn their chevron when open; nested rows indent without a glyph.",
+      "path": "plugins/shadcn/./src/styles/side-nav.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/side-nav.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:choice-card",
+      "kind": "style",
+      "id": "shadcn:choice-card",
+      "title": {
+        "zh": "选项卡片",
+        "en": "Choice card"
+      },
+      "description": "Choice cards: one radio card per option of a `shadcn:radio-group` that picks a value. Replaces segmented controls for value choices, which read as tabs. The radio dot sits before the title; the checked card gets the accent outline and a tinted fill.",
+      "path": "plugins/shadcn/./src/styles/choice-card.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/choice-card.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:menu-row",
+      "kind": "style",
+      "id": "shadcn:menu-row",
+      "title": {
+        "zh": "菜单行",
+        "en": "Menu row"
+      },
+      "description": "Menu rows: actions in a dropdown menu (create, settings, sign out) drawn like side-navigation rows, so their glyphs and labels line up with the link rows above them. Kept outside the layers so it wins over the base button utilities.",
+      "path": "plugins/shadcn/./src/styles/menu-row.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/menu-row.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:list-page",
+      "kind": "style",
+      "id": "shadcn:list-page",
+      "title": {
+        "zh": "列表页",
+        "en": "List page"
+      },
+      "description": "List page: page-head -> tabs 24px, tabs -> toolbar 24px, toolbar -> content 16px, 36px controls.",
+      "path": "plugins/shadcn/./src/styles/list-page.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/list-page.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:toast",
+      "kind": "style",
+      "id": "shadcn:toast",
+      "title": {
+        "zh": "轻提示",
+        "en": "Toast"
+      },
+      "description": "Transient bottom-right toast stack (zero layout shift).",
+      "path": "plugins/shadcn/./src/styles/toast.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/toast.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:stats",
+      "kind": "style",
+      "id": "shadcn:stats",
+      "title": {
+        "zh": "数据概要",
+        "en": "Stats and grid"
+      },
+      "description": "Stat strip, grid, project cards, activity timeline.",
+      "path": "plugins/shadcn/./src/styles/stats.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/stats.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:line-tabs",
+      "kind": "style",
+      "id": "shadcn:line-tabs",
+      "title": {
+        "zh": "下划线标签页",
+        "en": "Line tabs"
+      },
+      "description": "Line tabs: real view switches drawn as an underline row. Each tab is a full control-height target; the current tab carries an accent underline on the row's own divider. Kept outside the layers so it wins over the base tab utilities.",
+      "path": "plugins/shadcn/./src/styles/line-tabs.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/line-tabs.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:pipeline",
+      "kind": "style",
+      "id": "shadcn:pipeline",
+      "title": {
+        "zh": "交付流程",
+        "en": "Delivery pipeline"
+      },
+      "path": "plugins/shadcn/./src/styles/pipeline.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/pipeline.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:editor-canvas",
+      "kind": "style",
+      "id": "shadcn:editor-canvas",
+      "title": {
+        "zh": "编辑器画布",
+        "en": "Editor canvas"
+      },
+      "path": "plugins/shadcn/./src/styles/editor-canvas.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/editor-canvas.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:editor-bar",
+      "kind": "style",
+      "id": "shadcn:editor-bar",
+      "title": {
+        "zh": "编辑器顶栏",
+        "en": "Editor bar"
+      },
+      "description": "Editor shell, inspector sections, and connected event chain.",
+      "path": "plugins/shadcn/./src/styles/editor-bar.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/editor-bar.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:button",
+      "kind": "style",
+      "id": "shadcn:button",
+      "title": {
+        "zh": "按钮",
+        "en": "Button"
+      },
+      "description": "Shared normative controls.",
+      "path": "plugins/shadcn/./src/styles/button.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/button.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:form",
+      "kind": "style",
+      "id": "shadcn:form",
+      "title": {
+        "zh": "表单",
+        "en": "Form"
+      },
+      "path": "plugins/shadcn/./src/styles/form.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/form.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:menu",
+      "kind": "style",
+      "id": "shadcn:menu",
+      "title": {
+        "zh": "弹出菜单",
+        "en": "Popover menu"
+      },
+      "description": "Normative popovers: tenant switcher menu & user avatar menu.",
+      "path": "plugins/shadcn/./src/styles/menu.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/menu.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:wizard",
+      "kind": "style",
+      "id": "shadcn:wizard",
+      "title": {
+        "zh": "分步向导",
+        "en": "Wizard"
+      },
+      "description": "Creation wizard page: the step list stays beside the form on wide screens and moves above it on narrow ones.",
+      "path": "plugins/shadcn/./src/styles/wizard.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/wizard.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:tailwind",
+      "kind": "style",
+      "id": "shadcn:tailwind",
+      "title": {
+        "zh": "样式工具接入",
+        "en": "Tailwind wiring"
+      },
+      "path": "plugins/shadcn/./src/styles/tailwind.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/tailwind.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:field-error",
+      "kind": "style",
+      "id": "shadcn:field-error",
+      "title": {
+        "zh": "字段错误",
+        "en": "Field error"
+      },
+      "description": "Inline field validation state (red border + red error text directly under the input).",
+      "path": "plugins/shadcn/./src/styles/field-error.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/field-error.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:card",
+      "kind": "style",
+      "id": "shadcn:card",
+      "title": {
+        "zh": "卡片",
+        "en": "Card"
+      },
+      "path": "plugins/shadcn/./src/styles/card.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/card.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:drawer-panel",
+      "kind": "style",
+      "id": "shadcn:drawer-panel",
+      "title": {
+        "zh": "抽屉",
+        "en": "Drawer"
+      },
+      "description": "Right drawer: a `shadcn:sheet-content` on the right edge holding a create or edit form. The header and footer stay in place; only the body scrolls. Below 768px it fills the screen.",
+      "path": "plugins/shadcn/./src/styles/drawer-panel.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/drawer-panel.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:tokens-light",
+      "kind": "style",
+      "id": "shadcn:tokens-light",
+      "title": {
+        "zh": "浅色取值",
+        "en": "Light tokens"
+      },
+      "description": "Normative light theme tokens + shadcn semantic aliases.",
+      "path": "plugins/shadcn/./src/styles/tokens-light.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/tokens-light.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:map",
+      "kind": "style",
+      "id": "shadcn:map",
+      "title": {
+        "zh": "项目地图",
+        "en": "Project map"
+      },
+      "path": "plugins/shadcn/./src/styles/map.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/map.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:status-mark",
+      "kind": "style",
+      "id": "shadcn:status-mark",
+      "title": {
+        "zh": "标签与头像",
+        "en": "Tags, dots and avatars"
+      },
+      "path": "plugins/shadcn/./src/styles/status-mark.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/status-mark.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:icon-target",
+      "kind": "style",
+      "id": "shadcn:icon-target",
+      "title": {
+        "zh": "图标点击区",
+        "en": "Icon target size"
+      },
+      "description": "Icon buttons of the overview keep a 32px target.",
+      "path": "plugins/shadcn/./src/styles/icon-target.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/icon-target.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:inspector",
+      "kind": "style",
+      "id": "shadcn:inspector",
+      "title": {
+        "zh": "属性检查面板",
+        "en": "Inspector"
+      },
+      "path": "plugins/shadcn/./src/styles/inspector.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/inspector.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:side-panel-phone",
+      "kind": "style",
+      "id": "shadcn:side-panel-phone",
+      "title": {
+        "zh": "手机侧栏",
+        "en": "Side panel on phones"
+      },
+      "path": "plugins/shadcn/./src/styles/side-panel-phone.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/side-panel-phone.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:choice-grid",
+      "kind": "style",
+      "id": "shadcn:choice-grid",
+      "title": {
+        "zh": "选项排布",
+        "en": "Choice layout"
+      },
+      "description": "Choice group layout. Cards sit in equal columns of at least 200px, the same columns for every group of one container; compact choices stay one wrapping row. Kept outside the layers so it wins over the radio group's own orientation utilities.",
+      "path": "plugins/shadcn/./src/styles/choice-grid.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/choice-grid.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:overview-page",
+      "kind": "style",
+      "id": "shadcn:overview-page",
+      "title": {
+        "zh": "组织概览",
+        "en": "Overview page"
+      },
+      "description": "Organization overview: content fills the window, recent activity folds at the right edge.",
+      "path": "plugins/shadcn/./src/styles/overview-page.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/overview-page.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:tokens-dark",
+      "kind": "style",
+      "id": "shadcn:tokens-dark",
+      "title": {
+        "zh": "深色取值",
+        "en": "Dark tokens"
+      },
+      "description": "Normative dark theme tokens + shadcn semantic aliases.",
+      "path": "plugins/shadcn/./src/styles/tokens-dark.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/tokens-dark.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:field-control",
+      "kind": "style",
+      "id": "shadcn:field-control",
+      "title": {
+        "zh": "表单控件",
+        "en": "Form controls"
+      },
+      "path": "plugins/shadcn/./src/styles/field-control.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/field-control.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:elements",
+      "kind": "style",
+      "id": "shadcn:elements",
+      "title": {
+        "zh": "页面元素",
+        "en": "Page elements"
+      },
+      "path": "plugins/shadcn/./src/styles/elements.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/elements.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:empty-state",
+      "kind": "style",
+      "id": "shadcn:empty-state",
+      "title": {
+        "zh": "空状态与占位",
+        "en": "Empty state and skeleton"
+      },
+      "path": "plugins/shadcn/./src/styles/empty-state.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/empty-state.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:tabs",
+      "kind": "style",
+      "id": "shadcn:tabs",
+      "title": {
+        "zh": "标签页",
+        "en": "Tabs"
+      },
+      "description": "Project tabs, map panel, delivery pipeline.",
+      "path": "plugins/shadcn/./src/styles/tabs.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/tabs.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:dialog",
+      "kind": "style",
+      "id": "shadcn:dialog",
+      "title": {
+        "zh": "弹窗",
+        "en": "Dialog"
+      },
+      "description": "Dialog, selectable preset cards, disclosure, and in-form alerts.",
+      "path": "plugins/shadcn/./src/styles/dialog.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/dialog.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:rail",
+      "kind": "style",
+      "id": "shadcn:rail",
+      "title": {
+        "zh": "侧栏外壳",
+        "en": "Rail shell"
+      },
+      "description": "App shell: 248px fixed rail + main column, zero spurious scrollbars when content fits.",
+      "path": "plugins/shadcn/./src/styles/rail.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/rail.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:top-bar",
+      "kind": "style",
+      "id": "shadcn:top-bar",
+      "title": {
+        "zh": "顶部导航栏",
+        "en": "Top bar"
+      },
+      "description": "Console shell: one sticky row with the brand, the open scope and its pages, above the page. A page with a second navigation level puts it in a sidebar that folds away; every other page uses the full width.",
+      "path": "plugins/shadcn/./src/styles/top-bar.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/top-bar.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:settings-page",
+      "kind": "style",
+      "id": "shadcn:settings-page",
+      "title": {
+        "zh": "设置页",
+        "en": "Settings page"
+      },
+      "description": "Settings & form page: two-column sections, hairline footers, danger zone.",
+      "path": "plugins/shadcn/./src/styles/settings-page.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/settings-page.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:tokens-base",
+      "kind": "style",
+      "id": "shadcn:tokens-base",
+      "title": {
+        "zh": "基础尺寸",
+        "en": "Base sizes"
+      },
+      "description": "Normative spacing, radius, typography, motion, and shell geometry tokens.",
+      "path": "plugins/shadcn/./src/styles/tokens-base.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/tokens-base.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:page-head",
+      "kind": "style",
+      "id": "shadcn:page-head",
+      "title": {
+        "zh": "页面标题区",
+        "en": "Page head"
+      },
+      "description": "Content column: 1180px max-width, 32px padding, 32px section gap.",
+      "path": "plugins/shadcn/./src/styles/page-head.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/page-head.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:activity-feed",
+      "kind": "style",
+      "id": "shadcn:activity-feed",
+      "title": {
+        "zh": "动态",
+        "en": "Activity feed"
+      },
+      "path": "plugins/shadcn/./src/styles/activity-feed.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/activity-feed.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:text-helpers",
+      "kind": "style",
+      "id": "shadcn:text-helpers",
+      "title": {
+        "zh": "文字辅助",
+        "en": "Text helpers"
+      },
+      "description": "Tabular numerals & monospace helpers.",
+      "path": "plugins/shadcn/./src/styles/text-helpers.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/text-helpers.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:compact-choice",
+      "kind": "style",
+      "id": "shadcn:compact-choice",
+      "title": {
+        "zh": "紧凑选项",
+        "en": "Compact choice"
+      },
+      "description": "Compact radio choices: a short value picked from a few options (theme, role, access, channel). Plain radio rows with a dot and a label, no shared track and no filled pill, so they never read as a tab row.",
+      "path": "plugins/shadcn/./src/styles/compact-choice.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/compact-choice.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:quick-link",
+      "kind": "style",
+      "id": "shadcn:quick-link",
+      "title": {
+        "zh": "快捷入口",
+        "en": "Quick link"
+      },
+      "description": "A figure with the icon that opens the page managing it.",
+      "path": "plugins/shadcn/./src/styles/quick-link.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/quick-link.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:rail-tree",
+      "kind": "style",
+      "id": "shadcn:rail-tree",
+      "title": {
+        "zh": "侧栏目录",
+        "en": "Rail tree"
+      },
+      "description": "Connected-points path tree.",
+      "path": "plugins/shadcn/./src/styles/rail-tree.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/rail-tree.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:top-bar-narrow",
+      "kind": "style",
+      "id": "shadcn:top-bar-narrow",
+      "title": {
+        "zh": "窄屏顶部栏",
+        "en": "Top bar on narrow screens"
+      },
+      "description": "Less room: the search box shrinks to its icon before the page links have to scroll.",
+      "path": "plugins/shadcn/./src/styles/top-bar-narrow.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/top-bar-narrow.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "style:shadcn:editor-panes",
+      "kind": "style",
+      "id": "shadcn:editor-panes",
+      "title": {
+        "zh": "编辑器面板",
+        "en": "Editor panes"
+      },
+      "path": "plugins/shadcn/./src/styles/editor-panes.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/editor-panes.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
       "key": "part:shadcn:command-empty",
       "kind": "part",
       "id": "shadcn:command-empty",
@@ -3344,7 +4296,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/select-trigger/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/select-trigger/index.tsx",
-        "line": 65,
+        "line": 66,
         "column": 8
       },
       "origin": "plugin",
@@ -3386,7 +4338,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/tabs/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tabs/index.tsx",
-        "line": 44,
+        "line": 45,
         "column": 8
       },
       "origin": "plugin",
@@ -4254,7 +5206,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/sheet-content/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/sheet-content/index.tsx",
-        "line": 55,
+        "line": 56,
         "column": 8
       },
       "origin": "plugin",
@@ -4336,7 +5288,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/nav-item/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/nav-item/index.tsx",
-        "line": 104,
+        "line": 105,
         "column": 8
       },
       "origin": "plugin",
@@ -4404,7 +5356,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/nav-toggle/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/nav-toggle/index.tsx",
-        "line": 95,
+        "line": 96,
         "column": 8
       },
       "origin": "plugin",
@@ -4529,7 +5481,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/breadcrumb-link/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/breadcrumb-link/index.tsx",
-        "line": 66,
+        "line": 67,
         "column": 8
       },
       "origin": "plugin",
@@ -4749,7 +5701,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/select-content/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/select-content/index.tsx",
-        "line": 42,
+        "line": 43,
         "column": 8
       },
       "origin": "plugin",
@@ -4775,7 +5727,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/segmented/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/segmented/index.tsx",
-        "line": 50,
+        "line": 51,
         "column": 8
       },
       "origin": "plugin",
@@ -6235,7 +7187,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/tabs-list/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tabs-list/index.tsx",
-        "line": 50,
+        "line": 51,
         "column": 8
       },
       "origin": "plugin",
@@ -6302,7 +7254,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/dialog-content/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/dialog-content/index.tsx",
-        "line": 47,
+        "line": 48,
         "column": 8
       },
       "origin": "plugin",
@@ -6705,7 +7657,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/tabs-trigger/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tabs-trigger/index.tsx",
-        "line": 57,
+        "line": 58,
         "column": 8
       },
       "origin": "plugin",
@@ -6734,7 +7686,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/stepper-panel/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/stepper-panel/index.tsx",
-        "line": 46,
+        "line": 47,
         "column": 8
       },
       "origin": "plugin",
@@ -7210,7 +8162,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/toast-action/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/toast-action/index.tsx",
-        "line": 36,
+        "line": 37,
         "column": 8
       },
       "origin": "plugin",
@@ -7237,7 +8189,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/select/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/select/index.tsx",
-        "line": 51,
+        "line": 52,
         "column": 8
       },
       "origin": "plugin",
@@ -7314,7 +8266,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/breadcrumb-page/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/breadcrumb-page/index.tsx",
-        "line": 41,
+        "line": 42,
         "column": 8
       },
       "origin": "plugin",
@@ -7395,7 +8347,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/icon/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/icon/index.tsx",
-        "line": 75,
+        "line": 76,
         "column": 8
       },
       "origin": "plugin",
@@ -7598,7 +8550,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/select-item/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/select-item/index.tsx",
-        "line": 62,
+        "line": 63,
         "column": 8
       },
       "origin": "plugin",
@@ -7787,7 +8739,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/link-button/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/link-button/index.tsx",
-        "line": 83,
+        "line": 84,
         "column": 8
       },
       "origin": "plugin",
@@ -8001,7 +8953,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/tabs-content/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tabs-content/index.tsx",
-        "line": 39,
+        "line": 40,
         "column": 8
       },
       "origin": "plugin",
@@ -30095,6 +31047,106 @@
       "type": "uses-helper"
     },
     {
+      "from": "part:shadcn:select-trigger",
+      "to": "style:shadcn:form",
+      "type": "styled-by"
+    },
+    {
+      "from": "part:shadcn:tabs",
+      "to": "style:shadcn:line-tabs",
+      "type": "styled-by"
+    },
+    {
+      "from": "part:shadcn:sheet-content",
+      "to": "style:shadcn:drawer-panel",
+      "type": "styled-by"
+    },
+    {
+      "from": "part:shadcn:nav-item",
+      "to": "style:shadcn:side-nav",
+      "type": "styled-by"
+    },
+    {
+      "from": "part:shadcn:nav-toggle",
+      "to": "style:shadcn:side-nav",
+      "type": "styled-by"
+    },
+    {
+      "from": "part:shadcn:breadcrumb-link",
+      "to": "style:shadcn:header-bar",
+      "type": "styled-by"
+    },
+    {
+      "from": "part:shadcn:select-content",
+      "to": "style:shadcn:form",
+      "type": "styled-by"
+    },
+    {
+      "from": "part:shadcn:segmented",
+      "to": "style:shadcn:editor-bar",
+      "type": "styled-by"
+    },
+    {
+      "from": "part:shadcn:button",
+      "to": "style:shadcn:menu-row",
+      "type": "styled-by"
+    },
+    {
+      "from": "part:shadcn:tabs-list",
+      "to": "style:shadcn:line-tabs",
+      "type": "styled-by"
+    },
+    {
+      "from": "part:shadcn:dialog-content",
+      "to": "style:shadcn:dialog",
+      "type": "styled-by"
+    },
+    {
+      "from": "part:shadcn:tabs-trigger",
+      "to": "style:shadcn:line-tabs",
+      "type": "styled-by"
+    },
+    {
+      "from": "part:shadcn:stepper-panel",
+      "to": "style:shadcn:wizard",
+      "type": "styled-by"
+    },
+    {
+      "from": "part:shadcn:toast-action",
+      "to": "style:shadcn:menu-row",
+      "type": "styled-by"
+    },
+    {
+      "from": "part:shadcn:select",
+      "to": "style:shadcn:form",
+      "type": "styled-by"
+    },
+    {
+      "from": "part:shadcn:breadcrumb-page",
+      "to": "style:shadcn:header-bar",
+      "type": "styled-by"
+    },
+    {
+      "from": "part:shadcn:icon",
+      "to": "style:shadcn:menu-row",
+      "type": "styled-by"
+    },
+    {
+      "from": "part:shadcn:select-item",
+      "to": "style:shadcn:form",
+      "type": "styled-by"
+    },
+    {
+      "from": "part:shadcn:link-button",
+      "to": "style:shadcn:menu-row",
+      "type": "styled-by"
+    },
+    {
+      "from": "part:shadcn:tabs-content",
+      "to": "style:shadcn:line-tabs",
+      "type": "styled-by"
+    },
+    {
       "from": "fragment:palette-item-row",
       "to": "node:fragment:palette-item-row/palette-item-row",
       "type": "contains"
@@ -31807,9 +32859,29 @@
       "type": "instance-of"
     },
     {
+      "from": "node:fragment:graph-panel/graph-toolbar",
+      "to": "style:shadcn:preset-card",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:graph-panel/graph-toolbar",
+      "to": "style:shadcn:list-page",
+      "type": "styled-by"
+    },
+    {
       "from": "node:fragment:graph-panel/graph-toolbar-search",
       "to": "part:shadcn:input",
       "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:graph-panel/graph-toolbar-search",
+      "to": "style:shadcn:field-error",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:graph-panel/graph-toolbar-search",
+      "to": "style:shadcn:field-control",
+      "type": "styled-by"
     },
     {
       "from": "node:fragment:graph-panel/graph-toolbar-search",
@@ -31859,6 +32931,11 @@
     },
     {
       "from": "node:fragment:graph-panel/graph-toolbar-kind",
+      "to": "style:shadcn:button",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:graph-panel/graph-toolbar-kind",
       "to": "effect:graph-toggle-kind",
       "type": "handled-by",
       "label": "press"
@@ -31867,6 +32944,11 @@
       "from": "node:fragment:graph-panel/graph-toolbar-count",
       "to": "part:shadcn:text",
       "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:graph-panel/graph-toolbar-count",
+      "to": "style:shadcn:text-helpers",
+      "type": "styled-by"
     },
     {
       "from": "node:fragment:graph-panel/graph-toolbar-count",
@@ -32392,6 +33474,11 @@
       "from": "node:fragment:graph-inspector-depth-row/graph-inspector-depth-label",
       "to": "part:shadcn:text",
       "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:graph-inspector-depth-row/graph-inspector-depth-label",
+      "to": "style:shadcn:field-control",
+      "type": "styled-by"
     },
     {
       "from": "node:fragment:graph-inspector-depth-row/graph-inspector-depth-label",
@@ -33336,6 +34423,11 @@
     },
     {
       "from": "node:fragment:graph-inspector-used-by/graph-inspector-used-by-label",
+      "to": "style:shadcn:field-control",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:graph-inspector-used-by/graph-inspector-used-by-label",
       "to": "messages:studio",
       "type": "uses-i18n",
       "label": "text"
@@ -33357,9 +34449,19 @@
       "type": "instance-of"
     },
     {
+      "from": "node:fragment:graph-inspector-used-by/graph-inspector-used-by-item",
+      "to": "style:shadcn:menu",
+      "type": "styled-by"
+    },
+    {
       "from": "node:fragment:graph-inspector-used-by/graph-inspector-used-by-item-mono",
       "to": "part:shadcn:button",
       "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:graph-inspector-used-by/graph-inspector-used-by-item-mono",
+      "to": "style:shadcn:text-helpers",
+      "type": "styled-by"
     },
     {
       "from": "node:fragment:graph-inspector-used-by/graph-inspector-used-by-item-mono",
@@ -33382,6 +34484,16 @@
       "from": "node:fragment:graph-inspector-used-by/graph-inspector-used-by-item-edge",
       "to": "part:shadcn:text",
       "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:graph-inspector-used-by/graph-inspector-used-by-item-edge",
+      "to": "style:shadcn:menu",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:graph-inspector-used-by/graph-inspector-used-by-item-edge",
+      "to": "style:shadcn:text-helpers",
+      "type": "styled-by"
     },
     {
       "from": "fragment:store-list",
@@ -35136,6 +36248,11 @@
     },
     {
       "from": "node:fragment:graph-inspector-outgoing/graph-inspector-outgoing-label",
+      "to": "style:shadcn:field-control",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:graph-inspector-outgoing/graph-inspector-outgoing-label",
       "to": "messages:studio",
       "type": "uses-i18n",
       "label": "text"
@@ -35157,9 +36274,19 @@
       "type": "instance-of"
     },
     {
+      "from": "node:fragment:graph-inspector-outgoing/graph-inspector-outgoing-item",
+      "to": "style:shadcn:menu",
+      "type": "styled-by"
+    },
+    {
       "from": "node:fragment:graph-inspector-outgoing/graph-inspector-outgoing-item-mono",
       "to": "part:shadcn:button",
       "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:graph-inspector-outgoing/graph-inspector-outgoing-item-mono",
+      "to": "style:shadcn:text-helpers",
+      "type": "styled-by"
     },
     {
       "from": "node:fragment:graph-inspector-outgoing/graph-inspector-outgoing-item-mono",
@@ -35182,6 +36309,16 @@
       "from": "node:fragment:graph-inspector-outgoing/graph-inspector-outgoing-item-edge",
       "to": "part:shadcn:text",
       "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:graph-inspector-outgoing/graph-inspector-outgoing-item-edge",
+      "to": "style:shadcn:menu",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:graph-inspector-outgoing/graph-inspector-outgoing-item-edge",
+      "to": "style:shadcn:text-helpers",
+      "type": "styled-by"
     },
     {
       "from": "fragment:page-hooks-row",
@@ -37671,6 +38808,11 @@
     },
     {
       "from": "node:fragment:graph-inspector-incoming/graph-inspector-incoming-label",
+      "to": "style:shadcn:field-control",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:graph-inspector-incoming/graph-inspector-incoming-label",
       "to": "messages:studio",
       "type": "uses-i18n",
       "label": "text"
@@ -37692,9 +38834,19 @@
       "type": "instance-of"
     },
     {
+      "from": "node:fragment:graph-inspector-incoming/graph-inspector-incoming-item",
+      "to": "style:shadcn:menu",
+      "type": "styled-by"
+    },
+    {
       "from": "node:fragment:graph-inspector-incoming/graph-inspector-incoming-item-mono",
       "to": "part:shadcn:button",
       "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:graph-inspector-incoming/graph-inspector-incoming-item-mono",
+      "to": "style:shadcn:text-helpers",
+      "type": "styled-by"
     },
     {
       "from": "node:fragment:graph-inspector-incoming/graph-inspector-incoming-item-mono",
@@ -37717,6 +38869,16 @@
       "from": "node:fragment:graph-inspector-incoming/graph-inspector-incoming-item-edge",
       "to": "part:shadcn:text",
       "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:graph-inspector-incoming/graph-inspector-incoming-item-edge",
+      "to": "style:shadcn:menu",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:graph-inspector-incoming/graph-inspector-incoming-item-edge",
+      "to": "style:shadcn:text-helpers",
+      "type": "styled-by"
     },
     {
       "from": "fragment:bar-page-settings-tip",
@@ -39806,9 +40968,24 @@
       "type": "instance-of"
     },
     {
+      "from": "node:fragment:integrations-section/integration-card",
+      "to": "style:shadcn:system-preferences",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:integrations-section/integration-card",
+      "to": "style:shadcn:card",
+      "type": "styled-by"
+    },
+    {
       "from": "node:fragment:integrations-section/integration-card-head",
       "to": "part:shadcn:stack",
       "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:integrations-section/integration-card-head",
+      "to": "style:shadcn:card",
+      "type": "styled-by"
     },
     {
       "from": "node:fragment:integrations-section/integration-card-title",
@@ -39826,14 +41003,29 @@
       "type": "instance-of"
     },
     {
+      "from": "node:fragment:integrations-section/integration-card-meta",
+      "to": "style:shadcn:text-helpers",
+      "type": "styled-by"
+    },
+    {
       "from": "node:fragment:integrations-section/integration-card-status",
       "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
+      "from": "node:fragment:integrations-section/integration-card-status",
+      "to": "style:shadcn:status-mark",
+      "type": "styled-by"
+    },
+    {
       "from": "node:fragment:integrations-section/integration-card-dot",
       "to": "part:shadcn:stack",
       "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:integrations-section/integration-card-dot",
+      "to": "style:shadcn:status-mark",
+      "type": "styled-by"
     },
     {
       "from": "node:fragment:integrations-section/integration-card-status-label",
@@ -39851,9 +41043,24 @@
       "type": "instance-of"
     },
     {
+      "from": "node:fragment:integrations-section/integration-card-package",
+      "to": "style:shadcn:status-mark",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:integrations-section/integration-card-package",
+      "to": "style:shadcn:text-helpers",
+      "type": "styled-by"
+    },
+    {
       "from": "node:fragment:integrations-section/integration-card-foot",
       "to": "part:shadcn:stack",
       "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:integrations-section/integration-card-foot",
+      "to": "style:shadcn:card",
+      "type": "styled-by"
     },
     {
       "from": "node:fragment:integrations-section/integration-card-used-by",
@@ -39864,6 +41071,11 @@
       "from": "node:fragment:integrations-section/integration-card-toggle",
       "to": "part:shadcn:button",
       "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:integrations-section/integration-card-toggle",
+      "to": "style:shadcn:button",
+      "type": "styled-by"
     },
     {
       "from": "node:fragment:integrations-section/integration-card-toggle",
@@ -40698,6 +41910,16 @@
       "type": "instance-of"
     },
     {
+      "from": "node:fragment:graph-inspector/graph-inspector",
+      "to": "style:shadcn:system-preferences",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:graph-inspector/graph-inspector",
+      "to": "style:shadcn:panel",
+      "type": "styled-by"
+    },
+    {
       "from": "node:fragment:graph-inspector/graph-inspector-head",
       "to": "part:shadcn:stack",
       "type": "instance-of"
@@ -40711,6 +41933,11 @@
       "from": "node:fragment:graph-inspector/graph-inspector-kind",
       "to": "part:shadcn:text",
       "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:graph-inspector/graph-inspector-kind",
+      "to": "style:shadcn:status-mark",
+      "type": "styled-by"
     },
     {
       "from": "node:fragment:graph-inspector/graph-inspector-kind",
@@ -40739,6 +41966,11 @@
       "from": "node:fragment:graph-inspector/graph-inspector-title-mono",
       "to": "part:shadcn:heading",
       "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:graph-inspector/graph-inspector-title-mono",
+      "to": "style:shadcn:text-helpers",
+      "type": "styled-by"
     },
     {
       "from": "node:fragment:graph-inspector/graph-inspector-title-mono",
@@ -40764,6 +41996,11 @@
     },
     {
       "from": "node:fragment:graph-inspector/graph-inspector-address",
+      "to": "style:shadcn:text-helpers",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:graph-inspector/graph-inspector-address",
       "to": "derive:graph-view",
       "type": "reads",
       "label": "text"
@@ -40772,6 +42009,11 @@
       "from": "node:fragment:graph-inspector/graph-inspector-copy",
       "to": "part:shadcn:button",
       "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:graph-inspector/graph-inspector-copy",
+      "to": "style:shadcn:button",
+      "type": "styled-by"
     },
     {
       "from": "node:fragment:graph-inspector/graph-inspector-copy",
@@ -40792,6 +42034,11 @@
     },
     {
       "from": "node:fragment:graph-inspector/graph-inspector-location",
+      "to": "style:shadcn:text-helpers",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:graph-inspector/graph-inspector-location",
       "to": "derive:graph-view",
       "type": "reads",
       "label": "when"
@@ -40820,6 +42067,11 @@
     },
     {
       "from": "node:fragment:graph-inspector/graph-inspector-contract-label",
+      "to": "style:shadcn:field-control",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:graph-inspector/graph-inspector-contract-label",
       "to": "messages:studio",
       "type": "uses-i18n",
       "label": "text"
@@ -40828,6 +42080,11 @@
       "from": "node:fragment:graph-inspector/graph-inspector-contract-rows",
       "to": "part:shadcn:stack",
       "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:graph-inspector/graph-inspector-contract-rows",
+      "to": "style:shadcn:inspector",
+      "type": "styled-by"
     },
     {
       "from": "node:fragment:graph-inspector/graph-inspector-contract-rows",
@@ -40841,9 +42098,19 @@
       "type": "instance-of"
     },
     {
+      "from": "node:fragment:graph-inspector/graph-inspector-contract-key",
+      "to": "style:shadcn:text-helpers",
+      "type": "styled-by"
+    },
+    {
       "from": "node:fragment:graph-inspector/graph-inspector-contract-value",
       "to": "part:shadcn:text",
       "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:graph-inspector/graph-inspector-contract-value",
+      "to": "style:shadcn:text-helpers",
+      "type": "styled-by"
     },
     {
       "from": "node:fragment:graph-inspector/graph-inspector-depth-row",
@@ -40871,9 +42138,19 @@
       "type": "instance-of"
     },
     {
+      "from": "node:fragment:graph-inspector/graph-inspector-foot",
+      "to": "style:shadcn:wizard",
+      "type": "styled-by"
+    },
+    {
       "from": "node:fragment:graph-inspector/graph-inspector-point-agent",
       "to": "part:shadcn:button",
       "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:graph-inspector/graph-inspector-point-agent",
+      "to": "style:shadcn:button",
+      "type": "styled-by"
     },
     {
       "from": "node:fragment:graph-inspector/graph-inspector-point-agent",
@@ -40891,6 +42168,11 @@
       "from": "node:fragment:graph-inspector/graph-inspector-open-editor",
       "to": "part:shadcn:button",
       "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:graph-inspector/graph-inspector-open-editor",
+      "to": "style:shadcn:button",
+      "type": "styled-by"
     },
     {
       "from": "node:fragment:graph-inspector/graph-inspector-open-editor",
@@ -45240,6 +46522,11 @@
     },
     {
       "from": "node:editor/editor-toast-stack",
+      "to": "style:shadcn:toast",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:editor/editor-toast-stack",
       "to": "derive:toast-view",
       "type": "reads",
       "label": "template.rows"
@@ -45248,6 +46535,11 @@
       "from": "node:editor/editor-toast",
       "to": "part:shadcn:toast",
       "type": "instance-of"
+    },
+    {
+      "from": "node:editor/editor-toast",
+      "to": "style:shadcn:toast",
+      "type": "styled-by"
     },
     {
       "from": "node:editor/editor-toast",
@@ -45261,6 +46553,11 @@
       "type": "instance-of"
     },
     {
+      "from": "node:editor/editor-toast-dot",
+      "to": "style:shadcn:status-mark",
+      "type": "styled-by"
+    },
+    {
       "from": "node:editor/editor-toast-message",
       "to": "part:shadcn:text",
       "type": "instance-of"
@@ -45269,6 +46566,11 @@
       "from": "node:editor/editor-toast-close",
       "to": "part:shadcn:toast-close",
       "type": "instance-of"
+    },
+    {
+      "from": "node:editor/editor-toast-close",
+      "to": "style:shadcn:toast",
+      "type": "styled-by"
     },
     {
       "from": "node:editor/editor-toast-close",
