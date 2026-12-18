@@ -446,6 +446,9 @@ export function isBuiltInPreset(preset: string): boolean {
   return BUILT_IN_PRESETS.has(preset)
 }
 
+/** Plugins the admin starter enables on top of `STARTER_PLUGINS`. */
+export const ADMIN_STARTER_PLUGINS = ['devtools'] as const
+
 /**
  * What a saved preset adds to the admin starter: plugins enabled on top of the admin ones, and
  * light and dark color variables laid over the default theme tokens.
@@ -477,7 +480,7 @@ export function buildStarterTreeChanges(
   const presetPlugins = [
     ...new Set([
       ...STARTER_PLUGINS,
-      ...(normalizedPreset === 'admin' ? ['devtools'] : []),
+      ...(normalizedPreset === 'admin' ? ADMIN_STARTER_PLUGINS : []),
       ...(custom?.plugins ?? [])
     ])
   ]

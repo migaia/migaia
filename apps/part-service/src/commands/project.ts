@@ -3,6 +3,7 @@ import { workspaceMonorepoOf } from '../toolchain-input.ts'
 import { emptyDraft } from '../drafts.ts'
 import { CatalogFailure, Code } from '../failure.ts'
 import { GovernanceService } from '../governance.ts'
+import { assertPluginsAllowed } from '../policy/release-gate.ts'
 import { findPreset, type IPresetRecord } from '../presets/index.ts'
 import { buildStarterTreeChanges, isBuiltInPreset } from '../project-starter.ts'
 import { ProjectTreeStore } from '../project-tree/index.ts'
@@ -194,6 +195,7 @@ export class ProjectCommands {
     const presetId = input.preset?.trim() ?? ''
     /** Saved preset the project starts from, when the id is not a built-in starter. */
     const saved = await savedPreset(context, ref, presetId)
+    if (saved !== undefined) await assertPluginsAllowed(context.tx, ref, saved.defaultPlugins)
     /** New record. */
     const record: IProjectRecord = {
       id: input.id,

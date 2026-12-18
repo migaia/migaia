@@ -378,6 +378,7 @@ export const CatalogText = {
   buildFailed: 'isolated project build failed',
   envNoPreviousBuild: 'environment has no previous build to roll back to',
   copyFailed: 'project copy failed and rolled back cleanly',
+  policyRefused: 'a policy above the project forbids this',
   linkCodeExpired: 'the link authorization code is invalid or expired',
   linkCodeConsumed: 'the link authorization code has already been used'
 } as const
@@ -521,6 +522,12 @@ export const OrgText = {
    * generated `part.config.ts` of every project started from the preset.
    */
   presetPluginInvalid: 'default plugins must be plugin ids',
+  /** Issue of a policy save allowing a plugin the platform does not offer. */
+  policyPluginUnknown: (id: string): string => `"${id}" is not a plugin a project can enable`,
+  /** Issue of a policy save requiring a check the platform does not run. */
+  policyCheckUnknown: (id: string): string => `"${id}" is not a check the platform runs`,
+  /** Issue of an approval request for an environment policies do not guard. */
+  approvalEnvironment: 'this environment takes releases without an approval',
   /** Issue of a preset save naming a plugin the preset form does not offer. */
   presetPluginUnknown: (id: string): string => `"${id}" is not a plugin a preset can enable`,
   /** Issue of a preset save enabling two plugins of a group that takes one. */

@@ -22,6 +22,7 @@ import {
   type IProject
 } from '@migaia/part-host'
 import { CatalogFailure, Code } from './failure.ts'
+import { assertPluginsAllowed } from './policy/release-gate.ts'
 import { prefixOf, type IProjectRef } from './project-core.ts'
 import { dropStage, stageProject } from './project-stage.ts'
 import { ProjectTreeStore } from './project-tree/index.ts'
@@ -264,6 +265,7 @@ export class IntegrationsService {
             extra: { code: 'INTEGRATION_NOT_APPROVED', integration: entry.id }
           })
         }
+        await assertPluginsAllowed(store.kv, ref, [entry.adapterPlugin ?? entry.id])
       }
 
       if (input.action === 'disable') {

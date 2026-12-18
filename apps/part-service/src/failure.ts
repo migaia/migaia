@@ -73,6 +73,7 @@ const STATUS: Readonly<Record<IPartCatalogErrorCode, number>> = {
   BUILD_FAILED: 422,
   ENV_NO_PREVIOUS_BUILD: 409,
   COPY_FAILED: 500,
+  POLICY_REFUSED: 403,
   LINK_CODE_EXPIRED: 410,
   LINK_CODE_CONSUMED: 409
 }
@@ -144,6 +145,7 @@ const MESSAGE: Readonly<Record<IPartCatalogErrorCode, string>> = {
   BUILD_FAILED: CatalogText.buildFailed,
   ENV_NO_PREVIOUS_BUILD: CatalogText.envNoPreviousBuild,
   COPY_FAILED: CatalogText.copyFailed,
+  POLICY_REFUSED: CatalogText.policyRefused,
   LINK_CODE_EXPIRED: CatalogText.linkCodeExpired,
   LINK_CODE_CONSUMED: CatalogText.linkCodeConsumed
 }

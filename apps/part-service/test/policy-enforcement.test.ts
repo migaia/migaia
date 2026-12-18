@@ -394,7 +394,7 @@ describe('approval a policy requires', () => {
     await ask(org, buildId)
     await decide(org, buildId, true, admin)
     const trail = await tenantCommand(org, 'audit.list', { project: 'site' })
-    const commands = trail.body.items.map((entry: { command?: string }) => entry.command)
+    const commands = (trail.body.items as { command?: string }[]).map((entry) => entry.command)
     expect(commands).toContain('delivery.requestApproval')
     expect(commands).toContain('delivery.decideApproval')
   })

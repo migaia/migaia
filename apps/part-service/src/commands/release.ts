@@ -5,9 +5,10 @@ import {
   type ICommandInput,
   type IReleaseEntry
 } from '@migaia/part-contract/commands'
-import { DeliveryKey, type IEnvDeliveryState } from '../build/index.ts'
+import { DeliveryKey, type IEnvDeliveryState } from '../build/records.ts'
 import { contentHashOf } from '../checkpoints.ts'
 import { CatalogFailure, Code } from '../failure.ts'
+import { assertReleaseAllowed } from '../policy/release-gate.ts'
 import { authorOf, HistoryIndex } from '../history-index.ts'
 import { prefixOf, projectRefOf, readProject, type ICatalogCore } from '../project-core.ts'
 import { ProjectWork } from '../project-work.ts'
@@ -89,6 +90,8 @@ export class ReleaseCommands {
     input: ICommandInput<'release.publish'>
   ): Promise<ICommandOutcome> {
     const work = this.#work(context, input.project)
+    // A version released here has no build record, so a policy that limits the environment refuses it.
+    await assertReleaseAllowed(context.tx, projectRefOf(context, input), input.env, undefined)
     const state = await work.state()
     let targetRef: string
     let content: IStoredContent
@@ -148,6 +151,7 @@ export class ReleaseCommands {
     input: ICommandInput<'release.promote'>
   ): Promise<ICommandOutcome> {
     const work = this.#work(context, input.project)
+    await assertReleaseAllowed(context.tx, projectRefOf(context, input), input.to, undefined)
     const state = await work.state()
     const sourcePtr = state.envs[input.from]
     if (sourcePtr === undefined) throw new CatalogFailure(Code.envUnpublished)

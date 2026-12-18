@@ -24,7 +24,7 @@ import {
   type IProject,
   type IProjectMessageTables
 } from '@migaia/part-host'
-import { DeliveryKey, type IBuildRecord, type IEnvDeliveryState } from './build/index.ts'
+import { DeliveryKey, type IBuildRecord, type IEnvDeliveryState } from './build/records.ts'
 import { loadDraft } from './drafts.ts'
 import { CatalogFailure, Code } from './failure.ts'
 import { prefixOf, type IProjectRef } from './project-core.ts'

@@ -102,6 +102,10 @@ export const ByteRouteId = {
   envSiteAssetRead: 'envSiteAssetRead',
   /** Enqueue and optionally publish a project build (`POST /t/:t/w/:w/cmd/build.enqueue`). */
   buildEnqueueCmd: 'buildEnqueueCmd',
+  /** Ask for approval of a release (`POST /t/:t/w/:w/cmd/delivery.requestApproval`). */
+  deliveryRequestApprovalCmd: 'deliveryRequestApprovalCmd',
+  /** Approve or refuse a release (`POST /t/:t/w/:w/cmd/delivery.decideApproval`). */
+  deliveryDecideApprovalCmd: 'deliveryDecideApprovalCmd',
   /**
    * Create a tenant- or workspace-scoped material library (`POST
    * /t/:tenant/w/:workspace/libraries`).
@@ -119,6 +123,8 @@ export const ByteRouteId = {
   presetCreateCmd: 'presetCreateCmd',
   /** Plugins a preset may enable (`POST /t/:tenant/cmd/preset.plugins`). */
   presetPluginsCmd: 'presetPluginsCmd',
+  /** Plugins and checks a policy may hold (`POST /t/:tenant/cmd/policy.options`). */
+  policyOptionsCmd: 'policyOptionsCmd',
   /** Edits a tenant preset (`POST /t/:tenant/cmd/preset.update`). */
   presetUpdateCmd: 'presetUpdateCmd',
   /** Edits a workspace preset (`POST /t/:t/w/:w/cmd/preset.update`). */
@@ -542,6 +548,15 @@ const BYTE_ROUTES: readonly IByteRouteSpec[] = [
     commandAlias: true
   },
   {
+    id: 'policyOptionsCmd',
+    method: 'POST',
+    pattern: ['t', ':tenant', 'cmd', 'policy.options'],
+    accepts: TENANT_READERS,
+    access: { kind: 'tenant', role: 'member' },
+    readOnly: true,
+    commandAlias: true
+  },
+  {
     id: 'presetUpdateCmd',
     method: 'POST',
     pattern: ['t', ':tenant', 'cmd', 'preset.update'],
@@ -619,6 +634,22 @@ const BYTE_ROUTES: readonly IByteRouteSpec[] = [
     method: 'POST',
     pattern: ['t', ':tenant', 'w', ':workspace', 'cmd', 'build.enqueue'],
     accepts: [...DELIVERY_WRITERS, ByteCredential.editorSession],
+    commandAlias: true
+  },
+  {
+    id: 'deliveryRequestApprovalCmd',
+    method: 'POST',
+    pattern: ['t', ':tenant', 'w', ':workspace', 'cmd', 'delivery.requestApproval'],
+    accepts: DELIVERY_WRITERS,
+    commandAlias: true
+  },
+  {
+    // A person decides in the console; no token can approve on their behalf.
+    id: 'deliveryDecideApprovalCmd',
+    method: 'POST',
+    pattern: ['t', ':tenant', 'w', ':workspace', 'cmd', 'delivery.decideApproval'],
+    accepts: [ByteCredential.consoleSession],
+    access: { kind: 'workspace', access: 'admin' },
     commandAlias: true
   },
   {

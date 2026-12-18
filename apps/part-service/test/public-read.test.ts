@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { DeliveryBuildService, DeliveryKey } from '../src/build/index.ts'
+import { DeliveryBuildService } from '../src/build/index.ts'
+import { DeliveryKey } from '../src/build/records.ts'
 import { prefixOf, type IProjectRef } from '../src/project-core.ts'
 import { codeOf, key, Org } from './org.ts'
 

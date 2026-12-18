@@ -16,6 +16,7 @@ import {
 } from '@migaia/part-host'
 import { JSON_MATERIAL_KINDS } from '@migaia/part-contract/commands'
 import { CatalogFailure, Code } from './failure.ts'
+import { policyProblem } from './policy/options.ts'
 import type { ICatalogKv } from './store.ts'
 import type { IPresetCounts } from './presets/index.ts'
 import { ENVIRONMENTS, OrgText, StoreKey } from './text.ts'
@@ -37,7 +38,6 @@ export type IPolicyGovernanceConfig = {
   readonly allowedIntegrations?: readonly string[]
   readonly requiredChecks?: readonly string[]
   readonly requireShipApproval?: boolean
-  readonly readOnlyScopes?: readonly GovernanceScope[]
 }
 
 /** Release channel of a shipped asset: one of the delivery environment names. */
@@ -195,6 +195,23 @@ function govAssetKey(
   /** Project qualifier (`-` when org- or workspace-scoped). */
   const proj = scope === 'project' && project && project.length > 0 ? project : '-'
   return `${tenantGovPrefix(tenant)}${scope}/${seg(ws)}/${seg(proj)}/${seg(kind)}/${seg(id)}`
+}
+
+/** Policy assets that reach `project`: those of the platform, then each scope down to the project. */
+export async function policyRecords(
+  kv: ICatalogKv,
+  tenant: string,
+  workspace: string,
+  project: string
+): Promise<readonly IGovernanceAssetRecord[]> {
+  /** Policies found so far, highest scope first. */
+  const found: IGovernanceAssetRecord[] = []
+  for (const scope of Object.values(GovernanceScope)) {
+    /** Key of a policy without its id. */
+    const prefix = govAssetKey(tenant, scope, workspace, project, 'policy', '')
+    for (const row of await kv.scan<IGovernanceAssetRecord>(prefix)) found.push(row.value)
+  }
+  return found
 }
 
 /** Removes the governance assets of `workspace` and of every project in it. */
@@ -373,6 +390,11 @@ function parseJsonGovernanceSource(
       throw new CatalogFailure(Code.commandInputInvalid, {
         extra: { issues: [{ path: 'source.requireShipApproval', message: 'must be a boolean' }] }
       })
+    }
+    /** Value nothing could enforce. */
+    const problem = policyProblem(record as IPolicyGovernanceConfig)
+    if (problem !== undefined) {
+      throw new CatalogFailure(Code.commandInputInvalid, { extra: { issues: [problem] } })
     }
   }
   return record

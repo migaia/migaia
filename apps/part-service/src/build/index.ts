@@ -15,59 +15,19 @@ import { dirname, join, resolve } from 'node:path'
 import type { EnvironmentName } from '@migaia/part-contract/commands'
 import { buildGraph, checkProject, scanProject } from '@migaia/part-host'
 import { CatalogFailure, Code } from '../failure.ts'
+import { assertReleaseAllowed } from '../policy/release-gate.ts'
 import { prefixOf, type IProjectRef } from '../project-core.ts'
 import { dropStage, materializeTree, stageProject } from '../project-stage.ts'
 import { sha256Bytes } from '../project-tree/index.ts'
 import type { CatalogStore, ICatalogKv } from '../store.ts'
 import { LIMITS, Time } from '../service-rules.ts'
-
-/** Lifecycle status of one queued build. */
-export const BuildStatus = {
-  queued: 'queued',
-  running: 'running',
-  succeeded: 'succeeded',
-  failed: 'failed'
-} as const
-
-/** Value union of `BuildStatus`. */
-export type BuildStatus = keyof typeof BuildStatus
-
-/** Stored build record (`<prefix>/delivery/build/<id>`). */
-export type IBuildRecord = {
-  readonly id: string
-  readonly rev: number
-  readonly status: BuildStatus
-  readonly artifactHash?: string
-  readonly logs: readonly string[]
-  readonly error?: string
-  readonly actor: string
-  readonly createdAt: string
-  readonly finishedAt?: string
-}
-
-/** One environment pointer history entry (`<prefix>/delivery/env/<env>/history/<seq>`). */
-export type IEnvDeliveryMove = {
-  readonly seq: number
-  readonly action: 'publish' | 'promote' | 'rollback'
-  readonly buildId: string
-  readonly artifactHash: string
-  readonly fromEnv?: EnvironmentName
-  readonly actor: string
-  readonly at: string
-}
-
-/** Current delivery pointers & public read flags (`<prefix>/delivery/envs`). */
-export type IEnvDeliveryState = {
-  readonly pointers: Readonly<
-    Partial<
-      Record<
-        EnvironmentName,
-        { readonly buildId: string; readonly artifactHash: string; readonly seq: number }
-      >
-    >
-  >
-  readonly publicRead: Readonly<Partial<Record<EnvironmentName, boolean>>>
-}
+import {
+  BuildStatus,
+  DeliveryKey,
+  type IBuildRecord,
+  type IEnvDeliveryMove,
+  type IEnvDeliveryState
+} from './records.ts'
 
 /** Isolated build worker callback executed inside a dedicated temp directory. */
 export type IIsolatedBuildRunner = (context: {
@@ -92,18 +52,6 @@ const DEFAULT_BUILD_TIMEOUT_MS = LIMITS.build.longest * Time.minute
 
 /** Path to the standalone isolated child-process worker script. */
 const WORKER_SCRIPT_PATH = resolve(import.meta.dirname, './worker.ts')
-
-/** Key helpers scoped under `<projectPrefix>/delivery/`. */
-export const DeliveryKey = {
-  build: (prefix: string, id: string): string => `${prefix}/delivery/build/${id}`,
-  buildPrefix: (prefix: string): string => `${prefix}/delivery/build/`,
-  artifact: (prefix: string, hash: string): string => `${prefix}/delivery/artifact/${hash}`,
-  envs: (prefix: string): string => `${prefix}/delivery/envs`,
-  envHistoryPrefix: (prefix: string, env: EnvironmentName): string =>
-    `${prefix}/delivery/env/${env}/history/`,
-  envHistory: (prefix: string, env: EnvironmentName, seq: number): string =>
-    `${prefix}/delivery/env/${env}/history/${String(seq).padStart(12, '0')}`
-} as const
 
 /** Splits captured stdout/stderr chunks into non-empty log lines. */
 function splitLogLines(raw: string): string[] {
@@ -332,6 +280,8 @@ export class DeliveryBuildService {
        * loudly with all findings in `build.logs` on any missing library, graph problem, or error.
        */
       let buildWorkDir = workDir
+      /** What the project check saw. */
+      let checked: IBuildRecord['checked']
       if (
         options.runner === undefined &&
         (existsSync(join(workDir, 'part.project.json')) || existsSync(join(workDir, 'pages')))
@@ -367,6 +317,11 @@ export class DeliveryBuildService {
               extra: { reason: 'check-failed', logs: errorLogs }
             })
           }
+          checked = {
+            rev: headRev,
+            plugins: scanned.config.plugins ?? [],
+            warnings: findings.filter((f) => f.level === 'warning').length
+          }
         } catch (checkErr) {
           rmSync(stageRoot, { recursive: true, force: true })
           throw checkErr
@@ -401,7 +356,8 @@ export class DeliveryBuildService {
         status: BuildStatus.succeeded,
         artifactHash,
         logs: [...output.logs],
-        finishedAt: new Date().toISOString()
+        finishedAt: new Date().toISOString(),
+        ...(checked === undefined ? {} : { checked })
       }
       await this.#store.kv.put(DeliveryKey.build(prefix, buildId), succeeded)
       return succeeded
@@ -442,7 +398,10 @@ export class DeliveryBuildService {
     }
   }
 
-  /** Points `env` at a succeeded `buildId` and records an immutable history entry. */
+  /**
+   * Points `env` at a succeeded `buildId` and records an immutable history entry; refused while a
+   * policy above the project holds the build back.
+   */
   async publishToEnv(
     ref: IProjectRef,
     env: EnvironmentName,
@@ -458,6 +417,7 @@ export class DeliveryBuildService {
       if (build === undefined || build.status !== BuildStatus.succeeded || !build.artifactHash) {
         throw new CatalogFailure(Code.artifactNotFound)
       }
+      await assertReleaseAllowed(tx, ref, env, build)
       return this.#moveEnvPointer(tx, prefix, env, {
         action: 'publish',
         buildId: build.id,
@@ -468,7 +428,10 @@ export class DeliveryBuildService {
     })
   }
 
-  /** Promotes `fromEnv`'s exact build & artifact hash to `toEnv` without rebuilding. */
+  /**
+   * Promotes `fromEnv`'s exact build & artifact hash to `toEnv` without rebuilding; refused while a
+   * policy above the project holds the build back.
+   */
   async promoteEnv(
     ref: IProjectRef,
     fromEnv: EnvironmentName,
@@ -486,6 +449,12 @@ export class DeliveryBuildService {
       if (sourcePtr === undefined) {
         throw new CatalogFailure(Code.envUnpublished)
       }
+      await assertReleaseAllowed(
+        tx,
+        ref,
+        toEnv,
+        await tx.json<IBuildRecord>(DeliveryKey.build(prefix, sourcePtr.buildId))
+      )
       return this.#moveEnvPointer(tx, prefix, toEnv, {
         action: 'promote',
         buildId: sourcePtr.buildId,
@@ -497,7 +466,10 @@ export class DeliveryBuildService {
     })
   }
 
-  /** Rolls `env` back to its previous succeeded build pointer, or throws `ENV_NO_PREVIOUS_BUILD`. */
+  /**
+   * Rolls `env` back to its previous succeeded build pointer, or throws `ENV_NO_PREVIOUS_BUILD`. No
+   * policy holds a rollback back: it returns to a build that was released before.
+   */
   async rollbackEnv(
     ref: IProjectRef,
     env: EnvironmentName,

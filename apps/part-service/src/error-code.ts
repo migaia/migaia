@@ -260,6 +260,13 @@ export const PartCatalogErrorCode = {
    * (HTTP 500).
    */
   copyFailed: 'COPY_FAILED',
+  /**
+   * A policy material above the project forbids it (HTTP 403): a plugin it leaves out, a required
+   * release check that does not hold, or a missing approval. `blockers` lists each reason with the
+   * name of its policy; change the project, meet the check, get the approval, or change the
+   * policy.
+   */
+  policyRefused: 'POLICY_REFUSED',
   /** A one-time CLI link authorization code does not exist or has expired (HTTP 410). */
   linkCodeExpired: 'LINK_CODE_EXPIRED',
   /** A one-time CLI link authorization code was already redeemed (HTTP 409). */

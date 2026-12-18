@@ -36,6 +36,7 @@ import { MaterialCenterService } from './material-center.ts'
 import { feedCursor, problemOf, viewingOf } from '@migaia/part-host'
 import { AgentPresenceService, focusOf } from './agent-presence.ts'
 import { ProjectMcpService } from './project-mcp.ts'
+import { PolicyRoutes } from './policy/routes.ts'
 import { PresetService, type IPresetScope } from './presets/index.ts'
 import { PLUGIN_CHOICE_GROUPS } from './presets/plugin-choices.ts'
 import { factOf, prefixOf, type IProjectRef } from './project-core.ts'
@@ -106,6 +107,8 @@ export class ProjectBytes {
   readonly #devSessions = new DevSessionService()
   /** Governance, scaffold, and CLI link-code route handlers. */
   readonly #govRoutes: GovernanceRoutes
+  /** Policy options and release approval handlers. */
+  readonly #approvalRoutes: PolicyRoutes
 
   /** Binds the collaborators. */
   constructor(options: IProjectBytesOptions) {
@@ -127,6 +130,15 @@ export class ProjectBytes {
       assertProjectActive: (kv, prefix) => this.#assertProjectActive(kv, prefix),
       recordAudit: (ref, context, command, action, targets) =>
         this.#recordDeliveryAudit(ref, context, command, action, targets)
+    })
+    this.#approvalRoutes = new PolicyRoutes({
+      store: options.store,
+      queue: options.queue,
+      gate: options.gate,
+      admitWrite: (context) => this.#admitWrite(context),
+      assertProjectActive: (kv, prefix) => this.#assertProjectActive(kv, prefix),
+      recordAudit: (ref, context, command, targets) =>
+        this.#recordDeliveryAudit(ref, context, command, 'command', targets)
     })
   }
 
@@ -179,6 +191,9 @@ export class ProjectBytes {
       workspacePresetCreateCmd: (c) => this.#presetCreate(c, true),
       workspacePresetUpdateCmd: (c) => this.#presetUpdate(c),
       deliveryListBuildsCmd: (c) => this.#deliveryListBuildsCmd(c),
+      deliveryRequestApprovalCmd: (c) => this.#approvalRoutes.request(c),
+      deliveryDecideApprovalCmd: (c) => this.#approvalRoutes.decide(c),
+      policyOptionsCmd: (c) => this.#approvalRoutes.options(c),
       auditListTenantCmd: (c) => this.#auditListTenantCmd(c),
       governanceListCmd: (c) => this.#govRoutes.list(c),
       governanceUpsertCmd: (c) => this.#govRoutes.upsert(c),
@@ -722,19 +737,29 @@ export class ProjectBytes {
   async #buildsList(context: IByteContext): Promise<Response> {
     /** Project reference. */
     const ref = refOf(context)
+    return ok(await this.#buildsAnswer(context, ref))
+  }
+
+  /**
+   * Builds of `ref`, where each environment points, and `gate`: what policies still ask before a
+   * build may reach production, the approvals given or asked for, and whether the caller decides.
+   */
+  async #buildsAnswer(context: IByteContext, ref: IProjectRef) {
     /** Build records and current environment delivery state. */
-    const [builds, envState] = await Promise.all([
+    const [builds, envState, gate] = await Promise.all([
       this.#delivery.listBuilds(ref),
-      this.#delivery.getEnvState(ref)
+      this.#delivery.getEnvState(ref),
+      this.#approvalRoutes.gateOf(context, ref)
     ])
-    const stagedUrl =
-      envState.pointers.staging !== undefined ? this.#envSiteUrl(ref, 'staging') : undefined
-    return ok({
+    return {
       builds,
       envs: envState.pointers,
       publicRead: envState.publicRead,
-      ...(stagedUrl !== undefined ? { stagedUrl } : {})
-    })
+      ...(envState.pointers.staging === undefined
+        ? {}
+        : { stagedUrl: this.#envSiteUrl(ref, 'staging') }),
+      gate
+    }
   }
 
   /** `POST /t/:t/w/:w/cmd/delivery.listBuilds`: console command alias listing project builds. */
@@ -766,20 +791,8 @@ export class ProjectBytes {
     if (!projAllowed.ok) throw new CatalogFailure(projAllowed.code)
     /** Target project reference. */
     const ref: IProjectRef = { tenant, workspace, project: payload.project }
-    /** Build records and current environment delivery state. */
-    const [builds, envState] = await Promise.all([
-      this.#delivery.listBuilds(ref),
-      this.#delivery.getEnvState(ref)
-    ])
-    const stagedUrl =
-      envState.pointers.staging !== undefined ? this.#envSiteUrl(ref, 'staging') : undefined
     /** Shared response payload returned both at top level and under `output`. */
-    const data = {
-      builds,
-      envs: envState.pointers,
-      publicRead: envState.publicRead,
-      ...(stagedUrl !== undefined ? { stagedUrl } : {})
-    }
+    const data = await this.#buildsAnswer(context, ref)
     return ok({ output: data, ...data })
   }
 
