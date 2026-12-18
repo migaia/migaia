@@ -597,9 +597,6 @@
                                 "params": {
                                   "themeMode": {
                                     "$field": "newProjectThemeMode"
-                                  },
-                                  "entryCss": {
-                                    "$field": "newProjectEntryCss"
                                   }
                                 }
                               }

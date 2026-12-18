@@ -1,39 +1,33 @@
 /** Code shown under the theme strategy choice of the new-project wizard. */
-import { defineHelper, deriveThemeCssEntries } from '@migaia/part-host'
-
-/** A part that declares a hook, and a page that sets it on one instance. */
-const HOOK_FILES = `// parts/card/index.tsx
-definePart({ component: 'Card', styleHooks: { 'card-bg': 'token' } })
-
-// pages/home.json
-{ "part": "card", "style": { "card-bg": "var(--accent)" } }`
-
-/** Where a card's background comes from: the token, the hook, or the hook with the token as default. */
-const CARD_BACKGROUND = {
-  'global-style': 'var(--surface)',
-  'style-hooks': 'var(--card-bg)',
-  hybrid: 'var(--card-bg, var(--surface))'
-} as const
+import {
+  defineHelper,
+  THEME_SAMPLE_PATH,
+  themeSampleNodes,
+  themeSampleSource
+} from '@migaia/part-host'
 
 /** Theme strategy of a form value; anything unknown is the form's default. */
 export function themeModeOf(value: unknown): 'global-style' | 'style-hooks' | 'hybrid' {
   return value === 'global-style' || value === 'style-hooks' ? value : 'hybrid'
 }
 
-/** Entry stylesheet as the service writes it, followed by how a card is styled in that mode. */
-export function buildThemeExample(modeValue: unknown, entryValue: unknown): string {
+/** The sample card the project gets in that strategy, then how its home page places it. */
+export function buildThemeExample(modeValue: unknown): string {
   const mode = themeModeOf(modeValue)
-  const entryCss = entryValue === 'main.css' ? 'main.css' : 'root.css'
-  /** Stylesheets by file name. */
-  const files = deriveThemeCssEntries({
-    strategy: { mode, entryCss, tokenCss: 'token.css', importTokensInEntry: true },
-    tokens: {}
-  })
-  return [
-    `/* themes/${entryCss} */\n${String(files[entryCss]).trimEnd()}`,
-    `/* parts/card/card.css */\n.card {\n  background: ${CARD_BACKGROUND[mode]};\n  color: var(--text);\n}`,
-    ...(mode === 'global-style' ? [] : [HOOK_FILES])
-  ].join('\n\n')
+  /** One line per card, leaving out the ids and texts all strategies share. */
+  const nodes = themeSampleNodes(mode).map((node) =>
+    node.style === undefined
+      ? `{ "part": "${node.part}" }`
+      : `{ "part": "${node.part}", "style": ${styleLine(node.style)} }`
+  )
+  return `// ${THEME_SAMPLE_PATH}\n${themeSampleSource(mode).trim()}\n\n// pages/home.json\n${nodes.join('\n')}`
+}
+
+/** A style record on one line, as `{ "name": "value", … }`. */
+function styleLine(style: Readonly<Record<string, string>>): string {
+  return `{ ${Object.entries(style)
+    .map(([name, value]) => `"${name}": "${value}"`)
+    .join(', ')} }`
 }
 
 export default defineHelper({})

@@ -52,7 +52,7 @@ export function computeNewProjectDraft(
       name: draftPackageName(monorepoScope, params.scope, slug)
     }),
     scopePlaceholder: tConsole(locale, 'project.scopePlaceholder'),
-    themeExample: buildThemeExample(params.themeMode, params.entryCss),
+    themeExample: buildThemeExample(params.themeMode),
     derivedManifestPreview: buildProjectManifestPreview(
       monorepoScope,
       slug,

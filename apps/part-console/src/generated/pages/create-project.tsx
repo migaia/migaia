@@ -1788,14 +1788,9 @@ const Node_create_proj_theme_example = memo(function Node_create_proj_theme_exam
   const formScope = useFormScope()
   const fld_newProjectThemeMode = useRhfFieldHandle(formScope, 'newProjectThemeMode')
   const deriveParam_create_proj_theme_example_0_0_0 = fld_newProjectThemeMode.value as any
-  const fld_newProjectEntryCss = useRhfFieldHandle(formScope, 'newProjectEntryCss')
-  const deriveParam_create_proj_theme_example_0_0_1 = fld_newProjectEntryCss.value as any
   const deriveParams_create_proj_theme_example_0_0 = useMemo(
-    () => ({
-      themeMode: deriveParam_create_proj_theme_example_0_0_0,
-      entryCss: deriveParam_create_proj_theme_example_0_0_1
-    }),
-    [deriveParam_create_proj_theme_example_0_0_0, deriveParam_create_proj_theme_example_0_0_1]
+    () => ({ themeMode: deriveParam_create_proj_theme_example_0_0_0 }),
+    [deriveParam_create_proj_theme_example_0_0_0]
   )
   const bind_text = (
     useDerive_new_project_draft(deriveParams_create_proj_theme_example_0_0) as any

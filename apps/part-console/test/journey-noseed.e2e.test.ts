@@ -342,9 +342,9 @@ describe('no-seed click-only live journey (signup -> workspace -> project -> edi
     const example = wizard.locator('[data-testid="create-proj-theme-example"]')
     expect(await example.textContent()).toContain('var(--card-bg, var(--surface))')
     await wizard.getByRole('radio', { name: '全局样式' }).click()
-    await example.getByText('background: var(--surface);').waitFor({ state: 'visible' })
+    await example.getByText("background: 'var(--surface)'").waitFor({ state: 'visible' })
     await wizard.getByRole('radio', { name: '样式钩子' }).click()
-    await example.getByText('background: var(--card-bg);').waitFor({ state: 'visible' })
+    await example.getByText("background: 'var(--card-bg)'").waitFor({ state: 'visible' })
     /** Step 5: repository, a private registry and a git setting, then create. */
     await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="wizard-step-5-pane"]').waitFor({ state: 'visible' })
