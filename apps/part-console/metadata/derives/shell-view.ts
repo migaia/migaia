@@ -119,6 +119,7 @@ export function computeShellView(stores: {
     themeOptions,
     localeOptions,
     activeToasts,
+    workspaceMissing: String(stores.catalog.missingWorkspace ?? '') !== '',
     hasError: String(s.errorMessage ?? '').trim() !== '',
     errorMessage: String(s.errorMessage ?? ''),
     railHiddenAttr: u.railCollapsed === true ? '' : undefined

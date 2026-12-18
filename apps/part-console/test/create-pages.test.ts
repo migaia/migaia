@@ -75,7 +75,8 @@ function enter(ui: Record<string, unknown>, from: string, path: string): void {
       {},
       {
         orgSummary: () => Promise.resolve(null),
-        platformIntegrations: () => Promise.resolve(undefined)
+        platformIntegrations: () => Promise.resolve(undefined),
+        workspaceMissing: () => Promise.resolve(false)
       } as never
     )
   } finally {

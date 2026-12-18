@@ -30,6 +30,8 @@ export const initialCatalog = {
   projectIntegrations: null as unknown,
   platformIntegrations: null as unknown,
   orgSummary: null as unknown,
+  /** Path whose workspace the service does not know; empty when the open page's workspace exists. */
+  missingWorkspace: '',
   devSessions: null as unknown,
   assets: [] as readonly unknown[],
   history: [] as readonly unknown[],

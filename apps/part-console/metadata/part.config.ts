@@ -153,6 +153,7 @@ export default defineProjectConfig({
         readers: ['catalog'],
         exports: {
           orgSummary: { unit: 'resource:catalog', export: 'fetchOrgSummary' },
+          workspaceMissing: { unit: 'resource:catalog', export: 'isWorkspaceMissing' },
           materialCenter: { unit: 'resource:catalog', export: 'fetchMaterialCenter' },
           projectIntegrations: { unit: 'resource:catalog', export: 'fetchProjectIntegrations' },
           platformIntegrations: { unit: 'resource:catalog', export: 'fetchPlatformIntegrations' },

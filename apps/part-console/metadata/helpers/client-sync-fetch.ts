@@ -14,6 +14,10 @@ export type IConsoleSyncStore = {
 /** Auxiliary catalog fetchers accepted by Console client route sync. */
 export type IConsoleSyncFetchers = {
   readonly orgSummary: (a: { readonly tenant: string }) => Promise<unknown>
+  readonly workspaceMissing: (a: {
+    readonly tenant: string
+    readonly workspace: string
+  }) => Promise<boolean>
   readonly materialCenter: (a: {
     readonly tenant: string
     readonly workspace: string
@@ -53,6 +57,22 @@ async function probeLocalDevHealth(origin: string): Promise<boolean> {
     console.debug('part-console: local dev health probe unreachable', error)
     return false
   }
+}
+
+/**
+ * Marks the page at `path` when its workspace does not exist, so the shell says so instead of
+ * showing an empty workspace. An answer that arrives after the user moved on is dropped.
+ */
+export async function checkWorkspace(
+  coords: IConsoleRouteCoords,
+  path: string,
+  catalogStore: IConsoleSyncStore,
+  fetchers: IConsoleSyncFetchers
+): Promise<void> {
+  /** Service answer. */
+  const missing = await fetchers.workspaceMissing(coords)
+  if (missing && catalogStore.get().currentPath === path)
+    catalogStore.setField('missingWorkspace', path)
 }
 
 /** Refetches project-scoped resources and probes local dev-session reachability. */

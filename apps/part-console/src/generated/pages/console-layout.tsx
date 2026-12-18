@@ -29,6 +29,7 @@ import {
   run_toggle_rail,
   run_toggle_rail_domain,
   run_open_governance_kind,
+  run_navigate_home,
   run_dismiss_toast,
   useDerive_command_palette_view,
   run_close_palette,
@@ -56,6 +57,7 @@ import { ShadcnSeparator as Part_shadcn_separator } from '@migaia/part-plugin-sh
 import { ShadcnRadioCard as Part_shadcn_radio_card } from '@migaia/part-plugin-shadcn/parts/radio-card'
 import { ShadcnRadioGroup as Part_shadcn_radio_group } from '@migaia/part-plugin-shadcn/parts/radio-group'
 import { ShadcnNavToggle as Part_shadcn_nav_toggle } from '@migaia/part-plugin-shadcn/parts/nav-toggle'
+import { ShadcnHeading as Part_shadcn_heading } from '@migaia/part-plugin-shadcn/parts/heading'
 import { RouterOutlet as Part_router_outlet } from '@migaia/part-plugin-router/parts/outlet'
 import { ShadcnToastClose as Part_shadcn_toast_close } from '@migaia/part-plugin-shadcn/parts/toast-close'
 import { ShadcnToast as Part_shadcn_toast } from '@migaia/part-plugin-shadcn/parts/toast'
@@ -1687,10 +1689,123 @@ const Node_console_layout_shell__shell_error_wrap = memo(
   }
 )
 
+/**
+ * Node "console-layout-shell__shell-missing-workspace-title" · part shadcn:heading ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_missing_workspace_title = memo(
+  function Node_console_layout_shell__shell_missing_workspace_title() {
+    const t = useT(i18n)
+    return <Part_shadcn_heading level={'3'} text={t('console:workspace.missingTitle')} />
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-missing-workspace-desc" · part shadcn:text ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_missing_workspace_desc = memo(
+  function Node_console_layout_shell__shell_missing_workspace_desc() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text text={t('console:workspace.missingDesc')} className={'ts-empty-desc'} />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-missing-workspace-back" · part console-action-btn ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_missing_workspace_back = memo(
+  function Node_console_layout_shell__shell_missing_workspace_back() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const genRef_press = useRef(0)
+    const onPress = useCallback(async (detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_navigate_home(detail)
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_console_action_btn
+        label={t('console:workspace.missingBack')}
+        variant={'primary'}
+        testId={'missing-workspace-back'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-missing-workspace-actions" · part shadcn:stack ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_missing_workspace_actions = memo(
+  function Node_console_layout_shell__shell_missing_workspace_actions() {
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'2'} className={'ts-empty-act'}>
+        <Node_console_layout_shell__shell_missing_workspace_back />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+const ATTRS_console_layout_shell__shell_missing_workspace = {
+  'data-testid': 'console-missing-workspace'
+} as const
+/**
+ * Node "console-layout-shell__shell-missing-workspace" · part shadcn:stack ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_missing_workspace = memo(
+  function Node_console_layout_shell__shell_missing_workspace() {
+    const cond_0 = (useDerive_shell_view() as any)?.['workspaceMissing']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack
+        gap={'3'}
+        align={'center'}
+        attrs={ATTRS_console_layout_shell__shell_missing_workspace}
+        className={'ts-empty'}
+      >
+        <Node_console_layout_shell__shell_missing_workspace_title />
+        <Node_console_layout_shell__shell_missing_workspace_desc />
+        <Node_console_layout_shell__shell_missing_workspace_actions />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
 /** Node "console-layout-outlet" · part router:outlet · pages/console-layout.json */
 const Node_console_layout_outlet = memo(function Node_console_layout_outlet() {
   return <Part_router_outlet />
 })
+
+/** Node "console-layout-shell__shell-content" · part shadcn:stack · pages/console-layout.json */
+const Node_console_layout_shell__shell_content = memo(
+  function Node_console_layout_shell__shell_content() {
+    const cond_0 = (useDerive_shell_view() as any)?.['workspaceMissing']
+    if (cond_0) return null
+    return (
+      <Part_shadcn_stack gap={'0'}>
+        <Node_console_layout_outlet />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
 const ATTRS_console_layout_shell__shell_main = {
   role: 'main',
@@ -1706,7 +1821,8 @@ const Node_console_layout_shell__shell_main = memo(
         className={'ts-main w-full px-8 pt-6 pb-12 max-md:px-4'}
       >
         <Node_console_layout_shell__shell_error_wrap />
-        <Node_console_layout_outlet />
+        <Node_console_layout_shell__shell_missing_workspace />
+        <Node_console_layout_shell__shell_content />
       </Part_shadcn_stack>
     )
   }

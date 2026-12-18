@@ -1,6 +1,7 @@
 /** Route-change coordinate sync and catalog refetch coordinator for Console client sync. */
 import { defineHelper } from '@migaia/part-host'
 import {
+  checkWorkspace,
   refreshProjectScope,
   type IConsoleSyncFetchers,
   type IConsoleSyncReader,
@@ -42,6 +43,7 @@ export function runConsoleRouteSync(
   const p = globalThis.location.pathname
   resetCreatePage(stores.ui, stores.catalog.get().currentPath, p)
   stores.catalog.setField('currentPath', p)
+  stores.catalog.setField('missingWorkspace', '')
   /** Token of a mailed link, filled in for the user. */
   const link = linkTokenOf(p)
   if (link !== undefined) {
@@ -72,6 +74,7 @@ export function runConsoleRouteSync(
       .then((s) => s !== null && stores.catalog.setField('orgSummary', s))
   }
   if (coords.workspace !== '') {
+    void checkWorkspace(coords, p, stores.catalog, fetchers)
     void readers.materials?.refetch()
     void readers.monorepoFiles?.refetch()
   }

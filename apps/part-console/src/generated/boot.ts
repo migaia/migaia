@@ -29,11 +29,12 @@ import { mirrorResourceRead } from '@migaia/part-plugin-react/runtime'
 import { startConsoleClientSync as bootHook_0_startConsoleClientSync } from '../../metadata/helpers/client-sync-boot.ts'
 import {
   fetchOrgSummary as bootExport_0_fetchOrgSummary,
-  fetchMaterialCenter as bootExport_1_fetchMaterialCenter,
-  fetchProjectIntegrations as bootExport_2_fetchProjectIntegrations,
-  fetchPlatformIntegrations as bootExport_3_fetchPlatformIntegrations,
-  fetchDevSessions as bootExport_4_fetchDevSessions,
-  fetchMapNode as bootExport_5_fetchMapNode
+  isWorkspaceMissing as bootExport_1_isWorkspaceMissing,
+  fetchMaterialCenter as bootExport_2_fetchMaterialCenter,
+  fetchProjectIntegrations as bootExport_3_fetchProjectIntegrations,
+  fetchPlatformIntegrations as bootExport_4_fetchPlatformIntegrations,
+  fetchDevSessions as bootExport_5_fetchDevSessions,
+  fetchMapNode as bootExport_6_fetchMapNode
 } from '../../metadata/resources/catalog.ts'
 
 /** Ensures declared client mirrors and startup hooks run at most once per runtime. */
@@ -157,11 +158,12 @@ export function bootApp(): void {
     },
     exports: {
       orgSummary: bootExport_0_fetchOrgSummary,
-      materialCenter: bootExport_1_fetchMaterialCenter,
-      projectIntegrations: bootExport_2_fetchProjectIntegrations,
-      platformIntegrations: bootExport_3_fetchPlatformIntegrations,
-      devSessions: bootExport_4_fetchDevSessions,
-      mapNode: bootExport_5_fetchMapNode
+      workspaceMissing: bootExport_1_isWorkspaceMissing,
+      materialCenter: bootExport_2_fetchMaterialCenter,
+      projectIntegrations: bootExport_3_fetchProjectIntegrations,
+      platformIntegrations: bootExport_4_fetchPlatformIntegrations,
+      devSessions: bootExport_5_fetchDevSessions,
+      mapNode: bootExport_6_fetchMapNode
     }
   })
 }

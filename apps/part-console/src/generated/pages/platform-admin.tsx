@@ -29,6 +29,7 @@ import {
   run_toggle_rail,
   run_toggle_rail_domain,
   run_open_governance_kind,
+  run_navigate_home,
   useDerive_platform_admin_view,
   useDerive_platform_catalog_view,
   run_dismiss_toast,
@@ -1695,6 +1696,106 @@ const Node_platform_admin_shell__shell_error_wrap = memo(
   }
 )
 
+/**
+ * Node "platform-admin-shell__shell-missing-workspace-title" · part shadcn:heading ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_missing_workspace_title = memo(
+  function Node_platform_admin_shell__shell_missing_workspace_title() {
+    const t = useT(i18n)
+    return <Part_shadcn_heading level={'3'} text={t('console:workspace.missingTitle')} />
+  }
+)
+
+/**
+ * Node "platform-admin-shell__shell-missing-workspace-desc" · part shadcn:text ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_missing_workspace_desc = memo(
+  function Node_platform_admin_shell__shell_missing_workspace_desc() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text text={t('console:workspace.missingDesc')} className={'ts-empty-desc'} />
+    )
+  }
+)
+
+/**
+ * Node "platform-admin-shell__shell-missing-workspace-back" · part console-action-btn ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_missing_workspace_back = memo(
+  function Node_platform_admin_shell__shell_missing_workspace_back() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const genRef_press = useRef(0)
+    const onPress = useCallback(async (detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_navigate_home(detail)
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_console_action_btn
+        label={t('console:workspace.missingBack')}
+        variant={'primary'}
+        testId={'missing-workspace-back'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "platform-admin-shell__shell-missing-workspace-actions" · part shadcn:stack ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_missing_workspace_actions = memo(
+  function Node_platform_admin_shell__shell_missing_workspace_actions() {
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'2'} className={'ts-empty-act'}>
+        <Node_platform_admin_shell__shell_missing_workspace_back />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+const ATTRS_platform_admin_shell__shell_missing_workspace = {
+  'data-testid': 'console-missing-workspace'
+} as const
+/**
+ * Node "platform-admin-shell__shell-missing-workspace" · part shadcn:stack ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_missing_workspace = memo(
+  function Node_platform_admin_shell__shell_missing_workspace() {
+    const cond_0 = (useDerive_shell_view() as any)?.['workspaceMissing']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack
+        gap={'3'}
+        align={'center'}
+        attrs={ATTRS_platform_admin_shell__shell_missing_workspace}
+        className={'ts-empty'}
+      >
+        <Node_platform_admin_shell__shell_missing_workspace_title />
+        <Node_platform_admin_shell__shell_missing_workspace_desc />
+        <Node_platform_admin_shell__shell_missing_workspace_actions />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
 /** Node "platform-admin-head-title" · part shadcn:heading · pages/platform-admin.json */
 const Node_platform_admin_head_title = memo(function Node_platform_admin_head_title() {
   const t = useT(i18n)
@@ -2788,6 +2889,19 @@ const Node_platform_admin_content = memo(function Node_platform_admin_content() 
   )
 })
 
+/** Node "platform-admin-shell__shell-content" · part shadcn:stack · pages/platform-admin.json */
+const Node_platform_admin_shell__shell_content = memo(
+  function Node_platform_admin_shell__shell_content() {
+    const cond_0 = (useDerive_shell_view() as any)?.['workspaceMissing']
+    if (cond_0) return null
+    return (
+      <Part_shadcn_stack gap={'0'}>
+        <Node_platform_admin_content />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
 const ATTRS_platform_admin_shell__shell_main = {
   role: 'main',
   'data-console-region': 'main'
@@ -2802,7 +2916,8 @@ const Node_platform_admin_shell__shell_main = memo(
         className={'ts-main w-full px-8 pt-6 pb-12 max-md:px-4'}
       >
         <Node_platform_admin_shell__shell_error_wrap />
-        <Node_platform_admin_content />
+        <Node_platform_admin_shell__shell_missing_workspace />
+        <Node_platform_admin_shell__shell_content />
       </Part_shadcn_stack>
     )
   }

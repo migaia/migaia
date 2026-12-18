@@ -208,6 +208,22 @@ async function readRelayAnswer(path: string, res: Response): Promise<unknown> {
     : { ok: true, status: res.status }
 }
 
+/**
+ * Whether the service knows no such workspace for this user (deleted, never existed or not
+ * visible); any other failure is not an answer and counts as present.
+ */
+export async function isWorkspaceMissing(place: {
+  readonly tenant: string
+  readonly workspace: string
+}): Promise<boolean> {
+  /** One-row project listing: the cheapest read every visitor of a workspace may make. */
+  const res = (await postCommand(
+    `/api/t/${encodeURIComponent(place.tenant)}/w/${encodeURIComponent(place.workspace)}/cmd/org.listProjects`,
+    { limit: 1 }
+  )) as { readonly error?: { readonly code?: string } } | undefined
+  return res?.error?.code === 'SCOPE_NOT_FOUND'
+}
+
 /** Extracts an array field from a catalog command response, defaulting to `[]`. */
 function unwrapArrayField(raw: unknown, field: string): readonly unknown[] {
   if (Array.isArray(raw)) return raw
