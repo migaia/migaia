@@ -24,7 +24,7 @@ export default definePart({
       'provides the Radix tooltip context to the editor and binds the window keyboard shortcuts',
     kind: 'third-party'
   },
-  examples: [{}],
+  examples: [{ nodeActions: [] }],
   library: 'studio',
   component: 'StudioShell',
   container: true,
