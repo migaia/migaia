@@ -59,8 +59,9 @@
         "children": [
           {
             "id": "shell-nav-item",
-            "part": "shadcn:nav-item",
-            "bind": {
+            "part": "",
+            "fragment": "shadcn:nav-row",
+            "props": {
               "label": {
                 "$item": "label"
               },

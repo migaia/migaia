@@ -114,11 +114,9 @@
             "children": [
               {
                 "id": "shell-domain-nav-item",
-                "part": "shadcn:nav-toggle",
-                "when": {
-                  "$item": "isParent"
-                },
-                "bind": {
+                "part": "",
+                "fragment": "shadcn:nav-group-row",
+                "props": {
                   "label": {
                     "$item": "label"
                   },
@@ -128,6 +126,9 @@
                   "expanded": {
                     "$item": "expanded"
                   }
+                },
+                "when": {
+                  "$item": "isParent"
                 },
                 "on": {
                   "press": {
@@ -146,14 +147,10 @@
               },
               {
                 "id": "shell-domain-subitem",
-                "part": "shadcn:nav-item",
-                "when": {
-                  "$item": "isChild"
-                },
+                "part": "",
+                "fragment": "shadcn:nav-row",
                 "props": {
-                  "depth": 1
-                },
-                "bind": {
+                  "depth": 1,
                   "label": {
                     "$item": "label"
                   },
@@ -163,6 +160,9 @@
                   "current": {
                     "$item": "active"
                   }
+                },
+                "when": {
+                  "$item": "isChild"
                 },
                 "on": {
                   "press": {

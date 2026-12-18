@@ -6,7 +6,7 @@ export default defineStyle({
     en: 'Side navigation'
   },
   description:
-    'Side navigation (星图 rail): rows of `shadcn:nav-item` links and `shadcn:nav-toggle` group rows under small section headings. The current row gets a tinted fill and an accent tick on its edge; group rows turn their chevron when open; nested rows indent without a glyph.',
+    'Side navigation (星图 rail): rows of the `shadcn:nav-row` and `shadcn:nav-group-row` fragments under small section headings. The current row gets a tinted fill and an accent tick on its edge; group rows turn their chevron when open; nested rows indent without a glyph.',
   order: 410,
   rules: {
     '@layer components': {
@@ -43,7 +43,7 @@ export default defineStyle({
         cursor: 'pointer',
         transition: 'background var(--t-fast), color var(--t-fast)'
       },
-      "[data-slot='nav-item-icon']": {
+      '.ts-nav-icon': {
         flex: 'none',
         width: '16px',
         height: '16px',
@@ -51,14 +51,14 @@ export default defineStyle({
         color: 'var(--text-3)',
         transition: 'color var(--t-fast)'
       },
-      "[data-slot='nav-item-label']": {
+      '.ts-nav-label': {
         flex: '1',
         'min-width': '0',
         overflow: 'hidden',
         'text-overflow': 'ellipsis',
         'white-space': 'nowrap'
       },
-      "[data-slot='nav-item-count']": {
+      '.ts-nav-count': {
         flex: 'none',
         'min-width': '20px',
         padding: '1px 6px',
@@ -69,32 +69,28 @@ export default defineStyle({
         'font-variant-numeric': 'tabular-nums',
         'text-align': 'center'
       },
-      "[data-slot='nav-item-count']:empty": {
-        display: 'none'
-      },
-      "[data-slot='nav-item-chevron']": {
+      '.ts-nav-chevron': {
         flex: 'none',
         width: '14px',
         height: '14px',
         color: 'var(--text-3)',
         transition: 'transform var(--t-fast)'
       },
-      "[data-slot='nav-toggle'][aria-expanded='true'] [data-slot='nav-item-chevron']": {
+      "[data-slot='nav-toggle'][aria-expanded='true'] .ts-nav-chevron": {
         transform: 'rotate(90deg)'
       },
       "[data-slot='nav-item']:hover, [data-slot='nav-toggle']:hover": {
         background: 'var(--surface)',
         color: 'var(--text)'
       },
-      "[data-slot='nav-item']:hover [data-slot='nav-item-icon'], [data-slot='nav-toggle']:hover [data-slot='nav-item-icon']":
-        {
-          color: 'var(--text-2)'
-        },
+      "[data-slot='nav-item']:hover .ts-nav-icon, [data-slot='nav-toggle']:hover .ts-nav-icon": {
+        color: 'var(--text-2)'
+      },
       "[data-slot='nav-item'][aria-current='page']": {
         background: 'var(--accent-soft)',
         color: 'var(--text)'
       },
-      "[data-slot='nav-item'][aria-current='page'] [data-slot='nav-item-icon']": {
+      "[data-slot='nav-item'][aria-current='page'] .ts-nav-icon": {
         color: 'var(--accent)'
       },
       "[data-slot='nav-item'][aria-current='page']::before": {
@@ -118,7 +114,7 @@ export default defineStyle({
         'font-size': '13px',
         'font-weight': '400'
       },
-      "[data-slot='nav-item'][data-depth='1'] [data-slot='nav-item-icon']": {
+      "[data-slot='nav-item'][data-depth='1'] .ts-nav-icon": {
         display: 'none'
       }
     }

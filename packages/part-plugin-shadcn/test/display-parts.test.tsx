@@ -33,6 +33,7 @@ describe('display parts', () => {
     ).toEqual([
       'search',
       'chevrons',
+      'chevron-right',
       'close',
       'undo',
       'redo',

@@ -29,7 +29,7 @@ export default defineStyle({
       height: '32px',
       margin: 'auto 0'
     },
-    ".ts-topnav [data-slot='nav-item'] [data-slot='nav-item-icon']": {
+    ".ts-topnav [data-slot='nav-item'] .ts-nav-icon": {
       display: 'none'
     },
     ".ts-topnav [data-slot='nav-item'][aria-current='page']": {

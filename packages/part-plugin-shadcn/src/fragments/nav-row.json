@@ -1,0 +1,68 @@
+{
+  "id": "nav-row",
+  "props": {
+    "label": "string",
+    "href": "string",
+    "icon": "string",
+    "current": "boolean",
+    "count": "string",
+    "depth": "number",
+    "ariaLabel": "string",
+    "testId": "string"
+  },
+  "root": {
+    "id": "nav-row-link",
+    "part": "shadcn:nav-item",
+    "props": {
+      "href": {
+        "$prop": "href"
+      },
+      "current": {
+        "$prop": "current"
+      },
+      "depth": {
+        "$prop": "depth"
+      },
+      "ariaLabel": {
+        "$prop": "ariaLabel"
+      },
+      "testId": {
+        "$prop": "testId"
+      }
+    },
+    "children": [
+      {
+        "id": "nav-row-icon",
+        "part": "shadcn:icon",
+        "className": "ts-nav-icon",
+        "props": {
+          "name": {
+            "$prop": "icon"
+          }
+        }
+      },
+      {
+        "id": "nav-row-label",
+        "part": "shadcn:text",
+        "className": "ts-nav-label",
+        "props": {
+          "variant": "inherit",
+          "text": {
+            "$prop": "label"
+          }
+        }
+      },
+      {
+        "id": "nav-row-count",
+        "part": "shadcn:text",
+        "className": "ts-nav-count",
+        "props": {
+          "variant": "inherit",
+          "text": {
+            "$prop": "count"
+          }
+        }
+      }
+    ]
+  }
+}

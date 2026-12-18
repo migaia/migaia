@@ -24,6 +24,7 @@ export default definePart({
       options: [
         'search',
         'chevrons',
+        'chevron-right',
         'close',
         'undo',
         'redo',

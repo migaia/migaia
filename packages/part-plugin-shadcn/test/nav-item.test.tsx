@@ -1,8 +1,9 @@
 /**
- * `shadcn:nav-item` is one row of a side navigation: an optional glyph, a label and an optional
- * count. With `href` it is a link that marks the current page and hands a plain click to `press`,
- * so the app navigates without a page load while a modified click still opens a new tab.
- * `shadcn:nav-toggle` is the row that opens and closes a group of rows and reports its state.
+ * A navigation row is put together by metadata: `shadcn:nav-item` is only its link (it marks the
+ * current page and hands a plain click to `press`, so the app navigates without a page load while a
+ * modified click still opens a new tab) and `shadcn:nav-toggle` only the button that opens a group.
+ * The `shadcn:nav-row` and `shadcn:nav-group-row` fragments fill them with a glyph, a label and a
+ * count or chevron, each a node of its own.
  */
 import './dom-setup.ts'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -83,14 +84,8 @@ describe('nav item', () => {
       h(
         'nav',
         null,
-        h(ShadcnNavItem, {
-          label: 'Overview',
-          href: '/t/a',
-          icon: 'dashboard',
-          current: true,
-          onPress
-        }),
-        h(ShadcnNavItem, { label: 'Members', href: '/t/a/members', icon: 'users', count: '3' })
+        h(ShadcnNavItem, { href: '/t/a', current: true, onPress }, 'Overview'),
+        h(ShadcnNavItem, { href: '/t/a/members' }, 'Members')
       )
     )
     /** Rendered rows. */
@@ -100,13 +95,11 @@ describe('nav item', () => {
         row.tagName,
         row.getAttribute('href'),
         row.getAttribute('aria-current'),
-        row.querySelector('svg') !== null,
-        row.querySelector('[data-slot="nav-item-label"]')?.textContent,
-        row.querySelector('[data-slot="nav-item-count"]')?.textContent
+        row.textContent
       ])
     ).toEqual([
-      ['A', '/t/a', 'page', true, 'Overview', ''],
-      ['A', '/t/a/members', null, true, 'Members', '3']
+      ['A', '/t/a', 'page', 'Overview'],
+      ['A', '/t/a/members', null, 'Members']
     ])
     /** Plain click on the current row. */
     const plain = new testDomWindow.MouseEvent('click', { bubbles: true, cancelable: true })
@@ -131,14 +124,7 @@ describe('nav item', () => {
     /** Press listener. */
     const onPress = vi.fn()
     /** Host element. */
-    const host = mount(
-      h(ShadcnNavToggle, {
-        label: 'Theme',
-        icon: 'palette',
-        expanded: false,
-        onPress
-      })
-    )
+    const host = mount(h(ShadcnNavToggle, { expanded: false, onPress }, 'Theme'))
     /** The row. */
     const row = host.querySelector('[data-slot="nav-toggle"]') as HTMLElement
     expect([row.tagName, row.getAttribute('type'), row.getAttribute('aria-expanded')]).toEqual([
@@ -148,5 +134,25 @@ describe('nav item', () => {
     ])
     act(() => row.click())
     expect(onPress).toHaveBeenCalledTimes(1)
+  })
+
+  it('fills each row from a fragment whose glyph, label and count are nodes of their own', () => {
+    /** Parts of a fragment, the root first. */
+    const partsOf = (id: string) => {
+      const root = project.fragments.get(id)?.definition.root
+      return [root?.part, ...(root?.children ?? []).map((child) => child.part)]
+    }
+    expect(partsOf('shadcn:nav-row')).toEqual([
+      'shadcn:nav-item',
+      'shadcn:icon',
+      'shadcn:text',
+      'shadcn:text'
+    ])
+    expect(partsOf('shadcn:nav-group-row')).toEqual([
+      'shadcn:nav-toggle',
+      'shadcn:icon',
+      'shadcn:text',
+      'shadcn:icon'
+    ])
   })
 })

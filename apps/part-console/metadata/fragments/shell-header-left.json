@@ -252,11 +252,10 @@
                     "children": [
                       {
                         "id": "shell-tenant-item",
-                        "part": "shadcn:nav-item",
+                        "part": "",
+                        "fragment": "shadcn:nav-row",
                         "props": {
-                          "icon": "projects"
-                        },
-                        "bind": {
+                          "icon": "projects",
                           "label": {
                             "$item": "name"
                           },

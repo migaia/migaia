@@ -317,11 +317,10 @@
             "children": [
               {
                 "id": "shell-avatar-org-row",
-                "part": "shadcn:nav-item",
+                "part": "",
+                "fragment": "shadcn:nav-row",
                 "props": {
-                  "icon": "org"
-                },
-                "bind": {
+                  "icon": "org",
                   "label": {
                     "$item": "menuLabel"
                   },

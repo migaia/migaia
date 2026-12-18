@@ -1,8 +1,7 @@
 /**
- * Shadcn button part (`shadcn:button`): an action button reporting `press`, showing its `icon`
- * glyph before its label; composed children such as a kbd follow the label. A button with only an
- * icon and a label owns no nodes, so its address names the button itself. A link styled as a button
- * is `shadcn:link-button`; a hint on hover is a `shadcn:tooltip` composition around it.
+ * Shadcn button part (`shadcn:button`): an action button reporting `press`. Its `icon` glyph comes
+ * before its label, and composed children such as a kbd after it. A link styled as a button is
+ * `shadcn:link-button`; a hint on hover is a `shadcn:tooltip` composition around it.
  */
 import type { ReactNode } from 'react'
 import { Button } from '../../ui/button.tsx'
@@ -39,6 +38,7 @@ export default definePart({
       options: [
         'search',
         'chevrons',
+        'chevron-right',
         'close',
         'undo',
         'redo',

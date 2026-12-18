@@ -1,0 +1,56 @@
+{
+  "id": "nav-group-row",
+  "props": {
+    "label": "string",
+    "icon": "string",
+    "expanded": "boolean",
+    "ariaLabel": "string",
+    "testId": "string"
+  },
+  "root": {
+    "id": "nav-group-row-button",
+    "part": "shadcn:nav-toggle",
+    "props": {
+      "expanded": {
+        "$prop": "expanded"
+      },
+      "ariaLabel": {
+        "$prop": "ariaLabel"
+      },
+      "testId": {
+        "$prop": "testId"
+      }
+    },
+    "children": [
+      {
+        "id": "nav-group-row-icon",
+        "part": "shadcn:icon",
+        "className": "ts-nav-icon",
+        "props": {
+          "name": {
+            "$prop": "icon"
+          }
+        }
+      },
+      {
+        "id": "nav-group-row-label",
+        "part": "shadcn:text",
+        "className": "ts-nav-label",
+        "props": {
+          "variant": "inherit",
+          "text": {
+            "$prop": "label"
+          }
+        }
+      },
+      {
+        "id": "nav-group-row-chevron",
+        "part": "shadcn:icon",
+        "className": "ts-nav-chevron",
+        "props": {
+          "name": "chevron-right"
+        }
+      }
+    ]
+  }
+}

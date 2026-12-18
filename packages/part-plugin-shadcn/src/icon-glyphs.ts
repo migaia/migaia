@@ -1,8 +1,7 @@
 /**
  * Lucide glyphs the shadcn parts show by name: `shadcn:icon` renders one alone, `shadcn:button`
- * shows one before its label and `shadcn:nav-item` / `shadcn:nav-toggle` before their row label.
- * Part configs are plain literals, so all four repeat these names as their glyph options; add a
- * glyph here and to the four option lists together.
+ * shows one before its label. Part configs are plain literals, so both repeat these names as their
+ * glyph options; add a glyph here and to the two option lists together.
  */
 import type { ComponentType, SVGProps } from 'react'
 import {
@@ -10,6 +9,7 @@ import {
   ArrowUpRight,
   Box,
   Building2,
+  ChevronRight,
   ChevronsUpDown,
   Database,
   FolderKanban,
@@ -47,6 +47,7 @@ export type IIconGlyph = ComponentType<SVGProps<SVGSVGElement>>
 const ICON_GLYPHS = {
   search: Search,
   chevrons: ChevronsUpDown,
+  'chevron-right': ChevronRight,
   close: X,
   undo: Undo2,
   redo: Redo2,

@@ -68,6 +68,7 @@ describe('search trigger split', () => {
       options: [
         'search',
         'chevrons',
+        'chevron-right',
         'close',
         'undo',
         'redo',
