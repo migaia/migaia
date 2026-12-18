@@ -14,7 +14,7 @@ type ICtx = {
 /** Initializes create-mode governance draft fields and opens the editor dialog. */
 export async function runGovOpenCreate(ctx: ICtx): Promise<void> {
   const u = ctx.stores.ui.get()
-  const domain = String(u.assetDomain ?? 'theme-preset')
+  const domain = String(u.assetDomain || 'theme-preset')
   const activeKind =
     String(u.assetKindFilter ?? 'all') !== 'all'
       ? String(u.assetKindFilter)

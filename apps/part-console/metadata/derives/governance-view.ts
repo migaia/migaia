@@ -50,11 +50,10 @@ export function computeGovernanceView(stores: {
       : String(s.activeWorkspace ?? '') !== ''
         ? 'workspace'
         : 'org'
-  const rawDom = u.assetDomain
-  const activeDomain: AssetDomain =
-    rawDom === 'state-logic' || rawDom === 'ui-layout' || rawDom === 'contract-i18n'
-      ? rawDom
-      : 'theme-preset'
+  /** Groups shown: the chosen one, or every group until one is chosen. */
+  const domains = ASSET_DOMAINS.some((domain) => domain === u.assetDomain)
+    ? [u.assetDomain as AssetDomain]
+    : ASSET_DOMAINS
   const kindFilter = String(u.assetKindFilter ?? 'all')
   const query = String(u.assetSearch ?? '')
     .trim()
@@ -76,11 +75,11 @@ export function computeGovernanceView(stores: {
     project: projectRecords
   })
   /** Kinds managed here; presets have their own page. */
-  const domainKinds = listAssetKindsByDomain(activeDomain).filter((k) => k !== 'preset')
+  const domainKinds = domains.flatMap(listAssetKindsByDomain).filter((k) => k !== 'preset')
   const visibleAssets = allResolved
     .filter(
       (entry) =>
-        entry.domain === activeDomain &&
+        domains.includes(entry.domain) &&
         (kindFilter === 'all' || entry.kind === kindFilter) &&
         !entry.id.toLowerCase().includes('tianshu-') &&
         !entry.name.toLowerCase().includes('tianshu-')
@@ -128,17 +127,9 @@ export function computeGovernanceView(stores: {
         summary: `${entry.name} · ${kindLabel} · ${provenance} · ${lockInfo}`
       }
     })
-  const domainLabels: Readonly<Record<AssetDomain, string>> = {
-    'theme-preset': tConsole(locale, 'gov.domainThemePreset'),
-    'state-logic': tConsole(locale, 'gov.domainStateLogic'),
-    'ui-layout': tConsole(locale, 'gov.domainUiLayout'),
-    'contract-i18n': tConsole(locale, 'gov.domainContractI18n')
-  }
   return {
     canWrite,
     targetScope,
-    activeDomain,
-    domainOptions: ASSET_DOMAINS.map((d) => ({ id: d, label: domainLabels[d] })),
     kindOptions: [
       { id: 'all', label: tConsole(locale, 'common.all') },
       ...domainKinds.map((k) => ({ id: k, label: govKindLabel(locale, k) }))

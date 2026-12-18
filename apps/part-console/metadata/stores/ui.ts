@@ -184,7 +184,8 @@ export const initialUi = {
   /** True while the overview's recent-activity rail is folded down to its nodes. */
   activityCollapsed: false,
   tenantQuery: '',
-  assetDomain: 'theme-preset',
+  /** Group of materials shown; empty for all until one is chosen. */
+  assetDomain: '',
   assetKindFilter: 'all',
   assetSearch: '',
   expandedRailDomain: '',
