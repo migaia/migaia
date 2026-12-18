@@ -116,6 +116,12 @@ export {
   type IRiskOverrideRule,
   type IThemeStrategy
 } from './preset-manifest.ts'
+export {
+  THEME_SAMPLE_PATH,
+  themeSampleNodes,
+  themeSampleSource,
+  type IThemeSampleNode
+} from './theme-sample.ts'
 export { buildDefineTemplate, type IExtractedDefineMetadata } from './define-extract.ts'
 export {
   extractDefineMetadataWithOxc as extractDefineMetadata,
