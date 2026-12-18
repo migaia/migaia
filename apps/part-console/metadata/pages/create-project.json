@@ -467,7 +467,7 @@
                         "part": "shadcn:stack",
                         "props": {
                           "direction": "column",
-                          "gap": "2",
+                          "gap": "3",
                           "align": "stretch"
                         },
                         "children": [
@@ -537,41 +537,42 @@
                           },
                           {
                             "id": "create-proj-theme-mode",
-                            "part": "shadcn:select",
-                            "field": "newProjectThemeMode",
+                            "part": "shadcn:radio-group",
+                            "className": "ts-choices",
+                            "props": {
+                              "orientation": "horizontal"
+                            },
+                            "aria": {
+                              "label": {
+                                "$t": "console:project.themeModeLabel"
+                              }
+                            },
+                            "template": {
+                              "rows": {
+                                "derive": "workspace-wizard-view",
+                                "select": "themeModeOptions"
+                              },
+                              "itemKey": "id"
+                            },
                             "children": [
                               {
-                                "id": "create-proj-theme-mode-trigger",
-                                "part": "shadcn:select-trigger",
+                                "id": "create-proj-theme-mode-option",
+                                "part": "shadcn:radio-card",
+                                "className": "ts-choice",
                                 "props": {
-                                  "id": "create-proj-theme-mode-trigger",
-                                  "testId": "create-proj-theme-mode-select"
-                                },
-                                "aria": {
-                                  "label": {
-                                    "$t": "console:project.themeModeLabel"
-                                  }
-                                },
-                                "className": "w-full"
-                              },
-                              {
-                                "id": "create-proj-theme-mode-options",
-                                "part": "shadcn:select-content",
-                                "template": {
-                                  "rows": {
-                                    "derive": "workspace-wizard-view",
-                                    "select": "themeModeOptions"
+                                  "value": {
+                                    "$item": "id"
                                   },
-                                  "itemKey": "id"
+                                  "testId": {
+                                    "$item": "testId"
+                                  }
                                 },
                                 "children": [
                                   {
-                                    "id": "create-proj-theme-mode-option",
-                                    "part": "shadcn:select-item",
-                                    "bind": {
-                                      "value": {
-                                        "$item": "id"
-                                      },
+                                    "id": "create-proj-theme-mode-option-title",
+                                    "part": "shadcn:text",
+                                    "props": {
+                                      "variant": "inherit",
                                       "text": {
                                         "$item": "label"
                                       }
@@ -579,7 +580,30 @@
                                   }
                                 ]
                               }
-                            ]
+                            ],
+                            "field": "newProjectThemeMode"
+                          },
+                          {
+                            "id": "create-proj-theme-example",
+                            "part": "shadcn:text",
+                            "className": "block whitespace-pre-wrap break-words font-mono text-xs leading-[1.6] p-4 rounded-[var(--r-ctl)] bg-[var(--bg)] text-[var(--text-2)]",
+                            "data": {
+                              "testid": "create-proj-theme-example"
+                            },
+                            "bind": {
+                              "text": {
+                                "derive": "new-project-draft",
+                                "select": "themeExample",
+                                "params": {
+                                  "themeMode": {
+                                    "$field": "newProjectThemeMode"
+                                  },
+                                  "entryCss": {
+                                    "$field": "newProjectEntryCss"
+                                  }
+                                }
+                              }
+                            }
                           }
                         ]
                       },

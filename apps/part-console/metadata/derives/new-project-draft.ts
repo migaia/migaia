@@ -6,6 +6,7 @@ import { defineDerive } from '@migaia/part-host'
 import { formatMessage } from '@migaia/part-runtime'
 import { deriveSlugFromTitle } from '../helpers/nav.ts'
 import { buildProjectManifestPreview, draftPackageName } from '../helpers/project-manifest.ts'
+import { buildThemeExample } from '../helpers/theme-example.ts'
 import { openWorkspaceMonorepo } from '../helpers/wizard-workspace.ts'
 import { tConsole } from '../messages/console.ts'
 
@@ -51,6 +52,7 @@ export function computeNewProjectDraft(
       name: draftPackageName(monorepoScope, params.scope, slug)
     }),
     scopePlaceholder: tConsole(locale, 'project.scopePlaceholder'),
+    themeExample: buildThemeExample(params.themeMode, params.entryCss),
     derivedManifestPreview: buildProjectManifestPreview(
       monorepoScope,
       slug,

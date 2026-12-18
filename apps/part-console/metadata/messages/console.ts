@@ -464,7 +464,7 @@ export const consoleMessages = {
     'wizard.aliasPatternMissing': '请填写别名',
     'wizard.themeModeHint': '主题方案说明',
     'project.themeModeDesc':
-      '全局样式：设计令牌写成全局 CSS 变量。样式钩子：组件通过钩子读取令牌。混合模式：两种都生成。',
+      '全局样式：样式类直接读取设计令牌，所有同类组件外观一致。样式钩子：组件声明可调的样式，页面给单个组件赋值。混合模式：默认读取设计令牌，页面可以单独覆盖。',
     'wizard.stepRepo': '仓库与配置',
     'wizard.step5Desc': '填写仓库地址、包仓库源和 Git 配置，都可以留空。',
     'project.registryLabel': '包仓库源 {npmrc}',
@@ -1388,7 +1388,7 @@ export const consoleMessages = {
     'wizard.aliasPatternMissing': 'Enter the alias',
     'wizard.themeModeHint': 'About theme approaches',
     'project.themeModeDesc':
-      'Global styles: design tokens become global CSS variables. Style hooks: components read tokens through hooks. Hybrid: both are generated.',
+      'Global styles: classes read design tokens directly, so every component of a kind looks the same. Style hooks: a component declares what can be adjusted and a page sets it on one instance. Hybrid: tokens are the default and a page may override them.',
     'wizard.stepRepo': 'Repository & config',
     'wizard.step5Desc':
       'Fill in the repository, package registries and git settings; all are optional.',

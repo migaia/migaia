@@ -114,9 +114,17 @@ export function computeWorkspaceWizardView(stores: {
       { id: 'library', label: tConsole(locale, 'project.kindLibrary') }
     ],
     themeModeOptions: [
-      { id: 'global-style', label: tConsole(locale, 'project.themeGlobal') },
-      { id: 'style-hooks', label: tConsole(locale, 'project.themeHooks') },
-      { id: 'hybrid', label: tConsole(locale, 'project.themeHybrid') }
+      {
+        id: 'global-style',
+        testId: 'theme-mode-global-style',
+        label: tConsole(locale, 'project.themeGlobal')
+      },
+      {
+        id: 'style-hooks',
+        testId: 'theme-mode-style-hooks',
+        label: tConsole(locale, 'project.themeHooks')
+      },
+      { id: 'hybrid', testId: 'theme-mode-hybrid', label: tConsole(locale, 'project.themeHybrid') }
     ],
     entryCssOptions: [
       { id: 'root.css', label: 'root.css' },

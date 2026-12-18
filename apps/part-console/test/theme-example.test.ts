@@ -53,10 +53,11 @@ describe('theme strategy choice', () => {
     expect(global).not.toContain('styleHooks')
     const hooks = draft('style-hooks').themeExample
     expect(hooks).toContain("styleHooks: { 'card-bg': 'token' }")
-    expect(hooks).toContain('"style": { "card-bg": "var(--surface)" }')
-    expect(hooks).not.toContain('background: var(--surface)')
+    expect(hooks).toContain('"style": { "card-bg": "var(--accent)" }')
+    expect(hooks).toContain('background: var(--card-bg);')
     const hybrid = draft('hybrid').themeExample
-    expect(hybrid).toContain('background: var(--surface)')
+    // Hybrid keeps the token as the default of the hook, in one rule.
+    expect(hybrid).toContain('background: var(--card-bg, var(--surface));')
     expect(hybrid).toContain("styleHooks: { 'card-bg': 'token' }")
     expect(draft(undefined).themeExample).toBe(hybrid)
   })

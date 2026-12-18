@@ -47,11 +47,11 @@ import { ShadcnTooltipTrigger as Part_shadcn_tooltip_trigger } from '@migaia/par
 import { ShadcnTooltipContent as Part_shadcn_tooltip_content } from '@migaia/part-plugin-shadcn/parts/tooltip-content'
 import { ShadcnTooltip as Part_shadcn_tooltip } from '@migaia/part-plugin-shadcn/parts/tooltip'
 import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
+import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
 import { ShadcnSelectTrigger as Part_shadcn_select_trigger } from '@migaia/part-plugin-shadcn/parts/select-trigger'
 import { ShadcnSelectItem as Part_shadcn_select_item } from '@migaia/part-plugin-shadcn/parts/select-item'
 import { ShadcnSelectContent as Part_shadcn_select_content } from '@migaia/part-plugin-shadcn/parts/select-content'
 import { ShadcnSelect as Part_shadcn_select } from '@migaia/part-plugin-shadcn/parts/select'
-import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
 import { ShadcnStepper as Part_shadcn_stepper } from '@migaia/part-plugin-shadcn/parts/stepper'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
@@ -1706,22 +1706,20 @@ const Node_create_proj_theme_mode_heading = memo(function Node_create_proj_theme
   )
 })
 
-/** Node "create-proj-theme-mode-trigger" · part shadcn:select-trigger · pages/create-project.json */
-const Node_create_proj_theme_mode_trigger = memo(function Node_create_proj_theme_mode_trigger() {
-  const t = useT(i18n)
-  const attr_aria_label = t('console:project.themeModeLabel')
-  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-  return (
-    <Part_shadcn_select_trigger
-      id={'create-proj-theme-mode-trigger'}
-      testId={'create-proj-theme-mode-select'}
-      attrs={attrs}
-      className={'w-full'}
-    />
-  )
-})
+/** Node "create-proj-theme-mode-option-title" · part shadcn:text · pages/create-project.json */
+const Node_create_proj_theme_mode_option_title = memo(
+  function Node_create_proj_theme_mode_option_title(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['label'] as any} />
+  }
+)
 
-/** Node "create-proj-theme-mode-option" · part shadcn:select-item · pages/create-project.json */
+/** Node "create-proj-theme-mode-option" · part shadcn:radio-card · pages/create-project.json */
 const Node_create_proj_theme_mode_option = memo(
   function Node_create_proj_theme_mode_option(nodeProps: {
     readonly item: any
@@ -1730,36 +1728,28 @@ const Node_create_proj_theme_mode_option = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const bind_value = (item as any)?.['id']
-    const bind_text = (item as any)?.['label']
-    return <Part_shadcn_select_item value={bind_value} text={bind_text} />
+    return (
+      <Part_shadcn_radio_card
+        value={(item as any)?.['id'] as any}
+        testId={(item as any)?.['testId'] as any}
+        className={'ts-choice'}
+      >
+        <Node_create_proj_theme_mode_option_title item={item} itemIndex={itemIndex} />
+      </Part_shadcn_radio_card>
+    )
   }
 )
 
-/** Node "create-proj-theme-mode-options" · part shadcn:select-content · pages/create-project.json */
-const Node_create_proj_theme_mode_options = memo(function Node_create_proj_theme_mode_options() {
-  const tplRows = (useDerive_workspace_wizard_view() as any)?.['themeModeOptions']
-  return (
-    <Part_shadcn_select_content>
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_create_proj_theme_mode_option
-          key={String((item as any)?.['id'] ?? itemIndex)}
-          item={item}
-          itemIndex={itemIndex}
-        />
-      ))}
-    </Part_shadcn_select_content>
-  )
-})
-
-/** Node "create-proj-theme-mode" · part shadcn:select · pages/create-project.json */
+/** Node "create-proj-theme-mode" · part shadcn:radio-group · pages/create-project.json */
 const Node_create_proj_theme_mode = memo(function Node_create_proj_theme_mode() {
+  const t = useT(i18n)
   const formScope = useFormScope()
   const fld_newProjectThemeMode = useRhfFieldHandle(formScope, 'newProjectThemeMode')
   const attr_id = fld_newProjectThemeMode.controlId
   const attr_aria_invalid = fld_newProjectThemeMode.ariaInvalid
   const attr_aria_describedby = fld_newProjectThemeMode.ariaDescribedBy
   const attr_aria_required = fld_newProjectThemeMode.ariaRequired
+  const attr_aria_label = t('console:project.themeModeLabel')
   const attrs = useMemo(
     () => ({
       id: attr_id,
@@ -1767,28 +1757,67 @@ const Node_create_proj_theme_mode = memo(function Node_create_proj_theme_mode() 
       'data-field': 'newProjectThemeMode',
       'aria-invalid': attr_aria_invalid,
       'aria-describedby': attr_aria_describedby,
-      'aria-required': attr_aria_required
+      'aria-required': attr_aria_required,
+      'aria-label': attr_aria_label
     }),
-    [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
+    [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
   )
+  const tplRows = (useDerive_workspace_wizard_view() as any)?.['themeModeOptions']
   return (
-    <Part_shadcn_select
+    <Part_shadcn_radio_group
       value={fld_newProjectThemeMode.displayValue}
       onChange={fld_newProjectThemeMode.onInputChange}
+      orientation={'horizontal'}
       attrs={attrs}
+      className={'ts-choices'}
     >
-      <Node_create_proj_theme_mode_trigger />
-      <Node_create_proj_theme_mode_options />
-    </Part_shadcn_select>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_create_proj_theme_mode_option
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_radio_group>
+  )
+})
+
+const ATTRS_create_proj_theme_example = { 'data-testid': 'create-proj-theme-example' } as const
+/** Node "create-proj-theme-example" · part shadcn:text · pages/create-project.json */
+const Node_create_proj_theme_example = memo(function Node_create_proj_theme_example() {
+  const formScope = useFormScope()
+  const fld_newProjectThemeMode = useRhfFieldHandle(formScope, 'newProjectThemeMode')
+  const deriveParam_create_proj_theme_example_0_0_0 = fld_newProjectThemeMode.value as any
+  const fld_newProjectEntryCss = useRhfFieldHandle(formScope, 'newProjectEntryCss')
+  const deriveParam_create_proj_theme_example_0_0_1 = fld_newProjectEntryCss.value as any
+  const deriveParams_create_proj_theme_example_0_0 = useMemo(
+    () => ({
+      themeMode: deriveParam_create_proj_theme_example_0_0_0,
+      entryCss: deriveParam_create_proj_theme_example_0_0_1
+    }),
+    [deriveParam_create_proj_theme_example_0_0_0, deriveParam_create_proj_theme_example_0_0_1]
+  )
+  const bind_text = (
+    useDerive_new_project_draft(deriveParams_create_proj_theme_example_0_0) as any
+  )?.['themeExample']
+  return (
+    <Part_shadcn_text
+      text={bind_text}
+      attrs={ATTRS_create_proj_theme_example}
+      className={
+        'block whitespace-pre-wrap break-words font-mono text-xs leading-[1.6] p-4 rounded-[var(--r-ctl)] bg-[var(--bg)] text-[var(--text-2)]'
+      }
+    />
   )
 })
 
 /** Node "create-proj-theme-mode-group" · part shadcn:stack · pages/create-project.json */
 const Node_create_proj_theme_mode_group = memo(function Node_create_proj_theme_mode_group() {
   return (
-    <Part_shadcn_stack direction={'column'} gap={'2'} align={'stretch'}>
+    <Part_shadcn_stack direction={'column'} gap={'3'} align={'stretch'}>
       <Node_create_proj_theme_mode_heading />
       <Node_create_proj_theme_mode />
+      <Node_create_proj_theme_example />
     </Part_shadcn_stack>
   )
 })

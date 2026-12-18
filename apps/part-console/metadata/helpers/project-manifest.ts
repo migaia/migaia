@@ -4,6 +4,7 @@ import {
   deriveProjectPackageManifest,
   deriveThemeCssEntries
 } from '@migaia/part-host'
+import { themeModeOf } from './theme-example.ts'
 
 /**
  * Computes the formatted `package.json` + entry CSS preview string for a project draft, naming the
@@ -18,10 +19,6 @@ export function buildProjectManifestPreview(
   kind: unknown
 ): string {
   const pkgKind = kind === 'library' ? 'library' : 'app'
-  const themeMode =
-    forms.newProjectThemeMode === 'global-style' || forms.newProjectThemeMode === 'style-hooks'
-      ? forms.newProjectThemeMode
-      : 'hybrid'
   const entryCss = forms.newProjectEntryCss === 'main.css' ? 'main.css' : 'root.css'
   const repoUrl = String(forms.newProjectRepoUrl ?? '').trim()
   const rawScript = String(forms.newProjectCustomScript ?? '').trim()
@@ -31,11 +28,10 @@ export function buildProjectManifestPreview(
       ? { [rawScript.slice(0, eqIdx).trim()]: rawScript.slice(eqIdx + 1).trim() }
       : undefined
   const strategy = {
-    mode: themeMode,
+    mode: themeModeOf(forms.newProjectThemeMode),
     entryCss,
     tokenCss: 'token.css',
-    importTokensInEntry: true,
-    tailwind: true
+    importTokensInEntry: true
   } as const
   const m = deriveProjectPackageManifest({
     packageName: draftPackageName(monorepoScope, forms.newProjectScope, slug),
