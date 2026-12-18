@@ -69,7 +69,7 @@ describe('nav item', () => {
     expect(
       findings
         .filter((finding) =>
-          ['part:shadcn:nav-item', 'part:shadcn:nav-toggle'].includes(finding.address)
+          ['part:shadcn:nav-item', 'part:shadcn:nav-toggle'].includes(finding.address ?? '')
         )
         .map((finding) => finding.message)
     ).toEqual([])
