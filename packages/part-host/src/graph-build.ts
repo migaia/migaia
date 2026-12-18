@@ -60,6 +60,8 @@ import {
 } from './scan.ts'
 import { agentEventsOf } from './page-agent.ts'
 import { resolveProjectAlias } from './project-aliases.ts'
+import { defaultRulesOf } from './define.ts'
+import { ruleAt } from './rules-units.ts'
 import { stylesOfClassName } from './style-units.ts'
 import { hostErrorText } from './text.ts'
 
@@ -196,6 +198,26 @@ function checkUnitBindingShape(
   }
 }
 
+/** Records the edge of a rules binding, and a problem when the rule it selects does not exist. */
+function bindRules(
+  project: IProject,
+  binding: { readonly rules: string; readonly select?: string },
+  key: string,
+  prop: string,
+  where: string,
+  edges: IEdge[],
+  problems: string[]
+): void {
+  addRef(project, edges, problems, where, key, 'rules', binding.rules, 'reads', prop)
+  /** Rules unit; a missing one is already reported. */
+  const unit = project.units.get(unitKey('rules', binding.rules))
+  if (unit?.config.kind !== 'rules' || binding.select === undefined) return
+  if (ruleAt(unit.config, binding.select) === undefined)
+    problems.push(
+      `${where}: ${hostErrorText.unitNotFound('rules', `${binding.rules}#${binding.select}`)}`
+    )
+}
+
 /**
  * Records the graph edge for one binding (using O(1) Set lookup for `inScope`). A derive binding
  * also records an edge for each param that is itself a binding, labelled `<prop>.<param>`.
@@ -240,6 +262,8 @@ function bindEdge(
       ? `${prop} ← ${binding.resource}.${binding.select}`
       : `${prop} ← ${binding.resource}`
     addRef(project, edges, problems, where, key, 'resource', resId, 'reads', label)
+  } else if ('rules' in binding) {
+    bindRules(project, binding, key, prop, where, edges, problems)
   } else if (
     'hook' in binding ||
     '$route' in binding ||
@@ -700,15 +724,16 @@ export function buildGraph(project: IProject): IGraph {
   const edges: IEdge[] = []
   /** Collected metadata problems. */
   const problems: string[] = []
-  /** File-path-to-helper lookup map for recording `uses-helper` edges in O(1). */
-  const helperByFile = new Map<string, IUnit>()
+  /** Helper and rules units by file, for recording the edges of runtime imports in O(1). */
+  const importedByFile = new Map<string, IUnit>()
   /** O(1) map from declared application error code -> owning `errors:<id>` graph key. */
   const errorOwners = buildErrorCodeOwnerMap(project)
   /** O(1) map from resource cache tag -> owning resource unit ids. */
   const resourceTagOwners = buildResourceTagOwnerMap(project)
 
   for (const unit of project.units.values()) {
-    if (unit.kind === 'helper') helperByFile.set(resolve(unit.file), unit)
+    if (unit.kind === 'helper' || unit.kind === 'rules')
+      importedByFile.set(resolve(unit.file), unit)
   }
 
   for (const unit of project.units.values()) {
@@ -807,9 +832,16 @@ export function buildGraph(project: IProject): IGraph {
     })
     if (c.kind === 'flow') addFlowEdges(project, unit, edges)
 
-    if (c.kind === 'part')
+    if (c.kind === 'part') {
       for (const style of c.styles ?? [])
         addRef(project, edges, problems, unit.path, fromKey, 'style', style, 'styled-by')
+      for (const [prop, spec] of Object.entries(c.props)) {
+        /** Rules the prop follows on its own. */
+        const rules = defaultRulesOf(spec)
+        if (rules !== undefined)
+          addRef(project, edges, problems, unit.path, fromKey, 'rules', rules, 'reads', prop)
+      }
+    }
     if (c.kind === 'derive') {
       for (const entry of c.reads) {
         const { store, field } = parseStoreRead(entry)
@@ -879,7 +911,7 @@ export function buildGraph(project: IProject): IGraph {
       }
     }
 
-    /** Record edges to any declared `helper` unit imported at runtime. */
+    /** Record edges to any declared `helper` or `rules` unit imported at runtime. */
     const unitDir = dirname(unit.file)
     for (const specifier of unit.runtimeImports) {
       const targetFile = resolveLocalModule(
@@ -887,9 +919,13 @@ export function buildGraph(project: IProject): IGraph {
         resolveProjectAlias(project.aliases, specifier) ?? specifier
       )
       if (targetFile === undefined) continue
-      const helper = helperByFile.get(targetFile)
-      if (helper !== undefined)
-        edges.push({ from: fromKey, to: unitKey('helper', helper.id), type: 'uses-helper' })
+      const imported = importedByFile.get(targetFile)
+      if (imported !== undefined)
+        edges.push({
+          from: fromKey,
+          to: unitKey(imported.kind, imported.id),
+          type: imported.kind === 'rules' ? 'reads' : 'uses-helper'
+        })
     }
   }
 

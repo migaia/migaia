@@ -12,11 +12,12 @@ const GOV_SCOPE_KEYS: Readonly<Record<string, IConsoleKey>> = {
   project: 'gov.scopeShort.project'
 }
 
-/** Static map from all 20 governed `AssetKind` ids to their `console` message keys. */
+/** Static map from all 21 governed `AssetKind` ids to their `console` message keys. */
 const GOV_KIND_KEYS: Readonly<Record<string, IConsoleKey>> = {
   preset: 'gov.kind.preset',
   theme: 'gov.kind.theme',
   style: 'gov.kind.style',
+  rules: 'gov.kind.rules',
   asset: 'gov.kind.asset',
   model: 'gov.kind.model',
   store: 'gov.kind.store',

@@ -5,6 +5,7 @@
  * examples. Patterns that metadata can express are reported with their metadata form. Pass-through
  * parts and fragments are reported. Generator-gap exemptions come from `part.exemptions.json`.
  */
+import { defaultRulesOf } from './define.ts'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, dirname, join, resolve, sep } from 'node:path'
 import { parseSync } from 'oxc-parser'
@@ -703,8 +704,10 @@ function reportExampleCoverage(unit: IUnit, findings: IFinding[]): void {
   /** Prop keys some example sets. */
   const covered = new Set<string>()
   for (const example of examples) for (const key of Object.keys(example)) covered.add(key)
-  /** Props without an example. */
-  const missing = Object.keys(unit.config.props).filter((key) => !covered.has(key))
+  /** Props without an example; one that follows a rules unit shows its values there. */
+  const missing = Object.entries(unit.config.props)
+    .filter(([key, spec]) => !covered.has(key) && defaultRulesOf(spec) === undefined)
+    .map(([key]) => key)
   if (missing.length > 0)
     report(
       findings,

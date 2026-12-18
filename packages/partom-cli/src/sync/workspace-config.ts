@@ -119,6 +119,7 @@ const METADATA_DIR_KINDS: readonly { readonly dir: string; readonly kind: string
   { dir: 'presets', kind: 'preset' },
   { dir: 'themes', kind: 'theme' },
   { dir: 'styles', kind: 'style' },
+  { dir: 'rules', kind: 'rules' },
   { dir: 'assets', kind: 'asset' },
   { dir: 'models', kind: 'model' },
   { dir: 'stores', kind: 'store' },

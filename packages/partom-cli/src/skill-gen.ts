@@ -50,7 +50,7 @@ export function renderProjectSkillMarkdown(project: IProject): string {
     `- **Plugins:** ${(project.config.plugins ?? []).join(', ') || '(none)'}`,
     '',
     '## Canonical Address Grammar',
-    '- Units: `store:<id>`, `derive:<id>`, `resource:<id>`, `effect:<id>`, `model:<id>`, `context:<id>`, `theme:<id>`, `style:<id>`, `flow:<id>`, `part:<id>`, `errors:<id>#<CODE>`, `messages:<id>#<key>`',
+    '- Units: `store:<id>`, `derive:<id>`, `resource:<id>`, `effect:<id>`, `model:<id>`, `context:<id>`, `theme:<id>`, `style:<id>`, `rules:<id>#<path>`, `flow:<id>`, `part:<id>`, `errors:<id>#<CODE>`, `messages:<id>#<key>`',
     '- Pages & Nodes: `page:<id>`, `node:<page>/<id>`, `node:<page>/<id>#on.<event>`, `node:<page>/<id>#bind.<prop>`, `node:<page>/<id>#col.<field>`',
     '',
     '## Progressive-Disclosure Workflow',

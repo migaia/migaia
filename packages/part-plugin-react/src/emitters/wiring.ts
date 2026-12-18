@@ -7,6 +7,7 @@ import {
   chainOf,
   isBinding,
   isI18nRef,
+  ruleValues,
   childNodesOf,
   parseStoreRead,
   sectionStoresOf,
@@ -76,6 +77,7 @@ function collectBindingUnitKeys(
     visitUnitKey(project, unitKey('resource', binding.resource.split('.')[0]), seen, result)
   else if ('context' in binding)
     visitUnitKey(project, unitKey('context', binding.context), seen, result)
+  else if ('rules' in binding) visitUnitKey(project, unitKey('rules', binding.rules), seen, result)
   else if ('$t' in binding) {
     const ns = binding.$t.includes(':') ? binding.$t.split(':')[0] : 'common'
     visitUnitKey(project, unitKey('messages', ns), seen, result)
@@ -415,6 +417,12 @@ export function emitWiring(project: IProject, file: string, dev = false): string
     selectors,
     body
   )
+
+  for (const unit of units)
+    if (unit.config.kind === 'rules')
+      body.push(
+        `export const rules_${ident(unit.id)} = ${JSON.stringify(ruleValues(unit.config))} as const`
+      )
 
   /** Message catalog units in deterministic order. */
   const messages = units.filter((u) => u.config.kind === 'messages')

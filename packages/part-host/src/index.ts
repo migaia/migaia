@@ -27,6 +27,7 @@ export * from './edit-unit-source.ts'
 export * from './edit-units.ts'
 export * from './starter-config.ts'
 export * from './style-units.ts'
+export * from './rules-units.ts'
 export {
   openLayoutTreePage,
   UNIT_KIND_TO_FOLDER,

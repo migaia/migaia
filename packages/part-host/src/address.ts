@@ -28,6 +28,7 @@ export const ADDRESS_KINDS = {
   layout: 'layout',
   theme: 'theme',
   style: 'style',
+  rules: 'rules',
   flow: 'flow',
   part: 'part',
   fragment: 'fragment',

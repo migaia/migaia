@@ -58,6 +58,7 @@ export const KIND_FOLDERS = {
   layouts: 'layout',
   themes: 'theme',
   styles: 'style',
+  rules: 'rules',
   flows: 'flow',
   parts: 'part'
 } as const
@@ -127,6 +128,8 @@ export type IBinding =
   | { readonly $item: string | true }
   | { readonly $route: string | true }
   | { readonly $env: string }
+  /** Value, or group of values, of a rules unit; `select` is the dotted rule path. */
+  | { readonly rules: string; readonly select?: string }
   /**
    * Uploaded asset reference by content hash, resolving to dev URL in dev and public tenant URL in
    * prod.
@@ -423,8 +426,8 @@ export const unitKey = (kind: string, id: string): string => `${kind}:${id}`
 export const chainOf = (wiring: string | IEventChain): IEventChain =>
   typeof wiring === 'string' ? { steps: [{ effect: wiring }] } : wiring
 
-/** Keys that name a binding's source; a binding holds one of them as a string. Bounded: five keys. */
-const BINDING_SOURCE_KEYS = ['store', 'derive', 'context', 'resource', 'hook'] as const
+/** Keys that name a binding's source; a binding holds one of them as a string. Bounded: six keys. */
+const BINDING_SOURCE_KEYS = ['store', 'derive', 'context', 'resource', 'hook', 'rules'] as const
 
 /** True when `value` names a binding source by a string under one of `BINDING_SOURCE_KEYS`. */
 function namesBindingSource(value: object): boolean {

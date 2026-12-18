@@ -66,6 +66,7 @@ type IKindMessageKey =
   | 'kindMessages'
   | 'kindTheme'
   | 'kindStyle'
+  | 'kindRules'
   | 'kindPart'
   | 'kindFragment'
   | 'kindSlot'
@@ -90,6 +91,7 @@ const KIND_MESSAGE_KEY: Readonly<Record<string, IKindMessageKey>> = {
   messages: 'kindMessages',
   theme: 'kindTheme',
   style: 'kindStyle',
+  rules: 'kindRules',
   part: 'kindPart',
   fragment: 'kindFragment',
   slot: 'kindSlot',

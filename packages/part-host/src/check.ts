@@ -3,6 +3,7 @@
  * (`check-units.ts`), page/node checks (part resolution, cells, templates, `$item` placement), and
  * exports source-structure checks (`check-structure.ts`).
  */
+import { checkRules } from './rules-units.ts'
 import { slotNodesOf } from './page-tree.ts'
 import type { IColumnTemplateNode } from './define.ts'
 import { checkPageAriaIdRefs } from './check-aria.ts'
@@ -398,6 +399,7 @@ export function checkProject(project: IProject, options?: ICheckProjectOptions):
   checkPartMigrations(project, findings)
   checkTreeMajors(project, findings)
   checkFlows(project, findings)
+  checkRules(project, findings)
   checkFeatureProviders(project, findings)
   for (const unit of project.units.values()) {
     checkUnit(project, unit, findings, errorIndex)

@@ -100,6 +100,8 @@ export type IPropSpec =
       readonly options?: readonly string[]
       readonly optionLabels?: Readonly<Record<string, ILocalizedText>>
       readonly reason?: string
+      /** Rules unit (`<plugin>:<id>`) whose values an object prop has when no node binds others. */
+      readonly rules?: string
     }
   | {
       readonly type: 'enum'
@@ -559,6 +561,56 @@ export type ILayoutConfig = {
   readonly document?: IDocumentSpec
 }
 
+/** One rule: its value with the name and the limits people and agents see. */
+export type IRule = {
+  readonly title: ILocalizedText
+  readonly description?: ILocalizedText
+  /** Any JSON value; a list may hold an ordered sequence of steps. */
+  readonly value: unknown
+  /** Lowest allowed number. */
+  readonly min?: number
+  /** Highest allowed number. */
+  readonly max?: number
+  /** Unit of the number, such as `px` or `day`. */
+  readonly unit?: string
+  /** Allowed values; a list value may hold only these. */
+  readonly options?: readonly (string | number)[]
+}
+
+/** Rules under one name; an entry with a `value` is a rule, any other entry is a group. */
+export type IRuleGroup = { readonly [name: string]: IRule | IRuleGroup }
+
+/** A rule value with its literal types widened, so one unit can stand in for another. */
+export type IWideValue<V> = V extends number
+  ? number
+  : V extends string
+    ? string
+    : V extends boolean
+      ? boolean
+      : V extends readonly (infer Item)[]
+        ? readonly IWideValue<Item>[]
+        : V extends object
+          ? { readonly [K in keyof V]: IWideValue<V[K]> }
+          : V
+
+/** Plain values of a rule group: each rule is replaced by its value. */
+export type IRuleValues<G> = {
+  readonly [K in keyof G]: G[K] extends { readonly value: infer V }
+    ? IWideValue<V>
+    : IRuleValues<G[K]>
+}
+
+/**
+ * Rules config (`rules/<id>.ts`): the numbers, colours, keys and steps that decide how a part, an
+ * editor or a service behaves. Code reads the values and holds none of its own.
+ */
+export type IRulesConfig<R extends IRuleGroup = IRuleGroup> = {
+  readonly kind: 'rules'
+  readonly title: ILocalizedText
+  readonly description?: ILocalizedText
+  readonly rules: R
+}
+
 /**
  * Style rules: selector or at-rule → its declarations and nested rules, in output order. A list of
  * values is a fallback chain: a browser uses the last one it knows.
@@ -836,6 +888,7 @@ export type IConfig =
   | ILayoutConfig
   | IThemeConfig
   | IStyleConfig
+  | IRulesConfig
   | IPartConfig
   | IFlowConfig
 
@@ -952,6 +1005,38 @@ export function defineTheme(config: Omit<IThemeConfig, 'kind'>): IThemeConfig {
 /* #__NO_SIDE_EFFECTS__ */
 export function defineStyle(config: Omit<IStyleConfig, 'kind'>): IStyleConfig {
   return { kind: 'style', ...config }
+}
+
+/** Rules unit a prop follows when no node binds others; undefined for any other prop. */
+export function defaultRulesOf(spec: IPropSpec): string | undefined {
+  return typeof spec === 'object' && 'rules' in spec ? spec.rules : undefined
+}
+
+/** Declares a rules unit (`rules/<id>.ts`). */
+/* #__NO_SIDE_EFFECTS__ */
+export function defineRules<const R extends IRuleGroup>(
+  config: Omit<IRulesConfig<R>, 'kind'>
+): IRulesConfig<R> {
+  return { kind: 'rules', ...config }
+}
+
+/** True for one rule; a group has no `value` of its own. */
+export function isRule(entry: IRule | IRuleGroup): entry is IRule {
+  return Object.hasOwn(entry, 'value')
+}
+
+/** Plain values of `group`, keyed like the group. */
+function valuesOf(group: IRuleGroup): Record<string, unknown> {
+  /** Values by rule or group name. */
+  const values: Record<string, unknown> = {}
+  for (const [name, entry] of Object.entries(group))
+    values[name] = isRule(entry) ? entry.value : valuesOf(entry)
+  return values
+}
+
+/** Values of a rules unit without names and limits, the form code reads. */
+export function ruleValues<R extends IRuleGroup>(config: { readonly rules: R }): IRuleValues<R> {
+  return valuesOf(config.rules) as IRuleValues<R>
 }
 
 /** Declares a part unit (`parts/<id>/index.tsx` or `plugins/<name>/parts/<id>/index.tsx`). */

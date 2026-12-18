@@ -66,7 +66,7 @@ export function computeUnitConfigView(stores: {
   /** Localized kind name. */
   const kindLabel = localizeGraphKind(kind, locale)
   return {
-    // Bounded: EDITABLE_UNIT_KINDS is a 12-entry `as const` list.
+    // Bounded: EDITABLE_UNIT_KINDS is a 13-entry `as const` list.
     kindOptions: EDITABLE_UNIT_KINDS.map((k) => ({
       value: k,
       label: localizeGraphKind(k, locale)

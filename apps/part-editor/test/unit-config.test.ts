@@ -132,7 +132,8 @@ describe('unit config view', () => {
         'layout',
         'flow',
         'messages',
-        'style'
+        'style',
+        'rules'
       ],
       { value: 'store', label: '状态仓库' },
       [

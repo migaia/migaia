@@ -34,13 +34,13 @@ export type IPluginUnitTarget = {
 }
 
 /**
- * Registers each `callee(...)` module of a plugin folder (`hooks/`, `styles/`) as a unit of `kind`
- * named `<plugin>:<id>`. A module that calls another factory is refused.
+ * Registers each `callee(...)` module of a plugin folder (`hooks/`, `styles/`, `rules/`) as a unit
+ * of `kind` named `<plugin>:<id>`. A module that calls another factory is refused.
  */
 export function scanPluginUnits(
   dir: string,
   dirName: string,
-  kind: 'hook' | 'style',
+  kind: 'hook' | 'style' | 'rules',
   callee: string,
   target: IPluginUnitTarget
 ): void {

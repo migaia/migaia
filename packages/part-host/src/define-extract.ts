@@ -8,6 +8,7 @@
 export const DEFINE_CALL_TO_KIND: Readonly<Record<string, string>> = {
   defineTheme: 'theme',
   defineStyle: 'style',
+  defineRules: 'rules',
   defineModel: 'model',
   defineStore: 'store',
   defineDerive: 'derive',
@@ -157,6 +158,17 @@ export default defineStyle({
   title: { zh: '卡片', en: 'Card' },
   rules: {
     '.ts-card': { 'border-radius': 'var(--r-panel)' }
+  }
+})
+`
+  }
+  if (kind === 'rules') {
+    return `import { defineRules } from '@migaia/part-host'
+
+export default defineRules({
+  title: { zh: '保留期限', en: 'Retention' },
+  rules: {
+    days: { title: { zh: '保留天数', en: 'Days kept' }, value: 30, min: 1, max: 365, unit: 'day' }
   }
 })
 `

@@ -13,6 +13,7 @@ export const UNIT_KINDS = [
   'helper',
   'theme',
   'style',
+  'rules',
   'layout',
   'errors',
   'messages',

@@ -9,10 +9,10 @@ import {
 } from '../src/index.ts'
 
 describe('three-tier scoped asset resolution (TC-3T-01)', () => {
-  it('covers all 20 asset kinds across the 4 semantic domains', () => {
+  it('covers all 21 asset kinds across the 4 semantic domains', () => {
     /** All declared asset kinds. */
     const allKinds = Object.keys(AssetKind)
-    expect(allKinds).toHaveLength(20)
+    expect(allKinds).toHaveLength(21)
     expect(ASSET_DOMAINS).toEqual(['theme-preset', 'state-logic', 'ui-layout', 'contract-i18n'])
 
     /** Reconstructed total count across the 4 domains. */
@@ -25,7 +25,7 @@ describe('three-tier scoped asset resolution (TC-3T-01)', () => {
       }
       domainTotal += kinds.length
     }
-    expect(domainTotal).toBe(20)
+    expect(domainTotal).toBe(21)
   })
 
   it('inherits Org -> Workspace -> Project with override provenance and scope isolation', () => {

@@ -50,9 +50,10 @@ function project(own: unknown = CAMERA, binding: unknown = { rules: 'map', selec
     'part.project.json': JSON.stringify({ org: 'acme', project: 'demo' }),
     'part.config.ts': `import { defineProjectConfig } from '@migaia/part-host'\nexport default defineProjectConfig({ plugins: ['./kit'] })\n`,
     'kit/plugin.json': JSON.stringify({ name: 'kit' }),
-    'kit/parts/map/index.tsx': `import { definePart } from '@migaia/part-host'\nexport function Map() { return null }\nexport default definePart({ component: 'Map', rules: ['kit:map'], props: { scene: 'object' } })\n`,
+    'kit/parts/map/index.tsx': `import { definePart } from '@migaia/part-host'\nexport function Map() { return null }\nexport default definePart({ component: 'Map', props: { scene: { type: 'object', rules: 'kit:map' } } })\n`,
     'kit/rules/map.ts': rules(CAMERA),
     'rules/map.ts': rules(own),
+    'helpers/zoom.ts': `import { defineHelper } from '@migaia/part-host'\nimport map from '../rules/map.ts'\nexport const distance = map\nexport default defineHelper({})\n`,
     'pages/home.json': JSON.stringify({
       id: 'home',
       route: '/',
@@ -88,6 +89,7 @@ describe('rules units', () => {
     const graph = buildGraph(await project())
     expect(graph.problems).toEqual([])
     expect(queryImpact(graph, 'rules:map')?.direct.map((entry) => entry.unit.key)).toEqual([
+      'helper:zoom',
       'node:home/r'
     ])
     expect(queryImpact(graph, 'rules:kit:map')?.direct.map((entry) => entry.unit.key)).toEqual([
@@ -112,7 +114,14 @@ describe('rules units', () => {
     expect(await codes(project(odd))).toEqual([
       [HostErrorCode.RULE_INVALID, 'rules:map#camera.mode']
     ])
+    const list = {
+      title: 'Steps',
+      rules: { run: { title: 'Run', value: ['fly', 'jump'], options: ['fly', 'select'] } }
+    }
+    expect(await codes(project(list, { rules: 'map' }))).toEqual([
+      [HostErrorCode.RULE_INVALID, 'rules:map#run']
+    ])
     const graph = buildGraph(await project(CAMERA, { rules: 'map', select: 'light' }))
-    expect(graph.problems).toEqual([expect.stringContaining('rules:map#light')])
+    expect(graph.problems).toEqual([expect.stringContaining('map#light')])
   })
 })

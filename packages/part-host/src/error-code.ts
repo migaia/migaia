@@ -183,6 +183,12 @@ export const HostErrorCode = {
    */
   FLOW_INVALID: 'FLOW_INVALID',
   /**
+   * A rule of a `defineRules` unit breaks its own limits: a number outside `min`/`max`, or a value
+   * that is not one of `options`. Reported at `rules:<id>#<path>`; set an allowed value, or change
+   * the limit when the limit itself is wrong.
+   */
+  RULE_INVALID: 'RULE_INVALID',
+  /**
    * An effect declares a Feature that no enabled plugin provides, so the generated runner cannot
    * pass it. Reported as a warning finding on the effect file; enable a providing plugin or drop
    * the declaration.

@@ -605,6 +605,10 @@ export function bindingSourceLabel(binding: IBinding): string {
     return `resource:${withPath(`${res}.${op}`, resultPath(path) ?? path)}`
   }
   if ('context' in binding) return `context:${binding.context}.${binding.field}`
+  if ('rules' in binding)
+    return binding.select === undefined
+      ? `rules:${binding.rules}`
+      : `rules:${binding.rules}#${binding.select}`
   if ('$field' in binding) return `$field:${withPath(binding.$field, binding.select)}`
   if ('$form' in binding) return `$form:${binding.$form}`
   if ('$item' in binding) return `$item:${String(binding.$item)}`

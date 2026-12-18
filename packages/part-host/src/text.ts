@@ -658,6 +658,10 @@ export const hostErrorText = {
   themeRawCss(themeId: string, detail: string): string {
     return `theme "${themeId}" contains raw CSS escape hatch (${detail}); compose layout via parts and props`
   },
+  /** Reported when the value of one rule breaks the limits the rule declares. */
+  ruleInvalid(id: string, path: string, problem: string): string {
+    return `rule "${path}" of rules "${id}": ${problem}`
+  },
   /** Reported when a project style unit does more than restyle the classes its plugins define. */
   styleRawCss(styleId: string, detail: string): string {
     return `style "${styleId}" contains raw CSS (${detail}); restyle library classes, and compose layout via parts and props`

@@ -6,6 +6,7 @@
  * - `generatePageJsonSchema`: Per-project JSON Schema (`part.pages.schema.json`) knowing every
  *   registered part id, prop spec, event name, store/derive/resource/context/model/effect address.
  */
+import { ruleAt } from './rules-units.ts'
 import {
   resourceOpKind,
   streamTransportOf,
@@ -222,6 +223,7 @@ function unitEntryContract(
   const c = unit.config
   if (c.kind === 'resource' && Object.hasOwn(c.operations, entry))
     return { io: resourceOpSchema(project, c, entry, new Set(c.reads ?? [])) }
+  if (c.kind === 'rules') return { config: ruleAt(c, entry) }
   if (c.kind !== 'messages') return undefined
   const texts: Record<string, string> = {}
   for (const [locale, table] of Object.entries(extractUnitMessageCatalogs(unit) ?? {}))

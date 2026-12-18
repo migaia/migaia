@@ -38,6 +38,7 @@ export const DEFINE_OF: Readonly<Record<string, string>> = {
   layout: 'defineLayout',
   theme: 'defineTheme',
   style: 'defineStyle',
+  rules: 'defineRules',
   flow: 'defineFlow',
   part: 'definePart'
 }
@@ -270,6 +271,8 @@ export async function scanPlugin(
   let hooksDirName = 'hooks'
   /** Styles subdirectory inside the plugin (defaults to `'styles'`). */
   let stylesDirName = 'styles'
+  /** Rules subdirectory inside the plugin (defaults to `'rules'`). */
+  let rulesDirName = 'rules'
   /** Fragments subdirectory inside the plugin (defaults to `'fragments'`). */
   let fragmentsDirName = 'fragments'
   /** Optional relative path to the plugin extension entry module (`plugin.ts`). */
@@ -284,6 +287,7 @@ export async function scanPlugin(
         readonly partsDir?: unknown
         readonly hooksDir?: unknown
         readonly stylesDir?: unknown
+        readonly rulesDir?: unknown
         readonly fragmentsDir?: unknown
         readonly entry?: unknown
         readonly plugins?: unknown
@@ -295,6 +299,8 @@ export async function scanPlugin(
         hooksDirName = manifest.hooksDir
       if (typeof manifest.stylesDir === 'string' && manifest.stylesDir.length > 0)
         stylesDirName = manifest.stylesDir
+      if (typeof manifest.rulesDir === 'string' && manifest.rulesDir.length > 0)
+        rulesDirName = manifest.rulesDir
       if (typeof manifest.fragmentsDir === 'string' && manifest.fragmentsDir.length > 0) {
         fragmentsDirName = manifest.fragmentsDir
       }
@@ -338,6 +344,7 @@ export async function scanPlugin(
   const target = { pluginName, moduleFile, units, unitFiles, registry }
   scanPluginUnits(join(absDir, hooksDirName), hooksDirName, 'hook', 'defineHook', target)
   scanPluginUnits(join(absDir, stylesDirName), stylesDirName, 'style', 'defineStyle', target)
+  scanPluginUnits(join(absDir, rulesDirName), rulesDirName, 'rules', 'defineRules', target)
   scanFragmentsDir(
     join(absDir, fragmentsDirName),
     'plugin',

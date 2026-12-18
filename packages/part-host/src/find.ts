@@ -24,6 +24,7 @@ import type { IGraph } from './graph-types.ts'
 import { toRepoRelativePath, type ILocation } from './loc.ts'
 import { extractUnitMessageCatalogs } from './messages.ts'
 import { fragmentTreePage, layoutTreePage } from './node-layout.ts'
+import { ruleAddresses, ruleAt } from './rules-units.ts'
 import type { IFragmentUnit } from './scan-types.ts'
 import {
   columnsOf,
@@ -525,6 +526,18 @@ export function resolveAddressOrThrow(
     }
   } else {
     const unit = project.units.get(baseKey)
+    if (unit?.config.kind === 'rules' && parsed.fragment !== undefined) {
+      // Agents ask for one rule of a large unit, so a wrong path is answered with the right ones.
+      if (ruleAt(unit.config, parsed.fragment) === undefined)
+        throw createUnknownAddressError(
+          rawAddress,
+          rankSuggestions(
+            formatAddress(parsed),
+            ruleAddresses(unit.id, unit.config),
+            SUGGESTION_LIMIT
+          )
+        )
+    }
     if (unit !== undefined) {
       return {
         parsed,

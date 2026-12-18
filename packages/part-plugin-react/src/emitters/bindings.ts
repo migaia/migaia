@@ -112,6 +112,14 @@ export function bindingExpr(ctx: IPageEmitCtx, state: INodeEmitState, binding: I
     ctx.imports.add(spec(ctx.file, RUNTIME_BROWSER), 'useEnv')
     return `useEnv(${JSON.stringify(binding.$env)})`
   }
+  if ('rules' in binding) {
+    /** Constant holding the values, emitted once in the wiring module. */
+    const name = `rules_${ident(binding.rules)}`
+    ctx.imports.add(wiringSpec, name)
+    /** Path below the constant; the graph check already refused an unknown one. */
+    const path = binding.select === undefined ? [] : binding.select.split('.')
+    return `${name}${path.map((key) => `[${JSON.stringify(key)}]`).join('')}`
+  }
   if ('$asset' in binding) {
     const hash = binding.$asset
     return ctx.dev
