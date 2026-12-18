@@ -7,6 +7,7 @@
 import type { ComponentType, SVGProps } from 'react'
 import {
   ArrowLeft,
+  ArrowUpRight,
   Box,
   Building2,
   ChevronsUpDown,
@@ -21,6 +22,7 @@ import {
   Map,
   Package,
   Palette,
+  PanelRight,
   Plus,
   Redo2,
   Rocket,
@@ -71,7 +73,9 @@ const ICON_GLYPHS = {
   org: Building2,
   user: User,
   shield: Shield,
-  logout: LogOut
+  logout: LogOut,
+  open: ArrowUpRight,
+  panel: PanelRight
 } as const satisfies Readonly<Record<string, IIconGlyph>>
 
 /** Glyph shown for a missing or unknown name: nothing. */

@@ -1,13 +1,13 @@
 /** Reactive derivation for Org Overview (`组织 · 汇总`) and Tenant Settings. */
 import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
-import type { ITianshuActivityItem, ITianshuStatItem } from '@migaia/part-plugin-shadcn'
+import type { ITianshuStatItem } from '@migaia/part-plugin-shadcn'
 import { auditActivityItem } from '../helpers/audit-format.ts'
 import { isActivityEntry } from '../helpers/audit-verbs.ts'
 import { deriveSlugFromTitle } from '../helpers/nav.ts'
 import { buildOrgMatrix, weekActivityStat, weekBuildsStat } from '../helpers/org-summary.ts'
 import { parseMe } from '../helpers/shell-parse.ts'
-import { buildWsHealth } from '../helpers/ws-health.ts'
+import { buildWorkspaceRows } from '../helpers/workspace-rows.ts'
 import { tConsole } from '../messages/console.ts'
 
 /** Computes Org Overview KPIs, Material Inheritance Matrix, Workspace health, and activity. */
@@ -65,10 +65,14 @@ export function computeHomeView(stores: {
   for (const p of projects) nameLookup.set(p.id, p.title)
 
   const rawAudit = Array.isArray(c.audit) ? (c.audit as readonly Record<string, unknown>[]) : []
-  const activity: readonly ITianshuActivityItem[] = rawAudit
+  const activity = rawAudit
     .filter(isActivityEntry)
     .slice(0, 6)
-    .map((rec, i) => auditActivityItem(rec, i, 'act', locale, nameLookup))
+    .map((rec, i) => {
+      const item = auditActivityItem(rec, i, 'act', locale, nameLookup)
+      /** One line naming the event and its time, for a node of the folded rail. */
+      return { ...item, summary: `${String(item.title)} · ${item.when}` }
+    })
 
   const stats: readonly ITianshuStatItem[] = [
     {
@@ -93,9 +97,7 @@ export function computeHomeView(stores: {
     }
   ]
 
-  const matrix = buildOrgMatrix(c.orgSummary, locale)
-  /** Workspace whose projects are loaded: the open one, else the first (as the reader does). */
-  const wsHealth = buildWsHealth(workspaces, projects, tenant, locale)
+  const matrix = buildOrgMatrix(c.orgSummary, locale, { tenant, workspaces, projects })
   const isEmptyWorkspaces = workspaces.length === 0
   const previewWsSlug =
     String(f.newWorkspaceId ?? '').trim() ||
@@ -120,15 +122,9 @@ export function computeHomeView(stores: {
     activity,
     hasActivity: activity.length > 0,
     matrixRows: matrix.rows,
-    wsHealthColumns: wsHealth.columns,
-    wsHealthRows: wsHealth.rows,
     previewWsSlug,
     effectiveTenantName,
-    workspaceRows: workspaces.map((ws) => ({
-      id: ws.id,
-      title: ws.title,
-      href: `/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(ws.id)}`
-    }))
+    workspaceRows: buildWorkspaceRows(workspaces, projects, tenant)
   }
 }
 

@@ -94,7 +94,9 @@ describe('search trigger split', () => {
         'org',
         'user',
         'shield',
-        'logout'
+        'logout',
+        'open',
+        'panel'
       ]
     })
     expect(

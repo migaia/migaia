@@ -57,7 +57,9 @@ export default definePart({
         'org',
         'user',
         'shield',
-        'logout'
+        'logout',
+        'open',
+        'panel'
       ]
     },
     expanded: 'boolean',

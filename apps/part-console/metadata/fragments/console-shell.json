@@ -1180,7 +1180,7 @@
           {
             "id": "shell-main",
             "part": "shadcn:stack",
-            "className": "ts-main w-full max-w-[1440px] mx-auto px-8 pt-6 pb-12 max-md:px-4",
+            "className": "ts-main w-full px-8 pt-6 pb-12 max-md:px-4",
             "props": {
               "gap": "0"
             },

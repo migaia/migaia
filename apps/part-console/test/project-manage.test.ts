@@ -337,25 +337,23 @@ describe('project card status', () => {
 })
 
 describe('organization overview workspace table', () => {
-  it('counts the projects of every workspace and claims no health', async () => {
-    const { buildWsHealth } = await import('../metadata/helpers/ws-health.ts')
-    /** Table over three workspaces, with the organization's projects of all of them. */
-    const table = buildWsHealth(
+  it('counts the projects of every workspace', async () => {
+    const { buildWorkspaceRows } = await import('../metadata/helpers/workspace-rows.ts')
+    /** Rows over three workspaces, with the organization's projects of all of them. */
+    const rows = buildWorkspaceRows(
       [
         { id: 'shop', title: 'Shop' },
         { id: 'ops', title: 'Ops' },
         { id: 'lab', title: 'Lab' }
       ],
       [{ workspace: 'shop' }, { workspace: 'ops' }, { workspace: 'shop' }],
-      'acme',
-      'en'
+      'acme'
     )
-    expect(table.rows.map((row) => [row.id, row.projectCount])).toEqual([
+    expect(rows.map((row) => [row.id, row.projectCount])).toEqual([
       ['shop', '2'],
       ['ops', '1'],
       ['lab', '0']
     ])
-    expect(table.columns.map((col) => col.id)).not.toContain('statusLabel')
   })
 })
 

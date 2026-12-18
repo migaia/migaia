@@ -144,6 +144,8 @@ export const initialUi = {
   pointerX: 0,
   pointerY: 0,
   railCollapsed: false,
+  /** True while the overview's recent-activity rail is folded down to its nodes. */
+  activityCollapsed: false,
   tenantQuery: '',
   assetDomain: 'theme-preset',
   assetKindFilter: 'all',

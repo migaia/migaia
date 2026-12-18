@@ -59,7 +59,9 @@ describe('display parts', () => {
       'org',
       'user',
       'shield',
-      'logout'
+      'logout',
+      'open',
+      'panel'
     ])
   })
 

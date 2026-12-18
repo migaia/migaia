@@ -1703,7 +1703,7 @@ const Node_console_layout_shell__shell_main = memo(
       <Part_shadcn_stack
         gap={'0'}
         attrs={ATTRS_console_layout_shell__shell_main}
-        className={'ts-main w-full max-w-[1440px] mx-auto px-8 pt-6 pb-12 max-md:px-4'}
+        className={'ts-main w-full px-8 pt-6 pb-12 max-md:px-4'}
       >
         <Node_console_layout_shell__shell_error_wrap />
         <Node_console_layout_outlet />

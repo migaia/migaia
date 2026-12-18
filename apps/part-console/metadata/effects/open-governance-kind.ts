@@ -5,7 +5,7 @@ import { navigateTo } from '../helpers/nav.ts'
 import { scopePagePath } from '../helpers/scope-paths.ts'
 
 type ICtx = {
-  readonly detail?: { readonly value?: string; readonly role?: string }
+  readonly detail?: { readonly value?: string; readonly role?: string; readonly path?: string }
   readonly stores: { readonly session: IMutableStore; readonly ui: IMutableStore }
   readonly resources?: Readonly<Record<string, unknown>>
   readonly raise?: (code: string, params?: Readonly<Record<string, unknown>>) => never
@@ -13,8 +13,8 @@ type ICtx = {
 }
 
 /**
- * Sets governance domain and kind filter and opens the materials page of the open scope: the
- * workspace's inside a workspace, else the organization's.
+ * Sets governance domain and kind filter and opens the materials page at `detail.path`, or without
+ * one that of the open scope: the workspace's inside a workspace, else the organization's.
  */
 export async function runOpenGovernanceKind(ctx: ICtx): Promise<void> {
   const kind = ctx.detail?.value
@@ -26,7 +26,9 @@ export async function runOpenGovernanceKind(ctx: ICtx): Promise<void> {
   ctx.stores.ui.setField('assetSearch', '')
   ctx.stores.ui.setField('menuOpen', false)
   ctx.stores.ui.setField('tenantMenuOpen', false)
-  if (tenant !== '')
+  const path = ctx.detail?.path
+  if (path) navigateTo(path)
+  else if (tenant !== '')
     navigateTo(scopePagePath(tenant, String(s.activeWorkspace ?? ''), 'governance'))
 }
 

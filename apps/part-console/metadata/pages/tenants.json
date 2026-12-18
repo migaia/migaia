@@ -9,7 +9,7 @@
   "root": {
     "id": "tenants-content",
     "part": "shadcn:stack",
-    "className": "console-tenant-stage !grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-8 items-start w-full max-w-[1240px] min-w-0",
+    "className": "ts-overview w-full min-w-0",
     "props": {
       "gap": "0"
     },
@@ -17,7 +17,7 @@
       {
         "id": "tenant-primary-col",
         "part": "shadcn:stack",
-        "className": "console-tenant-primary w-full min-w-0",
+        "className": "min-w-0",
         "props": {
           "gap": "6",
           "direction": "column"
@@ -49,73 +49,15 @@
                         "$t": "console:nav.overview"
                       }
                     }
-                  },
-                  {
-                    "id": "tenant-subtitle",
-                    "part": "shadcn:text",
-                    "className": "ts-page-sub",
-                    "props": {
-                      "text": {
-                        "$t": "console:tenant.homeSubtitle"
-                      }
-                    }
                   }
                 ]
               },
               {
-                "id": "tenant-hero-actions",
-                "part": "shadcn:stack",
-                "className": "ts-actions",
-                "props": {
-                  "direction": "row",
-                  "gap": "2"
-                },
-                "children": [
-                  {
-                    "id": "tenant-ws-demo-cta",
-                    "part": "console-action-btn",
-                    "when": {
-                      "derive": "home-view",
-                      "select": "showExploreDemo"
-                    },
-                    "props": {
-                      "label": {
-                        "$t": "console:tenant.exploreDemoBtn"
-                      },
-                      "variant": "ghost",
-                      "tabIndex": 0,
-                      "ariaLabel": {
-                        "$t": "console:tenant.exploreDemoBtn"
-                      },
-                      "testId": "explore-demo-btn"
-                    },
-                    "on": {
-                      "press": {
-                        "steps": [
-                          {
-                            "effect": "navigate-demo"
-                          }
-                        ]
-                      }
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "id": "tenant-metrics-section",
-            "part": "shadcn:stack",
-            "className": "console-section w-full min-w-0",
-            "props": {
-              "gap": "0"
-            },
-            "children": [
-              {
                 "id": "tenant-stat-strip",
                 "part": "shadcn:stack",
-                "className": "ts-stats console-telemetry-ledger max-md:!grid-cols-2",
+                "className": "ts-stats",
                 "props": {
+                  "direction": "row",
                   "gap": "0"
                 },
                 "template": {
@@ -157,15 +99,54 @@
                     ]
                   }
                 ]
+              },
+              {
+                "id": "tenant-hero-actions",
+                "part": "shadcn:stack",
+                "className": "ts-actions",
+                "props": {
+                  "direction": "row",
+                  "gap": "2"
+                },
+                "children": [
+                  {
+                    "id": "tenant-ws-demo-cta",
+                    "part": "console-action-btn",
+                    "props": {
+                      "label": {
+                        "$t": "console:tenant.exploreDemoBtn"
+                      },
+                      "variant": "ghost",
+                      "tabIndex": 0,
+                      "ariaLabel": {
+                        "$t": "console:tenant.exploreDemoBtn"
+                      },
+                      "testId": "explore-demo-btn"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "navigate-demo"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "when": {
+                  "derive": "home-view",
+                  "select": "showExploreDemo"
+                }
               }
             ]
           },
           {
             "id": "tenant-workspaces-panel",
             "part": "shadcn:stack",
-            "className": "console-section",
+            "className": "ts-table-card",
             "props": {
-              "gap": "3",
+              "gap": "0",
               "direction": "column"
             },
             "aria": {
@@ -181,7 +162,7 @@
               {
                 "id": "tenant-workspaces-head",
                 "part": "shadcn:stack",
-                "className": "console-section-head flex items-center justify-between gap-3",
+                "className": "ts-table-card-head",
                 "props": {
                   "direction": "row",
                   "align": "center"
@@ -190,7 +171,7 @@
                   {
                     "id": "tenant-workspaces-heading",
                     "part": "shadcn:text",
-                    "className": "console-section-title",
+                    "className": "ts-table-card-title",
                     "props": {
                       "text": {
                         "$t": "console:nav.workspaces"
@@ -235,58 +216,195 @@
                 ]
               },
               {
-                "id": "tenant-ws-list",
-                "part": "shadcn:stack",
-                "className": "console-directory-list",
-                "props": {
-                  "gap": "0"
-                },
+                "id": "tenant-ws-table",
+                "part": "shadcn:table",
+                "className": "ts-table",
                 "when": {
                   "derive": "home-view",
                   "select": "hasWorkspaces"
                 },
-                "template": {
-                  "rows": {
-                    "derive": "home-view",
-                    "select": "workspaceRows"
-                  },
-                  "itemKey": "id"
-                },
                 "children": [
                   {
-                    "id": "tenant-ws-row",
-                    "part": "console-action-btn",
-                    "className": "console-directory-row",
-                    "props": {
-                      "variant": "ghost",
-                      "tabIndex": 0
-                    },
-                    "bind": {
-                      "label": {
-                        "$item": "title"
-                      }
-                    },
-                    "on": {
-                      "press": {
-                        "steps": [
+                    "id": "tenant-ws-table-header",
+                    "part": "shadcn:table-header",
+                    "children": [
+                      {
+                        "id": "tenant-ws-table-head-row",
+                        "part": "shadcn:table-row",
+                        "children": [
                           {
-                            "effect": "navigate",
-                            "args": {
-                              "path": {
-                                "$item": "href"
+                            "id": "tenant-ws-h-title",
+                            "part": "shadcn:table-head",
+                            "props": {
+                              "text": {
+                                "$t": "console:common.name"
                               }
+                            }
+                          },
+                          {
+                            "id": "tenant-ws-h-id",
+                            "part": "shadcn:table-head",
+                            "props": {
+                              "text": {
+                                "$t": "console:common.id"
+                              }
+                            }
+                          },
+                          {
+                            "id": "tenant-ws-h-projects",
+                            "part": "shadcn:table-head",
+                            "className": "ts-actions",
+                            "props": {
+                              "text": {
+                                "$t": "console:org.wsColProjects"
+                              },
+                              "align": "right"
                             }
                           }
                         ]
                       }
-                    }
+                    ]
+                  },
+                  {
+                    "id": "tenant-ws-table-body",
+                    "part": "shadcn:table-body",
+                    "template": {
+                      "rows": {
+                        "derive": "home-view",
+                        "select": "workspaceRows"
+                      },
+                      "itemKey": "id"
+                    },
+                    "children": [
+                      {
+                        "id": "tenant-ws-row",
+                        "part": "shadcn:table-row",
+                        "children": [
+                          {
+                            "id": "tenant-ws-c-title",
+                            "part": "shadcn:table-cell",
+                            "children": [
+                              {
+                                "id": "tenant-ws-open",
+                                "part": "console-action-btn",
+                                "className": "ts-row-link",
+                                "props": {
+                                  "variant": "ghost",
+                                  "tabIndex": 0
+                                },
+                                "bind": {
+                                  "label": {
+                                    "$item": "title"
+                                  }
+                                },
+                                "on": {
+                                  "press": {
+                                    "steps": [
+                                      {
+                                        "effect": "navigate",
+                                        "args": {
+                                          "path": {
+                                            "$item": "href"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "tenant-ws-c-id",
+                            "part": "shadcn:table-cell",
+                            "children": [
+                              {
+                                "id": "tenant-ws-c-id-text",
+                                "part": "shadcn:text",
+                                "className": "ts-mono",
+                                "props": {
+                                  "variant": "inherit",
+                                  "text": {
+                                    "$item": "id"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "tenant-ws-c-projects",
+                            "part": "shadcn:table-cell",
+                            "className": "ts-actions",
+                            "props": {
+                              "align": "right"
+                            },
+                            "children": [
+                              {
+                                "id": "tenant-ws-c-projects-fig",
+                                "part": "shadcn:stack",
+                                "className": "ts-fig",
+                                "props": {
+                                  "direction": "row",
+                                  "gap": "0"
+                                },
+                                "children": [
+                                  {
+                                    "id": "tenant-ws-c-projects-text",
+                                    "part": "shadcn:text",
+                                    "className": "ts-num",
+                                    "props": {
+                                      "variant": "inherit",
+                                      "text": {
+                                        "$item": "projectCount"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "tenant-ws-quick-open",
+                                    "part": "shadcn:button",
+                                    "className": "ts-quick",
+                                    "aria": {
+                                      "label": {
+                                        "$t": "console:org.openWorkspace"
+                                      }
+                                    },
+                                    "props": {
+                                      "variant": "ghost",
+                                      "size": "icon-sm",
+                                      "icon": "open",
+                                      "title": {
+                                        "$t": "console:org.openWorkspace"
+                                      }
+                                    },
+                                    "on": {
+                                      "press": {
+                                        "steps": [
+                                          {
+                                            "effect": "navigate",
+                                            "args": {
+                                              "path": {
+                                                "$item": "href"
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               },
               {
                 "id": "tenant-ws-empty-note",
                 "part": "shadcn:text",
-                "className": "console-editorial-empty",
+                "className": "ts-table-card-empty",
                 "when": {
                   "derive": "home-view",
                   "select": "isEmptyWorkspaces"
@@ -302,9 +420,9 @@
           {
             "id": "org-matrix-section",
             "part": "shadcn:stack",
-            "className": "console-section",
+            "className": "ts-table-card",
             "props": {
-              "gap": "3",
+              "gap": "0",
               "direction": "column"
             },
             "data": {
@@ -312,19 +430,30 @@
             },
             "children": [
               {
-                "id": "org-matrix-heading",
-                "part": "shadcn:text",
-                "className": "console-section-title",
+                "id": "org-matrix-head",
+                "part": "shadcn:stack",
+                "className": "ts-table-card-head",
                 "props": {
-                  "text": {
-                    "$t": "console:org.matrixTitle"
+                  "direction": "row",
+                  "align": "center"
+                },
+                "children": [
+                  {
+                    "id": "org-matrix-heading",
+                    "part": "shadcn:text",
+                    "className": "ts-table-card-title",
+                    "props": {
+                      "text": {
+                        "$t": "console:org.matrixTitle"
+                      }
+                    }
                   }
-                }
+                ]
               },
               {
                 "id": "org-matrix-table",
                 "part": "shadcn:table",
-                "className": "ts-table w-full overflow-x-auto",
+                "className": "ts-table",
                 "children": [
                   {
                     "id": "org-matrix-table-header",
@@ -429,48 +558,400 @@
                             "part": "shadcn:table-cell",
                             "className": "ts-actions",
                             "props": {
-                              "text": {
-                                "$item": "orgDefined"
-                              },
-                              "align": "right",
-                              "placeholder": "—"
-                            }
+                              "align": "right"
+                            },
+                            "children": [
+                              {
+                                "id": "org-matrix-orgDefined-fig",
+                                "part": "shadcn:stack",
+                                "className": "ts-fig",
+                                "props": {
+                                  "direction": "row",
+                                  "gap": "0"
+                                },
+                                "children": [
+                                  {
+                                    "id": "org-matrix-orgDefined-text",
+                                    "part": "shadcn:text",
+                                    "className": "ts-num",
+                                    "props": {
+                                      "variant": "inherit",
+                                      "text": {
+                                        "$item": "orgDefined"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "org-matrix-orgDefined-open",
+                                    "part": "shadcn:button",
+                                    "className": "ts-quick",
+                                    "aria": {
+                                      "label": {
+                                        "$t": "console:org.openOrgMaterials"
+                                      }
+                                    },
+                                    "props": {
+                                      "variant": "ghost",
+                                      "size": "icon-sm",
+                                      "icon": "open",
+                                      "title": {
+                                        "$t": "console:org.openOrgMaterials"
+                                      }
+                                    },
+                                    "when": {
+                                      "$item": "orgHref"
+                                    },
+                                    "on": {
+                                      "press": {
+                                        "steps": [
+                                          {
+                                            "effect": "open-governance-kind",
+                                            "args": {
+                                              "value": {
+                                                "$item": "kindId"
+                                              },
+                                              "role": {
+                                                "$item": "domain"
+                                              },
+                                              "path": {
+                                                "$item": "orgHref"
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
                           },
                           {
                             "id": "org-matrix-table-c-wsOverrides",
                             "part": "shadcn:table-cell",
                             "className": "ts-actions",
                             "props": {
-                              "text": {
-                                "$item": "wsOverrides"
-                              },
-                              "align": "right",
-                              "placeholder": "—"
-                            }
+                              "align": "right"
+                            },
+                            "children": [
+                              {
+                                "id": "org-matrix-wsOverrides-fig",
+                                "part": "shadcn:stack",
+                                "className": "ts-fig",
+                                "props": {
+                                  "direction": "row",
+                                  "gap": "0"
+                                },
+                                "children": [
+                                  {
+                                    "id": "org-matrix-wsOverrides-text",
+                                    "part": "shadcn:text",
+                                    "className": "ts-num",
+                                    "props": {
+                                      "variant": "inherit",
+                                      "text": {
+                                        "$item": "wsOverrides"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "org-matrix-wsOverrides-menu",
+                                    "part": "shadcn:dropdown-menu",
+                                    "when": {
+                                      "$item": "hasWorkspaceTargets"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "org-matrix-wsOverrides-trigger",
+                                        "part": "shadcn:dropdown-menu-trigger",
+                                        "children": [
+                                          {
+                                            "id": "org-matrix-wsOverrides-open",
+                                            "part": "shadcn:button",
+                                            "className": "ts-quick",
+                                            "aria": {
+                                              "label": {
+                                                "$t": "console:org.openWsMaterials"
+                                              }
+                                            },
+                                            "props": {
+                                              "variant": "ghost",
+                                              "size": "icon-sm",
+                                              "icon": "open",
+                                              "title": {
+                                                "$t": "console:org.openWsMaterials"
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "id": "org-matrix-wsOverrides-targets",
+                                        "part": "shadcn:dropdown-menu-content",
+                                        "className": "max-h-72 overflow-y-auto min-w-44",
+                                        "props": {
+                                          "align": "end"
+                                        },
+                                        "template": {
+                                          "rows": {
+                                            "$item": "workspaceTargets"
+                                          },
+                                          "itemKey": "id"
+                                        },
+                                        "children": [
+                                          {
+                                            "id": "org-matrix-wsOverrides-target",
+                                            "part": "shadcn:dropdown-menu-item",
+                                            "props": {
+                                              "text": {
+                                                "$item": "label"
+                                              },
+                                              "value": {
+                                                "$item": "id"
+                                              }
+                                            },
+                                            "on": {
+                                              "select": {
+                                                "steps": [
+                                                  {
+                                                    "effect": "open-governance-kind",
+                                                    "args": {
+                                                      "value": {
+                                                        "$item": "kindId"
+                                                      },
+                                                      "role": {
+                                                        "$item": "domain"
+                                                      },
+                                                      "path": {
+                                                        "$item": "href"
+                                                      }
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
                           },
                           {
                             "id": "org-matrix-table-c-projOverrides",
                             "part": "shadcn:table-cell",
                             "className": "ts-actions",
                             "props": {
-                              "text": {
-                                "$item": "projOverrides"
-                              },
-                              "align": "right",
-                              "placeholder": "—"
-                            }
+                              "align": "right"
+                            },
+                            "children": [
+                              {
+                                "id": "org-matrix-projOverrides-fig",
+                                "part": "shadcn:stack",
+                                "className": "ts-fig",
+                                "props": {
+                                  "direction": "row",
+                                  "gap": "0"
+                                },
+                                "children": [
+                                  {
+                                    "id": "org-matrix-projOverrides-text",
+                                    "part": "shadcn:text",
+                                    "className": "ts-num",
+                                    "props": {
+                                      "variant": "inherit",
+                                      "text": {
+                                        "$item": "projOverrides"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "org-matrix-projOverrides-menu",
+                                    "part": "shadcn:dropdown-menu",
+                                    "when": {
+                                      "$item": "hasProjectTargets"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "org-matrix-projOverrides-trigger",
+                                        "part": "shadcn:dropdown-menu-trigger",
+                                        "children": [
+                                          {
+                                            "id": "org-matrix-projOverrides-open",
+                                            "part": "shadcn:button",
+                                            "className": "ts-quick",
+                                            "aria": {
+                                              "label": {
+                                                "$t": "console:org.openProjMaterials"
+                                              }
+                                            },
+                                            "props": {
+                                              "variant": "ghost",
+                                              "size": "icon-sm",
+                                              "icon": "open",
+                                              "title": {
+                                                "$t": "console:org.openProjMaterials"
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "id": "org-matrix-projOverrides-targets",
+                                        "part": "shadcn:dropdown-menu-content",
+                                        "className": "max-h-72 overflow-y-auto min-w-44",
+                                        "props": {
+                                          "align": "end"
+                                        },
+                                        "template": {
+                                          "rows": {
+                                            "$item": "projectTargets"
+                                          },
+                                          "itemKey": "id"
+                                        },
+                                        "children": [
+                                          {
+                                            "id": "org-matrix-projOverrides-target",
+                                            "part": "shadcn:dropdown-menu-item",
+                                            "props": {
+                                              "text": {
+                                                "$item": "label"
+                                              },
+                                              "value": {
+                                                "$item": "id"
+                                              }
+                                            },
+                                            "on": {
+                                              "select": {
+                                                "steps": [
+                                                  {
+                                                    "effect": "navigate",
+                                                    "args": {
+                                                      "path": {
+                                                        "$item": "href"
+                                                      }
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
                           },
                           {
                             "id": "org-matrix-table-c-syncLabel",
                             "part": "shadcn:table-cell",
                             "className": "ts-actions",
                             "props": {
-                              "text": {
-                                "$item": "syncLabel"
-                              },
-                              "align": "right",
-                              "placeholder": "—"
-                            }
+                              "align": "right"
+                            },
+                            "children": [
+                              {
+                                "id": "org-matrix-syncLabel-fig",
+                                "part": "shadcn:stack",
+                                "className": "ts-fig",
+                                "props": {
+                                  "direction": "row",
+                                  "gap": "0"
+                                },
+                                "children": [
+                                  {
+                                    "id": "org-matrix-syncLabel-text",
+                                    "part": "shadcn:text",
+                                    "className": "ts-num",
+                                    "props": {
+                                      "variant": "inherit",
+                                      "text": {
+                                        "$item": "syncLabel"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "org-matrix-syncLabel-menu",
+                                    "part": "shadcn:dropdown-menu",
+                                    "when": {
+                                      "$item": "hasProjectTargets"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "org-matrix-syncLabel-trigger",
+                                        "part": "shadcn:dropdown-menu-trigger",
+                                        "children": [
+                                          {
+                                            "id": "org-matrix-syncLabel-open",
+                                            "part": "shadcn:button",
+                                            "className": "ts-quick",
+                                            "aria": {
+                                              "label": {
+                                                "$t": "console:org.openSync"
+                                              }
+                                            },
+                                            "props": {
+                                              "variant": "ghost",
+                                              "size": "icon-sm",
+                                              "icon": "open",
+                                              "title": {
+                                                "$t": "console:org.openSync"
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "id": "org-matrix-syncLabel-targets",
+                                        "part": "shadcn:dropdown-menu-content",
+                                        "className": "max-h-72 overflow-y-auto min-w-44",
+                                        "props": {
+                                          "align": "end"
+                                        },
+                                        "template": {
+                                          "rows": {
+                                            "$item": "projectTargets"
+                                          },
+                                          "itemKey": "id"
+                                        },
+                                        "children": [
+                                          {
+                                            "id": "org-matrix-syncLabel-target",
+                                            "part": "shadcn:dropdown-menu-item",
+                                            "props": {
+                                              "text": {
+                                                "$item": "label"
+                                              },
+                                              "value": {
+                                                "$item": "id"
+                                              }
+                                            },
+                                            "on": {
+                                              "select": {
+                                                "steps": [
+                                                  {
+                                                    "effect": "navigate",
+                                                    "args": {
+                                                      "path": {
+                                                        "$item": "href"
+                                                      }
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
                           }
                         ]
                       }
@@ -483,11 +964,11 @@
         ]
       },
       {
-        "id": "tenant-telemetry-rail",
+        "id": "tenant-activity-panel",
         "part": "shadcn:stack",
-        "className": "console-telemetry-rail w-full min-w-0",
+        "className": "ts-activity",
         "props": {
-          "gap": "4",
+          "gap": "0",
           "direction": "column"
         },
         "aria": {
@@ -496,133 +977,295 @@
             "$t": "console:ws.recentActivity"
           }
         },
+        "data": {
+          "testid": "tenant-activity-panel"
+        },
         "children": [
           {
-            "id": "tenant-activity-panel",
+            "id": "tenant-activity-head",
             "part": "shadcn:stack",
-            "className": "console-section",
+            "className": "ts-activity-head",
             "props": {
-              "gap": "3",
-              "direction": "column"
-            },
-            "aria": {
-              "role": "region",
-              "label": {
-                "$t": "console:ws.recentActivity"
-              }
-            },
-            "data": {
-              "testid": "tenant-activity-panel"
+              "direction": "row",
+              "align": "center",
+              "gap": "0"
             },
             "children": [
               {
                 "id": "tenant-activity-heading",
                 "part": "shadcn:text",
-                "className": "console-section-title",
+                "className": "ts-activity-label",
                 "props": {
                   "text": {
                     "$t": "console:ws.recentActivity"
                   }
+                },
+                "when": {
+                  "$not": {
+                    "store": "ui",
+                    "select": "activityCollapsed"
+                  }
                 }
               },
               {
-                "id": "tenant-activity-timeline",
+                "id": "tenant-activity-collapse",
+                "part": "shadcn:button",
+                "className": "ts-activity-toggle",
+                "when": {
+                  "$not": {
+                    "store": "ui",
+                    "select": "activityCollapsed"
+                  }
+                },
+                "aria": {
+                  "label": {
+                    "$t": "console:ws.activityCollapse"
+                  }
+                },
+                "props": {
+                  "variant": "ghost",
+                  "size": "icon-sm",
+                  "icon": "panel",
+                  "title": {
+                    "$t": "console:ws.activityCollapse"
+                  },
+                  "testId": "tenant-activity-collapse"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "toggle-activity"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "tenant-activity-expand",
+                "part": "shadcn:button",
+                "className": "ts-activity-toggle",
+                "when": {
+                  "store": "ui",
+                  "select": "activityCollapsed"
+                },
+                "aria": {
+                  "label": {
+                    "$t": "console:ws.activityExpand"
+                  }
+                },
+                "props": {
+                  "variant": "ghost",
+                  "size": "icon-sm",
+                  "icon": "panel",
+                  "title": {
+                    "$t": "console:ws.activityExpand"
+                  },
+                  "testId": "tenant-activity-expand"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "toggle-activity"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "tenant-activity-timeline",
+            "part": "shadcn:stack",
+            "className": "ts-panel",
+            "props": {
+              "gap": "0"
+            },
+            "children": [
+              {
+                "id": "tenant-activity-timeline-list",
                 "part": "shadcn:stack",
-                "className": "ts-panel",
+                "className": "ts-timeline",
+                "when": {
+                  "derive": "home-view",
+                  "select": "hasActivity"
+                },
+                "aria": {
+                  "role": "list"
+                },
                 "props": {
                   "gap": "0"
                 },
+                "template": {
+                  "rows": {
+                    "derive": "home-view",
+                    "select": "activity"
+                  },
+                  "itemKey": "id"
+                },
                 "children": [
                   {
-                    "id": "tenant-activity-timeline-list",
+                    "id": "tenant-activity-timeline-item",
                     "part": "shadcn:stack",
-                    "className": "ts-timeline",
-                    "when": {
-                      "derive": "home-view",
-                      "select": "hasActivity"
-                    },
                     "aria": {
-                      "role": "list"
+                      "role": "listitem"
                     },
                     "props": {
                       "gap": "0"
                     },
-                    "template": {
-                      "rows": {
-                        "derive": "home-view",
-                        "select": "activity"
-                      },
-                      "itemKey": "id"
-                    },
                     "children": [
                       {
-                        "id": "tenant-activity-timeline-item",
+                        "id": "tenant-activity-timeline-dot",
                         "part": "shadcn:stack",
-                        "aria": {
-                          "role": "listitem"
-                        },
+                        "className": "ts-dot",
+                        "data": {
+                          "tone": {
+                            "$item": "tone"
+                          }
+                        }
+                      },
+                      {
+                        "id": "tenant-activity-timeline-body",
+                        "part": "shadcn:stack",
                         "props": {
                           "gap": "0"
                         },
                         "children": [
                           {
-                            "id": "tenant-activity-timeline-dot",
-                            "part": "shadcn:stack",
-                            "className": "ts-dot",
-                            "data": {
-                              "tone": {
-                                "$item": "tone"
+                            "id": "tenant-activity-timeline-title",
+                            "part": "shadcn:text",
+                            "className": "ts-t",
+                            "props": {
+                              "text": {
+                                "$item": "title"
                               }
                             }
                           },
                           {
-                            "id": "tenant-activity-timeline-body",
-                            "part": "shadcn:stack",
+                            "id": "tenant-activity-timeline-when",
+                            "part": "shadcn:text",
+                            "className": "ts-when",
                             "props": {
-                              "gap": "0"
+                              "text": {
+                                "$item": "when"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "tenant-activity-timeline-empty",
+                "part": "shadcn:text",
+                "className": "m-0 text-[13px] ts-faint",
+                "when": {
+                  "$not": {
+                    "derive": "home-view",
+                    "select": "hasActivity"
+                  }
+                },
+                "props": {
+                  "text": {
+                    "$t": "console:audit.empty"
+                  }
+                }
+              }
+            ],
+            "when": {
+              "$not": {
+                "store": "ui",
+                "select": "activityCollapsed"
+              }
+            }
+          },
+          {
+            "id": "tenant-activity-nodes",
+            "part": "shadcn:stack",
+            "className": "ts-event-nodes",
+            "when": {
+              "store": "ui",
+              "select": "activityCollapsed"
+            },
+            "props": {
+              "gap": "0"
+            },
+            "aria": {
+              "role": "list"
+            },
+            "template": {
+              "rows": {
+                "derive": "home-view",
+                "select": "activity"
+              },
+              "itemKey": "id"
+            },
+            "children": [
+              {
+                "id": "tenant-activity-node",
+                "part": "shadcn:stack",
+                "props": {
+                  "gap": "0"
+                },
+                "aria": {
+                  "role": "listitem"
+                },
+                "children": [
+                  {
+                    "id": "tenant-activity-node-tooltip",
+                    "part": "shadcn:tooltip",
+                    "props": {
+                      "delayDuration": 80
+                    },
+                    "children": [
+                      {
+                        "id": "tenant-activity-node-trigger",
+                        "part": "shadcn:tooltip-trigger",
+                        "props": {},
+                        "children": [
+                          {
+                            "id": "tenant-activity-node-btn",
+                            "part": "shadcn:button",
+                            "className": "ts-event-node",
+                            "aria": {
+                              "label": {
+                                "$item": "summary"
+                              }
+                            },
+                            "props": {
+                              "variant": "ghost",
+                              "size": "icon-sm"
                             },
                             "children": [
                               {
-                                "id": "tenant-activity-timeline-title",
-                                "part": "shadcn:text",
-                                "className": "ts-t",
-                                "props": {
-                                  "text": {
-                                    "$item": "title"
-                                  }
-                                }
-                              },
-                              {
-                                "id": "tenant-activity-timeline-when",
-                                "part": "shadcn:text",
-                                "className": "ts-when",
-                                "props": {
-                                  "text": {
-                                    "$item": "when"
+                                "id": "tenant-activity-node-dot",
+                                "part": "shadcn:stack",
+                                "className": "ts-dot",
+                                "data": {
+                                  "tone": {
+                                    "$item": "tone"
                                   }
                                 }
                               }
                             ]
                           }
                         ]
+                      },
+                      {
+                        "id": "tenant-activity-node-tip",
+                        "part": "shadcn:tooltip-content",
+                        "className": "max-w-xs leading-relaxed",
+                        "props": {
+                          "side": "left",
+                          "text": {
+                            "$item": "summary"
+                          }
+                        }
                       }
                     ]
-                  },
-                  {
-                    "id": "tenant-activity-timeline-empty",
-                    "part": "shadcn:text",
-                    "className": "m-0 text-[13px] ts-faint",
-                    "when": {
-                      "$not": {
-                        "derive": "home-view",
-                        "select": "hasActivity"
-                      }
-                    },
-                    "props": {
-                      "text": {
-                        "$t": "console:audit.empty"
-                      }
-                    }
                   }
                 ]
               }

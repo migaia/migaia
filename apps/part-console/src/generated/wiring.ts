@@ -80,6 +80,8 @@ import { computeSessionSummary as compute_session_summary } from '../../metadata
 import { runAuthSignup as effect_auth_signup } from '../../metadata/effects/auth-signup.ts'
 import { runNavigateDemo as effect_navigate_demo } from '../../metadata/effects/navigate-demo.ts'
 import { runNavigate as effect_navigate } from '../../metadata/effects/navigate.ts'
+import { runOpenGovernanceKind as effect_open_governance_kind } from '../../metadata/effects/open-governance-kind.ts'
+import { runToggleActivity as effect_toggle_activity } from '../../metadata/effects/toggle-activity.ts'
 import { runOpenEditor as effect_open_editor } from '../../metadata/effects/open-editor.ts'
 import { runProjectOpenManage as effect_project_open_manage } from '../../metadata/effects/project-open-manage.ts'
 import { runProjectRestore as effect_project_restore } from '../../metadata/effects/project-restore.ts'
@@ -152,7 +154,6 @@ import { runGovOpenEdit as effect_gov_open_edit } from '../../metadata/effects/g
 import { runToggleMenu as effect_toggle_menu } from '../../metadata/effects/toggle-menu.ts'
 import { runDismissToast as effect_dismiss_toast } from '../../metadata/effects/dismiss-toast.ts'
 import { runToggleTenantMenu as effect_toggle_tenant_menu } from '../../metadata/effects/toggle-tenant-menu.ts'
-import { runOpenGovernanceKind as effect_open_governance_kind } from '../../metadata/effects/open-governance-kind.ts'
 import { runToggleRail as effect_toggle_rail } from '../../metadata/effects/toggle-rail.ts'
 import { runGovOpenShip as effect_gov_open_ship } from '../../metadata/effects/gov-open-ship.ts'
 import { runClosePalette as effect_close_palette } from '../../metadata/effects/close-palette.ts'
@@ -1405,6 +1406,24 @@ export const run_navigate = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
+export const run_open_governance_kind = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_open_governance_kind({
+    detail: detail as never,
+    stores: { session: store_session, ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_toggle_activity = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_toggle_activity({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
 export const run_open_editor = (detail?: unknown, signal?: AbortSignal) => {
   return effect_open_editor({
     detail: detail as never,
@@ -2118,15 +2137,6 @@ export const run_toggle_tenant_menu = (detail?: unknown, signal?: AbortSignal) =
   return effect_toggle_tenant_menu({
     detail: detail as never,
     stores: { ui: store_ui },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_open_governance_kind = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_open_governance_kind({
-    detail: detail as never,
-    stores: { session: store_session, ui: store_ui },
     resources: {} as never,
     raise: raiseAppError,
     signal

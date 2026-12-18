@@ -65,7 +65,9 @@ export default definePart({
         'org',
         'user',
         'shield',
-        'logout'
+        'logout',
+        'open',
+        'panel'
       ]
     },
     variant: {
