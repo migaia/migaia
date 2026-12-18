@@ -5,7 +5,10 @@ export default defineStyle({
     zh: '数据概要',
     en: 'Stats and grid'
   },
-  description: 'Stat strip, grid, project cards, activity timeline.',
+  description: {
+    zh: '数据条、网格、项目卡片和动态时间线。',
+    en: 'Stat strip, grid, project cards, activity timeline.'
+  },
   order: 140,
   rules: {
     '.ts-stats': {

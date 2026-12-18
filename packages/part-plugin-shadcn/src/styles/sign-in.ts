@@ -5,7 +5,10 @@ export default defineStyle({
     zh: '登录布局',
     en: 'Sign-in layout'
   },
-  description: 'Split sign-in layout: exact single-viewport fit with zero page scroll.',
+  description: {
+    zh: '登录页：左右分栏，正好占满一屏，页面不滚动。',
+    en: 'Split sign-in layout: exact single-viewport fit with zero page scroll.'
+  },
   order: 200,
   rules: {
     '.ts-auth': {

@@ -5,7 +5,10 @@ export default defineStyle({
     zh: '系统偏好',
     en: 'System preferences'
   },
-  description: 'Honor reduced-motion preference: zero movement, instant state transitions.',
+  description: {
+    zh: '系统设为减少动态效果时，没有移动动画，状态立即切换。',
+    en: 'Honor reduced-motion preference: zero movement, instant state transitions.'
+  },
   order: 380,
   rules: {
     '@media (prefers-reduced-motion: reduce)': {

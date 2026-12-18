@@ -5,7 +5,10 @@ export default defineStyle({
     zh: '侧栏目录',
     en: 'Rail tree'
   },
-  description: 'Connected-points path tree.',
+  description: {
+    zh: '星点连线的路径树。',
+    en: 'Connected-points path tree.'
+  },
   order: 110,
   rules: {
     '.ts-tree': {

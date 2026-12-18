@@ -5,8 +5,10 @@ export default defineStyle({
     zh: '字段错误',
     en: 'Field error'
   },
-  description:
-    'Inline field validation state (red border + red error text directly under the input).',
+  description: {
+    zh: '输入框的错误状态：红色边框，错误文字紧跟在输入框下方。',
+    en: 'Inline field validation state (red border + red error text directly under the input).'
+  },
   order: 350,
   rules: {
     '.ts-field-error': {

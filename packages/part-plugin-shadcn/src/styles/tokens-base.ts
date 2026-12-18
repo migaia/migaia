@@ -5,7 +5,10 @@ export default defineStyle({
     zh: '基础尺寸',
     en: 'Base sizes'
   },
-  description: 'Normative spacing, radius, typography, motion, and shell geometry tokens.',
+  description: {
+    zh: '间距、圆角、字体、动画和外框尺寸的基础值。',
+    en: 'Normative spacing, radius, typography, motion, and shell geometry tokens.'
+  },
   order: 20,
   rules: {
     ':root': {

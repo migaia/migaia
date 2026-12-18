@@ -5,8 +5,10 @@ export default defineStyle({
     zh: '页面链接',
     en: 'Page links'
   },
-  description:
-    "Pages of the open scope: text links, the shown one underlined on the bar's lower edge.",
+  description: {
+    zh: '当前位置下的页面链接：文字链接，正在看的页面在栏的下边缘有下划线。',
+    en: "Pages of the open scope: text links, the shown one underlined on the bar's lower edge."
+  },
   order: 470,
   rules: {
     '.ts-topnav': {

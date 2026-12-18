@@ -5,8 +5,10 @@ export default defineStyle({
     zh: '窄屏顶部栏',
     en: 'Top bar on narrow screens'
   },
-  description:
-    'Less room: the search box shrinks to its icon before the page links have to scroll.',
+  description: {
+    zh: '空间变窄时，搜索框先缩成图标，页面链接最后才需要滚动。',
+    en: 'Less room: the search box shrinks to its icon before the page links have to scroll.'
+  },
   order: 490,
   rules: {
     '@media (max-width: 1279px)': {

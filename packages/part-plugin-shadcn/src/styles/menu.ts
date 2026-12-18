@@ -5,7 +5,10 @@ export default defineStyle({
     zh: '弹出菜单',
     en: 'Popover menu'
   },
-  description: 'Normative popovers: tenant switcher menu & user avatar menu.',
+  description: {
+    zh: '弹出菜单：组织切换菜单和用户菜单。',
+    en: 'Normative popovers: organization switcher & user avatar menu.'
+  },
   order: 360,
   rules: {
     '.ts-menu': {

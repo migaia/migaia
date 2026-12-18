@@ -5,8 +5,10 @@ export default defineStyle({
     zh: '侧栏外壳',
     en: 'Rail shell'
   },
-  description:
-    'App shell: 248px fixed rail + main column, zero spurious scrollbars when content fits.',
+  description: {
+    zh: '应用外框：左侧固定 248px 加主内容列；内容放得下时不出现多余的滚动条。',
+    en: 'App shell: 248px fixed rail + main column, zero spurious scrollbars when content fits.'
+  },
   order: 100,
   rules: {
     '.ts-app': {

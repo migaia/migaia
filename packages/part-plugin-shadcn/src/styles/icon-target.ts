@@ -5,7 +5,10 @@ export default defineStyle({
     zh: '图标点击区',
     en: 'Icon target size'
   },
-  description: 'Icon buttons of the overview keep a 32px target.',
+  description: {
+    zh: '概览页的图标按钮点击区保持 32px。',
+    en: 'Icon buttons of the overview keep a 32px target.'
+  },
   order: 540,
   rules: {
     '.ts-quick, .ts-activity-toggle, .ts-event-node': {

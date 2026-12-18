@@ -5,7 +5,10 @@ export default defineStyle({
     zh: '标签页',
     en: 'Tabs'
   },
-  description: 'Project tabs, map panel, delivery pipeline.',
+  description: {
+    zh: '项目标签、地图面板和交付流程。',
+    en: 'Project tabs, map panel, delivery pipeline.'
+  },
   order: 170,
   rules: {
     '.ts-tabs': {

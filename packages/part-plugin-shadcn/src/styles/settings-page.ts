@@ -5,7 +5,10 @@ export default defineStyle({
     zh: '设置页',
     en: 'Settings page'
   },
-  description: 'Settings & form page: two-column sections, hairline footers, danger zone.',
+  description: {
+    zh: '设置和表单页：分区分两列，底部有细分隔线，另有危险操作区。',
+    en: 'Settings & form page: two-column sections, hairline footers, danger zone.'
+  },
   order: 280,
   rules: {
     '.ts-settings': {

@@ -5,7 +5,10 @@ export default defineStyle({
     zh: '编辑器顶栏',
     en: 'Editor bar'
   },
-  description: 'Editor shell, inspector sections, and connected event chain.',
+  description: {
+    zh: '编辑器外框、检查面板的分区和事件链。',
+    en: 'Editor shell, inspector sections, and connected event chain.'
+  },
   order: 210,
   rules: {
     '.ts-ed': {

@@ -5,8 +5,10 @@ export default defineStyle({
     zh: '列表页',
     en: 'List page'
   },
-  description:
-    'List page: page-head -> tabs 24px, tabs -> toolbar 24px, toolbar -> content 16px, 36px controls.',
+  description: {
+    zh: '列表页的间距：页头到标签 24px，标签到工具栏 24px，工具栏到内容 16px，控件高 36px。',
+    en: 'List page: page-head -> tabs 24px, tabs -> toolbar 24px, toolbar -> content 16px, 36px controls.'
+  },
   order: 250,
   rules: {
     '.ts-list-page': {

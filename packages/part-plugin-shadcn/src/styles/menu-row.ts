@@ -5,8 +5,10 @@ export default defineStyle({
     zh: '菜单行',
     en: 'Menu row'
   },
-  description:
-    'Menu rows: actions in a dropdown menu (create, settings, sign out) drawn like side-navigation rows, so their glyphs and labels line up with the link rows above them. Kept outside the layers so it wins over the base button utilities.',
+  description: {
+    zh: '菜单行：下拉菜单里的操作（新建、设置、退出），样式与侧边导航的行一致，图标和文字与上方的链接行对齐。放在样式层之外，才能盖过按钮自带的样式。',
+    en: 'Menu rows: actions in a dropdown menu (create, settings, sign out) drawn like side-navigation rows, so their glyphs and labels line up with the link rows above them. Kept outside the layers so it wins over the base button utilities.'
+  },
   order: 440,
   rules: {
     "[data-slot='button'].ts-menu-row": {

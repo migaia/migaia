@@ -5,8 +5,10 @@ export default defineStyle({
     zh: '选项卡片',
     en: 'Choice card'
   },
-  description:
-    'Choice cards: one radio card per option of a `shadcn:radio-group` that picks a value. Replaces segmented controls for value choices, which read as tabs. The radio dot sits before the title; the checked card gets the accent outline and a tinted fill.',
+  description: {
+    zh: '选项卡片：单选组里每个选项一张卡片，用来选一个值。代替容易被看成标签页的分段按钮。圆点在标题前，选中的卡片有强调色描边和浅色底。',
+    en: 'Choice cards: one radio card per option of a `shadcn:radio-group` that picks a value. Replaces segmented controls for value choices, which read as tabs. The radio dot sits before the title; the checked card gets the accent outline and a tinted fill.'
+  },
   order: 390,
   rules: {
     '@layer components': {

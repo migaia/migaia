@@ -5,8 +5,10 @@ export default defineStyle({
     zh: '侧边导航',
     en: 'Side navigation'
   },
-  description:
-    'Side navigation (星图 rail): rows of the `shadcn:nav-row` and `shadcn:nav-group-row` fragments under small section headings. The current row gets a tinted fill and an accent tick on its edge; group rows turn their chevron when open; nested rows indent without a glyph.',
+  description: {
+    zh: '侧边导航：小标题下的导航行和分组行。当前行有浅色底和左侧强调标记；分组展开时箭头转向；下级行缩进，不带图标。',
+    en: 'Side navigation (星图 rail): rows of the `shadcn:nav-row` and `shadcn:nav-group-row` fragments under small section headings. The current row gets a tinted fill and an accent tick on its edge; group rows turn their chevron when open; nested rows indent without a glyph.'
+  },
   order: 410,
   rules: {
     '@layer components': {

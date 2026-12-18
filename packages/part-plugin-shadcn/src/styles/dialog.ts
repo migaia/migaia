@@ -5,7 +5,10 @@ export default defineStyle({
     zh: '弹窗',
     en: 'Dialog'
   },
-  description: 'Dialog, selectable preset cards, disclosure, and in-form alerts.',
+  description: {
+    zh: '对话框、可选的预设卡片、折叠区和表单内的提示。',
+    en: 'Dialog, selectable preset cards, disclosure, and in-form alerts.'
+  },
   order: 310,
   rules: {
     '.ts-scrim': {

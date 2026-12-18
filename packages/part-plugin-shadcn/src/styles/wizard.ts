@@ -5,8 +5,10 @@ export default defineStyle({
     zh: '分步向导',
     en: 'Wizard'
   },
-  description:
-    'Creation wizard page: the step list stays beside the form on wide screens and moves above it on narrow ones.',
+  description: {
+    zh: '新建向导页：宽屏时步骤列表在表单旁边，窄屏时移到表单上方。',
+    en: 'Creation wizard page: the step list stays beside the form on wide screens and moves above it on narrow ones.'
+  },
   order: 300,
   rules: {
     '.ts-wizard-page': {

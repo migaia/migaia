@@ -6,7 +6,7 @@ export default defineRules({
     en: 'Relation map gestures'
   },
   description: {
-    zh: '点、双击、拖动、滚轮各做什么；动作按顺序执行：select 选中并通知页面，fly 移近节点，neighbours 只留相邻节点，open 打开',
+    zh: '点、双击、拖动、滚轮各做什么；动作按顺序执行：选中并通知页面、移近节点、只留相邻节点、打开',
     en: 'What a click, double click, drag and wheel do. Actions run in order: select marks the node and tells the page, fly moves in on it, neighbours keeps only its neighbours, open opens it'
   },
   rules: {

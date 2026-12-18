@@ -5,7 +5,10 @@ export default defineStyle({
     zh: '文字辅助',
     en: 'Text helpers'
   },
-  description: 'Tabular numerals & monospace helpers.',
+  description: {
+    zh: '等宽数字和等宽字体。',
+    en: 'Tabular numerals & monospace helpers.'
+  },
   order: 60,
   rules: {
     '.t-tabular, .ts-num': {

@@ -5,8 +5,10 @@ export default defineStyle({
     zh: '抽屉',
     en: 'Drawer'
   },
-  description:
-    'Right drawer: a `shadcn:sheet-content` on the right edge holding a create or edit form. The header and footer stay in place; only the body scrolls. Below 768px it fills the screen.',
+  description: {
+    zh: '右侧抽屉：靠右边的面板，放新建或编辑表单。头部和底部固定，只有中间滚动；窗口窄于 768px 时占满屏幕。',
+    en: 'Right drawer: a `shadcn:sheet-content` on the right edge holding a create or edit form. The header and footer stay in place; only the body scrolls. Below 768px it fills the screen.'
+  },
   order: 400,
   rules: {
     "[data-slot='sheet-content'].ts-drawer": {

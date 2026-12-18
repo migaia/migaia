@@ -5,7 +5,10 @@ export default defineStyle({
     zh: '页面标题区',
     en: 'Page head'
   },
-  description: 'Content column: 1180px max-width, 32px padding, 32px section gap.',
+  description: {
+    zh: '内容列：最宽 1180px，内边距 32px，分区间距 32px。',
+    en: 'Content column: 1180px max-width, 32px padding, 32px section gap.'
+  },
   order: 130,
   rules: {
     '.ts-page': {

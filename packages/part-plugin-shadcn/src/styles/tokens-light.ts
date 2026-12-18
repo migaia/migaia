@@ -5,7 +5,10 @@ export default defineStyle({
     zh: '浅色取值',
     en: 'Light tokens'
   },
-  description: 'Normative light theme tokens + shadcn semantic aliases.',
+  description: {
+    zh: '浅色主题的颜色值，以及组件使用的别名。',
+    en: 'Normative light theme tokens + shadcn semantic aliases.'
+  },
   order: 30,
   rules: {
     ":root, :root[data-theme='light'], [data-theme='light']": {

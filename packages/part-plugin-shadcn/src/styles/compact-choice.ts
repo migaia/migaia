@@ -5,8 +5,10 @@ export default defineStyle({
     zh: '紧凑选项',
     en: 'Compact choice'
   },
-  description:
-    'Compact radio choices: a short value picked from a few options (theme, role, access, channel). Plain radio rows with a dot and a label, no shared track and no filled pill, so they never read as a tab row.',
+  description: {
+    zh: '简短单选：从几个短值里选一个，如主题、角色、权限、渠道。只有圆点和文字，没有共用底槽和填充，不会被看成标签页。',
+    en: 'Compact radio choices: a short value picked from a few options (theme, role, access, channel). Plain radio rows with a dot and a label, no shared track and no filled pill, so they never read as a tab row.'
+  },
   order: 420,
   rules: {
     '@layer components': {

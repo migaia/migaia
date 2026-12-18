@@ -5,8 +5,10 @@ export default defineStyle({
     zh: '组织概览',
     en: 'Overview page'
   },
-  description:
-    'Organization overview: content fills the window, recent activity folds at the right edge.',
+  description: {
+    zh: '组织概览：内容占满窗口，最近动态在右侧，可以收起。',
+    en: 'Organization overview: content fills the window, recent activity folds at the right edge.'
+  },
   order: 510,
   rules: {
     '.ts-overview': {

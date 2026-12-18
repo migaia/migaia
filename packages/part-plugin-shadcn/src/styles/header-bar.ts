@@ -5,7 +5,10 @@ export default defineStyle({
     zh: '页头栏',
     en: 'Header bar'
   },
-  description: 'Sticky 56px header & connected-point breadcrumb.',
+  description: {
+    zh: '高 56px、始终停在顶部的页头，以及星点连线的路径导航。',
+    en: 'Sticky 56px header & connected-point breadcrumb.'
+  },
   order: 120,
   rules: {
     '.ts-main': {

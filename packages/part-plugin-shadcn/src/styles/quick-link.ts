@@ -5,7 +5,10 @@ export default defineStyle({
     zh: '快捷入口',
     en: 'Quick link'
   },
-  description: 'A figure with the icon that opens the page managing it.',
+  description: {
+    zh: '一个数字，旁边的图标打开管理它的页面。',
+    en: 'A figure with the icon that opens the page managing it.'
+  },
   order: 520,
   rules: {
     '.ts-fig': {

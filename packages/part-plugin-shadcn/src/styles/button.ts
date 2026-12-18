@@ -5,7 +5,10 @@ export default defineStyle({
     zh: '按钮',
     en: 'Button'
   },
-  description: 'Shared normative controls.',
+  description: {
+    zh: '按钮、输入框等控件的统一样式。',
+    en: 'Shared normative controls.'
+  },
   order: 70,
   rules: {
     '.ts-btn': {

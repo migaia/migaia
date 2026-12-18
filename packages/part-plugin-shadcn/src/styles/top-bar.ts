@@ -5,8 +5,10 @@ export default defineStyle({
     zh: '顶部导航栏',
     en: 'Top bar'
   },
-  description:
-    'Console shell: one sticky row with the brand, the open scope and its pages, above the page. A page with a second navigation level puts it in a sidebar that folds away; every other page uses the full width.',
+  description: {
+    zh: '控制台外框：页面上方固定的一行，放标志、当前位置和它的页面。有第二级导航的页面把它放进可收起的侧栏，其他页面用满整个宽度。',
+    en: 'Console shell: one sticky row with the brand, the open scope and its pages, above the page. A page with a second navigation level puts it in a sidebar that folds away; every other page uses the full width.'
+  },
   order: 460,
   rules: {
     '.ts-shell': {

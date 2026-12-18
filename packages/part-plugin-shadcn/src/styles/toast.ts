@@ -5,7 +5,10 @@ export default defineStyle({
     zh: '轻提示',
     en: 'Toast'
   },
-  description: 'Transient bottom-right toast stack (zero layout shift).',
+  description: {
+    zh: '右下角短暂出现的提示，不会挤动页面。',
+    en: 'Transient bottom-right toast stack (zero layout shift).'
+  },
   order: 370,
   rules: {
     '.ts-toast-stack': {
