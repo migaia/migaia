@@ -12,8 +12,8 @@ import { executeMcpTool, handleMcpJsonRpcRequest } from '../src/mcp.ts'
 const ROOT = join(import.meta.dirname, '../../../apps/part-console/metadata')
 /** Largest default answer of a graph query, in characters (about 3,000 tokens). */
 const BRIEF_LIMIT = 12_000
-/** Page button whose press writes a store most of the console reads. */
-const BUTTON = 'node:workspaces-projects/project-graph-inspector-open-editor'
+/** Map panel button whose press writes a store most of the console reads. */
+const BUTTON = 'node:fragment:project-graph-inspector/project-graph-inspector-open-editor'
 
 /** Answer of tool `name` without an agent channel. */
 async function tool(name: string, args: Record<string, unknown>): Promise<any> {
@@ -109,9 +109,10 @@ describe('an agent reads the project graph', () => {
     expect(full.omitted).toBeUndefined()
   }, 60_000)
 
-  it('groups the nodes an event reaches by page', async () => {
+  it('names the pages an event reaches and how many nodes react per page or fragment', async () => {
     const trace = await tool('graph_trace', { address: `${BUTTON}#on.press` })
-    expect(trace.affectedPages['workspaces-projects']).toBeGreaterThan(0)
+    expect(trace.affectedPages).toContain('workspaces-projects')
+    expect(trace.affectedNodesIn['fragment:project-graph-inspector']).toBeGreaterThan(0)
     expect(trace.effects[0].effect.key).toBe('effect:open-editor')
   }, 60_000)
 

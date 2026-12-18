@@ -12,8 +12,10 @@ import {
   checkProject,
   HostErrorCode,
   MAX_TREE_NODES,
+  queryTrace,
   removeUnit,
   renameAddress,
+  resolveAddressOrThrow,
   scanProject
 } from '../src/index.ts'
 
@@ -167,5 +169,30 @@ describe('units of a page split into fragments', () => {
       root: { id: 'r', part: 'box', children: [{ id: 'use', part: '', fragment: 'row' }] }
     }
     expect(await problems(project({ ...files, 'pages/about.json': outside }))).toHaveLength(2)
+  })
+
+  it('points from the old address of a moved node to its fragment', async () => {
+    const root = project(SPLIT)
+    const scanned = await scanProject(root)
+    expect(() => resolveAddressOrThrow(scanned, buildGraph(scanned), 'node:home/badge')).toThrow(
+      /did you mean: node:fragment:ba(r|dge)\/badge, node:fragment:ba(r|dge)\/badge/
+    )
+  })
+
+  it('names the pages an event reaches through fragments', async () => {
+    const root = project({
+      ...SPLIT,
+      'pages/edit.json': {
+        id: 'edit',
+        route: '/edit',
+        root: {
+          id: 'e',
+          part: 'box',
+          on: { press: { steps: [{ set: { store: 'prefs', select: 'a' }, value: 'x' }] } }
+        }
+      }
+    })
+    const trace = queryTrace(buildGraph(await scanProject(root)), 'edit', 'e', 'press')
+    expect(trace?.affectedPages).toEqual(['home'])
   })
 })
