@@ -3,13 +3,16 @@
  *
  * - Only rows the service lets the reader administer offer it;
  * - The dialog asks for the workspace id and sends nothing until it matches;
- * - A refusal stays inside the dialog; success closes it and says so.
+ * - The dialog counts what goes along, leaving out what the workspace does not have;
+ * - A refusal stays inside the dialog; success closes it and says so;
+ * - Deleted workspaces are listed with their remaining days and can be restored.
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { computeHomeView } from '../metadata/derives/home-view.ts'
 import { runDeleteWorkspace } from '../metadata/effects/delete-workspace.ts'
 import { runOpenWorkspaceDelete } from '../metadata/effects/open-workspace-delete.ts'
+import { runRestoreWorkspace } from '../metadata/effects/restore-workspace.ts'
 import { runConsoleRouteSync } from '../metadata/helpers/client-sync-route.ts'
 import { resolveAuditVerbKey } from '../metadata/helpers/audit-verbs.ts'
 import { tConsole } from '../metadata/messages/console.ts'
@@ -24,11 +27,20 @@ function store(state: Record<string, unknown>) {
   }
 }
 
+/** Opens the dialog for `id`, with the service answering `contents`. */
+function open(ui: Record<string, unknown>, id: string, contents: unknown): Promise<void> {
+  return runOpenWorkspaceDelete({
+    detail: { value: id },
+    stores: { session: store({ locale: 'en', activeTenant: 'acme' }), ui: store(ui) },
+    resources: { catalog: { workspaceContents: () => Promise.resolve(contents) } }
+  })
+}
+
 /** Runs the delete of workspace `shop` with `typed` as confirmation and `answer` from the service. */
 async function submit(typed: string, answer: unknown = { ok: true, output: { ok: true } }) {
   /** Dialog state as the row's button leaves it, with leftovers of an earlier dialog. */
   const ui: Record<string, unknown> = { workspaceDeleteError: 'old', workspaceDeleteConfirm: 'old' }
-  await runOpenWorkspaceDelete({ detail: { value: 'shop' }, stores: { ui: store(ui) } })
+  await open(ui, 'shop', undefined)
   expect(ui).toMatchObject({
     workspaceDeleteOpen: true,
     workspaceDeleteId: 'shop',
@@ -103,12 +115,45 @@ describe('delete workspace', () => {
     expect(ui.workspaceDeleteError).toBe(tConsole('en', 'err.workspaceNotEmpty'))
   })
 
+  it('counts what goes along and leaves out what the workspace does not have', async () => {
+    const ui: Record<string, unknown> = { workspaceDeleteContents: [{ id: 'old' }] }
+    const opening = open(ui, 'shop', {
+      ok: true,
+      output: { deletedProjects: 2, materials: 0, presets: 1, members: 3, tokens: 0 }
+    })
+    expect(ui.workspaceDeleteContents).toEqual([])
+    await opening
+    expect(ui.workspaceDeleteContents).toEqual([
+      {
+        id: 'deletedProjects',
+        label: tConsole('en', 'workspace.holdsDeletedProjects'),
+        count: '2'
+      },
+      { id: 'presets', label: tConsole('en', 'workspace.holdsPresets'), count: '1' },
+      { id: 'members', label: tConsole('en', 'workspace.holdsMembers'), count: '3' }
+    ])
+  })
+
+  it('shows no counts of another workspace when the first answer comes late', async () => {
+    const ui: Record<string, unknown> = {}
+    let answer: (value: unknown) => void = () => undefined
+    const late = new Promise((resolve) => {
+      answer = resolve
+    })
+    const first = open(ui, 'shop', late)
+    await open(ui, 'ops', { ok: true, output: { members: 1 } })
+    answer({ ok: true, output: { members: 9 } })
+    await first
+    expect(ui.workspaceDeleteContents).toMatchObject([{ id: 'members', count: '1' }])
+  })
+
   it('reads as a deletion in recent activity', () => {
     /** Chinese wording of one audit command. */
     const verb = (command: string, project: boolean) =>
       tConsole('zh', resolveAuditVerbKey(command, project))
     expect(verb('org.deleteWorkspace', false)).toBe('删除了工作空间')
     expect(verb('org.updateWorkspace', false)).toBe('更新了工作空间')
+    expect(verb('org.restoreWorkspace', false)).toBe('恢复了工作空间')
     expect(verb('org.deleteProject', true)).toBe('删除了项目')
   })
 
@@ -118,6 +163,64 @@ describe('delete workspace', () => {
     for (const id of ['tenant-ws-delete', 'workspace-delete-dialog', 'workspace-delete-form'])
       expect(page).toContain(`"id": "${id}"`)
     expect(page).toContain('"effect": "delete-workspace"')
+  })
+})
+
+describe('deleted workspaces', () => {
+  it('are listed with the days left, and not in a read-only organization', () => {
+    const rows = (role: string) =>
+      computeHomeView({
+        session: { activeTenant: 'acme', locale: 'en' },
+        catalog: {
+          me: { tenants: [{ id: 'acme', name: 'Acme', role }] },
+          deletedWorkspaces: [{ id: 'shop', title: 'Shop', purgeInSeconds: 29 * 86400 - 5 }]
+        },
+        forms: {}
+      }).deletedWorkspaceRows
+    expect(rows('owner')).toEqual([
+      {
+        id: 'shop',
+        title: 'Shop',
+        status: tConsole('en', 'workspace.purgeIn').replace('{days}', '29')
+      }
+    ])
+    expect(rows('viewer')).toEqual([])
+  })
+
+  it('come back through the service; a refusal shows on the page', async () => {
+    const sent: unknown[] = []
+    const run = async (answer: unknown) => {
+      const session: Record<string, unknown> = { locale: 'en', activeTenant: 'acme' }
+      await runRestoreWorkspace({
+        detail: { value: 'shop' },
+        stores: { session: store(session) },
+        resources: {
+          catalog: {
+            mutate: async (args: unknown) => {
+              sent.push(args)
+              return answer
+            }
+          }
+        }
+      })
+      return session
+    }
+    expect((await run({ ok: true, output: {} })).statusMessage).toBe(
+      tConsole('en', 'workspace.restored')
+    )
+    expect(sent).toEqual([
+      { path: '/api/t/acme/cmd/org.restoreWorkspace', payload: { id: 'shop' } }
+    ])
+    const refused = await run({ ok: false, error: { code: 'SCOPE_NOT_FOUND', message: 'x' } })
+    expect(refused.errorMessage).toBe(tConsole('en', 'err.scopeNotFound'))
+  })
+
+  it('have their own card on the overview', () => {
+    const page = readFileSync(new URL('../metadata/pages/tenants.json', import.meta.url), 'utf8')
+    for (const id of ['tenant-deleted-ws-panel', 'tenant-deleted-ws-restore'])
+      expect(page).toContain(`"id": "${id}"`)
+    expect(page).toContain('"effect": "restore-workspace"')
+    expect(page).toContain('"select": "workspaceDeleteContents"')
   })
 })
 
