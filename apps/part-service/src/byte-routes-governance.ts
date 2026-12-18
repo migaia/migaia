@@ -21,16 +21,10 @@ import { findPreset } from './presets/index.ts'
 import { prefixOf, readProject, type IProjectRef } from './project-core.ts'
 import {
   buildScaffoldTreeChanges,
-  buildThemeSampleChanges,
-  STARTER_HOME_PATH,
+  buildThemeSampleChange,
   type IProjectScaffoldInput
 } from './project-starter.ts'
-import {
-  ProjectTreeStore,
-  sha256Bytes,
-  type IProjectTreeHead,
-  type ITreeChangeInput
-} from './project-tree/index.ts'
+import { ProjectTreeStore, sha256Bytes, type ITreeChangeInput } from './project-tree/index.ts'
 import type { IProjectRecord } from './records.ts'
 import type { ScopeQueue } from './scope-queue.ts'
 import type { CatalogStore, ICatalogKv } from './store.ts'
@@ -809,6 +803,8 @@ export class GovernanceRoutes {
       preset === undefined
         ? undefined
         : await findPreset(this.#deps.store.kv, ref.tenant, ref.workspace, preset.id)
+    /** Theme strategy the request names. */
+    const themeMode = input.themeStrategy?.mode
     /** Files to write. */
     const changes = [
       ...scaffoldChanges(ref, {
@@ -816,7 +812,10 @@ export class GovernanceRoutes {
         ...(saved === undefined ? {} : { lightVars: saved.tailwind.lightVars }),
         plugins: configBytes === undefined ? [] : configuredPlugins(DECODER.decode(configBytes))
       }),
-      ...(await this.#themeSample(prefix, head, input))
+      // Once the project has the card it is the project's own, so it is never rewritten.
+      ...(themeMode === undefined || head.files[THEME_SAMPLE_PATH] !== undefined
+        ? []
+        : [buildThemeSampleChange(themeMode)])
     ]
     /** Committed tree. */
     const pushed = await this.#deps.store.transaction((tx) =>
@@ -829,24 +828,6 @@ export class GovernanceRoutes {
       })
     )
     return { rev: pushed.rev, files: changes.map((c) => c.path) }
-  }
-
-  /**
-   * Sample card of the requested theme strategy, placed on the home page. Nothing when the request
-   * names no strategy, or the project already has the card: from then on it is the project's own.
-   */
-  async #themeSample(
-    prefix: string,
-    head: IProjectTreeHead,
-    input: IProjectScaffoldInput
-  ): Promise<readonly ITreeChangeInput[]> {
-    const mode = input.themeStrategy?.mode
-    const homeHash = head.files[STARTER_HOME_PATH]?.hash
-    if (mode === undefined || homeHash === undefined) return []
-    if (head.files[THEME_SAMPLE_PATH] !== undefined) return []
-    /** Home page bytes. */
-    const home = await this.#deps.tree.readBlob(this.#deps.store.kv, prefix, homeHash)
-    return home === null ? [] : buildThemeSampleChanges(mode, DECODER.decode(home))
   }
 
   /** `POST /t/:t/w/:w/p/:p/cmd/link.mintCode`: mints a 5-minute one-time CLI link code. */

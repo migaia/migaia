@@ -7,11 +7,9 @@ import type { ThemeStrategyMode } from './preset-manifest.ts'
 /** Project path of the sample card part. */
 export const THEME_SAMPLE_PATH = 'parts/theme-card/index.tsx'
 
-/** Page node placing a sample card. */
+/** How a page places a sample card; `style` sets the card's hooks. */
 export type IThemeSampleNode = {
-  readonly id: string
   readonly part: 'theme-card'
-  readonly props: { readonly text: { readonly $t: string } }
   readonly style?: Readonly<Record<string, string>>
 }
 
@@ -39,6 +37,7 @@ export function themeSampleSource(mode: ThemeStrategyMode): string {
     'export default definePart({',
     "  component: 'ThemeCard',",
     "  escape: { reason: 'shows how this project styles its parts', kind: 'primitive' },",
+    "  editor: { title: { zh: '主题卡片', en: 'Theme card' } },",
     mode === 'global-style'
       ? "  props: { text: 'string' }"
       : "  props: { text: 'string' },\n  styleHooks: { 'card-bg': 'token', 'card-ink': 'token' }",
@@ -57,24 +56,16 @@ export function themeSampleSource(mode: ThemeStrategyMode): string {
   ].join('\n')
 }
 
-/** Page nodes showing the sample card in `mode`; with hooks, a second card sets its own colors. */
+/** Ways a page may place the sample card in `mode`; with hooks, the last one sets its own colors. */
 export function themeSampleNodes(mode: ThemeStrategyMode): readonly IThemeSampleNode[] {
-  /** Card without colors of its own. */
-  const card = {
-    id: 'theme-card-1',
-    part: 'theme-card',
-    props: { text: { $t: 'app.title' } }
-  } as const
-  if (mode === 'global-style') return [card]
-  return [
-    // Without a default in the part, every card needs its colors from the page.
-    mode === 'hybrid'
-      ? card
-      : { ...card, style: { 'card-bg': 'var(--surface)', 'card-ink': 'var(--text)' } },
-    {
-      ...card,
-      id: 'theme-card-2',
-      style: { 'card-bg': 'var(--accent)', 'card-ink': 'var(--accent-ink)' }
-    }
-  ]
+  /** Card that leaves its colors to the part. */
+  const plain = { part: 'theme-card' } as const
+  if (mode === 'global-style') return [plain]
+  /** Card in the accent color. */
+  const accent = {
+    ...plain,
+    style: { 'card-bg': 'var(--accent)', 'card-ink': 'var(--accent-ink)' }
+  }
+  // Without a default in the part, every card needs its colors from the page.
+  return mode === 'hybrid' ? [plain, accent] : [accent]
 }

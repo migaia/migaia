@@ -12,7 +12,6 @@ import {
   STARTER_PLUGINS,
   starterConfigSource,
   THEME_SAMPLE_PATH,
-  themeSampleNodes,
   themeSampleSource,
   type ThemeStrategyMode
 } from '@migaia/part-host'
@@ -283,29 +282,9 @@ export function buildScaffoldTreeChanges(
   return out
 }
 
-/** Path of the page the starters open on. */
-export const STARTER_HOME_PATH = 'pages/home.json'
-
-/**
- * Sample card written in theme `mode` and the home page `home` (its JSON text) with the card placed
- * at its end. Nothing when the page has no list of nodes to add to.
- */
-export function buildThemeSampleChanges(
-  mode: ThemeStrategyMode,
-  home: string
-): readonly ITreeChangeInput[] {
-  /** Parsed page. */
-  const page = JSON.parse(home) as {
-    readonly root?: Readonly<Record<string, unknown>> & { readonly children?: unknown }
-  }
-  if (!Array.isArray(page.root?.children)) return []
-  return [
-    treeFile(THEME_SAMPLE_PATH, themeSampleSource(mode)),
-    jsonFile(STARTER_HOME_PATH, {
-      ...page,
-      root: { ...page.root, children: [...page.root.children, ...themeSampleNodes(mode)] }
-    })
-  ]
+/** Sample card part written in theme `mode`; no page places it until the author does. */
+export function buildThemeSampleChange(mode: ThemeStrategyMode): ITreeChangeInput {
+  return treeFile(THEME_SAMPLE_PATH, themeSampleSource(mode))
 }
 
 /**
@@ -596,7 +575,7 @@ export function buildStarterTreeChanges(
       ? '后台管理'
       : normalizedPreset === 'landing'
         ? '产品落地页'
-        : '新建应用'
+        : '首页'
     : title
   const enMessages: Record<string, string> =
     normalizedPreset === 'admin'
@@ -928,11 +907,12 @@ export function buildStarterTreeChanges(
         {
           id: 'home',
           route: '/',
+          title: { $t: 'app.title' },
           root: {
             id: 'blank-root',
             part: 'shadcn:stack',
             props: { direction: 'column', gap: '4' },
-            children: [titledCard('hero-1', 'app.title')]
+            children: []
           }
         },
         null,
