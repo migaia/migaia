@@ -734,6 +734,13 @@ function checkClientBootstrapEntry(
   })
 }
 
+/** True for metadata that only holds rules units: it describes a service, which has no client app. */
+function holdsRulesOnly(project: IProject): boolean {
+  if (project.pages.length > 0 || project.units.size === 0) return false
+  for (const unit of project.units.values()) if (unit.config.kind !== 'rules') return false
+  return true
+}
+
 /**
  * Recursively scans `<appRoot>/src` for hand-written `.tsx`/`.css` (`APP_HANDWRITTEN_UI`) and
  * hand-written client logic `.ts` modules or bootstrap wiring (`APP_SRC_HANDWRITTEN_LOGIC`).
@@ -1771,7 +1778,7 @@ export function checkMetadataDiscipline(
         : basename(project.root) === 'metadata'
           ? dirname(project.root)
           : undefined
-    if (appRoot !== undefined) {
+    if (appRoot !== undefined && !holdsRulesOnly(project)) {
       const srcRoot = join(appRoot, 'src')
       if (existsSync(srcRoot) && statSync(srcRoot).isDirectory()) {
         scanAppSrcDir(srcRoot, srcRoot, appRoot, findings)
