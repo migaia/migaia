@@ -1,6 +1,6 @@
 /**
  * Option tables of the top bar's mode and device width selects: the value each segment writes to
- * the UI store, its label (a message key or a literal mark), its tooltip and keys.
+ * the UI store, its label (a message key or a literal mark) and its tooltip.
  */
 import { defineHelper } from '@migaia/part-host'
 import type { studioMessages } from '../messages/studio.ts'
@@ -14,7 +14,6 @@ export type ISegmentSpec<T> = {
   readonly label: IMessageKey | { readonly mark: string }
   readonly tipName: IMessageKey
   readonly tipDescription: IMessageKey
-  readonly keys: string
 }
 
 /** Select and interact mode; the value is `ui.selectMode`. */
@@ -23,19 +22,15 @@ export const MODE_SEGMENTS: readonly ISegmentSpec<boolean>[] = [
     value: true,
     label: 'selectMode',
     tipName: 'selectMode',
-    tipDescription: 'selectModeDesc',
-    keys: 'V'
+    tipDescription: 'selectModeDesc'
   },
   {
     value: false,
     label: 'dragMode',
     tipName: 'dragMode',
-    tipDescription: 'dragModeDesc',
-    keys: 'H'
+    tipDescription: 'dragModeDesc'
   }
 ]
-
-/** Grid and free snapping; the value is `ui.showGrid`. */
 
 /** Canvas device widths, labelled by their pixel width; the value is `ui.deviceWidth`. */
 export const WIDTH_SEGMENTS: readonly ISegmentSpec<'desktop' | 'tablet' | 'mobile'>[] = [
@@ -43,22 +38,19 @@ export const WIDTH_SEGMENTS: readonly ISegmentSpec<'desktop' | 'tablet' | 'mobil
     value: 'desktop',
     label: { mark: '1280' },
     tipName: 'deviceDesktop',
-    tipDescription: 'deviceDesktopDesc',
-    keys: ''
+    tipDescription: 'deviceDesktopDesc'
   },
   {
     value: 'tablet',
     label: { mark: '768' },
     tipName: 'deviceTablet',
-    tipDescription: 'deviceTabletDesc',
-    keys: ''
+    tipDescription: 'deviceTabletDesc'
   },
   {
     value: 'mobile',
     label: { mark: '390' },
     tipName: 'deviceMobile',
-    tipDescription: 'deviceMobileDesc',
-    keys: ''
+    tipDescription: 'deviceMobileDesc'
   }
 ]
 

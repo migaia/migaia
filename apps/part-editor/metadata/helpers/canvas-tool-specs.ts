@@ -1,6 +1,6 @@
 /**
- * Fixed parts of the canvas selection toolbar buttons: each action's test id, mark, shortcut, and
- * the message keys of its name and description.
+ * Fixed parts of the canvas selection toolbar buttons: each action's test id, mark, and the message
+ * keys of its name and description.
  */
 import { defineHelper } from '@migaia/part-host'
 import type { studioMessages } from '../messages/studio.ts'
@@ -18,7 +18,6 @@ export type IToolSpec = {
   readonly action: string
   readonly testId: string
   readonly mark: string
-  readonly keys: string
   readonly name: ITextKey
   readonly description: ITextKey
 }
@@ -29,7 +28,6 @@ export const TOOLS = {
     action: 'move-up',
     testId: 'btn-node-move',
     mark: '↑',
-    keys: '⌥↑',
     name: 'moveUp',
     description: 'moveUpDesc'
   },
@@ -37,7 +35,6 @@ export const TOOLS = {
     action: 'move-down',
     testId: 'btn-node-move-down',
     mark: '↓',
-    keys: '⌥↓',
     name: 'moveDown',
     description: 'moveDownDesc'
   },
@@ -45,7 +42,6 @@ export const TOOLS = {
     action: 'duplicate',
     testId: 'btn-node-copy',
     mark: '⧉',
-    keys: '⌘D',
     name: 'duplicate',
     description: 'duplicateDesc'
   },
@@ -53,7 +49,6 @@ export const TOOLS = {
     action: 'wrap-fragment',
     testId: 'btn-node-wrap-fragment',
     mark: '▢',
-    keys: '⌘G',
     name: 'wrapAsFragment',
     description: 'wrapFragmentDesc'
   },
@@ -61,7 +56,6 @@ export const TOOLS = {
     action: 'overlay-preview',
     testId: 'btn-node-overlay-preview',
     mark: '◫',
-    keys: '',
     name: 'overlayPreview',
     description: 'overlayPreviewDesc'
   },
@@ -69,7 +63,6 @@ export const TOOLS = {
     action: 'delete',
     testId: 'btn-node-delete',
     mark: '×',
-    keys: '⌫',
     name: 'deleteNode',
     description: 'deleteNodeDesc'
   }

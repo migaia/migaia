@@ -4,6 +4,7 @@
  */
 import { defineHelper } from '@migaia/part-host'
 import type { studioMessages } from '../messages/studio.ts'
+import { keyMarks } from './key-marks.ts'
 import { MODE_SEGMENTS, WIDTH_SEGMENTS, type ISegmentSpec } from './bar-segment-specs.ts'
 
 /** Message catalog of one UI locale. */
@@ -16,7 +17,7 @@ type IBarOption = { readonly id: string; readonly label: string }
 function modeLabel(spec: ISegmentSpec<boolean>, catalog: ICatalog): string {
   /** Shown name of the mode. */
   const name = typeof spec.label === 'string' ? catalog[spec.label] : spec.label.mark
-  return spec.keys === '' ? name : `${name} (${spec.keys})`
+  return `${name} (${spec.value ? keyMarks.mode.select : keyMarks.mode.drag})`
 }
 
 /** Spec of the current value; the first spec when none matches. */

@@ -5,6 +5,7 @@
  */
 import { defineHelper } from '@migaia/part-host'
 import { TOOLS, type ICatalog, type IToolSpec } from './canvas-tool-specs.ts'
+import { keyMarks } from './key-marks.ts'
 
 /** Classes of every toolbar button; delete adds the destructive tone. */
 const TOOL_CLASS = 'h-6 px-1.5 text-[11px]'
@@ -25,13 +26,15 @@ export type IToolState = {
 
 /** One toolbar row: `spec` with its texts in `catalog`, disabled with `reason` when not empty. */
 function toolRow(spec: IToolSpec, catalog: ICatalog, reason: string, pressed = false) {
+  /** Shortcut of the action; empty when it has none. */
+  const keys = (keyMarks.node as Readonly<Record<string, string>>)[spec.action] ?? ''
   return {
     key: spec.action,
     action: spec.action,
     testId: spec.testId,
     mark: spec.mark,
-    keys: spec.keys,
-    hasKeys: spec.keys !== '',
+    keys,
+    hasKeys: keys !== '',
     label: catalog[spec.name],
     description: catalog[spec.description],
     disabled: reason !== '',

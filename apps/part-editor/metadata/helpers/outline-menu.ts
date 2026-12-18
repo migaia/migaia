@@ -5,6 +5,7 @@
  */
 import { defineHelper } from '@migaia/part-host'
 import type { studioMessages } from '../messages/studio.ts'
+import { keyMarks } from './key-marks.ts'
 import type { IOutlineEntry } from './outline-rows.ts'
 
 /** Message catalog of one UI locale. */
@@ -18,16 +19,8 @@ export type IMenuContext = {
   readonly rootId: string
 }
 
-/** Shortcut marks shown in the structure menu, and the mark of an active mode. */
-const MENU_MARKS = {
-  moveUp: '⌥↑',
-  moveDown: '⌥↓',
-  duplicate: '⌘D',
-  wrap: '⌘G',
-  multi: '⇧',
-  delete: '⌫',
-  active: '✓ '
-} as const
+/** Mark before the name of a mode that is on. */
+const ACTIVE_MARK = '✓ '
 
 /** One structure menu entry, in the `shadcn:context-menu` item form. */
 export type IMenuItem = {
@@ -46,34 +39,39 @@ export function menuItems(entry: IOutlineEntry & { readonly kind: 'node' }, ctx:
   /** Localized messages. */
   const t = ctx.catalog
   /** Multi-select label, marked while the mode is on. */
-  const multi = ctx.multi ? `${MENU_MARKS.active}${t.multiSelect}` : t.multiSelect
+  const multi = ctx.multi ? `${ACTIVE_MARK}${t.multiSelect}` : t.multiSelect
   /** Menu entries in menu order. */
   const items: IMenuItem[] = [
     {
       value: 'move-up',
       label: t.moveUp,
-      shortcut: MENU_MARKS.moveUp,
+      shortcut: keyMarks.node['move-up'],
       disabled: ctx.readOnly || entry.index <= 0
     },
     {
       value: 'move-down',
       label: t.moveDown,
-      shortcut: MENU_MARKS.moveDown,
+      shortcut: keyMarks.node['move-down'],
       disabled: ctx.readOnly || entry.index < 0 || entry.index >= entry.count - 1
     },
-    { value: 'duplicate', label: t.duplicate, shortcut: MENU_MARKS.duplicate, disabled: blocked },
+    {
+      value: 'duplicate',
+      label: t.duplicate,
+      shortcut: keyMarks.node.duplicate,
+      disabled: blocked
+    },
     {
       value: 'wrap-fragment',
       label: t.wrapAsFragment,
-      shortcut: MENU_MARKS.wrap,
+      shortcut: keyMarks.node['wrap-fragment'],
       disabled: blocked
     },
     { value: 'separator', separator: true },
-    { value: 'multi-select', label: multi, shortcut: MENU_MARKS.multi, disabled: ctx.readOnly },
+    { value: 'multi-select', label: multi, disabled: ctx.readOnly },
     {
       value: 'delete',
       label: t.deleteNode,
-      shortcut: MENU_MARKS.delete,
+      shortcut: keyMarks.node.delete,
       disabled: blocked,
       destructive: true
     }

@@ -208,7 +208,7 @@ describe('outline view', () => {
         { value: 'duplicate', label: 'Duplicate', shortcut: '⌘D', disabled: false },
         { value: 'wrap-fragment', label: 'Wrap as fragment', shortcut: '⌘G', disabled: false },
         { value: 'separator', separator: true },
-        { value: 'multi-select', label: 'Multi-Select', shortcut: '⇧', disabled: false },
+        { value: 'multi-select', label: 'Multi-Select', disabled: false },
         { value: 'delete', label: 'Delete', shortcut: '⌫', disabled: false, destructive: true }
       ],
       []

@@ -13,6 +13,7 @@ import type { ILayerKvRow } from '../src/helpers/types.ts'
 import { StudioLayerKvRow } from '../src/parts/layer-kv-row/index.tsx'
 import { StudioShell } from '../src/parts/shell/index.tsx'
 import { shellShortcutOf } from '../src/studio-helpers/shell-shortcuts.ts'
+import { SHELL_KEYS } from './shell-keys.ts'
 import { StudioTemplateBanner } from '../src/parts/template-banner/index.tsx'
 import { StudioToolbar } from '../src/parts/toolbar/index.tsx'
 
@@ -31,12 +32,18 @@ const KEY = {
 
 describe('StudioShell', () => {
   it('maps undo, redo and escape keys, and ignores them in editable fields', () => {
-    expect(shellShortcutOf({ ...KEY, metaKey: true })).toBe('undo')
-    expect(shellShortcutOf({ ...KEY, ctrlKey: true, shiftKey: true })).toBe('redo')
-    expect(shellShortcutOf({ ...KEY, key: 'Escape' })).toBe('escape')
-    expect(shellShortcutOf({ ...KEY, key: 'Escape', defaultPrevented: true })).toBeUndefined()
-    expect(shellShortcutOf({ ...KEY, metaKey: true, editable: true })).toBeUndefined()
-    expect(shellShortcutOf(KEY)).toBeUndefined()
+    expect(shellShortcutOf({ ...KEY, metaKey: true }, SHELL_KEYS)?.action).toBe('undo')
+    expect(shellShortcutOf({ ...KEY, ctrlKey: true, shiftKey: true }, SHELL_KEYS)?.action).toBe(
+      'redo'
+    )
+    expect(shellShortcutOf({ ...KEY, key: 'Escape' }, SHELL_KEYS)?.action).toBe('clear')
+    expect(
+      shellShortcutOf({ ...KEY, key: 'Escape', defaultPrevented: true }, SHELL_KEYS)?.action
+    ).toBeUndefined()
+    expect(
+      shellShortcutOf({ ...KEY, metaKey: true, editable: true }, SHELL_KEYS)?.action
+    ).toBeUndefined()
+    expect(shellShortcutOf(KEY, SHELL_KEYS)?.action).toBeUndefined()
   })
 
   it('dispatches the window shortcut to its event while mounted', async () => {
@@ -48,6 +55,7 @@ describe('StudioShell', () => {
     act(() =>
       mounted.root?.render(
         createElement(StudioShell, {
+          keys: SHELL_KEYS,
           onUndo: () => seen.push('undo'),
           onRedo: () => seen.push('redo'),
           onEscape: () => seen.push('escape')
@@ -72,6 +80,7 @@ describe('StudioShell', () => {
         createElement(
           StudioShell,
           {
+            keys: SHELL_KEYS,
             nodeActions: ['delete'],
             onAction: (action: string) => seen.push(action),
             onMode: (mode: string) => seen.push(mode)

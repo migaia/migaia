@@ -1,6 +1,6 @@
 /**
- * Window keyboard shortcuts of the studio shell: which key does what, and the listener that reports
- * them while the shell is mounted.
+ * Window keyboard shortcuts of the studio shell: the listener that reports them while the shell is
+ * mounted. Which key does what comes from the `keys` prop, a rules unit of the project.
  */
 
 /** Shortcut callback bag kept current via ref. */
@@ -14,6 +14,8 @@ export type IShortcutHandlers = {
   readonly onMode?: (mode: string) => void
   /** Node actions the selected node allows; keys of other actions do nothing. */
   readonly nodeActions?: readonly string[]
+  /** Which key does what; without it the shell has no shortcuts. */
+  readonly keys?: IShellKeys
 }
 
 /** True when a keyboard event originated inside a text input control. */
@@ -22,13 +24,61 @@ function isEditableTarget(target: EventTarget | null): boolean {
   return target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable
 }
 
-/** Elements that use letter, arrow and delete keys themselves while they hold the focus. */
-const KEY_OWNERS =
-  '[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],[role="combobox"]'
+/** True when a keyboard event started inside an element matching `selector`. */
+function isInside(target: EventTarget | null, selector: string): boolean {
+  return target instanceof HTMLElement && target.closest(selector) !== null
+}
 
-/** True when a keyboard event originated inside a popup or a select, which read keys themselves. */
-function isKeyOwnerTarget(target: EventTarget | null): boolean {
-  return target instanceof HTMLElement && target.closest(KEY_OWNERS) !== null
+/**
+ * Keys of the shell, as a rules unit holds them. A key is written `mod+shift+z`: `mod` is Command
+ * on a Mac and Control elsewhere, and the key name comes last.
+ */
+export type IShellKeys = {
+  readonly history: { readonly undo: readonly string[]; readonly redo: readonly string[] }
+  readonly selection: { readonly clear: readonly string[] }
+  /** Keys by node action, named as the node menu names them. */
+  readonly node: Readonly<Record<string, readonly string[]>>
+  /** Keys by canvas mode. */
+  readonly mode: Readonly<Record<string, readonly string[]>>
+  /** Selector of popups that read letter, arrow and delete keys themselves. */
+  readonly ownKeysInside: string
+}
+
+/** What a key does: the group it belongs to and the action in that group. */
+export type IShellShortcut = {
+  readonly group: 'history' | 'selection' | 'node' | 'mode'
+  readonly action: string
+}
+
+/** Groups of `IShellKeys` that hold keys; a fixed list of four. */
+const KEY_GROUPS = ['history', 'selection', 'node', 'mode'] as const
+
+/** Shortcut by written key, indexed once per set of keys. */
+const SHORTCUTS = new WeakMap<IShellKeys, ReadonlyMap<string, IShellShortcut>>()
+
+/** Written key in the one order the index uses, without case: `alt+shift+mod+key`. */
+function keyName(alt: boolean, shift: boolean, mod: boolean, key: string): string {
+  return `${alt ? 'alt+' : ''}${shift ? 'shift+' : ''}${mod ? 'mod+' : ''}${key.toLowerCase()}`
+}
+
+/** Written key `text` in index order, whatever order its modifiers have. */
+function normalKey(text: string): string {
+  const names = text.split('+')
+  /** Modifiers before the key. */
+  const held = new Set(names.slice(0, -1))
+  return keyName(held.has('alt'), held.has('shift'), held.has('mod'), names.at(-1) ?? '')
+}
+
+/** Shortcut of every written key in `keys`. */
+function shortcutsOf(keys: IShellKeys): ReadonlyMap<string, IShellShortcut> {
+  const known = SHORTCUTS.get(keys)
+  if (known !== undefined) return known
+  const index = new Map<string, IShellShortcut>()
+  for (const group of KEY_GROUPS)
+    for (const [action, written] of Object.entries(keys[group]))
+      for (const text of written) index.set(normalKey(text), { group, action })
+  SHORTCUTS.set(keys, index)
+  return index
 }
 
 /** Key event fields the shell shortcuts depend on; `editable` is true inside a text control. */
@@ -42,57 +92,19 @@ export type IShellKeyEvent = {
   readonly editable: boolean
 }
 
-/** Node actions with a key, named as the editor's node menu names them. */
-type INodeAction = 'delete' | 'duplicate' | 'move-up' | 'move-down' | 'wrap-fragment'
-
-/** Canvas modes with a key. */
-type ICanvasMode = 'select' | 'drag'
-
-/** Node action of a key pressed with no modifier. */
-const PLAIN_ACTIONS: ReadonlyMap<string, INodeAction | ICanvasMode> = new Map([
-  ['delete', 'delete'],
-  ['backspace', 'delete'],
-  ['v', 'select'],
-  ['h', 'drag']
-] as const)
-
-/** Node action of a key pressed with Command or Control. */
-const COMMAND_ACTIONS: ReadonlyMap<string, INodeAction> = new Map([
-  ['d', 'duplicate'],
-  ['g', 'wrap-fragment']
-] as const)
-
-/** Node action of a key pressed with Option or Alt. */
-const ALT_ACTIONS: ReadonlyMap<string, INodeAction> = new Map([
-  ['arrowup', 'move-up'],
-  ['arrowdown', 'move-down']
-] as const)
-
-/** Node action or canvas mode of a key event, by the one modifier it holds. */
-function nodeShortcutOf(event: IShellKeyEvent): INodeAction | ICanvasMode | undefined {
-  if (event.defaultPrevented || event.shiftKey) return undefined
-  /** Key name without case, so caps lock changes nothing. */
-  const key = event.key.toLowerCase()
-  /** Command on a Mac, Control elsewhere. */
-  const command = event.metaKey || event.ctrlKey
-  if (command) return event.altKey ? undefined : COMMAND_ACTIONS.get(key)
-  return (event.altKey ? ALT_ACTIONS : PLAIN_ACTIONS).get(key)
-}
-
 /**
- * Shortcut a key event triggers: undo, redo, the Escape that clears the selection, a node action or
- * a canvas mode. Keys typed in text controls trigger none, and neither does an Escape that a popup
- * already used to close itself (it calls `preventDefault`), so closing a select list keeps the
- * selection.
+ * Shortcut `keys` give a key event. Keys typed in text controls trigger none, and neither does a
+ * key something else already used (it calls `preventDefault`), so an Escape that closes a select
+ * list keeps the selection.
  */
 export function shellShortcutOf(
-  event: IShellKeyEvent
-): 'undo' | 'redo' | 'escape' | INodeAction | ICanvasMode | undefined {
-  if (event.editable) return undefined
-  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z')
-    return event.shiftKey ? 'redo' : 'undo'
-  if (event.key === 'Escape' && !event.defaultPrevented) return 'escape'
-  return nodeShortcutOf(event)
+  event: IShellKeyEvent,
+  keys: IShellKeys | undefined
+): IShellShortcut | undefined {
+  if (keys === undefined || event.editable || event.defaultPrevented) return undefined
+  return shortcutsOf(keys).get(
+    keyName(event.altKey, event.shiftKey, event.metaKey || event.ctrlKey, event.key)
+  )
 }
 
 /** Window keyboard shortcut binding with symmetric attach/detach lifecycle. */
@@ -106,36 +118,37 @@ export class StudioShortcutBinding {
     window.addEventListener('keydown', this.#onKeyDown)
   }
 
-  /** Dispatches shortcuts outside editable inputs. */
+  /** Runs the shortcut of a key pressed outside text controls. */
   readonly #onKeyDown = (event: KeyboardEvent): void => {
+    const { keys } = this.#ref.current
     /** Shortcut the key event triggers. */
-    const shortcut = shellShortcutOf({
-      key: event.key,
-      metaKey: event.metaKey,
-      ctrlKey: event.ctrlKey,
-      shiftKey: event.shiftKey,
-      altKey: event.altKey,
-      defaultPrevented: event.defaultPrevented,
-      editable: isEditableTarget(event.target)
-    })
-    if (shortcut === 'undo' || shortcut === 'redo') event.preventDefault()
-    if (shortcut === 'undo') this.#ref.current.onUndo?.()
-    else if (shortcut === 'redo') this.#ref.current.onRedo?.()
-    else if (shortcut === 'escape') this.#ref.current.onEscape?.('')
-    else if (shortcut !== undefined && !isKeyOwnerTarget(event.target))
-      this.#runNodeShortcut(shortcut, event)
+    const shortcut = shellShortcutOf(
+      {
+        key: event.key,
+        metaKey: event.metaKey,
+        ctrlKey: event.ctrlKey,
+        shiftKey: event.shiftKey,
+        altKey: event.altKey,
+        defaultPrevented: event.defaultPrevented,
+        editable: isEditableTarget(event.target)
+      },
+      keys
+    )
+    if (keys === undefined || shortcut === undefined) return
+    const { group, action } = shortcut
+    if ((group === 'node' || group === 'mode') && isInside(event.target, keys.ownKeysInside)) return
+    // Command Z, D and G are browser shortcuts too, so they stay out of the browser.
+    if (group === 'history' || group === 'node') event.preventDefault()
+    this.#run(group, action)
   }
 
-  /** Switches the canvas mode, or runs a node action when the selected node allows it. */
-  #runNodeShortcut(shortcut: INodeAction | ICanvasMode, event: KeyboardEvent): void {
-    if (shortcut === 'select' || shortcut === 'drag') {
-      this.#ref.current.onMode?.(shortcut)
-      return
-    }
-    // Command D and G are browser shortcuts too, so they stay out of the browser either way.
-    event.preventDefault()
-    if (this.#ref.current.nodeActions?.includes(shortcut) === true)
-      this.#ref.current.onAction?.(shortcut)
+  /** Reports `action`; a node action only when the selected node allows it. */
+  #run(group: IShellShortcut['group'], action: string): void {
+    const handlers = this.#ref.current
+    if (group === 'history') (action === 'redo' ? handlers.onRedo : handlers.onUndo)?.()
+    else if (group === 'selection') handlers.onEscape?.('')
+    else if (group === 'mode') handlers.onMode?.(action)
+    else if (handlers.nodeActions?.includes(action) === true) handlers.onAction?.(action)
   }
 
   /** Removes the keydown listener from `window`. */

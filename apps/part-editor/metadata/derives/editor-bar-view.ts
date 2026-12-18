@@ -6,6 +6,7 @@
 import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
 import { barSegments } from '../helpers/bar-segments.ts'
 import { barProblems, barSync } from '../helpers/bar-status.ts'
+import { keyMarks } from '../helpers/key-marks.ts'
 import { studioMessages } from '../messages/studio.ts'
 import type { IUiState } from '../stores/ui.ts'
 import type { IPage, IProjectSummary, IState } from '../types.ts'
@@ -16,9 +17,6 @@ const LOCALE_OPTIONS = [
   { value: 'en', label: 'English (EN)' },
   { value: 'zh', label: '简体中文' }
 ] as const
-
-/** Keyboard marks of the undo, redo and reload tooltips. */
-const SHORTCUTS = { undo: '⌘Z', redo: '⇧⌘Z', reload: '⌘R' } as const
 
 /** Reason text when `disabled`, else empty. */
 function reason(disabled: boolean, text: string): string {
@@ -78,9 +76,9 @@ export function computeEditorBarView(stores: {
     hasRedoReason: reasons.redoReason !== '',
     hasPublishReason: reasons.publishReason !== '',
     hasAddPageReason: reasons.addPageReason !== '',
-    undoKeys: SHORTCUTS.undo,
-    redoKeys: SHORTCUTS.redo,
-    reloadKeys: SHORTCUTS.reload,
+    undoKeys: keyMarks.history.undo,
+    redoKeys: keyMarks.history.redo,
+    reloadKeys: keyMarks.browser.reload,
     hasOpenUrl: bar.openUrl !== '',
     noOpenUrl: bar.openUrl === '',
     ...problems,

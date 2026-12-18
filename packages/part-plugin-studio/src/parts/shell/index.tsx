@@ -24,11 +24,22 @@ export default definePart({
       'provides the Radix tooltip context to the editor and binds the window keyboard shortcuts',
     kind: 'third-party'
   },
-  examples: [{ nodeActions: [] }],
+  examples: [
+    {
+      nodeActions: [],
+      keys: {
+        history: { undo: ['mod+z'], redo: ['mod+shift+z'] },
+        selection: { clear: ['escape'] },
+        node: { delete: ['backspace'] },
+        mode: { select: ['v'], drag: ['h'] },
+        ownKeysInside: '[role="dialog"]'
+      }
+    }
+  ],
   library: 'studio',
   component: 'StudioShell',
   container: true,
-  props: { nodeActions: 'array' },
+  props: { nodeActions: 'array', keys: 'object' },
   events: ['undo', 'redo', 'escape', 'action', 'mode'],
   eventPayloads: {
     undo: 'studio-action',
