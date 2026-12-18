@@ -76,8 +76,8 @@ describe('strict metadata-first discipline checks', () => {
         "import { defineMessages } from '@migaia/part-host'",
         "export default defineMessages({ defaultLocale: 'zh', catalogs: 'messages' })",
         'export const messages = {',
-        "  zh: { 'app.title': '标题', 'app.onlyZh': '仅中文', 'app.unused': '未用' },",
-        "  en: { 'app.title': 'Title', 'app.unused': 'Unused' }",
+        "  zh: { 'app.title': '标题', 'app.onlyZh': '仅中文', 'app.unused': '未用', 'app.notice': '已复制' },",
+        "  en: { 'app.title': 'Title', 'app.unused': 'Unused', 'app.notice': 'Copied' }",
         '} as const'
       ].join('\n'),
       // 61 code lines -> APP_PART_TOO_LARGE
@@ -136,7 +136,8 @@ describe('strict metadata-first discipline checks', () => {
                 {
                   id: 'view-blob',
                   part: 'over-lines',
-                  props: { label: 'Hardcoded Heading' }
+                  props: { label: 'Hardcoded Heading' },
+                  on: { press: { steps: [{ effect: 'copy', args: { notice: 'app.notice' } }] } }
                 }
               ]
             }
@@ -162,6 +163,10 @@ describe('strict metadata-first discipline checks', () => {
     expect(codes.has(HostErrorCode.APP_HANDWRITTEN_UI)).toBe(true)
     expect(codes.has(HostErrorCode.MESSAGE_KEY_MISSING)).toBe(true)
     expect(codes.has(HostErrorCode.MESSAGE_KEY_UNUSED)).toBe(true)
+    // A key passed to an effect as an argument is in use.
+    expect(
+      findings.filter((f) => f.code === HostErrorCode.MESSAGE_KEY_UNUSED).map((f) => f.message)
+    ).not.toContainEqual(expect.stringContaining('app.notice'))
 
     // Both 61-line and 13-JSX parts trigger APP_PART_TOO_LARGE.
     const largeParts = findings

@@ -68,4 +68,30 @@ export default defineEffect({ run: 'run', reads: [], writes: ['session', 'ui'], 
 `)
     expect(await driftOf(root)).toEqual(['declares write of store "ui" but never writes it'])
   })
+
+  it('follows a store kept in a variable or taken out of the stores', async () => {
+    /** Effect that names its handles before using them. */
+    const root = projectWith(`import { defineEffect } from '@migaia/part-host'
+export async function run(ctx: any) {
+  const { session } = ctx.stores
+  const ui = ctx.stores.ui
+  const { api: remote } = ctx.resources
+  ui.setField('a', await remote.load(session.get().a))
+}
+export default defineEffect({ run: 'run', reads: ['session'], writes: ['ui'], resources: ['api'] })
+`)
+    expect(await driftOf(root)).toEqual([])
+  })
+
+  it('reports an undeclared write made through a variable', async () => {
+    /** Effect writing `ui` while declaring only a read of it. */
+    const root = projectWith(`import { defineEffect } from '@migaia/part-host'
+export function run(ctx: any) {
+  const { ui } = ctx.stores
+  ui.setField('a', 'x')
+}
+export default defineEffect({ run: 'run', reads: ['ui'], writes: [], resources: [] })
+`)
+    expect(await driftOf(root)).toEqual(['writes store "ui" but does not declare it in writes'])
+  })
 })
