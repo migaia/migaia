@@ -11,7 +11,10 @@ export function themeModeOf(value: unknown): 'global-style' | 'style-hooks' | 'h
   return value === 'global-style' || value === 'style-hooks' ? value : 'hybrid'
 }
 
-/** The sample card the project gets in that strategy, then how its home page places it. */
+/** Heading of the lines that show the card on a page. */
+const THEME_USAGE_NOTE = 'in a page'
+
+/** The sample card the project gets in that strategy, then how a page places it. */
 export function buildThemeExample(modeValue: unknown): string {
   const mode = themeModeOf(modeValue)
   /** One line per card, leaving out the ids and texts all strategies share. */
@@ -20,7 +23,7 @@ export function buildThemeExample(modeValue: unknown): string {
       ? `{ "part": "${node.part}" }`
       : `{ "part": "${node.part}", "style": ${styleLine(node.style)} }`
   )
-  return `// ${THEME_SAMPLE_PATH}\n${themeSampleSource(mode).trim()}\n\n// pages/home.json\n${nodes.join('\n')}`
+  return `// ${THEME_SAMPLE_PATH}\n${themeSampleSource(mode).trim()}\n\n// ${THEME_USAGE_NOTE}\n${nodes.join('\n')}`
 }
 
 /** A style record on one line, as `{ "name": "value", … }`. */

@@ -52,6 +52,11 @@ export function computeWorkspaceWizardView(stores: {
   const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
   const presetCards: ITianshuPresetCard[] = [
     {
+      id: 'blank',
+      title: tConsole(locale, 'preset.cardBlankTitle'),
+      description: tConsole(locale, 'preset.cardBlankDesc')
+    },
+    {
       id: 'nova-zinc',
       title: tConsole(locale, 'preset.cardAdminTitle'),
       description: tConsole(locale, 'preset.cardAdminDesc')
@@ -60,11 +65,6 @@ export function computeWorkspaceWizardView(stores: {
       id: 'tianshu-default',
       title: tConsole(locale, 'preset.cardLandingTitle'),
       description: tConsole(locale, 'preset.cardLandingDesc')
-    },
-    {
-      id: 'blank',
-      title: tConsole(locale, 'preset.cardBlankTitle'),
-      description: tConsole(locale, 'preset.cardBlankDesc')
     }
   ]
   const seenPreset = new Set(presetCards.map((p) => p.id))

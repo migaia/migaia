@@ -19,7 +19,7 @@ export function scaffoldPayload(
   /** Custom scripts of the form. */
   const customScripts = parseCustomScripts(String(values.newProjectCustomScript ?? ''))
   return {
-    presetId: String(values.newProjectPreset ?? '').trim() || 'nova-zinc',
+    presetId: String(values.newProjectPreset ?? '').trim() || 'blank',
     projectKind,
     themeStrategy: {
       mode: String(values.newProjectThemeMode || 'hybrid'),

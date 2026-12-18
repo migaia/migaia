@@ -56,7 +56,7 @@ export function computeNewProjectDraft(
     derivedManifestPreview: buildProjectManifestPreview(
       monorepoScope,
       slug,
-      String(params.preset || 'nova-zinc'),
+      String(params.preset || 'blank'),
       {
         newProjectScope: params.scope,
         newProjectThemeMode: params.themeMode,

@@ -25,7 +25,7 @@ export default defineModel({
     newProjectPreset: {
       type: 'string',
       label: 'console:project.presetLabel',
-      default: 'nova-zinc'
+      default: 'blank'
     },
     newProjectPackageManager: {
       type: 'enum',
