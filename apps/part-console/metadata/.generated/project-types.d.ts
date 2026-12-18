@@ -877,13 +877,7 @@ export type IProjectUnitExports = {
     | 'aliasRowErrors'
     | 'registryRowErrors'
     | 'gitRowErrors'
-  readonly 'helper:preset-plugins':
-    | 'pluginGroupsOf'
-    | 'groupTitle'
-    | 'checkItem'
-    | 'pluginText'
-    | 'pluginLine'
-    | 'withPlugin'
+  readonly 'helper:preset-plugins': 'pluginGroupsOf' | 'pluginText' | 'pluginLine' | 'withPlugin'
   readonly 'helper:workspace-rows':
     | 'buildWorkspaceRows'
     | 'buildDeletedWorkspaceRows'
@@ -903,6 +897,7 @@ export type IProjectUnitExports = {
     | 'shortBuildToken'
     | 'formatNumber'
     | 'formatBytes'
+  readonly 'helper:plugin-checklist': 'groupTitle' | 'checkItem'
   readonly 'helper:preferences':
     | 'navigateTo'
     | 'readLastTenant'

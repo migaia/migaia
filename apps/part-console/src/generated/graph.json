@@ -250,7 +250,7 @@
       "path": "derives/preset-form-view.ts",
       "loc": {
         "file": "apps/part-console/metadata/derives/preset-form-view.ts",
-        "line": 8,
+        "line": 9,
         "column": 8
       },
       "origin": "project",
@@ -393,7 +393,7 @@
       "path": "derives/policy-form-view.ts",
       "loc": {
         "file": "apps/part-console/metadata/derives/policy-form-view.ts",
-        "line": 24,
+        "line": 20,
         "column": 8
       },
       "origin": "project",
@@ -2780,7 +2780,7 @@
       "path": "helpers/preset-plugins.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/preset-plugins.ts",
-        "line": 123,
+        "line": 94,
         "column": 16
       },
       "origin": "project"
@@ -2889,6 +2889,18 @@
       "loc": {
         "file": "apps/part-console/metadata/helpers/format.ts",
         "line": 80,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "helper:plugin-checklist",
+      "kind": "helper",
+      "id": "plugin-checklist",
+      "path": "helpers/plugin-checklist.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/helpers/plugin-checklist.ts",
+        "line": 46,
         "column": 16
       },
       "origin": "project"
@@ -35557,6 +35569,11 @@
     },
     {
       "from": "derive:preset-form-view",
+      "to": "helper:plugin-checklist",
+      "type": "uses-helper"
+    },
+    {
+      "from": "derive:preset-form-view",
       "to": "helper:preset-plugins",
       "type": "uses-helper"
     },
@@ -35887,7 +35904,7 @@
     },
     {
       "from": "derive:policy-form-view",
-      "to": "helper:preset-plugins",
+      "to": "helper:plugin-checklist",
       "type": "uses-helper"
     },
     {
@@ -39114,6 +39131,11 @@
     {
       "from": "helper:format",
       "to": "helper:preferences",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:plugin-checklist",
+      "to": "helper:preset-plugins",
       "type": "uses-helper"
     },
     {

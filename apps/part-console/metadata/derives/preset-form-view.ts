@@ -1,7 +1,8 @@
 /** Preset drawer: its title and submit label, and the plugins to choose, grouped by purpose. */
 import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
-import { checkItem, groupTitle, pluginGroupsOf } from '../helpers/preset-plugins.ts'
+import { checkItem, groupTitle } from '../helpers/plugin-checklist.ts'
+import { pluginGroupsOf } from '../helpers/preset-plugins.ts'
 import { tConsole } from '../messages/console.ts'
 
 /** Computes the preset drawer model. */

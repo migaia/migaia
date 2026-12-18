@@ -1,12 +1,8 @@
 /** Policy form: the plugins and release checks to choose from, ticked as the draft says. */
 import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
-import {
-  checkItem,
-  groupTitle,
-  type IPresetPlugin,
-  type IPresetPluginGroup
-} from '../helpers/preset-plugins.ts'
+import { checkItem, groupTitle } from '../helpers/plugin-checklist.ts'
+import type { IPresetPlugin, IPresetPluginGroup } from '../helpers/preset-plugins.ts'
 import { tConsole } from '../messages/console.ts'
 
 /** What `policy.options` offers. */

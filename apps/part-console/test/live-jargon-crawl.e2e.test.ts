@@ -49,7 +49,15 @@ const ZH_APPROVED_BRANDS: ReadonlySet<string> = new Set([
   'windows',
   'android',
   'ios',
-  'linux'
+  'linux',
+  // Libraries behind the plugins a preset row names.
+  'zustand',
+  'jotai',
+  'tanstack',
+  'ahooks',
+  'echarts',
+  'recharts',
+  'vega'
 ])
 
 /** Forbidden jargon regexes checked across body, title, aria-label, title attr, and placeholder. */
