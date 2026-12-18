@@ -199,7 +199,7 @@ describe('preset cards of a new project', () => {
       catalog: { presets: PRESETS, presetPluginGroups: GROUPS }
     })
     const cards = new Map(view.presetCards.map((card) => [card.id, card.description]))
-    expect(cards.get('shop-brand')).toBe('乙、动效、gone-plugin')
+    expect(cards.get('shop-brand')).toBe('乙、动效、其他 1 个')
     expect(cards.get('org-brand')).toBe('基础插件')
   })
 })
@@ -218,7 +218,7 @@ describe('preset rows', () => {
     const rows = view.presetRows.map((row) => [row.version, row.plugins, row.canEdit])
     expect(rows).toEqual([
       ['3', '—', false],
-      ['2', '乙、动效、gone-plugin', true]
+      ['2', '乙、动效、其他 1 个', true]
     ])
   })
 })
