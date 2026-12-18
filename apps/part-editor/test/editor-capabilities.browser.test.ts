@@ -361,7 +361,8 @@ describe('Addendum 29 Item 17: Real-stack Editor capabilities + visible preview 
       }, rootId)
     )
     await page.locator('[data-outline-node="hero-1"]').click()
-    await page.getByTestId('seg-device-width').getByText('390', { exact: true }).click()
+    await page.getByTestId('bar-device-width-select').click()
+    await page.getByRole('option', { name: /390/ }).click()
     await layoutSec.getByTestId('responsive-hidden').click()
     await waitForPreviewDom(page, async (f) =>
       f.evaluate(() => {
@@ -369,7 +370,8 @@ describe('Addendum 29 Item 17: Real-stack Editor capabilities + visible preview 
         return el !== null && getComputedStyle(el).display === 'none'
       })
     )
-    await page.getByTestId('seg-device-width').getByText('1280', { exact: true }).click()
+    await page.getByTestId('bar-device-width-select').click()
+    await page.getByRole('option', { name: /1280/ }).click()
     await waitForPreviewDom(page, async (f) =>
       f.evaluate(() => {
         const el = document.querySelector('[data-node="hero-1"]')

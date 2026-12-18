@@ -122,6 +122,7 @@ export type IProjectEffectId =
   | 'reload-frame'
   | 'edit-extras'
   | 'open-behaviour-code'
+  | 'set-select-mode'
   | 'create-page'
   | 'toggle-palette-favourite'
   | 'move-free-node'
@@ -164,6 +165,8 @@ export type IProjectPartId =
   | 'shadcn:sheet-content'
   | 'shadcn:alert-dialog'
   | 'shadcn:dropdown-menu-trigger'
+  | 'shadcn:nav-item'
+  | 'shadcn:nav-toggle'
   | 'shadcn:section-header'
   | 'shadcn:input'
   | 'shadcn:breadcrumb-link'
@@ -180,6 +183,7 @@ export type IProjectPartId =
   | 'shadcn:input-otp-separator'
   | 'shadcn:toast'
   | 'shadcn:collapsible-trigger'
+  | 'shadcn:stepper-step'
   | 'shadcn:dialog-header'
   | 'shadcn:segment'
   | 'shadcn:hover-card'
@@ -193,6 +197,7 @@ export type IProjectPartId =
   | 'shadcn:accordion-trigger'
   | 'shadcn:slider'
   | 'shadcn:hover-card-trigger'
+  | 'shadcn:stepper'
   | 'shadcn:command-input'
   | 'shadcn:alert-title'
   | 'shadcn:alert-dialog-close'
@@ -220,6 +225,7 @@ export type IProjectPartId =
   | 'shadcn:dialog-close'
   | 'shadcn:button'
   | 'shadcn:tabs-list'
+  | 'shadcn:stepper-list'
   | 'shadcn:dialog-content'
   | 'shadcn:toast-title'
   | 'shadcn:scroll-area'
@@ -235,6 +241,7 @@ export type IProjectPartId =
   | 'shadcn:carousel-item'
   | 'shadcn:switch'
   | 'shadcn:tabs-trigger'
+  | 'shadcn:stepper-panel'
   | 'shadcn:alert-description'
   | 'shadcn:cell-number'
   | 'shadcn:dropdown-menu-shortcut'
@@ -583,6 +590,7 @@ export type IProjectUnitExports = {
   readonly 'effect:reload-frame': 'reloadFrame'
   readonly 'effect:edit-extras': 'editExtras'
   readonly 'effect:open-behaviour-code': 'openBehaviourCode'
+  readonly 'effect:set-select-mode': 'setSelectMode'
   readonly 'effect:create-page': 'createPage'
   readonly 'effect:toggle-palette-favourite': 'togglePaletteFavourite'
   readonly 'effect:move-free-node': 'moveFreeNode'
@@ -621,10 +629,12 @@ export type IProjectUnitExports = {
     | 'requestFields'
     | 'requestPayload'
   readonly 'helper:nested-text': 'literalTextValue'
+  readonly 'helper:unit-form-flow-refs': 'followStepRefs' | 'removesFlowStart'
+  readonly 'helper:pending-page': 'savePendingPage' | 'writeLandedPage'
   readonly 'helper:step-values': 'ARG_NONE' | 'argValue' | 'looseJsonText' | 'keepStepType'
   readonly 'helper:binding-picker': 'pickerGroups'
   readonly 'helper:designer-sources': 'NO_PAGE' | 'layoutList' | 'gapSteps' | 'pageOptions'
-  readonly 'helper:bar-segment-specs': 'MODE_SEGMENTS' | 'SNAP_SEGMENTS' | 'WIDTH_SEGMENTS'
+  readonly 'helper:bar-segment-specs': 'MODE_SEGMENTS' | 'WIDTH_SEGMENTS'
   readonly 'helper:draft-ops':
     | 'addChainModifier'
     | 'appendChainStep'
@@ -650,7 +660,7 @@ export type IProjectUnitExports = {
   readonly 'helper:theme-tokens': 'THEME_TOKEN_DEFAULTS' | 'THEME_TOKEN_LABEL_KEYS'
   readonly 'helper:fragment-param-fields': 'fragmentDraftKey' | 'draftOr' | 'fragmentParamFields'
   readonly 'helper:text-draft': 'draftTextValues' | 'markTextCommitted'
-  readonly 'helper:draft-write-order': 'draftWriteOrder'
+  readonly 'helper:draft-write-order': 'writeTargetOf' | 'draftWriteOrder'
   readonly 'helper:extras-apply':
     | 'ExtrasSection'
     | 'isExtrasApply'
@@ -689,7 +699,7 @@ export type IProjectUnitExports = {
     | 'measureNodeRect'
     | 'nearestContainer'
     | 'snapWithGuides'
-  readonly 'helper:unit-form-labels': 'columnLabels' | 'typedNameIndex' | 'labelledRows'
+  readonly 'helper:unit-form-labels': 'columnLabels' | 'labelledRows'
   readonly 'helper:fragment-params': 'projectFragment' | 'fragmentCandidates' | 'nextFragmentParams'
   readonly 'helper:store-config': 'nextStoreConfig'
   readonly 'helper:unit-config-text': 'formatUnitConfig' | 'chooseUnitConfig' | 'unitTextFor'
@@ -782,6 +792,7 @@ export type IProjectUnitExports = {
     | 'ERROR_SEVERITIES'
     | 'MODEL_FIELD_TYPES'
     | 'UNIT_FORM_COLUMNS'
+  readonly 'helper:landed-page': 'landedPage'
   readonly 'helper:designer-fields': 'DesignerField' | 'fieldRows' | 'cellTexts'
   readonly 'helper:extras-patch': 'extrasPatch'
   readonly 'helper:step-path':
@@ -836,6 +847,7 @@ export type IProjectUnitExports = {
     | 'snap'
     | 'STYLE_PROPS'
     | 'IPartLookup'
+  readonly 'helper:unit-form-typed': 'typedCell' | 'shownText'
   readonly 'helper:column-header-patch': 'columnHeaderFields' | 'columnHeaderPatch'
   readonly 'helper:extras-fields':
     | 'fieldText'
@@ -892,6 +904,8 @@ export type IProjectUnitExports = {
   readonly 'part:shadcn:sheet-content': 'ShadcnSheetContent'
   readonly 'part:shadcn:alert-dialog': 'ShadcnAlertDialog'
   readonly 'part:shadcn:dropdown-menu-trigger': 'ShadcnDropdownMenuTrigger'
+  readonly 'part:shadcn:nav-item': 'ShadcnNavItem'
+  readonly 'part:shadcn:nav-toggle': 'ShadcnNavToggle'
   readonly 'part:shadcn:section-header': 'ShadcnSectionHeader'
   readonly 'part:shadcn:input': 'ShadcnInput'
   readonly 'part:shadcn:breadcrumb-link': 'ShadcnBreadcrumbLink'
@@ -908,6 +922,7 @@ export type IProjectUnitExports = {
   readonly 'part:shadcn:input-otp-separator': 'ShadcnInputOtpSeparator'
   readonly 'part:shadcn:toast': 'ShadcnToast'
   readonly 'part:shadcn:collapsible-trigger': 'ShadcnCollapsibleTrigger'
+  readonly 'part:shadcn:stepper-step': 'ShadcnStepperStep'
   readonly 'part:shadcn:dialog-header': 'ShadcnDialogHeader'
   readonly 'part:shadcn:segment': 'ShadcnSegment'
   readonly 'part:shadcn:hover-card': 'ShadcnHoverCard'
@@ -921,6 +936,7 @@ export type IProjectUnitExports = {
   readonly 'part:shadcn:accordion-trigger': 'ShadcnAccordionTrigger'
   readonly 'part:shadcn:slider': 'ShadcnSlider'
   readonly 'part:shadcn:hover-card-trigger': 'ShadcnHoverCardTrigger'
+  readonly 'part:shadcn:stepper': 'ShadcnStepper'
   readonly 'part:shadcn:command-input': 'ShadcnCommandInput'
   readonly 'part:shadcn:alert-title': 'ShadcnAlertTitle'
   readonly 'part:shadcn:alert-dialog-close': 'ShadcnAlertDialogClose'
@@ -948,6 +964,7 @@ export type IProjectUnitExports = {
   readonly 'part:shadcn:dialog-close': 'ShadcnDialogClose'
   readonly 'part:shadcn:button': 'ShadcnButton'
   readonly 'part:shadcn:tabs-list': 'ShadcnTabsList'
+  readonly 'part:shadcn:stepper-list': 'ShadcnStepperList'
   readonly 'part:shadcn:dialog-content': 'ShadcnDialogContent'
   readonly 'part:shadcn:toast-title': 'ShadcnToastTitle'
   readonly 'part:shadcn:scroll-area': 'ShadcnScrollArea'
@@ -963,6 +980,7 @@ export type IProjectUnitExports = {
   readonly 'part:shadcn:carousel-item': 'ShadcnCarouselItem'
   readonly 'part:shadcn:switch': 'ShadcnSwitch'
   readonly 'part:shadcn:tabs-trigger': 'ShadcnTabsTrigger'
+  readonly 'part:shadcn:stepper-panel': 'ShadcnStepperPanel'
   readonly 'part:shadcn:alert-description': 'ShadcnAlertDescription'
   readonly 'part:shadcn:cell-number': 'ShadcnCellNumber'
   readonly 'part:shadcn:dropdown-menu-shortcut': 'ShadcnDropdownMenuShortcut'
@@ -1765,6 +1783,14 @@ export type IProjectEffectContextMap = {
       readonly ui: IStoreHandle<IProjectStoreState_ui>
     }
     readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
+  readonly 'set-select-mode': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: { readonly ui: IStoreHandle<IProjectStoreState_ui> }
+    readonly resources: {}
     readonly features?: {}
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal

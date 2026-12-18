@@ -478,9 +478,7 @@ describe('apps/part-editor real-Chromium comprehensive UI acceptance', () => {
       const rightW = asides[asides.length - 1]?.getBoundingClientRect().width ?? 0
       const headerH = header?.getBoundingClientRect().height ?? 0
       const toolbarButtons = [
-        ...(header?.querySelectorAll(
-          'button:not([role="switch"]):not(.ts-seg-ctl button), .ts-seg-ctl, a, [role="combobox"]'
-        ) ?? [])
+        ...(header?.querySelectorAll('button:not([role="switch"]), a, [role="combobox"]') ?? [])
       ]
       const minToolbarControlH = toolbarButtons.reduce((min, el) => {
         const h = el.getBoundingClientRect().height
@@ -635,10 +633,8 @@ describe('apps/part-editor real-Chromium comprehensive UI acceptance', () => {
 
     /** 7. Selection & hover highlight overlays track node position across iframe scroll. */
     // The editor opens in interact mode; select mode puts the overlay over the preview.
-    await page
-      .locator('[data-testid="seg-mode"]')
-      .getByRole('button', { name: /^(选择|Select)$/ })
-      .click()
+    await page.getByTestId('bar-mode-select').click()
+    await page.getByRole('option', { name: /^(选择|Select) \(/ }).click()
     const overlayBox = await page.getByTestId('drop-overlay').boundingBox()
     expect(overlayBox).not.toBeNull()
     if (overlayBox !== null) {

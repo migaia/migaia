@@ -1,6 +1,6 @@
 /**
- * Segment tables of the top bar's mode, snap and device width groups: the value each segment writes
- * to the UI store, its label (a message key or a literal mark), its tooltip and keys.
+ * Option tables of the top bar's mode and device width selects: the value each segment writes to
+ * the UI store, its label (a message key or a literal mark), its tooltip and keys.
  */
 import { defineHelper } from '@migaia/part-host'
 import type { studioMessages } from '../messages/studio.ts'
@@ -36,16 +36,6 @@ export const MODE_SEGMENTS: readonly ISegmentSpec<boolean>[] = [
 ]
 
 /** Grid and free snapping; the value is `ui.showGrid`. */
-export const SNAP_SEGMENTS: readonly ISegmentSpec<boolean>[] = [
-  {
-    value: true,
-    label: 'gridLabel',
-    tipName: 'gridSnapping',
-    tipDescription: 'gridModeDesc',
-    keys: 'G'
-  },
-  { value: false, label: 'freeSnap', tipName: 'freeSnap', tipDescription: 'freeModeDesc', keys: '' }
-]
 
 /** Canvas device widths, labelled by their pixel width; the value is `ui.deviceWidth`. */
 export const WIDTH_SEGMENTS: readonly ISegmentSpec<'desktop' | 'tablet' | 'mobile'>[] = [

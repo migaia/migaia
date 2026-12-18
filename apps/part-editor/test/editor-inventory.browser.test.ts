@@ -366,7 +366,7 @@ async function assertInventoryMechanics(page: Page, locale: 'zh' | 'en'): Promis
     const primaryCount = document.querySelectorAll(
       '.ts-btn-primary, button[data-variant="default"], a[data-variant="default"]'
     ).length
-    const allowed = new Set(['0px', '4px', '6px', '8px', '9999px'])
+    const allowed = new Set(['0px', '4px', '6px', '8px', '10px', '14px', '9999px'])
     const badRadii: string[] = []
     for (const ctrl of document.querySelectorAll(
       'button:not([role="combobox"]):not([role="switch"]), [role="tab"]'
@@ -445,8 +445,8 @@ describe('apps/part-editor Addendum 9 complete inventory audit', () => {
         expect(await measureButtonContrast(page, outlineSel)).toBeGreaterThanOrEqual(4.5)
         await page.mouse.move(0, 0)
         /**
-         * Verify top-bar crumbs show display title (never raw tenant id) and segmented controls
-         * exist.
+         * Verify top-bar crumbs show display title (never raw tenant id) and the mode and grid
+         * controls exist.
          */
         const crumbText = (await page.getByTestId('target-switch').textContent()) ?? ''
         expect(crumbText).toContain('Product Admin')

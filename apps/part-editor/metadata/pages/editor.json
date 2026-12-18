@@ -1,7 +1,9 @@
 {
   "id": "editor",
   "route": "/",
-  "title": { "$t": "studio:brand" },
+  "title": {
+    "$t": "studio:brand"
+  },
   "onMount": "load-studio",
   "root": {
     "id": "studio-root",
@@ -1038,75 +1040,53 @@
             "children": [
               {
                 "id": "bar-mode",
-                "part": "shadcn:stack",
-                "className": "ts-seg-ctl",
-                "aria": {
-                  "role": "group",
-                  "label": {
-                    "$t": "studio:selectMode"
+                "part": "shadcn:select",
+                "bind": {
+                  "value": {
+                    "derive": "editor-bar-view",
+                    "select": "modeValue"
                   }
                 },
-                "props": {
-                  "direction": "row",
-                  "gap": "0",
-                  "align": "center"
-                },
-                "template": {
-                  "rows": {
-                    "derive": "editor-bar-view",
-                    "select": "modeSegments"
-                  },
-                  "itemKey": "key"
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "effect": "set-select-mode",
+                        "args": {
+                          "value": {
+                            "$event": true
+                          }
+                        }
+                      }
+                    ]
+                  }
                 },
                 "children": [
                   {
-                    "id": "bar-mode-segment-tip",
+                    "id": "bar-mode-tip",
                     "part": "shadcn:tooltip",
                     "children": [
                       {
-                        "id": "bar-mode-segment-trigger",
+                        "id": "bar-mode-tip-trigger",
                         "part": "shadcn:tooltip-trigger",
                         "children": [
                           {
-                            "id": "bar-mode-button",
-                            "part": "shadcn:button",
-                            "aria": {
-                              "pressed": {
-                                "$item": "pressed"
-                              }
-                            },
+                            "id": "bar-mode-trigger",
+                            "part": "shadcn:select-trigger",
+                            "className": "h-8 rounded-[6px] border-border bg-card px-2 text-xs font-medium text-foreground",
                             "props": {
-                              "size": "xs",
-                              "variant": {
-                                "$item": "variant"
-                              },
-                              "className": {
-                                "$item": "className"
-                              },
-                              "label": {
-                                "$item": "label"
-                              }
+                              "testId": "bar-mode-select"
                             },
-                            "on": {
-                              "press": {
-                                "steps": [
-                                  {
-                                    "set": {
-                                      "store": "ui",
-                                      "select": "selectMode"
-                                    },
-                                    "value": {
-                                      "$item": "value"
-                                    }
-                                  }
-                                ]
+                            "aria": {
+                              "label": {
+                                "$t": "studio:selectMode"
                               }
                             }
                           }
                         ]
                       },
                       {
-                        "id": "bar-mode-segment-tip-content",
+                        "id": "bar-mode-tip-content",
                         "part": "shadcn:tooltip-content",
                         "className": "flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left",
                         "props": {
@@ -1114,52 +1094,59 @@
                         },
                         "children": [
                           {
-                            "id": "bar-mode-segment-tip-head",
-                            "part": "shadcn:stack",
-                            "className": "w-full font-medium",
+                            "id": "bar-mode-tip-name",
+                            "part": "shadcn:text",
+                            "className": "font-medium",
                             "props": {
-                              "direction": "row",
-                              "justify": "between",
-                              "gap": "2"
+                              "variant": "inherit"
                             },
-                            "children": [
-                              {
-                                "id": "bar-mode-segment-tip-name",
-                                "part": "shadcn:text",
-                                "props": {
-                                  "variant": "inherit",
-                                  "text": {
-                                    "$item": "tipName"
-                                  }
-                                }
-                              },
-                              {
-                                "id": "bar-mode-segment-tip-keys",
-                                "part": "shadcn:kbd",
-                                "className": "rounded bg-background/15 px-1 py-0.5 font-mono text-[10px] leading-none",
-                                "when": {
-                                  "$item": "hasKeys"
-                                },
-                                "props": {
-                                  "keys": {
-                                    "$item": "keys"
-                                  }
-                                }
+                            "bind": {
+                              "text": {
+                                "derive": "editor-bar-view",
+                                "select": "modeTipName"
                               }
-                            ]
+                            }
                           },
                           {
-                            "id": "bar-mode-segment-tip-desc",
+                            "id": "bar-mode-tip-desc",
                             "part": "shadcn:text",
                             "className": "text-[11px] leading-snug opacity-85",
                             "props": {
-                              "variant": "inherit",
+                              "variant": "inherit"
+                            },
+                            "bind": {
                               "text": {
-                                "$item": "tipDescription"
+                                "derive": "editor-bar-view",
+                                "select": "modeTipDescription"
                               }
                             }
                           }
                         ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "bar-mode-options",
+                    "part": "shadcn:select-content",
+                    "template": {
+                      "rows": {
+                        "derive": "editor-bar-view",
+                        "select": "modeOptions"
+                      },
+                      "itemKey": "id"
+                    },
+                    "children": [
+                      {
+                        "id": "bar-mode-option",
+                        "part": "shadcn:select-item",
+                        "bind": {
+                          "value": {
+                            "$item": "id"
+                          },
+                          "text": {
+                            "$item": "label"
+                          }
+                        }
                       }
                     ]
                   }
@@ -1176,129 +1163,77 @@
             },
             "children": [
               {
-                "id": "bar-snap",
-                "part": "shadcn:stack",
-                "className": "ts-seg-ctl",
-                "aria": {
-                  "role": "group",
-                  "label": {
-                    "$t": "studio:gridLabel"
-                  }
-                },
-                "props": {
-                  "direction": "row",
-                  "gap": "0",
-                  "align": "center"
-                },
-                "template": {
-                  "rows": {
-                    "derive": "editor-bar-view",
-                    "select": "snapSegments"
-                  },
-                  "itemKey": "key"
-                },
+                "id": "bar-snap-tip",
+                "part": "shadcn:tooltip",
                 "children": [
                   {
-                    "id": "bar-snap-segment-tip",
-                    "part": "shadcn:tooltip",
+                    "id": "bar-snap-tip-trigger",
+                    "part": "shadcn:tooltip-trigger",
                     "children": [
                       {
-                        "id": "bar-snap-segment-trigger",
-                        "part": "shadcn:tooltip-trigger",
-                        "children": [
-                          {
-                            "id": "bar-snap-button",
-                            "part": "shadcn:button",
-                            "aria": {
-                              "pressed": {
-                                "$item": "pressed"
-                              }
-                            },
-                            "props": {
-                              "size": "xs",
-                              "variant": {
-                                "$item": "variant"
-                              },
-                              "className": {
-                                "$item": "className"
-                              },
-                              "label": {
-                                "$item": "label"
-                              }
-                            },
-                            "on": {
-                              "press": {
-                                "steps": [
-                                  {
-                                    "set": {
-                                      "store": "ui",
-                                      "select": "showGrid"
-                                    },
-                                    "value": {
-                                      "$item": "value"
-                                    }
-                                  }
-                                ]
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      {
-                        "id": "bar-snap-segment-tip-content",
-                        "part": "shadcn:tooltip-content",
-                        "className": "flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left",
+                        "id": "bar-snap",
+                        "className": "text-[11px] font-medium",
+                        "part": "shadcn:switch",
                         "props": {
-                          "side": "bottom"
+                          "size": "sm",
+                          "testId": "bar-grid-switch",
+                          "label": {
+                            "$t": "studio:gridLabel"
+                          }
                         },
-                        "children": [
-                          {
-                            "id": "bar-snap-segment-tip-head",
-                            "part": "shadcn:stack",
-                            "className": "w-full font-medium",
-                            "props": {
-                              "direction": "row",
-                              "justify": "between",
-                              "gap": "2"
-                            },
-                            "children": [
+                        "bind": {
+                          "checked": {
+                            "derive": "editor-bar-view",
+                            "select": "gridOn"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
                               {
-                                "id": "bar-snap-segment-tip-name",
-                                "part": "shadcn:text",
-                                "props": {
-                                  "variant": "inherit",
-                                  "text": {
-                                    "$item": "tipName"
-                                  }
-                                }
-                              },
-                              {
-                                "id": "bar-snap-segment-tip-keys",
-                                "part": "shadcn:kbd",
-                                "className": "rounded bg-background/15 px-1 py-0.5 font-mono text-[10px] leading-none",
-                                "when": {
-                                  "$item": "hasKeys"
+                                "set": {
+                                  "store": "ui",
+                                  "select": "showGrid"
                                 },
-                                "props": {
-                                  "keys": {
-                                    "$item": "keys"
-                                  }
+                                "value": {
+                                  "$event": true
                                 }
                               }
                             ]
-                          },
-                          {
-                            "id": "bar-snap-segment-tip-desc",
-                            "part": "shadcn:text",
-                            "className": "text-[11px] leading-snug opacity-85",
-                            "props": {
-                              "variant": "inherit",
-                              "text": {
-                                "$item": "tipDescription"
-                              }
-                            }
                           }
-                        ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "bar-snap-tip-content",
+                    "part": "shadcn:tooltip-content",
+                    "className": "flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left",
+                    "props": {
+                      "side": "bottom"
+                    },
+                    "children": [
+                      {
+                        "id": "bar-snap-tip-name",
+                        "part": "shadcn:text",
+                        "className": "font-medium",
+                        "props": {
+                          "variant": "inherit",
+                          "text": {
+                            "$t": "studio:gridSnapping"
+                          }
+                        }
+                      },
+                      {
+                        "id": "bar-snap-tip-desc",
+                        "part": "shadcn:text",
+                        "className": "text-[11px] leading-snug opacity-85",
+                        "props": {
+                          "variant": "inherit",
+                          "text": {
+                            "$t": "studio:gridModeDesc"
+                          }
+                        }
                       }
                     ]
                   }
@@ -1544,75 +1479,54 @@
             "children": [
               {
                 "id": "bar-device-width",
-                "part": "shadcn:stack",
-                "className": "ts-seg-ctl",
-                "aria": {
-                  "role": "group",
-                  "label": {
-                    "$t": "studio:deviceWidth"
+                "part": "shadcn:select",
+                "bind": {
+                  "value": {
+                    "derive": "editor-bar-view",
+                    "select": "widthValue"
                   }
                 },
-                "props": {
-                  "direction": "row",
-                  "gap": "0",
-                  "align": "center"
-                },
-                "template": {
-                  "rows": {
-                    "derive": "editor-bar-view",
-                    "select": "widthSegments"
-                  },
-                  "itemKey": "key"
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "deviceWidth"
+                        },
+                        "value": {
+                          "$event": true
+                        }
+                      }
+                    ]
+                  }
                 },
                 "children": [
                   {
-                    "id": "bar-device-width-segment-tip",
+                    "id": "bar-device-width-tip",
                     "part": "shadcn:tooltip",
                     "children": [
                       {
-                        "id": "bar-device-width-segment-trigger",
+                        "id": "bar-device-width-tip-trigger",
                         "part": "shadcn:tooltip-trigger",
                         "children": [
                           {
-                            "id": "bar-device-width-button",
-                            "part": "shadcn:button",
-                            "aria": {
-                              "pressed": {
-                                "$item": "pressed"
-                              }
-                            },
+                            "id": "bar-device-width-trigger",
+                            "part": "shadcn:select-trigger",
+                            "className": "h-8 rounded-[6px] border-border bg-card px-2 text-xs font-medium text-foreground",
                             "props": {
-                              "size": "xs",
-                              "variant": {
-                                "$item": "variant"
-                              },
-                              "className": {
-                                "$item": "className"
-                              },
-                              "label": {
-                                "$item": "label"
-                              }
+                              "testId": "bar-device-width-select"
                             },
-                            "on": {
-                              "press": {
-                                "steps": [
-                                  {
-                                    "set": {
-                                      "store": "ui",
-                                      "select": "deviceWidth"
-                                    },
-                                    "value": {
-                                      "$item": "value"
-                                    }
-                                  }
-                                ]
+                            "aria": {
+                              "label": {
+                                "$t": "studio:deviceWidth"
                               }
                             }
                           }
                         ]
                       },
                       {
-                        "id": "bar-device-width-segment-tip-content",
+                        "id": "bar-device-width-tip-content",
                         "part": "shadcn:tooltip-content",
                         "className": "flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left",
                         "props": {
@@ -1620,52 +1534,59 @@
                         },
                         "children": [
                           {
-                            "id": "bar-device-width-segment-tip-head",
-                            "part": "shadcn:stack",
-                            "className": "w-full font-medium",
+                            "id": "bar-device-width-tip-name",
+                            "part": "shadcn:text",
+                            "className": "font-medium",
                             "props": {
-                              "direction": "row",
-                              "justify": "between",
-                              "gap": "2"
+                              "variant": "inherit"
                             },
-                            "children": [
-                              {
-                                "id": "bar-device-width-segment-tip-name",
-                                "part": "shadcn:text",
-                                "props": {
-                                  "variant": "inherit",
-                                  "text": {
-                                    "$item": "tipName"
-                                  }
-                                }
-                              },
-                              {
-                                "id": "bar-device-width-segment-tip-keys",
-                                "part": "shadcn:kbd",
-                                "className": "rounded bg-background/15 px-1 py-0.5 font-mono text-[10px] leading-none",
-                                "when": {
-                                  "$item": "hasKeys"
-                                },
-                                "props": {
-                                  "keys": {
-                                    "$item": "keys"
-                                  }
-                                }
+                            "bind": {
+                              "text": {
+                                "derive": "editor-bar-view",
+                                "select": "widthTipName"
                               }
-                            ]
+                            }
                           },
                           {
-                            "id": "bar-device-width-segment-tip-desc",
+                            "id": "bar-device-width-tip-desc",
                             "part": "shadcn:text",
                             "className": "text-[11px] leading-snug opacity-85",
                             "props": {
-                              "variant": "inherit",
+                              "variant": "inherit"
+                            },
+                            "bind": {
                               "text": {
-                                "$item": "tipDescription"
+                                "derive": "editor-bar-view",
+                                "select": "widthTipDescription"
                               }
                             }
                           }
                         ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "bar-device-width-options",
+                    "part": "shadcn:select-content",
+                    "template": {
+                      "rows": {
+                        "derive": "editor-bar-view",
+                        "select": "widthOptions"
+                      },
+                      "itemKey": "id"
+                    },
+                    "children": [
+                      {
+                        "id": "bar-device-width-option",
+                        "part": "shadcn:select-item",
+                        "bind": {
+                          "value": {
+                            "$item": "id"
+                          },
+                          "text": {
+                            "$item": "label"
+                          }
+                        }
                       }
                     ]
                   }
@@ -5648,7 +5569,10 @@
                               }
                             }
                           }
-                        ]
+                        ],
+                        "props": {
+                          "variant": "line"
+                        }
                       }
                     ]
                   },
@@ -9678,13 +9602,13 @@
                                                                     "id": "column-format-trigger",
                                                                     "part": "shadcn:select-trigger",
                                                                     "className": "h-7 flex-1 text-[11px]",
-                                                                    "props": {
-                                                                      "size": "sm"
-                                                                    },
                                                                     "aria": {
                                                                       "label": {
                                                                         "$t": "studio:ariaColumnFormat"
                                                                       }
+                                                                    },
+                                                                    "props": {
+                                                                      "size": "sm"
                                                                     }
                                                                   },
                                                                   {
@@ -9755,13 +9679,13 @@
                                                                     "id": "column-align-trigger",
                                                                     "part": "shadcn:select-trigger",
                                                                     "className": "h-7 w-20 text-[11px]",
-                                                                    "props": {
-                                                                      "size": "sm"
-                                                                    },
                                                                     "aria": {
                                                                       "label": {
                                                                         "$t": "studio:ariaColumnAlign"
                                                                       }
+                                                                    },
+                                                                    "props": {
+                                                                      "size": "sm"
                                                                     }
                                                                   },
                                                                   {
@@ -10307,13 +10231,13 @@
                                                     "id": "context-select-trigger",
                                                     "part": "shadcn:select-trigger",
                                                     "className": "h-7 w-full font-mono text-xs",
-                                                    "props": {
-                                                      "size": "sm"
-                                                    },
                                                     "aria": {
                                                       "label": {
                                                         "$t": "studio:ariaContext"
                                                       }
+                                                    },
+                                                    "props": {
+                                                      "size": "sm"
                                                     }
                                                   },
                                                   {
@@ -19326,13 +19250,13 @@
                                             "id": "store-card-scope-trigger",
                                             "part": "shadcn:select-trigger",
                                             "className": "h-8 w-24 text-[11px]",
-                                            "props": {
-                                              "size": "sm"
-                                            },
                                             "aria": {
                                               "label": {
                                                 "$t": "studio:ariaStoreScope"
                                               }
+                                            },
+                                            "props": {
+                                              "size": "sm"
                                             }
                                           },
                                           {
@@ -21074,18 +20998,12 @@
                               },
                               {
                                 "id": "graph-inspector-depth",
-                                "part": "shadcn:segmented",
-                                "props": {
-                                  "ariaLabel": {
-                                    "$t": "studio:graphDepth"
-                                  }
-                                },
-                                "template": {
-                                  "rows": {
+                                "part": "shadcn:select",
+                                "bind": {
+                                  "value": {
                                     "derive": "graph-view",
-                                    "select": "depthOptions"
-                                  },
-                                  "itemKey": "id"
+                                    "select": "depthStr"
+                                  }
                                 },
                                 "on": {
                                   "change": {
@@ -21103,24 +21021,47 @@
                                 },
                                 "children": [
                                   {
-                                    "id": "graph-inspector-depth-segment",
-                                    "part": "shadcn:segment",
-                                    "bind": {
-                                      "value": {
-                                        "$item": "id"
-                                      },
-                                      "text": {
-                                        "$item": "label"
+                                    "id": "graph-inspector-depth-trigger",
+                                    "part": "shadcn:select-trigger",
+                                    "className": "min-w-40",
+                                    "aria": {
+                                      "label": {
+                                        "$t": "studio:graphDepth"
                                       }
+                                    },
+                                    "props": {
+                                      "size": "sm"
                                     }
+                                  },
+                                  {
+                                    "id": "graph-inspector-depth-options",
+                                    "part": "shadcn:select-content",
+                                    "template": {
+                                      "rows": {
+                                        "derive": "graph-view",
+                                        "select": "depthOptions"
+                                      },
+                                      "itemKey": "id"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "graph-inspector-depth-option",
+                                        "part": "shadcn:select-item",
+                                        "bind": {
+                                          "value": {
+                                            "$item": "id"
+                                          },
+                                          "text": {
+                                            "$item": "label"
+                                          },
+                                          "disabled": {
+                                            "$item": "disabled"
+                                          }
+                                        }
+                                      }
+                                    ]
                                   }
-                                ],
-                                "bind": {
-                                  "value": {
-                                    "derive": "graph-view",
-                                    "select": "depthStr"
-                                  }
-                                }
+                                ]
                               }
                             ]
                           },
@@ -21927,13 +21868,13 @@
                             "id": "graph-target-select-trigger",
                             "part": "shadcn:select-trigger",
                             "className": "h-7 w-full font-mono text-xs",
-                            "props": {
-                              "size": "sm"
-                            },
                             "aria": {
                               "label": {
                                 "$t": "studio:ariaGraphTarget"
                               }
+                            },
+                            "props": {
+                              "size": "sm"
                             }
                           },
                           {

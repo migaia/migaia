@@ -181,7 +181,14 @@ describe('graph inspector', () => {
             undefined,
             [
               ['shadcn:text', 'ts-label', []],
-              ['shadcn:segmented', undefined, [['shadcn:segment', undefined, []]]]
+              [
+                'shadcn:select',
+                undefined,
+                [
+                  ['shadcn:select-trigger', 'min-w-40', []],
+                  ['shadcn:select-content', undefined, [['shadcn:select-item', undefined, []]]]
+                ]
+              ]
             ]
           ],
           ...['incoming', 'outgoing', 'used-by'].map(() => [
@@ -252,8 +259,8 @@ describe('graph inspector', () => {
       contract?.when,
       contract?.children?.[1]?.template,
       contract?.children?.[1]?.children?.map((child) => child.props),
-      [depth?.props, depth?.bind, depth?.template, depth?.on],
-      depth?.children?.[0]?.bind
+      [depth?.children?.[0]?.aria, depth?.bind, depth?.children?.[1]?.template, depth?.on],
+      depth?.children?.[1]?.children?.[0]?.bind
     ]).toEqual([
       view('inspectorHasContract'),
       { rows: view('inspectorContractRows'), itemKey: 'id' },
@@ -262,7 +269,7 @@ describe('graph inspector', () => {
         { variant: 'inherit', text: { $item: 'value' } }
       ],
       [
-        { ariaLabel: { $t: 'studio:graphDepth' } },
+        { label: { $t: 'studio:graphDepth' } },
         { value: view('depthStr') },
         { rows: view('depthOptions'), itemKey: 'id' },
         {
@@ -276,7 +283,7 @@ describe('graph inspector', () => {
           }
         }
       ],
-      { value: { $item: 'id' }, text: { $item: 'label' } }
+      { value: { $item: 'id' }, text: { $item: 'label' }, disabled: { $item: 'disabled' } }
     ])
   })
 

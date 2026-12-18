@@ -18,6 +18,7 @@ import {
   run_edit_add_page,
   run_toggle_add_page,
   run_create_page,
+  run_set_select_mode,
   store_ui,
   run_undo,
   run_redo,
@@ -143,6 +144,7 @@ import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/par
 import { ShadcnPopoverContent as Part_shadcn_popover_content } from '@migaia/part-plugin-shadcn/parts/popover-content'
 import { ShadcnPopover as Part_shadcn_popover } from '@migaia/part-plugin-shadcn/parts/popover'
 import { ShadcnBadge as Part_shadcn_badge } from '@migaia/part-plugin-shadcn/parts/badge'
+import { ShadcnSwitch as Part_shadcn_switch } from '@migaia/part-plugin-shadcn/parts/switch'
 import { ShadcnKbd as Part_shadcn_kbd } from '@migaia/part-plugin-shadcn/parts/kbd'
 import { ShadcnLinkButton as Part_shadcn_link_button } from '@migaia/part-plugin-shadcn/parts/link-button'
 import { ShadcnSeparator as Part_shadcn_separator } from '@migaia/part-plugin-shadcn/parts/separator'
@@ -175,7 +177,6 @@ import { StudioCodeBlock as Part_studio_code_block } from '@migaia/part-plugin-s
 import { StudioTemplateBanner as Part_studio_template_banner } from '@migaia/part-plugin-studio/parts/template-banner'
 import { ShadcnCollapsibleTrigger as Part_shadcn_collapsible_trigger } from '@migaia/part-plugin-shadcn/parts/collapsible-trigger'
 import { ShadcnLabel as Part_shadcn_label } from '@migaia/part-plugin-shadcn/parts/label'
-import { ShadcnSwitch as Part_shadcn_switch } from '@migaia/part-plugin-shadcn/parts/switch'
 import { ShadcnCollapsibleContent as Part_shadcn_collapsible_content } from '@migaia/part-plugin-shadcn/parts/collapsible-content'
 import { ShadcnCollapsible as Part_shadcn_collapsible } from '@migaia/part-plugin-shadcn/parts/collapsible'
 import { ShadcnCheckbox as Part_shadcn_checkbox } from '@migaia/part-plugin-shadcn/parts/checkbox'
@@ -192,8 +193,6 @@ import { StudioSourceRow as Part_studio_source_row } from '@migaia/part-plugin-s
 import { useLiveTick as hookFn_live_tick } from '../../../metadata/hooks/live-tick.ts'
 import { GraphicsFocusGlow as Part_graphics_focus_glow } from '@migaia/part-plugin-graphics/parts/focus-glow'
 import { GraphicsGraphMap3d as Part_graphics_graph_map_3d } from '@migaia/part-plugin-graphics/parts/graph-map-3d'
-import { ShadcnSegment as Part_shadcn_segment } from '@migaia/part-plugin-shadcn/parts/segment'
-import { ShadcnSegmented as Part_shadcn_segmented } from '@migaia/part-plugin-shadcn/parts/segmented'
 import { AgentMapBridge as Part_studio_agent_map_bridge } from '@migaia/part-plugin-studio/parts/agent-map-bridge'
 import { ShadcnToastClose as Part_shadcn_toast_close } from '@migaia/part-plugin-shadcn/parts/toast-close'
 import { ShadcnToast as Part_shadcn_toast } from '@migaia/part-plugin-shadcn/parts/toast'
@@ -1382,178 +1381,125 @@ const Node_bar_divider = memo(function Node_bar_divider() {
   return <Part_shadcn_stack attrs={ATTRS_bar_divider} className={'h-4 w-px shrink-0 bg-border'} />
 })
 
-/** Node "bar-mode-button" · part shadcn:button · pages/editor.json */
-const Node_bar_mode_button = memo(function Node_bar_mode_button(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  const attr_aria_pressed = (item as any)?.['pressed']
-  const attrs = useMemo(() => ({ 'aria-pressed': attr_aria_pressed }), [attr_aria_pressed])
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      try {
-        store_ui.setField('selectMode', (item as any)?.['value'])
-      } catch (__unhandled) {
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [item, itemIndex]
-  )
+/** Node "bar-mode-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_bar_mode_trigger = memo(function Node_bar_mode_trigger() {
+  const t = useT(i18n)
+  const attr_aria_label = t('studio:selectMode')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   return (
-    <Part_shadcn_button
-      size={'xs'}
-      variant={(item as any)?.['variant'] as any}
-      label={(item as any)?.['label'] as any}
+    <Part_shadcn_select_trigger
+      testId={'bar-mode-select'}
       attrs={attrs}
-      className={(item as any)?.['className'] as any}
-      onPress={onPress}
+      className={'h-8 rounded-[6px] border-border bg-card px-2 text-xs font-medium text-foreground'}
     />
   )
 })
 
-/** Node "bar-mode-segment-trigger" · part shadcn:tooltip-trigger · pages/editor.json */
-const Node_bar_mode_segment_trigger = memo(function Node_bar_mode_segment_trigger(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
+/** Node "bar-mode-tip-trigger" · part shadcn:tooltip-trigger · pages/editor.json */
+const Node_bar_mode_tip_trigger = memo(function Node_bar_mode_tip_trigger() {
   return (
     <Part_shadcn_tooltip_trigger>
-      <Node_bar_mode_button item={item} itemIndex={itemIndex} />
+      <Node_bar_mode_trigger />
     </Part_shadcn_tooltip_trigger>
   )
 })
 
-/** Node "bar-mode-segment-tip-name" · part shadcn:text · pages/editor.json */
-const Node_bar_mode_segment_tip_name = memo(function Node_bar_mode_segment_tip_name(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['tipName'] as any} />
+/** Node "bar-mode-tip-name" · part shadcn:text · pages/editor.json */
+const Node_bar_mode_tip_name = memo(function Node_bar_mode_tip_name() {
+  const bind_text = (useDerive_editor_bar_view() as any)?.['modeTipName']
+  return <Part_shadcn_text variant={'inherit'} text={bind_text} className={'font-medium'} />
 })
 
-/** Node "bar-mode-segment-tip-keys" · part shadcn:kbd · pages/editor.json */
-const Node_bar_mode_segment_tip_keys = memo(function Node_bar_mode_segment_tip_keys(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  if (!(item as any)?.['hasKeys']) return null
-  return (
-    <Part_shadcn_kbd
-      keys={(item as any)?.['keys'] as any}
-      className={'rounded bg-background/15 px-1 py-0.5 font-mono text-[10px] leading-none'}
-    />
-  )
-})
-
-/** Node "bar-mode-segment-tip-head" · part shadcn:stack · pages/editor.json */
-const Node_bar_mode_segment_tip_head = memo(function Node_bar_mode_segment_tip_head(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_stack
-      direction={'row'}
-      justify={'between'}
-      gap={'2'}
-      className={'w-full font-medium'}
-    >
-      <Node_bar_mode_segment_tip_name item={item} itemIndex={itemIndex} />
-      <Node_bar_mode_segment_tip_keys item={item} itemIndex={itemIndex} />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "bar-mode-segment-tip-desc" · part shadcn:text · pages/editor.json */
-const Node_bar_mode_segment_tip_desc = memo(function Node_bar_mode_segment_tip_desc(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
+/** Node "bar-mode-tip-desc" · part shadcn:text · pages/editor.json */
+const Node_bar_mode_tip_desc = memo(function Node_bar_mode_tip_desc() {
+  const bind_text = (useDerive_editor_bar_view() as any)?.['modeTipDescription']
   return (
     <Part_shadcn_text
       variant={'inherit'}
-      text={(item as any)?.['tipDescription'] as any}
+      text={bind_text}
       className={'text-[11px] leading-snug opacity-85'}
     />
   )
 })
 
-/** Node "bar-mode-segment-tip-content" · part shadcn:tooltip-content · pages/editor.json */
-const Node_bar_mode_segment_tip_content = memo(
-  function Node_bar_mode_segment_tip_content(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_tooltip_content
-        side={'bottom'}
-        className={'flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left'}
-      >
-        <Node_bar_mode_segment_tip_head item={item} itemIndex={itemIndex} />
-        <Node_bar_mode_segment_tip_desc item={item} itemIndex={itemIndex} />
-      </Part_shadcn_tooltip_content>
-    )
-  }
-)
+/** Node "bar-mode-tip-content" · part shadcn:tooltip-content · pages/editor.json */
+const Node_bar_mode_tip_content = memo(function Node_bar_mode_tip_content() {
+  return (
+    <Part_shadcn_tooltip_content
+      side={'bottom'}
+      className={'flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left'}
+    >
+      <Node_bar_mode_tip_name />
+      <Node_bar_mode_tip_desc />
+    </Part_shadcn_tooltip_content>
+  )
+})
 
-/** Node "bar-mode-segment-tip" · part shadcn:tooltip · pages/editor.json */
-const Node_bar_mode_segment_tip = memo(function Node_bar_mode_segment_tip(nodeProps: {
+/** Node "bar-mode-tip" · part shadcn:tooltip · pages/editor.json */
+const Node_bar_mode_tip = memo(function Node_bar_mode_tip() {
+  return (
+    <Part_shadcn_tooltip>
+      <Node_bar_mode_tip_trigger />
+      <Node_bar_mode_tip_content />
+    </Part_shadcn_tooltip>
+  )
+})
+
+/** Node "bar-mode-option" · part shadcn:select-item · pages/editor.json */
+const Node_bar_mode_option = memo(function Node_bar_mode_option(nodeProps: {
   readonly item: any
   readonly itemIndex: number
 }) {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  return (
-    <Part_shadcn_tooltip>
-      <Node_bar_mode_segment_trigger item={item} itemIndex={itemIndex} />
-      <Node_bar_mode_segment_tip_content item={item} itemIndex={itemIndex} />
-    </Part_shadcn_tooltip>
-  )
+  const bind_value = (item as any)?.['id']
+  const bind_text = (item as any)?.['label']
+  return <Part_shadcn_select_item value={bind_value} text={bind_text} />
 })
 
-/** Node "bar-mode" · part shadcn:stack · pages/editor.json */
-const Node_bar_mode = memo(function Node_bar_mode() {
-  const t = useT(i18n)
-  const attr_aria_label = t('studio:selectMode')
-  const attrs = useMemo(() => ({ role: 'group', 'aria-label': attr_aria_label }), [attr_aria_label])
-  const tplRows = (useDerive_editor_bar_view() as any)?.['modeSegments']
+/** Node "bar-mode-options" · part shadcn:select-content · pages/editor.json */
+const Node_bar_mode_options = memo(function Node_bar_mode_options() {
+  const tplRows = (useDerive_editor_bar_view() as any)?.['modeOptions']
   return (
-    <Part_shadcn_stack
-      direction={'row'}
-      gap={'0'}
-      align={'center'}
-      attrs={attrs}
-      className={'ts-seg-ctl'}
-    >
+    <Part_shadcn_select_content>
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_bar_mode_segment_tip
-          key={String((item as any)?.['key'] ?? itemIndex)}
+        <Node_bar_mode_option
+          key={String((item as any)?.['id'] ?? itemIndex)}
           item={item}
           itemIndex={itemIndex}
         />
       ))}
-    </Part_shadcn_stack>
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "bar-mode" · part shadcn:select · pages/editor.json */
+const Node_bar_mode = memo(function Node_bar_mode() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const bind_value = (useDerive_editor_bar_view() as any)?.['modeValue']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_change.current
+    try {
+      await run_set_select_mode({ value: detail })
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_select value={bind_value} onChange={onChange}>
+      <Node_bar_mode_tip />
+      <Node_bar_mode_options />
+    </Part_shadcn_select>
   )
 })
 
@@ -1566,178 +1512,82 @@ const Node_bar_mode_group = memo(function Node_bar_mode_group() {
   )
 })
 
-/** Node "bar-snap-button" · part shadcn:button · pages/editor.json */
-const Node_bar_snap_button = memo(function Node_bar_snap_button(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  const attr_aria_pressed = (item as any)?.['pressed']
-  const attrs = useMemo(() => ({ 'aria-pressed': attr_aria_pressed }), [attr_aria_pressed])
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      try {
-        store_ui.setField('showGrid', (item as any)?.['value'])
-      } catch (__unhandled) {
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [item, itemIndex]
-  )
+/** Node "bar-snap" · part shadcn:switch · pages/editor.json */
+const Node_bar_snap = memo(function Node_bar_snap() {
+  const t = useT(i18n)
+  const bind_checked = (useDerive_editor_bar_view() as any)?.['gridOn']
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('showGrid', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   return (
-    <Part_shadcn_button
-      size={'xs'}
-      variant={(item as any)?.['variant'] as any}
-      label={(item as any)?.['label'] as any}
-      attrs={attrs}
-      className={(item as any)?.['className'] as any}
-      onPress={onPress}
+    <Part_shadcn_switch
+      size={'sm'}
+      testId={'bar-grid-switch'}
+      label={t('studio:gridLabel')}
+      checked={bind_checked}
+      className={'text-[11px] font-medium'}
+      onChange={onChange}
     />
   )
 })
 
-/** Node "bar-snap-segment-trigger" · part shadcn:tooltip-trigger · pages/editor.json */
-const Node_bar_snap_segment_trigger = memo(function Node_bar_snap_segment_trigger(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
+/** Node "bar-snap-tip-trigger" · part shadcn:tooltip-trigger · pages/editor.json */
+const Node_bar_snap_tip_trigger = memo(function Node_bar_snap_tip_trigger() {
   return (
     <Part_shadcn_tooltip_trigger>
-      <Node_bar_snap_button item={item} itemIndex={itemIndex} />
+      <Node_bar_snap />
     </Part_shadcn_tooltip_trigger>
   )
 })
 
-/** Node "bar-snap-segment-tip-name" · part shadcn:text · pages/editor.json */
-const Node_bar_snap_segment_tip_name = memo(function Node_bar_snap_segment_tip_name(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['tipName'] as any} />
-})
-
-/** Node "bar-snap-segment-tip-keys" · part shadcn:kbd · pages/editor.json */
-const Node_bar_snap_segment_tip_keys = memo(function Node_bar_snap_segment_tip_keys(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  if (!(item as any)?.['hasKeys']) return null
+/** Node "bar-snap-tip-name" · part shadcn:text · pages/editor.json */
+const Node_bar_snap_tip_name = memo(function Node_bar_snap_tip_name() {
+  const t = useT(i18n)
   return (
-    <Part_shadcn_kbd
-      keys={(item as any)?.['keys'] as any}
-      className={'rounded bg-background/15 px-1 py-0.5 font-mono text-[10px] leading-none'}
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:gridSnapping')}
+      className={'font-medium'}
     />
   )
 })
 
-/** Node "bar-snap-segment-tip-head" · part shadcn:stack · pages/editor.json */
-const Node_bar_snap_segment_tip_head = memo(function Node_bar_snap_segment_tip_head(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_stack
-      direction={'row'}
-      justify={'between'}
-      gap={'2'}
-      className={'w-full font-medium'}
-    >
-      <Node_bar_snap_segment_tip_name item={item} itemIndex={itemIndex} />
-      <Node_bar_snap_segment_tip_keys item={item} itemIndex={itemIndex} />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "bar-snap-segment-tip-desc" · part shadcn:text · pages/editor.json */
-const Node_bar_snap_segment_tip_desc = memo(function Node_bar_snap_segment_tip_desc(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
+/** Node "bar-snap-tip-desc" · part shadcn:text · pages/editor.json */
+const Node_bar_snap_tip_desc = memo(function Node_bar_snap_tip_desc() {
+  const t = useT(i18n)
   return (
     <Part_shadcn_text
       variant={'inherit'}
-      text={(item as any)?.['tipDescription'] as any}
+      text={t('studio:gridModeDesc')}
       className={'text-[11px] leading-snug opacity-85'}
     />
   )
 })
 
-/** Node "bar-snap-segment-tip-content" · part shadcn:tooltip-content · pages/editor.json */
-const Node_bar_snap_segment_tip_content = memo(
-  function Node_bar_snap_segment_tip_content(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_tooltip_content
-        side={'bottom'}
-        className={'flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left'}
-      >
-        <Node_bar_snap_segment_tip_head item={item} itemIndex={itemIndex} />
-        <Node_bar_snap_segment_tip_desc item={item} itemIndex={itemIndex} />
-      </Part_shadcn_tooltip_content>
-    )
-  }
-)
-
-/** Node "bar-snap-segment-tip" · part shadcn:tooltip · pages/editor.json */
-const Node_bar_snap_segment_tip = memo(function Node_bar_snap_segment_tip(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
+/** Node "bar-snap-tip-content" · part shadcn:tooltip-content · pages/editor.json */
+const Node_bar_snap_tip_content = memo(function Node_bar_snap_tip_content() {
   return (
-    <Part_shadcn_tooltip>
-      <Node_bar_snap_segment_trigger item={item} itemIndex={itemIndex} />
-      <Node_bar_snap_segment_tip_content item={item} itemIndex={itemIndex} />
-    </Part_shadcn_tooltip>
+    <Part_shadcn_tooltip_content
+      side={'bottom'}
+      className={'flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left'}
+    >
+      <Node_bar_snap_tip_name />
+      <Node_bar_snap_tip_desc />
+    </Part_shadcn_tooltip_content>
   )
 })
 
-/** Node "bar-snap" · part shadcn:stack · pages/editor.json */
-const Node_bar_snap = memo(function Node_bar_snap() {
-  const t = useT(i18n)
-  const attr_aria_label = t('studio:gridLabel')
-  const attrs = useMemo(() => ({ role: 'group', 'aria-label': attr_aria_label }), [attr_aria_label])
-  const tplRows = (useDerive_editor_bar_view() as any)?.['snapSegments']
+/** Node "bar-snap-tip" · part shadcn:tooltip · pages/editor.json */
+const Node_bar_snap_tip = memo(function Node_bar_snap_tip() {
   return (
-    <Part_shadcn_stack
-      direction={'row'}
-      gap={'0'}
-      align={'center'}
-      attrs={attrs}
-      className={'ts-seg-ctl'}
-    >
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_bar_snap_segment_tip
-          key={String((item as any)?.['key'] ?? itemIndex)}
-          item={item}
-          itemIndex={itemIndex}
-        />
-      ))}
-    </Part_shadcn_stack>
+    <Part_shadcn_tooltip>
+      <Node_bar_snap_tip_trigger />
+      <Node_bar_snap_tip_content />
+    </Part_shadcn_tooltip>
   )
 })
 
@@ -1745,7 +1595,7 @@ const Node_bar_snap = memo(function Node_bar_snap() {
 const Node_bar_snap_group = memo(function Node_bar_snap_group() {
   return (
     <Part_shadcn_stack testId={'seg-snap'} className={'hidden shrink-0 min-[1400px]:flex'}>
-      <Node_bar_snap />
+      <Node_bar_snap_tip />
     </Part_shadcn_stack>
   )
 })
@@ -2016,190 +1866,114 @@ const Node_bar_history = memo(function Node_bar_history() {
   )
 })
 
-/** Node "bar-device-width-button" · part shadcn:button · pages/editor.json */
-const Node_bar_device_width_button = memo(function Node_bar_device_width_button(nodeProps: {
+/** Node "bar-device-width-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_bar_device_width_trigger = memo(function Node_bar_device_width_trigger() {
+  const t = useT(i18n)
+  const attr_aria_label = t('studio:deviceWidth')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  return (
+    <Part_shadcn_select_trigger
+      testId={'bar-device-width-select'}
+      attrs={attrs}
+      className={'h-8 rounded-[6px] border-border bg-card px-2 text-xs font-medium text-foreground'}
+    />
+  )
+})
+
+/** Node "bar-device-width-tip-trigger" · part shadcn:tooltip-trigger · pages/editor.json */
+const Node_bar_device_width_tip_trigger = memo(function Node_bar_device_width_tip_trigger() {
+  return (
+    <Part_shadcn_tooltip_trigger>
+      <Node_bar_device_width_trigger />
+    </Part_shadcn_tooltip_trigger>
+  )
+})
+
+/** Node "bar-device-width-tip-name" · part shadcn:text · pages/editor.json */
+const Node_bar_device_width_tip_name = memo(function Node_bar_device_width_tip_name() {
+  const bind_text = (useDerive_editor_bar_view() as any)?.['widthTipName']
+  return <Part_shadcn_text variant={'inherit'} text={bind_text} className={'font-medium'} />
+})
+
+/** Node "bar-device-width-tip-desc" · part shadcn:text · pages/editor.json */
+const Node_bar_device_width_tip_desc = memo(function Node_bar_device_width_tip_desc() {
+  const bind_text = (useDerive_editor_bar_view() as any)?.['widthTipDescription']
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={bind_text}
+      className={'text-[11px] leading-snug opacity-85'}
+    />
+  )
+})
+
+/** Node "bar-device-width-tip-content" · part shadcn:tooltip-content · pages/editor.json */
+const Node_bar_device_width_tip_content = memo(function Node_bar_device_width_tip_content() {
+  return (
+    <Part_shadcn_tooltip_content
+      side={'bottom'}
+      className={'flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left'}
+    >
+      <Node_bar_device_width_tip_name />
+      <Node_bar_device_width_tip_desc />
+    </Part_shadcn_tooltip_content>
+  )
+})
+
+/** Node "bar-device-width-tip" · part shadcn:tooltip · pages/editor.json */
+const Node_bar_device_width_tip = memo(function Node_bar_device_width_tip() {
+  return (
+    <Part_shadcn_tooltip>
+      <Node_bar_device_width_tip_trigger />
+      <Node_bar_device_width_tip_content />
+    </Part_shadcn_tooltip>
+  )
+})
+
+/** Node "bar-device-width-option" · part shadcn:select-item · pages/editor.json */
+const Node_bar_device_width_option = memo(function Node_bar_device_width_option(nodeProps: {
   readonly item: any
   readonly itemIndex: number
 }) {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const attr_aria_pressed = (item as any)?.['pressed']
-  const attrs = useMemo(() => ({ 'aria-pressed': attr_aria_pressed }), [attr_aria_pressed])
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      try {
-        store_ui.setField('deviceWidth', (item as any)?.['value'])
-      } catch (__unhandled) {
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [item, itemIndex]
-  )
-  return (
-    <Part_shadcn_button
-      size={'xs'}
-      variant={(item as any)?.['variant'] as any}
-      label={(item as any)?.['label'] as any}
-      attrs={attrs}
-      className={(item as any)?.['className'] as any}
-      onPress={onPress}
-    />
-  )
+  const bind_value = (item as any)?.['id']
+  const bind_text = (item as any)?.['label']
+  return <Part_shadcn_select_item value={bind_value} text={bind_text} />
 })
 
-/** Node "bar-device-width-segment-trigger" · part shadcn:tooltip-trigger · pages/editor.json */
-const Node_bar_device_width_segment_trigger = memo(
-  function Node_bar_device_width_segment_trigger(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_tooltip_trigger>
-        <Node_bar_device_width_button item={item} itemIndex={itemIndex} />
-      </Part_shadcn_tooltip_trigger>
-    )
-  }
-)
-
-/** Node "bar-device-width-segment-tip-name" · part shadcn:text · pages/editor.json */
-const Node_bar_device_width_segment_tip_name = memo(
-  function Node_bar_device_width_segment_tip_name(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['tipName'] as any} />
-  }
-)
-
-/** Node "bar-device-width-segment-tip-keys" · part shadcn:kbd · pages/editor.json */
-const Node_bar_device_width_segment_tip_keys = memo(
-  function Node_bar_device_width_segment_tip_keys(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    if (!(item as any)?.['hasKeys']) return null
-    return (
-      <Part_shadcn_kbd
-        keys={(item as any)?.['keys'] as any}
-        className={'rounded bg-background/15 px-1 py-0.5 font-mono text-[10px] leading-none'}
-      />
-    )
-  }
-)
-
-/** Node "bar-device-width-segment-tip-head" · part shadcn:stack · pages/editor.json */
-const Node_bar_device_width_segment_tip_head = memo(
-  function Node_bar_device_width_segment_tip_head(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_stack
-        direction={'row'}
-        justify={'between'}
-        gap={'2'}
-        className={'w-full font-medium'}
-      >
-        <Node_bar_device_width_segment_tip_name item={item} itemIndex={itemIndex} />
-        <Node_bar_device_width_segment_tip_keys item={item} itemIndex={itemIndex} />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/** Node "bar-device-width-segment-tip-desc" · part shadcn:text · pages/editor.json */
-const Node_bar_device_width_segment_tip_desc = memo(
-  function Node_bar_device_width_segment_tip_desc(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_text
-        variant={'inherit'}
-        text={(item as any)?.['tipDescription'] as any}
-        className={'text-[11px] leading-snug opacity-85'}
-      />
-    )
-  }
-)
-
-/** Node "bar-device-width-segment-tip-content" · part shadcn:tooltip-content · pages/editor.json */
-const Node_bar_device_width_segment_tip_content = memo(
-  function Node_bar_device_width_segment_tip_content(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_tooltip_content
-        side={'bottom'}
-        className={'flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left'}
-      >
-        <Node_bar_device_width_segment_tip_head item={item} itemIndex={itemIndex} />
-        <Node_bar_device_width_segment_tip_desc item={item} itemIndex={itemIndex} />
-      </Part_shadcn_tooltip_content>
-    )
-  }
-)
-
-/** Node "bar-device-width-segment-tip" · part shadcn:tooltip · pages/editor.json */
-const Node_bar_device_width_segment_tip = memo(
-  function Node_bar_device_width_segment_tip(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_tooltip>
-        <Node_bar_device_width_segment_trigger item={item} itemIndex={itemIndex} />
-        <Node_bar_device_width_segment_tip_content item={item} itemIndex={itemIndex} />
-      </Part_shadcn_tooltip>
-    )
-  }
-)
-
-/** Node "bar-device-width" · part shadcn:stack · pages/editor.json */
-const Node_bar_device_width = memo(function Node_bar_device_width() {
-  const t = useT(i18n)
-  const attr_aria_label = t('studio:deviceWidth')
-  const attrs = useMemo(() => ({ role: 'group', 'aria-label': attr_aria_label }), [attr_aria_label])
-  const tplRows = (useDerive_editor_bar_view() as any)?.['widthSegments']
+/** Node "bar-device-width-options" · part shadcn:select-content · pages/editor.json */
+const Node_bar_device_width_options = memo(function Node_bar_device_width_options() {
+  const tplRows = (useDerive_editor_bar_view() as any)?.['widthOptions']
   return (
-    <Part_shadcn_stack
-      direction={'row'}
-      gap={'0'}
-      align={'center'}
-      attrs={attrs}
-      className={'ts-seg-ctl'}
-    >
+    <Part_shadcn_select_content>
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_bar_device_width_segment_tip
-          key={String((item as any)?.['key'] ?? itemIndex)}
+        <Node_bar_device_width_option
+          key={String((item as any)?.['id'] ?? itemIndex)}
           item={item}
           itemIndex={itemIndex}
         />
       ))}
-    </Part_shadcn_stack>
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "bar-device-width" · part shadcn:select · pages/editor.json */
+const Node_bar_device_width = memo(function Node_bar_device_width() {
+  const bind_value = (useDerive_editor_bar_view() as any)?.['widthValue']
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('deviceWidth', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_select value={bind_value} onChange={onChange}>
+      <Node_bar_device_width_tip />
+      <Node_bar_device_width_options />
+    </Part_shadcn_select>
   )
 })
 
@@ -6453,7 +6227,7 @@ const Node_right_tabs_tab = memo(function Node_right_tabs_tab(nodeProps: {
 const Node_right_tabs_list = memo(function Node_right_tabs_list() {
   const tplRows = (useDerive_toolbar_view() as any)?.['tabItems']
   return (
-    <Part_shadcn_tabs_list>
+    <Part_shadcn_tabs_list variant={'line'}>
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
         <Node_right_tabs_tab
           key={String((item as any)?.['value'] ?? itemIndex)}
@@ -22478,9 +22252,17 @@ const Node_graph_inspector_depth_label = memo(function Node_graph_inspector_dept
   )
 })
 
-/** Node "graph-inspector-depth-segment" · part shadcn:segment · pages/editor.json */
-const Node_graph_inspector_depth_segment = memo(
-  function Node_graph_inspector_depth_segment(nodeProps: {
+/** Node "graph-inspector-depth-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_graph_inspector_depth_trigger = memo(function Node_graph_inspector_depth_trigger() {
+  const t = useT(i18n)
+  const attr_aria_label = t('studio:graphDepth')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  return <Part_shadcn_select_trigger size={'sm'} attrs={attrs} className={'min-w-40'} />
+})
+
+/** Node "graph-inspector-depth-option" · part shadcn:select-item · pages/editor.json */
+const Node_graph_inspector_depth_option = memo(
+  function Node_graph_inspector_depth_option(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -22489,13 +22271,29 @@ const Node_graph_inspector_depth_segment = memo(
     void itemIndex
     const bind_value = (item as any)?.['id']
     const bind_text = (item as any)?.['label']
-    return <Part_shadcn_segment value={bind_value} text={bind_text} />
+    const bind_disabled = (item as any)?.['disabled']
+    return <Part_shadcn_select_item value={bind_value} text={bind_text} disabled={bind_disabled} />
   }
 )
 
-/** Node "graph-inspector-depth" · part shadcn:segmented · pages/editor.json */
+/** Node "graph-inspector-depth-options" · part shadcn:select-content · pages/editor.json */
+const Node_graph_inspector_depth_options = memo(function Node_graph_inspector_depth_options() {
+  const tplRows = (useDerive_graph_view() as any)?.['depthOptions']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_graph_inspector_depth_option
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "graph-inspector-depth" · part shadcn:select · pages/editor.json */
 const Node_graph_inspector_depth = memo(function Node_graph_inspector_depth() {
-  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -22515,21 +22313,11 @@ const Node_graph_inspector_depth = memo(function Node_graph_inspector_depth() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  const tplRows = (useDerive_graph_view() as any)?.['depthOptions']
   return (
-    <Part_shadcn_segmented
-      ariaLabel={t('studio:graphDepth')}
-      value={bind_value}
-      onChange={onChange}
-    >
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_graph_inspector_depth_segment
-          key={String((item as any)?.['id'] ?? itemIndex)}
-          item={item}
-          itemIndex={itemIndex}
-        />
-      ))}
-    </Part_shadcn_segmented>
+    <Part_shadcn_select value={bind_value} onChange={onChange}>
+      <Node_graph_inspector_depth_trigger />
+      <Node_graph_inspector_depth_options />
+    </Part_shadcn_select>
   )
 })
 

@@ -210,10 +210,8 @@ describe('Addendum 29 Wave 1 (Items 1, 5, 6, 8)', () => {
     })
 
     // The editor opens in interact mode; select mode puts the overlay over the preview.
-    await page
-      .locator('[data-testid="seg-mode"]')
-      .getByRole('button', { name: /^(选择|Select)$/ })
-      .click()
+    await page.getByTestId('bar-mode-select').click()
+    await page.getByRole('option', { name: /^(选择|Select) \(/ }).click()
     const overlayBox = await page.getByTestId('drop-overlay').boundingBox()
     const iframeBox = await iframeEl.boundingBox()
     expect(overlayBox).not.toBeNull()

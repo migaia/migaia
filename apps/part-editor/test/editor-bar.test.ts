@@ -1,8 +1,8 @@
 /**
  * The editor top bar is composed in `pages/editor.json`. The editor bar view gives what the bar
- * shows beyond the toolbar view: the mode, snap and device width segments with their tooltips, the
- * reasons a control is disabled, the problems list, the sync status, the crumbs, the avatar and the
- * inline add-page form kept in the UI store. Every bar button sits in a tooltip.
+ * shows beyond the toolbar view: the mode and device width choices with their tooltips, the reasons
+ * a control is disabled, the problems list, the sync status, the crumbs, the avatar and the inline
+ * add-page form kept in the UI store. Every bar button sits in a tooltip.
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
@@ -21,6 +21,7 @@ type IPageNode = {
   readonly props?: Readonly<Record<string, unknown>>
   readonly template?: unknown
   readonly when?: unknown
+  readonly on?: { readonly change?: { readonly steps?: unknown } }
   readonly children?: readonly IPageNode[]
 }
 
@@ -126,41 +127,33 @@ function barView(options: IBarOptions = {}) {
 }
 
 describe('editor bar view', () => {
-  it('marks the active segment of the mode, snap and device width groups', () => {
-    /** View in select mode, free snap, at the phone width. */
+  it('gives the current mode, grid and device width with the select options', () => {
+    /** View in select mode, free placement, at the phone width. */
     const view = barView({ ui: { selectMode: true, showGrid: false, deviceWidth: 'mobile' } })
     /** English catalog. */
     const en = studioMessages.en
-    expect(view.modeSegments.map((row) => [row.label, row.value, row.pressed])).toEqual([
-      [en.selectMode, true, true],
-      [en.dragMode, false, false]
+    expect([view.modeValue, view.gridOn, view.widthValue]).toEqual(['select', false, 'mobile'])
+    expect(view.modeOptions).toEqual([
+      { id: 'select', label: `${en.selectMode} (V)` },
+      { id: 'drag', label: `${en.dragMode} (H)` }
     ])
-    expect(view.modeSegments.map((row) => [row.keys, row.hasKeys])).toEqual([
-      ['V', true],
-      ['H', true]
+    expect(view.widthOptions).toEqual([
+      { id: 'desktop', label: en.deviceDesktop },
+      { id: 'tablet', label: en.deviceTablet },
+      { id: 'mobile', label: en.deviceMobile }
     ])
-    expect(view.snapSegments.map((row) => [row.value, row.pressed, row.tipName])).toEqual([
-      [true, false, en.gridSnapping],
-      [false, true, en.freeSnap]
+    expect([view.widthTipName, view.widthTipDescription]).toEqual([
+      en.deviceMobile,
+      en.deviceMobileDesc
     ])
-    expect(view.widthSegments.map((row) => [row.label, row.value, row.pressed])).toEqual([
-      ['1280', 'desktop', false],
-      ['768', 'tablet', false],
-      ['390', 'mobile', true]
-    ])
-    /** Active phone segment. */
-    const active = view.widthSegments[2]!
-    expect([active.variant, active.className.includes('ts-on')]).toEqual(['secondary', true])
-    expect([view.widthSegments[0]!.variant, view.widthSegments[0]!.className]).not.toContain(
-      'secondary'
-    )
+    expect(barView({ ui: { selectMode: false } }).modeTipDescription).toBe(en.dragModeDesc)
   })
 
-  it('names the segments in the UI language', () => {
+  it('names the options in the UI language', () => {
     /** Chinese view. */
     const view = barView({ ui: { locale: 'zh' } })
-    expect(view.modeSegments[0]!.label).toBe(studioMessages.zh.selectMode)
-    expect(view.widthSegments[0]!.tipName).toBe(studioMessages.zh.deviceDesktop)
+    expect(view.modeOptions[0]!.label).toBe(`${studioMessages.zh.selectMode} (V)`)
+    expect(view.widthTipName).toBe(studioMessages.zh.deviceDesktop)
   })
 
   it('explains why undo, redo, publish and add page are disabled', () => {
@@ -458,11 +451,19 @@ describe('editor bar page', () => {
     expect(findNode(EDITOR_PAGE, 'bar-brand')?.props?.text).toEqual({ $t: 'studio:brand' })
   })
 
-  it('builds the segments from the editor bar view', () => {
-    expect(findNode(EDITOR_PAGE, 'bar-device-width')?.template).toEqual({
-      rows: { derive: 'editor-bar-view', select: 'widthSegments' },
-      itemKey: 'key'
+  it('picks the mode and device width from selects and grid snapping from a switch', () => {
+    expect([
+      findNode(EDITOR_PAGE, 'bar-mode')?.part,
+      findNode(EDITOR_PAGE, 'bar-device-width')?.part,
+      findNode(EDITOR_PAGE, 'bar-snap')?.part
+    ]).toEqual(['shadcn:select', 'shadcn:select', 'shadcn:switch'])
+    expect(findNode(EDITOR_PAGE, 'bar-device-width-options')?.template).toEqual({
+      rows: { derive: 'editor-bar-view', select: 'widthOptions' },
+      itemKey: 'id'
     })
+    expect(findNode(EDITOR_PAGE, 'bar-mode')?.on?.change?.steps).toEqual([
+      { effect: 'set-select-mode', args: { value: { $event: true } } }
+    ])
   })
 
   it('wraps every bar button in a tooltip', () => {

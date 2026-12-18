@@ -1,44 +1,31 @@
 /**
- * Segment rows of the top bar's mode, snap and device width groups: each button's label, the value
- * its press writes to the UI store, whether it is the active one, and its tooltip.
+ * Choices of the top bar's mode, grid and device width controls: the current value of each, the
+ * options of the two selects, and the tooltip of each select naming its current option.
  */
 import { defineHelper } from '@migaia/part-host'
 import type { studioMessages } from '../messages/studio.ts'
-import {
-  MODE_SEGMENTS,
-  SNAP_SEGMENTS,
-  WIDTH_SEGMENTS,
-  type ISegmentSpec
-} from './bar-segment-specs.ts'
+import { MODE_SEGMENTS, WIDTH_SEGMENTS, type ISegmentSpec } from './bar-segment-specs.ts'
 
 /** Message catalog of one UI locale. */
 type ICatalog = (typeof studioMessages)[keyof typeof studioMessages]
 
-/** Class of every segment button; the active one adds the theme's `ts-on` mark. */
-const SEGMENT_CLASS = 'h-6 rounded-[4px] px-2 text-[11px]'
+/** One select option: the value it writes and its label. */
+type IBarOption = { readonly id: string; readonly label: string }
 
-/** Rows of one segment group with `active` the current value. */
-function segmentRows<T>(specs: readonly ISegmentSpec<T>[], active: T, catalog: ICatalog) {
-  // Bounded: each group is a fixed table of at most three segments.
-  return specs.map((spec) => {
-    /** True for the segment of the current value. */
-    const pressed = spec.value === active
-    return {
-      key: String(spec.value),
-      value: spec.value,
-      label: typeof spec.label === 'string' ? catalog[spec.label] : spec.label.mark,
-      pressed,
-      variant: pressed ? 'secondary' : 'ghost',
-      className: pressed ? `ts-on ${SEGMENT_CLASS}` : SEGMENT_CLASS,
-      tipName: catalog[spec.tipName],
-      tipDescription: catalog[spec.tipDescription],
-      keys: spec.keys,
-      hasKeys: spec.keys !== ''
-    }
-  })
+/** Mode option label: the mode's name and its shortcut key. */
+function modeLabel(spec: ISegmentSpec<boolean>, catalog: ICatalog): string {
+  /** Shown name of the mode. */
+  const name = typeof spec.label === 'string' ? catalog[spec.label] : spec.label.mark
+  return spec.keys === '' ? name : `${name} (${spec.keys})`
 }
 
-/** Mode, snap and device width segment rows of the UI state `ui`. */
+/** Spec of the current value; the first spec when none matches. */
+function currentSpec<T>(specs: readonly ISegmentSpec<T>[], value: T): ISegmentSpec<T> {
+  // Bounded: each spec table is fixed, with at most three entries.
+  return specs.find((spec) => spec.value === value) ?? specs[0]!
+}
+
+/** Mode, grid and device width choices of the UI state `ui`. */
 export function barSegments(
   ui: {
     readonly selectMode: boolean
@@ -47,10 +34,29 @@ export function barSegments(
   },
   catalog: ICatalog
 ) {
+  /** Spec of the current mode. */
+  const mode = currentSpec(MODE_SEGMENTS, ui.selectMode !== false)
+  /** Spec of the current device width. */
+  const width = currentSpec(WIDTH_SEGMENTS, ui.deviceWidth ?? 'desktop')
+  // Bounded: both spec tables are fixed, with at most three entries.
+  const modeOptions: readonly IBarOption[] = MODE_SEGMENTS.map((spec) => ({
+    id: spec.value ? 'select' : 'drag',
+    label: modeLabel(spec, catalog)
+  }))
+  const widthOptions: readonly IBarOption[] = WIDTH_SEGMENTS.map((spec) => ({
+    id: spec.value,
+    label: catalog[spec.tipName]
+  }))
   return {
-    modeSegments: segmentRows(MODE_SEGMENTS, ui.selectMode !== false, catalog),
-    snapSegments: segmentRows(SNAP_SEGMENTS, ui.showGrid !== false, catalog),
-    widthSegments: segmentRows(WIDTH_SEGMENTS, ui.deviceWidth ?? 'desktop', catalog)
+    modeValue: mode.value ? 'select' : 'drag',
+    modeOptions,
+    modeTipName: catalog[mode.tipName],
+    modeTipDescription: catalog[mode.tipDescription],
+    gridOn: ui.showGrid !== false,
+    widthValue: width.value,
+    widthOptions,
+    widthTipName: catalog[width.tipName],
+    widthTipDescription: catalog[width.tipDescription]
   }
 }
 
