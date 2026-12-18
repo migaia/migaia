@@ -144,12 +144,121 @@ class CatalogKv implements ICatalogKv {
   }
 }
 
+/**
+ * Turns on the single SQLite connection. While a transaction owns it the backend refuses every call
+ * made outside that transaction, so such calls wait here. Reads outside a transaction run side by
+ * side; a write outside one owns the connection like a transaction. Exclusive work runs in arrival
+ * order and goes before reads that arrive after it.
+ */
+class ConnectionTurns {
+  /** End of the last queued transaction; undefined when none is running or waiting. */
+  #exclusive: Promise<void> | undefined
+  /** Reads running outside a transaction. */
+  #shared = 0
+  /** Wakes the exclusive work waiting for the running reads to finish. */
+  #drained: (() => void) | undefined
+
+  /** Runs one read outside a transaction. */
+  async shared<T>(run: () => Promise<T>): Promise<T> {
+    while (this.#exclusive !== undefined) await this.#exclusive
+    this.#shared += 1
+    try {
+      return await run()
+    } finally {
+      this.#shared -= 1
+      if (this.#shared === 0) this.#drained?.()
+    }
+  }
+
+  /** Runs one transaction, or one write outside a transaction, alone on the connection. */
+  async exclusive<T>(run: () => Promise<T>): Promise<T> {
+    /** Transaction ahead of this one. */
+    const previous = this.#exclusive
+    /** This transaction's end. */
+    const gate = Promise.withResolvers<void>()
+    this.#exclusive = gate.promise
+    await previous
+    if (this.#shared > 0) {
+      /** Wait for the reads that started before this transaction. */
+      const drained = Promise.withResolvers<void>()
+      this.#drained = drained.resolve
+      await drained.promise
+      this.#drained = undefined
+    }
+    try {
+      return await run()
+    } finally {
+      if (this.#exclusive === gate.promise) this.#exclusive = undefined
+      gate.resolve()
+    }
+  }
+}
+
+/**
+ * The view used outside transactions: reads share the connection, writes own it. A transaction must
+ * use its own view; this one would wait for that transaction to end.
+ */
+class RootKv implements ICatalogKv {
+  /** View over the backend. */
+  readonly #kv: CatalogKv
+  /** Turns on the connection. */
+  readonly #turns: ConnectionTurns
+
+  /** Binds the backend view to the connection's turns. */
+  constructor(kv: CatalogKv, turns: ConnectionTurns) {
+    this.#kv = kv
+    this.#turns = turns
+  }
+
+  /** Reads one record. */
+  json<T>(key: string): Promise<T | undefined> {
+    return this.#turns.shared(() => this.#kv.json<T>(key))
+  }
+
+  /** Writes one record. */
+  put(key: string, value: unknown): Promise<void> {
+    return this.#turns.exclusive(() => this.#kv.put(key, value))
+  }
+
+  /** Deletes one record. */
+  remove(key: string): Promise<void> {
+    return this.#turns.exclusive(() => this.#kv.remove(key))
+  }
+
+  /** Ordered scan, in one turn. */
+  scan<T>(prefix: string, range?: IScanRange): Promise<IScanEntry<T>[]> {
+    return this.#turns.shared(() => this.#kv.scan<T>(prefix, range))
+  }
+
+  /** Deletes below a prefix, in one turn. */
+  removePrefix(prefix: string): Promise<number> {
+    return this.#turns.exclusive(() => this.#kv.removePrefix(prefix))
+  }
+
+  /** Reads bytes. */
+  bytes(key: string): Promise<Uint8Array | null> {
+    return this.#turns.shared(() => this.#kv.bytes(key))
+  }
+
+  /** Writes bytes. */
+  putBytes(key: string, value: Uint8Array): Promise<void> {
+    return this.#turns.exclusive(() => this.#kv.putBytes(key, value))
+  }
+
+  /** Deletes bytes. */
+  removeBytes(key: string): Promise<void> {
+    return this.#turns.exclusive(() => this.#kv.removeBytes(key))
+  }
+}
+
 /** Storage of the catalog: the sqlite backend plus transactions; owned by the server process. */
 export class CatalogStore {
   /** Storage host owning the backend. */
   readonly #host: { dispose(): Promise<unknown> }
   /** Backend store. */
   readonly #store: IBackend
+  /** Turns on the single connection, shared by the root view and transactions. */
+  readonly #turns = new ConnectionTurns()
   /** Root view used outside transactions. */
   readonly #root: ICatalogKv
 
@@ -157,7 +266,7 @@ export class CatalogStore {
   private constructor(host: { dispose(): Promise<unknown> }, store: unknown) {
     this.#host = host
     this.#store = store as IBackend
-    this.#root = new CatalogKv(this.#store)
+    this.#root = new RootKv(new CatalogKv(this.#store), this.#turns)
   }
 
   /** Opens `<dir>/catalog.sqlite`. */
@@ -194,30 +303,27 @@ export class CatalogStore {
     return kv.putBytes(key, value)
   }
 
-  /** FIFO promise chain serializing transactions on the single SQLite connection. */
-  #txChain: Promise<void> = Promise.resolve()
-
   /**
    * Runs work in one storage transaction; every write inside commits or none does. The backend
    * wraps an error thrown by `run` in its own transaction failure; the error `run` threw is the
    * primary error, so it is rethrown unchanged (the backend's wrapper keeps it on `cause`).
    */
   async transaction<T>(run: (tx: ICatalogKv) => Promise<T>): Promise<T> {
-    /** Previous queued transaction slot. */
-    const previous = this.#txChain
-    /** Release gate for the next waiter in `#txChain`. */
-    const gate = Promise.withResolvers<void>()
-    this.#txChain = gate.promise
-    await previous
     /** Error thrown by `run`, when it threw. */
     const thrown: { error?: unknown; set: boolean } = { set: false }
     try {
-      return await this.#store.transaction((scope) => CatalogStore.#runIn(scope, run, thrown))
+      return await this.#turns.exclusive(() => this.#begin(run, thrown))
     } catch (error) {
       throw thrown.set ? thrown.error : error
-    } finally {
-      gate.resolve()
     }
+  }
+
+  /** Opens the backend transaction; `thrown` receives what `run` threw. */
+  #begin<T>(
+    run: (tx: ICatalogKv) => Promise<T>,
+    thrown: { error?: unknown; set: boolean }
+  ): Promise<T> {
+    return this.#store.transaction((scope) => CatalogStore.#runIn(scope, run, thrown))
   }
 
   /** Runs the work on one scope view and remembers what it threw. */
