@@ -3463,7 +3463,7 @@
         "zh": "侧边导航",
         "en": "Side navigation"
       },
-      "description": "Side navigation (星图 rail): rows of `shadcn:nav-item` links and `shadcn:nav-toggle` group rows under small section headings. The current row gets a tinted fill and an accent tick on its edge; group rows turn their chevron when open; nested rows indent without a glyph.",
+      "description": "Side navigation (星图 rail): rows of the `shadcn:nav-row` and `shadcn:nav-group-row` fragments under small section headings. The current row gets a tinted fill and an accent tick on its edge; group rows turn their chevron when open; nested rows indent without a glyph.",
       "path": "plugins/shadcn/./src/styles/side-nav.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/side-nav.ts",
@@ -5314,59 +5314,21 @@
         "en": "Nav item"
       },
       "description": {
-        "zh": "侧边导航的一行链接：图标、名称和可选的数量，并标出当前页面",
-        "en": "One side-navigation link: glyph, name and an optional count; marks the current page."
+        "zh": "导航中一行的链接，内容由子节点组成，并标出当前页面",
+        "en": "Link of one navigation row, filled by its children; marks the current page."
       },
       "path": "packages/part-plugin-shadcn/src/parts/nav-item/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/nav-item/index.tsx",
-        "line": 105,
+        "line": 73,
         "column": 8
       },
       "origin": "plugin",
       "source": "shadcn",
       "material": "ShadcnNavItem",
       "propSpec": {
-        "label": "string",
         "href": "string",
-        "icon": {
-          "type": "string",
-          "options": [
-            "search",
-            "chevrons",
-            "close",
-            "undo",
-            "redo",
-            "info",
-            "plus",
-            "trash",
-            "back",
-            "dashboard",
-            "users",
-            "sliders",
-            "palette",
-            "logic",
-            "layout",
-            "languages",
-            "audit",
-            "settings",
-            "projects",
-            "map",
-            "box",
-            "package",
-            "database",
-            "rocket",
-            "history",
-            "org",
-            "user",
-            "shield",
-            "logout",
-            "open",
-            "panel"
-          ]
-        },
         "current": "boolean",
-        "count": "string",
         "depth": "number",
         "ariaLabel": "string",
         "className": "string",
@@ -5382,56 +5344,19 @@
         "en": "Nav group"
       },
       "description": {
-        "zh": "侧边导航中展开收起一组子项的一行",
-        "en": "A side-navigation row that opens and closes a group of rows."
+        "zh": "导航中展开收起一组子项的按钮，内容由子节点组成",
+        "en": "Button that opens and closes a group of rows, filled by its children."
       },
       "path": "packages/part-plugin-shadcn/src/parts/nav-toggle/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/nav-toggle/index.tsx",
-        "line": 96,
+        "line": 55,
         "column": 8
       },
       "origin": "plugin",
       "source": "shadcn",
       "material": "ShadcnNavToggle",
       "propSpec": {
-        "label": "string",
-        "icon": {
-          "type": "string",
-          "options": [
-            "search",
-            "chevrons",
-            "close",
-            "undo",
-            "redo",
-            "info",
-            "plus",
-            "trash",
-            "back",
-            "dashboard",
-            "users",
-            "sliders",
-            "palette",
-            "logic",
-            "layout",
-            "languages",
-            "audit",
-            "settings",
-            "projects",
-            "map",
-            "box",
-            "package",
-            "database",
-            "rocket",
-            "history",
-            "org",
-            "user",
-            "shield",
-            "logout",
-            "open",
-            "panel"
-          ]
-        },
         "expanded": "boolean",
         "ariaLabel": "string",
         "className": "string",
@@ -7099,6 +7024,7 @@
           "options": [
             "search",
             "chevrons",
+            "chevron-right",
             "close",
             "undo",
             "redo",
@@ -8379,7 +8305,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/icon/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/icon/index.tsx",
-        "line": 76,
+        "line": 77,
         "column": 8
       },
       "origin": "plugin",
@@ -8391,6 +8317,7 @@
           "options": [
             "search",
             "chevrons",
+            "chevron-right",
             "close",
             "undo",
             "redo",
@@ -26540,6 +26467,128 @@
         "line": 136,
         "column": 11,
         "pointer": "/root/children/1/children/0"
+      }
+    },
+    {
+      "key": "fragment:shadcn:nav-group-row",
+      "kind": "fragment",
+      "id": "shadcn:nav-group-row",
+      "path": "plugins/shadcn/./src/fragments/nav-group-row.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/nav-group-row.json",
+        "line": 1,
+        "pointer": "/"
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "node:fragment:shadcn:nav-group-row/nav-group-row-button",
+      "kind": "node",
+      "id": "fragment:shadcn:nav-group-row/nav-group-row-button",
+      "path": "plugins/shadcn/./src/fragments/nav-group-row.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/nav-group-row.json",
+        "line": 10,
+        "column": 3,
+        "pointer": "/root"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:nav-group-row/nav-group-row-icon",
+      "kind": "node",
+      "id": "fragment:shadcn:nav-group-row/nav-group-row-icon",
+      "path": "plugins/shadcn/./src/fragments/nav-group-row.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/nav-group-row.json",
+        "line": 25,
+        "column": 7,
+        "pointer": "/root/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:nav-group-row/nav-group-row-label",
+      "kind": "node",
+      "id": "fragment:shadcn:nav-group-row/nav-group-row-label",
+      "path": "plugins/shadcn/./src/fragments/nav-group-row.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/nav-group-row.json",
+        "line": 35,
+        "column": 7,
+        "pointer": "/root/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:nav-group-row/nav-group-row-chevron",
+      "kind": "node",
+      "id": "fragment:shadcn:nav-group-row/nav-group-row-chevron",
+      "path": "plugins/shadcn/./src/fragments/nav-group-row.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/nav-group-row.json",
+        "line": 46,
+        "column": 7,
+        "pointer": "/root/children/2"
+      }
+    },
+    {
+      "key": "fragment:shadcn:nav-row",
+      "kind": "fragment",
+      "id": "shadcn:nav-row",
+      "path": "plugins/shadcn/./src/fragments/nav-row.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/nav-row.json",
+        "line": 1,
+        "pointer": "/"
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "node:fragment:shadcn:nav-row/nav-row-link",
+      "kind": "node",
+      "id": "fragment:shadcn:nav-row/nav-row-link",
+      "path": "plugins/shadcn/./src/fragments/nav-row.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/nav-row.json",
+        "line": 13,
+        "column": 3,
+        "pointer": "/root"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:nav-row/nav-row-icon",
+      "kind": "node",
+      "id": "fragment:shadcn:nav-row/nav-row-icon",
+      "path": "plugins/shadcn/./src/fragments/nav-row.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/nav-row.json",
+        "line": 34,
+        "column": 7,
+        "pointer": "/root/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:nav-row/nav-row-label",
+      "kind": "node",
+      "id": "fragment:shadcn:nav-row/nav-row-label",
+      "path": "plugins/shadcn/./src/fragments/nav-row.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/nav-row.json",
+        "line": 44,
+        "column": 7,
+        "pointer": "/root/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:nav-row/nav-row-count",
+      "kind": "node",
+      "id": "fragment:shadcn:nav-row/nav-row-count",
+      "path": "plugins/shadcn/./src/fragments/nav-row.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/nav-row.json",
+        "line": 55,
+        "column": 7,
+        "pointer": "/root/children/2"
       }
     },
     {
@@ -46516,6 +46565,86 @@
       "from": "node:fragment:shadcn:multi-select/multi-select-summary-badge",
       "to": "part:shadcn:badge",
       "type": "instance-of"
+    },
+    {
+      "from": "fragment:shadcn:nav-group-row",
+      "to": "node:fragment:shadcn:nav-group-row/nav-group-row-button",
+      "type": "contains"
+    },
+    {
+      "from": "node:fragment:shadcn:nav-group-row/nav-group-row-button",
+      "to": "part:shadcn:nav-toggle",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:nav-group-row/nav-group-row-icon",
+      "to": "part:shadcn:icon",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:nav-group-row/nav-group-row-icon",
+      "to": "style:shadcn:side-nav",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:shadcn:nav-group-row/nav-group-row-label",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:nav-group-row/nav-group-row-label",
+      "to": "style:shadcn:side-nav",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:shadcn:nav-group-row/nav-group-row-chevron",
+      "to": "part:shadcn:icon",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:nav-group-row/nav-group-row-chevron",
+      "to": "style:shadcn:side-nav",
+      "type": "styled-by"
+    },
+    {
+      "from": "fragment:shadcn:nav-row",
+      "to": "node:fragment:shadcn:nav-row/nav-row-link",
+      "type": "contains"
+    },
+    {
+      "from": "node:fragment:shadcn:nav-row/nav-row-link",
+      "to": "part:shadcn:nav-item",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:nav-row/nav-row-icon",
+      "to": "part:shadcn:icon",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:nav-row/nav-row-icon",
+      "to": "style:shadcn:side-nav",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:shadcn:nav-row/nav-row-label",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:nav-row/nav-row-label",
+      "to": "style:shadcn:side-nav",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:shadcn:nav-row/nav-row-count",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:nav-row/nav-row-count",
+      "to": "style:shadcn:side-nav",
+      "type": "styled-by"
     },
     {
       "from": "fragment:shadcn:download-button",
