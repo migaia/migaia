@@ -27,6 +27,7 @@ export const ACCOUNT_ERROR_KEYS: Readonly<Record<string, IConsoleMessageKey>> = 
   LINK_CODE_EXPIRED: 'err.tokenInvalid',
   LINK_CODE_CONSUMED: 'err.linkCodeConsumed',
   TENANT_NOT_EMPTY: 'err.tenantNotEmpty',
+  WORKSPACE_NOT_EMPTY: 'err.workspaceNotEmpty',
   TENANT_PERSONAL: 'err.tenantPersonal',
   WORKSPACE_EXISTS: 'err.workspaceExists',
   SCOPE_NOT_FOUND: 'err.scopeNotFound',

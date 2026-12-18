@@ -166,8 +166,8 @@ describe('quick access to materials', () => {
 describe('workspace table', () => {
   it('lists every workspace with its project count and address', () => {
     expect(overview().workspaceRows).toEqual([
-      { id: 'web', title: 'Web', projectCount: '2', href: '/t/acme/w/web' },
-      { id: 'ops', title: 'Ops', projectCount: '0', href: '/t/acme/w/ops' }
+      { id: 'web', title: 'Web', projectCount: '2', canDelete: false, href: '/t/acme/w/web' },
+      { id: 'ops', title: 'Ops', projectCount: '0', canDelete: false, href: '/t/acme/w/ops' }
     ])
   })
 

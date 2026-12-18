@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest'
 import { computeHomeView } from '../metadata/derives/home-view.ts'
 import { runDeleteWorkspace } from '../metadata/effects/delete-workspace.ts'
 import { runOpenWorkspaceDelete } from '../metadata/effects/open-workspace-delete.ts'
+import { resolveAuditVerbKey } from '../metadata/helpers/audit-verbs.ts'
 import { tConsole } from '../metadata/messages/console.ts'
 
 /** Store handle over a plain record. */
@@ -99,6 +100,15 @@ describe('delete workspace', () => {
     })
     expect(ui.workspaceDeleteOpen).toBe(true)
     expect(ui.workspaceDeleteError).toBe(tConsole('en', 'err.workspaceNotEmpty'))
+  })
+
+  it('reads as a deletion in recent activity', () => {
+    /** Chinese wording of one audit command. */
+    const verb = (command: string, project: boolean) =>
+      tConsole('zh', resolveAuditVerbKey(command, project))
+    expect(verb('org.deleteWorkspace', false)).toBe('删除了工作空间')
+    expect(verb('org.updateWorkspace', false)).toBe('更新了工作空间')
+    expect(verb('org.deleteProject', true)).toBe('删除了项目')
   })
 
   it('has a named delete icon in the workspace row and a dialog submitting the delete', () => {

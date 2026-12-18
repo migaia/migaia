@@ -7,9 +7,12 @@ import {
   run_navigate_demo,
   run_navigate,
   useDerive_shell_view,
+  run_open_workspace_delete,
   run_open_governance_kind,
   store_ui,
   type IState_ui,
+  run_close_dialog,
+  run_delete_workspace,
   run_toggle_activity,
   createStore_forms,
   StoreContext_forms
@@ -30,11 +33,24 @@ import { ShadcnDropdownMenuTrigger as Part_shadcn_dropdown_menu_trigger } from '
 import { ShadcnDropdownMenuItem as Part_shadcn_dropdown_menu_item } from '@migaia/part-plugin-shadcn/parts/dropdown-menu-item'
 import { ShadcnDropdownMenuContent as Part_shadcn_dropdown_menu_content } from '@migaia/part-plugin-shadcn/parts/dropdown-menu-content'
 import { ShadcnDropdownMenu as Part_shadcn_dropdown_menu } from '@migaia/part-plugin-shadcn/parts/dropdown-menu'
+import { ShadcnDialogTitle as Part_shadcn_dialog_title } from '@migaia/part-plugin-shadcn/parts/dialog-title'
+import { ShadcnDialogDescription as Part_shadcn_dialog_description } from '@migaia/part-plugin-shadcn/parts/dialog-description'
+import { ShadcnDialogHeader as Part_shadcn_dialog_header } from '@migaia/part-plugin-shadcn/parts/dialog-header'
+import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
+import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
+import { ShadcnDialogContent as Part_shadcn_dialog_content } from '@migaia/part-plugin-shadcn/parts/dialog-content'
+import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/parts/dialog'
 import { ShadcnTooltipTrigger as Part_shadcn_tooltip_trigger } from '@migaia/part-plugin-shadcn/parts/tooltip-trigger'
 import { ShadcnTooltipContent as Part_shadcn_tooltip_content } from '@migaia/part-plugin-shadcn/parts/tooltip-content'
 import { ShadcnTooltip as Part_shadcn_tooltip } from '@migaia/part-plugin-shadcn/parts/tooltip'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
+const sel_ui_workspaceDeleteId = (s: IState_ui) => s.workspaceDeleteId
+const sel_ui_workspaceDeleteConfirm = (s: IState_ui) => s.workspaceDeleteConfirm
+const sel_ui_workspaceDeleteConfirmError = (s: IState_ui) => s.workspaceDeleteConfirmError
+const sel_ui_workspaceDeleting = (s: IState_ui) => s.workspaceDeleting
+const sel_ui_workspaceDeleteError = (s: IState_ui) => s.workspaceDeleteError
+const sel_ui_workspaceDeleteOpen = (s: IState_ui) => s.workspaceDeleteOpen
 const sel_ui_activityCollapsed = (s: IState_ui) => s.activityCollapsed
 
 /** Node "tenant-title" · part shadcn:heading · pages/tenants.json */
@@ -241,6 +257,14 @@ const Node_tenant_ws_h_projects = memo(function Node_tenant_ws_h_projects() {
   )
 })
 
+/** Node "tenant-ws-h-actions" · part shadcn:table-head · pages/tenants.json */
+const Node_tenant_ws_h_actions = memo(function Node_tenant_ws_h_actions() {
+  const t = useT(i18n)
+  const attr_aria_label = t('console:workspace.delete')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  return <Part_shadcn_table_head attrs={attrs} className={'w-14'} />
+})
+
 /** Node "tenant-ws-table-head-row" · part shadcn:table-row · pages/tenants.json */
 const Node_tenant_ws_table_head_row = memo(function Node_tenant_ws_table_head_row() {
   return (
@@ -248,6 +272,7 @@ const Node_tenant_ws_table_head_row = memo(function Node_tenant_ws_table_head_ro
       <Node_tenant_ws_h_title />
       <Node_tenant_ws_h_id />
       <Node_tenant_ws_h_projects />
+      <Node_tenant_ws_h_actions />
     </Part_shadcn_table_row>
   )
 })
@@ -442,6 +467,68 @@ const Node_tenant_ws_c_projects = memo(function Node_tenant_ws_c_projects(nodePr
   )
 })
 
+/** Node "tenant-ws-delete" · part shadcn:button · pages/tenants.json */
+const Node_tenant_ws_delete = memo(function Node_tenant_ws_delete(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const attr_aria_label = t('console:workspace.delete')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_open_workspace_delete({ value: (item as any)?.['id'] })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  if (!(item as any)?.['canDelete']) return null
+  return (
+    <Part_shadcn_button
+      variant={'ghost'}
+      size={'icon-sm'}
+      icon={'trash'}
+      title={t('console:workspace.delete')}
+      testId={'tenant-ws-delete'}
+      attrs={attrs}
+      className={'ts-quick ts-quick-danger'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "tenant-ws-c-actions" · part shadcn:table-cell · pages/tenants.json */
+const Node_tenant_ws_c_actions = memo(function Node_tenant_ws_c_actions(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_table_cell align={'right'}>
+      <Node_tenant_ws_delete item={item} itemIndex={itemIndex} />
+    </Part_shadcn_table_cell>
+  )
+})
+
 /** Node "tenant-ws-row" · part shadcn:table-row · pages/tenants.json */
 const Node_tenant_ws_row = memo(function Node_tenant_ws_row(nodeProps: {
   readonly item: any
@@ -455,6 +542,7 @@ const Node_tenant_ws_row = memo(function Node_tenant_ws_row(nodeProps: {
       <Node_tenant_ws_c_title item={item} itemIndex={itemIndex} />
       <Node_tenant_ws_c_id item={item} itemIndex={itemIndex} />
       <Node_tenant_ws_c_projects item={item} itemIndex={itemIndex} />
+      <Node_tenant_ws_c_actions item={item} itemIndex={itemIndex} />
     </Part_shadcn_table_row>
   )
 })
@@ -1341,6 +1429,236 @@ const Node_org_matrix_section = memo(function Node_org_matrix_section() {
   )
 })
 
+/** Node "workspace-delete-dialog-title" · part shadcn:dialog-title · pages/tenants.json */
+const Node_workspace_delete_dialog_title = memo(function Node_workspace_delete_dialog_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_dialog_title text={t('console:workspace.deleteTitle')} />
+})
+
+/** Node "workspace-delete-dialog-description" · part shadcn:dialog-description · pages/tenants.json */
+const Node_workspace_delete_dialog_description = memo(
+  function Node_workspace_delete_dialog_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_dialog_description text={t('console:workspace.deleteDesc')} />
+  }
+)
+
+/** Node "workspace-delete-dialog-header" · part shadcn:dialog-header · pages/tenants.json */
+const Node_workspace_delete_dialog_header = memo(function Node_workspace_delete_dialog_header() {
+  return (
+    <Part_shadcn_dialog_header className={'ts-dialog-h'}>
+      <Node_workspace_delete_dialog_title />
+      <Node_workspace_delete_dialog_description />
+    </Part_shadcn_dialog_header>
+  )
+})
+
+/** Node "workspace-delete-target" · part shadcn:text · pages/tenants.json */
+const Node_workspace_delete_target = memo(function Node_workspace_delete_target() {
+  const bind_text = useSelect(store_ui, sel_ui_workspaceDeleteId)
+  return <Part_shadcn_text variant={'inherit'} text={bind_text} className={'ts-mono'} />
+})
+
+/** Node "workspace-delete-confirm-field" · part console-auth-field · pages/tenants.json */
+const Node_workspace_delete_confirm_field = memo(function Node_workspace_delete_confirm_field() {
+  const t = useT(i18n)
+  const bind_value = useSelect(store_ui, sel_ui_workspaceDeleteConfirm)
+  const bind_error = useSelect(store_ui, sel_ui_workspaceDeleteConfirmError)
+  const bind_disabled = useSelect(store_ui, sel_ui_workspaceDeleting)
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('workspaceDeleteConfirm', detail)
+      store_ui.setField('workspaceDeleteConfirmError', '')
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_console_auth_field
+      fieldId={'workspace-delete-confirm'}
+      label={t('console:workspace.deleteConfirmLabel')}
+      help={t('console:workspace.deleteConfirmHelp')}
+      required={true}
+      autoFocus={true}
+      value={bind_value}
+      error={bind_error}
+      disabled={bind_disabled}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "workspace-delete-error-lead" · part shadcn:text · pages/tenants.json */
+const Node_workspace_delete_error_lead = memo(function Node_workspace_delete_error_lead() {
+  const t = useT(i18n)
+  return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
+})
+
+/** Node "workspace-delete-error-message" · part shadcn:text · pages/tenants.json */
+const Node_workspace_delete_error_message = memo(function Node_workspace_delete_error_message() {
+  const bind_text = useSelect(store_ui, sel_ui_workspaceDeleteError)
+  return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+})
+
+const ATTRS_workspace_delete_error = { role: 'alert' } as const
+/** Node "workspace-delete-error" · part shadcn:stack · pages/tenants.json */
+const Node_workspace_delete_error = memo(function Node_workspace_delete_error() {
+  const cond_0 = useSelect(store_ui, sel_ui_workspaceDeleteError)
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      gap={'3'}
+      align={'start'}
+      attrs={ATTRS_workspace_delete_error}
+      className={'ts-alert'}
+    >
+      <Node_workspace_delete_error_lead />
+      <Node_workspace_delete_error_message />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "workspace-delete-cancel" · part console-action-btn · pages/tenants.json */
+const Node_workspace_delete_cancel = memo(function Node_workspace_delete_cancel() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const genRef_press = useRef(0)
+  const onPress = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_press.current
+    try {
+      await run_close_dialog({ dialog: 'workspaceDeleteOpen' })
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_console_action_btn
+      label={t('console:delivery.cancel')}
+      variant={'ghost'}
+      type={'button'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "workspace-delete-submit" · part console-action-btn · pages/tenants.json */
+const Node_workspace_delete_submit = memo(function Node_workspace_delete_submit() {
+  const t = useT(i18n)
+  const bind_disabled = useSelect(store_ui, sel_ui_workspaceDeleting)
+  const bind_ariaBusy = useSelect(store_ui, sel_ui_workspaceDeleting)
+  return (
+    <Part_console_action_btn
+      label={t('console:workspace.deleteSubmit')}
+      variant={'danger'}
+      type={'submit'}
+      testId={'workspace-delete-submit'}
+      disabled={bind_disabled}
+      ariaBusy={bind_ariaBusy}
+    />
+  )
+})
+
+/** Node "workspace-delete-actions" · part shadcn:stack · pages/tenants.json */
+const Node_workspace_delete_actions = memo(function Node_workspace_delete_actions() {
+  return (
+    <Part_shadcn_stack direction={'row'} gap={'2'} justify={'end'} className={'ts-dialog-f'}>
+      <Node_workspace_delete_cancel />
+      <Node_workspace_delete_submit />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "workspace-delete-form" · part console-form-box · pages/tenants.json */
+const Node_workspace_delete_form = memo(function Node_workspace_delete_form() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const attr_aria_label = t('console:workspace.deleteTitle')
+  const attrs = useMemo(() => ({ role: 'form', 'aria-label': attr_aria_label }), [attr_aria_label])
+  const genRef_submit = useRef(0)
+  const onSubmit = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_submit.current
+    try {
+      await run_delete_workspace(detail)
+      if (!mountedRef.current || genRef_submit.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_submit.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_console_form_box attrs={attrs} className={'ts-form'} onSubmit={onSubmit}>
+      <Node_workspace_delete_target />
+      <Node_workspace_delete_confirm_field />
+      <Node_workspace_delete_error />
+      <Node_workspace_delete_actions />
+    </Part_console_form_box>
+  )
+})
+
+/** Node "workspace-delete-dialog-body" · part shadcn:stack · pages/tenants.json */
+const Node_workspace_delete_dialog_body = memo(function Node_workspace_delete_dialog_body() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
+      <Node_workspace_delete_form />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "workspace-delete-dialog-content" · part shadcn:dialog-content · pages/tenants.json */
+const Node_workspace_delete_dialog_content = memo(function Node_workspace_delete_dialog_content() {
+  return (
+    <Part_shadcn_dialog_content className={'ts-dialog ts-dialog-sm'}>
+      <Node_workspace_delete_dialog_header />
+      <Node_workspace_delete_dialog_body />
+    </Part_shadcn_dialog_content>
+  )
+})
+
+/** Node "workspace-delete-dialog" · part shadcn:dialog · pages/tenants.json */
+const Node_workspace_delete_dialog = memo(function Node_workspace_delete_dialog() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const cond_0 = useSelect(store_ui, sel_ui_workspaceDeleteOpen)
+  const bind_open = useSelect(store_ui, sel_ui_workspaceDeleteOpen)
+  const genRef_openChange = useRef(0)
+  const onOpenChange = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_openChange.current
+    try {
+      await run_close_dialog({ dialog: 'workspaceDeleteOpen' })
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
+      <Node_workspace_delete_dialog_content />
+    </Part_shadcn_dialog>
+  )
+})
+
 /** Node "tenant-primary-col" · part shadcn:stack · pages/tenants.json */
 const Node_tenant_primary_col = memo(function Node_tenant_primary_col() {
   return (
@@ -1348,6 +1666,7 @@ const Node_tenant_primary_col = memo(function Node_tenant_primary_col() {
       <Node_tenant_hero />
       <Node_tenant_workspaces_panel />
       <Node_org_matrix_section />
+      <Node_workspace_delete_dialog />
     </Part_shadcn_stack>
   )
 })

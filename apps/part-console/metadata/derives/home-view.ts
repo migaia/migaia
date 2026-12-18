@@ -50,7 +50,8 @@ export function computeHomeView(stores: {
     .filter((w) => typeof w.id === 'string' && w.id !== '')
     .map((w) => ({
       id: String(w.id),
-      title: typeof w.title === 'string' && w.title.trim() !== '' ? w.title.trim() : String(w.id)
+      title: typeof w.title === 'string' && w.title.trim() !== '' ? w.title.trim() : String(w.id),
+      canAdmin: (w.can as { readonly admin?: unknown } | undefined)?.admin === true
     }))
   const projects = rawProj
     .filter((p) => typeof p.id === 'string' && p.id !== '')
@@ -124,7 +125,7 @@ export function computeHomeView(stores: {
     matrixRows: matrix.rows,
     previewWsSlug,
     effectiveTenantName,
-    workspaceRows: buildWorkspaceRows(workspaces, projects, tenant)
+    workspaceRows: buildWorkspaceRows(workspaces, projects, tenant, canWrite)
   }
 }
 

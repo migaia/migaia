@@ -75,6 +75,7 @@ export const IDEMPOTENT_COMMANDS: ReadonlySet<string> = new Set([
   'org.grant',
   'org.revoke',
   'org.createWorkspace',
+  'org.updateWorkspace',
   'org.createProject',
   'org.updateProject',
   'org.archiveProject',

@@ -2,13 +2,18 @@
 import { defineHelper } from '@migaia/part-host'
 
 /**
- * One row per workspace with its address and project count; `projects` holds the projects of every
- * workspace.
+ * One row per workspace with its address, project count and whether the reader may delete it;
+ * `projects` holds the projects of every workspace.
  */
 export function buildWorkspaceRows(
-  workspaces: readonly { readonly id: string; readonly title: string }[],
+  workspaces: readonly {
+    readonly id: string
+    readonly title: string
+    readonly canAdmin?: boolean
+  }[],
   projects: readonly { readonly workspace: string }[],
-  tenant: string
+  tenant: string,
+  canWrite: boolean
 ) {
   /** Project count per workspace id. */
   const counts = new Map<string, number>()
@@ -17,6 +22,7 @@ export function buildWorkspaceRows(
     id: ws.id,
     title: ws.title,
     projectCount: String(counts.get(ws.id) ?? 0),
+    canDelete: canWrite && ws.canAdmin === true,
     href: `/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(ws.id)}`
   }))
 }

@@ -1815,6 +1815,13 @@
   padding: var(--s4) var(--s6);
   border-top: 1px solid var(--line-soft);
 }
+/* A footer that belongs to a form sits inside the padded body, so it reaches out to the panel edges. */
+.ts-dialog-b .ts-dialog-f:not(.ts-dialog-sticky-foot) {
+  margin: 0 calc(-1 * var(--s6)) calc(-1 * var(--s6));
+}
+.ts-dialog.ts-dialog-lg .ts-dialog-b .ts-dialog-f:not(.ts-dialog-sticky-foot) {
+  margin-inline: calc(-1 * var(--s8));
+}
 .ts-swatch {
   width: 18px;
   height: 18px;
@@ -2889,4 +2896,7 @@
 .ts-event-node {
   width: 32px;
   height: 32px;
+}
+.ts-quick-danger:hover {
+  color: var(--danger);
 }

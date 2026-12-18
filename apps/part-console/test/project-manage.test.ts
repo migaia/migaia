@@ -347,7 +347,8 @@ describe('organization overview workspace table', () => {
         { id: 'lab', title: 'Lab' }
       ],
       [{ workspace: 'shop' }, { workspace: 'ops' }, { workspace: 'shop' }],
-      'acme'
+      'acme',
+      true
     )
     expect(rows.map((row) => [row.id, row.projectCount])).toEqual([
       ['shop', '2'],

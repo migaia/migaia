@@ -113,6 +113,18 @@ export const initialUi = {
   assetDeleting: false,
   /** Organization name typed in the delete-organization dialog. */
   tenantDeleteName: '',
+  /** True while the delete dialog of a workspace is open. */
+  workspaceDeleteOpen: false,
+  /** Workspace the dialog is about. */
+  workspaceDeleteId: '',
+  /** Workspace id typed to confirm the delete. */
+  workspaceDeleteConfirm: '',
+  /** Field error of that typed id. */
+  workspaceDeleteConfirmError: '',
+  /** Failure shown inside the dialog. */
+  workspaceDeleteError: '',
+  /** True while the delete request runs. */
+  workspaceDeleting: false,
   /** Field error of the typed organization name. */
   tenantDeleteNameError: '',
   /** Failure of the delete shown inside its dialog. */

@@ -80,12 +80,14 @@ import { computeSessionSummary as compute_session_summary } from '../../metadata
 import { runAuthSignup as effect_auth_signup } from '../../metadata/effects/auth-signup.ts'
 import { runNavigateDemo as effect_navigate_demo } from '../../metadata/effects/navigate-demo.ts'
 import { runNavigate as effect_navigate } from '../../metadata/effects/navigate.ts'
+import { runOpenWorkspaceDelete as effect_open_workspace_delete } from '../../metadata/effects/open-workspace-delete.ts'
 import { runOpenGovernanceKind as effect_open_governance_kind } from '../../metadata/effects/open-governance-kind.ts'
+import { runCloseDialog as effect_close_dialog } from '../../metadata/effects/close-dialog.ts'
+import { runDeleteWorkspace as effect_delete_workspace } from '../../metadata/effects/delete-workspace.ts'
 import { runToggleActivity as effect_toggle_activity } from '../../metadata/effects/toggle-activity.ts'
 import { runOpenEditor as effect_open_editor } from '../../metadata/effects/open-editor.ts'
 import { runProjectOpenManage as effect_project_open_manage } from '../../metadata/effects/project-open-manage.ts'
 import { runProjectRestore as effect_project_restore } from '../../metadata/effects/project-restore.ts'
-import { runCloseDialog as effect_close_dialog } from '../../metadata/effects/close-dialog.ts'
 import { runProjectArchive as effect_project_archive } from '../../metadata/effects/project-archive.ts'
 import { runProjectDelete as effect_project_delete } from '../../metadata/effects/project-delete.ts'
 import { runSelectTenant as effect_select_tenant } from '../../metadata/effects/select-tenant.ts'
@@ -1406,11 +1408,38 @@ export const run_navigate = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
+export const run_open_workspace_delete = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_open_workspace_delete({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
 export const run_open_governance_kind = (detail?: unknown, signal?: AbortSignal) => {
   return effect_open_governance_kind({
     detail: detail as never,
     stores: { session: store_session, ui: store_ui },
     resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_close_dialog = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_close_dialog({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_delete_workspace = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_delete_workspace({
+    detail: detail as never,
+    stores: { session: store_session, ui: store_ui },
+    resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal
   })
@@ -1447,15 +1476,6 @@ export const run_project_restore = (detail?: unknown, signal?: AbortSignal) => {
     detail: detail as never,
     stores: { session: store_session },
     resources: { catalog: resource_catalog } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_close_dialog = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_close_dialog({
-    detail: detail as never,
-    stores: { ui: store_ui },
-    resources: {} as never,
     raise: raiseAppError,
     signal
   })
