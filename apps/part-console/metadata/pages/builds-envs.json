@@ -101,8 +101,8 @@
                 },
                 "bind": {
                   "disabled": {
-                    "derive": "builds-audit-view",
-                    "select": "noSucceededBuild"
+                    "derive": "release-gate-view",
+                    "select": "cannotPromote"
                   }
                 }
               },
@@ -169,6 +169,11 @@
         "id": "builds-pipeline",
         "part": "",
         "fragment": "builds-pipeline"
+      },
+      {
+        "id": "release-gate-panel",
+        "part": "",
+        "fragment": "release-gate-panel"
       },
       {
         "id": "builds-loading-shimmer",
@@ -315,6 +320,11 @@
           "store": "ui",
           "select": "buildLogOpen"
         }
+      },
+      {
+        "id": "release-approval-dialog",
+        "part": "",
+        "fragment": "release-approval-dialog"
       }
     ],
     "data": {

@@ -1,0 +1,205 @@
+{
+  "id": "release-gate-panel",
+  "title": {
+    "zh": "发布拦截原因",
+    "en": "What holds the release back"
+  },
+  "root": {
+    "id": "release-gate-panel",
+    "part": "shadcn:stack",
+    "props": {
+      "gap": "3"
+    },
+    "className": "ts-panel",
+    "when": {
+      "derive": "release-gate-view",
+      "select": "isShown"
+    },
+    "data": {
+      "testid": "release-gate"
+    },
+    "children": [
+      {
+        "id": "release-gate-head",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "row",
+          "gap": "3",
+          "align": "center",
+          "justify": "between"
+        },
+        "children": [
+          {
+            "id": "release-gate-title",
+            "part": "shadcn:heading",
+            "className": "ts-sec-title",
+            "props": {
+              "level": "2"
+            },
+            "bind": {
+              "text": {
+                "derive": "release-gate-view",
+                "select": "title"
+              }
+            }
+          },
+          {
+            "id": "release-gate-actions",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "row",
+              "gap": "2"
+            },
+            "className": "ts-actions",
+            "children": [
+              {
+                "id": "release-request-btn",
+                "part": "console-action-btn",
+                "when": {
+                  "derive": "release-gate-view",
+                  "select": "canRequest"
+                },
+                "props": {
+                  "label": {
+                    "$t": "console:policy.requestBtn"
+                  },
+                  "variant": "default",
+                  "testId": "release-request-btn"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "approval-open",
+                        "args": {
+                          "mode": "request"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "release-reject-btn",
+                "part": "console-action-btn",
+                "when": {
+                  "derive": "release-gate-view",
+                  "select": "canDecide"
+                },
+                "props": {
+                  "label": {
+                    "$t": "console:policy.rejectBtn"
+                  },
+                  "variant": "ghost",
+                  "testId": "release-reject-btn"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "approval-open",
+                        "args": {
+                          "mode": "reject"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "release-approve-btn",
+                "part": "console-action-btn",
+                "when": {
+                  "derive": "release-gate-view",
+                  "select": "canDecide"
+                },
+                "props": {
+                  "label": {
+                    "$t": "console:policy.approveBtn"
+                  },
+                  "variant": "default",
+                  "testId": "release-approve-btn"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "approval-open",
+                        "args": {
+                          "mode": "approve"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "release-gate-reasons",
+        "part": "shadcn:stack",
+        "props": {
+          "gap": "2"
+        },
+        "template": {
+          "rows": {
+            "derive": "release-gate-view",
+            "select": "reasons"
+          },
+          "itemKey": "id"
+        },
+        "children": [
+          {
+            "id": "release-gate-reason",
+            "part": "shadcn:stack",
+            "props": {
+              "gap": "0"
+            },
+            "children": [
+              {
+                "id": "release-gate-reason-text",
+                "part": "shadcn:text",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$item": "text"
+                  }
+                }
+              },
+              {
+                "id": "release-gate-reason-policy",
+                "part": "shadcn:text",
+                "className": "ts-help",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$item": "policy"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "release-gate-approval",
+        "part": "shadcn:text",
+        "props": {
+          "variant": "inherit"
+        },
+        "when": {
+          "derive": "release-gate-view",
+          "select": "approvalLine"
+        },
+        "bind": {
+          "text": {
+            "derive": "release-gate-view",
+            "select": "approvalLine"
+          }
+        }
+      }
+    ]
+  }
+}

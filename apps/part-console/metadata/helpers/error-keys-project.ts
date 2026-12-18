@@ -24,6 +24,7 @@ export const PROJECT_ERROR_KEYS: Readonly<Record<string, IConsoleMessageKey>> = 
   MATERIAL_EXISTS: 'err.materialExists',
   MANIFEST_MISSING: 'err.manifestMissing',
   PUBLISH_REJECTED: 'err.publishRejected',
+  POLICY_REFUSED: 'err.policyRefused',
   RULE_LOCKED: 'err.ruleLocked',
   RESOURCE_IMPORT_REJECTED: 'err.resourceImportRejected',
   ASSET_TYPE_UNSUPPORTED: 'err.assetTypeUnsupported',

@@ -18,6 +18,9 @@ export type { IConsoleSyncFetchers, IConsoleSyncReader, IConsoleSyncStore }
 /** Session fields (a fixed set of two) holding the outcome of the last action: toast and banner. */
 const OUTCOME_KEYS = ['statusMessage', 'errorMessage'] as const
 
+/** Pages that edit policies: an organization's or a workspace's materials. */
+const GOVERNANCE_PAGE = /\/governance$/
+
 /** Dialog error fields (a fixed set of three) a page change clears. */
 const DIALOG_ERROR_KEYS = ['dialogError', 'dialogNameError', 'dialogSlugError'] as const
 
@@ -75,6 +78,7 @@ export function runConsoleRouteSync(
   }
   // Only the presets page and the create pages name plugins, so other pages do not ask for them.
   if (/\/(?:presets|new)$/.test(p)) void readers.presetPlugins?.refetch()
+  if (GOVERNANCE_PAGE.test(p)) void readers.policyOptions?.refetch()
   if (coords.workspace !== '') {
     void checkWorkspace(coords, p, stores.catalog, fetchers)
     void readers.materials?.refetch()

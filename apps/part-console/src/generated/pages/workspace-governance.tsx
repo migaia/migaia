@@ -15,6 +15,8 @@ import {
   run_confirm_open,
   useDerive_governance_editor_view,
   run_gov_edit_structured_text,
+  run_policy_toggle,
+  useDerive_policy_form_view,
   run_close_dialog,
   run_gov_save_asset,
   run_gov_confirm_ship
@@ -43,6 +45,7 @@ import { ShadcnCellInput as Part_shadcn_cell_input } from '@migaia/part-plugin-s
 import { ShadcnTableBody as Part_shadcn_table_body } from '@migaia/part-plugin-shadcn/parts/table-body'
 import { ShadcnTable as Part_shadcn_table } from '@migaia/part-plugin-shadcn/parts/table'
 import { ConsoleThemePreview as Part_console_theme_preview } from '../../../metadata/parts/console-theme-preview.tsx'
+import { ShadcnCheckbox as Part_shadcn_checkbox } from '@migaia/part-plugin-shadcn/parts/checkbox'
 import { ShadcnSwitch as Part_shadcn_switch } from '@migaia/part-plugin-shadcn/parts/switch'
 import { ConsoleCodeEditor as Part_console_code_editor } from '../../../metadata/parts/console-code-editor.tsx'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
@@ -1945,6 +1948,647 @@ const Node_workspace_governance_body_ref__governance_editor_dialog__gov_structur
 
 /**
  * Node
+ * "workspace-governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-policy-form__gov-policy-unknown__gov-policy-unknown-lead"
+ * · part shadcn:text · pages/workspace-governance.json
+ */
+const Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_unknown__gov_policy_unknown_lead =
+  memo(
+    function Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_unknown__gov_policy_unknown_lead() {
+      const t = useT(i18n)
+      return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
+    }
+  )
+
+/**
+ * Node
+ * "workspace-governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-policy-form__gov-policy-unknown__gov-policy-unknown-text"
+ * · part shadcn:text · pages/workspace-governance.json
+ */
+const Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_unknown__gov_policy_unknown_text =
+  memo(
+    function Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_unknown__gov_policy_unknown_text() {
+      const t = useT(i18n)
+      return <Part_shadcn_text variant={'inherit'} text={t('console:policy.unknownNote')} />
+    }
+  )
+
+const ATTRS_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_unknown__gov_policy_unknown_alert =
+  { role: 'alert' } as const
+/**
+ * Node
+ * "workspace-governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-policy-form__gov-policy-unknown__gov-policy-unknown-alert"
+ * · part shadcn:stack · pages/workspace-governance.json
+ */
+const Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_unknown__gov_policy_unknown_alert =
+  memo(
+    function Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_unknown__gov_policy_unknown_alert() {
+      return (
+        <Part_shadcn_stack
+          direction={'row'}
+          gap={'3'}
+          align={'start'}
+          attrs={
+            ATTRS_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_unknown__gov_policy_unknown_alert
+          }
+          className={'ts-alert'}
+        >
+          <Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_unknown__gov_policy_unknown_lead />
+          <Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_unknown__gov_policy_unknown_text />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "workspace-governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-policy-form__gov-policy-unknown__gov-policy-unknown-id"
+ * · part shadcn:text · pages/workspace-governance.json
+ */
+const Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_unknown__gov_policy_unknown_id =
+  memo(
+    function Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_unknown__gov_policy_unknown_id(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_text
+          variant={'inherit'}
+          text={(item as any)?.['id'] as any}
+          className={'ts-mono'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "workspace-governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-policy-form__gov-policy-unknown__gov-policy-unknown-remove"
+ * · part console-action-btn · pages/workspace-governance.json
+ */
+const Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_unknown__gov_policy_unknown_remove =
+  memo(
+    function Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_unknown__gov_policy_unknown_remove(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const t = useT(i18n)
+      const mountedRef = useRef(true)
+      useEffect(() => {
+        mountedRef.current = true
+        return () => {
+          mountedRef.current = false
+        }
+      }, [])
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const genRef_press = useRef(0)
+      const onPress = useCallback(
+        async (_detail?: unknown) => {
+          const __gen = ++genRef_press.current
+          try {
+            await run_policy_toggle({
+              field: (item as any)?.['field'],
+              value: (item as any)?.['id'],
+              checked: false
+            })
+            if (!mountedRef.current || genRef_press.current !== __gen) return
+          } catch (__unhandled) {
+            if (!mountedRef.current || genRef_press.current !== __gen) return
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [item, itemIndex]
+      )
+      return (
+        <Part_console_action_btn
+          label={t('console:policy.removeUnknown')}
+          variant={'ghost'}
+          type={'button'}
+          onPress={onPress}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "workspace-governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-policy-form__gov-policy-unknown__gov-policy-unknown-row"
+ * · part shadcn:stack · pages/workspace-governance.json
+ */
+const Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_unknown__gov_policy_unknown_row =
+  memo(
+    function Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_unknown__gov_policy_unknown_row(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_stack direction={'row'} gap={'3'} align={'center'} justify={'between'}>
+          <Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_unknown__gov_policy_unknown_id
+            item={item}
+            itemIndex={itemIndex}
+          />
+          <Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_unknown__gov_policy_unknown_remove
+            item={item}
+            itemIndex={itemIndex}
+          />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "workspace-governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-policy-form__gov-policy-unknown__gov-policy-unknown-rows"
+ * · part shadcn:stack · pages/workspace-governance.json
+ */
+const Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_unknown__gov_policy_unknown_rows =
+  memo(
+    function Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_unknown__gov_policy_unknown_rows() {
+      const tplRows = (useDerive_policy_form_view() as any)?.['unknown']
+      return (
+        <Part_shadcn_stack gap={'1'}>
+          {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+            <Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_unknown__gov_policy_unknown_row
+              key={String((item as any)?.['id'] ?? itemIndex)}
+              item={item}
+              itemIndex={itemIndex}
+            />
+          ))}
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+const ATTRS_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_unknown =
+  { 'data-testid': 'policy-unknown' } as const
+/**
+ * Node
+ * "workspace-governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-policy-form__gov-policy-unknown"
+ * · part shadcn:stack · pages/workspace-governance.json
+ */
+const Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_unknown =
+  memo(
+    function Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_unknown() {
+      const cond_0 = (useDerive_policy_form_view() as any)?.['hasUnknown']
+      if (!cond_0) return null
+      return (
+        <Part_shadcn_stack
+          gap={'2'}
+          attrs={
+            ATTRS_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_unknown
+          }
+        >
+          <Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_unknown__gov_policy_unknown_alert />
+          <Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_unknown__gov_policy_unknown_rows />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "workspace-governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-policy-form__gov-policy-plugins-title"
+ * · part shadcn:text · pages/workspace-governance.json
+ */
+const Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_plugins_title =
+  memo(
+    function Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_plugins_title() {
+      const t = useT(i18n)
+      return (
+        <Part_shadcn_text
+          variant={'inherit'}
+          text={t('console:gov.field.allowedIntegrations')}
+          className={'ts-field-label font-medium'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "workspace-governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-policy-form__gov-policy-plugins-note"
+ * · part shadcn:text · pages/workspace-governance.json
+ */
+const Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_plugins_note =
+  memo(
+    function Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_plugins_note() {
+      const bind_text = (useDerive_policy_form_view() as any)?.['pluginsNote']
+      return <Part_shadcn_text text={bind_text} className={'ts-help'} />
+    }
+  )
+
+/**
+ * Node
+ * "workspace-governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-policy-form__gov-policy-plugin-group-title"
+ * · part shadcn:text · pages/workspace-governance.json
+ */
+const Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_plugin_group_title =
+  memo(
+    function Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_plugin_group_title(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_text
+          variant={'inherit'}
+          text={(item as any)?.['title'] as any}
+          className={'ts-check-group font-semibold'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "workspace-governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-policy-form__gov-policy-plugin-option"
+ * · part shadcn:checkbox · pages/workspace-governance.json
+ */
+const Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_plugin_option =
+  memo(
+    function Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_plugin_option(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const mountedRef = useRef(true)
+      useEffect(() => {
+        mountedRef.current = true
+        return () => {
+          mountedRef.current = false
+        }
+      }, [])
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const genRef_change = useRef(0)
+      const onChange = useCallback(
+        async (detail?: unknown) => {
+          const __gen = ++genRef_change.current
+          try {
+            await run_policy_toggle({
+              field: 'allowedIntegrations',
+              value: (item as any)?.['id'],
+              checked: detail
+            })
+            if (!mountedRef.current || genRef_change.current !== __gen) return
+          } catch (__unhandled) {
+            if (!mountedRef.current || genRef_change.current !== __gen) return
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [item, itemIndex]
+      )
+      return (
+        <Part_shadcn_checkbox
+          label={(item as any)?.['title'] as any}
+          description={(item as any)?.['description'] as any}
+          checked={(item as any)?.['checked'] as any}
+          onChange={onChange}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "workspace-governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-policy-form__gov-policy-plugin-options"
+ * · part shadcn:stack · pages/workspace-governance.json
+ */
+const Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_plugin_options =
+  memo(
+    function Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_plugin_options(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const tplRows = (item as any)?.['items']
+      return (
+        <Part_shadcn_stack gap={'0'}>
+          {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+            <Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_plugin_option
+              key={String((item as any)?.['id'] ?? itemIndex)}
+              item={item}
+              itemIndex={itemIndex}
+            />
+          ))}
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "workspace-governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-policy-form__gov-policy-plugin-group"
+ * · part shadcn:stack · pages/workspace-governance.json
+ */
+const Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_plugin_group =
+  memo(
+    function Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_plugin_group(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const attr_aria_label = (item as any)?.['title']
+      const attrs = useMemo(
+        () => ({ role: 'group', 'aria-label': attr_aria_label }),
+        [attr_aria_label]
+      )
+      return (
+        <Part_shadcn_stack gap={'1'} attrs={attrs}>
+          <Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_plugin_group_title
+            item={item}
+            itemIndex={itemIndex}
+          />
+          <Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_plugin_options
+            item={item}
+            itemIndex={itemIndex}
+          />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "workspace-governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-policy-form__gov-policy-plugin-groups"
+ * · part shadcn:stack · pages/workspace-governance.json
+ */
+const Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_plugin_groups =
+  memo(
+    function Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_plugin_groups() {
+      const tplRows = (useDerive_policy_form_view() as any)?.['groups']
+      return (
+        <Part_shadcn_stack gap={'4'}>
+          {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+            <Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_plugin_group
+              key={String((item as any)?.['id'] ?? itemIndex)}
+              item={item}
+              itemIndex={itemIndex}
+            />
+          ))}
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+const ATTRS_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_plugins =
+  { 'data-testid': 'policy-plugins' } as const
+/**
+ * Node
+ * "workspace-governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-policy-form__gov-policy-plugins"
+ * · part shadcn:stack · pages/workspace-governance.json
+ */
+const Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_plugins =
+  memo(
+    function Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_plugins() {
+      return (
+        <Part_shadcn_stack
+          gap={'3'}
+          attrs={
+            ATTRS_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_plugins
+          }
+        >
+          <Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_plugins_title />
+          <Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_plugins_note />
+          <Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_plugin_groups />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "workspace-governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-policy-form__gov-policy-checks-title"
+ * · part shadcn:text · pages/workspace-governance.json
+ */
+const Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_checks_title =
+  memo(
+    function Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_checks_title() {
+      const t = useT(i18n)
+      return (
+        <Part_shadcn_text
+          variant={'inherit'}
+          text={t('console:gov.field.requiredChecks')}
+          className={'ts-field-label font-medium'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "workspace-governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-policy-form__gov-policy-check-option"
+ * · part shadcn:checkbox · pages/workspace-governance.json
+ */
+const Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_check_option =
+  memo(
+    function Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_check_option(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const mountedRef = useRef(true)
+      useEffect(() => {
+        mountedRef.current = true
+        return () => {
+          mountedRef.current = false
+        }
+      }, [])
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const genRef_change = useRef(0)
+      const onChange = useCallback(
+        async (detail?: unknown) => {
+          const __gen = ++genRef_change.current
+          try {
+            await run_policy_toggle({
+              field: 'requiredChecks',
+              value: (item as any)?.['id'],
+              checked: detail
+            })
+            if (!mountedRef.current || genRef_change.current !== __gen) return
+          } catch (__unhandled) {
+            if (!mountedRef.current || genRef_change.current !== __gen) return
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [item, itemIndex]
+      )
+      return (
+        <Part_shadcn_checkbox
+          label={(item as any)?.['title'] as any}
+          description={(item as any)?.['description'] as any}
+          checked={(item as any)?.['checked'] as any}
+          onChange={onChange}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "workspace-governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-policy-form__gov-policy-check-options"
+ * · part shadcn:stack · pages/workspace-governance.json
+ */
+const Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_check_options =
+  memo(
+    function Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_check_options() {
+      const tplRows = (useDerive_policy_form_view() as any)?.['checks']
+      return (
+        <Part_shadcn_stack gap={'0'}>
+          {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+            <Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_check_option
+              key={String((item as any)?.['id'] ?? itemIndex)}
+              item={item}
+              itemIndex={itemIndex}
+            />
+          ))}
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "workspace-governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-policy-form__gov-policy-checks"
+ * · part shadcn:stack · pages/workspace-governance.json
+ */
+const Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_checks =
+  memo(
+    function Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_checks() {
+      const t = useT(i18n)
+      const attr_aria_label = t('console:gov.field.requiredChecks')
+      const attrs = useMemo(
+        () => ({ role: 'group', 'aria-label': attr_aria_label, 'data-testid': 'policy-checks' }),
+        [attr_aria_label]
+      )
+      return (
+        <Part_shadcn_stack gap={'1'} attrs={attrs}>
+          <Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_checks_title />
+          <Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_check_options />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "workspace-governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-policy-form__gov-policy-approval-title"
+ * · part shadcn:text · pages/workspace-governance.json
+ */
+const Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_approval_title =
+  memo(
+    function Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_approval_title() {
+      const t = useT(i18n)
+      return (
+        <Part_shadcn_text
+          variant={'inherit'}
+          text={t('console:policy.approvalLabel')}
+          className={'ts-field-label font-medium'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "workspace-governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-policy-form__gov-policy-approval-option"
+ * · part shadcn:checkbox · pages/workspace-governance.json
+ */
+const Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_approval_option =
+  memo(
+    function Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_approval_option() {
+      const t = useT(i18n)
+      const mountedRef = useRef(true)
+      useEffect(() => {
+        mountedRef.current = true
+        return () => {
+          mountedRef.current = false
+        }
+      }, [])
+      const bind_checked = (useDerive_policy_form_view() as any)?.['needsApproval']
+      const genRef_change = useRef(0)
+      const onChange = useCallback(async (detail?: unknown) => {
+        const __gen = ++genRef_change.current
+        try {
+          await run_policy_toggle({ field: 'requireShipApproval', checked: detail })
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      }, [])
+      return (
+        <Part_shadcn_checkbox
+          label={t('console:gov.field.requireShipApproval')}
+          description={t('console:policy.approvalDesc')}
+          checked={bind_checked}
+          onChange={onChange}
+        />
+      )
+    }
+  )
+
+const ATTRS_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_approval =
+  { 'data-testid': 'policy-approval' } as const
+/**
+ * Node
+ * "workspace-governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-policy-form__gov-policy-approval"
+ * · part shadcn:stack · pages/workspace-governance.json
+ */
+const Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_approval =
+  memo(
+    function Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_approval() {
+      return (
+        <Part_shadcn_stack
+          gap={'1'}
+          attrs={
+            ATTRS_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_approval
+          }
+        >
+          <Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_approval_title />
+          <Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_approval_option />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "workspace-governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-policy-form"
+ * · part shadcn:stack · pages/workspace-governance.json
+ */
+const Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form =
+  memo(
+    function Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form() {
+      const cond_0 = (useDerive_policy_form_view() as any)?.['isPolicy']
+      if (!cond_0) return null
+      return (
+        <Part_shadcn_stack gap={'5'}>
+          <Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_unknown />
+          <Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_plugins />
+          <Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_checks />
+          <Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_approval />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
  * "workspace-governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-contract-table__gov-structured-contract-table-h-field"
  * · part shadcn:table-head · pages/workspace-governance.json
  */
@@ -2359,6 +3003,7 @@ const Node_workspace_governance_body_ref__governance_editor_dialog__gov_structur
           <Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_live_preview />
           <Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table />
           <Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_errors_table />
+          <Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form />
           <Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table />
           <Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_meta_error />
           <Node_workspace_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_save_error />

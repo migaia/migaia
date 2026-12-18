@@ -8,6 +8,9 @@ import { contractRowsOf } from './gov-contract-rows.ts'
 import { CONSOLE_DEFAULT_LOCALE } from './preferences.ts'
 import { isJsonMaterialKind, type IGovListDraft } from './gov-json-draft.ts'
 
+/** Kinds with a form of their own; the others show their fields in a table. */
+const FORM_KINDS: ReadonlySet<string> = new Set(['theme', 'messages', 'errors', 'policy'])
+
 /** One theme token row: the token and its value in the dark and light themes. */
 export type IGovThemeRow = {
   readonly id: string
@@ -88,7 +91,7 @@ export function buildGovStructuredModel(
     isThemeKind: kind === 'theme',
     isMessagesKind: kind === 'messages',
     isErrorsKind: kind === 'errors',
-    isContractKind: kind !== 'theme' && kind !== 'messages' && kind !== 'errors',
+    isContractKind: !FORM_KINDS.has(kind),
     themeRows: themeRowsOf(tokens),
     themePreview: Object.entries(tokens).map(([name, map]): IGovThemePreview => ({
       name,

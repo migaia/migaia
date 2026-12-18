@@ -64,7 +64,12 @@ async function readRelayAnswer(path: string, res: Response): Promise<unknown> {
           }
     const errCode = typeof errObj.code === 'string' ? errObj.code : `HTTP_${res.status}`
     redirectOnExpiredSession(path, errCode)
-    return { ok: false, status: res.status, error: errObj }
+    return {
+      ok: false,
+      status: res.status,
+      error: errObj,
+      ...(Array.isArray(parsed?.blockers) ? { blockers: parsed.blockers } : {})
+    }
   }
   if (parsed !== undefined && parsed.error !== undefined) {
     return { ok: false, status: res.status, ...parsed }

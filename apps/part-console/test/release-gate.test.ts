@@ -119,6 +119,33 @@ describe('release gate', () => {
     )
   })
 
+  it('knows the one who asked after a reload, from the loaded user record', () => {
+    /** Whether `user` may decide the request of `me`. */
+    const canDecide = (user: string) =>
+      computeReleaseGateView({
+        session: { ...SESSION, userId: '' },
+        ui: {},
+        catalog: {
+          me: user === '' ? null : { user: { id: user } },
+          builds: [
+            {
+              id: STAGED,
+              status: 'succeeded',
+              envs: ['staging'],
+              gate: {
+                blockers: [{ code: 'approvalPending' }],
+                approval: request('me'),
+                canDecide: true
+              }
+            }
+          ]
+        }
+      }).canDecide
+    expect(canDecide('me')).toBe(false)
+    expect(canDecide('')).toBe(false)
+    expect(canDecide('li')).toBe(true)
+  })
+
   it('says when the approval is given, and nothing without a policy or after the release', () => {
     const approved = { ...request('me', 'approved'), decidedByName: '老王' }
     const ready = viewOf({ blockers: [], approval: approved, canDecide: false })

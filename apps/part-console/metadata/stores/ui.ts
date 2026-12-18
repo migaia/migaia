@@ -52,6 +52,12 @@ export const initialUi = {
   confirmBusy: false,
   confirmError: '',
   saveVersionOpen: false,
+  /** Approval dialog: what it is for (`request`, `approve` or `reject`), its note and state. */
+  approvalOpen: false,
+  approvalMode: 'request',
+  approvalNote: '',
+  approvalError: '',
+  approvalBusy: false,
   uploadAssetOpen: false,
   inviteMemberOpen: false,
   /** Shared form-dialog state: busy while a dialog sends, and its refusal shown inside it. */

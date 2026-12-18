@@ -5,12 +5,15 @@ import {
   i18n,
   useDerive_project_view,
   run_enqueue_build,
-  useDerive_builds_audit_view,
+  useDerive_release_gate_view,
   run_confirm_open,
+  useDerive_builds_audit_view,
+  run_approval_open,
   run_open_build_log,
   store_ui,
   type IState_ui,
-  run_close_dialog
+  run_close_dialog,
+  run_approval_send
 } from '../wiring.ts'
 import { memo, useRef, useCallback, useEffect, useMemo } from 'react'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
@@ -29,11 +32,17 @@ import { ShadcnDialogDescription as Part_shadcn_dialog_description } from '@miga
 import { ShadcnDialogHeader as Part_shadcn_dialog_header } from '@migaia/part-plugin-shadcn/parts/dialog-header'
 import { ShadcnDialogContent as Part_shadcn_dialog_content } from '@migaia/part-plugin-shadcn/parts/dialog-content'
 import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/parts/dialog'
+import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
+import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_ui_buildLogTitle = (s: IState_ui) => s.buildLogTitle
 const sel_ui_buildLogText = (s: IState_ui) => s.buildLogText
 const sel_ui_buildLogOpen = (s: IState_ui) => s.buildLogOpen
+const sel_ui_approvalNote = (s: IState_ui) => s.approvalNote
+const sel_ui_approvalError = (s: IState_ui) => s.approvalError
+const sel_ui_approvalBusy = (s: IState_ui) => s.approvalBusy
+const sel_ui_approvalOpen = (s: IState_ui) => s.approvalOpen
 
 /** Node "builds-head-title" · part shadcn:heading · pages/builds-envs.json */
 const Node_builds_head_title = memo(function Node_builds_head_title() {
@@ -94,7 +103,7 @@ const Node_builds_promote_btn = memo(function Node_builds_promote_btn() {
     }
   }, [])
   const cond_0 = (useDerive_project_view() as any)?.['canWrite']
-  const bind_disabled = (useDerive_builds_audit_view() as any)?.['noSucceededBuild']
+  const bind_disabled = (useDerive_release_gate_view() as any)?.['cannotPromote']
   const genRef_press = useRef(0)
   const onPress = useCallback(async (_detail?: unknown) => {
     const __gen = ++genRef_press.current
@@ -329,6 +338,236 @@ const Node_builds_pipeline = memo(function Node_builds_pipeline() {
     <Part_shadcn_stack gap={'0'} className={'ts-panel'}>
       <Node_builds_pipeline__builds_pipeline_title />
       <Node_builds_pipeline__builds_pipeline_steps />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "release-gate-panel__release-gate-title" · part shadcn:heading · pages/builds-envs.json */
+const Node_release_gate_panel__release_gate_title = memo(
+  function Node_release_gate_panel__release_gate_title() {
+    const bind_text = (useDerive_release_gate_view() as any)?.['title']
+    return <Part_shadcn_heading level={'2'} text={bind_text} className={'ts-sec-title'} />
+  }
+)
+
+/** Node "release-gate-panel__release-request-btn" · part console-action-btn · pages/builds-envs.json */
+const Node_release_gate_panel__release_request_btn = memo(
+  function Node_release_gate_panel__release_request_btn() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const cond_0 = (useDerive_release_gate_view() as any)?.['canRequest']
+    const genRef_press = useRef(0)
+    const onPress = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_approval_open({ mode: 'request' })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:policy.requestBtn')}
+        variant={'default'}
+        testId={'release-request-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/** Node "release-gate-panel__release-reject-btn" · part console-action-btn · pages/builds-envs.json */
+const Node_release_gate_panel__release_reject_btn = memo(
+  function Node_release_gate_panel__release_reject_btn() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const cond_0 = (useDerive_release_gate_view() as any)?.['canDecide']
+    const genRef_press = useRef(0)
+    const onPress = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_approval_open({ mode: 'reject' })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:policy.rejectBtn')}
+        variant={'ghost'}
+        testId={'release-reject-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/** Node "release-gate-panel__release-approve-btn" · part console-action-btn · pages/builds-envs.json */
+const Node_release_gate_panel__release_approve_btn = memo(
+  function Node_release_gate_panel__release_approve_btn() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const cond_0 = (useDerive_release_gate_view() as any)?.['canDecide']
+    const genRef_press = useRef(0)
+    const onPress = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_approval_open({ mode: 'approve' })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:policy.approveBtn')}
+        variant={'default'}
+        testId={'release-approve-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/** Node "release-gate-panel__release-gate-actions" · part shadcn:stack · pages/builds-envs.json */
+const Node_release_gate_panel__release_gate_actions = memo(
+  function Node_release_gate_panel__release_gate_actions() {
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'2'} className={'ts-actions'}>
+        <Node_release_gate_panel__release_request_btn />
+        <Node_release_gate_panel__release_reject_btn />
+        <Node_release_gate_panel__release_approve_btn />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/** Node "release-gate-panel__release-gate-head" · part shadcn:stack · pages/builds-envs.json */
+const Node_release_gate_panel__release_gate_head = memo(
+  function Node_release_gate_panel__release_gate_head() {
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'3'} align={'center'} justify={'between'}>
+        <Node_release_gate_panel__release_gate_title />
+        <Node_release_gate_panel__release_gate_actions />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/** Node "release-gate-panel__release-gate-reason-text" · part shadcn:text · pages/builds-envs.json */
+const Node_release_gate_panel__release_gate_reason_text = memo(
+  function Node_release_gate_panel__release_gate_reason_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['text'] as any} />
+  }
+)
+
+/** Node "release-gate-panel__release-gate-reason-policy" · part shadcn:text · pages/builds-envs.json */
+const Node_release_gate_panel__release_gate_reason_policy = memo(
+  function Node_release_gate_panel__release_gate_reason_policy(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['policy'] as any}
+        className={'ts-help'}
+      />
+    )
+  }
+)
+
+/** Node "release-gate-panel__release-gate-reason" · part shadcn:stack · pages/builds-envs.json */
+const Node_release_gate_panel__release_gate_reason = memo(
+  function Node_release_gate_panel__release_gate_reason(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_stack gap={'0'}>
+        <Node_release_gate_panel__release_gate_reason_text item={item} itemIndex={itemIndex} />
+        <Node_release_gate_panel__release_gate_reason_policy item={item} itemIndex={itemIndex} />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/** Node "release-gate-panel__release-gate-reasons" · part shadcn:stack · pages/builds-envs.json */
+const Node_release_gate_panel__release_gate_reasons = memo(
+  function Node_release_gate_panel__release_gate_reasons() {
+    const tplRows = (useDerive_release_gate_view() as any)?.['reasons']
+    return (
+      <Part_shadcn_stack gap={'2'}>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_release_gate_panel__release_gate_reason
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/** Node "release-gate-panel__release-gate-approval" · part shadcn:text · pages/builds-envs.json */
+const Node_release_gate_panel__release_gate_approval = memo(
+  function Node_release_gate_panel__release_gate_approval() {
+    const cond_0 = (useDerive_release_gate_view() as any)?.['approvalLine']
+    const bind_text = (useDerive_release_gate_view() as any)?.['approvalLine']
+    if (!cond_0) return null
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+  }
+)
+
+const ATTRS_release_gate_panel = { 'data-testid': 'release-gate' } as const
+/** Node "release-gate-panel" · part shadcn:stack · pages/builds-envs.json */
+const Node_release_gate_panel = memo(function Node_release_gate_panel() {
+  const cond_0 = (useDerive_release_gate_view() as any)?.['isShown']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack gap={'3'} attrs={ATTRS_release_gate_panel} className={'ts-panel'}>
+      <Node_release_gate_panel__release_gate_head />
+      <Node_release_gate_panel__release_gate_reasons />
+      <Node_release_gate_panel__release_gate_approval />
     </Part_shadcn_stack>
   )
 })
@@ -725,6 +964,253 @@ const Node_builds_log_dialog = memo(function Node_builds_log_dialog() {
   )
 })
 
+/**
+ * Node "release-approval-dialog__release-approval-title" · part shadcn:dialog-title ·
+ * pages/builds-envs.json
+ */
+const Node_release_approval_dialog__release_approval_title = memo(
+  function Node_release_approval_dialog__release_approval_title() {
+    const bind_text = (useDerive_release_gate_view() as any)?.['dialogTitle']
+    return <Part_shadcn_dialog_title text={bind_text} />
+  }
+)
+
+/**
+ * Node "release-approval-dialog__release-approval-desc" · part shadcn:dialog-description ·
+ * pages/builds-envs.json
+ */
+const Node_release_approval_dialog__release_approval_desc = memo(
+  function Node_release_approval_dialog__release_approval_desc() {
+    const t = useT(i18n)
+    return <Part_shadcn_dialog_description text={t('console:policy.dialogDesc')} />
+  }
+)
+
+/**
+ * Node "release-approval-dialog__release-approval-header" · part shadcn:dialog-header ·
+ * pages/builds-envs.json
+ */
+const Node_release_approval_dialog__release_approval_header = memo(
+  function Node_release_approval_dialog__release_approval_header() {
+    return (
+      <Part_shadcn_dialog_header className={'ts-dialog-h'}>
+        <Node_release_approval_dialog__release_approval_title />
+        <Node_release_approval_dialog__release_approval_desc />
+      </Part_shadcn_dialog_header>
+    )
+  }
+)
+
+/**
+ * Node "release-approval-dialog__release-approval-note" · part console-auth-field ·
+ * pages/builds-envs.json
+ */
+const Node_release_approval_dialog__release_approval_note = memo(
+  function Node_release_approval_dialog__release_approval_note() {
+    const t = useT(i18n)
+    const bind_value = useSelect(store_ui, sel_ui_approvalNote)
+    const bind_error = useSelect(store_ui, sel_ui_approvalError)
+    const bind_disabled = useSelect(store_ui, sel_ui_approvalBusy)
+    const onChange = useCallback(async (detail?: unknown) => {
+      try {
+        store_ui.setField('approvalNote', detail)
+        store_ui.setField('approvalError', '')
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_console_auth_field
+        fieldId={'release-approval-note'}
+        label={t('console:policy.noteLabel')}
+        placeholder={t('console:policy.notePlaceholder')}
+        autoFocus={true}
+        value={bind_value}
+        error={bind_error}
+        disabled={bind_disabled}
+        onChange={onChange}
+      />
+    )
+  }
+)
+
+/**
+ * Node "release-approval-dialog__release-approval-cancel" · part console-action-btn ·
+ * pages/builds-envs.json
+ */
+const Node_release_approval_dialog__release_approval_cancel = memo(
+  function Node_release_approval_dialog__release_approval_cancel() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const genRef_press = useRef(0)
+    const onPress = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_close_dialog({ dialog: 'approvalOpen' })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_console_action_btn
+        label={t('console:delivery.cancel')}
+        variant={'ghost'}
+        type={'button'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "release-approval-dialog__release-approval-submit" · part console-action-btn ·
+ * pages/builds-envs.json
+ */
+const Node_release_approval_dialog__release_approval_submit = memo(
+  function Node_release_approval_dialog__release_approval_submit() {
+    const bind_label = (useDerive_release_gate_view() as any)?.['dialogSubmit']
+    const bind_disabled = useSelect(store_ui, sel_ui_approvalBusy)
+    const bind_ariaBusy = useSelect(store_ui, sel_ui_approvalBusy)
+    return (
+      <Part_console_action_btn
+        variant={'primary'}
+        type={'submit'}
+        testId={'release-approval-submit'}
+        label={bind_label}
+        disabled={bind_disabled}
+        ariaBusy={bind_ariaBusy}
+      />
+    )
+  }
+)
+
+/**
+ * Node "release-approval-dialog__release-approval-actions" · part shadcn:stack ·
+ * pages/builds-envs.json
+ */
+const Node_release_approval_dialog__release_approval_actions = memo(
+  function Node_release_approval_dialog__release_approval_actions() {
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'2'} justify={'end'} className={'ts-dialog-f'}>
+        <Node_release_approval_dialog__release_approval_cancel />
+        <Node_release_approval_dialog__release_approval_submit />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "release-approval-dialog__release-approval-form" · part console-form-box ·
+ * pages/builds-envs.json
+ */
+const Node_release_approval_dialog__release_approval_form = memo(
+  function Node_release_approval_dialog__release_approval_form() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const attr_aria_label = t('console:policy.formLabel')
+    const attrs = useMemo(
+      () => ({ role: 'form', 'aria-label': attr_aria_label }),
+      [attr_aria_label]
+    )
+    const genRef_submit = useRef(0)
+    const onSubmit = useCallback(async (detail?: unknown) => {
+      const __gen = ++genRef_submit.current
+      try {
+        await run_approval_send(detail)
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_console_form_box attrs={attrs} className={'ts-form'} onSubmit={onSubmit}>
+        <Node_release_approval_dialog__release_approval_note />
+        <Node_release_approval_dialog__release_approval_actions />
+      </Part_console_form_box>
+    )
+  }
+)
+
+/**
+ * Node "release-approval-dialog__release-approval-body" · part shadcn:stack ·
+ * pages/builds-envs.json
+ */
+const Node_release_approval_dialog__release_approval_body = memo(
+  function Node_release_approval_dialog__release_approval_body() {
+    return (
+      <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
+        <Node_release_approval_dialog__release_approval_form />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+const ATTRS_release_approval_dialog__release_approval_content = {
+  'data-testid': 'release-approval-dialog'
+} as const
+/**
+ * Node "release-approval-dialog__release-approval-content" · part shadcn:dialog-content ·
+ * pages/builds-envs.json
+ */
+const Node_release_approval_dialog__release_approval_content = memo(
+  function Node_release_approval_dialog__release_approval_content() {
+    return (
+      <Part_shadcn_dialog_content
+        attrs={ATTRS_release_approval_dialog__release_approval_content}
+        className={'ts-dialog ts-dialog-sm'}
+      >
+        <Node_release_approval_dialog__release_approval_header />
+        <Node_release_approval_dialog__release_approval_body />
+      </Part_shadcn_dialog_content>
+    )
+  }
+)
+
+/** Node "release-approval-dialog" · part shadcn:dialog · pages/builds-envs.json */
+const Node_release_approval_dialog = memo(function Node_release_approval_dialog() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const cond_0 = useSelect(store_ui, sel_ui_approvalOpen)
+  const bind_open = useSelect(store_ui, sel_ui_approvalOpen)
+  const genRef_openChange = useRef(0)
+  const onOpenChange = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_openChange.current
+    try {
+      await run_close_dialog({ dialog: 'approvalOpen' })
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_openChange.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
+      <Node_release_approval_dialog__release_approval_content />
+    </Part_shadcn_dialog>
+  )
+})
+
 const ATTRS_builds_envs_content = { 'data-testid': 'console-builds-view' } as const
 /** Node "builds-envs-content" · part shadcn:stack · pages/builds-envs.json */
 const Node_builds_envs_content = memo(function Node_builds_envs_content() {
@@ -732,10 +1218,12 @@ const Node_builds_envs_content = memo(function Node_builds_envs_content() {
     <Part_shadcn_stack attrs={ATTRS_builds_envs_content} className={'ts-stack flex flex-col gap-5'}>
       <Node_builds_head />
       <Node_builds_pipeline />
+      <Node_release_gate_panel />
       <Node_builds_loading_shimmer />
       <Node_builds_table />
       <Node_builds_empty />
       <Node_builds_log_dialog />
+      <Node_release_approval_dialog />
     </Part_shadcn_stack>
   )
 })

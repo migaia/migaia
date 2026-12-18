@@ -13,6 +13,7 @@ export type IProjectDeriveId =
   | 'workspace-view'
   | 'materials-integrations-view'
   | 'invites-view'
+  | 'release-gate-view'
   | 'workspace-create-view'
   | 'agent-handoff-view'
   | 'shell-view'
@@ -28,6 +29,7 @@ export type IProjectDeriveId =
   | 'platform-admin-view'
   | 'presets-audit-view'
   | 'governance-editor-view'
+  | 'policy-form-view'
   | 'confirm-view'
   | 'toolchain-choices'
   | 'materials-tokens-view'
@@ -76,6 +78,7 @@ export type IProjectEffectId =
   | 'rename-tenant'
   | 'select-tenant'
   | 'open-link-folder'
+  | 'approval-send'
   | 'copy-token-name'
   | 'set-locale'
   | 'history-restore'
@@ -91,6 +94,7 @@ export type IProjectEffectId =
   | 'toggle-activity'
   | 'set-data-tab'
   | 'gov-open-edit'
+  | 'policy-toggle'
   | 'toggle-menu'
   | 'open-edit-grant'
   | 'invite-resend'
@@ -106,6 +110,7 @@ export type IProjectEffectId =
   | 'navigate'
   | 'proj-title-change'
   | 'select-map-node'
+  | 'approval-open'
   | 'open-agent-handoff'
   | 'set-sync-decision'
   | 'open-build-log'
@@ -530,6 +535,9 @@ export type IProjectResourceMap = {
     readonly presetPlugins: (
       args?: IProjectModel_catalog_scope_query
     ) => Promise<IProjectModel_catalog_list_result>
+    readonly policyOptions: (
+      args?: IProjectModel_catalog_scope_query
+    ) => Promise<IProjectModel_catalog_mutation_result>
     readonly governance: (
       args?: IProjectModel_catalog_scope_query
     ) => Promise<IProjectModel_catalog_list_result>
@@ -630,6 +638,7 @@ export type IProjectUnitExports = {
   readonly 'derive:workspace-view': 'computeWorkspaceView'
   readonly 'derive:materials-integrations-view': 'computeMaterialsIntegrationsView'
   readonly 'derive:invites-view': 'computeInvitesView'
+  readonly 'derive:release-gate-view': 'computeReleaseGateView'
   readonly 'derive:workspace-create-view': 'computeWorkspaceCreateView'
   readonly 'derive:agent-handoff-view': 'computeAgentHandoffView'
   readonly 'derive:shell-view': 'computeShellView'
@@ -645,6 +654,7 @@ export type IProjectUnitExports = {
   readonly 'derive:platform-admin-view': 'computePlatformAdminView'
   readonly 'derive:presets-audit-view': 'computePresetsAuditView'
   readonly 'derive:governance-editor-view': 'computeGovernanceEditorView'
+  readonly 'derive:policy-form-view': 'computePolicyFormView'
   readonly 'derive:confirm-view': 'computeConfirmView'
   readonly 'derive:toolchain-choices': 'computeToolchainChoices'
   readonly 'derive:materials-tokens-view': 'computeMaterialsTokensView'
@@ -657,6 +667,7 @@ export type IProjectUnitExports = {
   readonly 'resource:governance':
     | 'fetchPresets'
     | 'fetchPresetPlugins'
+    | 'fetchPolicyOptions'
     | 'fetchGovernanceAssets'
     | 'fetchOrgSummary'
     | 'fetchMaterials'
@@ -714,6 +725,7 @@ export type IProjectUnitExports = {
   readonly 'effect:rename-tenant': 'runRenameTenant'
   readonly 'effect:select-tenant': 'runSelectTenant'
   readonly 'effect:open-link-folder': 'runOpenLinkFolder'
+  readonly 'effect:approval-send': 'runApprovalSend'
   readonly 'effect:copy-token-name': 'runCopyTokenName'
   readonly 'effect:set-locale': 'runSetLocale'
   readonly 'effect:history-restore': 'runHistoryRestore'
@@ -729,6 +741,7 @@ export type IProjectUnitExports = {
   readonly 'effect:toggle-activity': 'runToggleActivity'
   readonly 'effect:set-data-tab': 'runSetDataTab'
   readonly 'effect:gov-open-edit': 'runGovOpenEdit'
+  readonly 'effect:policy-toggle': 'runPolicyToggle'
   readonly 'effect:toggle-menu': 'runToggleMenu'
   readonly 'effect:open-edit-grant': 'runOpenEditGrant'
   readonly 'effect:invite-resend': 'runInviteResend'
@@ -744,6 +757,7 @@ export type IProjectUnitExports = {
   readonly 'effect:navigate': 'runNavigate'
   readonly 'effect:proj-title-change': 'runProjTitleChange'
   readonly 'effect:select-map-node': 'runSelectMapNode'
+  readonly 'effect:approval-open': 'runApprovalOpen'
   readonly 'effect:open-agent-handoff': 'runOpenAgentHandoff'
   readonly 'effect:set-sync-decision': 'runSetSyncDecision'
   readonly 'effect:open-build-log': 'runOpenBuildLog'
@@ -796,6 +810,7 @@ export type IProjectUnitExports = {
   readonly 'model:new-project': never
   readonly 'model:action-result': never
   readonly 'helper:map-inspector': 'buildMapInspector'
+  readonly 'helper:policy-blockers': 'blockersOf' | 'blockerText' | 'blockerPolicy' | 'blockersLine'
   readonly 'helper:error-messages': 'ServiceCode' | 'localizeCatalogError'
   readonly 'helper:gov-field-labels': 'govFieldLabel'
   readonly 'helper:reader-keys': 'TENANT_READER_KEYS' | 'PROFILE_READER_KEYS'
@@ -825,6 +840,7 @@ export type IProjectUnitExports = {
     | 'withJsonField'
     | 'jsonSourceWithId'
   readonly 'helper:gov-records': 'collectGovernanceRecords'
+  readonly 'helper:staged-build': 'stagedBuildOf'
   readonly 'helper:gov-overrides': 'collectGovernanceOverrides'
   readonly 'helper:matrix-targets': 'matrixTargets'
   readonly 'helper:shell-nav-helpers': 'buildDomainNavItems'
@@ -861,7 +877,13 @@ export type IProjectUnitExports = {
     | 'aliasRowErrors'
     | 'registryRowErrors'
     | 'gitRowErrors'
-  readonly 'helper:preset-plugins': 'pluginGroupsOf' | 'pluginText' | 'pluginLine' | 'withPlugin'
+  readonly 'helper:preset-plugins':
+    | 'pluginGroupsOf'
+    | 'groupTitle'
+    | 'checkItem'
+    | 'pluginText'
+    | 'pluginLine'
+    | 'withPlugin'
   readonly 'helper:workspace-rows':
     | 'buildWorkspaceRows'
     | 'buildDeletedWorkspaceRows'
@@ -1537,6 +1559,18 @@ export type IProjectEffectContextMap = {
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
   }
+  readonly 'approval-send': {
+    readonly detail: IProjectModel_console_action_input
+    readonly stores: {
+      readonly session: IStoreHandle<IProjectStoreState_session>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+      readonly catalog: IStoreHandle<IProjectStoreState_catalog>
+    }
+    readonly resources: { readonly catalog: IProjectResourceMap['catalog'] }
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
   readonly 'copy-token-name': {
     readonly detail: unknown
     readonly stores: {}
@@ -1688,6 +1722,14 @@ export type IProjectEffectContextMap = {
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
   }
+  readonly 'policy-toggle': {
+    readonly detail: unknown
+    readonly stores: { readonly ui: IStoreHandle<IProjectStoreState_ui> }
+    readonly resources: {}
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
   readonly 'toggle-menu': {
     readonly detail: unknown
     readonly stores: { readonly ui: IStoreHandle<IProjectStoreState_ui> }
@@ -1827,6 +1869,14 @@ export type IProjectEffectContextMap = {
     readonly signal?: AbortSignal
   }
   readonly 'select-map-node': {
+    readonly detail: unknown
+    readonly stores: { readonly ui: IStoreHandle<IProjectStoreState_ui> }
+    readonly resources: {}
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
+  readonly 'approval-open': {
     readonly detail: unknown
     readonly stores: { readonly ui: IStoreHandle<IProjectStoreState_ui> }
     readonly resources: {}
@@ -2205,6 +2255,11 @@ export type IProjectDeriveDepsMap = {
     readonly session: IProjectStoreState_session
     readonly catalog: IProjectStoreState_catalog
   }
+  readonly 'release-gate-view': {
+    readonly session: IProjectStoreState_session
+    readonly ui: IProjectStoreState_ui
+    readonly catalog: IProjectStoreState_catalog
+  }
   readonly 'workspace-create-view': {
     readonly session: IProjectStoreState_session
     readonly ui: IProjectStoreState_ui
@@ -2274,6 +2329,11 @@ export type IProjectDeriveDepsMap = {
   readonly 'governance-editor-view': {
     readonly session: IProjectStoreState_session
     readonly ui: IProjectStoreState_ui
+  }
+  readonly 'policy-form-view': {
+    readonly session: IProjectStoreState_session
+    readonly ui: IProjectStoreState_ui
+    readonly catalog: IProjectStoreState_catalog
   }
   readonly 'confirm-view': {
     readonly session: IProjectStoreState_session

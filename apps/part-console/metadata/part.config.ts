@@ -77,6 +77,12 @@ export default defineProjectConfig({
         skipOnErrorResult: true
       },
       {
+        resource: 'governance.policyOptions',
+        store: 'catalog',
+        field: 'policyOptions',
+        skipOnErrorResult: true
+      },
+      {
         resource: 'governance.governance',
         store: 'catalog',
         field: 'governance',

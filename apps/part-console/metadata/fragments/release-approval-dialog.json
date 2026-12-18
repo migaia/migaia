@@ -1,0 +1,212 @@
+{
+  "id": "release-approval-dialog",
+  "title": {
+    "zh": "发布审批",
+    "en": "Release approval"
+  },
+  "root": {
+    "id": "release-approval-dialog",
+    "part": "shadcn:dialog",
+    "when": {
+      "store": "ui",
+      "select": "approvalOpen"
+    },
+    "bind": {
+      "open": {
+        "store": "ui",
+        "select": "approvalOpen"
+      }
+    },
+    "on": {
+      "openChange": {
+        "steps": [
+          {
+            "effect": "close-dialog",
+            "args": {
+              "dialog": "approvalOpen"
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "id": "release-approval-content",
+        "part": "shadcn:dialog-content",
+        "className": "ts-dialog ts-dialog-sm",
+        "data": {
+          "testid": "release-approval-dialog"
+        },
+        "children": [
+          {
+            "id": "release-approval-header",
+            "part": "shadcn:dialog-header",
+            "className": "ts-dialog-h",
+            "children": [
+              {
+                "id": "release-approval-title",
+                "part": "shadcn:dialog-title",
+                "bind": {
+                  "text": {
+                    "derive": "release-gate-view",
+                    "select": "dialogTitle"
+                  }
+                }
+              },
+              {
+                "id": "release-approval-desc",
+                "part": "shadcn:dialog-description",
+                "props": {
+                  "text": {
+                    "$t": "console:policy.dialogDesc"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "release-approval-body",
+            "part": "shadcn:stack",
+            "props": {
+              "gap": "0"
+            },
+            "className": "ts-dialog-b",
+            "children": [
+              {
+                "id": "release-approval-form",
+                "part": "console-form-box",
+                "className": "ts-form",
+                "aria": {
+                  "role": "form",
+                  "label": {
+                    "$t": "console:policy.formLabel"
+                  }
+                },
+                "props": {},
+                "on": {
+                  "submit": {
+                    "steps": [
+                      {
+                        "effect": "approval-send"
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "release-approval-note",
+                    "part": "console-auth-field",
+                    "props": {
+                      "fieldId": "release-approval-note",
+                      "label": {
+                        "$t": "console:policy.noteLabel"
+                      },
+                      "placeholder": {
+                        "$t": "console:policy.notePlaceholder"
+                      },
+                      "autoFocus": true
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "ui",
+                        "select": "approvalNote"
+                      },
+                      "error": {
+                        "store": "ui",
+                        "select": "approvalError"
+                      },
+                      "disabled": {
+                        "store": "ui",
+                        "select": "approvalBusy"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "approvalNote"
+                            },
+                            "value": {
+                              "$event": true
+                            }
+                          },
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "approvalError"
+                            },
+                            "value": ""
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "release-approval-actions",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "direction": "row",
+                      "gap": "2",
+                      "justify": "end"
+                    },
+                    "className": "ts-dialog-f",
+                    "children": [
+                      {
+                        "id": "release-approval-cancel",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:delivery.cancel"
+                          },
+                          "variant": "ghost",
+                          "type": "button"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "close-dialog",
+                                "args": {
+                                  "dialog": "approvalOpen"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "release-approval-submit",
+                        "part": "console-action-btn",
+                        "props": {
+                          "variant": "primary",
+                          "type": "submit",
+                          "testId": "release-approval-submit"
+                        },
+                        "bind": {
+                          "label": {
+                            "derive": "release-gate-view",
+                            "select": "dialogSubmit"
+                          },
+                          "disabled": {
+                            "store": "ui",
+                            "select": "approvalBusy"
+                          },
+                          "ariaBusy": {
+                            "store": "ui",
+                            "select": "approvalBusy"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

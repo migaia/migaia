@@ -15,6 +15,8 @@ export const initialCatalog = {
   presets: [] as readonly unknown[],
   /** Plugins a preset may enable, grouped by purpose. */
   presetPluginGroups: [] as readonly unknown[],
+  /** Plugins and release checks a policy may name; null until a materials page asked. */
+  policyOptions: null as unknown,
   governance: [] as readonly unknown[],
   materials: [] as readonly unknown[],
   /** Root files of the open monorepo workspace (`{ path, text }`), empty for a plain one. */

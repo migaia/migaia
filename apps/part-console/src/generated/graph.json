@@ -31,7 +31,7 @@
       "path": "stores/ui.ts",
       "loc": {
         "file": "apps/part-console/metadata/stores/ui.ts",
-        "line": 221,
+        "line": 227,
         "column": 16
       },
       "origin": "project"
@@ -43,7 +43,7 @@
       "path": "stores/catalog.ts",
       "loc": {
         "file": "apps/part-console/metadata/stores/catalog.ts",
-        "line": 52,
+        "line": 54,
         "column": 16
       },
       "origin": "project"
@@ -179,6 +179,19 @@
       "material": "computeInvitesView"
     },
     {
+      "key": "derive:release-gate-view",
+      "kind": "derive",
+      "id": "release-gate-view",
+      "path": "derives/release-gate-view.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/derives/release-gate-view.ts",
+        "line": 43,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "computeReleaseGateView"
+    },
+    {
       "key": "derive:workspace-create-view",
       "kind": "derive",
       "id": "workspace-create-view",
@@ -237,7 +250,7 @@
       "path": "derives/preset-form-view.ts",
       "loc": {
         "file": "apps/part-console/metadata/derives/preset-form-view.ts",
-        "line": 21,
+        "line": 8,
         "column": 8
       },
       "origin": "project",
@@ -372,6 +385,19 @@
       },
       "origin": "project",
       "material": "computeGovernanceEditorView"
+    },
+    {
+      "key": "derive:policy-form-view",
+      "kind": "derive",
+      "id": "policy-form-view",
+      "path": "derives/policy-form-view.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/derives/policy-form-view.ts",
+        "line": 24,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "computePolicyFormView"
     },
     {
       "key": "derive:confirm-view",
@@ -532,7 +558,7 @@
       "path": "resources/governance.ts",
       "loc": {
         "file": "apps/part-console/metadata/resources/governance.ts",
-        "line": 78,
+        "line": 89,
         "column": 16
       },
       "origin": "project"
@@ -552,6 +578,15 @@
       "id": "governance#presetPlugins",
       "path": "resources/governance.ts",
       "material": "fetchPresetPlugins",
+      "origin": "project",
+      "opKind": "read"
+    },
+    {
+      "key": "resource:governance#policyOptions",
+      "kind": "resource-op",
+      "id": "governance#policyOptions",
+      "path": "resources/governance.ts",
+      "material": "fetchPolicyOptions",
       "origin": "project",
       "opKind": "read"
     },
@@ -751,7 +786,7 @@
       "path": "resources/delivery.ts",
       "loc": {
         "file": "apps/part-console/metadata/resources/delivery.ts",
-        "line": 73,
+        "line": 108,
         "column": 16
       },
       "origin": "project"
@@ -1235,6 +1270,19 @@
       "material": "runOpenLinkFolder"
     },
     {
+      "key": "effect:approval-send",
+      "kind": "effect",
+      "id": "approval-send",
+      "path": "effects/approval-send.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/effects/approval-send.ts",
+        "line": 41,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "runApprovalSend"
+    },
+    {
       "key": "effect:copy-token-name",
       "kind": "effect",
       "id": "copy-token-name",
@@ -1430,6 +1478,19 @@
       "material": "runGovOpenEdit"
     },
     {
+      "key": "effect:policy-toggle",
+      "kind": "effect",
+      "id": "policy-toggle",
+      "path": "effects/policy-toggle.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/effects/policy-toggle.ts",
+        "line": 20,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "runPolicyToggle"
+    },
+    {
       "key": "effect:toggle-menu",
       "kind": "effect",
       "id": "toggle-menu",
@@ -1623,6 +1684,19 @@
       },
       "origin": "project",
       "material": "runSelectMapNode"
+    },
+    {
+      "key": "effect:approval-open",
+      "kind": "effect",
+      "id": "approval-open",
+      "path": "effects/approval-open.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/effects/approval-open.ts",
+        "line": 15,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "runApprovalOpen"
     },
     {
       "key": "effect:open-agent-handoff",
@@ -2280,13 +2354,25 @@
       "origin": "project"
     },
     {
+      "key": "helper:policy-blockers",
+      "kind": "helper",
+      "id": "policy-blockers",
+      "path": "helpers/policy-blockers.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/helpers/policy-blockers.ts",
+        "line": 56,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
       "key": "helper:error-messages",
       "kind": "helper",
       "id": "error-messages",
       "path": "helpers/error-messages.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/error-messages.ts",
-        "line": 80,
+        "line": 87,
         "column": 16
       },
       "origin": "project"
@@ -2419,6 +2505,18 @@
       "loc": {
         "file": "apps/part-console/metadata/helpers/gov-records.ts",
         "line": 76,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "helper:staged-build",
+      "kind": "helper",
+      "id": "staged-build",
+      "path": "helpers/staged-build.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/helpers/staged-build.ts",
+        "line": 48,
         "column": 16
       },
       "origin": "project"
@@ -2574,7 +2672,7 @@
       "path": "helpers/client-sync-route.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/client-sync-route.ts",
-        "line": 94,
+        "line": 98,
         "column": 16
       },
       "origin": "project"
@@ -2682,7 +2780,7 @@
       "path": "helpers/preset-plugins.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/preset-plugins.ts",
-        "line": 83,
+        "line": 123,
         "column": 16
       },
       "origin": "project"
@@ -2886,7 +2984,7 @@
       "path": "helpers/gov-structured.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/gov-structured.ts",
-        "line": 107,
+        "line": 110,
         "column": 16
       },
       "origin": "project"
@@ -2994,7 +3092,7 @@
       "path": "helpers/request-send.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/request-send.ts",
-        "line": 108,
+        "line": 113,
         "column": 16
       },
       "origin": "project"
@@ -3018,7 +3116,7 @@
       "path": "helpers/error-keys-project.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/error-keys-project.ts",
-        "line": 38,
+        "line": 39,
         "column": 16
       },
       "origin": "project"
@@ -17475,6 +17573,162 @@
       }
     },
     {
+      "key": "fragment:release-gate-panel",
+      "kind": "fragment",
+      "id": "release-gate-panel",
+      "path": "fragments/release-gate-panel.json",
+      "loc": {
+        "file": "fragments/release-gate-panel.json",
+        "line": 1,
+        "pointer": "/"
+      },
+      "origin": "project"
+    },
+    {
+      "key": "node:fragment:release-gate-panel/release-gate-panel",
+      "kind": "node",
+      "id": "fragment:release-gate-panel/release-gate-panel",
+      "path": "fragments/release-gate-panel.json",
+      "loc": {
+        "file": "fragments/release-gate-panel.json",
+        "line": 7,
+        "column": 3,
+        "pointer": "/root"
+      }
+    },
+    {
+      "key": "node:fragment:release-gate-panel/release-gate-head",
+      "kind": "node",
+      "id": "fragment:release-gate-panel/release-gate-head",
+      "path": "fragments/release-gate-panel.json",
+      "loc": {
+        "file": "fragments/release-gate-panel.json",
+        "line": 22,
+        "column": 7,
+        "pointer": "/root/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:release-gate-panel/release-gate-title",
+      "kind": "node",
+      "id": "fragment:release-gate-panel/release-gate-title",
+      "path": "fragments/release-gate-panel.json",
+      "loc": {
+        "file": "fragments/release-gate-panel.json",
+        "line": 32,
+        "column": 11,
+        "pointer": "/root/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:release-gate-panel/release-gate-actions",
+      "kind": "node",
+      "id": "fragment:release-gate-panel/release-gate-actions",
+      "path": "fragments/release-gate-panel.json",
+      "loc": {
+        "file": "fragments/release-gate-panel.json",
+        "line": 46,
+        "column": 11,
+        "pointer": "/root/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:release-gate-panel/release-request-btn",
+      "kind": "node",
+      "id": "fragment:release-gate-panel/release-request-btn",
+      "path": "fragments/release-gate-panel.json",
+      "loc": {
+        "file": "fragments/release-gate-panel.json",
+        "line": 55,
+        "column": 15,
+        "pointer": "/root/children/0/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:release-gate-panel/release-reject-btn",
+      "kind": "node",
+      "id": "fragment:release-gate-panel/release-reject-btn",
+      "path": "fragments/release-gate-panel.json",
+      "loc": {
+        "file": "fragments/release-gate-panel.json",
+        "line": 82,
+        "column": 15,
+        "pointer": "/root/children/0/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:release-gate-panel/release-approve-btn",
+      "kind": "node",
+      "id": "fragment:release-gate-panel/release-approve-btn",
+      "path": "fragments/release-gate-panel.json",
+      "loc": {
+        "file": "fragments/release-gate-panel.json",
+        "line": 109,
+        "column": 15,
+        "pointer": "/root/children/0/children/1/children/2"
+      }
+    },
+    {
+      "key": "node:fragment:release-gate-panel/release-gate-reasons",
+      "kind": "node",
+      "id": "fragment:release-gate-panel/release-gate-reasons",
+      "path": "fragments/release-gate-panel.json",
+      "loc": {
+        "file": "fragments/release-gate-panel.json",
+        "line": 140,
+        "column": 7,
+        "pointer": "/root/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:release-gate-panel/release-gate-reason",
+      "kind": "node",
+      "id": "fragment:release-gate-panel/release-gate-reason",
+      "path": "fragments/release-gate-panel.json",
+      "loc": {
+        "file": "fragments/release-gate-panel.json",
+        "line": 154,
+        "column": 11,
+        "pointer": "/root/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:release-gate-panel/release-gate-reason-text",
+      "kind": "node",
+      "id": "fragment:release-gate-panel/release-gate-reason-text",
+      "path": "fragments/release-gate-panel.json",
+      "loc": {
+        "file": "fragments/release-gate-panel.json",
+        "line": 161,
+        "column": 15,
+        "pointer": "/root/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:release-gate-panel/release-gate-reason-policy",
+      "kind": "node",
+      "id": "fragment:release-gate-panel/release-gate-reason-policy",
+      "path": "fragments/release-gate-panel.json",
+      "loc": {
+        "file": "fragments/release-gate-panel.json",
+        "line": 171,
+        "column": 15,
+        "pointer": "/root/children/1/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:release-gate-panel/release-gate-approval",
+      "kind": "node",
+      "id": "fragment:release-gate-panel/release-gate-approval",
+      "path": "fragments/release-gate-panel.json",
+      "loc": {
+        "file": "fragments/release-gate-panel.json",
+        "line": 186,
+        "column": 7,
+        "pointer": "/root/children/2"
+      }
+    },
+    {
       "key": "fragment:project-graph-inspector-outgoing",
       "kind": "fragment",
       "id": "project-graph-inspector-outgoing",
@@ -24214,6 +24468,150 @@
       }
     },
     {
+      "key": "fragment:release-approval-dialog",
+      "kind": "fragment",
+      "id": "release-approval-dialog",
+      "path": "fragments/release-approval-dialog.json",
+      "loc": {
+        "file": "fragments/release-approval-dialog.json",
+        "line": 1,
+        "pointer": "/"
+      },
+      "origin": "project"
+    },
+    {
+      "key": "node:fragment:release-approval-dialog/release-approval-dialog",
+      "kind": "node",
+      "id": "fragment:release-approval-dialog/release-approval-dialog",
+      "path": "fragments/release-approval-dialog.json",
+      "loc": {
+        "file": "fragments/release-approval-dialog.json",
+        "line": 7,
+        "column": 3,
+        "pointer": "/root"
+      }
+    },
+    {
+      "key": "node:fragment:release-approval-dialog/release-approval-content",
+      "kind": "node",
+      "id": "fragment:release-approval-dialog/release-approval-content",
+      "path": "fragments/release-approval-dialog.json",
+      "loc": {
+        "file": "fragments/release-approval-dialog.json",
+        "line": 33,
+        "column": 7,
+        "pointer": "/root/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:release-approval-dialog/release-approval-header",
+      "kind": "node",
+      "id": "fragment:release-approval-dialog/release-approval-header",
+      "path": "fragments/release-approval-dialog.json",
+      "loc": {
+        "file": "fragments/release-approval-dialog.json",
+        "line": 41,
+        "column": 11,
+        "pointer": "/root/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:release-approval-dialog/release-approval-title",
+      "kind": "node",
+      "id": "fragment:release-approval-dialog/release-approval-title",
+      "path": "fragments/release-approval-dialog.json",
+      "loc": {
+        "file": "fragments/release-approval-dialog.json",
+        "line": 46,
+        "column": 15,
+        "pointer": "/root/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:release-approval-dialog/release-approval-desc",
+      "kind": "node",
+      "id": "fragment:release-approval-dialog/release-approval-desc",
+      "path": "fragments/release-approval-dialog.json",
+      "loc": {
+        "file": "fragments/release-approval-dialog.json",
+        "line": 56,
+        "column": 15,
+        "pointer": "/root/children/0/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:release-approval-dialog/release-approval-body",
+      "kind": "node",
+      "id": "fragment:release-approval-dialog/release-approval-body",
+      "path": "fragments/release-approval-dialog.json",
+      "loc": {
+        "file": "fragments/release-approval-dialog.json",
+        "line": 67,
+        "column": 11,
+        "pointer": "/root/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:release-approval-dialog/release-approval-form",
+      "kind": "node",
+      "id": "fragment:release-approval-dialog/release-approval-form",
+      "path": "fragments/release-approval-dialog.json",
+      "loc": {
+        "file": "fragments/release-approval-dialog.json",
+        "line": 75,
+        "column": 15,
+        "pointer": "/root/children/0/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:release-approval-dialog/release-approval-note",
+      "kind": "node",
+      "id": "fragment:release-approval-dialog/release-approval-note",
+      "path": "fragments/release-approval-dialog.json",
+      "loc": {
+        "file": "fragments/release-approval-dialog.json",
+        "line": 96,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:release-approval-dialog/release-approval-actions",
+      "kind": "node",
+      "id": "fragment:release-approval-dialog/release-approval-actions",
+      "path": "fragments/release-approval-dialog.json",
+      "loc": {
+        "file": "fragments/release-approval-dialog.json",
+        "line": 146,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:release-approval-dialog/release-approval-cancel",
+      "kind": "node",
+      "id": "fragment:release-approval-dialog/release-approval-cancel",
+      "path": "fragments/release-approval-dialog.json",
+      "loc": {
+        "file": "fragments/release-approval-dialog.json",
+        "line": 156,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:release-approval-dialog/release-approval-submit",
+      "kind": "node",
+      "id": "fragment:release-approval-dialog/release-approval-submit",
+      "path": "fragments/release-approval-dialog.json",
+      "loc": {
+        "file": "fragments/release-approval-dialog.json",
+        "line": 179,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/1/children/1"
+      }
+    },
+    {
       "key": "fragment:profile-default-tenant-section",
       "kind": "fragment",
       "id": "profile-default-tenant-section",
@@ -25522,6 +25920,222 @@
       }
     },
     {
+      "key": "fragment:gov-policy-form",
+      "kind": "fragment",
+      "id": "gov-policy-form",
+      "path": "fragments/gov-policy-form.json",
+      "loc": {
+        "file": "fragments/gov-policy-form.json",
+        "line": 1,
+        "pointer": "/"
+      },
+      "origin": "project"
+    },
+    {
+      "key": "node:fragment:gov-policy-form/gov-policy-form",
+      "kind": "node",
+      "id": "fragment:gov-policy-form/gov-policy-form",
+      "path": "fragments/gov-policy-form.json",
+      "loc": {
+        "file": "fragments/gov-policy-form.json",
+        "line": 7,
+        "column": 3,
+        "pointer": "/root"
+      }
+    },
+    {
+      "key": "node:fragment:gov-policy-form/gov-policy-unknown",
+      "kind": "node",
+      "id": "fragment:gov-policy-form/gov-policy-unknown",
+      "path": "fragments/gov-policy-form.json",
+      "loc": {
+        "file": "fragments/gov-policy-form.json",
+        "line": 18,
+        "column": 7,
+        "pointer": "/root/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:gov-policy-form/gov-policy-plugins",
+      "kind": "node",
+      "id": "fragment:gov-policy-form/gov-policy-plugins",
+      "path": "fragments/gov-policy-form.json",
+      "loc": {
+        "file": "fragments/gov-policy-form.json",
+        "line": 23,
+        "column": 7,
+        "pointer": "/root/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:gov-policy-form/gov-policy-plugins-title",
+      "kind": "node",
+      "id": "fragment:gov-policy-form/gov-policy-plugins-title",
+      "path": "fragments/gov-policy-form.json",
+      "loc": {
+        "file": "fragments/gov-policy-form.json",
+        "line": 33,
+        "column": 11,
+        "pointer": "/root/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:gov-policy-form/gov-policy-plugins-note",
+      "kind": "node",
+      "id": "fragment:gov-policy-form/gov-policy-plugins-note",
+      "path": "fragments/gov-policy-form.json",
+      "loc": {
+        "file": "fragments/gov-policy-form.json",
+        "line": 44,
+        "column": 11,
+        "pointer": "/root/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:gov-policy-form/gov-policy-plugin-groups",
+      "kind": "node",
+      "id": "fragment:gov-policy-form/gov-policy-plugin-groups",
+      "path": "fragments/gov-policy-form.json",
+      "loc": {
+        "file": "fragments/gov-policy-form.json",
+        "line": 55,
+        "column": 11,
+        "pointer": "/root/children/1/children/2"
+      }
+    },
+    {
+      "key": "node:fragment:gov-policy-form/gov-policy-plugin-group",
+      "kind": "node",
+      "id": "fragment:gov-policy-form/gov-policy-plugin-group",
+      "path": "fragments/gov-policy-form.json",
+      "loc": {
+        "file": "fragments/gov-policy-form.json",
+        "line": 69,
+        "column": 15,
+        "pointer": "/root/children/1/children/2/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:gov-policy-form/gov-policy-plugin-group-title",
+      "kind": "node",
+      "id": "fragment:gov-policy-form/gov-policy-plugin-group-title",
+      "path": "fragments/gov-policy-form.json",
+      "loc": {
+        "file": "fragments/gov-policy-form.json",
+        "line": 82,
+        "column": 19,
+        "pointer": "/root/children/1/children/2/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:gov-policy-form/gov-policy-plugin-options",
+      "kind": "node",
+      "id": "fragment:gov-policy-form/gov-policy-plugin-options",
+      "path": "fragments/gov-policy-form.json",
+      "loc": {
+        "file": "fragments/gov-policy-form.json",
+        "line": 93,
+        "column": 19,
+        "pointer": "/root/children/1/children/2/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:gov-policy-form/gov-policy-plugin-option",
+      "kind": "node",
+      "id": "fragment:gov-policy-form/gov-policy-plugin-option",
+      "path": "fragments/gov-policy-form.json",
+      "loc": {
+        "file": "fragments/gov-policy-form.json",
+        "line": 106,
+        "column": 23,
+        "pointer": "/root/children/1/children/2/children/0/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:gov-policy-form/gov-policy-checks",
+      "kind": "node",
+      "id": "fragment:gov-policy-form/gov-policy-checks",
+      "path": "fragments/gov-policy-form.json",
+      "loc": {
+        "file": "fragments/gov-policy-form.json",
+        "line": 147,
+        "column": 7,
+        "pointer": "/root/children/2"
+      }
+    },
+    {
+      "key": "node:fragment:gov-policy-form/gov-policy-checks-title",
+      "kind": "node",
+      "id": "fragment:gov-policy-form/gov-policy-checks-title",
+      "path": "fragments/gov-policy-form.json",
+      "loc": {
+        "file": "fragments/gov-policy-form.json",
+        "line": 163,
+        "column": 11,
+        "pointer": "/root/children/2/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:gov-policy-form/gov-policy-check-options",
+      "kind": "node",
+      "id": "fragment:gov-policy-form/gov-policy-check-options",
+      "path": "fragments/gov-policy-form.json",
+      "loc": {
+        "file": "fragments/gov-policy-form.json",
+        "line": 174,
+        "column": 11,
+        "pointer": "/root/children/2/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:gov-policy-form/gov-policy-check-option",
+      "kind": "node",
+      "id": "fragment:gov-policy-form/gov-policy-check-option",
+      "path": "fragments/gov-policy-form.json",
+      "loc": {
+        "file": "fragments/gov-policy-form.json",
+        "line": 188,
+        "column": 15,
+        "pointer": "/root/children/2/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:gov-policy-form/gov-policy-approval",
+      "kind": "node",
+      "id": "fragment:gov-policy-form/gov-policy-approval",
+      "path": "fragments/gov-policy-form.json",
+      "loc": {
+        "file": "fragments/gov-policy-form.json",
+        "line": 225,
+        "column": 7,
+        "pointer": "/root/children/3"
+      }
+    },
+    {
+      "key": "node:fragment:gov-policy-form/gov-policy-approval-title",
+      "kind": "node",
+      "id": "fragment:gov-policy-form/gov-policy-approval-title",
+      "path": "fragments/gov-policy-form.json",
+      "loc": {
+        "file": "fragments/gov-policy-form.json",
+        "line": 235,
+        "column": 11,
+        "pointer": "/root/children/3/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:gov-policy-form/gov-policy-approval-option",
+      "kind": "node",
+      "id": "fragment:gov-policy-form/gov-policy-approval-option",
+      "path": "fragments/gov-policy-form.json",
+      "loc": {
+        "file": "fragments/gov-policy-form.json",
+        "line": 246,
+        "column": 11,
+        "pointer": "/root/children/3/children/1"
+      }
+    },
+    {
       "key": "fragment:gallery-danger",
       "kind": "fragment",
       "id": "gallery-danger",
@@ -26573,9 +27187,9 @@
       }
     },
     {
-      "key": "node:fragment:gov-structured-theme-wrap/gov-structured-contract-table",
+      "key": "node:fragment:gov-structured-theme-wrap/gov-policy-form",
       "kind": "node",
-      "id": "fragment:gov-structured-theme-wrap/gov-structured-contract-table",
+      "id": "fragment:gov-structured-theme-wrap/gov-policy-form",
       "path": "fragments/gov-structured-theme-wrap.json",
       "loc": {
         "file": "fragments/gov-structured-theme-wrap.json",
@@ -26585,9 +27199,9 @@
       }
     },
     {
-      "key": "node:fragment:gov-structured-theme-wrap/gov-structured-meta-error",
+      "key": "node:fragment:gov-structured-theme-wrap/gov-structured-contract-table",
       "kind": "node",
-      "id": "fragment:gov-structured-theme-wrap/gov-structured-meta-error",
+      "id": "fragment:gov-structured-theme-wrap/gov-structured-contract-table",
       "path": "fragments/gov-structured-theme-wrap.json",
       "loc": {
         "file": "fragments/gov-structured-theme-wrap.json",
@@ -26597,15 +27211,27 @@
       }
     },
     {
+      "key": "node:fragment:gov-structured-theme-wrap/gov-structured-meta-error",
+      "kind": "node",
+      "id": "fragment:gov-structured-theme-wrap/gov-structured-meta-error",
+      "path": "fragments/gov-structured-theme-wrap.json",
+      "loc": {
+        "file": "fragments/gov-structured-theme-wrap.json",
+        "line": 178,
+        "column": 7,
+        "pointer": "/root/children/7"
+      }
+    },
+    {
       "key": "node:fragment:gov-structured-theme-wrap/gov-structured-save-error",
       "kind": "node",
       "id": "fragment:gov-structured-theme-wrap/gov-structured-save-error",
       "path": "fragments/gov-structured-theme-wrap.json",
       "loc": {
         "file": "fragments/gov-structured-theme-wrap.json",
-        "line": 184,
+        "line": 189,
         "column": 7,
-        "pointer": "/root/children/7"
+        "pointer": "/root/children/8"
       }
     },
     {
@@ -27398,6 +28024,114 @@
         "line": 369,
         "column": 11,
         "pointer": "/root/children/2/children/2"
+      }
+    },
+    {
+      "key": "fragment:gov-policy-unknown",
+      "kind": "fragment",
+      "id": "gov-policy-unknown",
+      "path": "fragments/gov-policy-unknown.json",
+      "loc": {
+        "file": "fragments/gov-policy-unknown.json",
+        "line": 1,
+        "pointer": "/"
+      },
+      "origin": "project"
+    },
+    {
+      "key": "node:fragment:gov-policy-unknown/gov-policy-unknown",
+      "kind": "node",
+      "id": "fragment:gov-policy-unknown/gov-policy-unknown",
+      "path": "fragments/gov-policy-unknown.json",
+      "loc": {
+        "file": "fragments/gov-policy-unknown.json",
+        "line": 7,
+        "column": 3,
+        "pointer": "/root"
+      }
+    },
+    {
+      "key": "node:fragment:gov-policy-unknown/gov-policy-unknown-alert",
+      "kind": "node",
+      "id": "fragment:gov-policy-unknown/gov-policy-unknown-alert",
+      "path": "fragments/gov-policy-unknown.json",
+      "loc": {
+        "file": "fragments/gov-policy-unknown.json",
+        "line": 21,
+        "column": 7,
+        "pointer": "/root/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:gov-policy-unknown/gov-policy-unknown-lead",
+      "kind": "node",
+      "id": "fragment:gov-policy-unknown/gov-policy-unknown-lead",
+      "path": "fragments/gov-policy-unknown.json",
+      "loc": {
+        "file": "fragments/gov-policy-unknown.json",
+        "line": 34,
+        "column": 11,
+        "pointer": "/root/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:gov-policy-unknown/gov-policy-unknown-text",
+      "kind": "node",
+      "id": "fragment:gov-policy-unknown/gov-policy-unknown-text",
+      "path": "fragments/gov-policy-unknown.json",
+      "loc": {
+        "file": "fragments/gov-policy-unknown.json",
+        "line": 44,
+        "column": 11,
+        "pointer": "/root/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:gov-policy-unknown/gov-policy-unknown-rows",
+      "kind": "node",
+      "id": "fragment:gov-policy-unknown/gov-policy-unknown-rows",
+      "path": "fragments/gov-policy-unknown.json",
+      "loc": {
+        "file": "fragments/gov-policy-unknown.json",
+        "line": 56,
+        "column": 7,
+        "pointer": "/root/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:gov-policy-unknown/gov-policy-unknown-row",
+      "kind": "node",
+      "id": "fragment:gov-policy-unknown/gov-policy-unknown-row",
+      "path": "fragments/gov-policy-unknown.json",
+      "loc": {
+        "file": "fragments/gov-policy-unknown.json",
+        "line": 70,
+        "column": 11,
+        "pointer": "/root/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:gov-policy-unknown/gov-policy-unknown-id",
+      "kind": "node",
+      "id": "fragment:gov-policy-unknown/gov-policy-unknown-id",
+      "path": "fragments/gov-policy-unknown.json",
+      "loc": {
+        "file": "fragments/gov-policy-unknown.json",
+        "line": 80,
+        "column": 15,
+        "pointer": "/root/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:gov-policy-unknown/gov-policy-unknown-remove",
+      "kind": "node",
+      "id": "fragment:gov-policy-unknown/gov-policy-unknown-remove",
+      "path": "fragments/gov-policy-unknown.json",
+      "loc": {
+        "file": "fragments/gov-policy-unknown.json",
+        "line": 91,
+        "column": 15,
+        "pointer": "/root/children/1/children/0/children/1"
       }
     },
     {
@@ -31400,9 +32134,9 @@
       }
     },
     {
-      "key": "node:builds-envs/builds-loading-shimmer",
+      "key": "node:builds-envs/release-gate-panel",
       "kind": "node",
-      "id": "builds-envs/builds-loading-shimmer",
+      "id": "builds-envs/release-gate-panel",
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
@@ -31412,21 +32146,21 @@
       }
     },
     {
-      "key": "node:builds-envs/builds-table",
+      "key": "node:builds-envs/builds-loading-shimmer",
       "kind": "node",
-      "id": "builds-envs/builds-table",
+      "id": "builds-envs/builds-loading-shimmer",
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 187,
+        "line": 178,
         "column": 7,
         "pointer": "/root/children/3"
       }
     },
     {
-      "key": "node:builds-envs/builds-empty",
+      "key": "node:builds-envs/builds-table",
       "kind": "node",
-      "id": "builds-envs/builds-empty",
+      "id": "builds-envs/builds-table",
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
@@ -31436,15 +32170,27 @@
       }
     },
     {
+      "key": "node:builds-envs/builds-empty",
+      "kind": "node",
+      "id": "builds-envs/builds-empty",
+      "path": "pages/builds-envs.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/builds-envs.json",
+        "line": 197,
+        "column": 7,
+        "pointer": "/root/children/5"
+      }
+    },
+    {
       "key": "node:builds-envs/builds-empty-title",
       "kind": "node",
       "id": "builds-envs/builds-empty-title",
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 201,
+        "line": 206,
         "column": 11,
-        "pointer": "/root/children/4/children/0"
+        "pointer": "/root/children/5/children/0"
       }
     },
     {
@@ -31454,9 +32200,9 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 211,
+        "line": 216,
         "column": 11,
-        "pointer": "/root/children/4/children/1"
+        "pointer": "/root/children/5/children/1"
       }
     },
     {
@@ -31466,9 +32212,9 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 229,
+        "line": 234,
         "column": 7,
-        "pointer": "/root/children/5"
+        "pointer": "/root/children/6"
       }
     },
     {
@@ -31478,9 +32224,9 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 251,
+        "line": 256,
         "column": 11,
-        "pointer": "/root/children/5/children/0"
+        "pointer": "/root/children/6/children/0"
       }
     },
     {
@@ -31490,9 +32236,9 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 256,
+        "line": 261,
         "column": 15,
-        "pointer": "/root/children/5/children/0/children/0"
+        "pointer": "/root/children/6/children/0/children/0"
       }
     },
     {
@@ -31502,9 +32248,9 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 261,
+        "line": 266,
         "column": 19,
-        "pointer": "/root/children/5/children/0/children/0/children/0"
+        "pointer": "/root/children/6/children/0/children/0/children/0"
       }
     },
     {
@@ -31514,9 +32260,9 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 271,
+        "line": 276,
         "column": 19,
-        "pointer": "/root/children/5/children/0/children/0/children/1"
+        "pointer": "/root/children/6/children/0/children/0/children/1"
       }
     },
     {
@@ -31526,9 +32272,9 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 282,
+        "line": 287,
         "column": 15,
-        "pointer": "/root/children/5/children/0/children/1"
+        "pointer": "/root/children/6/children/0/children/1"
       }
     },
     {
@@ -31538,9 +32284,21 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 290,
+        "line": 295,
         "column": 19,
-        "pointer": "/root/children/5/children/0/children/1/children/0"
+        "pointer": "/root/children/6/children/0/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:builds-envs/release-approval-dialog",
+      "kind": "node",
+      "id": "builds-envs/release-approval-dialog",
+      "path": "pages/builds-envs.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/builds-envs.json",
+        "line": 324,
+        "column": 7,
+        "pointer": "/root/children/7"
       }
     },
     {
@@ -34643,6 +35401,41 @@
       "type": "uses-helper"
     },
     {
+      "from": "derive:release-gate-view",
+      "to": "store:session",
+      "type": "reads"
+    },
+    {
+      "from": "derive:release-gate-view",
+      "to": "store:ui",
+      "type": "reads"
+    },
+    {
+      "from": "derive:release-gate-view",
+      "to": "store:catalog",
+      "type": "reads"
+    },
+    {
+      "from": "derive:release-gate-view",
+      "to": "helper:policy-blockers",
+      "type": "uses-helper"
+    },
+    {
+      "from": "derive:release-gate-view",
+      "to": "helper:preferences",
+      "type": "uses-helper"
+    },
+    {
+      "from": "derive:release-gate-view",
+      "to": "helper:shell-parse",
+      "type": "uses-helper"
+    },
+    {
+      "from": "derive:release-gate-view",
+      "to": "helper:staged-build",
+      "type": "uses-helper"
+    },
+    {
       "from": "derive:workspace-create-view",
       "to": "store:session",
       "type": "reads"
@@ -35073,6 +35866,31 @@
       "type": "uses-helper"
     },
     {
+      "from": "derive:policy-form-view",
+      "to": "store:session",
+      "type": "reads"
+    },
+    {
+      "from": "derive:policy-form-view",
+      "to": "store:ui",
+      "type": "reads"
+    },
+    {
+      "from": "derive:policy-form-view",
+      "to": "store:catalog",
+      "type": "reads"
+    },
+    {
+      "from": "derive:policy-form-view",
+      "to": "helper:preferences",
+      "type": "uses-helper"
+    },
+    {
+      "from": "derive:policy-form-view",
+      "to": "helper:preset-plugins",
+      "type": "uses-helper"
+    },
+    {
       "from": "derive:confirm-view",
       "to": "store:session",
       "type": "reads"
@@ -35302,6 +36120,12 @@
       "to": "resource:governance#presetPlugins",
       "type": "has-operation",
       "label": "presetPlugins"
+    },
+    {
+      "from": "resource:governance",
+      "to": "resource:governance#policyOptions",
+      "type": "has-operation",
+      "label": "policyOptions"
     },
     {
       "from": "resource:governance",
@@ -36408,6 +37232,56 @@
       "type": "uses-helper"
     },
     {
+      "from": "effect:approval-send",
+      "to": "store:session",
+      "type": "reads"
+    },
+    {
+      "from": "effect:approval-send",
+      "to": "store:ui",
+      "type": "reads"
+    },
+    {
+      "from": "effect:approval-send",
+      "to": "store:catalog",
+      "type": "reads"
+    },
+    {
+      "from": "effect:approval-send",
+      "to": "store:session",
+      "type": "writes"
+    },
+    {
+      "from": "effect:approval-send",
+      "to": "store:ui",
+      "type": "writes"
+    },
+    {
+      "from": "effect:approval-send",
+      "to": "resource:catalog",
+      "type": "calls"
+    },
+    {
+      "from": "effect:approval-send",
+      "to": "helper:action-utils",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:approval-send",
+      "to": "helper:error-messages",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:approval-send",
+      "to": "helper:preferences",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:approval-send",
+      "to": "helper:staged-build",
+      "type": "uses-helper"
+    },
+    {
       "from": "effect:set-locale",
       "to": "store:session",
       "type": "reads"
@@ -36793,6 +37667,21 @@
       "type": "writes"
     },
     {
+      "from": "effect:policy-toggle",
+      "to": "store:ui",
+      "type": "reads"
+    },
+    {
+      "from": "effect:policy-toggle",
+      "to": "store:ui",
+      "type": "writes"
+    },
+    {
+      "from": "effect:policy-toggle",
+      "to": "helper:gov-json-draft",
+      "type": "uses-helper"
+    },
+    {
       "from": "effect:toggle-menu",
       "to": "store:ui",
       "type": "reads"
@@ -37154,6 +38043,11 @@
     },
     {
       "from": "effect:select-map-node",
+      "to": "store:ui",
+      "type": "writes"
+    },
+    {
+      "from": "effect:approval-open",
       "to": "store:ui",
       "type": "writes"
     },
@@ -38013,6 +38907,16 @@
       "type": "uses-helper"
     },
     {
+      "from": "helper:error-messages",
+      "to": "helper:policy-blockers",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:error-messages",
+      "to": "helper:preferences",
+      "type": "uses-helper"
+    },
+    {
       "from": "helper:map-graph",
       "to": "helper:preferences",
       "type": "uses-helper"
@@ -38055,6 +38959,11 @@
     {
       "from": "helper:gov-records",
       "to": "helper:preferences",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:staged-build",
+      "to": "helper:policy-blockers",
       "type": "uses-helper"
     },
     {
@@ -45807,6 +46716,190 @@
       "label": "text"
     },
     {
+      "from": "fragment:release-gate-panel",
+      "to": "node:fragment:release-gate-panel/release-gate-panel",
+      "type": "contains"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-gate-panel",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-gate-panel",
+      "to": "style:shadcn:system-preferences",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-gate-panel",
+      "to": "style:shadcn:panel",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-gate-panel",
+      "to": "derive:release-gate-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-gate-head",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-gate-title",
+      "to": "part:shadcn:heading",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-gate-title",
+      "to": "style:shadcn:stats",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-gate-title",
+      "to": "derive:release-gate-view",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-gate-actions",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-gate-actions",
+      "to": "style:shadcn:table",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-gate-actions",
+      "to": "style:shadcn:overview-page",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-gate-actions",
+      "to": "style:shadcn:page-head",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-request-btn",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-request-btn",
+      "to": "derive:release-gate-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-request-btn",
+      "to": "effect:approval-open",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-request-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-reject-btn",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-reject-btn",
+      "to": "derive:release-gate-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-reject-btn",
+      "to": "effect:approval-open",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-reject-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-approve-btn",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-approve-btn",
+      "to": "derive:release-gate-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-approve-btn",
+      "to": "effect:approval-open",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-approve-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-gate-reasons",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-gate-reasons",
+      "to": "derive:release-gate-view",
+      "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-gate-reason",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-gate-reason-text",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-gate-reason-policy",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-gate-reason-policy",
+      "to": "style:shadcn:form",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-gate-approval",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-gate-approval",
+      "to": "derive:release-gate-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:release-gate-panel/release-gate-approval",
+      "to": "derive:release-gate-view",
+      "type": "reads",
+      "label": "text"
+    },
+    {
       "from": "fragment:project-graph-inspector-outgoing",
       "to": "node:fragment:project-graph-inspector-outgoing/project-graph-inspector-outgoing",
       "type": "contains"
@@ -52603,6 +53696,215 @@
       "type": "styled-by"
     },
     {
+      "from": "fragment:release-approval-dialog",
+      "to": "node:fragment:release-approval-dialog/release-approval-dialog",
+      "type": "contains"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-dialog",
+      "to": "part:shadcn:dialog",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-dialog",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-dialog",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "open"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-dialog",
+      "to": "effect:close-dialog",
+      "type": "handled-by",
+      "label": "openChange"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-content",
+      "to": "part:shadcn:dialog-content",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-content",
+      "to": "style:shadcn:system-preferences",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-content",
+      "to": "style:shadcn:form",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-content",
+      "to": "style:shadcn:dialog",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-header",
+      "to": "part:shadcn:dialog-header",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-header",
+      "to": "style:shadcn:dialog",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-title",
+      "to": "part:shadcn:dialog-title",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-title",
+      "to": "derive:release-gate-view",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-desc",
+      "to": "part:shadcn:dialog-description",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-desc",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-body",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-body",
+      "to": "style:shadcn:dialog",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-form",
+      "to": "part:console-form-box",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-form",
+      "to": "style:shadcn:form",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-form",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "aria-label"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-form",
+      "to": "effect:approval-send",
+      "type": "handled-by",
+      "label": "submit"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-note",
+      "to": "part:console-auth-field",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-note",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-note",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "error"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-note",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "disabled"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-note",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "change → approvalNote"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-note",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "change → approvalError"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-note",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-note",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "placeholder"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-actions",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-actions",
+      "to": "style:shadcn:dialog",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-cancel",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-cancel",
+      "to": "effect:close-dialog",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-cancel",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-submit",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-submit",
+      "to": "derive:release-gate-view",
+      "type": "reads",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-submit",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "disabled"
+    },
+    {
+      "from": "node:fragment:release-approval-dialog/release-approval-submit",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "ariaBusy"
+    },
+    {
       "from": "fragment:profile-default-tenant-section",
       "to": "node:fragment:profile-default-tenant-section/profile-default-tenant-section",
       "type": "contains"
@@ -54311,6 +55613,220 @@
       "label": "label"
     },
     {
+      "from": "fragment:gov-policy-form",
+      "to": "node:fragment:gov-policy-form/gov-policy-form",
+      "type": "contains"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-form",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-form",
+      "to": "derive:policy-form-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-unknown",
+      "to": "fragment:gov-policy-unknown",
+      "type": "uses-fragment"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-plugins",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-plugins-title",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-plugins-title",
+      "to": "style:shadcn:form",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-plugins-title",
+      "to": "style:shadcn:compact-choice",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-plugins-title",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-plugins-note",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-plugins-note",
+      "to": "style:shadcn:form",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-plugins-note",
+      "to": "derive:policy-form-view",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-plugin-groups",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-plugin-groups",
+      "to": "derive:policy-form-view",
+      "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-plugin-group",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-plugin-group-title",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-plugin-group-title",
+      "to": "style:shadcn:check-item",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-plugin-options",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-plugin-option",
+      "to": "part:shadcn:checkbox",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-plugin-option",
+      "to": "effect:policy-toggle",
+      "type": "handled-by",
+      "label": "change"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-checks",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-checks",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "aria-label"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-checks-title",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-checks-title",
+      "to": "style:shadcn:form",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-checks-title",
+      "to": "style:shadcn:compact-choice",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-checks-title",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-check-options",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-check-options",
+      "to": "derive:policy-form-view",
+      "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-check-option",
+      "to": "part:shadcn:checkbox",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-check-option",
+      "to": "effect:policy-toggle",
+      "type": "handled-by",
+      "label": "change"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-approval",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-approval-title",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-approval-title",
+      "to": "style:shadcn:form",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-approval-title",
+      "to": "style:shadcn:compact-choice",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-approval-title",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-approval-option",
+      "to": "part:shadcn:checkbox",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-approval-option",
+      "to": "derive:policy-form-view",
+      "type": "reads",
+      "label": "checked"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-approval-option",
+      "to": "effect:policy-toggle",
+      "type": "handled-by",
+      "label": "change"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-approval-option",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:gov-policy-form/gov-policy-approval-option",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "description"
+    },
+    {
       "from": "fragment:gallery-danger",
       "to": "node:fragment:gallery-danger/gallery-danger",
       "type": "contains"
@@ -55335,6 +56851,11 @@
       "label": "change"
     },
     {
+      "from": "node:fragment:gov-structured-theme-wrap/gov-policy-form",
+      "to": "fragment:gov-policy-form",
+      "type": "uses-fragment"
+    },
+    {
       "from": "node:fragment:gov-structured-theme-wrap/gov-structured-contract-table",
       "to": "fragment:gov-structured-contract-table",
       "type": "uses-fragment"
@@ -56157,6 +57678,102 @@
     },
     {
       "from": "node:fragment:toolchain-fields/create-proj-alias-add",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "fragment:gov-policy-unknown",
+      "to": "node:fragment:gov-policy-unknown/gov-policy-unknown",
+      "type": "contains"
+    },
+    {
+      "from": "node:fragment:gov-policy-unknown/gov-policy-unknown",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:gov-policy-unknown/gov-policy-unknown",
+      "to": "derive:policy-form-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:gov-policy-unknown/gov-policy-unknown-alert",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:gov-policy-unknown/gov-policy-unknown-alert",
+      "to": "style:shadcn:alert",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:gov-policy-unknown/gov-policy-unknown-lead",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:gov-policy-unknown/gov-policy-unknown-lead",
+      "to": "style:shadcn:alert",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:gov-policy-unknown/gov-policy-unknown-lead",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:gov-policy-unknown/gov-policy-unknown-text",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:gov-policy-unknown/gov-policy-unknown-text",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:gov-policy-unknown/gov-policy-unknown-rows",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:gov-policy-unknown/gov-policy-unknown-rows",
+      "to": "derive:policy-form-view",
+      "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:fragment:gov-policy-unknown/gov-policy-unknown-row",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:gov-policy-unknown/gov-policy-unknown-id",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:gov-policy-unknown/gov-policy-unknown-id",
+      "to": "style:shadcn:text-helpers",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:gov-policy-unknown/gov-policy-unknown-remove",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:gov-policy-unknown/gov-policy-unknown-remove",
+      "to": "effect:policy-toggle",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:fragment:gov-policy-unknown/gov-policy-unknown-remove",
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "label"
@@ -59784,7 +61401,7 @@
     },
     {
       "from": "node:builds-envs/builds-promote-btn",
-      "to": "derive:builds-audit-view",
+      "to": "derive:release-gate-view",
       "type": "reads",
       "label": "disabled"
     },
@@ -59855,6 +61472,11 @@
     {
       "from": "node:builds-envs/builds-pipeline",
       "to": "fragment:builds-pipeline",
+      "type": "uses-fragment"
+    },
+    {
+      "from": "node:builds-envs/release-gate-panel",
+      "to": "fragment:release-gate-panel",
       "type": "uses-fragment"
     },
     {
@@ -60011,6 +61633,11 @@
       "to": "store:ui",
       "type": "reads",
       "label": "text"
+    },
+    {
+      "from": "node:builds-envs/release-approval-dialog",
+      "to": "fragment:release-approval-dialog",
+      "type": "uses-fragment"
     },
     {
       "from": "page:members",

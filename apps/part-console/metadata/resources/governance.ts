@@ -27,6 +27,17 @@ export async function fetchPresetPlugins(params?: IPlaceParams): Promise<readonl
   )
 }
 
+/** Reads the plugins and release checks a policy may name (`policy.options`); null when refused. */
+export async function fetchPolicyOptions(params?: IPlaceParams): Promise<unknown> {
+  const { tenant } = placeOf(params)
+  if (tenant === '') return null
+  /** Command answer. */
+  const res = (await postCommand(`${placePath(tenant)}/cmd/policy.options`, {})) as
+    | { readonly output?: unknown }
+    | undefined
+  return res?.output ?? null
+}
+
 /** Lists the shared assets of every level (`governance.list`). */
 export function fetchGovernanceAssets(params?: IPlaceParams): Promise<readonly unknown[]> {
   return listInTenant(params, 'governance.list')
@@ -79,6 +90,7 @@ export default defineResource({
   operations: {
     presets: 'fetchPresets',
     presetPlugins: 'fetchPresetPlugins',
+    policyOptions: 'fetchPolicyOptions',
     governance: 'fetchGovernanceAssets',
     materials: 'fetchMaterials',
     monorepoFiles: 'fetchMonorepoFiles'
@@ -86,11 +98,12 @@ export default defineResource({
   io: {
     presets: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     presetPlugins: { input: 'catalog-scope-query', output: 'catalog-list-result' },
+    policyOptions: { input: 'catalog-scope-query', output: 'catalog-mutation-result' },
     governance: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     materials: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     monorepoFiles: { input: 'catalog-scope-query', output: 'catalog-list-result' }
   },
-  reads: ['presets', 'presetPlugins', 'governance', 'materials', 'monorepoFiles'],
+  reads: ['presets', 'presetPlugins', 'policyOptions', 'governance', 'materials', 'monorepoFiles'],
   tags: {
     presets: ['service-data'],
     materials: ['service-data']

@@ -2,9 +2,10 @@
  * Live Chromium flows of the 天枢 console that unit tests pin only at effect level: dialog field
  * errors that clear while typing, a project whose starter files fail, a link-folder code the
  * service refuses, the account page (name, email, password, sessions, personal tokens), JSON
- * materials edited in the structured table, the shared confirm dialog (promote, rollback, delete a
- * material, remove a member) and member invites. Every step goes through the visible UI; server
- * failures are injected with `page.route` and removed again.
+ * materials edited by choosing, a release a policy holds back until another admin approves, the
+ * shared confirm dialog (promote, rollback, delete a material, remove a member) and member invites.
+ * Every step goes through the visible UI; server failures are injected with `page.route` and
+ * removed again.
  */
 import type { BrowserContext, Locator, Page, Request, Route } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -249,9 +250,9 @@ async function openPolicies(page: Page, user: IUser): Promise<void> {
   await page.waitForURL((u) => u.pathname.endsWith('/governance'))
 }
 
-/** The list cell of contract row `rowKey` in the open material editor. */
-function listCell(page: Page, rowKey: string): Locator {
-  return page.locator(`[role="dialog"] input[data-slot="cell-input"][data-row-key="${rowKey}"]`)
+/** Choice `name` of the open policy form. */
+function choice(page: Page, name: RegExp): Locator {
+  return page.locator('[role="dialog"]').getByRole('checkbox', { name })
 }
 
 /** Switches the open material editor to tab `label`. */
@@ -451,7 +452,7 @@ describe('console flows driven through the real UI', () => {
     expect(problems.pageErrors).toEqual([])
   }, 240_000)
 
-  it('edits a JSON material in the structured table and deletes it behind a confirm', async () => {
+  it('edits a JSON material by choosing and deletes it behind a confirm', async () => {
     /** Browser page of the signed-up user. */
     const page = await freshPage()
     /** Page errors collected during the case. */
@@ -462,18 +463,14 @@ describe('console flows driven through the real UI', () => {
     const user = await signUp(page, stack.consoleUrl, 'cf-gov')
     await openPolicies(page, user)
     await page.locator('[data-testid="governance-create-btn"]').click()
-    /** List cell of the required checks. */
-    const checks = listCell(page, 'requiredChecks')
-    await checks.waitFor({ state: 'visible' })
+    /** Choice of a release check. */
+    const staged = choice(page, /staging first/i)
+    await staged.waitFor({ state: 'visible' })
 
-    // The typed text stays while typing; the source holds the parsed list.
-    await checks.click()
-    await checks.pressSequentially('a, ')
-    expect(await checks.inputValue()).toBe('a, ')
-    await checks.pressSequentially('b, ')
-    expect(await checks.inputValue()).toBe('a, b, ')
-    expect((await draftSource(page)).requiredChecks).toEqual(['a', 'b'])
-    expect(await listCell(page, 'requiredChecks').inputValue()).toBe('a, b, ')
+    // Each choice goes into the source and back.
+    await staged.click()
+    expect((await draftSource(page)).requiredChecks).toEqual(['stagedFirst'])
+    expect(await staged.getAttribute('data-state')).toBe('checked')
 
     // A refused save shows its reason; a structured edit then clears it.
     await page.locator('[data-field-id="gov-draft-name"]').fill('Release Policy')
@@ -483,13 +480,13 @@ describe('console flows driven through the real UI', () => {
     const dialog = page.locator('[role="dialog"]')
     await expect.poll(() => dialog.innerText(), POLL).toContain(en('err.inputInvalid'))
     await page.unroute('**/cmd/governance.upsert')
-    await listCell(page, 'allowedIntegrations').pressSequentially('slack')
+    await choice(page, /Zustand/).click()
     await expect.poll(() => dialog.innerText(), POLL).not.toContain(en('err.inputInvalid'))
     await editorTab(page, en('gov.tabSource'))
     expect(await fieldError(page, 'gov-draft-spec').count()).toBe(0)
     await editorTab(page, en('gov.tabStructured'))
 
-    // Saved: the stored source holds the parsed list.
+    // Saved: the stored source holds the choices.
     await page.locator('[data-testid="gov-save-asset-btn"]').click()
     await expect.poll(() => toastText(page), POLL).toContain(en('gov.savedToast'))
     await dialog.waitFor({ state: 'hidden' })
@@ -498,19 +495,21 @@ describe('console flows driven through the real UI', () => {
       .click()
     /** Previewed stored source. */
     const stored = await page.locator('[role="dialog"]').innerText()
-    expect(stored).toMatch(/"requiredChecks":\s*\[\s*"a",\s*"b"\s*\]/)
+    expect(stored).toMatch(/"requiredChecks":\s*\[\s*"stagedFirst"\s*\]/)
+    expect(stored).toMatch(/"allowedIntegrations":\s*\[\s*"store-zustand"\s*\]/)
     await page.keyboard.press('Escape')
     await dialog.waitFor({ state: 'hidden' })
 
-    // A half-typed list cell is forgotten when another material opens.
+    // Choices of a cancelled draft are forgotten when another material opens.
     await page.locator('[data-testid="governance-create-btn"]').click()
-    await listCell(page, 'requiredChecks').pressSequentially('a, b, ')
+    await choice(page, /warnings/i).click()
     await page.keyboard.press('Escape')
     await dialog.waitFor({ state: 'hidden' })
     await rowWith(page, 'Release Policy', 'governance-edit-btn')
       .locator('[data-testid="governance-edit-btn"]')
       .click()
-    await expect.poll(() => listCell(page, 'requiredChecks').inputValue(), POLL).toBe('a, b')
+    await expect.poll(() => staged.getAttribute('data-state'), POLL).toBe('checked')
+    expect(await choice(page, /warnings/i).getAttribute('data-state')).toBe('unchecked')
     await page.keyboard.press('Escape')
     await dialog.waitFor({ state: 'hidden' })
 
@@ -571,6 +570,75 @@ describe('console flows driven through the real UI', () => {
     await openAndConfirm(page, rollback.first())
     await expect.poll(async () => (await envState(page, projectPath)).prod, POLL).toBe(b1)
     expect(requests.count('rollback')).toBe(1)
+    expect(problems.pageErrors).toEqual([])
+  }, 240_000)
+
+  it('holds a release back until another admin approves it, as the policy says', async () => {
+    /** Browser page of the signed-up owner. */
+    const page = await freshPage()
+    /** Page errors collected during the case. */
+    const problems = watchProblems(page)
+    /** Owner of a fresh organization. */
+    const owner = await signUp(page, stack.consoleUrl, 'cf-policy')
+    /** Workspace path. */
+    const wsPath = await createWorkspace(page, 'Policy Space')
+    await createProject(page, wsPath, 'Guarded', 'guarded')
+    await page.waitForURL((u) => u.pathname.endsWith('/p/guarded'), { timeout: 20_000 })
+    /** Project console path. */
+    const projectPath = `${wsPath}/p/guarded`
+    await pushVersion(page, projectPath, 'v1')
+
+    // The policy is made by choosing.
+    await openPolicies(page, owner)
+    await page.locator('[data-testid="governance-create-btn"]').click()
+    await page.locator('[data-field-id="gov-draft-name"]').fill('Two People')
+    await choice(page, new RegExp(en('gov.field.requireShipApproval'))).click()
+    await page.locator('[data-testid="gov-save-asset-btn"]').click()
+    await expect.poll(() => toastText(page), POLL).toContain(en('gov.savedToast'))
+
+    // The staged build waits; the page names the policy and takes the request.
+    await page.goto(`${stack.consoleUrl}${projectPath}/builds`, { waitUntil: 'networkidle' })
+    /** Build on staging. */
+    const build = await buildToStaging(page, projectPath)
+    /** What holds the release back. */
+    const gate = page.locator('[data-testid="release-gate"]')
+    await expect.poll(() => gate.innerText(), POLL).toContain('Two People')
+    expect(await page.locator('[data-testid="builds-promote-btn"]').isDisabled()).toBe(true)
+    await page.locator('[data-testid="release-request-btn"]').click()
+    await page.locator('[data-field-id="release-approval-note"]').fill('Sale page')
+    await page.locator('[data-testid="release-approval-submit"]').click()
+    await expect.poll(() => toastText(page), POLL).toContain(en('policy.requested'))
+    await expect.poll(() => gate.innerText(), POLL).toContain('Sale page')
+    expect(await page.locator('[data-testid="release-approve-btn"]').count()).toBe(0)
+
+    // Another admin joins and approves.
+    /** Browser of the second admin. */
+    const adminPage = await freshPage()
+    /** Second admin. */
+    const admin = await signUp(adminPage, stack.consoleUrl, 'cf-approver', 'Ann Admin')
+    /** Invitation answer. */
+    const invited = await apiJson(page, `/api/t/${owner.orgId}/cmd/org.invite`, 'POST', {
+      input: {
+        invites: [{ email: admin.email, role: 'admin' }],
+        idempotencyKey: crypto.randomUUID()
+      }
+    })
+    expect(invited.status).toBe(200)
+    await adminPage.goto((await outboxFor(page, admin.email))[0]?.link ?? '', {
+      waitUntil: 'networkidle'
+    })
+    await adminPage.getByRole('button', { name: en('auth.acceptInviteBtn') }).click()
+    await adminPage.waitForURL((u) => u.pathname === `/t/${owner.orgId}`, { timeout: 20_000 })
+    await adminPage.goto(`${stack.consoleUrl}${projectPath}/builds`, { waitUntil: 'networkidle' })
+    await adminPage.locator('[data-testid="release-approve-btn"]').click()
+    await adminPage.locator('[data-testid="release-approval-submit"]').click()
+    await expect.poll(() => toastText(adminPage), POLL).toContain(en('policy.approved'))
+
+    // The owner can release now.
+    await page.reload({ waitUntil: 'networkidle' })
+    await expect.poll(() => gate.innerText(), POLL).toContain('Ann Admin')
+    await openAndConfirm(page, page.locator('[data-testid="builds-promote-btn"]'))
+    await expect.poll(async () => (await envState(page, projectPath)).prod, POLL).toBe(build)
     expect(problems.pageErrors).toEqual([])
   }, 240_000)
 

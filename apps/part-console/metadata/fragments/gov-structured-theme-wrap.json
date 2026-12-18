@@ -166,6 +166,11 @@
         ]
       },
       {
+        "id": "gov-policy-form",
+        "part": "",
+        "fragment": "gov-policy-form"
+      },
+      {
         "id": "gov-structured-contract-table",
         "part": "",
         "fragment": "gov-structured-contract-table"

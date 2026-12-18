@@ -4,9 +4,11 @@
  * fallback message (`TS-Error-Message`, which the catalog resource copies into `error.message`);
  * only a failure with neither shows the generic text with its code.
  */
-import { defineHelper } from '@migaia/part-host'
+import { defineHelper, normalizeUiLocale } from '@migaia/part-host'
 import { ACCOUNT_ERROR_KEYS } from './error-keys-account.ts'
 import { PROJECT_ERROR_KEYS } from './error-keys-project.ts'
+import { blockersLine } from './policy-blockers.ts'
+import { CONSOLE_DEFAULT_LOCALE } from './preferences.ts'
 import { formatMessage } from '@migaia/part-runtime'
 import { tConsole, type IConsoleMessageKey } from '../messages/console.ts'
 
@@ -16,6 +18,8 @@ export type ICatalogErrorEnvelope = {
   readonly status?: number
   readonly error?: { readonly code?: string; readonly message?: string }
   readonly code?: string
+  /** Reasons of a policy refusal. */
+  readonly blockers?: unknown
 }
 
 /** Service codes effects branch on, beyond showing their text. */
@@ -57,6 +61,9 @@ export function localizeCatalogError(
 ): string | undefined {
   if (res === undefined) return tConsole(locale, 'err.network')
   if (res.ok !== false && res.error === undefined) return undefined
+  /** Reasons of a policy refusal, which say more than its code. */
+  const reasons = blockersLine(res.blockers, normalizeUiLocale(locale, CONSOLE_DEFAULT_LOCALE))
+  if (reasons !== undefined) return reasons
   /** Code the failure names; empty when it names none. */
   const code = String(res.error?.code ?? res.code ?? '')
     .trim()

@@ -1,0 +1,126 @@
+{
+  "id": "gov-policy-unknown",
+  "title": {
+    "zh": "策略里平台不认识的内容",
+    "en": "Policy entries the platform does not know"
+  },
+  "root": {
+    "id": "gov-policy-unknown",
+    "part": "shadcn:stack",
+    "props": {
+      "gap": "2"
+    },
+    "when": {
+      "derive": "policy-form-view",
+      "select": "hasUnknown"
+    },
+    "data": {
+      "testid": "policy-unknown"
+    },
+    "children": [
+      {
+        "id": "gov-policy-unknown-alert",
+        "part": "shadcn:stack",
+        "className": "ts-alert",
+        "aria": {
+          "role": "alert"
+        },
+        "props": {
+          "direction": "row",
+          "gap": "3",
+          "align": "start"
+        },
+        "children": [
+          {
+            "id": "gov-policy-unknown-lead",
+            "part": "shadcn:text",
+            "className": "ts-alert-lead",
+            "props": {
+              "text": {
+                "$t": "console:common.alertLead"
+              }
+            }
+          },
+          {
+            "id": "gov-policy-unknown-text",
+            "part": "shadcn:text",
+            "props": {
+              "variant": "inherit",
+              "text": {
+                "$t": "console:policy.unknownNote"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "gov-policy-unknown-rows",
+        "part": "shadcn:stack",
+        "props": {
+          "gap": "1"
+        },
+        "template": {
+          "rows": {
+            "derive": "policy-form-view",
+            "select": "unknown"
+          },
+          "itemKey": "id"
+        },
+        "children": [
+          {
+            "id": "gov-policy-unknown-row",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "row",
+              "gap": "3",
+              "align": "center",
+              "justify": "between"
+            },
+            "children": [
+              {
+                "id": "gov-policy-unknown-id",
+                "part": "shadcn:text",
+                "className": "ts-mono",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$item": "id"
+                  }
+                }
+              },
+              {
+                "id": "gov-policy-unknown-remove",
+                "part": "console-action-btn",
+                "props": {
+                  "label": {
+                    "$t": "console:policy.removeUnknown"
+                  },
+                  "variant": "ghost",
+                  "type": "button"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "policy-toggle",
+                        "args": {
+                          "field": {
+                            "$item": "field"
+                          },
+                          "value": {
+                            "$item": "id"
+                          },
+                          "checked": false
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

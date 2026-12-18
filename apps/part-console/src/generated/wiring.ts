@@ -40,6 +40,7 @@ import {
 import {
   fetchPresets as op_governance_presets,
   fetchPresetPlugins as op_governance_presetPlugins,
+  fetchPolicyOptions as op_governance_policyOptions,
   fetchGovernanceAssets as op_governance_governance,
   fetchMaterials as op_governance_materials,
   fetchMonorepoFiles as op_governance_monorepoFiles
@@ -73,6 +74,7 @@ import { computeWorkspaceMonorepoView as compute_workspace_monorepo_view } from 
 import { computeAccountView as compute_account_view } from '../../metadata/derives/account-view.ts'
 import { computeProjectView as compute_project_view } from '../../metadata/derives/project-view.ts'
 import { computeHistoryView as compute_history_view } from '../../metadata/derives/history-view.ts'
+import { computeReleaseGateView as compute_release_gate_view } from '../../metadata/derives/release-gate-view.ts'
 import { computeBuildsAuditView as compute_builds_audit_view } from '../../metadata/derives/builds-audit-view.ts'
 import { computeMembersOutboxView as compute_members_outbox_view } from '../../metadata/derives/members-outbox-view.ts'
 import { computePresetsAuditView as compute_presets_audit_view } from '../../metadata/derives/presets-audit-view.ts'
@@ -95,6 +97,7 @@ import { computeNewProjectDraft as compute_new_project_draft } from '../../metad
 import { computeProjectDialogsView as compute_project_dialogs_view } from '../../metadata/derives/project-dialogs-view.ts'
 import { computePlatformAdminView as compute_platform_admin_view } from '../../metadata/derives/platform-admin-view.ts'
 import { computeGovernanceEditorView as compute_governance_editor_view } from '../../metadata/derives/governance-editor-view.ts'
+import { computePolicyFormView as compute_policy_form_view } from '../../metadata/derives/policy-form-view.ts'
 import { computeConfirmView as compute_confirm_view } from '../../metadata/derives/confirm-view.ts'
 import { computeToolchainChoices as compute_toolchain_choices } from '../../metadata/derives/toolchain-choices.ts'
 import { computeMaterialsTokensView as compute_materials_tokens_view } from '../../metadata/derives/materials-tokens-view.ts'
@@ -147,6 +150,7 @@ import { runGovSaveAsset as effect_gov_save_asset } from '../../metadata/effects
 import { runCloseDialogIfOk as effect_close_dialog_if_ok } from '../../metadata/effects/close-dialog-if-ok.ts'
 import { runGovOpenCreate as effect_gov_open_create } from '../../metadata/effects/gov-open-create.ts'
 import { runPresetOpenForm as effect_preset_open_form } from '../../metadata/effects/preset-open-form.ts'
+import { runApprovalSend as effect_approval_send } from '../../metadata/effects/approval-send.ts'
 import { runCopyTokenName as effect_copy_token_name } from '../../metadata/effects/copy-token-name.ts'
 import { runSetLocale as effect_set_locale } from '../../metadata/effects/set-locale.ts'
 import { runCloseMenus as effect_close_menus } from '../../metadata/effects/close-menus.ts'
@@ -155,6 +159,7 @@ import { runDeleteWorkspace as effect_delete_workspace } from '../../metadata/ef
 import { runOpenGovernanceDomain as effect_open_governance_domain } from '../../metadata/effects/open-governance-domain.ts'
 import { runValidateWs as effect_validate_ws } from '../../metadata/effects/validate-ws.ts'
 import { runGovOpenEdit as effect_gov_open_edit } from '../../metadata/effects/gov-open-edit.ts'
+import { runPolicyToggle as effect_policy_toggle } from '../../metadata/effects/policy-toggle.ts'
 import { runToggleMenu as effect_toggle_menu } from '../../metadata/effects/toggle-menu.ts'
 import { runOpenEditGrant as effect_open_edit_grant } from '../../metadata/effects/open-edit-grant.ts'
 import { runInviteResend as effect_invite_resend } from '../../metadata/effects/invite-resend.ts'
@@ -166,6 +171,7 @@ import { runCopyText as effect_copy_text } from '../../metadata/effects/copy-tex
 import { runProjectDelete as effect_project_delete } from '../../metadata/effects/project-delete.ts'
 import { runProjTitleChange as effect_proj_title_change } from '../../metadata/effects/proj-title-change.ts'
 import { runSelectMapNode as effect_select_map_node } from '../../metadata/effects/select-map-node.ts'
+import { runApprovalOpen as effect_approval_open } from '../../metadata/effects/approval-open.ts'
 import { runOpenAgentHandoff as effect_open_agent_handoff } from '../../metadata/effects/open-agent-handoff.ts'
 import { runSetSyncDecision as effect_set_sync_decision } from '../../metadata/effects/set-sync-decision.ts'
 import { runOpenBuildLog as effect_open_build_log } from '../../metadata/effects/open-build-log.ts'
@@ -288,6 +294,9 @@ registerResourceTags(read_governance_presets, ['service-data'])
 export const read_governance_presetPlugins = new ResourceRead('governance.presetPlugins', (opCtx) =>
   callReadOp(op_governance_presetPlugins, opCtx)
 )
+export const read_governance_policyOptions = new ResourceRead('governance.policyOptions', (opCtx) =>
+  callReadOp(op_governance_policyOptions, opCtx)
+)
 export const read_governance_governance = new ResourceRead('governance.governance', (opCtx) =>
   callReadOp(op_governance_governance, opCtx)
 )
@@ -301,12 +310,14 @@ export const read_governance_monorepoFiles = new ResourceRead('governance.monore
 export const resource_governance = {
   presets: () => callReadOp(op_governance_presets, createOpContext()),
   presetPlugins: () => callReadOp(op_governance_presetPlugins, createOpContext()),
+  policyOptions: () => callReadOp(op_governance_policyOptions, createOpContext()),
   governance: () => callReadOp(op_governance_governance, createOpContext()),
   materials: () => callReadOp(op_governance_materials, createOpContext()),
   monorepoFiles: () => callReadOp(op_governance_monorepoFiles, createOpContext()),
   abort: async () => {
     read_governance_presets.abort()
     read_governance_presetPlugins.abort()
+    read_governance_policyOptions.abort()
     read_governance_governance.abort()
     read_governance_materials.abort()
     read_governance_monorepoFiles.abort()
@@ -540,6 +551,26 @@ export function useDerive_history_view(params?: Readonly<Record<string, unknown>
             compute_history_view as any
           )
         : (compute_history_view as any)(
+            { session: read_session, ui: read_ui, catalog: read_catalog },
+            params
+          ),
+    [read_session, read_ui, read_catalog, params]
+  )
+}
+const sharedDerive_release_gate_view = new SharedDeriveResult()
+export function useDerive_release_gate_view(params?: Readonly<Record<string, unknown>>) {
+  const read_session = useSelect(store_session, selectIdentity)
+  const read_ui = useSelect(store_ui, selectIdentity)
+  const read_catalog = useSelect(store_catalog, selectIdentity)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_release_gate_view.read(
+            [read_session, read_ui, read_catalog],
+            { session: read_session, ui: read_ui, catalog: read_catalog },
+            compute_release_gate_view as any
+          )
+        : (compute_release_gate_view as any)(
             { session: read_session, ui: read_ui, catalog: read_catalog },
             params
           ),
@@ -967,6 +998,26 @@ export function useDerive_governance_editor_view(params?: Readonly<Record<string
           )
         : (compute_governance_editor_view as any)({ session: read_session, ui: read_ui }, params),
     [read_session, read_ui, params]
+  )
+}
+const sharedDerive_policy_form_view = new SharedDeriveResult()
+export function useDerive_policy_form_view(params?: Readonly<Record<string, unknown>>) {
+  const read_session = useSelect(store_session, selectIdentity)
+  const read_ui = useSelect(store_ui, selectIdentity)
+  const read_catalog = useSelect(store_catalog, selectIdentity)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_policy_form_view.read(
+            [read_session, read_ui, read_catalog],
+            { session: read_session, ui: read_ui, catalog: read_catalog },
+            compute_policy_form_view as any
+          )
+        : (compute_policy_form_view as any)(
+            { session: read_session, ui: read_ui, catalog: read_catalog },
+            params
+          ),
+    [read_session, read_ui, read_catalog, params]
   )
 }
 const sharedDerive_confirm_view = new SharedDeriveResult()
@@ -1946,6 +1997,15 @@ export const run_preset_open_form = (
     signal
   })
 }
+export const run_approval_send = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_approval_send({
+    detail: detail as never,
+    stores: { session: store_session, ui: store_ui, catalog: store_catalog },
+    resources: { catalog: resource_catalog } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
 export const run_copy_token_name = (detail?: unknown, signal?: AbortSignal) => {
   return effect_copy_token_name({
     detail: detail as never,
@@ -2017,6 +2077,15 @@ export const run_gov_open_edit = (detail?: unknown, signal?: AbortSignal) => {
   return effect_gov_open_edit({
     detail: detail as never,
     stores: { catalog: store_catalog, ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_policy_toggle = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_policy_toggle({
+    detail: detail as never,
+    stores: { ui: store_ui },
     resources: {} as never,
     raise: raiseAppError,
     signal
@@ -2114,6 +2183,15 @@ export const run_proj_title_change = (detail?: unknown, signal?: AbortSignal) =>
 }
 export const run_select_map_node = (detail?: unknown, signal?: AbortSignal) => {
   return effect_select_map_node({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_approval_open = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_approval_open({
     detail: detail as never,
     stores: { ui: store_ui },
     resources: {} as never,

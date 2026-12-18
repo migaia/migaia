@@ -1,0 +1,283 @@
+{
+  "id": "gov-policy-form",
+  "title": {
+    "zh": "策略表单",
+    "en": "Policy form"
+  },
+  "root": {
+    "id": "gov-policy-form",
+    "part": "shadcn:stack",
+    "props": {
+      "gap": "5"
+    },
+    "when": {
+      "derive": "policy-form-view",
+      "select": "isPolicy"
+    },
+    "children": [
+      {
+        "id": "gov-policy-unknown",
+        "part": "",
+        "fragment": "gov-policy-unknown"
+      },
+      {
+        "id": "gov-policy-plugins",
+        "part": "shadcn:stack",
+        "props": {
+          "gap": "3"
+        },
+        "data": {
+          "testid": "policy-plugins"
+        },
+        "children": [
+          {
+            "id": "gov-policy-plugins-title",
+            "part": "shadcn:text",
+            "className": "ts-field-label font-medium",
+            "props": {
+              "variant": "inherit",
+              "text": {
+                "$t": "console:gov.field.allowedIntegrations"
+              }
+            }
+          },
+          {
+            "id": "gov-policy-plugins-note",
+            "part": "shadcn:text",
+            "className": "ts-help",
+            "bind": {
+              "text": {
+                "derive": "policy-form-view",
+                "select": "pluginsNote"
+              }
+            }
+          },
+          {
+            "id": "gov-policy-plugin-groups",
+            "part": "shadcn:stack",
+            "props": {
+              "gap": "4"
+            },
+            "template": {
+              "rows": {
+                "derive": "policy-form-view",
+                "select": "groups"
+              },
+              "itemKey": "id"
+            },
+            "children": [
+              {
+                "id": "gov-policy-plugin-group",
+                "part": "shadcn:stack",
+                "props": {
+                  "gap": "1"
+                },
+                "aria": {
+                  "role": "group",
+                  "label": {
+                    "$item": "title"
+                  }
+                },
+                "children": [
+                  {
+                    "id": "gov-policy-plugin-group-title",
+                    "part": "shadcn:text",
+                    "className": "ts-check-group font-semibold",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "title"
+                      }
+                    }
+                  },
+                  {
+                    "id": "gov-policy-plugin-options",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "gap": "0"
+                    },
+                    "template": {
+                      "rows": {
+                        "$item": "items"
+                      },
+                      "itemKey": "id"
+                    },
+                    "children": [
+                      {
+                        "id": "gov-policy-plugin-option",
+                        "part": "shadcn:checkbox",
+                        "props": {
+                          "label": {
+                            "$item": "title"
+                          },
+                          "description": {
+                            "$item": "description"
+                          },
+                          "checked": {
+                            "$item": "checked"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "effect": "policy-toggle",
+                                "args": {
+                                  "field": "allowedIntegrations",
+                                  "value": {
+                                    "$item": "id"
+                                  },
+                                  "checked": {
+                                    "$event": true
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "gov-policy-checks",
+        "part": "shadcn:stack",
+        "props": {
+          "gap": "1"
+        },
+        "aria": {
+          "role": "group",
+          "label": {
+            "$t": "console:gov.field.requiredChecks"
+          }
+        },
+        "data": {
+          "testid": "policy-checks"
+        },
+        "children": [
+          {
+            "id": "gov-policy-checks-title",
+            "part": "shadcn:text",
+            "className": "ts-field-label font-medium",
+            "props": {
+              "variant": "inherit",
+              "text": {
+                "$t": "console:gov.field.requiredChecks"
+              }
+            }
+          },
+          {
+            "id": "gov-policy-check-options",
+            "part": "shadcn:stack",
+            "props": {
+              "gap": "0"
+            },
+            "template": {
+              "rows": {
+                "derive": "policy-form-view",
+                "select": "checks"
+              },
+              "itemKey": "id"
+            },
+            "children": [
+              {
+                "id": "gov-policy-check-option",
+                "part": "shadcn:checkbox",
+                "props": {
+                  "label": {
+                    "$item": "title"
+                  },
+                  "description": {
+                    "$item": "description"
+                  },
+                  "checked": {
+                    "$item": "checked"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "effect": "policy-toggle",
+                        "args": {
+                          "field": "requiredChecks",
+                          "value": {
+                            "$item": "id"
+                          },
+                          "checked": {
+                            "$event": true
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "gov-policy-approval",
+        "part": "shadcn:stack",
+        "props": {
+          "gap": "1"
+        },
+        "data": {
+          "testid": "policy-approval"
+        },
+        "children": [
+          {
+            "id": "gov-policy-approval-title",
+            "part": "shadcn:text",
+            "className": "ts-field-label font-medium",
+            "props": {
+              "variant": "inherit",
+              "text": {
+                "$t": "console:policy.approvalLabel"
+              }
+            }
+          },
+          {
+            "id": "gov-policy-approval-option",
+            "part": "shadcn:checkbox",
+            "props": {
+              "label": {
+                "$t": "console:gov.field.requireShipApproval"
+              },
+              "description": {
+                "$t": "console:policy.approvalDesc"
+              }
+            },
+            "bind": {
+              "checked": {
+                "derive": "policy-form-view",
+                "select": "needsApproval"
+              }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "effect": "policy-toggle",
+                    "args": {
+                      "field": "requireShipApproval",
+                      "checked": {
+                        "$event": true
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

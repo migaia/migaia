@@ -14,15 +14,29 @@ export async function fetchBuilds(params?: IPlaceParams): Promise<readonly unkno
   )
 }
 
+/** Parts of a `delivery.listBuilds` output read here. */
+type IBuildsOutput = {
+  readonly envs?: unknown
+  readonly gate?: {
+    readonly blockers?: Readonly<Record<string, unknown>>
+    readonly approvals?: Readonly<Record<string, unknown>>
+    readonly canDecide?: boolean
+  }
+}
+
 /**
  * Builds of a `delivery.listBuilds` answer, newest first (the service lists them in key order,
- * oldest first), each with `envs`: the environments whose pointer names it. One pass over the
- * pointers, one over the builds.
+ * oldest first), each with `envs`: the environments whose pointer names it, and, where policies
+ * guard production, `gate`: what still holds that build back, its approval, and whether the reader
+ * may decide. One pass over the pointers, one over the builds.
  */
 function tagBuildEnvs(raw: unknown): readonly unknown[] {
+  /** Command output. */
+  const output = (raw as { readonly output?: IBuildsOutput } | undefined)?.output
   /** Environment pointers by name. */
-  const pointers = ((raw as { readonly output?: { readonly envs?: unknown } } | undefined)?.output
-    ?.envs ?? {}) as Readonly<Record<string, { readonly buildId?: unknown } | undefined>>
+  const pointers = (output?.envs ?? {}) as Readonly<
+    Record<string, { readonly buildId?: unknown } | undefined>
+  >
   /** Environments of each build id. */
   const envsOf = new Map<string, string[]>()
   for (const [env, pointer] of Object.entries(pointers)) {
@@ -32,10 +46,31 @@ function tagBuildEnvs(raw: unknown): readonly unknown[] {
     if (list === undefined) envsOf.set(pointer.buildId, [env])
     else list.push(env)
   }
-  return [...unwrapArrayField(raw, 'builds')].reverse().map((b) => ({
-    ...(b as Record<string, unknown>),
-    envs: envsOf.get(String((b as { readonly id?: unknown }).id)) ?? []
-  }))
+  return [...unwrapArrayField(raw, 'builds')].reverse().map((b) => {
+    /** Build id. */
+    const id = String((b as { readonly id?: unknown }).id)
+    return {
+      ...(b as Record<string, unknown>),
+      envs: envsOf.get(id) ?? [],
+      ...gateOfBuild(output?.gate, id)
+    }
+  })
+}
+
+/** Policy state of build `id` as `{ gate }`; nothing while no policy says anything about it. */
+function gateOfBuild(gate: IBuildsOutput['gate'], id: string) {
+  /** What holds the build back. */
+  const blockers = gate?.blockers?.[id]
+  /** Its approval. */
+  const approval = gate?.approvals?.[id]
+  if (blockers === undefined && approval === undefined) return {}
+  return {
+    gate: {
+      blockers: blockers ?? [],
+      ...(approval === undefined ? {} : { approval }),
+      canDecide: gate?.canDecide === true
+    }
+  }
 }
 
 /** Lists the project's files (`asset.list`). */
