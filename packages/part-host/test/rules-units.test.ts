@@ -12,6 +12,7 @@ import {
   buildUnitContractSchema,
   checkProject,
   defineRules,
+  findInProject,
   HostErrorCode,
   queryImpact,
   ruleValues,
@@ -83,6 +84,17 @@ describe('rules units', () => {
     expect(() => buildUnitContractSchema(scanned, graph, 'rules:map#camera.nope')).toThrow(
       /rules:map#camera/
     )
+  })
+
+  it('are found one rule at a time, by name, title or value', async () => {
+    const scanned = await project()
+    for (const query of ['distance', '距离', '220']) {
+      const hits = findInProject(scanned, { query, kind: 'rules' }).items
+      expect(hits.map((hit) => hit.address)).toContain('rules:map#camera.distance')
+      expect(hits.find((hit) => hit.address === 'rules:map#camera.distance')?.label).toBe(
+        'camera.distance = 220 — Distance'
+      )
+    }
   })
 
   it('know the nodes and parts that follow them', async () => {
