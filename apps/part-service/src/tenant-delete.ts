@@ -1,7 +1,9 @@
 import { PrincipalKind } from '@migaia/part-contract/commands'
 import { removeWorkspaceAssets } from './governance.ts'
-import { removeAgentTokens } from './identity/agents.ts'
+import { removeAgentTokens, removeAgentTokensIn } from './identity/agents.ts'
 import { removeWorkspaceGrants } from './identity/grants.ts'
+import { dropInvitedAccess } from './identity/invites.ts'
+import { removePersonalTokensIn } from './identity/personal-tokens.ts'
 import type { IInviteRecord } from './identity/types.ts'
 import { type IProjectRef, prefixOf } from './project-core.ts'
 import { purgeProject } from './purge.ts'
@@ -64,16 +66,23 @@ export function liveCount(projects: readonly ITenantProject[]): number {
   return live
 }
 
-/** Purges projects waiting for purge now and drops their purge queue entries. */
+/**
+ * Purges projects waiting for purge now and drops their purge queue entries. Returns the asset
+ * hashes whose bytes may now be collectable.
+ */
 export async function purgeDeletedProjects(
   tx: ICatalogKv,
   projects: readonly ITenantProject[]
-): Promise<void> {
+): Promise<ReadonlySet<string>> {
+  /** Hashes to check. */
+  const hashes = new Set<string>()
   for (const { ref, record } of projects) {
-    await purgeProject(tx, ref.tenant, ref.workspace, ref.project)
+    for (const hash of await purgeProject(tx, ref.tenant, ref.workspace, ref.project))
+      hashes.add(hash)
     if (record.purgeAt !== undefined)
       await tx.remove(StoreKey.purgeQueue(record.purgeAt, ref.tenant, ref.workspace, ref.project))
   }
+  return hashes
 }
 
 /**
@@ -123,9 +132,9 @@ async function removeIndexedBytes(tx: ICatalogKv, scope: string): Promise<void> 
 }
 
 /**
- * Removes a workspace whose projects are gone: its grants, governance assets, materials with their
- * bytes, its place in the dev Demo registry and its record. The organization's audit log keeps its
- * entries.
+ * Removes a workspace whose projects are gone: its grants, the tokens limited to it, the access
+ * pending invitations promise on it, its governance assets, its materials with their bytes, its
+ * place in the dev Demo registry and its record. The organization's audit log keeps its entries.
  */
 export async function removeWorkspaceData(
   tx: ICatalogKv,
@@ -135,6 +144,9 @@ export async function removeWorkspaceData(
   /** Workspace key prefix. */
   const scope = StoreKey.workspaceScope(tenant, workspace)
   await removeWorkspaceGrants(tx, tenant, workspace)
+  await removeAgentTokensIn(tx, tenant, workspace)
+  await removePersonalTokensIn(tx, tenant, workspace)
+  await dropInvitedAccess(tx, tenant, workspace)
   await removeWorkspaceAssets(tx, tenant, workspace)
   await removeIndexedBytes(tx, scope)
   await tx.removePrefix(`${scope}/`)

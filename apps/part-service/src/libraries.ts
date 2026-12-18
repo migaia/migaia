@@ -24,6 +24,7 @@ import {
 import type { IProjectRecord } from './records.ts'
 import type { CatalogStore, ICatalogKv } from './store.ts'
 import { ProjectFile, StoreKey } from './text.ts'
+import { requireWorkspace } from './identity/workspaces.ts'
 
 /** Index pointer stored for each tenant-wide library project. */
 type ITenantLibraryPointer = {
@@ -92,6 +93,7 @@ export class LibraryService {
     /** Project storage prefix. */
     const prefix = prefixOf(ref)
     return this.#store.transaction(async (tx) => {
+      await requireWorkspace(tx, input.tenant, input.workspace)
       /** Existing project record check. */
       const existing = await tx.json<IProjectRecord>(StoreKey.p.record(prefix))
       if (existing !== undefined) throw new CatalogFailure(Code.projectExists)

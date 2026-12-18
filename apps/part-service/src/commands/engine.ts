@@ -31,6 +31,7 @@ import type {
   ICommandScope,
   ISessionHeaders
 } from './context.ts'
+import { requireWorkspace } from '../identity/workspaces.ts'
 
 /** The permission gate identity provides; the engine calls `check` once per command. */
 export type IPermissionGate = {
@@ -649,6 +650,12 @@ export class CommandEngine {
           return { replay: { status: earlier.status, body: { ok: true, output: earlier.body } } }
         }
       }
+      if (
+        definition.kind === 'write' &&
+        scope.tenant !== undefined &&
+        scope.workspace !== undefined
+      )
+        await requireWorkspace(tx, scope.tenant, scope.workspace)
       await this.#writable(tx, definition, scope, input)
       if (
         definition.kind === 'write' &&

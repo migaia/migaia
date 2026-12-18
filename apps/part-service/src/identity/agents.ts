@@ -47,3 +47,18 @@ export async function removeAgentTokens(
     await tx.remove(entry.key)
   }
 }
+
+/** Deletes a tenant's agent tokens limited to `workspace`; linear in the tenant's agent tokens. */
+export async function removeAgentTokensIn(
+  tx: ICatalogKv,
+  tenant: string,
+  workspace: string
+): Promise<void> {
+  for (const entry of await tx.scan<string>(StoreKey.tenant.agentTokenByAllPrefix(tenant))) {
+    /** Record. */
+    const record = await tx.json<IAgentTokenRecord>(StoreKey.identity.agentToken(entry.value))
+    if (record?.scope?.workspace !== workspace) continue
+    await tx.remove(StoreKey.identity.agentToken(entry.value))
+    await tx.remove(entry.key)
+  }
+}

@@ -185,6 +185,8 @@ const TenantKey = {
   agentTokenByAllPrefix: (tenant: string): string => `${tenantKey(tenant)}/agent-token-by/`,
   /** Grants of every principal of one kind in a tenant. */
   grantKindPrefix: (tenant: string, kind: string): string => `${tenantKey(tenant)}/grant/${kind}/`,
+  /** Personal token index of every user of a tenant. */
+  patIdPrefix: (tenant: string): string => `${tenantKey(tenant)}/pat-id/`,
   patId: (tenant: string, id: string): string => `${tenantKey(tenant)}/pat-id/${seg(id)}`,
   idem: (tenant: string, principal: string, key: string, workspace?: string): string =>
     workspace === undefined

@@ -109,6 +109,10 @@ describe('Batch D1 backend delivery (codegen-delivery R1, R4, R5, R6, R11, R12)'
     const src: IProjectRef = { tenant: 't-acme', workspace: 'w-core', project: 'orders' }
     const dst: IProjectRef = { tenant: 't-acme', workspace: 'w-core', project: 'orders-copy' }
     await seedProject(store, src, 'Orders')
+    await store.kv.put(StoreKey.tenant.workspace('t-acme', 'w-core'), {
+      id: 'w-core',
+      title: 'Core'
+    })
     const enc = new TextEncoder()
     await tree.putTree(store.kv, prefixOf(src), {
       base: 0,

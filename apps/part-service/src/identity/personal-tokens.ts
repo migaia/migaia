@@ -103,6 +103,19 @@ export async function personalTokensOf(
   return tokens
 }
 
+/** Deletes a tenant's personal tokens limited to `workspace`; linear in the tenant's tokens. */
+export async function removePersonalTokensIn(
+  tx: ICatalogKv,
+  tenant: string,
+  workspace: string
+): Promise<void> {
+  for (const entry of await tx.scan<string>(StoreKey.tenant.patIdPrefix(tenant))) {
+    /** Record. */
+    const record = await tx.json<IPersonalTokenRecord>(StoreKey.identity.pat(entry.value))
+    if (record?.scope?.workspace === workspace) await removeByHash(tx, entry.value, record)
+  }
+}
+
 /** Deletes a user's personal tokens (one tenant, or all). */
 export async function removePersonalTokensOf(
   tx: ICatalogKv,

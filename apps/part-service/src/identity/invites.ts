@@ -19,6 +19,26 @@ import type { WorkspaceRecords } from './workspaces.ts'
 /** Global lookup of an invite token: tenant and invite id. */
 type IInviteLookup = { readonly tenant: string; readonly invite: string }
 
+/**
+ * Takes the access to `workspace` out of a tenant's pending invitations, so accepting one later
+ * does not grant a new workspace that reuses the id; linear in the tenant's invitations.
+ */
+export async function dropInvitedAccess(
+  tx: ICatalogKv,
+  tenant: string,
+  workspace: string
+): Promise<void> {
+  for (const entry of await tx.scan<IInviteRecord>(StoreKey.tenant.invitePrefix(tenant))) {
+    /** Invitation. */
+    const invite = entry.value
+    if (invite.status !== InviteStatus.pending) continue
+    /** Grants on other workspaces. */
+    const grants = invite.grants.filter((grant) => grant.scope.workspace !== workspace)
+    if (grants.length < invite.grants.length)
+      await tx.put(entry.key, { ...invite, grants, version: invite.version + 1 })
+  }
+}
+
 /** Public summary of an invite (`IInviteSummary`). */
 export function inviteSummary(
   record: IInviteRecord,

@@ -19,6 +19,7 @@ import { CatalogFailure, Code } from './failure.ts'
 import type { ICatalogKv } from './store.ts'
 import { ENVIRONMENTS } from './text.ts'
 import { diffTextLines, type ITextDiffLine } from './text-diff.ts'
+import { requireWorkspace } from './identity/workspaces.ts'
 
 /** Allowed governance scopes in inheritance order (`platform` -> `org` -> `workspace` -> `project`). */
 export const GovernanceScope = {
@@ -509,6 +510,7 @@ export class GovernanceService {
     }
     /** Validated scope qualifiers (`workspace` / `project`). */
     const target = validateScopeTarget(input.scope, input.workspace, input.project)
+    if (target.workspace !== undefined) await requireWorkspace(kv, tenant, target.workspace)
     /** Explicit kind when supplied by caller. */
     const declaredKind = input.kind?.trim()
     /** Whether this payload should be validated as structured JSON rather than `defineXXX(...)`. */

@@ -20,6 +20,7 @@ import type { IAssetRecord, IProjectCatalogState, IProjectRecord } from './recor
 import type { CatalogStore, ICatalogKv } from './store.ts'
 import type { ILibsLockDocument } from './libraries.ts'
 import { ProjectFile, StoreKey } from './text.ts'
+import { requireWorkspace } from './identity/workspaces.ts'
 
 /** Input accepted by `copyProject`. */
 export type ICopyProjectInput = {
@@ -289,6 +290,7 @@ export async function copyProject(
       if (srcProject === undefined || srcProject.deletedAt !== undefined) {
         throw new CatalogFailure(Code.scopeNotFound)
       }
+      await requireWorkspace(tx, dstRef.tenant, dstRef.workspace)
       if ((await readProject(tx, dstPrefix)) !== undefined) {
         throw new CatalogFailure(Code.projectExists)
       }

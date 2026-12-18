@@ -1,6 +1,21 @@
+import { CatalogFailure, Code } from '../failure.ts'
 import type { ICatalogKv } from '../store.ts'
 import { StoreKey } from '../text.ts'
 import type { IWorkspaceRecord } from './types.ts'
+
+/**
+ * Refuses a write into a workspace that is gone. Permission is checked before a write waits its
+ * turn, so a delete may finish in between; every writer that creates keys of a workspace calls this
+ * once its turn came, with the view it writes through.
+ */
+export async function requireWorkspace(
+  kv: ICatalogKv,
+  tenant: string,
+  workspace: string
+): Promise<void> {
+  if ((await kv.json(StoreKey.tenant.workspace(tenant, workspace))) === undefined)
+    throw new CatalogFailure(Code.scopeNotFound)
+}
 
 /** Rule severity values stored on a workspace; `default` is stored as "no key". */
 export type IRuleSeverityValue = 'error' | 'warning' | 'off' | 'default'

@@ -45,6 +45,7 @@ import type {
   IUserRecord,
   IWorkspaceRecord
 } from '../identity/types.ts'
+import { prefixOf } from '../project-core.ts'
 import type { ICatalogKv } from '../store.ts'
 import {
   liveCount,
@@ -61,6 +62,7 @@ import type {
   ICommandOutcome,
   ICommandScope
 } from './context.ts'
+import { blobTask } from './asset.ts'
 
 /** Milliseconds of an ISO time. */
 function ms(iso: string): number {
@@ -101,6 +103,22 @@ function workspaceSummary(
         }),
     can
   }
+}
+
+/**
+ * Queue keys of a workspace delete: the tenant's (materials and presets are written there), the
+ * workspace's and every project's, so a running build or tree push finishes first.
+ */
+async function workspaceDeleteKeys(kv: ICatalogKv, scope: ICommandScope): Promise<string[]> {
+  /** Tenant and workspace of the route. */
+  const { tenant, workspace } = scope as { tenant: string; workspace: string }
+  /** Projects, live or waiting for purge. */
+  const projects = await workspaceProjects(kv, tenant, workspace)
+  return [
+    StoreKey.tenant.scope(tenant),
+    StoreKey.workspaceScope(tenant, workspace),
+    ...projects.map(({ ref }) => prefixOf(ref))
+  ]
 }
 
 /**
@@ -166,7 +184,8 @@ export class OrgCommands {
         run: (c, i: ICommandInput<'org.updateWorkspace'>) => this.updateWorkspace(c, i)
       },
       'org.deleteWorkspace': {
-        run: (c, i: ICommandInput<'org.deleteWorkspace'>) => this.deleteWorkspace(c, i)
+        run: (c, i: ICommandInput<'org.deleteWorkspace'>) => this.deleteWorkspace(c, i),
+        queue: (kv, _p, scope) => workspaceDeleteKeys(kv, scope)
       }
     }
   }
@@ -1050,12 +1069,14 @@ export class OrgCommands {
     /** Live project count. */
     const live = liveCount(projects)
     if (live > 0) throw new CatalogFailure(Code.workspaceNotEmpty, { extra: { projects: live } })
-    await purgeDeletedProjects(context.tx, projects)
+    /** Asset hashes of the purged projects. */
+    const hashes = await purgeDeletedProjects(context.tx, projects)
     await removeWorkspaceData(context.tx, scope.tenant, scope.workspace)
     return {
       output: { ok: true },
       targets: [{ module: scope.workspace }],
-      audit: { tenant: scope.tenant }
+      audit: { tenant: scope.tenant },
+      afterCommit: [...hashes].map((hash) => blobTask(this.#services.store, scope.tenant, hash))
     }
   }
 

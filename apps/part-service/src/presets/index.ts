@@ -15,6 +15,7 @@ import {
   type ITreeRevisionDelta
 } from '../project-tree/index.ts'
 import type { CatalogStore, ICatalogKv } from '../store.ts'
+import { requireWorkspace } from '../identity/workspaces.ts'
 
 /** Scope where a preset is owned: platform-wide, one tenant, or one workspace of a tenant. */
 export type IPresetScope =
@@ -166,6 +167,8 @@ export class PresetService {
     /** Storage key. */
     const key = keyOf(input.scope, input.id)
     return this.#store.transaction(async (tx) => {
+      if (input.scope.level === 'workspace')
+        await requireWorkspace(tx, input.scope.tenant, input.scope.workspace)
       if ((await tx.json<IPresetRecord>(key)) !== undefined) {
         throw new CatalogFailure(Code.materialExists)
       }

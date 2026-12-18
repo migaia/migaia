@@ -6,6 +6,7 @@ import { describe, expect, test } from 'vitest'
 import { GovernanceService, projectPathForAsset } from '../src/governance.ts'
 import { buildStarterTreeChanges } from '../src/project-starter.ts'
 import { CatalogStore } from '../src/store.ts'
+import { StoreKey } from '../src/text.ts'
 import { IdentityHeader } from '../src/text.ts'
 import { Harness, key } from './identity/harness.ts'
 
@@ -114,6 +115,7 @@ describe('GovernanceService persistence and project starter inheritance', () => 
       'export default defineModel({ fields: { id: { type: "string" } } })'
     ].join('\n')
     try {
+      await store.kv.put(StoreKey.tenant.workspace('acme', 'ws-a'), { id: 'ws-a', title: 'A' })
       // Missing workspace on workspace-scoped upsert/ship/remove is rejected with 422
       await expect(
         gov.upsert(

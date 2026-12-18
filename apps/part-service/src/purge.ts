@@ -1,6 +1,7 @@
 import type { AuditTrail } from './audit.ts'
 import { collectBlob, addHolder } from './assets.ts'
 import { removeProjectGrants } from './identity/grants.ts'
+import { LibraryKey } from './libraries.ts'
 import type { IProjectRef } from './project-core.ts'
 import { prefixOf } from './project-core.ts'
 import type { IAssetRecord, IProjectRecord } from './records.ts'
@@ -32,6 +33,10 @@ export async function purgeProject(
     if (entry.value.deleted !== true) await addHolder(tx, tenant, entry.value.hash, -1)
     hashes.add(entry.value.hash)
   }
+  /** Record; an organization library is also found through a tenant-wide pointer. */
+  const record = await tx.json<IProjectRecord>(StoreKey.p.record(prefix))
+  if (record?.kind === 'library' && record.libraryScope === 'tenant')
+    await tx.remove(LibraryKey.tenantIndex(tenant, project))
   await tx.removePrefix(`${prefix}/`)
   await tx.remove(StoreKey.org.conflict(tenant, workspace, project))
   await tx.remove(StoreKey.projectIndex(tenant, workspace, project))
