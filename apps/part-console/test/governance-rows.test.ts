@@ -8,6 +8,7 @@
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { computeGovernanceView } from '../metadata/derives/governance-view.ts'
+import { initialUi } from '../metadata/stores/ui.ts'
 import { readComposed } from './composed-metadata.ts'
 
 /** One page node, as far as these checks read it. */
@@ -68,6 +69,21 @@ describe('material center rows', () => {
     expect(rows.get('brand')?.canChangeOwn).toBe(false)
     // Presets have their own page.
     expect(rows.has('starter')).toBe(false)
+  })
+
+  it('lists every kind until a group is chosen, as the filter says', () => {
+    const view = computeGovernanceView({
+      session: { locale: 'en', activeTenant: 'acme' },
+      ui: { ...initialUi },
+      catalog: {
+        governance: [
+          { id: 'brand', kind: 'theme', scope: 'org', name: 'Brand', version: '1.0.0' },
+          { id: 'rules', kind: 'policy', scope: 'org', name: 'Rules', version: '0.1.0' }
+        ]
+      }
+    })
+    expect(view.resolvedAssets.map((row) => row.id).toSorted()).toEqual(['brand', 'rules'])
+    expect(view.kindOptions.map((option) => option.id)).toContain('policy')
   })
 
   it('shows ship and delete only on rows the scope may change', () => {
