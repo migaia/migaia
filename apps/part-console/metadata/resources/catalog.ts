@@ -701,7 +701,7 @@ export async function fetchMapNode(params?: {
   return res.json().catch(() => undefined)
 }
 
-/** Fetches the 26-kind Material Management Center index (`GET .../material-center`). */
+/** Fetches the 27-kind Material Management Center index (`GET .../material-center`). */
 export async function fetchMaterialCenter(params?: {
   readonly tenant?: string
   readonly workspace?: string

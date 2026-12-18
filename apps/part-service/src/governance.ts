@@ -253,6 +253,7 @@ const KIND_PATH_MAP: Readonly<Record<string, { readonly dir: string; readonly ex
   hook: { dir: 'hooks', ext: '.ts' },
   helper: { dir: 'helpers', ext: '.ts' },
   theme: { dir: 'themes', ext: '.ts' },
+  style: { dir: 'styles', ext: '.ts' },
   layout: { dir: 'layouts', ext: '.ts' },
   errors: { dir: 'errors', ext: '.ts' },
   messages: { dir: 'messages', ext: '.ts' },

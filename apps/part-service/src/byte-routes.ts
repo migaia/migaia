@@ -96,7 +96,7 @@ export class ProjectBytes {
   readonly #maps = new ProjectMapService()
   /** Platform & project Integration Registry service. */
   readonly #integrations = new IntegrationsService()
-  /** Unified 26-kind Material Management Center service. */
+  /** Unified 27-kind Material Management Center service. */
   readonly #materialCenter = new MaterialCenterService()
   /** Read-only MCP endpoint of hosted projects. */
   readonly #mcp = new ProjectMcpService()

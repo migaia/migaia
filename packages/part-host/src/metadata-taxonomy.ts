@@ -1,7 +1,7 @@
 /**
- * Code-derived 26-kind metadata taxonomy (`@migaia/part-host`).
+ * Code-derived 27-kind metadata taxonomy (`@migaia/part-host`).
  *
- * Derives all 14 `defineXXX` authored unit kinds directly from `DEFINE_OF` so any new factory added
+ * Derives all 15 `defineXXX` authored unit kinds directly from `DEFINE_OF` so any new factory added
  * to the host toolchain is automatically visible to the Material Management Center and caught by
  * tests if missing.
  */
@@ -27,7 +27,7 @@ export type IMetadataTaxonomyEntry = {
   readonly summary: string
 }
 
-/** 14 authored unit kinds derived from `DEFINE_OF` (1..14). */
+/** 15 authored unit kinds derived from `DEFINE_OF` (1..15). */
 const AUTHORED_META: Readonly<Record<string, { readonly dir: string; readonly summary: string }>> =
   {
     part: {
@@ -35,6 +35,10 @@ const AUTHORED_META: Readonly<Record<string, { readonly dir: string; readonly su
       summary: 'Typed props, event payloads, slots, editor examples, preview, used-by'
     },
     theme: { dir: 'themes/', summary: 'Token table, dark/light swatches, live preview' },
+    style: {
+      dir: 'styles/',
+      summary: 'Rules of one component: corners, shadows, colours, states; styled nodes'
+    },
     store: {
       dir: 'stores/',
       summary: 'Scope, persist, initial shape, reducer/actions, emit/source, readers/writers'
@@ -68,10 +72,11 @@ const AUTHORED_META: Readonly<Record<string, { readonly dir: string; readonly su
     }
   }
 
-/** Canonical ordered list of the 14 authored unit kind ids matching `DEFINE_OF`. */
+/** Canonical ordered list of the 15 authored unit kind ids matching `DEFINE_OF`. */
 const AUTHORED_ORDER: readonly string[] = [
   'part',
   'theme',
+  'style',
   'store',
   'derive',
   'resource',
@@ -86,12 +91,12 @@ const AUTHORED_ORDER: readonly string[] = [
   'flow'
 ]
 
-/** Builds the 26-kind taxonomy combining code-derived `DEFINE_OF` entries with groups B–F. */
+/** Builds the 27-kind taxonomy combining code-derived `DEFINE_OF` entries with groups B–F. */
 function buildMetadataTaxonomy(): readonly IMetadataTaxonomyEntry[] {
   const entries: IMetadataTaxonomyEntry[] = []
   let idx = 1
 
-  // Group A (1..14): Authored unit kinds derived from `DEFINE_OF`.
+  // Group A (1..15): Authored unit kinds derived from `DEFINE_OF`.
   for (const kind of AUTHORED_ORDER) {
     const factory = DEFINE_OF[kind]
     if (factory === undefined) continue
@@ -122,7 +127,7 @@ function buildMetadataTaxonomy(): readonly IMetadataTaxonomyEntry[] {
     idx += 1
   }
 
-  // Group B (15..17): Declarative JSON kinds.
+  // Group B (16..18): Declarative JSON kinds.
   entries.push(
     {
       index: idx++,
@@ -150,7 +155,7 @@ function buildMetadataTaxonomy(): readonly IMetadataTaxonomyEntry[] {
     }
   )
 
-  // Group C (18..20): Project-level metadata.
+  // Group C (19..21): Project-level metadata.
   entries.push(
     {
       index: idx++,
@@ -178,7 +183,7 @@ function buildMetadataTaxonomy(): readonly IMetadataTaxonomyEntry[] {
     }
   )
 
-  // Group D (21..24): Node-level vocabularies with usages.
+  // Group D (22..25): Node-level vocabularies with usages.
   entries.push(
     {
       index: idx++,
@@ -218,7 +223,7 @@ function buildMetadataTaxonomy(): readonly IMetadataTaxonomyEntry[] {
     }
   )
 
-  // Group E (25): Plugin extension capabilities.
+  // Group E (26): Plugin extension capabilities.
   entries.push({
     index: idx++,
     id: 'plugin-capabilities',
@@ -229,7 +234,7 @@ function buildMetadataTaxonomy(): readonly IMetadataTaxonomyEntry[] {
       'Layer, store, resource, context, router, form emitters; schema adapters; HTTP features; business Feature providers; build enhancers; app-root wrappers'
   })
 
-  // Group F (26): Delivery objects.
+  // Group F (27): Delivery objects.
   entries.push({
     index: idx++,
     id: 'delivery-objects',
@@ -242,7 +247,7 @@ function buildMetadataTaxonomy(): readonly IMetadataTaxonomyEntry[] {
   return entries
 }
 
-/** Complete code-derived 26-kind metadata taxonomy for the Material Management Center. */
+/** Complete code-derived 27-kind metadata taxonomy for the Material Management Center. */
 export const METADATA_TAXONOMY: readonly IMetadataTaxonomyEntry[] = buildMetadataTaxonomy()
 
 /** Returns any `DEFINE_OF` unit kind missing from `METADATA_TAXONOMY` (empty when complete). */

@@ -53,6 +53,7 @@ const SHELL_RADIUS_BY_KIND: Readonly<Record<string, number>> = {
   'error-code': 4.3,
   messages: 4.4,
   theme: 4.5,
+  style: 4.55,
   helper: 4.6,
   hook: 4.8,
   layout: 5.0,

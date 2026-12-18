@@ -97,6 +97,7 @@ const KIND_COLORS_DARK: Readonly<Record<string, IRgbaTuple>> = {
   hook: [0.88, 0.46, 0.88, 1],
   helper: [0.64, 0.86, 0.36, 1],
   theme: [0.96, 0.84, 0.38, 1],
+  style: [0.9, 0.66, 0.5, 1],
   errors: [0.96, 0.42, 0.42, 1],
   messages: [0.44, 0.78, 0.96, 1],
   node: [0.54, 0.7, 0.9, 1]
@@ -117,6 +118,7 @@ const KIND_COLORS_LIGHT: Readonly<Record<string, IRgbaTuple>> = {
   hook: [0.66, 0.22, 0.66, 1],
   helper: [0.34, 0.58, 0.12, 1],
   theme: [0.72, 0.56, 0.08, 1],
+  style: [0.62, 0.36, 0.2, 1],
   errors: [0.78, 0.18, 0.18, 1],
   messages: [0.16, 0.48, 0.76, 1],
   node: [0.28, 0.44, 0.68, 1]

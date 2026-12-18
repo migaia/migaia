@@ -10,7 +10,7 @@ import type { IConfig, IProjectConfig } from './define.ts'
 import { createHostError, HostErrorCode } from './error-code.ts'
 import { toRepoRelativePath } from './loc.ts'
 import { registerPlugin, type IMutablePluginRegistry, type IPartPlugin } from './plugin-registry.ts'
-import { scanFragmentsDir, scanPluginHooks } from './scan-extras.ts'
+import { scanFragmentsDir, scanPluginUnits } from './scan-extras.ts'
 import { unitKey, type IDiscoveredProject, type IFragmentUnit, type IUnit } from './scan-types.ts'
 import { readModule } from './static-read.ts'
 import { hostErrorText, PROJECT_CONFIG_FILE } from './text.ts'
@@ -37,6 +37,7 @@ export const DEFINE_OF: Readonly<Record<string, string>> = {
   messages: 'defineMessages',
   layout: 'defineLayout',
   theme: 'defineTheme',
+  style: 'defineStyle',
   flow: 'defineFlow',
   part: 'definePart'
 }
@@ -267,6 +268,8 @@ export async function scanPlugin(
   let partsDirName = 'parts'
   /** Hooks subdirectory inside the plugin (defaults to `'hooks'`). */
   let hooksDirName = 'hooks'
+  /** Styles subdirectory inside the plugin (defaults to `'styles'`). */
+  let stylesDirName = 'styles'
   /** Fragments subdirectory inside the plugin (defaults to `'fragments'`). */
   let fragmentsDirName = 'fragments'
   /** Optional relative path to the plugin extension entry module (`plugin.ts`). */
@@ -280,6 +283,7 @@ export async function scanPlugin(
         readonly name?: unknown
         readonly partsDir?: unknown
         readonly hooksDir?: unknown
+        readonly stylesDir?: unknown
         readonly fragmentsDir?: unknown
         readonly entry?: unknown
         readonly plugins?: unknown
@@ -289,6 +293,8 @@ export async function scanPlugin(
         partsDirName = manifest.partsDir
       if (typeof manifest.hooksDir === 'string' && manifest.hooksDir.length > 0)
         hooksDirName = manifest.hooksDir
+      if (typeof manifest.stylesDir === 'string' && manifest.stylesDir.length > 0)
+        stylesDirName = manifest.stylesDir
       if (typeof manifest.fragmentsDir === 'string' && manifest.fragmentsDir.length > 0) {
         fragmentsDirName = manifest.fragmentsDir
       }
@@ -328,7 +334,10 @@ export async function scanPlugin(
     await loadPluginEntry(resolve(absDir, entryRel), registry, loadModule)
   }
 
-  scanPluginHooks(absDir, pluginName, hooksDirName, moduleFile, units, unitFiles, registry)
+  /** Where this plugin's units are collected. */
+  const target = { pluginName, moduleFile, units, unitFiles, registry }
+  scanPluginUnits(join(absDir, hooksDirName), hooksDirName, 'hook', 'defineHook', target)
+  scanPluginUnits(join(absDir, stylesDirName), stylesDirName, 'style', 'defineStyle', target)
   scanFragmentsDir(
     join(absDir, fragmentsDirName),
     'plugin',

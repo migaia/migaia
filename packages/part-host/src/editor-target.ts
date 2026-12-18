@@ -16,7 +16,8 @@ export const EDITABLE_UNIT_KINDS = [
   'hook',
   'layout',
   'flow',
-  'messages'
+  'messages',
+  'style'
 ] as const
 
 /** Place of the editor an address opens. */

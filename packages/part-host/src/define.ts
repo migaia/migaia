@@ -559,6 +559,37 @@ export type ILayoutConfig = {
   readonly document?: IDocumentSpec
 }
 
+/**
+ * Style rules: selector or at-rule → its declarations and nested rules, in output order. A list of
+ * values is a fallback chain: a browser uses the last one it knows.
+ */
+export type IStyleRules = {
+  readonly [selector: string]: string | readonly string[] | IStyleRules
+}
+
+/**
+ * Style config (`styles/<id>.ts`): the look of one component as data. A plugin ships its styles
+ * this way; a project restyles library classes with its own units, which come after the plugin's.
+ */
+export type IStyleConfig = {
+  readonly kind: 'style'
+  /** Name of the component these rules draw. */
+  readonly title: ILocalizedText
+  /** What the rules are for, read by agents and the material center. */
+  readonly description?: ILocalizedText
+  /** Place in the stylesheet: lower comes first; later rules win over earlier ones. */
+  readonly order?: number
+  /** Stylesheets imported before every rule. */
+  readonly imports?: readonly string[]
+  /** Folders Tailwind scans for class names. */
+  readonly sources?: readonly string[]
+  /** Tailwind variants: name → selector. */
+  readonly variants?: Readonly<Record<string, string>>
+  readonly rules: IStyleRules
+  /** Why a rule is the way it is: selector → reason. */
+  readonly notes?: Readonly<Record<string, string>>
+}
+
 /** Theme config: design token sets per theme name, default theme, and system-follow option. */
 export type IThemeConfig = {
   readonly kind: 'theme'
@@ -651,6 +682,8 @@ export type IPartConfig = {
   readonly category?: ILocalizedText
   /** Escape declaration; strict requires it on every hand-written part. */
   readonly escape?: IPartEscape
+  /** Style units that draw this part (`<plugin>:<id>`), for rules its own markup relies on. */
+  readonly styles?: readonly string[]
   /**
    * Major version of the part's props structure; 1 when left out. Raise it when old page nodes no
    * longer fit, and add a `migrations` step from each older major.
@@ -802,6 +835,7 @@ export type IConfig =
   | IMessagesConfig
   | ILayoutConfig
   | IThemeConfig
+  | IStyleConfig
   | IPartConfig
   | IFlowConfig
 
@@ -912,6 +946,12 @@ export function defineLayout(config: Omit<ILayoutConfig, 'kind'>): ILayoutConfig
 /* #__NO_SIDE_EFFECTS__ */
 export function defineTheme(config: Omit<IThemeConfig, 'kind'>): IThemeConfig {
   return { kind: 'theme', ...config }
+}
+
+/** Declares a style unit (`styles/<id>.ts`). */
+/* #__NO_SIDE_EFFECTS__ */
+export function defineStyle(config: Omit<IStyleConfig, 'kind'>): IStyleConfig {
+  return { kind: 'style', ...config }
 }
 
 /** Declares a part unit (`parts/<id>/index.tsx` or `plugins/<name>/parts/<id>/index.tsx`). */

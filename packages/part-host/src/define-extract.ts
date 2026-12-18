@@ -7,6 +7,7 @@
 /** Mapping from canonical `defineXXX` helper names to governed Tianshu asset kinds. */
 export const DEFINE_CALL_TO_KIND: Readonly<Record<string, string>> = {
   defineTheme: 'theme',
+  defineStyle: 'style',
   defineModel: 'model',
   defineStore: 'store',
   defineDerive: 'derive',
@@ -146,6 +147,17 @@ export function use${pascal}() {
 
 export default defineHook({
   hook: 'use${pascal}'
+})
+`
+  }
+  if (kind === 'style') {
+    return `import { defineStyle } from '@migaia/part-host'
+
+export default defineStyle({
+  title: { zh: '卡片', en: 'Card' },
+  rules: {
+    '.ts-card': { 'border-radius': 'var(--r-panel)' }
+  }
 })
 `
   }

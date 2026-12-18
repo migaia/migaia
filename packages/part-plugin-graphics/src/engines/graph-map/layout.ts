@@ -28,6 +28,7 @@ const RING_BY_KIND: Readonly<Record<string, number>> = {
   errors: 3,
   messages: 3,
   theme: 3,
+  style: 3,
   build: 3,
   env: 3
 }

@@ -60,6 +60,7 @@ import {
 } from './scan.ts'
 import { agentEventsOf } from './page-agent.ts'
 import { resolveProjectAlias } from './project-aliases.ts'
+import { stylesOfClassName } from './style-units.ts'
 import { hostErrorText } from './text.ts'
 
 /**
@@ -378,6 +379,8 @@ function walkNode(
     node.context === undefined ? contexts : new Set([...contexts, node.context])
   if (node.context !== undefined)
     addRef(project, edges, problems, where, key, 'context', node.context, 'provides')
+  for (const style of stylesOfClassName(project, node.className))
+    edges.push({ from: key, to: style, type: 'styled-by' })
   if (node.form !== undefined)
     addRef(project, edges, problems, where, key, 'model', node.form.model, 'reads', 'form')
   if (node.form?.values !== undefined)
@@ -804,6 +807,9 @@ export function buildGraph(project: IProject): IGraph {
     })
     if (c.kind === 'flow') addFlowEdges(project, unit, edges)
 
+    if (c.kind === 'part')
+      for (const style of c.styles ?? [])
+        addRef(project, edges, problems, unit.path, fromKey, 'style', style, 'styled-by')
     if (c.kind === 'derive') {
       for (const entry of c.reads) {
         const { store, field } = parseStoreRead(entry)

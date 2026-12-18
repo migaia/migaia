@@ -118,6 +118,7 @@ export type IRedeemedLinkCode = {
 const METADATA_DIR_KINDS: readonly { readonly dir: string; readonly kind: string }[] = [
   { dir: 'presets', kind: 'preset' },
   { dir: 'themes', kind: 'theme' },
+  { dir: 'styles', kind: 'style' },
   { dir: 'assets', kind: 'asset' },
   { dir: 'models', kind: 'model' },
   { dir: 'stores', kind: 'store' },

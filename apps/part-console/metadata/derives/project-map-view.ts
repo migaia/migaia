@@ -23,6 +23,7 @@ const KIND_SWATCH: Readonly<Record<string, string>> = {
   layout: '▤',
   fragment: '▥',
   theme: '◐',
+  style: '◍',
   messages: '◒'
 }
 

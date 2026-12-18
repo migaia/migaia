@@ -12,6 +12,7 @@ export const UNIT_KINDS = [
   'hook',
   'helper',
   'theme',
+  'style',
   'layout',
   'errors',
   'messages',

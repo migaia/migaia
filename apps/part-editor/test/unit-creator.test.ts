@@ -120,6 +120,7 @@ describe('unit creator', () => {
         'hook',
         'helper',
         'theme',
+        'style',
         'layout',
         'errors',
         'messages',

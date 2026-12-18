@@ -24,61 +24,74 @@ export type IModuleFileFn = (
   entry: string
 ) => { readonly id: string; readonly file: string } | undefined
 
-/** Scans a plugin's `hooksDir` (default `'hooks'`) and registers each `defineHook` unit. */
-export function scanPluginHooks(
-  absDir: string,
-  pluginName: string,
-  hooksDirName: string,
-  moduleFile: IModuleFileFn,
-  units: Map<string, IUnit>,
-  unitFiles: Set<string>,
-  registry: IMutablePluginRegistry
+/** Where the units of one plugin are collected. */
+export type IPluginUnitTarget = {
+  readonly pluginName: string
+  readonly moduleFile: IModuleFileFn
+  readonly units: Map<string, IUnit>
+  readonly unitFiles: Set<string>
+  readonly registry: IMutablePluginRegistry
+}
+
+/**
+ * Registers each `callee(...)` module of a plugin folder (`hooks/`, `styles/`) as a unit of `kind`
+ * named `<plugin>:<id>`. A module that calls another factory is refused.
+ */
+export function scanPluginUnits(
+  dir: string,
+  dirName: string,
+  kind: 'hook' | 'style',
+  callee: string,
+  target: IPluginUnitTarget
 ): void {
-  /** Absolute path to the plugin's hooks directory. */
-  const hooksDir = join(absDir, hooksDirName)
-  if (!existsSync(hooksDir)) return
-  for (const entry of readdirSync(hooksDir)) {
-    const found = moduleFile(hooksDir, entry)
+  if (!existsSync(dir)) return
+  /** Plugin name and collections. */
+  const { pluginName, units, unitFiles, registry } = target
+  for (const entry of readdirSync(dir)) {
+    /** Module of this entry; none for notes and assets. */
+    const found = target.moduleFile(dir, entry)
     if (found === undefined) continue
+    /** Statically parsed module facts. */
     const facts = readModule(found.file)
+    /** Evaluated config. */
     const config = (
-      facts.define?.callee === 'defineHook' ? { kind: 'hook', ...facts.define.config } : undefined
+      facts.define?.callee === callee ? { kind, ...facts.define.config } : undefined
     ) as IConfig | undefined
-    if (config?.kind !== 'hook') {
+    if (config?.kind !== kind) {
       throw createHostError(
         HostErrorCode.INVALID_DEFAULT_EXPORT,
-        hostErrorText.invalidDefaultExport(
-          `plugins/${pluginName}/${hooksDirName}/${entry}`,
-          'defineHook'
-        )
+        hostErrorText.invalidDefaultExport(`plugins/${pluginName}/${dirName}/${entry}`, callee)
       )
     }
-    /** Canonical qualified hook id `<pluginName>:<hookId>`. */
+    /** Canonical qualified unit id `<pluginName>:<id>`. */
     const unitId = found.id.includes(':') ? found.id : `${pluginName}:${found.id}`
+    /** Id without the plugin name. */
     const localId = found.id.includes(':') ? found.id.slice(found.id.indexOf(':') + 1) : found.id
-    const key = unitKey('hook', unitId)
+    /** Key of the unit. */
+    const key = unitKey(kind, unitId)
+    /** Unit another plugin registered under this id. */
     const existing = units.get(key)
     if (existing !== undefined && existing.source !== undefined && existing.source !== pluginName) {
       registry.conflicts.push({
-        kind: 'hook',
+        kind,
         id: unitId,
         existingPlugin: existing.source,
         conflictingPlugin: pluginName
       })
     }
-    const unit: IUnit = {
-      kind: 'hook',
+    units.set(key, {
+      kind,
       id: unitId,
       localId,
       source: pluginName,
       origin: 'plugin',
       file: found.file,
-      path: `plugins/${pluginName}/${hooksDirName}/${relative(hooksDir, found.file)}`,
+      path: `plugins/${pluginName}/${dirName}/${relative(dir, found.file)}`,
       config,
       exports: facts.exports,
-      runtimeImports: facts.runtimeImports
-    }
-    units.set(key, unit)
+      runtimeImports: facts.runtimeImports,
+      ...(facts.defineLoc === undefined ? {} : { defineLoc: facts.defineLoc })
+    })
     unitFiles.add(resolve(found.file))
   }
 }

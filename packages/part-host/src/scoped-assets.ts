@@ -12,7 +12,7 @@ export const AssetScope = {
 } as const
 export type AssetScope = keyof typeof AssetScope
 
-/** Four semantic navigation domains grouping all 19 Tianshu metadata asset kinds. */
+/** Four semantic navigation domains grouping all 20 Tianshu metadata asset kinds. */
 export const AssetDomain = {
   'theme-preset': 'theme-preset',
   'state-logic': 'state-logic',
@@ -29,10 +29,11 @@ export const ASSET_DOMAINS: readonly AssetDomain[] = [
   'contract-i18n'
 ]
 
-/** All 19 governed metadata asset kinds across Org, Workspace, and Project layers. */
+/** All 20 governed metadata asset kinds across Org, Workspace, and Project layers. */
 export const AssetKind = {
   preset: 'preset',
   theme: 'theme',
+  style: 'style',
   asset: 'asset',
   model: 'model',
   store: 'store',
@@ -53,10 +54,11 @@ export const AssetKind = {
 } as const
 export type AssetKind = keyof typeof AssetKind
 
-/** Canonical mapping from each of the 19 asset kinds to its owning semantic navigation domain. */
+/** Canonical mapping from each of the 20 asset kinds to its owning semantic navigation domain. */
 export const ASSET_KIND_DOMAIN: Readonly<Record<AssetKind, AssetDomain>> = {
   preset: 'theme-preset',
   theme: 'theme-preset',
+  style: 'theme-preset',
   asset: 'theme-preset',
   model: 'state-logic',
   store: 'state-logic',
@@ -78,7 +80,7 @@ export const ASSET_KIND_DOMAIN: Readonly<Record<AssetKind, AssetDomain>> = {
 
 /** Precomputed immutable lookup of asset kinds grouped by semantic domain. */
 const DOMAIN_KINDS_MAP: Readonly<Record<AssetDomain, readonly AssetKind[]>> = {
-  'theme-preset': ['preset', 'theme', 'asset'],
+  'theme-preset': ['preset', 'theme', 'style', 'asset'],
   'state-logic': ['model', 'store', 'derive', 'context', 'resource', 'effect', 'hook', 'helper'],
   'ui-layout': ['part', 'layout', 'fragment', 'page'],
   'contract-i18n': ['errors', 'messages', 'plugin', 'policy']

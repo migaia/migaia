@@ -391,7 +391,7 @@ describe('GovernanceService persistence and project starter inheritance', () => 
       expect(summary.projectsCount).toBe(1)
       expect(summary.pendingUpgrades).toBe(10)
       expect(summary.projectsBehindUpstream).toBe(1)
-      expect(summary.matrix).toHaveLength(19)
+      expect(summary.matrix).toHaveLength(20)
       const modelRow = summary.matrix.find((r) => r.kind === 'model')
       expect(modelRow?.orgCount).toBe(10)
       expect(modelRow?.wsOverrideCount).toBe(20)

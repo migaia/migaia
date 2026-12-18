@@ -30,7 +30,8 @@ const SHELL_BY_KIND: Readonly<Record<string, number>> = {
   event: 3,
   errors: 3,
   messages: 3,
-  theme: 3
+  theme: 3,
+  style: 3
 }
 
 /** Compile-time fixed number of concentric shells (0..3). */

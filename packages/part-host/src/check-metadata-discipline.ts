@@ -28,6 +28,7 @@ import type { IFinding } from './check.ts'
 import { countCodeLines } from './check-structure.ts'
 import { HostErrorCode } from './error-code.ts'
 import { resolvePartId, type IPage, type IPageNode, type IProject, type IUnit } from './scan.ts'
+import { checkProjectStyles } from './style-units.ts'
 import { hostErrorText } from './text.ts'
 
 /** Maximum non-blank, non-comment code lines allowed for a single app part file. */
@@ -1754,6 +1755,7 @@ export function checkMetadataDiscipline(
     checkInlineStyleLayout(project, findings)
     checkLibraryPartExamples(project, findings)
     checkThemeRawCss(project, findings)
+    checkProjectStyles(project, findings)
     scanHelpersAndHooksDir(project.root, join(project.root, 'helpers'), true, findings)
     scanHelpersAndHooksDir(project.root, join(project.root, 'hooks'), false, findings)
 

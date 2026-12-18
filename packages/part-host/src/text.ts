@@ -658,6 +658,10 @@ export const hostErrorText = {
   themeRawCss(themeId: string, detail: string): string {
     return `theme "${themeId}" contains raw CSS escape hatch (${detail}); compose layout via parts and props`
   },
+  /** Reported when a project style unit does more than restyle the classes its plugins define. */
+  styleRawCss(styleId: string, detail: string): string {
+    return `style "${styleId}" contains raw CSS (${detail}); restyle library classes, and compose layout via parts and props`
+  },
   /**
    * Reported when `<appRoot>/src/` contains a hand-written client app logic `.ts` module or
    * hand-wired client bootstrap logic.

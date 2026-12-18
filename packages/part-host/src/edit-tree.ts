@@ -612,7 +612,8 @@ function locateSiblings(
 /**
  * "Save as fragment": moves one node (as the root) or several siblings (under a `containerPart`
  * root, default `shadcn:stack`, in tree order) into a new titled fragment, and leaves one instance
- * node in their place with the first node's id, which passes on the slots whose placeholders moved. The caller refuses an existing fragment id.
+ * node in their place with the first node's id, which passes on the slots whose placeholders moved.
+ * The caller refuses an existing fragment id.
  */
 function applyExtractFragment(
   page: IMutablePage,
