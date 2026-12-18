@@ -1620,6 +1620,9 @@
   border-radius: var(--r-panel);
   box-shadow: var(--sh-lift);
   display: grid;
+  /* The panel stops at the viewport with a margin; only its body scrolls. */
+  max-height: calc(100dvh - 32px);
+  grid-template-rows: auto minmax(0, 1fr) auto;
 }
 /* A composed shadcn dialog panel drops its own padding and gap; header and body own spacing. */
 .ts-dialog[data-slot='dialog-content'] {
@@ -1642,7 +1645,24 @@
 .ts-dialog-b {
   padding: var(--s4) var(--s6) var(--s6);
   display: grid;
+  align-content: start;
   gap: var(--s5);
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/*
+ * Actions of a form that lives inside a dialog body: they stick to the bottom of the scrolling
+ * body, so the next or submit button stays in view however long the step is.
+ */
+.ts-dialog-sticky-foot {
+  position: sticky;
+  bottom: calc(-1 * var(--s6));
+  z-index: 1;
+  margin: var(--s2) calc(-1 * var(--s6)) calc(-1 * var(--s6));
+  padding: var(--s4) var(--s6);
+  background: var(--surface);
+  box-shadow: 0 -1px 0 var(--line-soft);
 }
 .ts-dialog-f {
   display: flex;
@@ -1925,5 +1945,126 @@
   .ts-panel,
   .ts-dialog {
     border-color: CanvasText;
+  }
+}
+
+/*
+ * Choice cards: one radio card per option of a `shadcn:radio-group` that picks a value. Replaces
+ * segmented controls for value choices, which read as tabs. The radio dot sits before the title;
+ * the checked card gets the accent outline and a tinted fill.
+ */
+@layer components {
+  .ts-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s3);
+  }
+  .ts-choice {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    min-width: 160px;
+    max-width: 260px;
+    flex: 0 1 200px;
+    padding: var(--s3) var(--s4) var(--s3) calc(var(--s4) + 26px);
+    border: 1px solid transparent;
+    border-radius: var(--r-panel);
+    background: var(--surface);
+    box-shadow: var(--sh-rest);
+    color: var(--text);
+    font-size: 13px;
+    text-align: start;
+    cursor: pointer;
+    transition:
+      background var(--t-fast) var(--ease-out),
+      box-shadow var(--t-fast) var(--ease-out);
+  }
+  .ts-choice::before {
+    content: '';
+    position: absolute;
+    left: var(--s4);
+    top: calc(var(--s3) + 2px);
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1.5px solid var(--text-3);
+    transition: border var(--t-fast) var(--ease-out);
+  }
+  .ts-choice:hover:not([data-disabled]) {
+    background: var(--surface-2);
+  }
+  .ts-choice[data-state='checked'] {
+    background: color-mix(in oklch, var(--accent-soft) 70%, var(--surface));
+    outline: 1.5px solid var(--accent);
+    outline-offset: -1.5px;
+  }
+  .ts-choice[data-state='checked']::before {
+    border: 5px solid var(--accent);
+  }
+  .ts-choice:focus-visible {
+    outline: none;
+    box-shadow: var(--accent-glow), var(--sh-rest);
+  }
+  .ts-choice[data-disabled] {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  .ts-choice > :first-child {
+    font-weight: 600;
+  }
+  .ts-choice > :not(:first-child) {
+    color: var(--text-3);
+    font-size: 12px;
+  }
+}
+
+/*
+ * Right drawer: a `shadcn:sheet-content` on the right edge holding a create or edit form. The
+ * header and footer stay in place; only the body scrolls. Below 768px it fills the screen.
+ */
+[data-slot='sheet-content'].ts-drawer {
+  width: min(480px, 60vw);
+  max-width: none;
+  padding: 0;
+  gap: 0;
+  border: 0;
+  background: var(--surface);
+  box-shadow: var(--sh-lift);
+}
+.ts-drawer-h {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s4) var(--s5);
+  box-shadow: 0 1px 0 var(--line-soft);
+}
+.ts-drawer-h h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+}
+.ts-drawer-b {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--s5);
+  display: grid;
+  align-content: start;
+  gap: var(--s5);
+}
+.ts-drawer-f {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s2);
+  padding: var(--s4) var(--s5);
+  box-shadow: 0 -1px 0 var(--line-soft);
+}
+@media (max-width: 767px) {
+  [data-slot='sheet-content'].ts-drawer {
+    width: 100vw;
   }
 }
