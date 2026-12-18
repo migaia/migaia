@@ -8,7 +8,7 @@
     "id": "gov-policy-form",
     "part": "shadcn:stack",
     "props": {
-      "gap": "5"
+      "gap": "6"
     },
     "when": {
       "derive": "policy-form-view",
@@ -33,7 +33,7 @@
           {
             "id": "gov-policy-plugins-title",
             "part": "shadcn:text",
-            "className": "ts-field-label font-medium",
+            "className": "console-section-title",
             "props": {
               "variant": "inherit",
               "text": {
@@ -163,7 +163,7 @@
           {
             "id": "gov-policy-checks-title",
             "part": "shadcn:text",
-            "className": "ts-field-label font-medium",
+            "className": "console-section-title",
             "props": {
               "variant": "inherit",
               "text": {
@@ -235,7 +235,7 @@
           {
             "id": "gov-policy-approval-title",
             "part": "shadcn:text",
-            "className": "ts-field-label font-medium",
+            "className": "console-section-title",
             "props": {
               "variant": "inherit",
               "text": {

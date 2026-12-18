@@ -2297,7 +2297,7 @@ const Node_project_map_split__project_graph_stage_row = memo(
       <Part_shadcn_stack
         direction={'row'}
         align={'stretch'}
-        gap={'5'}
+        gap={'4'}
         className={'w-full h-[calc(100vh-300px)] min-h-[480px] max-md:!flex-col max-md:h-auto'}
       >
         <Node_project_map_split__project_graph_canvas />

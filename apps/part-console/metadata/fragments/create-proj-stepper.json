@@ -78,7 +78,7 @@
         "part": "shadcn:stack",
         "className": "ts-panel ts-wizard-main",
         "props": {
-          "gap": "5"
+          "gap": "4"
         },
         "children": [
           {

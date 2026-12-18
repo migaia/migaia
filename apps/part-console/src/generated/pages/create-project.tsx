@@ -2327,7 +2327,7 @@ const Node_create_proj_stepper__wizard_step_4_pane__wizard_advanced_pane = memo(
     const cond_0 = (useDerive_workspace_wizard_view() as any)?.['wizardAdvancedOpen']
     if (!cond_0) return null
     return (
-      <Part_shadcn_stack direction={'column'} gap={'5'}>
+      <Part_shadcn_stack direction={'column'} gap={'4'}>
         <Node_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_group />
         <Node_create_proj_stepper__wizard_step_4_pane__create_proj_entry_css_group />
       </Part_shadcn_stack>
@@ -3842,7 +3842,7 @@ const Node_create_proj_stepper__create_proj_form = memo(
 const Node_create_proj_stepper__create_project_main = memo(
   function Node_create_proj_stepper__create_project_main() {
     return (
-      <Part_shadcn_stack gap={'5'} className={'ts-panel ts-wizard-main'}>
+      <Part_shadcn_stack gap={'4'} className={'ts-panel ts-wizard-main'}>
         <Node_create_proj_stepper__create_proj_form />
       </Part_shadcn_stack>
     )

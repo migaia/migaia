@@ -2751,7 +2751,7 @@ const Node_ws_root_form = memo(function Node_ws_root_form() {
 /** Node "create-workspace-main" · part shadcn:stack · pages/create-workspace.json */
 const Node_create_workspace_main = memo(function Node_create_workspace_main() {
   return (
-    <Part_shadcn_stack gap={'5'} className={'ts-panel ts-wizard-main'}>
+    <Part_shadcn_stack gap={'4'} className={'ts-panel ts-wizard-main'}>
       <Node_ws_step_1_pane />
       <Node_ws_root_form />
     </Part_shadcn_stack>

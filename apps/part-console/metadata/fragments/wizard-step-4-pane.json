@@ -185,7 +185,7 @@
         },
         "props": {
           "direction": "column",
-          "gap": "5"
+          "gap": "4"
         },
         "children": [
           {

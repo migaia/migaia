@@ -139,7 +139,7 @@
             "props": {
               "direction": "row",
               "align": "stretch",
-              "gap": "5"
+              "gap": "4"
             },
             "children": [
               {

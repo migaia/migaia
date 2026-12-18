@@ -55667,16 +55667,6 @@
     },
     {
       "from": "node:fragment:gov-policy-form/gov-policy-plugins-title",
-      "to": "style:shadcn:form",
-      "type": "styled-by"
-    },
-    {
-      "from": "node:fragment:gov-policy-form/gov-policy-plugins-title",
-      "to": "style:shadcn:compact-choice",
-      "type": "styled-by"
-    },
-    {
-      "from": "node:fragment:gov-policy-form/gov-policy-plugins-title",
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "text"
@@ -55757,16 +55747,6 @@
     },
     {
       "from": "node:fragment:gov-policy-form/gov-policy-checks-title",
-      "to": "style:shadcn:form",
-      "type": "styled-by"
-    },
-    {
-      "from": "node:fragment:gov-policy-form/gov-policy-checks-title",
-      "to": "style:shadcn:compact-choice",
-      "type": "styled-by"
-    },
-    {
-      "from": "node:fragment:gov-policy-form/gov-policy-checks-title",
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "text"
@@ -55802,16 +55782,6 @@
       "from": "node:fragment:gov-policy-form/gov-policy-approval-title",
       "to": "part:shadcn:text",
       "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:gov-policy-form/gov-policy-approval-title",
-      "to": "style:shadcn:form",
-      "type": "styled-by"
-    },
-    {
-      "from": "node:fragment:gov-policy-form/gov-policy-approval-title",
-      "to": "style:shadcn:compact-choice",
-      "type": "styled-by"
     },
     {
       "from": "node:fragment:gov-policy-form/gov-policy-approval-title",

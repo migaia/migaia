@@ -2128,7 +2128,7 @@ const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_w
         <Part_shadcn_text
           variant={'inherit'}
           text={t('console:gov.field.allowedIntegrations')}
-          className={'ts-field-label font-medium'}
+          className={'console-section-title'}
         />
       )
     }
@@ -2345,7 +2345,7 @@ const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_w
         <Part_shadcn_text
           variant={'inherit'}
           text={t('console:gov.field.requiredChecks')}
-          className={'ts-field-label font-medium'}
+          className={'console-section-title'}
         />
       )
     }
@@ -2460,7 +2460,7 @@ const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_w
         <Part_shadcn_text
           variant={'inherit'}
           text={t('console:policy.approvalLabel')}
-          className={'ts-field-label font-medium'}
+          className={'console-section-title'}
         />
       )
     }
@@ -2539,7 +2539,7 @@ const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_w
       const cond_0 = (useDerive_policy_form_view() as any)?.['isPolicy']
       if (!cond_0) return null
       return (
-        <Part_shadcn_stack gap={'5'}>
+        <Part_shadcn_stack gap={'6'}>
           <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_unknown />
           <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_plugins />
           <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_policy_form__gov_policy_checks />
