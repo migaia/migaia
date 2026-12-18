@@ -89,7 +89,7 @@ describe('project map inspector', () => {
     ])
   })
 
-  it('shows the panel over the map only while an item is selected', () => {
+  it('shows the panel beside the map only while an item is selected', () => {
     /** Map stage holding the map and the panel. */
     const stage = findNode(PROJECTS_PAGE, 'project-graph-3d-panel')
     expect([

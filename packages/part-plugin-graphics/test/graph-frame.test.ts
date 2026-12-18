@@ -36,8 +36,8 @@ describe('3D graph map framing', () => {
     expect(frame.target).toEqual([300, 0, 0])
     /** Half of the narrower view angle, in radians. */
     const half = (FOV / 2) * (Math.PI / 180)
-    // `b` and its radius must sit inside the narrower half-angle seen from the frame distance.
-    expect(Math.asin(204 / frame.dist)).toBeLessThanOrEqual(half)
+    // `b` sits 200 units up with radius 4; its far edge must show from the frame distance.
+    expect(Math.atan(204 / frame.dist)).toBeLessThanOrEqual(half)
   })
 
   it('uses the middle of the visible nodes when nothing visible is selected', () => {

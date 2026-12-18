@@ -133,6 +133,23 @@ describe('3D graph map framing in Chromium', () => {
     expect(distOf(mount, 'map-tall')).toBeGreaterThan(distOf(mount, 'map-wide'))
   })
 
+  it('fits the graph again when its cell changes size', async () => {
+    /** Cell of `width` pixels holding the map. */
+    const element = (width: number): ReactElement =>
+      createElement(
+        'div',
+        { style: { width: `${width}px`, height: '360px' } },
+        createElement(GraphicsGraphMap3d, { graph: WIDE_GRAPH, testId: 'map-cell' })
+      )
+    const mount = mountNode(element(720))
+    /** Distance in the wide cell. */
+    const wide = distOf(mount, 'map-cell')
+    act(() => {
+      mount.root.render(element(300))
+    })
+    await expect.poll(() => distOf(mount, 'map-cell')).toBeGreaterThan(wide)
+  })
+
   it('keeps the zoom across a re-render with the same filters', async () => {
     /** Map element with a freshly built, equal filter list on every render. */
     const element = (): ReactElement =>
