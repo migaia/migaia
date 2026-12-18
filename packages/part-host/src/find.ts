@@ -448,6 +448,16 @@ export function catalogUnits(project: IProject, options: ICatalogOptions = {}) {
   return paginateItems(items, options.limit, options.cursor)
 }
 
+/** Most addresses an unknown address answer suggests. */
+const SUGGESTION_LIMIT = 5
+
+/** Addresses of the nodes called `nodeId` in any page, fragment or layout. */
+function nodesNamed(graph: IGraph, nodeId: string): readonly string[] {
+  return graph.nodes
+    .filter((node) => node.kind === 'node' && parseAddress(node.key).nodeId === nodeId)
+    .map((node) => node.key)
+}
+
 /** Collects all canonical addresses of `kind` present in `project` and `graph` in O(V). */
 function candidatesOfKind(project: IProject, graph: IGraph, kind: IAddressKind): readonly string[] {
   const out: string[] = []
@@ -524,6 +534,14 @@ export function resolveAddressOrThrow(
     }
   }
 
-  const suggestions = rankSuggestions(baseKey, candidatesOfKind(project, graph, parsed.kind), 5)
+  /** Same node id in another page or fragment: where a moved node lives now. */
+  const moved =
+    parsed.nodeId === undefined ? [] : nodesNamed(graph, parsed.nodeId).slice(0, SUGGESTION_LIMIT)
+  const close = rankSuggestions(
+    baseKey,
+    candidatesOfKind(project, graph, parsed.kind),
+    SUGGESTION_LIMIT
+  )
+  const suggestions = [...new Set([...moved, ...close])].slice(0, SUGGESTION_LIMIT)
   throw createUnknownAddressError(rawAddress, suggestions)
 }

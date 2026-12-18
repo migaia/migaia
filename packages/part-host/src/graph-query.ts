@@ -312,6 +312,30 @@ export function queryEvent(graph: IGraph, page: string, node: string, event: str
   }
 }
 
+/** Key of the page, fragment or layout whose tree holds node `key`. */
+function treeOfNode(key: string): string {
+  /** Tree part of `node:<tree>/<node>`. */
+  const tree = key.slice(key.indexOf(':') + 1, key.indexOf('/'))
+  return tree.includes(':') ? tree : `page:${tree}`
+}
+
+/**
+ * Ids of the pages that show any of `nodeKeys`: directly, through fragments at any depth, or as
+ * part of their layout.
+ */
+function pagesShowing(idx: IGraphIndex, nodeKeys: readonly string[]): readonly string[] {
+  /** Trees reached so far, in order; the walk appends their users. */
+  const trees = new Set(nodeKeys.map(treeOfNode))
+  for (const tree of trees)
+    for (const edge of idx.inc.get(tree) ?? []) {
+      if (edge.type === 'uses-fragment') trees.add(treeOfNode(edge.from))
+      if (edge.type === 'uses-layout') trees.add(edge.from)
+    }
+  return [...trees]
+    .filter((tree) => tree.startsWith('page:'))
+    .map((tree) => tree.slice('page:'.length))
+}
+
 /**
  * End-to-end causal trace (`line → surface`) from a UI event through effects, stores, and affected
  * nodes.
@@ -370,6 +394,10 @@ export function queryTrace(graph: IGraph, page: string, node: string, event: str
     calledResources: [...touchedResources].map((k) => describeNode(idx, k)),
     affectedDerives,
     affectedContexts,
+    affectedPages: pagesShowing(
+      idx,
+      affectedNodes.map((entry) => entry.node.key)
+    ),
     affectedNodes
   }
 }

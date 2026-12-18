@@ -22,6 +22,7 @@ import {
   layoutPrimarySlot,
   layoutTreePage
 } from './node-layout.ts'
+import { FragmentSurroundings } from './fragment-surroundings.ts'
 import {
   buildErrorCodeOwnerMap,
   buildResourceTagOwnerMap,
@@ -888,6 +889,14 @@ export function buildGraph(project: IProject): IGraph {
 
   /** Empty context scope set reused for top-level page, fragment, and layout roots. */
   const emptyScope: ReadonlySet<string> = new Set()
+  /** Contexts the layout of each page provides to the page root. */
+  const pageContexts = new Map<string, ReadonlySet<string>>()
+  for (const page of project.pages) {
+    const provided = pageRootContexts(project, page, pageSlotContexts(project, page))
+    if (provided !== undefined) pageContexts.set(page.id, provided)
+  }
+  /** Rows and contexts every use of a fragment stands in. */
+  const surroundings = new FragmentSurroundings(project, pageContexts)
 
   /** Emit fragment, declared slot nodes, and internal metadata trees from `project.fragments`. */
   for (const frag of project.fragments?.values() ?? []) {
@@ -915,6 +924,7 @@ export function buildGraph(project: IProject): IGraph {
     /** The fragment tree as a page addressed `fragment:<id>`. */
     const syntheticPage = fragmentTreePage(frag)
     if (syntheticPage !== undefined) {
+      const around = surroundings.of(frag.id)
       edges.push({
         from: fragKey,
         to: nodeKey(syntheticPage.id, syntheticPage.root.id),
@@ -925,8 +935,8 @@ export function buildGraph(project: IProject): IGraph {
         syntheticPage,
         syntheticPage.root,
         '/root',
-        emptyScope,
-        frag.definition.maxDepth !== undefined,
+        around.contexts,
+        frag.definition.maxDepth !== undefined || around.inRow,
         errorOwners,
         resourceTagOwners,
         nodes,
