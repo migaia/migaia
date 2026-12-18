@@ -6,8 +6,8 @@ export default defineStyle({
     en: 'Drawer'
   },
   description: {
-    zh: '右侧抽屉：靠右边的面板，放新建或编辑表单。头部和底部固定，只有中间滚动；窗口窄于 768px 时占满屏幕。',
-    en: 'Right drawer: a `shadcn:sheet-content` on the right edge holding a create or edit form. The header and footer stay in place; only the body scrolls. Below 768px it fills the screen.'
+    zh: '右侧抽屉：靠右边的面板，放新建或编辑表单。头部和底部固定，只有中间滚动；内容多的表单加 `ts-drawer-lg` 变宽；窗口窄于 768px 时占满屏幕。',
+    en: 'Right drawer: a `shadcn:sheet-content` on the right edge holding a create or edit form. The header and footer stay in place; only the body scrolls. `ts-drawer-form` is the form around body and footer, so the footer holds its submit button; `ts-drawer-lg` is wider. Below 768px it fills the screen.'
   },
   order: 400,
   rules: {
@@ -50,6 +50,18 @@ export default defineStyle({
       gap: 'var(--s2)',
       padding: 'var(--s4) var(--s5)',
       'box-shadow': '0 -1px 0 var(--line-soft)'
+    },
+    "[data-slot='sheet-content'].ts-drawer-lg": {
+      width: 'min(720px, 80vw)'
+    },
+    '.ts-drawer-form': {
+      flex: '1',
+      'min-height': '0',
+      display: 'flex',
+      'flex-direction': 'column'
+    },
+    ".ts-drawer-b [data-slot='select-trigger'][data-size='default']": {
+      width: '100%'
     },
     '@media (max-width: 767px)': {
       "[data-slot='sheet-content'].ts-drawer": {
