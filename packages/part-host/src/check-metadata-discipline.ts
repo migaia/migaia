@@ -776,11 +776,19 @@ function scanAppSrcDir(
   }
 }
 
-/** Collects all `$t` message keys (both raw and `<ns>:`-stripped) referenced in a JSON value tree. */
-function collectJsonMessageKeys(value: unknown, out: Set<string>): void {
+/**
+ * Collects the message keys a JSON value tree references: `$t` keys (raw and `<ns>:`-stripped), and
+ * declared keys passed as plain text, such as the `notice` argument of an effect.
+ */
+function collectJsonMessageKeys(
+  value: unknown,
+  declaredKeys: ReadonlySet<string>,
+  out: Set<string>
+): void {
+  if (typeof value === 'string' && declaredKeys.has(value)) out.add(value)
   if (value === null || typeof value !== 'object') return
   if (Array.isArray(value)) {
-    for (const item of value) collectJsonMessageKeys(item, out)
+    for (const item of value) collectJsonMessageKeys(item, declaredKeys, out)
     return
   }
   const rec = value as Record<string, unknown>
@@ -792,7 +800,7 @@ function collectJsonMessageKeys(value: unknown, out: Set<string>): void {
     }
   }
   for (const child of Object.values(rec)) {
-    collectJsonMessageKeys(child, out)
+    collectJsonMessageKeys(child, declaredKeys, out)
   }
 }
 
@@ -804,10 +812,10 @@ function collectReferencedMessageKeys(
   /** Set of message keys observed in use. */
   const used = new Set<string>()
   for (const page of project.pages) {
-    collectJsonMessageKeys(page, used)
+    collectJsonMessageKeys(page, declaredKeys, used)
   }
   for (const fragment of project.fragments?.values() ?? []) {
-    collectJsonMessageKeys(fragment, used)
+    collectJsonMessageKeys(fragment, declaredKeys, used)
   }
   for (const unit of project.units.values()) {
     if (unit.origin !== 'project' || unit.kind === 'messages') continue

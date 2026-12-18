@@ -75,11 +75,85 @@ function walkAst(node: any, visit: (n: any) => void): void {
   }
 }
 
+/** Group of handles an effect context carries. */
+type IHandleGroup = 'stores' | 'resources'
+
+/** What an expression stands for: a whole group, or the store or resource `name` in it. */
+type IHandle = { readonly group: IHandleGroup; readonly name?: string }
+
+/** Variables of an effect module that hold a handle or a handle group. */
+type IHandleNames = ReadonlyMap<string, IHandle>
+
+/** True for the two group names. */
+function isHandleGroup(name: string | undefined): name is IHandleGroup {
+  return name === 'stores' || name === 'resources'
+}
+
+/** Handle `node` stands for, directly (`ctx.stores.ui`) or through a variable. */
+function handleOf(node: any, names: IHandleNames): IHandle | undefined {
+  /** Expression without casts. */
+  const expr = unwrapExpr(node)
+  if (expr?.type === 'Identifier') return names.get(expr.name)
+  /** Member read last. */
+  const name = propName(expr)
+  if (isHandleGroup(name)) return { group: name }
+  /** Expression the member is read from. */
+  const owner = unwrapExpr(expr?.object)
+  /** Group it stands for; a chain is at most two members long, so this does not recurse. */
+  const group = owner?.type === 'Identifier' ? names.get(owner.name) : groupMember(owner)
+  if (name === undefined || group === undefined || group.name !== undefined) return undefined
+  return { group: group.group, name }
+}
+
+/** Group read as the member `node` (`ctx.stores`), or undefined. */
+function groupMember(node: any): IHandle | undefined {
+  const name = propName(node)
+  return isHandleGroup(name) ? { group: name } : undefined
+}
+
+/** Names the variables destructured by `pattern` from `group`, or from a context without one. */
+function nameDestructured(
+  pattern: any,
+  group: IHandleGroup | undefined,
+  names: Map<string, IHandle>
+): void {
+  for (const property of pattern.properties) {
+    if (property.type !== 'Property' || property.computed) continue
+    /** Destructured key. */
+    const key = property.key?.name ?? property.key?.value
+    if (typeof key !== 'string') continue
+    /** Handle behind the key. */
+    const handle = group !== undefined ? { group, name: key } : undefined
+    if (handle === undefined && !isHandleGroup(key)) continue
+    if (property.value?.type === 'Identifier')
+      names.set(property.value.name, handle ?? { group: key as IHandleGroup })
+    else if (handle === undefined && property.value?.type === 'ObjectPattern')
+      nameDestructured(property.value, key as IHandleGroup, names)
+  }
+}
+
+/** Collects the variables of an effect module that hold handles, in source order. */
+function handleNames(program: any): IHandleNames {
+  /** Variable name to the handle it holds. */
+  const names = new Map<string, IHandle>()
+  walkAst(program, (n) => {
+    if (n.type === 'ObjectPattern') nameDestructured(n, undefined, names)
+    if (n.type !== 'VariableDeclarator') return
+    /** Handle the variable is initialized with. */
+    const handle = handleOf(n.init, names)
+    if (handle === undefined) return
+    if (n.id?.type === 'Identifier') names.set(n.id.name, handle)
+    else if (n.id?.type === 'ObjectPattern' && handle.name === undefined)
+      nameDestructured(n.id, handle.group, names)
+  })
+  return names
+}
+
 /**
  * Collects `ctx.stores.<s>.<method>`, `ctx.resources.<r>.<op>`, and `ctx.features.<f>` references
- * in an effect module.
+ * in an effect module, also when a store or resource was first put in a variable.
  */
-function effectUsage(program: any) {
+function effectUsage(program: any, names: IHandleNames) {
   /** Aggregated store, resource, and feature usage sets. */
   const used = {
     reads: new Set<string>(),
@@ -97,20 +171,15 @@ function effectUsage(program: any) {
     if (directGroup === 'features' && directProp !== undefined) {
       used.features.add(directProp)
     }
-    /** Inner expression before `.method`. */
-    const inner = n.object
-    /** Group name (`stores` or `resources`). */
-    const group = propName(inner?.object)
-    /** Store or resource identifier. */
-    const target = propName(inner)
-    /** Invoked method or operation name. */
-    const method = propName(n)
-    if (group === 'stores' && target !== undefined && method !== undefined) {
-      if (READ_METHODS.has(method)) used.reads.add(target)
-      else if (WRITE_METHODS.has(method)) used.writes.add(target)
-      else used.unknown.push(`${target}.${method}`)
+    /** Store or resource the member is read from. */
+    const handle = handleOf(n.object, names)
+    if (handle?.name === undefined) return
+    if (handle.group === 'resources') used.resources.add(handle.name)
+    else if (directProp !== undefined) {
+      if (READ_METHODS.has(directProp)) used.reads.add(handle.name)
+      else if (WRITE_METHODS.has(directProp)) used.writes.add(handle.name)
+      else used.unknown.push(`${handle.name}.${directProp}`)
     }
-    if (group === 'resources' && target !== undefined) used.resources.add(target)
   })
   return used
 }
@@ -126,27 +195,30 @@ type IHandedHandles = {
 }
 
 /** Records call argument `arg` in `handed` when it is a context, a handle group or one handle. */
-function recordHanded(arg: any, contexts: ReadonlySet<string>, handed: IHandedHandles): void {
+function recordHanded(
+  arg: any,
+  contexts: ReadonlySet<string>,
+  names: IHandleNames,
+  handed: IHandedHandles
+): void {
   if (arg?.type === 'Identifier' && contexts.has(arg.name)) {
     handed.allStores = true
     handed.allResources = true
     return
   }
-  /** Name of the passed member (`session` in `ctx.stores.session`, `stores` in `ctx.stores`). */
-  const name = propName(arg)
-  /** Name of the group it belongs to. */
-  const group = propName(arg?.object)
-  if (group === 'stores' && name !== undefined) handed.stores.add(name)
-  else if (group === 'resources' && name !== undefined) handed.resources.add(name)
-  else if (name === 'stores') handed.allStores = true
-  else if (name === 'resources') handed.allResources = true
+  /** Handle or group the argument stands for. */
+  const handle = handleOf(arg, names)
+  if (handle === undefined) return
+  if (handle.name !== undefined) handed[handle.group].add(handle.name)
+  else if (handle.group === 'stores') handed.allStores = true
+  else handed.allResources = true
 }
 
 /**
  * Collects the handles an effect passes as call arguments. A context is any identifier the effect
  * reads `.stores` or `.resources` from; passing it on hands over every handle.
  */
-function handedHandles(program: any): IHandedHandles {
+function handedHandles(program: any, names: IHandleNames): IHandedHandles {
   /** Identifiers used as an effect context. */
   const contexts = new Set<string>()
   /** Call arguments seen, judged once every context name is known. */
@@ -166,7 +238,7 @@ function handedHandles(program: any): IHandedHandles {
     allStores: false,
     allResources: false
   }
-  for (const arg of args) recordHanded(arg, contexts, handed)
+  for (const arg of args) recordHanded(arg, contexts, names, handed)
   return handed
 }
 
@@ -708,7 +780,9 @@ export function checkUnit(
   }
 
   if (unit.config.kind === 'hook') {
-    const used = effectUsage(program)
+    /** Variables holding stores and resources. */
+    const handleVariables = handleNames(program)
+    const used = effectUsage(program, handleVariables)
     const hookFile = toRepoRelativePath(unit.file, project.root)
     const hookLine = unit.defineLoc?.line ?? 1
     for (const s of [...used.reads, ...used.writes]) {
@@ -741,10 +815,12 @@ export function checkUnit(
   const resourceSet = new Set(c.resources)
   /** Declared feature Set for O(1) lookups. */
   const featureSet = new Set(c.features ?? [])
+  /** Variables holding stores and resources. */
+  const handleVariables = handleNames(program)
   /** Actual store, resource, and feature accesses found in the AST. */
-  const used = effectUsage(program)
+  const used = effectUsage(program, handleVariables)
   /** Handles passed on to helpers, which may use them. */
-  const handed = handedHandles(program)
+  const handed = handedHandles(program, handleVariables)
 
   for (const s of used.reads) {
     if (!readSet.has(s) && !writeSet.has(s)) {
