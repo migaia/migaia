@@ -62,3 +62,20 @@ export async function removeAgentTokensIn(
     await tx.remove(entry.key)
   }
 }
+
+/** Number of a tenant's agent tokens limited to `workspace`; linear in the tenant's tokens. */
+export async function countAgentTokensIn(
+  kv: ICatalogKv,
+  tenant: string,
+  workspace: string
+): Promise<number> {
+  /** Count. */
+  let count = 0
+  for (const entry of await kv.scan<string>(StoreKey.tenant.agentTokenByAllPrefix(tenant)))
+    if (
+      (await kv.json<IAgentTokenRecord>(StoreKey.identity.agentToken(entry.value)))?.scope
+        ?.workspace === workspace
+    )
+      count += 1
+  return count
+}

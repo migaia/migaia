@@ -1,7 +1,7 @@
 import { CatalogFailure, Code } from '../failure.ts'
 import type { ICatalogKv } from '../store.ts'
 import { StoreKey } from '../text.ts'
-import type { IWorkspaceRecord } from './types.ts'
+import type { IDeletedWorkspaceRecord, IWorkspaceRecord } from './types.ts'
 
 /**
  * Refuses a write into a workspace that is gone. Permission is checked before a write waits its
@@ -28,6 +28,15 @@ export class WorkspaceRecords {
   /** One workspace record. */
   get(tx: ICatalogKv, tenant: string, workspace: string): Promise<IWorkspaceRecord | undefined> {
     return tx.json<IWorkspaceRecord>(StoreKey.tenant.workspace(tenant, workspace))
+  }
+
+  /** Record of a deleted workspace that can still be restored. */
+  deleted(
+    tx: ICatalogKv,
+    tenant: string,
+    workspace: string
+  ): Promise<IDeletedWorkspaceRecord | undefined> {
+    return tx.json<IDeletedWorkspaceRecord>(StoreKey.tenant.deletedWorkspace(tenant, workspace))
   }
 
   /** Writes a workspace record. */

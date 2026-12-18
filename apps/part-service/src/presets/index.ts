@@ -81,6 +81,24 @@ const PresetKey = {
     `t/${tenant}/wpreset/${workspace}/${id}`
 } as const
 
+/** Number of presets stored by a workspace itself. */
+export async function countWorkspacePresets(
+  kv: ICatalogKv,
+  tenant: string,
+  workspace: string
+): Promise<number> {
+  return (await kv.scan(PresetKey.workspacePrefix(tenant, workspace))).length
+}
+
+/** Deletes every preset of a workspace. */
+export async function removeWorkspacePresets(
+  tx: ICatalogKv,
+  tenant: string,
+  workspace: string
+): Promise<void> {
+  await tx.removePrefix(PresetKey.workspacePrefix(tenant, workspace))
+}
+
 /** Resolves the storage key for `scope` + `id`. */
 function keyOf(scope: IPresetScope, id: string): string {
   if (scope.level === 'platform') return PresetKey.platform(id)

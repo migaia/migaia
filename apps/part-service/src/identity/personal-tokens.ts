@@ -125,3 +125,20 @@ export async function removePersonalTokensOf(
   for (const token of await personalTokensOf(tx, user, tenant))
     await removeByHash(tx, token.hash, token.record)
 }
+
+/** Number of a tenant's personal tokens limited to `workspace`; linear in the tenant's tokens. */
+export async function countPersonalTokensIn(
+  kv: ICatalogKv,
+  tenant: string,
+  workspace: string
+): Promise<number> {
+  /** Count. */
+  let count = 0
+  for (const entry of await kv.scan<string>(StoreKey.tenant.patIdPrefix(tenant)))
+    if (
+      (await kv.json<IPersonalTokenRecord>(StoreKey.identity.pat(entry.value)))?.scope
+        ?.workspace === workspace
+    )
+      count += 1
+  return count
+}

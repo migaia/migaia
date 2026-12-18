@@ -158,6 +158,11 @@ export const PartCatalogErrorCode = {
   /** A workspace with that id already exists in the tenant (HTTP 409). Choose another id. */
   workspaceExists: 'WORKSPACE_EXISTS',
   /**
+   * `org.createWorkspace` names the id of a deleted workspace that can still be restored (HTTP
+   * 409). Restore that workspace, choose another id, or wait for its purge.
+   */
+  workspaceDeleted: 'WORKSPACE_DELETED',
+  /**
    * A version reference does not resolve inside the command's project or visible material scope:
    * missing, pruned by retention, or owned by another project, workspace or tenant (HTTP 404). The
    * body never tells these apart. Pick a reference from the history.

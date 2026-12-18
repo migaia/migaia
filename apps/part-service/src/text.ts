@@ -144,6 +144,13 @@ const TenantKey = {
   workspace: (tenant: string, workspace: string): string =>
     `${tenantKey(tenant)}/ws/${seg(workspace)}`,
   workspacePrefix: (tenant: string): string => `${tenantKey(tenant)}/ws/`,
+  /**
+   * Record of a deleted workspace until its purge. While the record is here instead of at
+   * `workspace`, every reader finds no workspace, and its id stays taken.
+   */
+  deletedWorkspace: (tenant: string, workspace: string): string =>
+    `${tenantKey(tenant)}/ws-deleted/${seg(workspace)}`,
+  deletedWorkspacePrefix: (tenant: string): string => `${tenantKey(tenant)}/ws-deleted/`,
   grantWorkspace: (tenant: string, kind: string, principal: string, workspace: string): string =>
     `${tenantKey(tenant)}/grant/${kind}/${seg(principal)}/ws/${seg(workspace)}`,
   grantProject: (
@@ -341,9 +348,12 @@ export const StoreKey = {
   /** Prefix of a workspace's project index. */
   projectIndexPrefix: (tenant: string, workspace: string): string =>
     `${workspaceKey(tenant, workspace)}/projects/`,
-  /** Project purge queue entry; the only non-tenant key outside `id/`. */
+  /** Project purge queue entry; with the workspace one, the only non-tenant keys outside `id/`. */
   purgeQueue: (at: string, tenant: string, workspace: string, project: string): string =>
     `purge/${at}/${seg(tenant)}/${seg(workspace)}/${seg(project)}`,
+  /** Workspace purge queue entry. */
+  workspacePurgeQueue: (at: string, tenant: string, workspace: string): string =>
+    `purge-ws/${at}/${seg(tenant)}/${seg(workspace)}`,
   /** Project data keys below a project prefix `P` (from `projectScope`). */
   p: ProjectKey,
   /** Material keys below a material scope prefix (tenant, workspace or project prefix). */
@@ -429,6 +439,7 @@ export const IdentityText = {
   bootstrapRejected: 'the service already has users',
   roleInvalid: 'the role cannot be set by this caller',
   workspaceExists: 'a workspace with this id already exists',
+  workspaceDeleted: 'a deleted workspace still holds this id; restore it or choose another id',
   workspaceIdInvalid: 'the workspace id is not valid',
   workspaceNotEmpty: 'the workspace still has projects; delete them first',
   workspaceConfirmMismatch: 'confirm must equal the workspace id',

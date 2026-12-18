@@ -16,6 +16,7 @@ import {
   type ICatalogCore,
   type IProjectRef
 } from '../project-core.ts'
+import { PURGE_DAYS, purgeTimeFrom } from '../purge.ts'
 import type { IProjectRecord } from '../records.ts'
 import { StoreKey, OrgText } from '../text.ts'
 import type { ICommandContext, ICommandHandlers, ICommandOutcome } from './context.ts'
@@ -31,7 +32,6 @@ export const WRITABLE_EXEMPT: ReadonlySet<string> = new Set([
 ])
 
 /** Days between a delete and the purge. */
-const PURGE_DAYS = 30
 
 /** Default number of kept `save` checkpoints. */
 const DEFAULT_SAVE_RETENTION = 50
@@ -311,7 +311,7 @@ export class ProjectCommands {
     let record = await readProject(context.tx, prefixOf(ref))
     if (record.deletedAt === undefined) {
       /** Purge time. */
-      const purgeAt = new Date(Date.parse(context.now()) + PURGE_DAYS * 86400000).toISOString()
+      const purgeAt = purgeTimeFrom(context.now())
       record = {
         ...record,
         deletedAt: context.now(),

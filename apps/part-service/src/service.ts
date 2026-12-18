@@ -14,7 +14,7 @@ import { ProjectCommands, WRITABLE_EXEMPT } from './commands/project.ts'
 import { DraftCommands } from './commands/draft.ts'
 import { ReleaseCommands } from './commands/release.ts'
 import { ProjectBytes } from './byte-routes.ts'
-import { PurgeRunner } from './purge.ts'
+import { PurgeRunner } from './purge-runner.ts'
 import { CatalogPlugins } from './catalog-plugins.ts'
 import type { ICatalogCore } from './project-core.ts'
 import { PrincipalResolver } from './auth.ts'
@@ -81,7 +81,7 @@ export class CatalogService {
   readonly audit: AuditTrail
   /** Expiry sweeper. */
   readonly sweeper: ExpirySweeper
-  /** Scheduled project purge. */
+  /** Scheduled project and workspace purge. */
   readonly purge: PurgeRunner
   /** Command exits; the OpenAPI document lists their attached routes. */
   readonly #exits: CommandExits

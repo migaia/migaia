@@ -96,6 +96,18 @@ export class InviteBook {
     return fact !== undefined && fact.state !== 'deleted'
   }
 
+  /**
+   * True when an accepted invitation may write its grant on `scope`: the scope exists, or is a
+   * deleted workspace, whose access works again if it is restored and goes with its purge.
+   */
+  async #accessible(tx: ICatalogKv, tenant: string, scope: IScopeShape): Promise<boolean> {
+    if (await this.scopeExists(tx, tenant, scope)) return true
+    return (
+      scope.project === undefined &&
+      (await this.#workspaces.deleted(tx, tenant, scope.workspace)) !== undefined
+    )
+  }
+
   /** Writes a fresh link token for a record; returns the secret and the updated record. */
   async #newToken(
     tx: ICatalogKv,
@@ -305,7 +317,7 @@ export class InviteBook {
     /** Skipped entries. */
     const skipped: { index: number; reason: 'scope-missing' }[] = []
     for (const [index, grant] of record.grants.entries()) {
-      if (!(await this.scopeExists(tx, record.tenant, grant.scope))) {
+      if (!(await this.#accessible(tx, record.tenant, grant.scope))) {
         skipped.push({ index, reason: 'scope-missing' })
         continue
       }

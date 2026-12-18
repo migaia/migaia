@@ -4,7 +4,8 @@ import { removeAgentTokens, removeAgentTokensIn } from './identity/agents.ts'
 import { removeWorkspaceGrants } from './identity/grants.ts'
 import { dropInvitedAccess } from './identity/invites.ts'
 import { removePersonalTokensIn } from './identity/personal-tokens.ts'
-import type { IInviteRecord } from './identity/types.ts'
+import type { IDeletedWorkspaceRecord, IInviteRecord } from './identity/types.ts'
+import { removeWorkspacePresets } from './presets/index.ts'
 import { type IProjectRef, prefixOf } from './project-core.ts'
 import { purgeProject } from './purge.ts'
 import type { IProjectRecord } from './records.ts'
@@ -19,11 +20,16 @@ function segmentAfter(key: string, prefix: string): string {
   return decodeURIComponent(key.slice(prefix.length).split('/')[0] as string)
 }
 
-/** Workspace ids of a tenant, in key order; one scan of its workspace records. */
+/** Workspace ids of a tenant, live ones first, then deleted ones; one scan of each. */
 async function workspacesOf(tx: ICatalogKv, tenant: string): Promise<string[]> {
-  /** Prefix. */
-  const prefix = StoreKey.tenant.workspacePrefix(tenant)
-  return (await tx.scan(prefix)).map((entry) => segmentAfter(entry.key, prefix))
+  /** Ids. */
+  const ids: string[] = []
+  for (const prefix of [
+    StoreKey.tenant.workspacePrefix(tenant),
+    StoreKey.tenant.deletedWorkspacePrefix(tenant)
+  ])
+    for (const entry of await tx.scan(prefix)) ids.push(segmentAfter(entry.key, prefix))
+  return ids
 }
 
 /** Every project of a workspace (live or waiting for purge) with its record. */
@@ -133,8 +139,8 @@ async function removeIndexedBytes(tx: ICatalogKv, scope: string): Promise<void> 
 
 /**
  * Removes a workspace whose projects are gone: its grants, the tokens limited to it, the access
- * pending invitations promise on it, its governance assets, its materials with their bytes, its
- * place in the dev Demo registry and its record. The organization's audit log keeps its entries.
+ * pending invitations promise on it, its governance assets, its presets, its materials with their
+ * bytes and its record. The organization's audit log keeps its entries.
  */
 export async function removeWorkspaceData(
   tx: ICatalogKv,
@@ -148,18 +154,10 @@ export async function removeWorkspaceData(
   await removePersonalTokensIn(tx, tenant, workspace)
   await dropInvitedAccess(tx, tenant, workspace)
   await removeWorkspaceAssets(tx, tenant, workspace)
+  await removeWorkspacePresets(tx, tenant, workspace)
   await removeIndexedBytes(tx, scope)
   await tx.removePrefix(`${scope}/`)
-  await tx.remove(StoreKey.tenant.workspace(tenant, workspace))
-  /** Dev Demo registry, which lists the workspaces visitors may read. */
-  const demo = await tx.json<{ readonly tenantId: string; readonly workspaces: readonly string[] }>(
-    StoreKey.identity.demoTenant
-  )
-  if (demo?.tenantId === tenant)
-    await tx.put(StoreKey.identity.demoTenant, {
-      ...demo,
-      workspaces: demo.workspaces.filter((id) => id !== workspace)
-    })
+  await tx.remove(StoreKey.tenant.deletedWorkspace(tenant, workspace))
 }
 
 /**
@@ -170,6 +168,10 @@ export async function removeTenantData(tx: ICatalogKv, tenant: string): Promise<
   await removeAgents(tx, tenant)
   await removeInviteTokens(tx, tenant)
   await removeTenantBytes(tx, tenant)
+  for (const entry of await tx.scan<IDeletedWorkspaceRecord>(
+    StoreKey.tenant.deletedWorkspacePrefix(tenant)
+  ))
+    await tx.remove(StoreKey.workspacePurgeQueue(entry.value.purgeAt, tenant, entry.value.id))
   await tx.removePrefix(`${StoreKey.tenant.scope(tenant)}/`)
   await tx.remove(StoreKey.identity.principal(PrincipalKind.org, tenant))
   /** Dev Demo registry; dropped when it names this tenant. */

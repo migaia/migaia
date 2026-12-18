@@ -17,9 +17,10 @@ import {
 import { JSON_MATERIAL_KINDS } from '@migaia/part-contract/commands'
 import { CatalogFailure, Code } from './failure.ts'
 import type { ICatalogKv } from './store.ts'
-import { ENVIRONMENTS } from './text.ts'
+import { ENVIRONMENTS, StoreKey } from './text.ts'
 import { diffTextLines, type ITextDiffLine } from './text-diff.ts'
 import { requireWorkspace } from './identity/workspaces.ts'
+import type { IDeletedWorkspaceRecord } from './identity/types.ts'
 
 /** Allowed governance scopes in inheritance order (`platform` -> `org` -> `workspace` -> `project`). */
 export const GovernanceScope = {
@@ -203,6 +204,15 @@ export async function removeWorkspaceAssets(
 ): Promise<void> {
   for (const scope of ['workspace', 'project'])
     await kv.removePrefix(`${tenantGovPrefix(tenant)}${scope}/${seg(workspace)}/`)
+}
+
+/** Number of governance assets stored by a workspace itself. */
+export async function countWorkspaceAssets(
+  kv: ICatalogKv,
+  tenant: string,
+  workspace: string
+): Promise<number> {
+  return (await kv.scan(`${tenantGovPrefix(tenant)}workspace/${seg(workspace)}/`)).length
 }
 
 /** Computes a deterministic `sha256:<hex>` content digest of UTF-8 text. */
@@ -464,14 +474,28 @@ const ALL_GOVERNED_KINDS: readonly string[] = Object.values(AssetKind)
 
 /** Persistent SQLite-backed service for four-tier governance assets. */
 export class GovernanceService {
-  /** Lists all persisted tenant governance assets (optionally including platform-tier records). */
+  /**
+   * Lists all persisted tenant governance assets (optionally including platform-tier records);
+   * assets of deleted workspaces are left out.
+   */
   async list(
     kv: ICatalogKv,
     tenant: string,
     options?: { readonly includePlatform?: boolean }
   ): Promise<readonly IGovernanceAssetRecord[]> {
     /** Raw scan entries under tenant governance prefix. */
-    const tenantEntries = await kv.scan<IGovernanceAssetRecord>(tenantGovPrefix(tenant))
+    const stored = await kv.scan<IGovernanceAssetRecord>(tenantGovPrefix(tenant))
+    /** Workspaces hidden until they are restored or purged. */
+    const hidden = new Set(
+      (await kv.scan<IDeletedWorkspaceRecord>(StoreKey.tenant.deletedWorkspacePrefix(tenant))).map(
+        (entry) => entry.value.id
+      )
+    )
+    /** Entries in view. */
+    const tenantEntries =
+      hidden.size === 0
+        ? stored
+        : stored.filter((entry) => !hidden.has(entry.value.workspace ?? ''))
     if (options?.includePlatform !== true) {
       return tenantEntries.map((entry) => entry.value)
     }

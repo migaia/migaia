@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { ExpirySweeper, registerExpiry, unregisterExpiry } from '../src/identity/expiry.ts'
-import { PurgeRunner } from '../src/purge.ts'
+import { PurgeRunner } from '../src/purge-runner.ts'
 import type { CatalogStore, ICatalogKv, IScanEntry, IScanRange } from '../src/store.ts'
 import { StoreKey } from '../src/text.ts'
 import { PASSWORD } from './identity/harness.ts'

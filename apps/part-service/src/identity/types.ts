@@ -128,6 +128,13 @@ export type IWorkspaceRecord = {
   readonly version: number
 }
 
+/** Record of a deleted workspace: the workspace record with its delete marks. */
+export type IDeletedWorkspaceRecord = IWorkspaceRecord & {
+  readonly deletedAt: string
+  readonly deletedBy: string
+  readonly purgeAt: string
+}
+
 /** Membership of one principal in a team tenant. */
 export type IMembership = {
   readonly role: TenantRole

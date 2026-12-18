@@ -45,13 +45,19 @@ import type {
   IUserRecord,
   IWorkspaceRecord
 } from '../identity/types.ts'
-import { prefixOf } from '../project-core.ts'
+import { secondsUntil } from '../project-core.ts'
+import {
+  deletedWorkspaces,
+  restoreWorkspace,
+  trashWorkspace,
+  workspaceContents,
+  workspaceQueueKeys
+} from '../workspace-trash.ts'
 import type { ICatalogKv } from '../store.ts'
 import {
   liveCount,
   purgeDeletedProjects,
   removeTenantData,
-  removeWorkspaceData,
   tenantProjects,
   workspaceProjects
 } from '../tenant-delete.ts'
@@ -62,7 +68,6 @@ import type {
   ICommandOutcome,
   ICommandScope
 } from './context.ts'
-import { blobTask } from './asset.ts'
 
 /** Milliseconds of an ISO time. */
 function ms(iso: string): number {
@@ -103,22 +108,6 @@ function workspaceSummary(
         }),
     can
   }
-}
-
-/**
- * Queue keys of a workspace delete: the tenant's (materials and presets are written there), the
- * workspace's and every project's, so a running build or tree push finishes first.
- */
-async function workspaceDeleteKeys(kv: ICatalogKv, scope: ICommandScope): Promise<string[]> {
-  /** Tenant and workspace of the route. */
-  const { tenant, workspace } = scope as { tenant: string; workspace: string }
-  /** Projects, live or waiting for purge. */
-  const projects = await workspaceProjects(kv, tenant, workspace)
-  return [
-    StoreKey.tenant.scope(tenant),
-    StoreKey.workspaceScope(tenant, workspace),
-    ...projects.map(({ ref }) => prefixOf(ref))
-  ]
 }
 
 /**
@@ -185,7 +174,14 @@ export class OrgCommands {
       },
       'org.deleteWorkspace': {
         run: (c, i: ICommandInput<'org.deleteWorkspace'>) => this.deleteWorkspace(c, i),
-        queue: (kv, _p, scope) => workspaceDeleteKeys(kv, scope)
+        queue: (kv, _p, scope) =>
+          workspaceQueueKeys(kv, scope.tenant as string, scope.workspace as string)
+      },
+      'org.workspaceContents': { run: (c) => this.workspaceContents(c) },
+      'org.listDeletedWorkspaces': { run: (c) => this.listDeletedWorkspaces(c) },
+      'org.restoreWorkspace': {
+        run: (c, i: ICommandInput<'org.restoreWorkspace'>) => this.restoreWorkspace(c, i),
+        queue: (kv, _p, scope, i) => workspaceQueueKeys(kv, scope.tenant as string, String(i.id))
       }
     }
   }
@@ -877,6 +873,8 @@ export class OrgCommands {
     const monorepo = input.monorepo === undefined ? undefined : readMonorepo(input.monorepo)
     if ((await this.#services.workspaces.get(context.tx, tenant, input.id)) !== undefined)
       throw new CatalogFailure(Code.workspaceExists)
+    if ((await this.#services.workspaces.deleted(context.tx, tenant, input.id)) !== undefined)
+      throw new CatalogFailure(Code.workspaceDeleted)
     /** Dev-mode read-only guard: non-admin members of the Demo tenant cannot create workspaces. */
     const demo = this.#services.config.dev
       ? await context.tx.json<{
@@ -1051,8 +1049,8 @@ export class OrgCommands {
 
   /**
    * `org.deleteWorkspace`: a workspace admin deletes the workspace after typing its id. Refused
-   * while any project is not deleted; projects waiting for purge are purged now. Audited on the
-   * tenant, whose log outlives the workspace.
+   * while any project is not deleted. The workspace is hidden now and purged after 30 days unless
+   * restored. Audited on the tenant, whose log outlives the workspace.
    */
   async deleteWorkspace(
     context: ICommandContext,
@@ -1069,14 +1067,72 @@ export class OrgCommands {
     /** Live project count. */
     const live = liveCount(projects)
     if (live > 0) throw new CatalogFailure(Code.workspaceNotEmpty, { extra: { projects: live } })
-    /** Asset hashes of the purged projects. */
-    const hashes = await purgeDeletedProjects(context.tx, projects)
-    await removeWorkspaceData(context.tx, scope.tenant, scope.workspace)
+    /** Record. */
+    const record = (await this.#services.workspaces.get(
+      context.tx,
+      scope.tenant,
+      scope.workspace
+    )) as IWorkspaceRecord
+    await trashWorkspace(context.tx, scope.tenant, record, context.principal.id, context.now())
     return {
       output: { ok: true },
       targets: [{ module: scope.workspace }],
-      audit: { tenant: scope.tenant },
-      afterCommit: [...hashes].map((hash) => blobTask(this.#services.store, scope.tenant, hash))
+      audit: { tenant: scope.tenant }
+    }
+  }
+
+  /** `org.workspaceContents`: what deleting the workspace would take along. */
+  async workspaceContents(context: ICommandContext): Promise<ICommandOutcome> {
+    /** Scope. */
+    const scope = context.scope as ICommandScope & { tenant: string; workspace: string }
+    return { output: await workspaceContents(context.tx, scope.tenant, scope.workspace) }
+  }
+
+  /** Whether the caller holds admin access to a workspace, deleted or not. */
+  async #adminOf(context: ICommandContext, workspace: string): Promise<boolean> {
+    return (
+      await this.#services.checker.workspaceCan(
+        context.tx,
+        context.principal,
+        tenantOf(context),
+        workspace
+      )
+    ).admin
+  }
+
+  /** `org.listDeletedWorkspaces`: deleted workspaces the caller may restore, in key order. */
+  async listDeletedWorkspaces(context: ICommandContext): Promise<ICommandOutcome> {
+    /** Rows. */
+    const items: Record<string, unknown>[] = []
+    for (const record of await deletedWorkspaces(context.tx, tenantOf(context)))
+      if (await this.#adminOf(context, record.id))
+        items.push({
+          id: record.id,
+          title: record.title,
+          purgeInSeconds: secondsUntil(record.purgeAt, context.now())
+        })
+    return { output: { items } }
+  }
+
+  /**
+   * `org.restoreWorkspace`: brings a deleted workspace back with its access, tokens and contents.
+   * An id the caller may not restore answers as one that does not exist.
+   */
+  async restoreWorkspace(
+    context: ICommandContext,
+    input: ICommandInput<'org.restoreWorkspace'>
+  ): Promise<ICommandOutcome> {
+    /** Tenant. */
+    const tenant = tenantOf(context)
+    /** Deleted record. */
+    const deleted = await this.#services.workspaces.deleted(context.tx, tenant, input.id)
+    if (deleted === undefined || !(await this.#adminOf(context, input.id)))
+      throw new CatalogFailure(Code.scopeNotFound)
+    /** Restored record. */
+    const record = await restoreWorkspace(context.tx, tenant, deleted, context.now())
+    return {
+      output: { workspace: workspaceSummary(record, { read: true, write: true, admin: true }) },
+      targets: [{ module: record.id }]
     }
   }
 
