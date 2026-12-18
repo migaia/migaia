@@ -26,6 +26,7 @@ import { basename, dirname, join, relative } from 'node:path'
 import { parseAddress } from './address.ts'
 import { checkProject, type IFinding } from './check.ts'
 import { rewriteConfig } from './config-rewrite.ts'
+import { fragmentFilePath, openFragmentFile, writeFragmentFile } from './edit-fragments.ts'
 import { createHostError, HostErrorCode } from './error-code.ts'
 import { buildGraph, queryImpact } from './graph.ts'
 import { DEFINE_OF, isValidUnitId } from './scan-plugins.ts'
@@ -272,7 +273,11 @@ export async function removeUnit(projectRoot: string, rawAddress: string) {
   const graph = buildGraph(project)
   const key = unitKey(parsed.kind, parsed.id)
   if (parsed.kind === 'page') return removePage(project, graph, key, parsed.id)
-  const unit = project.units.get(key)
+  /** File the address names. */
+  const unit =
+    parsed.kind === 'fragment'
+      ? { file: openFragmentFile(projectRoot, parsed.id).file }
+      : project.units.get(key)
   if (unit === undefined) {
     throw createHostError(
       HostErrorCode.EDIT_TARGET_NOT_FOUND,
@@ -331,7 +336,10 @@ function removePage(
   return { ok: true as const, command: 'remove-unit' as const, address: key, file }
 }
 
-/** Recursively rewrites store/effect/resource/derive/context/model/part references in a JSON value. */
+/**
+ * Recursively rewrites store, effect, resource, derive, context, model, part and fragment
+ * references in a JSON value.
+ */
 function rewriteJsonReferences(
   value: unknown,
   kind: string,
@@ -353,7 +361,7 @@ function rewriteJsonReferences(
       else next[k] = v
     } else if (kind === 'effect' && (k === 'effect' || k === 'onMount') && v === oldId) {
       next[k] = newId
-    } else if (kind === 'derive' && k === 'derive' && v === oldId) {
+    } else if ((kind === 'derive' || kind === 'fragment') && k === kind && v === oldId) {
       next[k] = newId
     } else if (kind === 'context' && k === 'context' && v === oldId) {
       next[k] = newId
@@ -450,8 +458,66 @@ function moveUnitFiles(kindDir: string, entry: string, fromId: string, toId: str
 }
 
 /**
+ * Rewrites the references to a renamed unit in every page and project fragment, and returns the
+ * changed paths relative to `projectRoot`.
+ */
+function rewriteTreeFiles(
+  projectRoot: string,
+  project: Awaited<ReturnType<typeof scanProject>>,
+  kind: string,
+  oldId: string,
+  newId: string
+): string[] {
+  /** Tree files of the project. */
+  const paths = project.pages.map((page) => page.path)
+  for (const fragment of project.fragments.values())
+    if (fragment.origin === 'project') paths.push(relative(projectRoot, fragment.file))
+  /** Changed paths. */
+  const changed: string[] = []
+  for (const path of paths) {
+    const file = join(projectRoot, path)
+    if (!existsSync(file)) continue
+    /** Document before the rename. */
+    const before = JSON.parse(readFileSync(file, 'utf8')) as unknown
+    const after = rewriteJsonReferences(before, kind, oldId, newId)
+    if (JSON.stringify(after) === JSON.stringify(before)) continue
+    writeFileSync(file, `${JSON.stringify(after, null, 2)}\n`, 'utf8')
+    changed.push(path)
+  }
+  return changed
+}
+
+/** Renames project fragment `fromId` with its file, its id and every use of it. */
+function renameFragment(
+  projectRoot: string,
+  project: Awaited<ReturnType<typeof scanProject>>,
+  fromId: string,
+  toId: string
+) {
+  const { file, definition } = openFragmentFile(projectRoot, fromId)
+  /** File of the new id. */
+  const dest = fragmentFilePath(projectRoot, toId)
+  if (existsSync(dest))
+    throw createHostError(HostErrorCode.UNIT_EXISTS, hostErrorText.unitExists(dest))
+  // Uses are rewritten first, so a fragment that uses itself moves with its new reference.
+  const uses = rewriteTreeFiles(projectRoot, project, 'fragment', fromId, toId)
+  const { root } = openFragmentFile(projectRoot, fromId).definition
+  writeFragmentFile(dest, { ...definition, id: toId, root })
+  unlinkSync(file)
+  /** Path of the renamed file. */
+  const from = relative(projectRoot, file)
+  return {
+    ok: true as const,
+    command: 'rename' as const,
+    from: unitKey('fragment', fromId),
+    to: unitKey('fragment', toId),
+    updatedFiles: [relative(projectRoot, dest), ...uses.filter((path) => path !== from)]
+  }
+}
+
+/**
  * Atomically renames a unit (`<kind>:<oldId>` -> `<kind>:<newId>`) and updates all references
- * across page JSONs and unit configs/materials.
+ * across pages, fragments and unit configs/materials.
  */
 export async function renameAddress(projectRoot: string, fromRaw: string, toRaw: string) {
   const from = parseAddress(fromRaw)
@@ -469,6 +535,7 @@ export async function renameAddress(projectRoot: string, fromRaw: string, toRaw:
     throw createHostError(HostErrorCode.INVALID_UNIT_ID, hostErrorText.invalidUnitId(to.id))
   }
   const project = await scanProject(projectRoot)
+  if (from.kind === 'fragment') return renameFragment(projectRoot, project, from.id, to.id)
   const oldKey = unitKey(from.kind, from.id)
   const unit = project.units.get(oldKey)
   if (unit === undefined) {
@@ -485,18 +552,7 @@ export async function renameAddress(projectRoot: string, fromRaw: string, toRaw:
   const updatedFiles: string[] = []
   updatedFiles.push(relative(projectRoot, moveUnitFiles(kindDir, unit.file, from.id, to.id)))
 
-  // Update all page JSON files.
-  for (const page of project.pages) {
-    const pageFile = join(projectRoot, page.path)
-    const before = readFileSync(pageFile, 'utf8')
-    const parsed = JSON.parse(before) as Record<string, unknown>
-    const rewritten = rewriteJsonReferences(parsed, from.kind, from.id, to.id)
-    const after = `${JSON.stringify(rewritten, null, 2)}\n`
-    if (after !== before) {
-      writeFileSync(pageFile, after, 'utf8')
-      updatedFiles.push(page.path)
-    }
-  }
+  updatedFiles.push(...rewriteTreeFiles(projectRoot, project, from.kind, from.id, to.id))
 
   // Update all unit configs and effect/derive source references.
   for (const other of project.units.values()) {

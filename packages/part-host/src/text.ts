@@ -636,6 +636,10 @@ export const hostErrorText = {
   unitTooLarge(kind: string, unitId: string, lines: number, limit: number): string {
     return `${kind} "${unitId}" has ${lines} code lines (max ${limit}); split into focused single-concern ${kind}s`
   },
+  /** Reported when a page or fragment holds more nodes of its own than one agent read returns. */
+  treeTooLarge(kind: string, id: string, nodes: number, limit: number): string {
+    return `${kind} "${id}" has ${nodes} nodes of its own (max ${limit}); move a subtree into a fragment with wrap-fragment and mode "extract"`
+  },
   /** Reported when a library or plugin part omits a non-empty `examples` / `editor.examples` list. */
   partExampleMissing(partId: string): string {
     return `library part "${partId}" is missing non-empty examples (declare examples or editor.examples in definePart)`

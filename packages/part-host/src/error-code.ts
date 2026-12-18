@@ -383,6 +383,11 @@ export const HostErrorCode = {
   EFFECT_ACTION_SWITCH: 'EFFECT_ACTION_SWITCH',
   /** A project effect or derive exceeds the 150 code-line granularity ceiling. */
   UNIT_TOO_LARGE: 'UNIT_TOO_LARGE',
+  /**
+   * A page or project fragment holds more nodes of its own than one default agent read returns. The
+   * author moves a subtree into a fragment (`wrap-fragment` with `mode: 'extract'`).
+   */
+  TREE_TOO_LARGE: 'TREE_TOO_LARGE',
   /** A library or plugin part does not declare a non-empty `examples` / `editor.examples` array. */
   PART_EXAMPLE_MISSING: 'PART_EXAMPLE_MISSING',
   /**

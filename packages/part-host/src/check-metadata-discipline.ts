@@ -42,6 +42,12 @@ export const MAX_HELPER_CODE_LINES = 80
 /** Maximum non-blank, non-comment code lines allowed for a project effect or derive file. */
 export const MAX_UNIT_CODE_LINES = 150
 
+/**
+ * Most nodes a page or fragment may hold itself; nodes of the fragments it uses do not count. It is
+ * the page size of an agent's default read, so one read returns a whole unit.
+ */
+export const MAX_TREE_NODES = 25
+
 /** Identifier / property names indicating a string action dispatcher in an effect. */
 const ACTION_DISPATCH_NAME = /^(?:action|actionName|actionType|cmd|command)$/i
 
@@ -1142,6 +1148,41 @@ function checkEffectsAndDerivesStrict(project: IProject, findings: IFinding[]): 
   }
 }
 
+/** Number of nodes in the tree of `node`, a used fragment counting as one. */
+function countTreeNodes(node: IPageNode): number {
+  /** Nodes counted so far. */
+  let count = 1
+  for (const child of childNodesOf(node)) count += countTreeNodes(child)
+  return count
+}
+
+/** Reports `TREE_TOO_LARGE` for the tree `root` of the page or fragment `id`. */
+function checkTreeSize(
+  kind: 'page' | 'fragment',
+  id: string,
+  path: string,
+  root: IPageNode,
+  findings: IFinding[]
+): void {
+  const nodes = countTreeNodes(root)
+  if (nodes <= MAX_TREE_NODES) return
+  findings.push({
+    level: 'error',
+    path,
+    code: HostErrorCode.TREE_TOO_LARGE,
+    address: `${kind}:${id}`,
+    message: `[${HostErrorCode.TREE_TOO_LARGE}] ${hostErrorText.treeTooLarge(kind, id, nodes, MAX_TREE_NODES)}`
+  })
+}
+
+/** Checks the size of every page and project fragment. */
+function checkTreeSizes(project: IProject, findings: IFinding[]): void {
+  for (const page of project.pages) checkTreeSize('page', page.id, page.path, page.root, findings)
+  for (const fragment of project.fragments.values())
+    if (fragment.origin === 'project')
+      checkTreeSize('fragment', fragment.id, fragment.path, fragment.definition.root, findings)
+}
+
 /** Collects registered part ids (qualified and short leaf names) from `project` in O(N). */
 function collectRegisteredPartIds(project: IProject): ReadonlySet<string> {
   /** Set of registered part identifiers used to recognize scoped part-variant selectors. */
@@ -1705,6 +1746,7 @@ export function checkMetadataDiscipline(
 
   if (strict) {
     checkEffectsAndDerivesStrict(project, findings)
+    checkTreeSizes(project, findings)
     checkProjectLocaleTernaries(project, findings)
     for (const extraDir of options?.extraLocaleCheckDirs ?? []) {
       findings.push(...checkDirectoryLocaleTernaries(extraDir, options?.appRoot ?? extraDir))

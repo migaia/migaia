@@ -11,6 +11,7 @@ export {
   MAX_HELPER_CODE_LINES,
   MAX_PART_CODE_LINES,
   MAX_PART_JSX_ELEMENTS,
+  MAX_TREE_NODES,
   MAX_UNIT_CODE_LINES
 } from './check-metadata-discipline.ts'
 export * from './compile-tailwind.ts'
