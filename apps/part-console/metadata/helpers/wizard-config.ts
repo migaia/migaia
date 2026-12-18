@@ -56,8 +56,8 @@ export function nextRowKey(ui: Readonly<Record<string, unknown>>): string {
 
 /**
  * Toolchain part of the `project.applyScaffold` payload from the submitted form `values` and the
- * `ui` rows: package manager, lint and format switches, bun's formatter and type checker for a bun
- * project, and the filled alias, registry and git rows (blank rows are left out).
+ * `ui` rows: package manager, one linter, formatter and type checker, and the filled alias,
+ * registry and git rows (blank rows are left out).
  */
 export function toolchainPayload(
   values: Readonly<Record<string, unknown>>,
@@ -65,9 +65,8 @@ export function toolchainPayload(
 ): Record<string, unknown> {
   /** Chosen package manager. */
   const manager = text(values.newProjectPackageManager) || 'pnpm'
-  /** Whether the project formats. */
-  const format = values.newProjectFormat !== false
-  const isBun = manager === BUN
+  /** One tool per job, kept only where it fits the package manager and linter. */
+  const tools = toolChoices(values, manager === BUN)
   const aliases = aliasMap(rowsOf<IAliasRow>(ui.wizardAliases))
   const registries = rowsOf<IRegistryRow>(ui.wizardRegistries)
     .filter((row) => text(row.url) !== '')
@@ -81,13 +80,35 @@ export function toolchainPayload(
     .map((row) => ({ key: text(row.name), value: text(row.value) }))
   return {
     packageManager: manager,
-    lint: values.newProjectLint !== false,
-    format,
-    ...(isBun && format ? { formatter: 'bun' } : {}),
-    ...(isBun && values.newProjectBunCheck !== false ? { typeChecker: 'bun' } : {}),
+    ...tools,
     ...(Object.keys(aliases).length > 0 ? { pathAliases: aliases } : {}),
     ...(registries.length > 0 ? { registries } : {}),
     ...(gitConfig.length > 0 ? { gitConfig } : {})
+  }
+}
+
+/**
+ * Linter, formatter and type checker of the submitted form. A bun tool picked before the package
+ * manager moved away from bun falls back to oxfmt or tsc; oxlint's type check falls back to tsc
+ * when nothing lints. `formatter` is left out when the project does not format.
+ */
+function toolChoices(values: Readonly<Record<string, unknown>>, bun: boolean) {
+  /** Whether oxlint lints. */
+  const lint = text(values.newProjectLinter) !== 'none'
+  /** Picked formatter, `oxfmt` by default. */
+  const picked = text(values.newProjectFormatter) || 'oxfmt'
+  /** Formatter the project gets. */
+  const formatter = picked === 'bun' && !bun ? 'oxfmt' : picked
+  /** Picked type checker, `tsc` by default. */
+  const checker = text(values.newProjectTypeChecker) || 'tsc'
+  /** Type checker the project gets. */
+  const typeChecker =
+    (checker === 'bun' && !bun) || (checker === 'oxlint' && !lint) ? 'tsc' : checker
+  return {
+    lint,
+    format: formatter !== 'none',
+    ...(formatter !== 'none' ? { formatter } : {}),
+    typeChecker
   }
 }
 

@@ -770,7 +770,7 @@
                       {
                         "id": "create-proj-footer",
                         "part": "shadcn:stack",
-                        "className": "mt-2 border-t border-[var(--line-soft)] pt-4",
+                        "className": "ts-dialog-sticky-foot",
                         "props": {
                           "direction": "row",
                           "gap": "2",

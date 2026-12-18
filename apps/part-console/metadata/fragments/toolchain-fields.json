@@ -3,51 +3,99 @@
   "root": {
     "id": "toolchain-fields-root",
     "part": "shadcn:stack",
-    "className": "grid gap-4",
+    "className": "grid gap-5",
     "props": {
       "gap": "0"
     },
     "children": [
       {
-        "id": "create-proj-pm-label",
-        "part": "shadcn:text",
-        "className": "text-xs font-semibold text-[var(--text-2)]",
+        "id": "create-proj-pm-group",
+        "part": "shadcn:stack",
         "props": {
-          "text": {
-            "$t": "console:project.packageManagerLabel"
-          }
-        }
-      },
-      {
-        "id": "create-proj-pm",
-        "part": "shadcn:segmented",
-        "props": {
-          "ariaLabel": {
-            "$t": "console:project.packageManagerLabel"
-          }
-        },
-        "template": {
-          "rows": {
-            "derive": "workspace-wizard-view",
-            "select": "packageManagerOptions"
-          },
-          "itemKey": "id"
+          "direction": "column",
+          "gap": "2"
         },
         "children": [
           {
-            "id": "create-proj-pm-segment",
-            "part": "shadcn:segment",
-            "bind": {
-              "value": {
-                "$item": "id"
-              },
+            "id": "create-proj-pm-label",
+            "part": "shadcn:text",
+            "className": "text-xs font-semibold text-[var(--text-2)]",
+            "props": {
               "text": {
-                "$item": "label"
+                "$t": "console:project.packageManagerLabel"
               }
             }
+          },
+          {
+            "id": "create-proj-pm",
+            "part": "shadcn:radio-group",
+            "className": "ts-choices",
+            "props": {
+              "orientation": "horizontal"
+            },
+            "aria": {
+              "label": {
+                "$t": "console:project.packageManagerLabel"
+              }
+            },
+            "template": {
+              "rows": {
+                "derive": "toolchain-choices",
+                "select": "packageManagerChoices",
+                "params": {
+                  "packageManager": {
+                    "$field": "newProjectPackageManager"
+                  },
+                  "linter": {
+                    "$field": "newProjectLinter"
+                  }
+                }
+              },
+              "itemKey": "id"
+            },
+            "children": [
+              {
+                "id": "create-proj-pm-card",
+                "part": "shadcn:radio-card",
+                "className": "ts-choice",
+                "props": {
+                  "value": {
+                    "$item": "id"
+                  },
+                  "disabled": {
+                    "$item": "disabled"
+                  },
+                  "testId": {
+                    "$item": "testId"
+                  }
+                },
+                "children": [
+                  {
+                    "id": "create-proj-pm-card-title",
+                    "part": "shadcn:text",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "title"
+                      }
+                    }
+                  },
+                  {
+                    "id": "create-proj-pm-card-desc",
+                    "part": "shadcn:text",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "description"
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "field": "newProjectPackageManager"
           }
-        ],
-        "field": "newProjectPackageManager"
+        ]
       },
       {
         "id": "create-proj-tools-heading",
@@ -117,251 +165,271 @@
         ]
       },
       {
-        "id": "create-proj-lint-row",
+        "id": "create-proj-lint-group",
         "part": "shadcn:stack",
         "props": {
-          "direction": "row",
-          "gap": "3",
-          "align": "center"
+          "direction": "column",
+          "gap": "2"
         },
         "children": [
           {
-            "id": "create-proj-lint",
-            "part": "shadcn:switch",
-            "aria": {
-              "label": {
-                "derive": "workspace-wizard-view",
-                "select": "lintTool"
+            "id": "create-proj-lint-label",
+            "part": "shadcn:text",
+            "className": "text-xs font-semibold text-[var(--text-2)]",
+            "props": {
+              "text": {
+                "$t": "console:tool.lintLabel"
               }
-            },
-            "field": "newProjectLint"
+            }
           },
           {
-            "id": "create-proj-lint-text",
-            "part": "shadcn:stack",
+            "id": "create-proj-lint",
+            "part": "shadcn:radio-group",
+            "className": "ts-choices",
             "props": {
-              "direction": "column",
-              "gap": "0"
+              "orientation": "horizontal"
             },
-            "children": [
-              {
-                "id": "create-proj-lint-name",
-                "part": "shadcn:text",
-                "className": "text-sm font-medium",
-                "props": {},
-                "bind": {
-                  "text": {
-                    "derive": "workspace-wizard-view",
-                    "select": "lintTool"
+            "aria": {
+              "label": {
+                "$t": "console:tool.lintLabel"
+              }
+            },
+            "template": {
+              "rows": {
+                "derive": "toolchain-choices",
+                "select": "lintChoices",
+                "params": {
+                  "packageManager": {
+                    "$field": "newProjectPackageManager"
+                  },
+                  "linter": {
+                    "$field": "newProjectLinter"
                   }
                 }
               },
+              "itemKey": "id"
+            },
+            "children": [
               {
-                "id": "create-proj-lint-desc",
-                "part": "shadcn:text",
-                "className": "text-xs text-[var(--text-3)]",
+                "id": "create-proj-lint-card",
+                "part": "shadcn:radio-card",
+                "className": "ts-choice",
                 "props": {
-                  "text": {
-                    "$t": "console:project.lintDesc"
+                  "value": {
+                    "$item": "id"
+                  },
+                  "disabled": {
+                    "$item": "disabled"
+                  },
+                  "testId": {
+                    "$item": "testId"
                   }
-                }
+                },
+                "children": [
+                  {
+                    "id": "create-proj-lint-card-title",
+                    "part": "shadcn:text",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "title"
+                      }
+                    }
+                  },
+                  {
+                    "id": "create-proj-lint-card-desc",
+                    "part": "shadcn:text",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "description"
+                      }
+                    }
+                  }
+                ]
               }
-            ]
+            ],
+            "field": "newProjectLinter"
           }
         ]
       },
       {
-        "id": "create-proj-format-row",
+        "id": "create-proj-fmt-group",
         "part": "shadcn:stack",
         "props": {
-          "direction": "row",
-          "gap": "3",
-          "align": "center"
+          "direction": "column",
+          "gap": "2"
         },
         "children": [
           {
-            "id": "create-proj-format",
-            "part": "shadcn:switch",
-            "aria": {
-              "label": {
-                "derive": "workspace-wizard-view",
-                "select": "formatTool"
+            "id": "create-proj-fmt-label",
+            "part": "shadcn:text",
+            "className": "text-xs font-semibold text-[var(--text-2)]",
+            "props": {
+              "text": {
+                "$t": "console:tool.formatLabel"
               }
-            },
-            "field": "newProjectFormat"
+            }
           },
           {
-            "id": "create-proj-format-text",
-            "part": "shadcn:stack",
+            "id": "create-proj-fmt",
+            "part": "shadcn:radio-group",
+            "className": "ts-choices",
             "props": {
-              "direction": "column",
-              "gap": "0"
+              "orientation": "horizontal"
             },
-            "children": [
-              {
-                "id": "create-proj-format-name",
-                "part": "shadcn:text",
-                "className": "text-sm font-medium",
-                "props": {},
-                "bind": {
-                  "text": {
-                    "derive": "workspace-wizard-view",
-                    "select": "formatTool"
+            "aria": {
+              "label": {
+                "$t": "console:tool.formatLabel"
+              }
+            },
+            "template": {
+              "rows": {
+                "derive": "toolchain-choices",
+                "select": "formatChoices",
+                "params": {
+                  "packageManager": {
+                    "$field": "newProjectPackageManager"
+                  },
+                  "linter": {
+                    "$field": "newProjectLinter"
                   }
                 }
               },
+              "itemKey": "id"
+            },
+            "children": [
               {
-                "id": "create-proj-format-desc",
-                "part": "shadcn:text",
-                "className": "text-xs text-[var(--text-3)]",
+                "id": "create-proj-fmt-card",
+                "part": "shadcn:radio-card",
+                "className": "ts-choice",
                 "props": {
-                  "text": {
-                    "$t": "console:project.formatDesc"
+                  "value": {
+                    "$item": "id"
+                  },
+                  "disabled": {
+                    "$item": "disabled"
+                  },
+                  "testId": {
+                    "$item": "testId"
                   }
-                }
+                },
+                "children": [
+                  {
+                    "id": "create-proj-fmt-card-title",
+                    "part": "shadcn:text",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "title"
+                      }
+                    }
+                  },
+                  {
+                    "id": "create-proj-fmt-card-desc",
+                    "part": "shadcn:text",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "description"
+                      }
+                    }
+                  }
+                ]
               }
-            ]
+            ],
+            "field": "newProjectFormatter"
           }
-        ],
-        "when": {
-          "derive": "new-project-draft",
-          "select": "notBun",
-          "params": {
-            "packageManager": {
-              "$field": "newProjectPackageManager"
-            }
-          }
-        }
+        ]
       },
       {
-        "id": "create-proj-bun-format-row",
+        "id": "create-proj-check-group",
         "part": "shadcn:stack",
         "props": {
-          "direction": "row",
-          "gap": "3",
-          "align": "center"
+          "direction": "column",
+          "gap": "2"
         },
         "children": [
           {
-            "id": "create-proj-bun-format",
-            "part": "shadcn:switch",
-            "aria": {
-              "label": {
-                "derive": "workspace-wizard-view",
-                "select": "bunFormatTool"
+            "id": "create-proj-check-label",
+            "part": "shadcn:text",
+            "className": "text-xs font-semibold text-[var(--text-2)]",
+            "props": {
+              "text": {
+                "$t": "console:tool.checkLabel"
               }
-            },
-            "field": "newProjectFormat"
+            }
           },
           {
-            "id": "create-proj-bun-format-text",
-            "part": "shadcn:stack",
+            "id": "create-proj-check",
+            "part": "shadcn:radio-group",
+            "className": "ts-choices",
             "props": {
-              "direction": "column",
-              "gap": "0"
+              "orientation": "horizontal"
             },
-            "children": [
-              {
-                "id": "create-proj-bun-format-name",
-                "part": "shadcn:text",
-                "className": "text-sm font-medium",
-                "props": {},
-                "bind": {
-                  "text": {
-                    "derive": "workspace-wizard-view",
-                    "select": "bunFormatTool"
+            "aria": {
+              "label": {
+                "$t": "console:tool.checkLabel"
+              }
+            },
+            "template": {
+              "rows": {
+                "derive": "toolchain-choices",
+                "select": "checkChoices",
+                "params": {
+                  "packageManager": {
+                    "$field": "newProjectPackageManager"
+                  },
+                  "linter": {
+                    "$field": "newProjectLinter"
                   }
                 }
               },
-              {
-                "id": "create-proj-bun-format-desc",
-                "part": "shadcn:text",
-                "className": "text-xs text-[var(--text-3)]",
-                "props": {},
-                "bind": {
-                  "text": {
-                    "derive": "wizard-config-view",
-                    "select": "bunFormatDescText"
-                  }
-                }
-              }
-            ]
-          }
-        ],
-        "when": {
-          "derive": "new-project-draft",
-          "select": "isBun",
-          "params": {
-            "packageManager": {
-              "$field": "newProjectPackageManager"
-            }
-          }
-        }
-      },
-      {
-        "id": "create-proj-bun-check-row",
-        "part": "shadcn:stack",
-        "props": {
-          "direction": "row",
-          "gap": "3",
-          "align": "center"
-        },
-        "children": [
-          {
-            "id": "create-proj-bun-check",
-            "part": "shadcn:switch",
-            "aria": {
-              "label": {
-                "derive": "workspace-wizard-view",
-                "select": "bunCheckTool"
-              }
-            },
-            "field": "newProjectBunCheck"
-          },
-          {
-            "id": "create-proj-bun-check-text",
-            "part": "shadcn:stack",
-            "props": {
-              "direction": "column",
-              "gap": "0"
+              "itemKey": "id"
             },
             "children": [
               {
-                "id": "create-proj-bun-check-name",
-                "part": "shadcn:text",
-                "className": "text-sm font-medium",
-                "props": {},
-                "bind": {
-                  "text": {
-                    "derive": "workspace-wizard-view",
-                    "select": "bunCheckTool"
+                "id": "create-proj-check-card",
+                "part": "shadcn:radio-card",
+                "className": "ts-choice",
+                "props": {
+                  "value": {
+                    "$item": "id"
+                  },
+                  "disabled": {
+                    "$item": "disabled"
+                  },
+                  "testId": {
+                    "$item": "testId"
                   }
-                }
-              },
-              {
-                "id": "create-proj-bun-check-desc",
-                "part": "shadcn:text",
-                "className": "text-xs text-[var(--text-3)]",
-                "props": {},
-                "bind": {
-                  "text": {
-                    "derive": "wizard-config-view",
-                    "select": "bunCheckDescText"
+                },
+                "children": [
+                  {
+                    "id": "create-proj-check-card-title",
+                    "part": "shadcn:text",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "title"
+                      }
+                    }
+                  },
+                  {
+                    "id": "create-proj-check-card-desc",
+                    "part": "shadcn:text",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "description"
+                      }
+                    }
                   }
-                }
+                ]
               }
-            ]
+            ],
+            "field": "newProjectTypeChecker"
           }
-        ],
-        "when": {
-          "derive": "new-project-draft",
-          "select": "isBun",
-          "params": {
-            "packageManager": {
-              "$field": "newProjectPackageManager"
-            }
-          }
-        }
+        ]
       },
       {
         "id": "create-proj-alias-heading",

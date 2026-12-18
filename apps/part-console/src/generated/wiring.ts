@@ -74,6 +74,7 @@ import { computeGovernanceView as compute_governance_view } from '../../metadata
 import { computeNewProjectDraft as compute_new_project_draft } from '../../metadata/derives/new-project-draft.ts'
 import { computeGovernanceEditorView as compute_governance_editor_view } from '../../metadata/derives/governance-editor-view.ts'
 import { computeConfirmView as compute_confirm_view } from '../../metadata/derives/confirm-view.ts'
+import { computeToolchainChoices as compute_toolchain_choices } from '../../metadata/derives/toolchain-choices.ts'
 import { computeSessionSummary as compute_session_summary } from '../../metadata/derives/session-summary.ts'
 import { computeWizardConfigView as compute_wizard_config_view } from '../../metadata/derives/wizard-config-view.ts'
 import { runAuthSignup as effect_auth_signup } from '../../metadata/effects/auth-signup.ts'
@@ -972,6 +973,27 @@ export function useDerive_confirm_view(params?: Readonly<Record<string, unknown>
     [read_session, read_ui, read_forms, params]
   )
 }
+const sharedDerive_toolchain_choices = new SharedDeriveResult()
+export function useDerive_toolchain_choices(params?: Readonly<Record<string, unknown>>) {
+  const read_session = useSelect(store_session, selectIdentity)
+  const read_ui = useSelect(store_ui, selectIdentity)
+  const ctxStore_forms = useStore_forms()
+  const read_forms = useSelect(ctxStore_forms, selectIdentity)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_toolchain_choices.read(
+            [read_session, read_ui, read_forms],
+            { session: read_session, ui: read_ui, forms: read_forms },
+            compute_toolchain_choices as any
+          )
+        : (compute_toolchain_choices as any)(
+            { session: read_session, ui: read_ui, forms: read_forms },
+            params
+          ),
+    [read_session, read_ui, read_forms, params]
+  )
+}
 const sharedDerive_session_summary = new SharedDeriveResult()
 export function useDerive_session_summary(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
@@ -1169,9 +1191,27 @@ export const model_workspace_root = {
       required: true,
       options: ['pnpm', 'npm', 'bun', 'aube']
     },
-    newProjectLint: { type: 'boolean', label: 'console:project.toolsLabel', default: true },
-    newProjectFormat: { type: 'boolean', label: 'console:project.toolsLabel', default: true },
-    newProjectBunCheck: { type: 'boolean', label: 'console:project.toolsLabel', default: true },
+    newProjectLinter: {
+      type: 'enum',
+      label: 'console:tool.lintLabel',
+      default: 'oxlint',
+      required: true,
+      options: ['oxlint', 'none']
+    },
+    newProjectFormatter: {
+      type: 'enum',
+      label: 'console:tool.formatLabel',
+      default: 'oxfmt',
+      required: true,
+      options: ['oxfmt', 'bun', 'none']
+    },
+    newProjectTypeChecker: {
+      type: 'enum',
+      label: 'console:tool.checkLabel',
+      default: 'tsc',
+      required: true,
+      options: ['tsc', 'bun', 'oxlint']
+    },
     newProjectRepoUrl: { type: 'string', label: 'console:project.repoLabel', default: '' }
   }
 } as const
@@ -1272,9 +1312,27 @@ export const model_new_project = {
       required: true,
       options: ['pnpm', 'npm', 'bun', 'aube']
     },
-    newProjectLint: { type: 'boolean', label: 'console:project.toolsLabel', default: true },
-    newProjectFormat: { type: 'boolean', label: 'console:project.toolsLabel', default: true },
-    newProjectBunCheck: { type: 'boolean', label: 'console:project.toolsLabel', default: true },
+    newProjectLinter: {
+      type: 'enum',
+      label: 'console:tool.lintLabel',
+      default: 'oxlint',
+      required: true,
+      options: ['oxlint', 'none']
+    },
+    newProjectFormatter: {
+      type: 'enum',
+      label: 'console:tool.formatLabel',
+      default: 'oxfmt',
+      required: true,
+      options: ['oxfmt', 'bun', 'none']
+    },
+    newProjectTypeChecker: {
+      type: 'enum',
+      label: 'console:tool.checkLabel',
+      default: 'tsc',
+      required: true,
+      options: ['tsc', 'bun', 'oxlint']
+    },
     newProjectThemeMode: {
       type: 'string',
       label: 'console:project.themeModeLabel',

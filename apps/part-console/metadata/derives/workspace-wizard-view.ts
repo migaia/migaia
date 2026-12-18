@@ -1,5 +1,5 @@
 /**
- * Reactive derivation for the four-step new-project wizard (basics, preset, toolchain, styles),
+ * Reactive derivation for the new-project wizard (basics, preset, toolchain, styles, repository),
  * opened from a workspace page; the project is created in that workspace.
  */
 import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
@@ -9,25 +9,10 @@ import type { ITianshuPresetCard } from '@migaia/part-plugin-shadcn'
 import { tConsole } from '../messages/console.ts'
 
 /**
- * Package managers the wizard offers, in display order; the ids the service's `applyScaffold`
- * accepts. Their labels are the tools' own names.
- */
-const PACKAGE_MANAGER_OPTIONS = [
-  { id: 'pnpm', label: 'pnpm' },
-  { id: 'npm', label: 'npm' },
-  { id: 'bun', label: 'bun' },
-  { id: 'aube', label: 'aube' }
-] as const
-
-/**
- * Tool names and alias examples the toolchain step shows as they are written in code; they are
- * names, not copy, so they stay out of the translated messages.
+ * Alias, registry and git examples the toolchain and repository steps show as they are written in
+ * code; they are names, not copy, so they stay out of the translated messages.
  */
 const TOOLCHAIN_TEXT = {
-  lintTool: 'oxlint',
-  formatTool: 'oxfmt',
-  bunFormatTool: 'bun fmt',
-  bunCheckTool: 'bun check',
   aliasPatternExample: '@/*',
   aliasTargetExample: './*',
   registryUrlExample: 'https://registry.npmjs.org/',
@@ -121,7 +106,6 @@ export function computeWorkspaceWizardView(stores: {
     styleStep: inMonorepo ? 3 : 4,
     isToolchainStep: !inMonorepo && createProjStep === 3,
     isLastStep: createProjStep === wizardSteps.length,
-    packageManagerOptions: PACKAGE_MANAGER_OPTIONS,
     ...TOOLCHAIN_TEXT,
     wizardAdvancedOpen: u.wizardAdvancedOpen === true,
     nextWizardAdvancedOpen: u.wizardAdvancedOpen !== true,

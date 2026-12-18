@@ -43,14 +43,15 @@ import {
   run_toggle_advanced,
   run_validate_ws,
   run_create_workspace,
-  useDerive_workspace_wizard_view,
+  useDerive_toolchain_choices,
   useDerive_wizard_config_view,
-  useDerive_new_project_draft,
+  useDerive_workspace_wizard_view,
   model_workspace_root,
   run_close_dialog,
   run_create_tenant,
   run_close_dialog_if_ok,
   run_proj_title_change,
+  useDerive_new_project_draft,
   run_create_project,
   model_new_project,
   useDerive_confirm_view,
@@ -91,6 +92,8 @@ import { ShadcnStepperList as Part_shadcn_stepper_list } from '@migaia/part-plug
 import { ShadcnSwitch as Part_shadcn_switch } from '@migaia/part-plugin-shadcn/parts/switch'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
 import { ShadcnStepperPanel as Part_shadcn_stepper_panel } from '@migaia/part-plugin-shadcn/parts/stepper-panel'
+import { ShadcnRadioCard as Part_shadcn_radio_card } from '@migaia/part-plugin-shadcn/parts/radio-card'
+import { ShadcnRadioGroup as Part_shadcn_radio_group } from '@migaia/part-plugin-shadcn/parts/radio-group'
 import {
   useRhfFieldHandle,
   validateRhfFields,
@@ -103,8 +106,6 @@ import { ShadcnTooltipContent as Part_shadcn_tooltip_content } from '@migaia/par
 import { ShadcnTooltip as Part_shadcn_tooltip } from '@migaia/part-plugin-shadcn/parts/tooltip'
 import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
 import { ShadcnStepper as Part_shadcn_stepper } from '@migaia/part-plugin-shadcn/parts/stepper'
-import { ShadcnRadioCard as Part_shadcn_radio_card } from '@migaia/part-plugin-shadcn/parts/radio-card'
-import { ShadcnRadioGroup as Part_shadcn_radio_group } from '@migaia/part-plugin-shadcn/parts/radio-group'
 import { ShadcnSelectTrigger as Part_shadcn_select_trigger } from '@migaia/part-plugin-shadcn/parts/select-trigger'
 import { ShadcnSelectItem as Part_shadcn_select_item } from '@migaia/part-plugin-shadcn/parts/select-item'
 import { ShadcnSelectContent as Part_shadcn_select_content } from '@migaia/part-plugin-shadcn/parts/select-content'
@@ -4152,25 +4153,71 @@ const Node_platform_admin_shell__ws_toolchain_fields__create_proj_pm_label = mem
 )
 
 /**
- * Node "platform-admin-shell__ws-toolchain-fields__create-proj-pm-segment" · part shadcn:segment ·
+ * Node "platform-admin-shell__ws-toolchain-fields__create-proj-pm-card-title" · part shadcn:text ·
  * pages/platform-admin.json
  */
-const Node_platform_admin_shell__ws_toolchain_fields__create_proj_pm_segment = memo(
-  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_pm_segment(nodeProps: {
+const Node_platform_admin_shell__ws_toolchain_fields__create_proj_pm_card_title = memo(
+  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_pm_card_title(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const bind_value = (item as any)?.['id']
-    const bind_text = (item as any)?.['label']
-    return <Part_shadcn_segment value={bind_value} text={bind_text} />
+    return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['title'] as any} />
   }
 )
 
 /**
- * Node "platform-admin-shell__ws-toolchain-fields__create-proj-pm" · part shadcn:segmented ·
+ * Node "platform-admin-shell__ws-toolchain-fields__create-proj-pm-card-desc" · part shadcn:text ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__ws_toolchain_fields__create_proj_pm_card_desc = memo(
+  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_pm_card_desc(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['description'] as any} />
+  }
+)
+
+/**
+ * Node "platform-admin-shell__ws-toolchain-fields__create-proj-pm-card" · part shadcn:radio-card ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__ws_toolchain_fields__create_proj_pm_card = memo(
+  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_pm_card(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_radio_card
+        value={(item as any)?.['id'] as any}
+        disabled={(item as any)?.['disabled'] as any}
+        testId={(item as any)?.['testId'] as any}
+        className={'ts-choice'}
+      >
+        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_pm_card_title
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_pm_card_desc
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_radio_card>
+    )
+  }
+)
+
+/**
+ * Node "platform-admin-shell__ws-toolchain-fields__create-proj-pm" · part shadcn:radio-group ·
  * pages/platform-admin.json
  */
 const Node_platform_admin_shell__ws_toolchain_fields__create_proj_pm = memo(
@@ -4182,6 +4229,7 @@ const Node_platform_admin_shell__ws_toolchain_fields__create_proj_pm = memo(
     const attr_aria_invalid = fld_newProjectPackageManager.ariaInvalid
     const attr_aria_describedby = fld_newProjectPackageManager.ariaDescribedBy
     const attr_aria_required = fld_newProjectPackageManager.ariaRequired
+    const attr_aria_label = t('console:project.packageManagerLabel')
     const attrs = useMemo(
       () => ({
         id: attr_id,
@@ -4189,26 +4237,62 @@ const Node_platform_admin_shell__ws_toolchain_fields__create_proj_pm = memo(
         'data-field': 'newProjectPackageManager',
         'aria-invalid': attr_aria_invalid,
         'aria-describedby': attr_aria_describedby,
-        'aria-required': attr_aria_required
+        'aria-required': attr_aria_required,
+        'aria-label': attr_aria_label
       }),
-      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
+      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
     )
-    const tplRows = (useDerive_workspace_wizard_view() as any)?.['packageManagerOptions']
+    const deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_pm_0_8_0 =
+      fld_newProjectPackageManager.value as any
+    const fld_newProjectLinter = useRhfFieldHandle(formScope, 'newProjectLinter')
+    const deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_pm_0_8_1 =
+      fld_newProjectLinter.value as any
+    const deriveParams_platform_admin_shell__ws_toolchain_fields__create_proj_pm_0_8 = useMemo(
+      () => ({
+        packageManager: deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_pm_0_8_0,
+        linter: deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_pm_0_8_1
+      }),
+      [
+        deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_pm_0_8_0,
+        deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_pm_0_8_1
+      ]
+    )
+    const tplRows = (
+      useDerive_toolchain_choices(
+        deriveParams_platform_admin_shell__ws_toolchain_fields__create_proj_pm_0_8
+      ) as any
+    )?.['packageManagerChoices']
     return (
-      <Part_shadcn_segmented
+      <Part_shadcn_radio_group
         value={fld_newProjectPackageManager.displayValue}
         onChange={fld_newProjectPackageManager.onInputChange}
-        ariaLabel={t('console:project.packageManagerLabel')}
+        orientation={'horizontal'}
         attrs={attrs}
+        className={'ts-choices'}
       >
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_platform_admin_shell__ws_toolchain_fields__create_proj_pm_segment
+          <Node_platform_admin_shell__ws_toolchain_fields__create_proj_pm_card
             key={String((item as any)?.['id'] ?? itemIndex)}
             item={item}
             itemIndex={itemIndex}
           />
         ))}
-      </Part_shadcn_segmented>
+      </Part_shadcn_radio_group>
+    )
+  }
+)
+
+/**
+ * Node "platform-admin-shell__ws-toolchain-fields__create-proj-pm-group" · part shadcn:stack ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__ws_toolchain_fields__create_proj_pm_group = memo(
+  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_pm_group() {
+    return (
+      <Part_shadcn_stack direction={'column'} gap={'2'}>
+        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_pm_label />
+        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_pm />
+      </Part_shadcn_stack>
     )
   }
 )
@@ -4313,23 +4397,104 @@ const Node_platform_admin_shell__ws_toolchain_fields__create_proj_tools_heading 
 )
 
 /**
- * Node "platform-admin-shell__ws-toolchain-fields__create-proj-lint" · part shadcn:switch ·
+ * Node "platform-admin-shell__ws-toolchain-fields__create-proj-lint-label" · part shadcn:text ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__ws_toolchain_fields__create_proj_lint_label = memo(
+  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_lint_label() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text
+        text={t('console:tool.lintLabel')}
+        className={'text-xs font-semibold text-[var(--text-2)]'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "platform-admin-shell__ws-toolchain-fields__create-proj-lint-card-title" · part shadcn:text
+ * · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__ws_toolchain_fields__create_proj_lint_card_title = memo(
+  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_lint_card_title(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['title'] as any} />
+  }
+)
+
+/**
+ * Node "platform-admin-shell__ws-toolchain-fields__create-proj-lint-card-desc" · part shadcn:text ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__ws_toolchain_fields__create_proj_lint_card_desc = memo(
+  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_lint_card_desc(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['description'] as any} />
+  }
+)
+
+/**
+ * Node "platform-admin-shell__ws-toolchain-fields__create-proj-lint-card" · part shadcn:radio-card
+ * · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__ws_toolchain_fields__create_proj_lint_card = memo(
+  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_lint_card(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_radio_card
+        value={(item as any)?.['id'] as any}
+        disabled={(item as any)?.['disabled'] as any}
+        testId={(item as any)?.['testId'] as any}
+        className={'ts-choice'}
+      >
+        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_lint_card_title
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_lint_card_desc
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_radio_card>
+    )
+  }
+)
+
+/**
+ * Node "platform-admin-shell__ws-toolchain-fields__create-proj-lint" · part shadcn:radio-group ·
  * pages/platform-admin.json
  */
 const Node_platform_admin_shell__ws_toolchain_fields__create_proj_lint = memo(
   function Node_platform_admin_shell__ws_toolchain_fields__create_proj_lint() {
+    const t = useT(i18n)
     const formScope = useFormScope()
-    const fld_newProjectLint = useRhfFieldHandle(formScope, 'newProjectLint')
-    const attr_id = fld_newProjectLint.controlId
-    const attr_aria_invalid = fld_newProjectLint.ariaInvalid
-    const attr_aria_describedby = fld_newProjectLint.ariaDescribedBy
-    const attr_aria_required = fld_newProjectLint.ariaRequired
-    const attr_aria_label = (useDerive_workspace_wizard_view() as any)?.['lintTool']
+    const fld_newProjectLinter = useRhfFieldHandle(formScope, 'newProjectLinter')
+    const attr_id = fld_newProjectLinter.controlId
+    const attr_aria_invalid = fld_newProjectLinter.ariaInvalid
+    const attr_aria_describedby = fld_newProjectLinter.ariaDescribedBy
+    const attr_aria_required = fld_newProjectLinter.ariaRequired
+    const attr_aria_label = t('console:tool.lintLabel')
     const attrs = useMemo(
       () => ({
         id: attr_id,
-        name: 'newProjectLint',
-        'data-field': 'newProjectLint',
+        name: 'newProjectLinter',
+        'data-field': 'newProjectLinter',
         'aria-invalid': attr_aria_invalid,
         'aria-describedby': attr_aria_describedby,
         'aria-required': attr_aria_required,
@@ -4337,201 +4502,161 @@ const Node_platform_admin_shell__ws_toolchain_fields__create_proj_lint = memo(
       }),
       [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
     )
+    const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
+    const deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_lint_0_8_0 =
+      fld_newProjectPackageManager.value as any
+    const deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_lint_0_8_1 =
+      fld_newProjectLinter.value as any
+    const deriveParams_platform_admin_shell__ws_toolchain_fields__create_proj_lint_0_8 = useMemo(
+      () => ({
+        packageManager:
+          deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_lint_0_8_0,
+        linter: deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_lint_0_8_1
+      }),
+      [
+        deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_lint_0_8_0,
+        deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_lint_0_8_1
+      ]
+    )
+    const tplRows = (
+      useDerive_toolchain_choices(
+        deriveParams_platform_admin_shell__ws_toolchain_fields__create_proj_lint_0_8
+      ) as any
+    )?.['lintChoices']
     return (
-      <Part_shadcn_switch
-        checked={Boolean(fld_newProjectLint.value)}
-        onChange={fld_newProjectLint.onValueChange}
+      <Part_shadcn_radio_group
+        value={fld_newProjectLinter.displayValue}
+        onChange={fld_newProjectLinter.onInputChange}
+        orientation={'horizontal'}
         attrs={attrs}
-      />
+        className={'ts-choices'}
+      >
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_platform_admin_shell__ws_toolchain_fields__create_proj_lint_card
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_radio_group>
     )
   }
 )
 
 /**
- * Node "platform-admin-shell__ws-toolchain-fields__create-proj-lint-name" · part shadcn:text ·
+ * Node "platform-admin-shell__ws-toolchain-fields__create-proj-lint-group" · part shadcn:stack ·
  * pages/platform-admin.json
  */
-const Node_platform_admin_shell__ws_toolchain_fields__create_proj_lint_name = memo(
-  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_lint_name() {
-    const bind_text = (useDerive_workspace_wizard_view() as any)?.['lintTool']
-    return <Part_shadcn_text text={bind_text} className={'text-sm font-medium'} />
-  }
-)
-
-/**
- * Node "platform-admin-shell__ws-toolchain-fields__create-proj-lint-desc" · part shadcn:text ·
- * pages/platform-admin.json
- */
-const Node_platform_admin_shell__ws_toolchain_fields__create_proj_lint_desc = memo(
-  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_lint_desc() {
-    const t = useT(i18n)
+const Node_platform_admin_shell__ws_toolchain_fields__create_proj_lint_group = memo(
+  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_lint_group() {
     return (
-      <Part_shadcn_text
-        text={t('console:project.lintDesc')}
-        className={'text-xs text-[var(--text-3)]'}
-      />
-    )
-  }
-)
-
-/**
- * Node "platform-admin-shell__ws-toolchain-fields__create-proj-lint-text" · part shadcn:stack ·
- * pages/platform-admin.json
- */
-const Node_platform_admin_shell__ws_toolchain_fields__create_proj_lint_text = memo(
-  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_lint_text() {
-    return (
-      <Part_shadcn_stack direction={'column'} gap={'0'}>
-        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_lint_name />
-        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_lint_desc />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "platform-admin-shell__ws-toolchain-fields__create-proj-lint-row" · part shadcn:stack ·
- * pages/platform-admin.json
- */
-const Node_platform_admin_shell__ws_toolchain_fields__create_proj_lint_row = memo(
-  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_lint_row() {
-    return (
-      <Part_shadcn_stack direction={'row'} gap={'3'} align={'center'}>
+      <Part_shadcn_stack direction={'column'} gap={'2'}>
+        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_lint_label />
         <Node_platform_admin_shell__ws_toolchain_fields__create_proj_lint />
-        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_lint_text />
       </Part_shadcn_stack>
     )
   }
 )
 
 /**
- * Node "platform-admin-shell__ws-toolchain-fields__create-proj-format" · part shadcn:switch ·
+ * Node "platform-admin-shell__ws-toolchain-fields__create-proj-fmt-label" · part shadcn:text ·
  * pages/platform-admin.json
  */
-const Node_platform_admin_shell__ws_toolchain_fields__create_proj_format = memo(
-  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_format() {
-    const formScope = useFormScope()
-    const fld_newProjectFormat = useRhfFieldHandle(formScope, 'newProjectFormat')
-    const attr_id = fld_newProjectFormat.controlId
-    const attr_aria_invalid = fld_newProjectFormat.ariaInvalid
-    const attr_aria_describedby = fld_newProjectFormat.ariaDescribedBy
-    const attr_aria_required = fld_newProjectFormat.ariaRequired
-    const attr_aria_label = (useDerive_workspace_wizard_view() as any)?.['formatTool']
-    const attrs = useMemo(
-      () => ({
-        id: attr_id,
-        name: 'newProjectFormat',
-        'data-field': 'newProjectFormat',
-        'aria-invalid': attr_aria_invalid,
-        'aria-describedby': attr_aria_describedby,
-        'aria-required': attr_aria_required,
-        'aria-label': attr_aria_label
-      }),
-      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
-    )
-    return (
-      <Part_shadcn_switch
-        checked={Boolean(fld_newProjectFormat.value)}
-        onChange={fld_newProjectFormat.onValueChange}
-        attrs={attrs}
-      />
-    )
-  }
-)
-
-/**
- * Node "platform-admin-shell__ws-toolchain-fields__create-proj-format-name" · part shadcn:text ·
- * pages/platform-admin.json
- */
-const Node_platform_admin_shell__ws_toolchain_fields__create_proj_format_name = memo(
-  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_format_name() {
-    const bind_text = (useDerive_workspace_wizard_view() as any)?.['formatTool']
-    return <Part_shadcn_text text={bind_text} className={'text-sm font-medium'} />
-  }
-)
-
-/**
- * Node "platform-admin-shell__ws-toolchain-fields__create-proj-format-desc" · part shadcn:text ·
- * pages/platform-admin.json
- */
-const Node_platform_admin_shell__ws_toolchain_fields__create_proj_format_desc = memo(
-  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_format_desc() {
+const Node_platform_admin_shell__ws_toolchain_fields__create_proj_fmt_label = memo(
+  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_fmt_label() {
     const t = useT(i18n)
     return (
       <Part_shadcn_text
-        text={t('console:project.formatDesc')}
-        className={'text-xs text-[var(--text-3)]'}
+        text={t('console:tool.formatLabel')}
+        className={'text-xs font-semibold text-[var(--text-2)]'}
       />
     )
   }
 )
 
 /**
- * Node "platform-admin-shell__ws-toolchain-fields__create-proj-format-text" · part shadcn:stack ·
+ * Node "platform-admin-shell__ws-toolchain-fields__create-proj-fmt-card-title" · part shadcn:text ·
  * pages/platform-admin.json
  */
-const Node_platform_admin_shell__ws_toolchain_fields__create_proj_format_text = memo(
-  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_format_text() {
+const Node_platform_admin_shell__ws_toolchain_fields__create_proj_fmt_card_title = memo(
+  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_fmt_card_title(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['title'] as any} />
+  }
+)
+
+/**
+ * Node "platform-admin-shell__ws-toolchain-fields__create-proj-fmt-card-desc" · part shadcn:text ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__ws_toolchain_fields__create_proj_fmt_card_desc = memo(
+  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_fmt_card_desc(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['description'] as any} />
+  }
+)
+
+/**
+ * Node "platform-admin-shell__ws-toolchain-fields__create-proj-fmt-card" · part shadcn:radio-card ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__ws_toolchain_fields__create_proj_fmt_card = memo(
+  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_fmt_card(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
     return (
-      <Part_shadcn_stack direction={'column'} gap={'0'}>
-        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_format_name />
-        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_format_desc />
-      </Part_shadcn_stack>
+      <Part_shadcn_radio_card
+        value={(item as any)?.['id'] as any}
+        disabled={(item as any)?.['disabled'] as any}
+        testId={(item as any)?.['testId'] as any}
+        className={'ts-choice'}
+      >
+        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_fmt_card_title
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_fmt_card_desc
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_radio_card>
     )
   }
 )
 
 /**
- * Node "platform-admin-shell__ws-toolchain-fields__create-proj-format-row" · part shadcn:stack ·
+ * Node "platform-admin-shell__ws-toolchain-fields__create-proj-fmt" · part shadcn:radio-group ·
  * pages/platform-admin.json
  */
-const Node_platform_admin_shell__ws_toolchain_fields__create_proj_format_row = memo(
-  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_format_row() {
+const Node_platform_admin_shell__ws_toolchain_fields__create_proj_fmt = memo(
+  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_fmt() {
+    const t = useT(i18n)
     const formScope = useFormScope()
-    const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
-    const deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_format_row_0_0_0 =
-      fld_newProjectPackageManager.value as any
-    const deriveParams_platform_admin_shell__ws_toolchain_fields__create_proj_format_row_0_0 =
-      useMemo(
-        () => ({
-          packageManager:
-            deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_format_row_0_0_0
-        }),
-        [deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_format_row_0_0_0]
-      )
-    const cond_0 = (
-      useDerive_new_project_draft(
-        deriveParams_platform_admin_shell__ws_toolchain_fields__create_proj_format_row_0_0
-      ) as any
-    )?.['notBun']
-    if (!cond_0) return null
-    return (
-      <Part_shadcn_stack direction={'row'} gap={'3'} align={'center'}>
-        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_format />
-        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_format_text />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "platform-admin-shell__ws-toolchain-fields__create-proj-bun-format" · part shadcn:switch ·
- * pages/platform-admin.json
- */
-const Node_platform_admin_shell__ws_toolchain_fields__create_proj_bun_format = memo(
-  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_bun_format() {
-    const formScope = useFormScope()
-    const fld_newProjectFormat = useRhfFieldHandle(formScope, 'newProjectFormat')
-    const attr_id = fld_newProjectFormat.controlId
-    const attr_aria_invalid = fld_newProjectFormat.ariaInvalid
-    const attr_aria_describedby = fld_newProjectFormat.ariaDescribedBy
-    const attr_aria_required = fld_newProjectFormat.ariaRequired
-    const attr_aria_label = (useDerive_workspace_wizard_view() as any)?.['bunFormatTool']
+    const fld_newProjectFormatter = useRhfFieldHandle(formScope, 'newProjectFormatter')
+    const attr_id = fld_newProjectFormatter.controlId
+    const attr_aria_invalid = fld_newProjectFormatter.ariaInvalid
+    const attr_aria_describedby = fld_newProjectFormatter.ariaDescribedBy
+    const attr_aria_required = fld_newProjectFormatter.ariaRequired
+    const attr_aria_label = t('console:tool.formatLabel')
     const attrs = useMemo(
       () => ({
         id: attr_id,
-        name: 'newProjectFormat',
-        'data-field': 'newProjectFormat',
+        name: 'newProjectFormatter',
+        'data-field': 'newProjectFormatter',
         'aria-invalid': attr_aria_invalid,
         'aria-describedby': attr_aria_describedby,
         'aria-required': attr_aria_required,
@@ -4539,104 +4664,162 @@ const Node_platform_admin_shell__ws_toolchain_fields__create_proj_bun_format = m
       }),
       [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
     )
+    const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
+    const deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_fmt_0_8_0 =
+      fld_newProjectPackageManager.value as any
+    const fld_newProjectLinter = useRhfFieldHandle(formScope, 'newProjectLinter')
+    const deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_fmt_0_8_1 =
+      fld_newProjectLinter.value as any
+    const deriveParams_platform_admin_shell__ws_toolchain_fields__create_proj_fmt_0_8 = useMemo(
+      () => ({
+        packageManager:
+          deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_fmt_0_8_0,
+        linter: deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_fmt_0_8_1
+      }),
+      [
+        deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_fmt_0_8_0,
+        deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_fmt_0_8_1
+      ]
+    )
+    const tplRows = (
+      useDerive_toolchain_choices(
+        deriveParams_platform_admin_shell__ws_toolchain_fields__create_proj_fmt_0_8
+      ) as any
+    )?.['formatChoices']
     return (
-      <Part_shadcn_switch
-        checked={Boolean(fld_newProjectFormat.value)}
-        onChange={fld_newProjectFormat.onValueChange}
+      <Part_shadcn_radio_group
+        value={fld_newProjectFormatter.displayValue}
+        onChange={fld_newProjectFormatter.onInputChange}
+        orientation={'horizontal'}
         attrs={attrs}
+        className={'ts-choices'}
+      >
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_platform_admin_shell__ws_toolchain_fields__create_proj_fmt_card
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_radio_group>
+    )
+  }
+)
+
+/**
+ * Node "platform-admin-shell__ws-toolchain-fields__create-proj-fmt-group" · part shadcn:stack ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__ws_toolchain_fields__create_proj_fmt_group = memo(
+  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_fmt_group() {
+    return (
+      <Part_shadcn_stack direction={'column'} gap={'2'}>
+        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_fmt_label />
+        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_fmt />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "platform-admin-shell__ws-toolchain-fields__create-proj-check-label" · part shadcn:text ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__ws_toolchain_fields__create_proj_check_label = memo(
+  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_check_label() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text
+        text={t('console:tool.checkLabel')}
+        className={'text-xs font-semibold text-[var(--text-2)]'}
       />
     )
   }
 )
 
 /**
- * Node "platform-admin-shell__ws-toolchain-fields__create-proj-bun-format-name" · part shadcn:text
+ * Node "platform-admin-shell__ws-toolchain-fields__create-proj-check-card-title" · part shadcn:text
  * · pages/platform-admin.json
  */
-const Node_platform_admin_shell__ws_toolchain_fields__create_proj_bun_format_name = memo(
-  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_bun_format_name() {
-    const bind_text = (useDerive_workspace_wizard_view() as any)?.['bunFormatTool']
-    return <Part_shadcn_text text={bind_text} className={'text-sm font-medium'} />
+const Node_platform_admin_shell__ws_toolchain_fields__create_proj_check_card_title = memo(
+  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_check_card_title(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['title'] as any} />
   }
 )
 
 /**
- * Node "platform-admin-shell__ws-toolchain-fields__create-proj-bun-format-desc" · part shadcn:text
+ * Node "platform-admin-shell__ws-toolchain-fields__create-proj-check-card-desc" · part shadcn:text
  * · pages/platform-admin.json
  */
-const Node_platform_admin_shell__ws_toolchain_fields__create_proj_bun_format_desc = memo(
-  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_bun_format_desc() {
-    const bind_text = (useDerive_wizard_config_view() as any)?.['bunFormatDescText']
-    return <Part_shadcn_text text={bind_text} className={'text-xs text-[var(--text-3)]'} />
+const Node_platform_admin_shell__ws_toolchain_fields__create_proj_check_card_desc = memo(
+  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_check_card_desc(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['description'] as any} />
   }
 )
 
 /**
- * Node "platform-admin-shell__ws-toolchain-fields__create-proj-bun-format-text" · part shadcn:stack
+ * Node "platform-admin-shell__ws-toolchain-fields__create-proj-check-card" · part shadcn:radio-card
  * · pages/platform-admin.json
  */
-const Node_platform_admin_shell__ws_toolchain_fields__create_proj_bun_format_text = memo(
-  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_bun_format_text() {
+const Node_platform_admin_shell__ws_toolchain_fields__create_proj_check_card = memo(
+  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_check_card(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
     return (
-      <Part_shadcn_stack direction={'column'} gap={'0'}>
-        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_bun_format_name />
-        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_bun_format_desc />
-      </Part_shadcn_stack>
+      <Part_shadcn_radio_card
+        value={(item as any)?.['id'] as any}
+        disabled={(item as any)?.['disabled'] as any}
+        testId={(item as any)?.['testId'] as any}
+        className={'ts-choice'}
+      >
+        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_check_card_title
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_check_card_desc
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_radio_card>
     )
   }
 )
 
 /**
- * Node "platform-admin-shell__ws-toolchain-fields__create-proj-bun-format-row" · part shadcn:stack
- * · pages/platform-admin.json
- */
-const Node_platform_admin_shell__ws_toolchain_fields__create_proj_bun_format_row = memo(
-  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_bun_format_row() {
-    const formScope = useFormScope()
-    const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
-    const deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_bun_format_row_0_0_0 =
-      fld_newProjectPackageManager.value as any
-    const deriveParams_platform_admin_shell__ws_toolchain_fields__create_proj_bun_format_row_0_0 =
-      useMemo(
-        () => ({
-          packageManager:
-            deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_bun_format_row_0_0_0
-        }),
-        [deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_bun_format_row_0_0_0]
-      )
-    const cond_0 = (
-      useDerive_new_project_draft(
-        deriveParams_platform_admin_shell__ws_toolchain_fields__create_proj_bun_format_row_0_0
-      ) as any
-    )?.['isBun']
-    if (!cond_0) return null
-    return (
-      <Part_shadcn_stack direction={'row'} gap={'3'} align={'center'}>
-        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_bun_format />
-        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_bun_format_text />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "platform-admin-shell__ws-toolchain-fields__create-proj-bun-check" · part shadcn:switch ·
+ * Node "platform-admin-shell__ws-toolchain-fields__create-proj-check" · part shadcn:radio-group ·
  * pages/platform-admin.json
  */
-const Node_platform_admin_shell__ws_toolchain_fields__create_proj_bun_check = memo(
-  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_bun_check() {
+const Node_platform_admin_shell__ws_toolchain_fields__create_proj_check = memo(
+  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_check() {
+    const t = useT(i18n)
     const formScope = useFormScope()
-    const fld_newProjectBunCheck = useRhfFieldHandle(formScope, 'newProjectBunCheck')
-    const attr_id = fld_newProjectBunCheck.controlId
-    const attr_aria_invalid = fld_newProjectBunCheck.ariaInvalid
-    const attr_aria_describedby = fld_newProjectBunCheck.ariaDescribedBy
-    const attr_aria_required = fld_newProjectBunCheck.ariaRequired
-    const attr_aria_label = (useDerive_workspace_wizard_view() as any)?.['bunCheckTool']
+    const fld_newProjectTypeChecker = useRhfFieldHandle(formScope, 'newProjectTypeChecker')
+    const attr_id = fld_newProjectTypeChecker.controlId
+    const attr_aria_invalid = fld_newProjectTypeChecker.ariaInvalid
+    const attr_aria_describedby = fld_newProjectTypeChecker.ariaDescribedBy
+    const attr_aria_required = fld_newProjectTypeChecker.ariaRequired
+    const attr_aria_label = t('console:tool.checkLabel')
     const attrs = useMemo(
       () => ({
         id: attr_id,
-        name: 'newProjectBunCheck',
-        'data-field': 'newProjectBunCheck',
+        name: 'newProjectTypeChecker',
+        'data-field': 'newProjectTypeChecker',
         'aria-invalid': attr_aria_invalid,
         'aria-describedby': attr_aria_describedby,
         'aria-required': attr_aria_required,
@@ -4644,81 +4827,58 @@ const Node_platform_admin_shell__ws_toolchain_fields__create_proj_bun_check = me
       }),
       [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
     )
-    return (
-      <Part_shadcn_switch
-        checked={Boolean(fld_newProjectBunCheck.value)}
-        onChange={fld_newProjectBunCheck.onValueChange}
-        attrs={attrs}
-      />
-    )
-  }
-)
-
-/**
- * Node "platform-admin-shell__ws-toolchain-fields__create-proj-bun-check-name" · part shadcn:text ·
- * pages/platform-admin.json
- */
-const Node_platform_admin_shell__ws_toolchain_fields__create_proj_bun_check_name = memo(
-  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_bun_check_name() {
-    const bind_text = (useDerive_workspace_wizard_view() as any)?.['bunCheckTool']
-    return <Part_shadcn_text text={bind_text} className={'text-sm font-medium'} />
-  }
-)
-
-/**
- * Node "platform-admin-shell__ws-toolchain-fields__create-proj-bun-check-desc" · part shadcn:text ·
- * pages/platform-admin.json
- */
-const Node_platform_admin_shell__ws_toolchain_fields__create_proj_bun_check_desc = memo(
-  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_bun_check_desc() {
-    const bind_text = (useDerive_wizard_config_view() as any)?.['bunCheckDescText']
-    return <Part_shadcn_text text={bind_text} className={'text-xs text-[var(--text-3)]'} />
-  }
-)
-
-/**
- * Node "platform-admin-shell__ws-toolchain-fields__create-proj-bun-check-text" · part shadcn:stack
- * · pages/platform-admin.json
- */
-const Node_platform_admin_shell__ws_toolchain_fields__create_proj_bun_check_text = memo(
-  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_bun_check_text() {
-    return (
-      <Part_shadcn_stack direction={'column'} gap={'0'}>
-        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_bun_check_name />
-        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_bun_check_desc />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "platform-admin-shell__ws-toolchain-fields__create-proj-bun-check-row" · part shadcn:stack ·
- * pages/platform-admin.json
- */
-const Node_platform_admin_shell__ws_toolchain_fields__create_proj_bun_check_row = memo(
-  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_bun_check_row() {
-    const formScope = useFormScope()
     const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
-    const deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_bun_check_row_0_0_0 =
+    const deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_check_0_8_0 =
       fld_newProjectPackageManager.value as any
-    const deriveParams_platform_admin_shell__ws_toolchain_fields__create_proj_bun_check_row_0_0 =
-      useMemo(
-        () => ({
-          packageManager:
-            deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_bun_check_row_0_0_0
-        }),
-        [deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_bun_check_row_0_0_0]
-      )
-    const cond_0 = (
-      useDerive_new_project_draft(
-        deriveParams_platform_admin_shell__ws_toolchain_fields__create_proj_bun_check_row_0_0
+    const fld_newProjectLinter = useRhfFieldHandle(formScope, 'newProjectLinter')
+    const deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_check_0_8_1 =
+      fld_newProjectLinter.value as any
+    const deriveParams_platform_admin_shell__ws_toolchain_fields__create_proj_check_0_8 = useMemo(
+      () => ({
+        packageManager:
+          deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_check_0_8_0,
+        linter: deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_check_0_8_1
+      }),
+      [
+        deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_check_0_8_0,
+        deriveParam_platform_admin_shell__ws_toolchain_fields__create_proj_check_0_8_1
+      ]
+    )
+    const tplRows = (
+      useDerive_toolchain_choices(
+        deriveParams_platform_admin_shell__ws_toolchain_fields__create_proj_check_0_8
       ) as any
-    )?.['isBun']
-    if (!cond_0) return null
+    )?.['checkChoices']
     return (
-      <Part_shadcn_stack direction={'row'} gap={'3'} align={'center'}>
-        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_bun_check />
-        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_bun_check_text />
+      <Part_shadcn_radio_group
+        value={fld_newProjectTypeChecker.displayValue}
+        onChange={fld_newProjectTypeChecker.onInputChange}
+        orientation={'horizontal'}
+        attrs={attrs}
+        className={'ts-choices'}
+      >
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_platform_admin_shell__ws_toolchain_fields__create_proj_check_card
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_radio_group>
+    )
+  }
+)
+
+/**
+ * Node "platform-admin-shell__ws-toolchain-fields__create-proj-check-group" · part shadcn:stack ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__ws_toolchain_fields__create_proj_check_group = memo(
+  function Node_platform_admin_shell__ws_toolchain_fields__create_proj_check_group() {
+    return (
+      <Part_shadcn_stack direction={'column'} gap={'2'}>
+        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_check_label />
+        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_check />
       </Part_shadcn_stack>
     )
   }
@@ -5093,14 +5253,12 @@ const Node_platform_admin_shell__ws_toolchain_fields__create_proj_alias_add = me
 const Node_platform_admin_shell__ws_toolchain_fields = memo(
   function Node_platform_admin_shell__ws_toolchain_fields() {
     return (
-      <Part_shadcn_stack gap={'0'} className={'grid gap-4'}>
-        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_pm_label />
-        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_pm />
+      <Part_shadcn_stack gap={'0'} className={'grid gap-5'}>
+        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_pm_group />
         <Node_platform_admin_shell__ws_toolchain_fields__create_proj_tools_heading />
-        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_lint_row />
-        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_format_row />
-        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_bun_format_row />
-        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_bun_check_row />
+        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_lint_group />
+        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_fmt_group />
+        <Node_platform_admin_shell__ws_toolchain_fields__create_proj_check_group />
         <Node_platform_admin_shell__ws_toolchain_fields__create_proj_alias_heading />
         <Node_platform_admin_shell__ws_toolchain_fields__create_proj_alias_rows />
         <Node_platform_admin_shell__ws_toolchain_fields__create_proj_alias_add />
@@ -6189,7 +6347,7 @@ const Node_platform_admin_shell__ws_root_footer = memo(
         direction={'row'}
         gap={'2'}
         align={'center'}
-        className={'mt-2 border-t border-[var(--line-soft)] pt-4'}
+        className={'ts-dialog-sticky-foot'}
       >
         <Node_platform_admin_shell__ws_prev_to_1_btn />
         <Node_platform_admin_shell__ws_prev_to_2_btn />
@@ -6226,12 +6384,17 @@ const Node_platform_admin_shell__ws_root_form = memo(
       i18n,
       defaultValues: {
         newProjectPackageManager: 'pnpm',
-        newProjectLint: true,
-        newProjectFormat: true,
-        newProjectBunCheck: true,
+        newProjectLinter: 'oxlint',
+        newProjectFormatter: 'oxfmt',
+        newProjectTypeChecker: 'tsc',
         newProjectRepoUrl: ''
       },
-      requiredFields: ['newProjectPackageManager'],
+      requiredFields: [
+        'newProjectPackageManager',
+        'newProjectLinter',
+        'newProjectFormatter',
+        'newProjectTypeChecker'
+      ],
       shouldUnregister: true,
       formId: 'platform-admin-shell__ws-root-form'
     })
@@ -7116,27 +7279,77 @@ const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_f
 
 /**
  * Node
- * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-pm-segment"
- * · part shadcn:segment · pages/platform-admin.json
+ * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-pm-card-title"
+ * · part shadcn:text · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm_segment =
+const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm_card_title =
   memo(
-    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm_segment(nodeProps: {
+    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm_card_title(nodeProps: {
       readonly item: any
       readonly itemIndex: number
     }) {
       const { item, itemIndex } = nodeProps
       void item
       void itemIndex
-      const bind_value = (item as any)?.['id']
-      const bind_text = (item as any)?.['label']
-      return <Part_shadcn_segment value={bind_value} text={bind_text} />
+      return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['title'] as any} />
+    }
+  )
+
+/**
+ * Node
+ * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-pm-card-desc"
+ * · part shadcn:text · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm_card_desc =
+  memo(
+    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm_card_desc(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['description'] as any} />
+    }
+  )
+
+/**
+ * Node
+ * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-pm-card"
+ * · part shadcn:radio-card · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm_card =
+  memo(
+    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm_card(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_radio_card
+          value={(item as any)?.['id'] as any}
+          disabled={(item as any)?.['disabled'] as any}
+          testId={(item as any)?.['testId'] as any}
+          className={'ts-choice'}
+        >
+          <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm_card_title
+            item={item}
+            itemIndex={itemIndex}
+          />
+          <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm_card_desc
+            item={item}
+            itemIndex={itemIndex}
+          />
+        </Part_shadcn_radio_card>
+      )
     }
   )
 
 /**
  * Node "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-pm"
- * · part shadcn:segmented · pages/platform-admin.json
+ * · part shadcn:radio-group · pages/platform-admin.json
  */
 const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm =
   memo(
@@ -7148,6 +7361,7 @@ const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_f
       const attr_aria_invalid = fld_newProjectPackageManager.ariaInvalid
       const attr_aria_describedby = fld_newProjectPackageManager.ariaDescribedBy
       const attr_aria_required = fld_newProjectPackageManager.ariaRequired
+      const attr_aria_label = t('console:project.packageManagerLabel')
       const attrs = useMemo(
         () => ({
           id: attr_id,
@@ -7155,26 +7369,67 @@ const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_f
           'data-field': 'newProjectPackageManager',
           'aria-invalid': attr_aria_invalid,
           'aria-describedby': attr_aria_describedby,
-          'aria-required': attr_aria_required
+          'aria-required': attr_aria_required,
+          'aria-label': attr_aria_label
         }),
-        [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
+        [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
       )
-      const tplRows = (useDerive_workspace_wizard_view() as any)?.['packageManagerOptions']
+      const deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm_0_8_0 =
+        fld_newProjectPackageManager.value as any
+      const fld_newProjectLinter = useRhfFieldHandle(formScope, 'newProjectLinter')
+      const deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm_0_8_1 =
+        fld_newProjectLinter.value as any
+      const deriveParams_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm_0_8 =
+        useMemo(
+          () => ({
+            packageManager:
+              deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm_0_8_0,
+            linter:
+              deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm_0_8_1
+          }),
+          [
+            deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm_0_8_0,
+            deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm_0_8_1
+          ]
+        )
+      const tplRows = (
+        useDerive_toolchain_choices(
+          deriveParams_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm_0_8
+        ) as any
+      )?.['packageManagerChoices']
       return (
-        <Part_shadcn_segmented
+        <Part_shadcn_radio_group
           value={fld_newProjectPackageManager.displayValue}
           onChange={fld_newProjectPackageManager.onInputChange}
-          ariaLabel={t('console:project.packageManagerLabel')}
+          orientation={'horizontal'}
           attrs={attrs}
+          className={'ts-choices'}
         >
           {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-            <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm_segment
+            <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm_card
               key={String((item as any)?.['id'] ?? itemIndex)}
               item={item}
               itemIndex={itemIndex}
             />
           ))}
-        </Part_shadcn_segmented>
+        </Part_shadcn_radio_group>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-pm-group"
+ * · part shadcn:stack · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm_group =
+  memo(
+    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm_group() {
+      return (
+        <Part_shadcn_stack direction={'column'} gap={'2'}>
+          <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm_label />
+          <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm />
+        </Part_shadcn_stack>
       )
     }
   )
@@ -7292,24 +7547,113 @@ const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_f
 
 /**
  * Node
+ * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-lint-label"
+ * · part shadcn:text · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_label =
+  memo(
+    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_label() {
+      const t = useT(i18n)
+      return (
+        <Part_shadcn_text
+          text={t('console:tool.lintLabel')}
+          className={'text-xs font-semibold text-[var(--text-2)]'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-lint-card-title"
+ * · part shadcn:text · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_card_title =
+  memo(
+    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_card_title(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['title'] as any} />
+    }
+  )
+
+/**
+ * Node
+ * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-lint-card-desc"
+ * · part shadcn:text · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_card_desc =
+  memo(
+    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_card_desc(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['description'] as any} />
+    }
+  )
+
+/**
+ * Node
+ * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-lint-card"
+ * · part shadcn:radio-card · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_card =
+  memo(
+    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_card(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_radio_card
+          value={(item as any)?.['id'] as any}
+          disabled={(item as any)?.['disabled'] as any}
+          testId={(item as any)?.['testId'] as any}
+          className={'ts-choice'}
+        >
+          <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_card_title
+            item={item}
+            itemIndex={itemIndex}
+          />
+          <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_card_desc
+            item={item}
+            itemIndex={itemIndex}
+          />
+        </Part_shadcn_radio_card>
+      )
+    }
+  )
+
+/**
+ * Node
  * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-lint" ·
- * part shadcn:switch · pages/platform-admin.json
+ * part shadcn:radio-group · pages/platform-admin.json
  */
 const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint =
   memo(
     function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint() {
+      const t = useT(i18n)
       const formScope = useFormScope()
-      const fld_newProjectLint = useRhfFieldHandle(formScope, 'newProjectLint')
-      const attr_id = fld_newProjectLint.controlId
-      const attr_aria_invalid = fld_newProjectLint.ariaInvalid
-      const attr_aria_describedby = fld_newProjectLint.ariaDescribedBy
-      const attr_aria_required = fld_newProjectLint.ariaRequired
-      const attr_aria_label = (useDerive_workspace_wizard_view() as any)?.['lintTool']
+      const fld_newProjectLinter = useRhfFieldHandle(formScope, 'newProjectLinter')
+      const attr_id = fld_newProjectLinter.controlId
+      const attr_aria_invalid = fld_newProjectLinter.ariaInvalid
+      const attr_aria_describedby = fld_newProjectLinter.ariaDescribedBy
+      const attr_aria_required = fld_newProjectLinter.ariaRequired
+      const attr_aria_label = t('console:tool.lintLabel')
       const attrs = useMemo(
         () => ({
           id: attr_id,
-          name: 'newProjectLint',
-          'data-field': 'newProjectLint',
+          name: 'newProjectLinter',
+          'data-field': 'newProjectLinter',
           'aria-invalid': attr_aria_invalid,
           'aria-describedby': attr_aria_describedby,
           'aria-required': attr_aria_required,
@@ -7317,76 +7661,61 @@ const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_f
         }),
         [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
       )
+      const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
+      const deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_0_8_0 =
+        fld_newProjectPackageManager.value as any
+      const deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_0_8_1 =
+        fld_newProjectLinter.value as any
+      const deriveParams_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_0_8 =
+        useMemo(
+          () => ({
+            packageManager:
+              deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_0_8_0,
+            linter:
+              deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_0_8_1
+          }),
+          [
+            deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_0_8_0,
+            deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_0_8_1
+          ]
+        )
+      const tplRows = (
+        useDerive_toolchain_choices(
+          deriveParams_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_0_8
+        ) as any
+      )?.['lintChoices']
       return (
-        <Part_shadcn_switch
-          checked={Boolean(fld_newProjectLint.value)}
-          onChange={fld_newProjectLint.onValueChange}
+        <Part_shadcn_radio_group
+          value={fld_newProjectLinter.displayValue}
+          onChange={fld_newProjectLinter.onInputChange}
+          orientation={'horizontal'}
           attrs={attrs}
-        />
+          className={'ts-choices'}
+        >
+          {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+            <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_card
+              key={String((item as any)?.['id'] ?? itemIndex)}
+              item={item}
+              itemIndex={itemIndex}
+            />
+          ))}
+        </Part_shadcn_radio_group>
       )
     }
   )
 
 /**
  * Node
- * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-lint-name"
- * · part shadcn:text · pages/platform-admin.json
- */
-const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_name =
-  memo(
-    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_name() {
-      const bind_text = (useDerive_workspace_wizard_view() as any)?.['lintTool']
-      return <Part_shadcn_text text={bind_text} className={'text-sm font-medium'} />
-    }
-  )
-
-/**
- * Node
- * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-lint-desc"
- * · part shadcn:text · pages/platform-admin.json
- */
-const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_desc =
-  memo(
-    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_desc() {
-      const t = useT(i18n)
-      return (
-        <Part_shadcn_text
-          text={t('console:project.lintDesc')}
-          className={'text-xs text-[var(--text-3)]'}
-        />
-      )
-    }
-  )
-
-/**
- * Node
- * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-lint-text"
+ * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-lint-group"
  * · part shadcn:stack · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_text =
+const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_group =
   memo(
-    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_text() {
+    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_group() {
       return (
-        <Part_shadcn_stack direction={'column'} gap={'0'}>
-          <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_name />
-          <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_desc />
-        </Part_shadcn_stack>
-      )
-    }
-  )
-
-/**
- * Node
- * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-lint-row"
- * · part shadcn:stack · pages/platform-admin.json
- */
-const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_row =
-  memo(
-    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_row() {
-      return (
-        <Part_shadcn_stack direction={'row'} gap={'3'} align={'center'}>
+        <Part_shadcn_stack direction={'column'} gap={'2'}>
+          <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_label />
           <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint />
-          <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_text />
         </Part_shadcn_stack>
       )
     }
@@ -7394,67 +7723,17 @@ const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_f
 
 /**
  * Node
- * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-format"
- * · part shadcn:switch · pages/platform-admin.json
- */
-const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format =
-  memo(
-    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format() {
-      const formScope = useFormScope()
-      const fld_newProjectFormat = useRhfFieldHandle(formScope, 'newProjectFormat')
-      const attr_id = fld_newProjectFormat.controlId
-      const attr_aria_invalid = fld_newProjectFormat.ariaInvalid
-      const attr_aria_describedby = fld_newProjectFormat.ariaDescribedBy
-      const attr_aria_required = fld_newProjectFormat.ariaRequired
-      const attr_aria_label = (useDerive_workspace_wizard_view() as any)?.['formatTool']
-      const attrs = useMemo(
-        () => ({
-          id: attr_id,
-          name: 'newProjectFormat',
-          'data-field': 'newProjectFormat',
-          'aria-invalid': attr_aria_invalid,
-          'aria-describedby': attr_aria_describedby,
-          'aria-required': attr_aria_required,
-          'aria-label': attr_aria_label
-        }),
-        [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
-      )
-      return (
-        <Part_shadcn_switch
-          checked={Boolean(fld_newProjectFormat.value)}
-          onChange={fld_newProjectFormat.onValueChange}
-          attrs={attrs}
-        />
-      )
-    }
-  )
-
-/**
- * Node
- * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-format-name"
+ * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-fmt-label"
  * · part shadcn:text · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_name =
+const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_fmt_label =
   memo(
-    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_name() {
-      const bind_text = (useDerive_workspace_wizard_view() as any)?.['formatTool']
-      return <Part_shadcn_text text={bind_text} className={'text-sm font-medium'} />
-    }
-  )
-
-/**
- * Node
- * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-format-desc"
- * · part shadcn:text · pages/platform-admin.json
- */
-const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_desc =
-  memo(
-    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_desc() {
+    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_fmt_label() {
       const t = useT(i18n)
       return (
         <Part_shadcn_text
-          text={t('console:project.formatDesc')}
-          className={'text-xs text-[var(--text-3)]'}
+          text={t('console:tool.formatLabel')}
+          className={'text-xs font-semibold text-[var(--text-2)]'}
         />
       )
     }
@@ -7462,78 +7741,95 @@ const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_f
 
 /**
  * Node
- * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-format-text"
- * · part shadcn:stack · pages/platform-admin.json
+ * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-fmt-card-title"
+ * · part shadcn:text · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_text =
+const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_fmt_card_title =
   memo(
-    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_text() {
+    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_fmt_card_title(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['title'] as any} />
+    }
+  )
+
+/**
+ * Node
+ * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-fmt-card-desc"
+ * · part shadcn:text · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_fmt_card_desc =
+  memo(
+    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_fmt_card_desc(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['description'] as any} />
+    }
+  )
+
+/**
+ * Node
+ * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-fmt-card"
+ * · part shadcn:radio-card · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_fmt_card =
+  memo(
+    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_fmt_card(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
       return (
-        <Part_shadcn_stack direction={'column'} gap={'0'}>
-          <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_name />
-          <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_desc />
-        </Part_shadcn_stack>
+        <Part_shadcn_radio_card
+          value={(item as any)?.['id'] as any}
+          disabled={(item as any)?.['disabled'] as any}
+          testId={(item as any)?.['testId'] as any}
+          className={'ts-choice'}
+        >
+          <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_fmt_card_title
+            item={item}
+            itemIndex={itemIndex}
+          />
+          <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_fmt_card_desc
+            item={item}
+            itemIndex={itemIndex}
+          />
+        </Part_shadcn_radio_card>
       )
     }
   )
 
 /**
  * Node
- * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-format-row"
- * · part shadcn:stack · pages/platform-admin.json
+ * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-fmt" ·
+ * part shadcn:radio-group · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_row =
+const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_fmt =
   memo(
-    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_row() {
+    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_fmt() {
+      const t = useT(i18n)
       const formScope = useFormScope()
-      const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
-      const deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_row_0_0_0 =
-        fld_newProjectPackageManager.value as any
-      const deriveParams_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_row_0_0 =
-        useMemo(
-          () => ({
-            packageManager:
-              deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_row_0_0_0
-          }),
-          [
-            deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_row_0_0_0
-          ]
-        )
-      const cond_0 = (
-        useDerive_new_project_draft(
-          deriveParams_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_row_0_0
-        ) as any
-      )?.['notBun']
-      if (!cond_0) return null
-      return (
-        <Part_shadcn_stack direction={'row'} gap={'3'} align={'center'}>
-          <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format />
-          <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_text />
-        </Part_shadcn_stack>
-      )
-    }
-  )
-
-/**
- * Node
- * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-bun-format"
- * · part shadcn:switch · pages/platform-admin.json
- */
-const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format =
-  memo(
-    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format() {
-      const formScope = useFormScope()
-      const fld_newProjectFormat = useRhfFieldHandle(formScope, 'newProjectFormat')
-      const attr_id = fld_newProjectFormat.controlId
-      const attr_aria_invalid = fld_newProjectFormat.ariaInvalid
-      const attr_aria_describedby = fld_newProjectFormat.ariaDescribedBy
-      const attr_aria_required = fld_newProjectFormat.ariaRequired
-      const attr_aria_label = (useDerive_workspace_wizard_view() as any)?.['bunFormatTool']
+      const fld_newProjectFormatter = useRhfFieldHandle(formScope, 'newProjectFormatter')
+      const attr_id = fld_newProjectFormatter.controlId
+      const attr_aria_invalid = fld_newProjectFormatter.ariaInvalid
+      const attr_aria_describedby = fld_newProjectFormatter.ariaDescribedBy
+      const attr_aria_required = fld_newProjectFormatter.ariaRequired
+      const attr_aria_label = t('console:tool.formatLabel')
       const attrs = useMemo(
         () => ({
           id: attr_id,
-          name: 'newProjectFormat',
-          'data-field': 'newProjectFormat',
+          name: 'newProjectFormatter',
+          'data-field': 'newProjectFormatter',
           'aria-invalid': attr_aria_invalid,
           'aria-describedby': attr_aria_describedby,
           'aria-required': attr_aria_required,
@@ -7541,11 +7837,80 @@ const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_f
         }),
         [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
       )
+      const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
+      const deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_fmt_0_8_0 =
+        fld_newProjectPackageManager.value as any
+      const fld_newProjectLinter = useRhfFieldHandle(formScope, 'newProjectLinter')
+      const deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_fmt_0_8_1 =
+        fld_newProjectLinter.value as any
+      const deriveParams_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_fmt_0_8 =
+        useMemo(
+          () => ({
+            packageManager:
+              deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_fmt_0_8_0,
+            linter:
+              deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_fmt_0_8_1
+          }),
+          [
+            deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_fmt_0_8_0,
+            deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_fmt_0_8_1
+          ]
+        )
+      const tplRows = (
+        useDerive_toolchain_choices(
+          deriveParams_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_fmt_0_8
+        ) as any
+      )?.['formatChoices']
       return (
-        <Part_shadcn_switch
-          checked={Boolean(fld_newProjectFormat.value)}
-          onChange={fld_newProjectFormat.onValueChange}
+        <Part_shadcn_radio_group
+          value={fld_newProjectFormatter.displayValue}
+          onChange={fld_newProjectFormatter.onInputChange}
+          orientation={'horizontal'}
           attrs={attrs}
+          className={'ts-choices'}
+        >
+          {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+            <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_fmt_card
+              key={String((item as any)?.['id'] ?? itemIndex)}
+              item={item}
+              itemIndex={itemIndex}
+            />
+          ))}
+        </Part_shadcn_radio_group>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-fmt-group"
+ * · part shadcn:stack · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_fmt_group =
+  memo(
+    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_fmt_group() {
+      return (
+        <Part_shadcn_stack direction={'column'} gap={'2'}>
+          <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_fmt_label />
+          <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_fmt />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-check-label"
+ * · part shadcn:text · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_check_label =
+  memo(
+    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_check_label() {
+      const t = useT(i18n)
+      return (
+        <Part_shadcn_text
+          text={t('console:tool.checkLabel')}
+          className={'text-xs font-semibold text-[var(--text-2)]'}
         />
       )
     }
@@ -7553,104 +7918,95 @@ const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_f
 
 /**
  * Node
- * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-bun-format-name"
+ * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-check-card-title"
  * · part shadcn:text · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_name =
+const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_check_card_title =
   memo(
-    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_name() {
-      const bind_text = (useDerive_workspace_wizard_view() as any)?.['bunFormatTool']
-      return <Part_shadcn_text text={bind_text} className={'text-sm font-medium'} />
+    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_check_card_title(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['title'] as any} />
     }
   )
 
 /**
  * Node
- * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-bun-format-desc"
+ * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-check-card-desc"
  * · part shadcn:text · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_desc =
+const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_check_card_desc =
   memo(
-    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_desc() {
-      const bind_text = (useDerive_wizard_config_view() as any)?.['bunFormatDescText']
-      return <Part_shadcn_text text={bind_text} className={'text-xs text-[var(--text-3)]'} />
+    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_check_card_desc(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['description'] as any} />
     }
   )
 
 /**
  * Node
- * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-bun-format-text"
- * · part shadcn:stack · pages/platform-admin.json
+ * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-check-card"
+ * · part shadcn:radio-card · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_text =
+const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_check_card =
   memo(
-    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_text() {
+    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_check_card(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
       return (
-        <Part_shadcn_stack direction={'column'} gap={'0'}>
-          <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_name />
-          <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_desc />
-        </Part_shadcn_stack>
+        <Part_shadcn_radio_card
+          value={(item as any)?.['id'] as any}
+          disabled={(item as any)?.['disabled'] as any}
+          testId={(item as any)?.['testId'] as any}
+          className={'ts-choice'}
+        >
+          <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_check_card_title
+            item={item}
+            itemIndex={itemIndex}
+          />
+          <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_check_card_desc
+            item={item}
+            itemIndex={itemIndex}
+          />
+        </Part_shadcn_radio_card>
       )
     }
   )
 
 /**
  * Node
- * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-bun-format-row"
- * · part shadcn:stack · pages/platform-admin.json
+ * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-check" ·
+ * part shadcn:radio-group · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_row =
+const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_check =
   memo(
-    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_row() {
+    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_check() {
+      const t = useT(i18n)
       const formScope = useFormScope()
-      const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
-      const deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_row_0_0_0 =
-        fld_newProjectPackageManager.value as any
-      const deriveParams_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_row_0_0 =
-        useMemo(
-          () => ({
-            packageManager:
-              deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_row_0_0_0
-          }),
-          [
-            deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_row_0_0_0
-          ]
-        )
-      const cond_0 = (
-        useDerive_new_project_draft(
-          deriveParams_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_row_0_0
-        ) as any
-      )?.['isBun']
-      if (!cond_0) return null
-      return (
-        <Part_shadcn_stack direction={'row'} gap={'3'} align={'center'}>
-          <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format />
-          <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_text />
-        </Part_shadcn_stack>
-      )
-    }
-  )
-
-/**
- * Node
- * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-bun-check"
- * · part shadcn:switch · pages/platform-admin.json
- */
-const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check =
-  memo(
-    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check() {
-      const formScope = useFormScope()
-      const fld_newProjectBunCheck = useRhfFieldHandle(formScope, 'newProjectBunCheck')
-      const attr_id = fld_newProjectBunCheck.controlId
-      const attr_aria_invalid = fld_newProjectBunCheck.ariaInvalid
-      const attr_aria_describedby = fld_newProjectBunCheck.ariaDescribedBy
-      const attr_aria_required = fld_newProjectBunCheck.ariaRequired
-      const attr_aria_label = (useDerive_workspace_wizard_view() as any)?.['bunCheckTool']
+      const fld_newProjectTypeChecker = useRhfFieldHandle(formScope, 'newProjectTypeChecker')
+      const attr_id = fld_newProjectTypeChecker.controlId
+      const attr_aria_invalid = fld_newProjectTypeChecker.ariaInvalid
+      const attr_aria_describedby = fld_newProjectTypeChecker.ariaDescribedBy
+      const attr_aria_required = fld_newProjectTypeChecker.ariaRequired
+      const attr_aria_label = t('console:tool.checkLabel')
       const attrs = useMemo(
         () => ({
           id: attr_id,
-          name: 'newProjectBunCheck',
-          'data-field': 'newProjectBunCheck',
+          name: 'newProjectTypeChecker',
+          'data-field': 'newProjectTypeChecker',
           'aria-invalid': attr_aria_invalid,
           'aria-describedby': attr_aria_describedby,
           'aria-required': attr_aria_required,
@@ -7658,91 +8014,62 @@ const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_f
         }),
         [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
       )
-      return (
-        <Part_shadcn_switch
-          checked={Boolean(fld_newProjectBunCheck.value)}
-          onChange={fld_newProjectBunCheck.onValueChange}
-          attrs={attrs}
-        />
-      )
-    }
-  )
-
-/**
- * Node
- * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-bun-check-name"
- * · part shadcn:text · pages/platform-admin.json
- */
-const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_name =
-  memo(
-    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_name() {
-      const bind_text = (useDerive_workspace_wizard_view() as any)?.['bunCheckTool']
-      return <Part_shadcn_text text={bind_text} className={'text-sm font-medium'} />
-    }
-  )
-
-/**
- * Node
- * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-bun-check-desc"
- * · part shadcn:text · pages/platform-admin.json
- */
-const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_desc =
-  memo(
-    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_desc() {
-      const bind_text = (useDerive_wizard_config_view() as any)?.['bunCheckDescText']
-      return <Part_shadcn_text text={bind_text} className={'text-xs text-[var(--text-3)]'} />
-    }
-  )
-
-/**
- * Node
- * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-bun-check-text"
- * · part shadcn:stack · pages/platform-admin.json
- */
-const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_text =
-  memo(
-    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_text() {
-      return (
-        <Part_shadcn_stack direction={'column'} gap={'0'}>
-          <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_name />
-          <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_desc />
-        </Part_shadcn_stack>
-      )
-    }
-  )
-
-/**
- * Node
- * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-bun-check-row"
- * · part shadcn:stack · pages/platform-admin.json
- */
-const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_row =
-  memo(
-    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_row() {
-      const formScope = useFormScope()
       const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
-      const deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_row_0_0_0 =
+      const deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_check_0_8_0 =
         fld_newProjectPackageManager.value as any
-      const deriveParams_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_row_0_0 =
+      const fld_newProjectLinter = useRhfFieldHandle(formScope, 'newProjectLinter')
+      const deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_check_0_8_1 =
+        fld_newProjectLinter.value as any
+      const deriveParams_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_check_0_8 =
         useMemo(
           () => ({
             packageManager:
-              deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_row_0_0_0
+              deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_check_0_8_0,
+            linter:
+              deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_check_0_8_1
           }),
           [
-            deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_row_0_0_0
+            deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_check_0_8_0,
+            deriveParam_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_check_0_8_1
           ]
         )
-      const cond_0 = (
-        useDerive_new_project_draft(
-          deriveParams_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_row_0_0
+      const tplRows = (
+        useDerive_toolchain_choices(
+          deriveParams_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_check_0_8
         ) as any
-      )?.['isBun']
-      if (!cond_0) return null
+      )?.['checkChoices']
       return (
-        <Part_shadcn_stack direction={'row'} gap={'3'} align={'center'}>
-          <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check />
-          <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_text />
+        <Part_shadcn_radio_group
+          value={fld_newProjectTypeChecker.displayValue}
+          onChange={fld_newProjectTypeChecker.onInputChange}
+          orientation={'horizontal'}
+          attrs={attrs}
+          className={'ts-choices'}
+        >
+          {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+            <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_check_card
+              key={String((item as any)?.['id'] ?? itemIndex)}
+              item={item}
+              itemIndex={itemIndex}
+            />
+          ))}
+        </Part_shadcn_radio_group>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "platform-admin-shell__shell-create-project-dialog__wizard-toolchain-fields__create-proj-check-group"
+ * · part shadcn:stack · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_check_group =
+  memo(
+    function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_check_group() {
+      return (
+        <Part_shadcn_stack direction={'column'} gap={'2'}>
+          <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_check_label />
+          <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_check />
         </Part_shadcn_stack>
       )
     }
@@ -8151,14 +8478,12 @@ const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_f
 const Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields = memo(
   function Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields() {
     return (
-      <Part_shadcn_stack gap={'0'} className={'grid gap-4'}>
-        <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm_label />
-        <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm />
+      <Part_shadcn_stack gap={'0'} className={'grid gap-5'}>
+        <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_pm_group />
         <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_tools_heading />
-        <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_row />
-        <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_format_row />
-        <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_format_row />
-        <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_bun_check_row />
+        <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_lint_group />
+        <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_fmt_group />
+        <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_check_group />
         <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_heading />
         <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_rows />
         <Node_platform_admin_shell__shell_create_project_dialog__wizard_toolchain_fields__create_proj_alias_add />
@@ -10032,7 +10357,7 @@ const Node_platform_admin_shell__shell_create_project_dialog__create_proj_footer
         direction={'row'}
         gap={'2'}
         align={'center'}
-        className={'mt-2 border-t border-[var(--line-soft)] pt-4'}
+        className={'ts-dialog-sticky-foot'}
       >
         <Node_platform_admin_shell__shell_create_project_dialog__wizard_prev_to_1_btn />
         <Node_platform_admin_shell__shell_create_project_dialog__wizard_prev_to_2_btn />
@@ -10068,15 +10393,22 @@ const Node_platform_admin_shell__shell_create_project_dialog__create_proj_form =
           newProjectScope: '',
           newProjectPreset: 'nova-zinc',
           newProjectPackageManager: 'pnpm',
-          newProjectLint: true,
-          newProjectFormat: true,
-          newProjectBunCheck: true,
+          newProjectLinter: 'oxlint',
+          newProjectFormatter: 'oxfmt',
+          newProjectTypeChecker: 'tsc',
           newProjectThemeMode: 'hybrid',
           newProjectEntryCss: 'root.css',
           newProjectRepoUrl: '',
           newProjectCustomScript: ''
         },
-        requiredFields: ['newProjectTitle', 'newProjectId', 'newProjectPackageManager'],
+        requiredFields: [
+          'newProjectTitle',
+          'newProjectId',
+          'newProjectPackageManager',
+          'newProjectLinter',
+          'newProjectFormatter',
+          'newProjectTypeChecker'
+        ],
         shouldUnregister: true,
         formId: 'platform-admin-shell__shell-create-project-dialog__create-proj-form'
       })

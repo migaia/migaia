@@ -55,7 +55,7 @@
       "path": "derives/workspace-wizard-view.ts",
       "loc": {
         "file": "apps/part-console/metadata/derives/workspace-wizard-view.ts",
-        "line": 59,
+        "line": 44,
         "column": 8
       },
       "origin": "project",
@@ -276,7 +276,7 @@
       "path": "derives/new-project-draft.ts",
       "loc": {
         "file": "apps/part-console/metadata/derives/new-project-draft.ts",
-        "line": 30,
+        "line": 28,
         "column": 8
       },
       "origin": "project",
@@ -361,6 +361,19 @@
       "material": "computeConfirmView"
     },
     {
+      "key": "derive:toolchain-choices",
+      "kind": "derive",
+      "id": "toolchain-choices",
+      "path": "derives/toolchain-choices.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/derives/toolchain-choices.ts",
+        "line": 78,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "computeToolchainChoices"
+    },
+    {
       "key": "derive:materials-tokens-view",
       "kind": "derive",
       "id": "materials-tokens-view",
@@ -393,7 +406,7 @@
       "path": "derives/wizard-config-view.ts",
       "loc": {
         "file": "apps/part-console/metadata/derives/wizard-config-view.ts",
-        "line": 127,
+        "line": 119,
         "column": 8
       },
       "origin": "project",
@@ -2052,7 +2065,7 @@
       "path": "helpers/wizard-config.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/wizard-config.ts",
-        "line": 105,
+        "line": 126,
         "column": 16
       },
       "origin": "project"
@@ -14183,9 +14196,9 @@
       }
     },
     {
-      "key": "node:fragment:toolchain-fields/create-proj-pm-label",
+      "key": "node:fragment:toolchain-fields/create-proj-pm-group",
       "kind": "node",
-      "id": "fragment:toolchain-fields/create-proj-pm-label",
+      "id": "fragment:toolchain-fields/create-proj-pm-group",
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
@@ -14195,27 +14208,63 @@
       }
     },
     {
+      "key": "node:fragment:toolchain-fields/create-proj-pm-label",
+      "kind": "node",
+      "id": "fragment:toolchain-fields/create-proj-pm-label",
+      "path": "fragments/toolchain-fields.json",
+      "loc": {
+        "file": "fragments/toolchain-fields.json",
+        "line": 19,
+        "column": 11,
+        "pointer": "/root/children/0/children/0"
+      }
+    },
+    {
       "key": "node:fragment:toolchain-fields/create-proj-pm",
       "kind": "node",
       "id": "fragment:toolchain-fields/create-proj-pm",
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
-        "line": 21,
-        "column": 7,
-        "pointer": "/root/children/1"
+        "line": 29,
+        "column": 11,
+        "pointer": "/root/children/0/children/1"
       }
     },
     {
-      "key": "node:fragment:toolchain-fields/create-proj-pm-segment",
+      "key": "node:fragment:toolchain-fields/create-proj-pm-card",
       "kind": "node",
-      "id": "fragment:toolchain-fields/create-proj-pm-segment",
+      "id": "fragment:toolchain-fields/create-proj-pm-card",
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
-        "line": 37,
-        "column": 11,
-        "pointer": "/root/children/1/children/0"
+        "line": 57,
+        "column": 15,
+        "pointer": "/root/children/0/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:toolchain-fields/create-proj-pm-card-title",
+      "kind": "node",
+      "id": "fragment:toolchain-fields/create-proj-pm-card-title",
+      "path": "fragments/toolchain-fields.json",
+      "loc": {
+        "file": "fragments/toolchain-fields.json",
+        "line": 73,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:toolchain-fields/create-proj-pm-card-desc",
+      "kind": "node",
+      "id": "fragment:toolchain-fields/create-proj-pm-card-desc",
+      "path": "fragments/toolchain-fields.json",
+      "loc": {
+        "file": "fragments/toolchain-fields.json",
+        "line": 83,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/0/children/1"
       }
     },
     {
@@ -14225,9 +14274,9 @@
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
-        "line": 52,
+        "line": 100,
         "column": 7,
-        "pointer": "/root/children/2"
+        "pointer": "/root/children/1"
       }
     },
     {
@@ -14237,9 +14286,9 @@
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
-        "line": 61,
+        "line": 109,
         "column": 11,
-        "pointer": "/root/children/2/children/0"
+        "pointer": "/root/children/1/children/0"
       }
     },
     {
@@ -14249,9 +14298,9 @@
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
-        "line": 71,
+        "line": 119,
         "column": 11,
-        "pointer": "/root/children/2/children/1"
+        "pointer": "/root/children/1/children/1"
       }
     },
     {
@@ -14261,9 +14310,9 @@
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
-        "line": 78,
+        "line": 126,
         "column": 15,
-        "pointer": "/root/children/2/children/1/children/0"
+        "pointer": "/root/children/1/children/1/children/0"
       }
     },
     {
@@ -14273,9 +14322,9 @@
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
-        "line": 83,
+        "line": 131,
         "column": 19,
-        "pointer": "/root/children/2/children/1/children/0/children/0"
+        "pointer": "/root/children/1/children/1/children/0/children/0"
       }
     },
     {
@@ -14285,21 +14334,33 @@
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
-        "line": 101,
+        "line": 149,
         "column": 15,
-        "pointer": "/root/children/2/children/1/children/1"
+        "pointer": "/root/children/1/children/1/children/1"
       }
     },
     {
-      "key": "node:fragment:toolchain-fields/create-proj-lint-row",
+      "key": "node:fragment:toolchain-fields/create-proj-lint-group",
       "kind": "node",
-      "id": "fragment:toolchain-fields/create-proj-lint-row",
+      "id": "fragment:toolchain-fields/create-proj-lint-group",
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
-        "line": 119,
+        "line": 167,
         "column": 7,
-        "pointer": "/root/children/3"
+        "pointer": "/root/children/2"
+      }
+    },
+    {
+      "key": "node:fragment:toolchain-fields/create-proj-lint-label",
+      "kind": "node",
+      "id": "fragment:toolchain-fields/create-proj-lint-label",
+      "path": "fragments/toolchain-fields.json",
+      "loc": {
+        "file": "fragments/toolchain-fields.json",
+        "line": 175,
+        "column": 11,
+        "pointer": "/root/children/2/children/0"
       }
     },
     {
@@ -14309,225 +14370,189 @@
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
-        "line": 128,
+        "line": 185,
         "column": 11,
-        "pointer": "/root/children/3/children/0"
+        "pointer": "/root/children/2/children/1"
       }
     },
     {
-      "key": "node:fragment:toolchain-fields/create-proj-lint-text",
+      "key": "node:fragment:toolchain-fields/create-proj-lint-card",
       "kind": "node",
-      "id": "fragment:toolchain-fields/create-proj-lint-text",
-      "path": "fragments/toolchain-fields.json",
-      "loc": {
-        "file": "fragments/toolchain-fields.json",
-        "line": 139,
-        "column": 11,
-        "pointer": "/root/children/3/children/1"
-      }
-    },
-    {
-      "key": "node:fragment:toolchain-fields/create-proj-lint-name",
-      "kind": "node",
-      "id": "fragment:toolchain-fields/create-proj-lint-name",
-      "path": "fragments/toolchain-fields.json",
-      "loc": {
-        "file": "fragments/toolchain-fields.json",
-        "line": 147,
-        "column": 15,
-        "pointer": "/root/children/3/children/1/children/0"
-      }
-    },
-    {
-      "key": "node:fragment:toolchain-fields/create-proj-lint-desc",
-      "kind": "node",
-      "id": "fragment:toolchain-fields/create-proj-lint-desc",
-      "path": "fragments/toolchain-fields.json",
-      "loc": {
-        "file": "fragments/toolchain-fields.json",
-        "line": 159,
-        "column": 15,
-        "pointer": "/root/children/3/children/1/children/1"
-      }
-    },
-    {
-      "key": "node:fragment:toolchain-fields/create-proj-format-row",
-      "kind": "node",
-      "id": "fragment:toolchain-fields/create-proj-format-row",
-      "path": "fragments/toolchain-fields.json",
-      "loc": {
-        "file": "fragments/toolchain-fields.json",
-        "line": 173,
-        "column": 7,
-        "pointer": "/root/children/4"
-      }
-    },
-    {
-      "key": "node:fragment:toolchain-fields/create-proj-format",
-      "kind": "node",
-      "id": "fragment:toolchain-fields/create-proj-format",
-      "path": "fragments/toolchain-fields.json",
-      "loc": {
-        "file": "fragments/toolchain-fields.json",
-        "line": 182,
-        "column": 11,
-        "pointer": "/root/children/4/children/0"
-      }
-    },
-    {
-      "key": "node:fragment:toolchain-fields/create-proj-format-text",
-      "kind": "node",
-      "id": "fragment:toolchain-fields/create-proj-format-text",
-      "path": "fragments/toolchain-fields.json",
-      "loc": {
-        "file": "fragments/toolchain-fields.json",
-        "line": 193,
-        "column": 11,
-        "pointer": "/root/children/4/children/1"
-      }
-    },
-    {
-      "key": "node:fragment:toolchain-fields/create-proj-format-name",
-      "kind": "node",
-      "id": "fragment:toolchain-fields/create-proj-format-name",
-      "path": "fragments/toolchain-fields.json",
-      "loc": {
-        "file": "fragments/toolchain-fields.json",
-        "line": 201,
-        "column": 15,
-        "pointer": "/root/children/4/children/1/children/0"
-      }
-    },
-    {
-      "key": "node:fragment:toolchain-fields/create-proj-format-desc",
-      "kind": "node",
-      "id": "fragment:toolchain-fields/create-proj-format-desc",
+      "id": "fragment:toolchain-fields/create-proj-lint-card",
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
         "line": 213,
         "column": 15,
-        "pointer": "/root/children/4/children/1/children/1"
+        "pointer": "/root/children/2/children/1/children/0"
       }
     },
     {
-      "key": "node:fragment:toolchain-fields/create-proj-bun-format-row",
+      "key": "node:fragment:toolchain-fields/create-proj-lint-card-title",
       "kind": "node",
-      "id": "fragment:toolchain-fields/create-proj-bun-format-row",
+      "id": "fragment:toolchain-fields/create-proj-lint-card-title",
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
-        "line": 236,
-        "column": 7,
-        "pointer": "/root/children/5"
+        "line": 229,
+        "column": 19,
+        "pointer": "/root/children/2/children/1/children/0/children/0"
       }
     },
     {
-      "key": "node:fragment:toolchain-fields/create-proj-bun-format",
+      "key": "node:fragment:toolchain-fields/create-proj-lint-card-desc",
       "kind": "node",
-      "id": "fragment:toolchain-fields/create-proj-bun-format",
+      "id": "fragment:toolchain-fields/create-proj-lint-card-desc",
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
-        "line": 245,
-        "column": 11,
-        "pointer": "/root/children/5/children/0"
+        "line": 239,
+        "column": 19,
+        "pointer": "/root/children/2/children/1/children/0/children/1"
       }
     },
     {
-      "key": "node:fragment:toolchain-fields/create-proj-bun-format-text",
+      "key": "node:fragment:toolchain-fields/create-proj-fmt-group",
       "kind": "node",
-      "id": "fragment:toolchain-fields/create-proj-bun-format-text",
+      "id": "fragment:toolchain-fields/create-proj-fmt-group",
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
         "line": 256,
-        "column": 11,
-        "pointer": "/root/children/5/children/1"
+        "column": 7,
+        "pointer": "/root/children/3"
       }
     },
     {
-      "key": "node:fragment:toolchain-fields/create-proj-bun-format-name",
+      "key": "node:fragment:toolchain-fields/create-proj-fmt-label",
       "kind": "node",
-      "id": "fragment:toolchain-fields/create-proj-bun-format-name",
+      "id": "fragment:toolchain-fields/create-proj-fmt-label",
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
         "line": 264,
-        "column": 15,
-        "pointer": "/root/children/5/children/1/children/0"
+        "column": 11,
+        "pointer": "/root/children/3/children/0"
       }
     },
     {
-      "key": "node:fragment:toolchain-fields/create-proj-bun-format-desc",
+      "key": "node:fragment:toolchain-fields/create-proj-fmt",
       "kind": "node",
-      "id": "fragment:toolchain-fields/create-proj-bun-format-desc",
+      "id": "fragment:toolchain-fields/create-proj-fmt",
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
-        "line": 276,
-        "column": 15,
-        "pointer": "/root/children/5/children/1/children/1"
+        "line": 274,
+        "column": 11,
+        "pointer": "/root/children/3/children/1"
       }
     },
     {
-      "key": "node:fragment:toolchain-fields/create-proj-bun-check-row",
+      "key": "node:fragment:toolchain-fields/create-proj-fmt-card",
       "kind": "node",
-      "id": "fragment:toolchain-fields/create-proj-bun-check-row",
+      "id": "fragment:toolchain-fields/create-proj-fmt-card",
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
-        "line": 301,
+        "line": 302,
+        "column": 15,
+        "pointer": "/root/children/3/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:toolchain-fields/create-proj-fmt-card-title",
+      "kind": "node",
+      "id": "fragment:toolchain-fields/create-proj-fmt-card-title",
+      "path": "fragments/toolchain-fields.json",
+      "loc": {
+        "file": "fragments/toolchain-fields.json",
+        "line": 318,
+        "column": 19,
+        "pointer": "/root/children/3/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:toolchain-fields/create-proj-fmt-card-desc",
+      "kind": "node",
+      "id": "fragment:toolchain-fields/create-proj-fmt-card-desc",
+      "path": "fragments/toolchain-fields.json",
+      "loc": {
+        "file": "fragments/toolchain-fields.json",
+        "line": 328,
+        "column": 19,
+        "pointer": "/root/children/3/children/1/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:toolchain-fields/create-proj-check-group",
+      "kind": "node",
+      "id": "fragment:toolchain-fields/create-proj-check-group",
+      "path": "fragments/toolchain-fields.json",
+      "loc": {
+        "file": "fragments/toolchain-fields.json",
+        "line": 345,
         "column": 7,
-        "pointer": "/root/children/6"
+        "pointer": "/root/children/4"
       }
     },
     {
-      "key": "node:fragment:toolchain-fields/create-proj-bun-check",
+      "key": "node:fragment:toolchain-fields/create-proj-check-label",
       "kind": "node",
-      "id": "fragment:toolchain-fields/create-proj-bun-check",
+      "id": "fragment:toolchain-fields/create-proj-check-label",
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
-        "line": 310,
+        "line": 353,
         "column": 11,
-        "pointer": "/root/children/6/children/0"
+        "pointer": "/root/children/4/children/0"
       }
     },
     {
-      "key": "node:fragment:toolchain-fields/create-proj-bun-check-text",
+      "key": "node:fragment:toolchain-fields/create-proj-check",
       "kind": "node",
-      "id": "fragment:toolchain-fields/create-proj-bun-check-text",
+      "id": "fragment:toolchain-fields/create-proj-check",
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
-        "line": 321,
+        "line": 363,
         "column": 11,
-        "pointer": "/root/children/6/children/1"
+        "pointer": "/root/children/4/children/1"
       }
     },
     {
-      "key": "node:fragment:toolchain-fields/create-proj-bun-check-name",
+      "key": "node:fragment:toolchain-fields/create-proj-check-card",
       "kind": "node",
-      "id": "fragment:toolchain-fields/create-proj-bun-check-name",
+      "id": "fragment:toolchain-fields/create-proj-check-card",
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
-        "line": 329,
+        "line": 391,
         "column": 15,
-        "pointer": "/root/children/6/children/1/children/0"
+        "pointer": "/root/children/4/children/1/children/0"
       }
     },
     {
-      "key": "node:fragment:toolchain-fields/create-proj-bun-check-desc",
+      "key": "node:fragment:toolchain-fields/create-proj-check-card-title",
       "kind": "node",
-      "id": "fragment:toolchain-fields/create-proj-bun-check-desc",
+      "id": "fragment:toolchain-fields/create-proj-check-card-title",
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
-        "line": 341,
-        "column": 15,
-        "pointer": "/root/children/6/children/1/children/1"
+        "line": 407,
+        "column": 19,
+        "pointer": "/root/children/4/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:toolchain-fields/create-proj-check-card-desc",
+      "kind": "node",
+      "id": "fragment:toolchain-fields/create-proj-check-card-desc",
+      "path": "fragments/toolchain-fields.json",
+      "loc": {
+        "file": "fragments/toolchain-fields.json",
+        "line": 417,
+        "column": 19,
+        "pointer": "/root/children/4/children/1/children/0/children/1"
       }
     },
     {
@@ -14537,9 +14562,9 @@
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
-        "line": 366,
+        "line": 434,
         "column": 7,
-        "pointer": "/root/children/7"
+        "pointer": "/root/children/5"
       }
     },
     {
@@ -14549,9 +14574,9 @@
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
-        "line": 375,
+        "line": 443,
         "column": 11,
-        "pointer": "/root/children/7/children/0"
+        "pointer": "/root/children/5/children/0"
       }
     },
     {
@@ -14561,9 +14586,9 @@
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
-        "line": 387,
+        "line": 455,
         "column": 11,
-        "pointer": "/root/children/7/children/1"
+        "pointer": "/root/children/5/children/1"
       }
     },
     {
@@ -14573,9 +14598,9 @@
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
-        "line": 394,
+        "line": 462,
         "column": 15,
-        "pointer": "/root/children/7/children/1/children/0"
+        "pointer": "/root/children/5/children/1/children/0"
       }
     },
     {
@@ -14585,9 +14610,9 @@
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
-        "line": 399,
+        "line": 467,
         "column": 19,
-        "pointer": "/root/children/7/children/1/children/0/children/0"
+        "pointer": "/root/children/5/children/1/children/0/children/0"
       }
     },
     {
@@ -14597,9 +14622,9 @@
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
-        "line": 417,
+        "line": 485,
         "column": 15,
-        "pointer": "/root/children/7/children/1/children/1"
+        "pointer": "/root/children/5/children/1/children/1"
       }
     },
     {
@@ -14609,9 +14634,9 @@
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
-        "line": 435,
+        "line": 503,
         "column": 7,
-        "pointer": "/root/children/8"
+        "pointer": "/root/children/6"
       }
     },
     {
@@ -14621,9 +14646,9 @@
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
-        "line": 450,
+        "line": 518,
         "column": 11,
-        "pointer": "/root/children/8/children/0"
+        "pointer": "/root/children/6/children/0"
       }
     },
     {
@@ -14633,9 +14658,9 @@
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
-        "line": 458,
+        "line": 526,
         "column": 15,
-        "pointer": "/root/children/8/children/0/children/0"
+        "pointer": "/root/children/6/children/0/children/0"
       }
     },
     {
@@ -14645,9 +14670,9 @@
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
-        "line": 467,
+        "line": 535,
         "column": 19,
-        "pointer": "/root/children/8/children/0/children/0/children/0"
+        "pointer": "/root/children/6/children/0/children/0/children/0"
       }
     },
     {
@@ -14657,9 +14682,9 @@
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
-        "line": 514,
+        "line": 582,
         "column": 19,
-        "pointer": "/root/children/8/children/0/children/0/children/1"
+        "pointer": "/root/children/6/children/0/children/0/children/1"
       }
     },
     {
@@ -14669,9 +14694,9 @@
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
-        "line": 561,
+        "line": 629,
         "column": 19,
-        "pointer": "/root/children/8/children/0/children/0/children/2"
+        "pointer": "/root/children/6/children/0/children/0/children/2"
       }
     },
     {
@@ -14681,9 +14706,9 @@
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
-        "line": 600,
+        "line": 668,
         "column": 15,
-        "pointer": "/root/children/8/children/0/children/1"
+        "pointer": "/root/children/6/children/0/children/1"
       }
     },
     {
@@ -14693,9 +14718,9 @@
       "path": "fragments/toolchain-fields.json",
       "loc": {
         "file": "fragments/toolchain-fields.json",
-        "line": 617,
+        "line": 685,
         "column": 7,
-        "pointer": "/root/children/9"
+        "pointer": "/root/children/7"
       }
     },
     {
@@ -29608,6 +29633,26 @@
       "type": "uses-helper"
     },
     {
+      "from": "derive:toolchain-choices",
+      "to": "store:session",
+      "type": "reads"
+    },
+    {
+      "from": "derive:toolchain-choices",
+      "to": "store:ui",
+      "type": "reads"
+    },
+    {
+      "from": "derive:toolchain-choices",
+      "to": "store:forms",
+      "type": "reads"
+    },
+    {
+      "from": "derive:toolchain-choices",
+      "to": "helper:preferences",
+      "type": "uses-helper"
+    },
+    {
       "from": "derive:materials-tokens-view",
       "to": "store:session",
       "type": "reads"
@@ -37584,6 +37629,11 @@
       "type": "instance-of"
     },
     {
+      "from": "node:fragment:toolchain-fields/create-proj-pm-group",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
       "from": "node:fragment:toolchain-fields/create-proj-pm-label",
       "to": "part:shadcn:text",
       "type": "instance-of"
@@ -37596,12 +37646,12 @@
     },
     {
       "from": "node:fragment:toolchain-fields/create-proj-pm",
-      "to": "part:shadcn:segmented",
+      "to": "part:shadcn:radio-group",
       "type": "instance-of"
     },
     {
       "from": "node:fragment:toolchain-fields/create-proj-pm",
-      "to": "derive:workspace-wizard-view",
+      "to": "derive:toolchain-choices",
       "type": "reads",
       "label": "template.rows"
     },
@@ -37609,11 +37659,21 @@
       "from": "node:fragment:toolchain-fields/create-proj-pm",
       "to": "messages:console",
       "type": "uses-i18n",
-      "label": "ariaLabel"
+      "label": "aria-label"
     },
     {
-      "from": "node:fragment:toolchain-fields/create-proj-pm-segment",
-      "to": "part:shadcn:segment",
+      "from": "node:fragment:toolchain-fields/create-proj-pm-card",
+      "to": "part:shadcn:radio-card",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:toolchain-fields/create-proj-pm-card-title",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:toolchain-fields/create-proj-pm-card-desc",
+      "to": "part:shadcn:text",
       "type": "instance-of"
     },
     {
@@ -37665,194 +37725,148 @@
       "label": "text"
     },
     {
-      "from": "node:fragment:toolchain-fields/create-proj-lint-row",
+      "from": "node:fragment:toolchain-fields/create-proj-lint-group",
       "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
-      "from": "node:fragment:toolchain-fields/create-proj-lint",
-      "to": "part:shadcn:switch",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:toolchain-fields/create-proj-lint",
-      "to": "derive:workspace-wizard-view",
-      "type": "reads",
-      "label": "aria-label"
-    },
-    {
-      "from": "node:fragment:toolchain-fields/create-proj-lint-text",
-      "to": "part:shadcn:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:toolchain-fields/create-proj-lint-name",
+      "from": "node:fragment:toolchain-fields/create-proj-lint-label",
       "to": "part:shadcn:text",
       "type": "instance-of"
     },
     {
-      "from": "node:fragment:toolchain-fields/create-proj-lint-name",
-      "to": "derive:workspace-wizard-view",
-      "type": "reads",
-      "label": "text"
-    },
-    {
-      "from": "node:fragment:toolchain-fields/create-proj-lint-desc",
-      "to": "part:shadcn:text",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:toolchain-fields/create-proj-lint-desc",
+      "from": "node:fragment:toolchain-fields/create-proj-lint-label",
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "text"
     },
     {
-      "from": "node:fragment:toolchain-fields/create-proj-format-row",
-      "to": "part:shadcn:stack",
+      "from": "node:fragment:toolchain-fields/create-proj-lint",
+      "to": "part:shadcn:radio-group",
       "type": "instance-of"
     },
     {
-      "from": "node:fragment:toolchain-fields/create-proj-format-row",
-      "to": "derive:new-project-draft",
+      "from": "node:fragment:toolchain-fields/create-proj-lint",
+      "to": "derive:toolchain-choices",
       "type": "reads",
-      "label": "when"
+      "label": "template.rows"
     },
     {
-      "from": "node:fragment:toolchain-fields/create-proj-format",
-      "to": "part:shadcn:switch",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:toolchain-fields/create-proj-format",
-      "to": "derive:workspace-wizard-view",
-      "type": "reads",
+      "from": "node:fragment:toolchain-fields/create-proj-lint",
+      "to": "messages:console",
+      "type": "uses-i18n",
       "label": "aria-label"
     },
     {
-      "from": "node:fragment:toolchain-fields/create-proj-format-text",
+      "from": "node:fragment:toolchain-fields/create-proj-lint-card",
+      "to": "part:shadcn:radio-card",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:toolchain-fields/create-proj-lint-card-title",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:toolchain-fields/create-proj-lint-card-desc",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:toolchain-fields/create-proj-fmt-group",
       "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
-      "from": "node:fragment:toolchain-fields/create-proj-format-name",
+      "from": "node:fragment:toolchain-fields/create-proj-fmt-label",
       "to": "part:shadcn:text",
       "type": "instance-of"
     },
     {
-      "from": "node:fragment:toolchain-fields/create-proj-format-name",
-      "to": "derive:workspace-wizard-view",
-      "type": "reads",
-      "label": "text"
-    },
-    {
-      "from": "node:fragment:toolchain-fields/create-proj-format-desc",
-      "to": "part:shadcn:text",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:toolchain-fields/create-proj-format-desc",
+      "from": "node:fragment:toolchain-fields/create-proj-fmt-label",
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "text"
     },
     {
-      "from": "node:fragment:toolchain-fields/create-proj-bun-format-row",
-      "to": "part:shadcn:stack",
+      "from": "node:fragment:toolchain-fields/create-proj-fmt",
+      "to": "part:shadcn:radio-group",
       "type": "instance-of"
     },
     {
-      "from": "node:fragment:toolchain-fields/create-proj-bun-format-row",
-      "to": "derive:new-project-draft",
+      "from": "node:fragment:toolchain-fields/create-proj-fmt",
+      "to": "derive:toolchain-choices",
       "type": "reads",
-      "label": "when"
+      "label": "template.rows"
     },
     {
-      "from": "node:fragment:toolchain-fields/create-proj-bun-format",
-      "to": "part:shadcn:switch",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:toolchain-fields/create-proj-bun-format",
-      "to": "derive:workspace-wizard-view",
-      "type": "reads",
+      "from": "node:fragment:toolchain-fields/create-proj-fmt",
+      "to": "messages:console",
+      "type": "uses-i18n",
       "label": "aria-label"
     },
     {
-      "from": "node:fragment:toolchain-fields/create-proj-bun-format-text",
-      "to": "part:shadcn:stack",
+      "from": "node:fragment:toolchain-fields/create-proj-fmt-card",
+      "to": "part:shadcn:radio-card",
       "type": "instance-of"
     },
     {
-      "from": "node:fragment:toolchain-fields/create-proj-bun-format-name",
+      "from": "node:fragment:toolchain-fields/create-proj-fmt-card-title",
       "to": "part:shadcn:text",
       "type": "instance-of"
     },
     {
-      "from": "node:fragment:toolchain-fields/create-proj-bun-format-name",
-      "to": "derive:workspace-wizard-view",
-      "type": "reads",
-      "label": "text"
-    },
-    {
-      "from": "node:fragment:toolchain-fields/create-proj-bun-format-desc",
+      "from": "node:fragment:toolchain-fields/create-proj-fmt-card-desc",
       "to": "part:shadcn:text",
       "type": "instance-of"
     },
     {
-      "from": "node:fragment:toolchain-fields/create-proj-bun-format-desc",
-      "to": "derive:wizard-config-view",
-      "type": "reads",
-      "label": "text"
-    },
-    {
-      "from": "node:fragment:toolchain-fields/create-proj-bun-check-row",
+      "from": "node:fragment:toolchain-fields/create-proj-check-group",
       "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
-      "from": "node:fragment:toolchain-fields/create-proj-bun-check-row",
-      "to": "derive:new-project-draft",
-      "type": "reads",
-      "label": "when"
-    },
-    {
-      "from": "node:fragment:toolchain-fields/create-proj-bun-check",
-      "to": "part:shadcn:switch",
+      "from": "node:fragment:toolchain-fields/create-proj-check-label",
+      "to": "part:shadcn:text",
       "type": "instance-of"
     },
     {
-      "from": "node:fragment:toolchain-fields/create-proj-bun-check",
-      "to": "derive:workspace-wizard-view",
+      "from": "node:fragment:toolchain-fields/create-proj-check-label",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:toolchain-fields/create-proj-check",
+      "to": "part:shadcn:radio-group",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:toolchain-fields/create-proj-check",
+      "to": "derive:toolchain-choices",
       "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:fragment:toolchain-fields/create-proj-check",
+      "to": "messages:console",
+      "type": "uses-i18n",
       "label": "aria-label"
     },
     {
-      "from": "node:fragment:toolchain-fields/create-proj-bun-check-text",
-      "to": "part:shadcn:stack",
+      "from": "node:fragment:toolchain-fields/create-proj-check-card",
+      "to": "part:shadcn:radio-card",
       "type": "instance-of"
     },
     {
-      "from": "node:fragment:toolchain-fields/create-proj-bun-check-name",
+      "from": "node:fragment:toolchain-fields/create-proj-check-card-title",
       "to": "part:shadcn:text",
       "type": "instance-of"
     },
     {
-      "from": "node:fragment:toolchain-fields/create-proj-bun-check-name",
-      "to": "derive:workspace-wizard-view",
-      "type": "reads",
-      "label": "text"
-    },
-    {
-      "from": "node:fragment:toolchain-fields/create-proj-bun-check-desc",
+      "from": "node:fragment:toolchain-fields/create-proj-check-card-desc",
       "to": "part:shadcn:text",
       "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:toolchain-fields/create-proj-bun-check-desc",
-      "to": "derive:wizard-config-view",
-      "type": "reads",
-      "label": "text"
     },
     {
       "from": "node:fragment:toolchain-fields/create-proj-alias-heading",

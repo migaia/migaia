@@ -46,7 +46,8 @@ export default defineTheme({
       '--accent': 'oklch(0.72 0.14 250)',
       '--accent-ink': 'oklch(0.18 0.03 265)',
       '--accent-soft': 'oklch(0.72 0.14 250 / 0.14)',
-      '--accent-glow': '0 0 0 3px oklch(0.72 0.14 250 / 0.18), 0 0 14px oklch(0.72 0.14 250 / 0.35)',
+      '--accent-glow':
+        '0 0 0 3px oklch(0.72 0.14 250 / 0.18), 0 0 14px oklch(0.72 0.14 250 / 0.35)',
       '--indigo': 'oklch(0.72 0.09 275)',
       '--teal': 'oklch(0.78 0.09 195)',
       '--rose': 'oklch(0.72 0.11 10)',

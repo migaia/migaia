@@ -34,10 +34,27 @@ export default defineModel({
       required: true,
       options: ['pnpm', 'npm', 'bun', 'aube']
     },
-    newProjectLint: { type: 'boolean', label: 'console:project.toolsLabel', default: true },
-    newProjectFormat: { type: 'boolean', label: 'console:project.toolsLabel', default: true },
-    /** Whether a bun project type checks with `bun check`; only offered when bun is chosen. */
-    newProjectBunCheck: { type: 'boolean', label: 'console:project.toolsLabel', default: true },
+    newProjectLinter: {
+      type: 'enum',
+      label: 'console:tool.lintLabel',
+      default: 'oxlint',
+      required: true,
+      options: ['oxlint', 'none']
+    },
+    newProjectFormatter: {
+      type: 'enum',
+      label: 'console:tool.formatLabel',
+      default: 'oxfmt',
+      required: true,
+      options: ['oxfmt', 'bun', 'none']
+    },
+    newProjectTypeChecker: {
+      type: 'enum',
+      label: 'console:tool.checkLabel',
+      default: 'tsc',
+      required: true,
+      options: ['tsc', 'bun', 'oxlint']
+    },
     newProjectThemeMode: {
       type: 'string',
       label: 'console:project.themeModeLabel',
