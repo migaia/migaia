@@ -3,6 +3,8 @@
  * `partom edit`, MCP `edit_node`, and Studio `POST /__part/edit`. Operates on cloned mutable page
  * trees with O(n) single-pass traversal and coded errors.
  */
+import { collectPlaceholderSlots } from './page-tree.ts'
+import type { IPageNode } from './scan-types.ts'
 import { createHostError, HostErrorCode } from './error-code.ts'
 import type { IPage } from './scan.ts'
 import { hostErrorText } from './text.ts'
@@ -610,7 +612,7 @@ function locateSiblings(
 /**
  * "Save as fragment": moves one node (as the root) or several siblings (under a `containerPart`
  * root, default `shadcn:stack`, in tree order) into a new titled fragment, and leaves one instance
- * node in their place with the first node's id. The caller refuses an existing fragment id.
+ * node in their place with the first node's id, which passes on the slots whose placeholders moved. The caller refuses an existing fragment id.
  */
 function applyExtractFragment(
   page: IMutablePage,
@@ -660,12 +662,26 @@ function applyExtractFragment(
     }
     parent.children = nextChildren
   }
+  /** Slots of the edited fragment or layout whose placeholders moved along. */
+  const moved = new Set<string>()
+  collectPlaceholderSlots(fragmentRoot as unknown as IPageNode, moved)
+  if (moved.size > 0)
+    instance.slots = Object.fromEntries(
+      [...moved].map((slot) => [slot, { slot }])
+    ) as unknown as IMutablePageNode['slots']
   return {
     page,
     affectedIds: [instance.id],
     createdFragment: {
       id: fragmentId,
-      definition: { id: fragmentId, title, root: fragmentRoot }
+      definition: {
+        id: fragmentId,
+        title,
+        ...(moved.size === 0
+          ? {}
+          : { slots: Object.fromEntries([...moved].map((slot) => [slot, {}])) }),
+        root: fragmentRoot
+      }
     }
   }
 }

@@ -13,7 +13,7 @@
  */
 import type { IFragmentUnit, IPageNode, IPartSlotOverride, IProject } from './scan.ts'
 import { ident } from './emit/kit.ts'
-import { isSlotNode } from './page-tree.ts'
+import { isSlotNode, placeholderSlotOf } from './page-tree.ts'
 
 /** Slots a host passed to a fragment usage (`node.slots`). */
 export type IHostSlots = Readonly<Record<string, IPageNode | IPartSlotOverride>> | undefined
@@ -159,9 +159,27 @@ export function instantiateFragmentNode(
       if (!recursiveRefs.has(target.id)) recursiveRefs.set(target.id, slots)
       return { ...node, id: scopedId, part: '' }
     }
+    /** Slots passed on, with the host's slots in place of their placeholders. */
+    const passedOn =
+      node.slots === undefined
+        ? undefined
+        : instantiatePartSlots(
+            project,
+            node.slots,
+            prefix,
+            slots,
+            activeStack,
+            recursiveRefs,
+            hostProps
+          )
     return expandFragmentUsage(
       project,
-      { ...node, id: scopedId, ...(props === undefined ? {} : { props }) },
+      {
+        ...node,
+        id: scopedId,
+        ...(props === undefined ? {} : { props }),
+        ...(passedOn === undefined ? {} : { slots: passedOn })
+      },
       activeStack,
       recursiveRefs
     )
@@ -207,8 +225,8 @@ export function instantiateFragmentNode(
 }
 
 /**
- * Scopes and expands the node-valued slots of a part node inside a fragment tree; part overrides
- * are kept as they are.
+ * Scopes and expands the node-valued slots of a part node or nested fragment inside a fragment
+ * tree; a placeholder takes the host's slot, and part overrides are kept as they are.
  */
 function instantiatePartSlots(
   project: IProject,
@@ -222,6 +240,13 @@ function instantiatePartSlots(
   /** Expanded slot map. */
   const out: Record<string, IPageNode | IPartSlotOverride> = {}
   for (const [name, value] of Object.entries(partSlots)) {
+    /** Slot of the host this one passes on. */
+    const passed = placeholderSlotOf(value)
+    if (passed !== undefined) {
+      const given = hostSlots?.[passed]
+      if (given !== undefined) out[name] = given
+      continue
+    }
     if (!isSlotNode(value)) {
       out[name] = value
       continue

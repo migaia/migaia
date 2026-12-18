@@ -12,6 +12,7 @@ import { checkFeatureProviders, checkFlows } from './part-flow.ts'
 import { checkGridCells, checkLayoutSlots, checkNodeLayoutLayer } from './check-layout.ts'
 import { buildErrorCodeIndex, checkPageChainErrors } from './check-errors.ts'
 import {
+  checkFragmentPlaceholders,
   checkFragmentPropRefs,
   checkRecursiveFragmentProps,
   checkFragmentNodeProps,
@@ -388,6 +389,8 @@ export function checkProject(project: IProject, options?: ICheckProjectOptions):
   checkFragmentRecursion(project, findings)
   checkRecursiveFragmentProps(project, findings)
   checkFragmentPropRefs(project, findings)
+  // A placeholder of an undeclared slot renders nothing.
+  checkFragmentPlaceholders(project, findings)
   checkPreviewParents(project, findings)
   checkFragmentNodeProps(project, findings)
   /** Indexed application error codes across `errors/*.ts` units (checks duplicates). */

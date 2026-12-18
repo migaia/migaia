@@ -13,6 +13,23 @@ export function isSlotNode(value: IPageNode | IPartSlotOverride): value is IPage
   return typeof (value as { id?: unknown }).id === 'string'
 }
 
+/** Slot a value passes on when it is only a `{ slot: '<name>' }` placeholder. */
+export function placeholderSlotOf(value: IPageNode | IPartSlotOverride): string | undefined {
+  return (value as { slot?: string }).slot
+}
+
+/** Adds to `out` the slots that placeholders at or below `node` stand for. */
+export function collectPlaceholderSlots(
+  node: IPageNode | IPartSlotOverride,
+  out: Set<string>
+): void {
+  const slot = placeholderSlotOf(node)
+  if (slot !== undefined) out.add(slot)
+  for (const child of node.children ?? []) collectPlaceholderSlots(child, out)
+  for (const value of Object.values((node as IPageNode).slots ?? {}))
+    collectPlaceholderSlots(value, out)
+}
+
 /** Page nodes held by `node.slots`, in slot declaration order. */
 export function slotNodesOf(node: IPageNode): readonly IPageNode[] {
   if (node.slots === undefined) return NO_NODES

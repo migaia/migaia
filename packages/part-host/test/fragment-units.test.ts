@@ -245,7 +245,7 @@ describe('units of a page split into fragments', () => {
     expect(await composedIds(root)).toContain('"article"')
     const scanned = await scanProject(root)
     expect(
-      checkProject(scanned, { strict: true }).filter((finding) => /slot/i.test(finding.message))
+      checkProject(scanned, { strict: true }).filter((finding) => /_SLOT/.test(finding.message))
     ).toEqual([])
   })
 

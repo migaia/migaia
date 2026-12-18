@@ -3,7 +3,7 @@
  * (`framework/check-fragments.ts`).
  */
 import { ModelFieldType } from '@migaia/part-runtime'
-import { childNodesOf, isSlotNode } from './page-tree.ts'
+import { childNodesOf, isSlotNode, collectPlaceholderSlots } from './page-tree.ts'
 import type { IFinding } from './check.ts'
 import { HostErrorCode } from './error-code.ts'
 import { isFragmentPropRef, resolveFragmentUnit } from './fragments.ts'
@@ -311,6 +311,29 @@ function reportUnknownPropRefs(
 export function checkFragmentPropRefs(project: IProject, findings: IFinding[]): void {
   for (const frag of project.fragments.values())
     reportUnknownPropRefs(frag, frag.definition.root, frag.definition.props ?? {}, findings)
+}
+
+/**
+ * Checks that every `{ slot }` placeholder in a fragment names a slot the fragment declares; any
+ * other placeholder would render nothing.
+ */
+export function checkFragmentPlaceholders(project: IProject, findings: IFinding[]): void {
+  for (const frag of project.fragments.values()) {
+    if (frag.definition.root === undefined) continue
+    /** Slots the placeholders stand for. */
+    const used = new Set<string>()
+    collectPlaceholderSlots(frag.definition.root, used)
+    for (const slot of used) {
+      if (slot in (frag.definition.slots ?? {})) continue
+      findings.push({
+        level: 'error',
+        path: frag.path,
+        code: HostErrorCode.UNKNOWN_SLOT,
+        address: `fragment:${frag.id}`,
+        message: `[${HostErrorCode.UNKNOWN_SLOT}] ${hostErrorText.unknownSlot(frag.id, slot)}`
+      })
+    }
+  }
 }
 
 /** Props every node accepts whatever its part declares; the generator applies them to the part root. */
