@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest'
 import { computeHomeView } from '../metadata/derives/home-view.ts'
 import { runDeleteWorkspace } from '../metadata/effects/delete-workspace.ts'
 import { runOpenWorkspaceDelete } from '../metadata/effects/open-workspace-delete.ts'
+import { runConsoleRouteSync } from '../metadata/helpers/client-sync-route.ts'
 import { resolveAuditVerbKey } from '../metadata/helpers/audit-verbs.ts'
 import { tConsole } from '../metadata/messages/console.ts'
 
@@ -117,5 +118,47 @@ describe('delete workspace', () => {
     for (const id of ['tenant-ws-delete', 'workspace-delete-dialog', 'workspace-delete-form'])
       expect(page).toContain(`"id": "${id}"`)
     expect(page).toContain('"effect": "delete-workspace"')
+  })
+})
+
+/** Catalog state after the route sync of `path`, with the service answering `missing`. */
+async function enter(path: string, missing: boolean, catalog: Record<string, unknown> = {}) {
+  /** Location of the test runtime, put back afterwards. */
+  const before = Object.getOwnPropertyDescriptor(globalThis, 'location')
+  Object.defineProperty(globalThis, 'location', {
+    configurable: true,
+    value: { pathname: path, search: '' }
+  })
+  try {
+    runConsoleRouteSync({ session: store({}), ui: store({}), catalog: store(catalog) }, {}, {
+      orgSummary: () => Promise.resolve(null),
+      platformIntegrations: () => Promise.resolve(undefined),
+      workspaceMissing: () => Promise.resolve(missing)
+    } as never)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+  } finally {
+    if (before === undefined) Reflect.deleteProperty(globalThis, 'location')
+    else Object.defineProperty(globalThis, 'location', before)
+  }
+  return catalog
+}
+
+describe('address of a deleted workspace', () => {
+  it('is marked missing, and the mark goes when another page opens', async () => {
+    const catalog = await enter('/t/acme/w/shop', true)
+    expect(catalog.missingWorkspace).toBe('/t/acme/w/shop')
+    await enter('/t/acme/w/ops', false, catalog)
+    expect(catalog.missingWorkspace).toBe('')
+    expect((await enter('/t/acme', true)).missingWorkspace).toBe('')
+  })
+
+  it('shows a notice with the way back in place of the page', () => {
+    /** Shell source. */
+    const shell = readFileSync(
+      new URL('../metadata/fragments/console-shell.json', import.meta.url),
+      'utf8'
+    )
+    expect(shell).toContain('"id": "shell-missing-workspace"')
+    expect(shell).toMatch(/"shell-content"[^]*"\$not"[^]*workspaceMissing[^]*"slot": "content"/)
   })
 })
