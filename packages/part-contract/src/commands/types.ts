@@ -173,6 +173,24 @@ export type IWorkspaceSummary = {
   readonly monorepo?: { readonly scope: string; readonly packageManager: string }
   readonly can: { readonly read: boolean; readonly write: boolean; readonly admin: boolean }
 }
+/** A deleted workspace its admins may restore until it is purged. */
+export type IDeletedWorkspace = {
+  readonly id: string
+  readonly title: string
+  readonly purgeInSeconds: number
+}
+/** What a workspace holds besides live projects; a delete takes all of it along. */
+export type IWorkspaceContents = {
+  /** Projects waiting for purge. */
+  readonly deletedProjects: number
+  /** Materials and governance assets of the workspace itself. */
+  readonly materials: number
+  readonly presets: number
+  /** Users and agents with access to the workspace or one of its projects. */
+  readonly members: number
+  /** Personal and agent tokens limited to the workspace. */
+  readonly tokens: number
+}
 /** Editor session after redeeming a ticket. */
 export type IEditorSession = {
   readonly user: { readonly id: string; readonly displayName: string }
@@ -561,6 +579,15 @@ export type ICommandTypes = {
     output: { readonly workspace: IWorkspaceSummary }
   }
   'org.deleteWorkspace': { input: { readonly confirm: string }; output: IOk }
+  'org.workspaceContents': { input: IEmpty; output: IWorkspaceContents }
+  'org.listDeletedWorkspaces': {
+    input: IEmpty
+    output: { readonly items: readonly IDeletedWorkspace[] }
+  }
+  'org.restoreWorkspace': {
+    input: IKey & { readonly id: string }
+    output: { readonly workspace: IWorkspaceSummary }
+  }
   'org.setRuleSeverity': {
     input: IKey & {
       readonly rule: string

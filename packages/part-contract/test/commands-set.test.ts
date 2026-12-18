@@ -114,6 +114,8 @@ const CLOSED_READS = [
   'auth.listSessions',
   'org.listInvites',
   'auth.listPersonalTokens',
+  'org.workspaceContents',
+  'org.listDeletedWorkspaces',
   'dev.outbox'
 ]
 /** True when the command's input schema accepts the value. */
@@ -121,8 +123,8 @@ const ok = (name: ICommandName, value: unknown) =>
   (Commands[name].input['~standard'].validate(value) as { issues?: unknown }).issues === undefined
 
 describe('command set', () => {
-  it('has exactly the 87 table commands in table order', () => {
-    expect(COMMAND_NAMES).toHaveLength(87)
+  it('has exactly the 90 table commands in table order', () => {
+    expect(COMMAND_NAMES).toHaveLength(90)
     expect(Object.keys(Commands)).toEqual(COMMAND_NAMES)
     expect(Object.keys(Commands).filter((name) => name.includes('upload'))).toEqual([])
     for (const definition of Object.values(Commands)) {

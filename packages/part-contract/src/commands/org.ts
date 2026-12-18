@@ -334,14 +334,70 @@ export const orgTenantCommands = {
     level: 'workspace',
     title: 'Delete workspace',
     description:
-      'Deletes a workspace that has no projects left, with its grants and materials; projects waiting for purge are purged now. `confirm` must equal the workspace id.',
+      'Hides a workspace that has no live projects and marks it for purge after a grace period, in which it can be restored. `confirm` must equal the workspace id.',
     input: obj({ confirm: NAME80 }, ['confirm']),
     output: OK,
     requires: WS_ADMIN,
     agent: false,
-    // The workspace is gone afterwards, so a repeat finds no scope to answer from.
+    // The workspace is hidden afterwards, so a repeat finds no scope to answer from.
     idempotency: 'none',
-    invalidates: ['org.listWorkspaces', 'org.listProjects', 'org.members']
+    invalidates: [
+      'org.listWorkspaces',
+      'org.listDeletedWorkspaces',
+      'org.listProjects',
+      'org.members'
+    ]
+  }),
+  'org.workspaceContents': defineCommand({
+    name: 'org.workspaceContents',
+    kind: 'read',
+    level: 'workspace',
+    title: 'Workspace contents',
+    description: 'Counts what deleting the workspace would take along.',
+    input: EMPTY,
+    output: obj(
+      {
+        deletedProjects: int(0),
+        materials: int(0),
+        presets: int(0),
+        members: int(0),
+        tokens: int(0)
+      },
+      ['deletedProjects', 'materials', 'presets', 'members', 'tokens']
+    ),
+    requires: WS_ADMIN,
+    agent: false
+  }),
+  'org.listDeletedWorkspaces': defineCommand({
+    name: 'org.listDeletedWorkspaces',
+    kind: 'read',
+    level: 'tenant',
+    title: 'Deleted workspaces',
+    description: 'Lists the deleted workspaces the caller may still restore.',
+    input: EMPTY,
+    output: obj(
+      {
+        items: arr(
+          obj({ id: ID, title: NAME80, purgeInSeconds: SECONDS }, ['id', 'title', 'purgeInSeconds'])
+        )
+      },
+      ['items']
+    ),
+    requires: MEMBER,
+    agent: false
+  }),
+  'org.restoreWorkspace': defineCommand({
+    name: 'org.restoreWorkspace',
+    kind: 'write',
+    level: 'tenant',
+    title: 'Restore workspace',
+    description:
+      'Cancels a pending workspace deletion; needs admin access to that workspace. Its access, tokens and contents work again.',
+    input: obj({ id: ID }, ['id']),
+    output: WORKSPACE_OUT,
+    requires: MEMBER,
+    agent: false,
+    invalidates: ['org.listWorkspaces', 'org.listDeletedWorkspaces', 'org.listProjects']
   }),
   'org.setRuleSeverity': defineCommand({
     name: 'org.setRuleSeverity',
