@@ -7,6 +7,7 @@
  *   the rest of the organization, and leaves an entry in the organization's audit log.
  */
 import { afterEach, describe, expect, it } from 'vitest'
+import { hashBytes } from '@migaia/part-contract'
 import { GovernanceService } from '../src/governance.ts'
 import { StoreKey } from '../src/text.ts'
 import { codeOf, Harness, key } from './identity/harness.ts'
@@ -200,4 +201,207 @@ describe('org.deleteWorkspace', () => {
     const projects = await h.call('org.listProjects', {}, target)
     expect(projects.body.output.items).toEqual([])
   })
+
+  it('takes the tokens and invited access of the workspace, so a new one with its id starts clean', async () => {
+    const { h, owner, tenant } = await acme()
+    const target = { session: owner.session, tenant, workspace: 'shop' }
+    /** Personal tokens limited to each workspace. */
+    const tokens = await Promise.all(
+      ['shop', 'shop-2'].map(async (id) => {
+        const answer = await h.call(
+          'auth.createPersonalToken',
+          { label: id, access: 'write', expiresInDays: 1, scope: { workspace: id } },
+          { session: owner.session, tenant }
+        )
+        return answer.body.output.token as string
+      })
+    )
+    /** Agent with a token limited to the workspace. */
+    const agent = await h.call(
+      'org.createPrincipal',
+      { idempotencyKey: key(), title: 'Bot' },
+      { session: owner.session, tenant }
+    )
+    await h.call(
+      'org.grant',
+      {
+        idempotencyKey: key(),
+        principal: agent.body.output.principal.id,
+        scope: { workspace: 'shop' },
+        access: 'write'
+      },
+      target
+    )
+    await h.call(
+      'org.issueToken',
+      {
+        principal: agent.body.output.principal.id,
+        label: 'ci',
+        expiresInDays: 1,
+        scope: { workspace: 'shop' }
+      },
+      { session: owner.session, tenant }
+    )
+    expect(await h.store.kv.scan('id/agent-token/')).toHaveLength(1)
+    /** A pending invitation that promises access to both workspaces. */
+    const guest = await h.signup('g@x.io', 'G')
+    await h.call(
+      'org.invite',
+      {
+        idempotencyKey: key(),
+        invites: [
+          {
+            email: 'g@x.io',
+            role: 'member',
+            grants: ['shop', 'shop-2'].map((id) => ({
+              scope: { workspace: id },
+              access: 'write'
+            }))
+          }
+        ]
+      },
+      { session: owner.session, tenant }
+    )
+    const link = (await h.outbox()).at(-1)?.link?.split('/invite/')[1] as string
+
+    expect((await h.call('org.deleteWorkspace', { confirm: 'shop' }, target)).status).toBe(200)
+    const again = await h.call(
+      'org.createWorkspace',
+      { idempotencyKey: key(), id: 'shop', title: 'Shop' },
+      { session: owner.session, tenant }
+    )
+    expect(again.status).toBe(200)
+
+    const read = (bearer: string, workspace: string) =>
+      h.call('org.listProjects', {}, { bearer, tenant, workspace })
+    expect((await read(tokens[0] as string, 'shop')).status).toBe(401)
+    expect((await read(tokens[1] as string, 'shop-2')).status).toBe(200)
+    expect(await h.store.kv.scan('id/agent-token/')).toEqual([])
+    const accepted = await h.call(
+      'org.acceptInvite',
+      { idempotencyKey: key(), token: link },
+      { session: guest.session }
+    )
+    expect(accepted.body.output.grants.map((grant: { scope: unknown }) => grant.scope)).toEqual([
+      { workspace: 'shop-2' }
+    ])
+  })
+
+  it('leaves no image bytes of its purged projects behind', async () => {
+    const { h, owner, tenant } = await acme()
+    const target = { session: owner.session, tenant, workspace: 'shop' }
+    await project(h, owner.session, tenant, 'shop', 'site')
+    /** Smallest PNG head the service accepts. */
+    const bytes = new Uint8Array(40)
+    bytes.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52])
+    bytes[19] = 8
+    bytes[23] = 8
+    const hash = await hashBytes(bytes)
+    const uploaded = await h.request('PUT', `/t/${tenant}/w/shop/p/site/assets/${hash}`, bytes, {
+      session: owner.session,
+      headers: { 'content-type': 'image/png', 'ts-asset-name': 'logo.png' }
+    })
+    expect(uploaded.status).toBe(200)
+    await h.call(
+      'org.deleteProject',
+      { idempotencyKey: key(), project: 'site', confirm: 'site' },
+      target
+    )
+    expect(await h.store.kv.bytes(StoreKey.org.assetBlob(tenant, hash))).not.toBeNull()
+    await h.call('org.deleteWorkspace', { confirm: 'shop' }, target)
+    expect(await h.store.kv.bytes(StoreKey.org.assetBlob(tenant, hash))).toBeNull()
+  })
+
+  it('frees the name of an organization library that was kept in the workspace', async () => {
+    const { h, owner, tenant } = await acme()
+    const create = (workspace: string) =>
+      h.request(
+        'POST',
+        `/t/${tenant}/w/${workspace}/libraries`,
+        { id: 'ui-kit', scope: 'tenant' },
+        { session: owner.session }
+      )
+    expect((await create('shop')).status).toBe(200)
+    const target = { session: owner.session, tenant, workspace: 'shop' }
+    await h.call(
+      'org.deleteProject',
+      { idempotencyKey: key(), project: 'ui-kit', confirm: 'ui-kit' },
+      target
+    )
+    expect((await h.call('org.deleteWorkspace', { confirm: 'shop' }, target)).status).toBe(200)
+    expect((await create('shop-2')).status).toBe(200)
+  })
+
+  it('admits no write that was already waved through when the workspace went', async () => {
+    const { h, owner, tenant } = await acme()
+    const source =
+      "import { defineModel } from '@migaia/part-host'\nexport default defineModel({ id: 'string' })"
+    await project(h, owner.session, tenant, 'shop-2', 'origin')
+    /** Writers into workspace `w`, one per way in. */
+    const writers: ((w: string) => Promise<unknown>)[] = [
+      (w) =>
+        h.call(
+          'org.createProject',
+          { idempotencyKey: key(), id: 'late', title: 'late' },
+          { session: owner.session, tenant, workspace: w }
+        ),
+      (w) =>
+        h.request(
+          'POST',
+          `/t/${tenant}/cmd/governance.upsert`,
+          { input: { scope: 'workspace', workspace: w, id: 'order', name: 'Order', source } },
+          { session: owner.session }
+        ),
+      (w) =>
+        h.request(
+          'POST',
+          `/t/${tenant}/w/${w}/libraries`,
+          { id: 'late-lib', scope: 'workspace' },
+          { session: owner.session }
+        ),
+      (w) =>
+        h.request(
+          'POST',
+          `/t/${tenant}/w/${w}/presets`,
+          { id: 'late-preset', name: 'Late' },
+          { session: owner.session }
+        ),
+      (w) =>
+        h.request(
+          'POST',
+          `/t/${tenant}/w/shop-2/p/origin/copy`,
+          { targetWorkspaceId: w, targetProjectId: 'late-copy', title: 'Late' },
+          { session: owner.session }
+        )
+    ]
+    /** Keys left under workspaces that no longer exist, as `<writer>:<key>`. */
+    const orphans: string[] = []
+    for (const [writer, write] of writers.entries())
+      // Start the writer a little later each round, so it lands on every side of the delete.
+      for (let delay = 0; delay < 24; delay += 1) {
+        /** Workspace of this round. */
+        const id = `w${writer}-${delay}`
+        await h.call(
+          'org.createWorkspace',
+          { idempotencyKey: key(), id, title: id },
+          { session: owner.session, tenant }
+        )
+        const gone = h.call(
+          'org.deleteWorkspace',
+          { confirm: id },
+          { session: owner.session, tenant, workspace: id }
+        )
+        for (let tick = 0; tick < delay * 2; tick += 1) await Promise.resolve()
+        const [deleted] = await Promise.all([gone, write(id)])
+        if (deleted.status !== 200) continue
+        for (const prefix of [
+          `${StoreKey.workspaceScope(tenant, id)}/`,
+          `${StoreKey.tenant.scope(tenant)}/gov/workspace/${id}/`
+        ])
+          for (const entry of await h.store.kv.scan(prefix)) orphans.push(`${writer}:${entry.key}`)
+      }
+    expect(
+      orphans.map((name) => name.slice(0, 1)).filter((w, i, all) => all.indexOf(w) === i)
+    ).toEqual([])
+  }, 60000)
 })
