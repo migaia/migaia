@@ -43,9 +43,12 @@ function findNode(node: unknown, id: string): IPageNode | undefined {
 }
 
 /** The workspace projects page node tree. */
-const PROJECTS_PAGE: unknown = JSON.parse(
-  readFileSync(new URL('../metadata/pages/workspaces-projects.json', import.meta.url), 'utf8')
+const PROJECTS_PAGE_TEXT = readFileSync(
+  new URL('../metadata/pages/workspaces-projects.json', import.meta.url),
+  'utf8'
 )
+/** Parsed projects page. */
+const PROJECTS_PAGE: unknown = JSON.parse(PROJECTS_PAGE_TEXT)
 
 /** Binding of map view field `select`. */
 function view(select: string) {
@@ -109,6 +112,15 @@ describe('project map inspector', () => {
           }).inspectorKindLabel
       )
     ).toEqual(['插槽', '页面节点', '数据操作', '错误码'])
+  })
+
+  it('puts the filter above the map on narrow screens and beside it from the medium width', () => {
+    /** Column classes of the page body; unprefixed ones apply to every width. */
+    const columns = /"className":\s*"([^"]*)",\s*"data":\s*\{\s*"testid":\s*"project-map-split"/
+      .exec(PROJECTS_PAGE_TEXT)?.[1]
+      ?.split(' ')
+      .filter((name) => name.includes('grid-cols-'))
+    expect(columns).toEqual(['grid-cols-1', 'md:grid-cols-[200px_minmax(0,1fr)]'])
   })
 
   it('names the shown range in words and translates every link kind', () => {
