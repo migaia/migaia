@@ -1245,7 +1245,7 @@
       "path": "effects/auth-login.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/auth-login.ts",
-        "line": 39,
+        "line": 41,
         "column": 8
       },
       "origin": "project",
@@ -1752,7 +1752,7 @@
       "path": "effects/auth-reset.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/auth-reset.ts",
-        "line": 41,
+        "line": 43,
         "column": 8
       },
       "origin": "project",
@@ -3277,7 +3277,10 @@
         "zh": "系统偏好",
         "en": "System preferences"
       },
-      "description": "Honor reduced-motion preference: zero movement, instant state transitions.",
+      "description": {
+        "zh": "系统设为减少动态效果时，没有移动动画，状态立即切换。",
+        "en": "Honor reduced-motion preference: zero movement, instant state transitions."
+      },
       "path": "plugins/shadcn/./src/styles/system-preferences.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/system-preferences.ts",
@@ -3346,7 +3349,10 @@
         "zh": "页头栏",
         "en": "Header bar"
       },
-      "description": "Sticky 56px header & connected-point breadcrumb.",
+      "description": {
+        "zh": "高 56px、始终停在顶部的页头，以及星点连线的路径导航。",
+        "en": "Sticky 56px header & connected-point breadcrumb."
+      },
       "path": "plugins/shadcn/./src/styles/header-bar.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/header-bar.ts",
@@ -3381,7 +3387,10 @@
         "zh": "页面链接",
         "en": "Page links"
       },
-      "description": "Pages of the open scope: text links, the shown one underlined on the bar's lower edge.",
+      "description": {
+        "zh": "当前位置下的页面链接：文字链接，正在看的页面在栏的下边缘有下划线。",
+        "en": "Pages of the open scope: text links, the shown one underlined on the bar's lower edge."
+      },
       "path": "plugins/shadcn/./src/styles/page-links.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/page-links.ts",
@@ -3416,7 +3425,10 @@
         "zh": "登录布局",
         "en": "Sign-in layout"
       },
-      "description": "Split sign-in layout: exact single-viewport fit with zero page scroll.",
+      "description": {
+        "zh": "登录页：左右分栏，正好占满一屏，页面不滚动。",
+        "en": "Split sign-in layout: exact single-viewport fit with zero page scroll."
+      },
       "path": "plugins/shadcn/./src/styles/sign-in.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/sign-in.ts",
@@ -3451,7 +3463,10 @@
         "zh": "侧边导航",
         "en": "Side navigation"
       },
-      "description": "Side navigation (星图 rail): rows of the `shadcn:nav-row` and `shadcn:nav-group-row` fragments under small section headings. The current row gets a tinted fill and an accent tick on its edge; group rows turn their chevron when open; nested rows indent without a glyph.",
+      "description": {
+        "zh": "侧边导航：小标题下的导航行和分组行。当前行有浅色底和左侧强调标记；分组展开时箭头转向；下级行缩进，不带图标。",
+        "en": "Side navigation (星图 rail): rows of the `shadcn:nav-row` and `shadcn:nav-group-row` fragments under small section headings. The current row gets a tinted fill and an accent tick on its edge; group rows turn their chevron when open; nested rows indent without a glyph."
+      },
       "path": "plugins/shadcn/./src/styles/side-nav.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/side-nav.ts",
@@ -3469,7 +3484,10 @@
         "zh": "选项卡片",
         "en": "Choice card"
       },
-      "description": "Choice cards: one radio card per option of a `shadcn:radio-group` that picks a value. Replaces segmented controls for value choices, which read as tabs. The radio dot sits before the title; the checked card gets the accent outline and a tinted fill.",
+      "description": {
+        "zh": "选项卡片：单选组里每个选项一张卡片，用来选一个值。代替容易被看成标签页的分段按钮。圆点在标题前，选中的卡片有强调色描边和浅色底。",
+        "en": "Choice cards: one radio card per option of a `shadcn:radio-group` that picks a value. Replaces segmented controls for value choices, which read as tabs. The radio dot sits before the title; the checked card gets the accent outline and a tinted fill."
+      },
       "path": "plugins/shadcn/./src/styles/choice-card.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/choice-card.ts",
@@ -3487,7 +3505,10 @@
         "zh": "菜单行",
         "en": "Menu row"
       },
-      "description": "Menu rows: actions in a dropdown menu (create, settings, sign out) drawn like side-navigation rows, so their glyphs and labels line up with the link rows above them. Kept outside the layers so it wins over the base button utilities.",
+      "description": {
+        "zh": "菜单行：下拉菜单里的操作（新建、设置、退出），样式与侧边导航的行一致，图标和文字与上方的链接行对齐。放在样式层之外，才能盖过按钮自带的样式。",
+        "en": "Menu rows: actions in a dropdown menu (create, settings, sign out) drawn like side-navigation rows, so their glyphs and labels line up with the link rows above them. Kept outside the layers so it wins over the base button utilities."
+      },
       "path": "plugins/shadcn/./src/styles/menu-row.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/menu-row.ts",
@@ -3505,7 +3526,10 @@
         "zh": "列表页",
         "en": "List page"
       },
-      "description": "List page: page-head -> tabs 24px, tabs -> toolbar 24px, toolbar -> content 16px, 36px controls.",
+      "description": {
+        "zh": "列表页的间距：页头到标签 24px，标签到工具栏 24px，工具栏到内容 16px，控件高 36px。",
+        "en": "List page: page-head -> tabs 24px, tabs -> toolbar 24px, toolbar -> content 16px, 36px controls."
+      },
       "path": "plugins/shadcn/./src/styles/list-page.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/list-page.ts",
@@ -3523,7 +3547,10 @@
         "zh": "轻提示",
         "en": "Toast"
       },
-      "description": "Transient bottom-right toast stack (zero layout shift).",
+      "description": {
+        "zh": "右下角短暂出现的提示，不会挤动页面。",
+        "en": "Transient bottom-right toast stack (zero layout shift)."
+      },
       "path": "plugins/shadcn/./src/styles/toast.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/toast.ts",
@@ -3541,7 +3568,10 @@
         "zh": "数据概要",
         "en": "Stats and grid"
       },
-      "description": "Stat strip, grid, project cards, activity timeline.",
+      "description": {
+        "zh": "数据条、网格、项目卡片和动态时间线。",
+        "en": "Stat strip, grid, project cards, activity timeline."
+      },
       "path": "plugins/shadcn/./src/styles/stats.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/stats.ts",
@@ -3559,7 +3589,10 @@
         "zh": "下划线标签页",
         "en": "Line tabs"
       },
-      "description": "Line tabs: real view switches drawn as an underline row. Each tab is a full control-height target; the current tab carries an accent underline on the row's own divider. Kept outside the layers so it wins over the base tab utilities.",
+      "description": {
+        "zh": "下划线标签：用于真正切换视图。每个标签与控件同高，当前标签在分隔线上有强调色下划线。放在样式层之外，才能盖过标签自带的样式。",
+        "en": "Line tabs: real view switches drawn as an underline row. Each tab is a full control-height target; the current tab carries an accent underline on the row's own divider. Kept outside the layers so it wins over the base tab utilities."
+      },
       "path": "plugins/shadcn/./src/styles/line-tabs.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/line-tabs.ts",
@@ -3611,7 +3644,10 @@
         "zh": "编辑器顶栏",
         "en": "Editor bar"
       },
-      "description": "Editor shell, inspector sections, and connected event chain.",
+      "description": {
+        "zh": "编辑器外框、检查面板的分区和事件链。",
+        "en": "Editor shell, inspector sections, and connected event chain."
+      },
       "path": "plugins/shadcn/./src/styles/editor-bar.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/editor-bar.ts",
@@ -3629,7 +3665,10 @@
         "zh": "按钮",
         "en": "Button"
       },
-      "description": "Shared normative controls.",
+      "description": {
+        "zh": "按钮、输入框等控件的统一样式。",
+        "en": "Shared normative controls."
+      },
       "path": "plugins/shadcn/./src/styles/button.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/button.ts",
@@ -3664,7 +3703,10 @@
         "zh": "弹出菜单",
         "en": "Popover menu"
       },
-      "description": "Normative popovers: tenant switcher menu & user avatar menu.",
+      "description": {
+        "zh": "弹出菜单：组织切换菜单和用户菜单。",
+        "en": "Normative popovers: organization switcher & user avatar menu."
+      },
       "path": "plugins/shadcn/./src/styles/menu.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/menu.ts",
@@ -3682,7 +3724,10 @@
         "zh": "分步向导",
         "en": "Wizard"
       },
-      "description": "Creation wizard page: the step list stays beside the form on wide screens and moves above it on narrow ones.",
+      "description": {
+        "zh": "新建向导页：宽屏时步骤列表在表单旁边，窄屏时移到表单上方。",
+        "en": "Creation wizard page: the step list stays beside the form on wide screens and moves above it on narrow ones."
+      },
       "path": "plugins/shadcn/./src/styles/wizard.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/wizard.ts",
@@ -3717,7 +3762,10 @@
         "zh": "字段错误",
         "en": "Field error"
       },
-      "description": "Inline field validation state (red border + red error text directly under the input).",
+      "description": {
+        "zh": "输入框的错误状态：红色边框，错误文字紧跟在输入框下方。",
+        "en": "Inline field validation state (red border + red error text directly under the input)."
+      },
       "path": "plugins/shadcn/./src/styles/field-error.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/field-error.ts",
@@ -3752,7 +3800,10 @@
         "zh": "抽屉",
         "en": "Drawer"
       },
-      "description": "Right drawer: a `shadcn:sheet-content` on the right edge holding a create or edit form. The header and footer stay in place; only the body scrolls. Below 768px it fills the screen.",
+      "description": {
+        "zh": "右侧抽屉：靠右边的面板，放新建或编辑表单。头部和底部固定，只有中间滚动；窗口窄于 768px 时占满屏幕。",
+        "en": "Right drawer: a `shadcn:sheet-content` on the right edge holding a create or edit form. The header and footer stay in place; only the body scrolls. Below 768px it fills the screen."
+      },
       "path": "plugins/shadcn/./src/styles/drawer-panel.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/drawer-panel.ts",
@@ -3770,7 +3821,10 @@
         "zh": "浅色取值",
         "en": "Light tokens"
       },
-      "description": "Normative light theme tokens + shadcn semantic aliases.",
+      "description": {
+        "zh": "浅色主题的颜色值，以及组件使用的别名。",
+        "en": "Normative light theme tokens + shadcn semantic aliases."
+      },
       "path": "plugins/shadcn/./src/styles/tokens-light.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/tokens-light.ts",
@@ -3822,7 +3876,10 @@
         "zh": "图标点击区",
         "en": "Icon target size"
       },
-      "description": "Icon buttons of the overview keep a 32px target.",
+      "description": {
+        "zh": "概览页的图标按钮点击区保持 32px。",
+        "en": "Icon buttons of the overview keep a 32px target."
+      },
       "path": "plugins/shadcn/./src/styles/icon-target.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/icon-target.ts",
@@ -3874,7 +3931,10 @@
         "zh": "选项排布",
         "en": "Choice layout"
       },
-      "description": "Choice group layout. Cards sit in equal columns of at least 200px, the same columns for every group of one container; compact choices stay one wrapping row. Kept outside the layers so it wins over the radio group's own orientation utilities.",
+      "description": {
+        "zh": "选项的排列：卡片等宽成列，每列至少 200px，同一容器里每组的列都对齐；简短选项排成一行，放不下就换行。放在样式层之外，才能盖过单选组自带的方向样式。",
+        "en": "Choice group layout. Cards sit in equal columns of at least 200px, the same columns for every group of one container; compact choices stay one wrapping row. Kept outside the layers so it wins over the radio group's own orientation utilities."
+      },
       "path": "plugins/shadcn/./src/styles/choice-grid.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/choice-grid.ts",
@@ -3892,7 +3952,10 @@
         "zh": "组织概览",
         "en": "Overview page"
       },
-      "description": "Organization overview: content fills the window, recent activity folds at the right edge.",
+      "description": {
+        "zh": "组织概览：内容占满窗口，最近动态在右侧，可以收起。",
+        "en": "Organization overview: content fills the window, recent activity folds at the right edge."
+      },
       "path": "plugins/shadcn/./src/styles/overview-page.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/overview-page.ts",
@@ -3910,7 +3973,10 @@
         "zh": "深色取值",
         "en": "Dark tokens"
       },
-      "description": "Normative dark theme tokens + shadcn semantic aliases.",
+      "description": {
+        "zh": "深色主题的颜色值，以及组件使用的别名。",
+        "en": "Normative dark theme tokens + shadcn semantic aliases."
+      },
       "path": "plugins/shadcn/./src/styles/tokens-dark.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/tokens-dark.ts",
@@ -3979,7 +4045,10 @@
         "zh": "标签页",
         "en": "Tabs"
       },
-      "description": "Project tabs, map panel, delivery pipeline.",
+      "description": {
+        "zh": "项目标签、地图面板和交付流程。",
+        "en": "Project tabs, map panel, delivery pipeline."
+      },
       "path": "plugins/shadcn/./src/styles/tabs.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/tabs.ts",
@@ -3997,7 +4066,10 @@
         "zh": "弹窗",
         "en": "Dialog"
       },
-      "description": "Dialog, selectable preset cards, disclosure, and in-form alerts.",
+      "description": {
+        "zh": "对话框、可选的预设卡片、折叠区和表单内的提示。",
+        "en": "Dialog, selectable preset cards, disclosure, and in-form alerts."
+      },
       "path": "plugins/shadcn/./src/styles/dialog.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/dialog.ts",
@@ -4015,7 +4087,10 @@
         "zh": "侧栏外壳",
         "en": "Rail shell"
       },
-      "description": "App shell: 248px fixed rail + main column, zero spurious scrollbars when content fits.",
+      "description": {
+        "zh": "应用外框：左侧固定 248px 加主内容列；内容放得下时不出现多余的滚动条。",
+        "en": "App shell: 248px fixed rail + main column, zero spurious scrollbars when content fits."
+      },
       "path": "plugins/shadcn/./src/styles/rail.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/rail.ts",
@@ -4033,7 +4108,10 @@
         "zh": "顶部导航栏",
         "en": "Top bar"
       },
-      "description": "Console shell: one sticky row with the brand, the open scope and its pages, above the page. A page with a second navigation level puts it in a sidebar that folds away; every other page uses the full width.",
+      "description": {
+        "zh": "控制台外框：页面上方固定的一行，放标志、当前位置和它的页面。有第二级导航的页面把它放进可收起的侧栏，其他页面用满整个宽度。",
+        "en": "Console shell: one sticky row with the brand, the open scope and its pages, above the page. A page with a second navigation level puts it in a sidebar that folds away; every other page uses the full width."
+      },
       "path": "plugins/shadcn/./src/styles/top-bar.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/top-bar.ts",
@@ -4051,7 +4129,10 @@
         "zh": "设置页",
         "en": "Settings page"
       },
-      "description": "Settings & form page: two-column sections, hairline footers, danger zone.",
+      "description": {
+        "zh": "设置和表单页：分区分两列，底部有细分隔线，另有危险操作区。",
+        "en": "Settings & form page: two-column sections, hairline footers, danger zone."
+      },
       "path": "plugins/shadcn/./src/styles/settings-page.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/settings-page.ts",
@@ -4069,7 +4150,10 @@
         "zh": "基础尺寸",
         "en": "Base sizes"
       },
-      "description": "Normative spacing, radius, typography, motion, and shell geometry tokens.",
+      "description": {
+        "zh": "间距、圆角、字体、动画和外框尺寸的基础值。",
+        "en": "Normative spacing, radius, typography, motion, and shell geometry tokens."
+      },
       "path": "plugins/shadcn/./src/styles/tokens-base.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/tokens-base.ts",
@@ -4087,7 +4171,10 @@
         "zh": "页面标题区",
         "en": "Page head"
       },
-      "description": "Content column: 1180px max-width, 32px padding, 32px section gap.",
+      "description": {
+        "zh": "内容列：最宽 1180px，内边距 32px，分区间距 32px。",
+        "en": "Content column: 1180px max-width, 32px padding, 32px section gap."
+      },
       "path": "plugins/shadcn/./src/styles/page-head.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/page-head.ts",
@@ -4122,7 +4209,10 @@
         "zh": "文字辅助",
         "en": "Text helpers"
       },
-      "description": "Tabular numerals & monospace helpers.",
+      "description": {
+        "zh": "等宽数字和等宽字体。",
+        "en": "Tabular numerals & monospace helpers."
+      },
       "path": "plugins/shadcn/./src/styles/text-helpers.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/text-helpers.ts",
@@ -4140,7 +4230,10 @@
         "zh": "紧凑选项",
         "en": "Compact choice"
       },
-      "description": "Compact radio choices: a short value picked from a few options (theme, role, access, channel). Plain radio rows with a dot and a label, no shared track and no filled pill, so they never read as a tab row.",
+      "description": {
+        "zh": "简短单选：从几个短值里选一个，如主题、角色、权限、渠道。只有圆点和文字，没有共用底槽和填充，不会被看成标签页。",
+        "en": "Compact radio choices: a short value picked from a few options (theme, role, access, channel). Plain radio rows with a dot and a label, no shared track and no filled pill, so they never read as a tab row."
+      },
       "path": "plugins/shadcn/./src/styles/compact-choice.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/compact-choice.ts",
@@ -4158,7 +4251,10 @@
         "zh": "快捷入口",
         "en": "Quick link"
       },
-      "description": "A figure with the icon that opens the page managing it.",
+      "description": {
+        "zh": "一个数字，旁边的图标打开管理它的页面。",
+        "en": "A figure with the icon that opens the page managing it."
+      },
       "path": "plugins/shadcn/./src/styles/quick-link.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/quick-link.ts",
@@ -4176,7 +4272,10 @@
         "zh": "侧栏目录",
         "en": "Rail tree"
       },
-      "description": "Connected-points path tree.",
+      "description": {
+        "zh": "星点连线的路径树。",
+        "en": "Connected-points path tree."
+      },
       "path": "plugins/shadcn/./src/styles/rail-tree.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/rail-tree.ts",
@@ -4194,7 +4293,10 @@
         "zh": "窄屏顶部栏",
         "en": "Top bar on narrow screens"
       },
-      "description": "Less room: the search box shrinks to its icon before the page links have to scroll.",
+      "description": {
+        "zh": "空间变窄时，搜索框先缩成图标，页面链接最后才需要滚动。",
+        "en": "Less room: the search box shrinks to its icon before the page links have to scroll."
+      },
       "path": "plugins/shadcn/./src/styles/top-bar-narrow.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/top-bar-narrow.ts",
@@ -8978,7 +9080,7 @@
         "en": "Relation map gestures"
       },
       "description": {
-        "zh": "点、双击、拖动、滚轮各做什么；动作按顺序执行：select 选中并通知页面，fly 移近节点，neighbours 只留相邻节点，open 打开",
+        "zh": "点、双击、拖动、滚轮各做什么；动作按顺序执行：选中并通知页面、移近节点、只留相邻节点、打开",
         "en": "What a click, double click, drag and wheel do. Actions run in order: select marks the node and tells the page, fly moves in on it, neighbours keeps only its neighbours, open opens it"
       },
       "path": "plugins/graphics/./src/rules/map-gestures.ts",
@@ -35874,6 +35976,11 @@
     },
     {
       "from": "effect:auth-login",
+      "to": "resource:account",
+      "type": "calls"
+    },
+    {
+      "from": "effect:auth-login",
       "to": "helper:account-rules",
       "type": "uses-helper"
     },
@@ -36825,6 +36932,11 @@
     {
       "from": "effect:auth-reset",
       "to": "resource:catalog",
+      "type": "calls"
+    },
+    {
+      "from": "effect:auth-reset",
+      "to": "resource:account",
       "type": "calls"
     },
     {
