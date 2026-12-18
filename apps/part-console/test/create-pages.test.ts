@@ -1,0 +1,145 @@
+/**
+ * Creating a workspace and creating a project are pages of their own, not modals: each has an
+ * address, a vertical step list beside the form, and starts clean whenever it is entered.
+ */
+import { readdirSync, readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { runConsoleRouteSync } from '../metadata/helpers/client-sync-route.ts'
+import { INITIAL_ALIAS_ROWS } from '../metadata/helpers/wizard-config.ts'
+import { buildShellCrumbs } from '../metadata/helpers/shell-crumbs.ts'
+import { tConsole } from '../metadata/messages/console.ts'
+
+/** Metadata folder of the console. */
+const METADATA = new URL('../metadata/', import.meta.url)
+
+/** Text of a metadata file. */
+function text(path: string): string {
+  return readFileSync(new URL(path, METADATA), 'utf8')
+}
+
+/** The two creation pages: file, address and the stepper's test id. */
+const PAGES = [
+  { file: 'pages/create-workspace.json', route: '/t/:tenant/new', flow: 'ws-flow' },
+  { file: 'pages/create-project.json', route: '/t/:tenant/w/:workspace/new', flow: 'wizard-flow' }
+] as const
+
+/** Store handle over a plain record. */
+function store(state: Record<string, unknown>) {
+  return {
+    get: () => state,
+    setField: (key: string, value: unknown) => {
+      state[key] = value
+    },
+    subscribe: () => () => undefined
+  }
+}
+
+/** Runs the route sync with the browser at `path`, coming from `from`. */
+function enter(ui: Record<string, unknown>, from: string, path: string): void {
+  /** Location of the test runtime, put back afterwards. */
+  const before = Object.getOwnPropertyDescriptor(globalThis, 'location')
+  Object.defineProperty(globalThis, 'location', {
+    configurable: true,
+    value: { pathname: path, search: '' }
+  })
+  try {
+    runConsoleRouteSync(
+      { session: store({}), ui: store(ui), catalog: store({ currentPath: from }) },
+      {},
+      {
+        orgSummary: () => Promise.resolve(null),
+        platformIntegrations: () => Promise.resolve(undefined)
+      } as never
+    )
+  } finally {
+    if (before === undefined) Reflect.deleteProperty(globalThis, 'location')
+    else Object.defineProperty(globalThis, 'location', before)
+  }
+}
+
+describe('creation pages', () => {
+  it.each(PAGES)('$file is a routed page with a vertical stepper and no modal', (page) => {
+    /** Page document. */
+    const body = text(page.file)
+    /** Parsed page. */
+    const doc = JSON.parse(body) as { readonly route: string; readonly parent: string }
+    expect(doc.route).toBe(page.route)
+    expect(doc.parent).toBe('console-layout')
+    expect(body).toContain(`"testId": "${page.flow}"`)
+    expect(body).toContain('"orientation": "vertical"')
+    expect(body).not.toContain('"part": "shadcn:dialog"')
+  })
+
+  it('leaves no creation modal or its open flag behind', () => {
+    /** Documents that could still host the modals. */
+    const files = ['pages', 'fragments'].flatMap((dir) =>
+      readdirSync(new URL(`${dir}/`, METADATA)).map((name) => `${dir}/${name}`)
+    )
+    for (const file of [...files, 'stores/ui.ts', 'effects/open-dialog.ts'])
+      expect(text(file), file).not.toMatch(/createWsOpen|createProjOpen/)
+  })
+
+  it('starts clean when entered, however it is reached', () => {
+    /** UI state left by an abandoned wizard. */
+    const ui: Record<string, unknown> = {
+      createWsStep: 3,
+      createProjStep: 4,
+      wizardAdvancedOpen: true,
+      advancedSlugOpen: true,
+      slugTouched: true,
+      wizardAliases: [],
+      wizardRegistries: [{ id: 'r' }],
+      wizardGitConfig: [{ id: 'g' }],
+      dialogScopeError: 'x'
+    }
+    enter(ui, '/t/acme', '/t/acme/new')
+    expect(ui).toMatchObject({
+      createWsStep: 1,
+      createProjStep: 1,
+      wizardAdvancedOpen: false,
+      advancedSlugOpen: false,
+      slugTouched: false,
+      wizardAliases: INITIAL_ALIAS_ROWS,
+      wizardRegistries: [],
+      wizardGitConfig: [],
+      dialogScopeError: ''
+    })
+    ui.createProjStep = 3
+    enter(ui, '/t/acme/w/shop', '/t/acme/w/shop/new')
+    expect(ui.createProjStep).toBe(1)
+  })
+
+  it('keeps the progress while the page stays open', () => {
+    /** UI state of a wizard on its third step. */
+    const ui: Record<string, unknown> = { createProjStep: 3 }
+    enter(ui, '/t/acme/w/shop/new', '/t/acme/w/shop/new')
+    expect(ui.createProjStep).toBe(3)
+  })
+
+  it('names the creation page in the breadcrumb', () => {
+    /** Last crumb of `path` in workspace `workspace`. */
+    const last = (workspace: string, path: string) =>
+      buildShellCrumbs('acme', 'Acme', '/t/acme', workspace, '', path, 'Shop', '', 'en').at(-1)
+    expect(last('', '/t/acme/new')).toMatchObject({
+      label: tConsole('en', 'workspace.createBtn'),
+      current: true
+    })
+    expect(last('shop', '/t/acme/w/shop/new')).toMatchObject({
+      label: tConsole('en', 'project.title'),
+      current: true
+    })
+  })
+})
+
+describe('form spacing', () => {
+  it('lets the form grid space the fields, so no field adds a margin of its own', () => {
+    expect(text('parts/console-auth-field.tsx')).not.toMatch(/\bmb-\d/)
+  })
+
+  it('warns that Monorepo cannot be changed once the workspace exists', () => {
+    /** Workspace creation page. */
+    const body = text('pages/create-workspace.json')
+    expect(body).toContain('"testid": "create-ws-monorepo-warning"')
+    expect(body).toContain('console:workspace.monorepoLocked')
+  })
+})
