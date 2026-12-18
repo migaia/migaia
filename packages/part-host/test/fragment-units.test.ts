@@ -10,6 +10,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 import {
   buildGraph,
   checkProject,
+  executeEditCommand,
+  expandPageTree,
   HostErrorCode,
   MAX_TREE_NODES,
   queryTrace,
@@ -194,5 +196,75 @@ describe('units of a page split into fragments', () => {
     })
     const trace = queryTrace(buildGraph(await scanProject(root)), 'edit', 'e', 'press')
     expect(trace?.affectedPages).toEqual(['home'])
+  })
+
+  /** Page that fills slot `content` of fragment `shell`, whose placeholder stands deeper. */
+  const SHELL = {
+    'pages/home.json': {
+      id: 'home',
+      route: '/',
+      root: {
+        id: 'page',
+        part: '',
+        fragment: 'shell',
+        slots: { content: { id: 'article', part: 'box' } }
+      }
+    },
+    'fragments/shell.json': {
+      id: 'shell',
+      slots: { content: { required: true } },
+      root: {
+        id: 'shell',
+        part: 'box',
+        children: [{ id: 'body', part: 'box', children: [{ slot: 'content' }] }]
+      }
+    }
+  }
+
+  /** Ids of the composed page `home` of project `root`. */
+  async function composedIds(root: string): Promise<string> {
+    const scanned = await scanProject(root)
+    const page = scanned.pages.find((entry) => entry.id === 'home')!
+    return JSON.stringify(expandPageTree(scanned, page.root))
+  }
+
+  it('keeps a slot filled when its placeholder moves into a fragment of its own', async () => {
+    const root = project(SHELL)
+    expect(await composedIds(root)).toContain('"article"')
+    executeEditCommand(root, 'wrap-fragment', {
+      page: 'fragment:shell',
+      mode: 'extract',
+      nodeId: 'body',
+      fragmentId: 'body',
+      title: { zh: '主体', en: 'Body' }
+    })
+    expect(json(root, 'fragments/body.json').slots).toEqual({ content: {} })
+    expect(json(root, 'fragments/shell.json').root.children[0].slots).toEqual({
+      content: { slot: 'content' }
+    })
+    expect(await composedIds(root)).toContain('"article"')
+    const scanned = await scanProject(root)
+    expect(
+      checkProject(scanned, { strict: true }).filter((finding) => /slot/i.test(finding.message))
+    ).toEqual([])
+  })
+
+  it('reports a placeholder of a slot its fragment does not declare', async () => {
+    const { slots: _slots, ...undeclared } = SHELL['fragments/shell.json']
+    const root = project({
+      'pages/home.json': {
+        id: 'home',
+        route: '/',
+        root: { id: 'page', part: '', fragment: 'shell' }
+      },
+      'fragments/shell.json': undeclared
+    })
+    expect(
+      checkProject(await scanProject(root)).some(
+        (finding) =>
+          finding.message.includes(HostErrorCode.UNKNOWN_SLOT) &&
+          finding.message.includes('"content"')
+      )
+    ).toBe(true)
   })
 })
