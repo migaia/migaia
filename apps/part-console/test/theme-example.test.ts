@@ -61,6 +61,8 @@ describe('theme strategy choice', () => {
         for (const [hook, value] of Object.entries(node.style ?? {}))
           expect(example).toContain(`"${hook}": "${value}"`)
     }
+    // The project's pages hold no card, so the usage lines may not claim a page file.
+    expect(draft('hybrid').themeExample).not.toContain('pages/home.json')
     expect(draft('global-style').themeExample).not.toContain('styleHooks')
     expect(draft('hybrid').themeExample).not.toBe(draft('style-hooks').themeExample)
     expect(draft(undefined).themeExample).toBe(draft('hybrid').themeExample)

@@ -824,7 +824,7 @@ describe('live editor drag, prop, aria, and event-chain edit flow', () => {
 
     /** Turn off Select mode so the click reaches the live preview button directly. */
     await page.getByTestId('bar-mode-select').click()
-    await page.getByRole('option', { name: /^(拖放|Drag) \(/ }).click()
+    await page.getByRole('option', { name: /^(交互|Interact) \(/ }).click()
     await page.locator('[data-testid="drop-overlay"]').waitFor({ state: 'hidden', timeout: 5_000 })
 
     /** Click the button in the live preview iframe once HMR settles to prove the chain executes. */

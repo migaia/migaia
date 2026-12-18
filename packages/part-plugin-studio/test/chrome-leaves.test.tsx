@@ -23,6 +23,7 @@ const KEY = {
   metaKey: false,
   ctrlKey: false,
   shiftKey: false,
+  altKey: false,
   defaultPrevented: false,
   editable: false
 }
@@ -57,6 +58,37 @@ describe('StudioShell', () => {
       win.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape' }))
     })
     expect(seen).toEqual(['undo', 'escape'])
+  })
+
+  it('runs only the node actions on offer, and none from inside a dialog or menu', async () => {
+    const win = mountWindow()
+    const { createRoot } = await import('react-dom/client')
+    /** Actions and modes the shell reported. */
+    const seen: unknown[] = []
+    mounted.root = createRoot(win.document.getElementById('root') as HTMLElement)
+    act(() =>
+      mounted.root?.render(
+        createElement(
+          StudioShell,
+          {
+            nodeActions: ['delete'],
+            onAction: (action: string) => seen.push(action),
+            onMode: (mode: string) => seen.push(mode)
+          },
+          createElement('div', { role: 'dialog' }, createElement('button', { id: 'in-dialog' }))
+        )
+      )
+    )
+    /** Presses a key on `target`. */
+    const press = (target: EventTarget, init: KeyboardEventInit) =>
+      target.dispatchEvent(new win.KeyboardEvent('keydown', { bubbles: true, ...init }))
+    act(() => {
+      press(win, { key: 'Backspace' })
+      press(win, { key: 'd', metaKey: true })
+      press(win, { key: 'h' })
+      press(win.document.getElementById('in-dialog') as HTMLElement, { key: 'Delete' })
+    })
+    expect(seen).toEqual(['delete', 'drag'])
   })
 })
 

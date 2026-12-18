@@ -1,11 +1,12 @@
 /**
  * The theme strategy picked in the new-project wizard shapes the created project: a sample card
- * styled that way is written and placed on the home page.
+ * part styled that way joins the project's parts. The pages stay as the preset made them, so a
+ * blank project opens on an empty page.
  *
  * - Global styles read the design tokens; style hooks take every color from the page; hybrid keeps
  *   the tokens as defaults that a page may override;
  * - Each project still passes the strict project check;
- * - A scaffold applied again leaves the sample and the home page as the project has them.
+ * - A scaffold applied again leaves the card as the project has it.
  */
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -26,14 +27,6 @@ afterEach(async () => {
 
 /** Path of the sample card. */
 const CARD = 'parts/theme-card/index.tsx'
-
-/** Home page node. */
-type INode = {
-  readonly id: string
-  readonly part: string
-  readonly style?: Readonly<Record<string, string>>
-  readonly children?: readonly INode[]
-}
 
 /** Files of project `id`, path to text. */
 async function filesOf(org: Org, id: string): Promise<Map<string, string>> {
@@ -65,12 +58,6 @@ async function scaffold(org: Org, id: string, mode?: string) {
   expect(answer.status).toBe(200)
 }
 
-/** Sample cards on the home page. */
-function cardsOf(files: ReadonlyMap<string, string>): readonly INode[] {
-  const page = JSON.parse(files.get('pages/home.json') ?? '') as { readonly root: INode }
-  return (page.root.children ?? []).filter((node) => node.part === 'theme-card')
-}
-
 /** Error messages of the project check over `files`. */
 async function problemsOf(files: ReadonlyMap<string, string>): Promise<readonly unknown[]> {
   const root = mkdtempSync(join(tmpdir(), 'theme-strategy-'))
@@ -88,32 +75,34 @@ async function problemsOf(files: ReadonlyMap<string, string>): Promise<readonly 
 
 describe('theme strategy of a new project', () => {
   it.each([
-    ['admin', 'global-style', 'var(--surface)', [undefined]],
-    [
-      'landing',
-      'style-hooks',
-      'var(--card-bg)',
-      [
-        { 'card-bg': 'var(--surface)', 'card-ink': 'var(--text)' },
-        { 'card-bg': 'var(--accent)', 'card-ink': 'var(--accent-ink)' }
-      ]
-    ],
-    [
-      'blank',
-      'hybrid',
-      'var(--card-bg, var(--surface))',
-      [undefined, { 'card-bg': 'var(--accent)', 'card-ink': 'var(--accent-ink)' }]
-    ]
-  ])('writes a %s project with a %s card', async (preset, mode, background, styles) => {
+    ['admin', 'global-style', 'var(--surface)'],
+    ['landing', 'style-hooks', 'var(--card-bg)'],
+    ['blank', 'hybrid', 'var(--card-bg, var(--surface))']
+  ])(
+    'adds a %s project a %s card part and leaves its page alone',
+    async (preset, mode, background) => {
+      const org = await Org.open()
+      open.push(org)
+      await org.ok('org.createProject', { id: 'themed', title: 'Themed', preset })
+      const before = await filesOf(org, 'themed')
+      await scaffold(org, 'themed', mode)
+      const files = await filesOf(org, 'themed')
+      expect(files.get(CARD)).toContain(`background: '${background}'`)
+      expect(files.get(CARD)?.includes('styleHooks')).toBe(mode !== 'global-style')
+      expect(files.get('pages/home.json')).toBe(before.get('pages/home.json'))
+      expect(await problemsOf(files)).toEqual([])
+    }
+  )
+
+  it('opens a blank project on an empty page', async () => {
     const org = await Org.open()
     open.push(org)
-    await org.ok('org.createProject', { id: 'themed', title: 'Themed', preset })
-    await scaffold(org, 'themed', mode)
-    const files = await filesOf(org, 'themed')
-    expect(files.get(CARD)).toContain(`background: '${background}'`)
-    expect(files.get(CARD)?.includes('styleHooks')).toBe(mode !== 'global-style')
-    expect(cardsOf(files).map((node) => node.style)).toEqual(styles)
-    expect(await problemsOf(files)).toEqual([])
+    await org.ok('org.createProject', { id: 'empty', title: 'Empty', preset: 'blank' })
+    await scaffold(org, 'empty', 'hybrid')
+    const page = JSON.parse((await filesOf(org, 'empty')).get('pages/home.json') ?? '') as {
+      readonly root: { readonly children: readonly unknown[] }
+    }
+    expect(page.root.children).toEqual([])
   })
 
   it('writes no card when the request names no strategy', async () => {
@@ -121,19 +110,16 @@ describe('theme strategy of a new project', () => {
     open.push(org)
     await org.ok('org.createProject', { id: 'plain', title: 'Plain', preset: 'blank' })
     await scaffold(org, 'plain')
-    const files = await filesOf(org, 'plain')
-    expect(files.has(CARD)).toBe(false)
-    expect(cardsOf(files)).toEqual([])
+    expect((await filesOf(org, 'plain')).has(CARD)).toBe(false)
   })
 
-  it('leaves the card and the home page alone when applied again', async () => {
+  it('leaves the card alone when applied again', async () => {
     const org = await Org.open()
     open.push(org)
     await org.ok('org.createProject', { id: 'again', title: 'Again', preset: 'blank' })
     await scaffold(org, 'again', 'hybrid')
     const before = await filesOf(org, 'again')
     await scaffold(org, 'again', 'global-style')
-    const after = await filesOf(org, 'again')
-    for (const path of [CARD, 'pages/home.json']) expect(after.get(path)).toBe(before.get(path))
+    expect((await filesOf(org, 'again')).get(CARD)).toBe(before.get(CARD))
   })
 })

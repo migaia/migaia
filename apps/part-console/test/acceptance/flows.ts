@@ -32,7 +32,10 @@ export async function copyDemoProject(
   return new URL(page.url()).pathname
 }
 
-/** Clicks "open in editor" on a project page and waits until the editor shows its publish button. */
+/**
+ * Clicks "open in editor" on a project page and waits until the editor shows its publish button.
+ * Switches the canvas to interact mode, so the acceptance cases can use the page in the preview.
+ */
 export async function openEditor(
   page: Page,
   consoleUrl: string,
@@ -48,6 +51,8 @@ export async function openEditor(
     .locator('[data-testid="editor-publish-btn"]')
     .waitFor({ state: 'visible', timeout: 30_000 })
   await page.waitForTimeout(2500)
+  await page.getByTestId('bar-mode-select').click()
+  await page.getByRole('option', { name: /^(交互|Interact) \(/ }).click()
 }
 
 /** The editor's page preview frame (not a palette hover preview). */
