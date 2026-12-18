@@ -1,4 +1,4 @@
-/** Creates a preset of the open workspace, or of the tenant outside one, via `preset.create`. */
+/** Saves the preset form to the open workspace, or to the organization outside one. */
 import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import {
@@ -30,14 +30,16 @@ type ICtx = {
   readonly signal?: AbortSignal
 }
 
-/** Submits `preset.create` using the preset dialog fields. */
-export async function runCreatePreset(ctx: ICtx): Promise<void> {
+/** Creates the preset, or edits the one the form was opened for; the saved colors stay. */
+export async function runSavePreset(ctx: ICtx): Promise<void> {
   const s = ctx.stores.session.get()
   const f = ctx.stores.forms.get()
   const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
   const tenant = String(routeCoordsFromLocation().tenant || s.activeTenant || '')
   /** Preset display name. */
   const name = String(f.presetName ?? '').trim()
+  /** Whether the form was opened for a saved preset. */
+  const editing = String(f.presetEditing ?? '') !== ''
   /** Preset identifier. */
   const id = String(f.presetId ?? '').trim()
   ctx.stores.ui.setField(
@@ -53,23 +55,20 @@ export async function runCreatePreset(ctx: ICtx): Promise<void> {
   const res = await sendInDialog(
     ctx.stores.ui,
     ctx.resources.catalog,
-    `${presetScopePath(tenant, routeCoordsFromLocation().workspace)}/preset.create`,
+    `${presetScopePath(tenant, routeCoordsFromLocation().workspace)}/preset.${editing ? 'update' : 'create'}`,
     {
       id,
       name,
-      style: String(f.presetStyle ?? ''),
-      baseColor: String(f.presetBaseColor ?? ''),
-      radius: String(f.presetRadius ?? ''),
-      tokens: Array.isArray(f.presetFields) ? f.presetFields : []
+      defaultPlugins: Array.isArray(f.presetPlugins) ? f.presetPlugins : []
     },
     locale
   )
   if (res === undefined) return
-  succeedAction(ctx.stores.session, tConsole(locale, 'preset.created'))
+  succeedAction(ctx.stores.session, tConsole(locale, editing ? 'preset.saved' : 'preset.created'))
 }
 
 export default defineEffect({
-  run: 'runCreatePreset',
+  run: 'runSavePreset',
   reads: ['session', 'forms', 'ui'],
   writes: ['session', 'ui'],
   resources: ['catalog'],

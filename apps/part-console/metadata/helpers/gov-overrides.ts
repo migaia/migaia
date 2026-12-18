@@ -57,7 +57,8 @@ export function collectGovernanceOverrides(
   for (const raw of Array.isArray(governance) ? (governance as Record<string, unknown>[]) : []) {
     /** Row record. */
     const rec = recordOf(raw)
-    if (rec === undefined) continue
+    // Presets have their own page; a preset stored as a material has no effect on projects.
+    if (rec === undefined || rec.kind === 'preset') continue
     if (raw.scope === 'org') {
       org.push(rec)
     } else if (raw.scope === 'workspace' && raw.workspace === place.workspace) {

@@ -1,0 +1,295 @@
+{
+  "id": "preset-form-drawer",
+  "title": {
+    "zh": "预设表单抽屉",
+    "en": "Preset form drawer"
+  },
+  "root": {
+    "id": "preset-form-drawer",
+    "part": "shadcn:dialog",
+    "when": {
+      "store": "ui",
+      "select": "createPresetOpen"
+    },
+    "bind": {
+      "open": {
+        "store": "ui",
+        "select": "createPresetOpen"
+      }
+    },
+    "on": {
+      "openChange": {
+        "steps": [
+          {
+            "effect": "close-dialog",
+            "args": {
+              "dialog": "createPresetOpen"
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "id": "preset-form-drawer-content",
+        "part": "shadcn:sheet-content",
+        "className": "ts-drawer",
+        "children": [
+          {
+            "id": "preset-form-drawer-header",
+            "part": "shadcn:dialog-header",
+            "className": "ts-drawer-h",
+            "children": [
+              {
+                "id": "preset-form-drawer-title",
+                "part": "shadcn:dialog-title",
+                "bind": {
+                  "text": {
+                    "derive": "preset-form-view",
+                    "select": "title"
+                  }
+                }
+              },
+              {
+                "id": "preset-form-drawer-description",
+                "part": "shadcn:dialog-description",
+                "props": {
+                  "text": {
+                    "$t": "console:presets.createDialogDesc"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "presets-create-form",
+            "part": "console-form-box",
+            "className": "ts-drawer-form",
+            "on": {
+              "submit": {
+                "steps": [
+                  {
+                    "effect": "save-preset"
+                  },
+                  {
+                    "effect": "close-dialog-if-ok",
+                    "args": {
+                      "dialog": "createPresetOpen"
+                    }
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "preset-form-body",
+                "part": "shadcn:stack",
+                "className": "ts-drawer-b",
+                "props": {
+                  "gap": "0"
+                },
+                "children": [
+                  {
+                    "id": "preset-name-field",
+                    "part": "console-auth-field",
+                    "props": {
+                      "fieldId": "preset-name",
+                      "label": {
+                        "$t": "console:presets.nameLabel"
+                      },
+                      "placeholder": {
+                        "$t": "console:presets.nameExample"
+                      }
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "forms",
+                        "select": "presetName"
+                      },
+                      "error": {
+                        "store": "ui",
+                        "select": "dialogNameError"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "forms",
+                              "select": "presetName"
+                            },
+                            "value": {
+                              "$event": true
+                            }
+                          },
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "dialogNameError"
+                            },
+                            "value": ""
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "preset-id-field",
+                    "part": "console-auth-field",
+                    "props": {
+                      "fieldId": "preset-id",
+                      "label": {
+                        "$t": "console:presets.idLabel"
+                      },
+                      "placeholder": {
+                        "$t": "console:presets.idExample"
+                      }
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "forms",
+                        "select": "presetId"
+                      },
+                      "error": {
+                        "store": "ui",
+                        "select": "dialogSlugError"
+                      },
+                      "disabled": {
+                        "derive": "preset-form-view",
+                        "select": "isEdit"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "forms",
+                              "select": "presetId"
+                            },
+                            "value": {
+                              "$event": true
+                            }
+                          },
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "dialogSlugError"
+                            },
+                            "value": ""
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "preset-form-plugins",
+                    "part": "",
+                    "fragment": "preset-form-plugins"
+                  },
+                  {
+                    "id": "presets-create-form-error",
+                    "part": "shadcn:stack",
+                    "className": "ts-alert",
+                    "when": {
+                      "store": "ui",
+                      "select": "dialogError"
+                    },
+                    "aria": {
+                      "role": "alert"
+                    },
+                    "props": {
+                      "direction": "row",
+                      "gap": "3",
+                      "align": "start"
+                    },
+                    "children": [
+                      {
+                        "id": "presets-create-form-error-lead",
+                        "part": "shadcn:text",
+                        "className": "ts-alert-lead",
+                        "props": {
+                          "text": {
+                            "$t": "console:common.alertLead"
+                          }
+                        }
+                      },
+                      {
+                        "id": "presets-create-form-error-message",
+                        "part": "shadcn:text",
+                        "props": {
+                          "variant": "inherit"
+                        },
+                        "bind": {
+                          "text": {
+                            "store": "ui",
+                            "select": "dialogError"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "preset-form-footer",
+                "part": "shadcn:stack",
+                "className": "ts-drawer-f",
+                "props": {
+                  "direction": "row",
+                  "gap": "2"
+                },
+                "children": [
+                  {
+                    "id": "preset-form-cancel",
+                    "part": "console-action-btn",
+                    "props": {
+                      "label": {
+                        "$t": "console:wizard.cancelBtn"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "close-dialog",
+                            "args": {
+                              "dialog": "createPresetOpen"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "preset-submit-btn",
+                    "part": "console-action-btn",
+                    "props": {
+                      "variant": "primary",
+                      "type": "submit"
+                    },
+                    "bind": {
+                      "disabled": {
+                        "store": "ui",
+                        "select": "dialogBusy"
+                      },
+                      "ariaBusy": {
+                        "store": "ui",
+                        "select": "dialogBusy"
+                      },
+                      "label": {
+                        "derive": "preset-form-view",
+                        "select": "submitLabel"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

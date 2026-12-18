@@ -17,6 +17,16 @@ export async function fetchPresets(params?: IPlaceParams): Promise<readonly unkn
   return unwrapArrayField(await postCommand(`${scope}/preset.list`, {}), 'presets')
 }
 
+/** Lists the plugins a preset may enable, grouped by purpose (`preset.plugins`). */
+export async function fetchPresetPlugins(params?: IPlaceParams): Promise<readonly unknown[]> {
+  const { tenant } = placeOf(params)
+  if (tenant === '') return []
+  return unwrapArrayField(
+    await postCommand(`${placePath(tenant)}/cmd/preset.plugins`, {}),
+    'groups'
+  )
+}
+
 /** Lists the shared assets of every level (`governance.list`). */
 export function fetchGovernanceAssets(params?: IPlaceParams): Promise<readonly unknown[]> {
   return listInTenant(params, 'governance.list')
@@ -68,17 +78,19 @@ export function fetchPlatformIntegrations(): Promise<unknown> {
 export default defineResource({
   operations: {
     presets: 'fetchPresets',
+    presetPlugins: 'fetchPresetPlugins',
     governance: 'fetchGovernanceAssets',
     materials: 'fetchMaterials',
     monorepoFiles: 'fetchMonorepoFiles'
   },
   io: {
     presets: { input: 'catalog-scope-query', output: 'catalog-list-result' },
+    presetPlugins: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     governance: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     materials: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     monorepoFiles: { input: 'catalog-scope-query', output: 'catalog-list-result' }
   },
-  reads: ['presets', 'governance', 'materials', 'monorepoFiles'],
+  reads: ['presets', 'presetPlugins', 'governance', 'materials', 'monorepoFiles'],
   tags: {
     presets: ['service-data'],
     materials: ['service-data']

@@ -4,19 +4,21 @@ import { useT, useSelect, useStoreInstance } from '@migaia/part-plugin-react/run
 import {
   i18n,
   useDerive_shell_view,
-  run_open_dialog,
+  run_preset_open_form,
   useStore_forms,
   useDerive_presets_audit_view,
+  useDerive_preset_form_view,
   type IState_forms,
   store_ui,
   type IState_ui,
-  run_create_preset,
-  run_close_dialog_if_ok,
+  run_preset_toggle_plugin,
   run_close_dialog,
+  run_save_preset,
+  run_close_dialog_if_ok,
   createStore_forms,
   StoreContext_forms
 } from '../wiring.ts'
-import { memo, useRef, useCallback, useEffect } from 'react'
+import { memo, useRef, useCallback, useEffect, useMemo } from 'react'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
 import { reportAppError } from '@migaia/part-runtime/shell'
@@ -31,8 +33,9 @@ import { ShadcnDialogTitle as Part_shadcn_dialog_title } from '@migaia/part-plug
 import { ShadcnDialogDescription as Part_shadcn_dialog_description } from '@migaia/part-plugin-shadcn/parts/dialog-description'
 import { ShadcnDialogHeader as Part_shadcn_dialog_header } from '@migaia/part-plugin-shadcn/parts/dialog-header'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
+import { ShadcnCheckbox as Part_shadcn_checkbox } from '@migaia/part-plugin-shadcn/parts/checkbox'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
-import { ShadcnDialogContent as Part_shadcn_dialog_content } from '@migaia/part-plugin-shadcn/parts/dialog-content'
+import { ShadcnSheetContent as Part_shadcn_sheet_content } from '@migaia/part-plugin-shadcn/parts/sheet-content'
 import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/parts/dialog'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
@@ -87,10 +90,10 @@ const Node_workspace_presets_body_ref__presets_create_btn = memo(
     const genRef_press = useRef(0)
     const store_forms = useStore_forms()
     const onPress = useCallback(
-      async (_detail?: unknown) => {
+      async (detail?: unknown) => {
         const __gen = ++genRef_press.current
         try {
-          await run_open_dialog({ dialog: 'createPresetOpen' }, { forms: store_forms })
+          await run_preset_open_form(detail, { forms: store_forms })
           if (!mountedRef.current || genRef_press.current !== __gen) return
         } catch (__unhandled) {
           if (!mountedRef.current || genRef_press.current !== __gen) return
@@ -162,6 +165,28 @@ const Node_workspace_presets_body_ref__presets_table__presets_table_h_id = memo(
 )
 
 /**
+ * Node "workspace-presets-body-ref__presets-table__presets-table-h-plugins" · part
+ * shadcn:table-head · pages/workspace-presets.json
+ */
+const Node_workspace_presets_body_ref__presets_table__presets_table_h_plugins = memo(
+  function Node_workspace_presets_body_ref__presets_table__presets_table_h_plugins() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:presets.pluginsLabel')} />
+  }
+)
+
+/**
+ * Node "workspace-presets-body-ref__presets-table__presets-table-h-origin" · part shadcn:table-head
+ * · pages/workspace-presets.json
+ */
+const Node_workspace_presets_body_ref__presets_table__presets_table_h_origin = memo(
+  function Node_workspace_presets_body_ref__presets_table__presets_table_h_origin() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:presets.colOrigin')} />
+  }
+)
+
+/**
  * Node "workspace-presets-body-ref__presets-table__presets-table-h-version" · part
  * shadcn:table-head · pages/workspace-presets.json
  */
@@ -175,6 +200,23 @@ const Node_workspace_presets_body_ref__presets_table__presets_table_h_version = 
 )
 
 /**
+ * Node "workspace-presets-body-ref__presets-table__presets-table-h-actions" · part
+ * shadcn:table-head · pages/workspace-presets.json
+ */
+const Node_workspace_presets_body_ref__presets_table__presets_table_h_actions = memo(
+  function Node_workspace_presets_body_ref__presets_table__presets_table_h_actions() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_table_head
+        align={'right'}
+        text={t('console:assets.colActions')}
+        className={'ts-actions'}
+      />
+    )
+  }
+)
+
+/**
  * Node "workspace-presets-body-ref__presets-table__presets-table-head-row" · part shadcn:table-row
  * · pages/workspace-presets.json
  */
@@ -184,7 +226,10 @@ const Node_workspace_presets_body_ref__presets_table__presets_table_head_row = m
       <Part_shadcn_table_row>
         <Node_workspace_presets_body_ref__presets_table__presets_table_h_name />
         <Node_workspace_presets_body_ref__presets_table__presets_table_h_id />
+        <Node_workspace_presets_body_ref__presets_table__presets_table_h_plugins />
+        <Node_workspace_presets_body_ref__presets_table__presets_table_h_origin />
         <Node_workspace_presets_body_ref__presets_table__presets_table_h_version />
+        <Node_workspace_presets_body_ref__presets_table__presets_table_h_actions />
       </Part_shadcn_table_row>
     )
   }
@@ -266,6 +311,38 @@ const Node_workspace_presets_body_ref__presets_table__presets_table_c_id = memo(
 )
 
 /**
+ * Node "workspace-presets-body-ref__presets-table__presets-table-c-plugins" · part
+ * shadcn:table-cell · pages/workspace-presets.json
+ */
+const Node_workspace_presets_body_ref__presets_table__presets_table_c_plugins = memo(
+  function Node_workspace_presets_body_ref__presets_table__presets_table_c_plugins(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_table_cell text={(item as any)?.['plugins'] as any} placeholder={'—'} />
+  }
+)
+
+/**
+ * Node "workspace-presets-body-ref__presets-table__presets-table-c-origin" · part shadcn:table-cell
+ * · pages/workspace-presets.json
+ */
+const Node_workspace_presets_body_ref__presets_table__presets_table_c_origin = memo(
+  function Node_workspace_presets_body_ref__presets_table__presets_table_c_origin(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_table_cell text={(item as any)?.['origin'] as any} placeholder={'—'} />
+  }
+)
+
+/**
  * Node "workspace-presets-body-ref__presets-table__presets-table-c-version-text" · part shadcn:text
  * · pages/workspace-presets.json
  */
@@ -307,6 +384,77 @@ const Node_workspace_presets_body_ref__presets_table__presets_table_c_version = 
 )
 
 /**
+ * Node "workspace-presets-body-ref__presets-table__presets-edit-btn" · part console-action-btn ·
+ * pages/workspace-presets.json
+ */
+const Node_workspace_presets_body_ref__presets_table__presets_edit_btn = memo(
+  function Node_workspace_presets_body_ref__presets_table__presets_edit_btn(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_ariaLabel = (item as any)?.['editLabel']
+    const genRef_press = useRef(0)
+    const store_forms = useStore_forms()
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_preset_open_form({ value: (item as any)?.['id'] }, { forms: store_forms })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex, store_forms]
+    )
+    if (!(item as any)?.['canEdit']) return null
+    return (
+      <Part_console_action_btn
+        size={'sm'}
+        label={t('console:gov.editBtn')}
+        ariaLabel={bind_ariaLabel}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "workspace-presets-body-ref__presets-table__presets-table-c-actions" · part
+ * shadcn:table-cell · pages/workspace-presets.json
+ */
+const Node_workspace_presets_body_ref__presets_table__presets_table_c_actions = memo(
+  function Node_workspace_presets_body_ref__presets_table__presets_table_c_actions(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell align={'right'} className={'ts-actions'}>
+        <Node_workspace_presets_body_ref__presets_table__presets_edit_btn
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
+
+/**
  * Node "workspace-presets-body-ref__presets-table__presets-table-row" · part shadcn:table-row ·
  * pages/workspace-presets.json
  */
@@ -328,7 +476,19 @@ const Node_workspace_presets_body_ref__presets_table__presets_table_row = memo(
           item={item}
           itemIndex={itemIndex}
         />
+        <Node_workspace_presets_body_ref__presets_table__presets_table_c_plugins
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_workspace_presets_body_ref__presets_table__presets_table_c_origin
+          item={item}
+          itemIndex={itemIndex}
+        />
         <Node_workspace_presets_body_ref__presets_table__presets_table_c_version
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_workspace_presets_body_ref__presets_table__presets_table_c_actions
           item={item}
           itemIndex={itemIndex}
         />
@@ -415,48 +575,48 @@ const Node_workspace_presets_body_ref__presets_empty = memo(
 )
 
 /**
- * Node "workspace-presets-body-ref__presets-create-dialog-title" · part shadcn:dialog-title ·
- * pages/workspace-presets.json
+ * Node "workspace-presets-body-ref__preset-form-drawer__preset-form-drawer-title" · part
+ * shadcn:dialog-title · pages/workspace-presets.json
  */
-const Node_workspace_presets_body_ref__presets_create_dialog_title = memo(
-  function Node_workspace_presets_body_ref__presets_create_dialog_title() {
-    const t = useT(i18n)
-    return <Part_shadcn_dialog_title text={t('console:preset.createBtn')} />
+const Node_workspace_presets_body_ref__preset_form_drawer__preset_form_drawer_title = memo(
+  function Node_workspace_presets_body_ref__preset_form_drawer__preset_form_drawer_title() {
+    const bind_text = (useDerive_preset_form_view() as any)?.['title']
+    return <Part_shadcn_dialog_title text={bind_text} />
   }
 )
 
 /**
- * Node "workspace-presets-body-ref__presets-create-dialog-description" · part
+ * Node "workspace-presets-body-ref__preset-form-drawer__preset-form-drawer-description" · part
  * shadcn:dialog-description · pages/workspace-presets.json
  */
-const Node_workspace_presets_body_ref__presets_create_dialog_description = memo(
-  function Node_workspace_presets_body_ref__presets_create_dialog_description() {
+const Node_workspace_presets_body_ref__preset_form_drawer__preset_form_drawer_description = memo(
+  function Node_workspace_presets_body_ref__preset_form_drawer__preset_form_drawer_description() {
     const t = useT(i18n)
     return <Part_shadcn_dialog_description text={t('console:presets.createDialogDesc')} />
   }
 )
 
 /**
- * Node "workspace-presets-body-ref__presets-create-dialog-header" · part shadcn:dialog-header ·
- * pages/workspace-presets.json
+ * Node "workspace-presets-body-ref__preset-form-drawer__preset-form-drawer-header" · part
+ * shadcn:dialog-header · pages/workspace-presets.json
  */
-const Node_workspace_presets_body_ref__presets_create_dialog_header = memo(
-  function Node_workspace_presets_body_ref__presets_create_dialog_header() {
+const Node_workspace_presets_body_ref__preset_form_drawer__preset_form_drawer_header = memo(
+  function Node_workspace_presets_body_ref__preset_form_drawer__preset_form_drawer_header() {
     return (
-      <Part_shadcn_dialog_header className={'ts-dialog-h'}>
-        <Node_workspace_presets_body_ref__presets_create_dialog_title />
-        <Node_workspace_presets_body_ref__presets_create_dialog_description />
+      <Part_shadcn_dialog_header className={'ts-drawer-h'}>
+        <Node_workspace_presets_body_ref__preset_form_drawer__preset_form_drawer_title />
+        <Node_workspace_presets_body_ref__preset_form_drawer__preset_form_drawer_description />
       </Part_shadcn_dialog_header>
     )
   }
 )
 
 /**
- * Node "workspace-presets-body-ref__preset-name-field" · part console-auth-field ·
- * pages/workspace-presets.json
+ * Node "workspace-presets-body-ref__preset-form-drawer__preset-name-field" · part
+ * console-auth-field · pages/workspace-presets.json
  */
-const Node_workspace_presets_body_ref__preset_name_field = memo(
-  function Node_workspace_presets_body_ref__preset_name_field() {
+const Node_workspace_presets_body_ref__preset_form_drawer__preset_name_field = memo(
+  function Node_workspace_presets_body_ref__preset_form_drawer__preset_name_field() {
     const t = useT(i18n)
     const store_forms = useStore_forms()
     const bind_value = useSelect(store_forms, sel_forms_presetName)
@@ -486,15 +646,16 @@ const Node_workspace_presets_body_ref__preset_name_field = memo(
 )
 
 /**
- * Node "workspace-presets-body-ref__preset-id-field" · part console-auth-field ·
- * pages/workspace-presets.json
+ * Node "workspace-presets-body-ref__preset-form-drawer__preset-id-field" · part console-auth-field
+ * · pages/workspace-presets.json
  */
-const Node_workspace_presets_body_ref__preset_id_field = memo(
-  function Node_workspace_presets_body_ref__preset_id_field() {
+const Node_workspace_presets_body_ref__preset_form_drawer__preset_id_field = memo(
+  function Node_workspace_presets_body_ref__preset_form_drawer__preset_id_field() {
     const t = useT(i18n)
     const store_forms = useStore_forms()
     const bind_value = useSelect(store_forms, sel_forms_presetId)
     const bind_error = useSelect(store_ui, sel_ui_dialogSlugError)
+    const bind_disabled = (useDerive_preset_form_view() as any)?.['isEdit']
     const onChange = useCallback(
       async (detail?: unknown) => {
         try {
@@ -513,6 +674,7 @@ const Node_workspace_presets_body_ref__preset_id_field = memo(
         placeholder={t('console:presets.idExample')}
         value={bind_value}
         error={bind_error}
+        disabled={bind_disabled}
         onChange={onChange}
       />
     )
@@ -520,34 +682,294 @@ const Node_workspace_presets_body_ref__preset_id_field = memo(
 )
 
 /**
- * Node "workspace-presets-body-ref__presets-create-form-error-lead" · part shadcn:text ·
+ * Node
+ * "workspace-presets-body-ref__preset-form-drawer__preset-form-plugins__preset-form-plugins-title"
+ * · part shadcn:text · pages/workspace-presets.json
+ */
+const Node_workspace_presets_body_ref__preset_form_drawer__preset_form_plugins__preset_form_plugins_title =
+  memo(
+    function Node_workspace_presets_body_ref__preset_form_drawer__preset_form_plugins__preset_form_plugins_title() {
+      const t = useT(i18n)
+      return (
+        <Part_shadcn_text
+          variant={'inherit'}
+          text={t('console:presets.pluginsLabel')}
+          className={'ts-field-label font-medium'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "workspace-presets-body-ref__preset-form-drawer__preset-form-plugins__preset-plugin-group-title"
+ * · part shadcn:text · pages/workspace-presets.json
+ */
+const Node_workspace_presets_body_ref__preset_form_drawer__preset_form_plugins__preset_plugin_group_title =
+  memo(
+    function Node_workspace_presets_body_ref__preset_form_drawer__preset_form_plugins__preset_plugin_group_title(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_text
+          variant={'inherit'}
+          text={(item as any)?.['title'] as any}
+          className={'font-semibold'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "workspace-presets-body-ref__preset-form-drawer__preset-form-plugins__preset-plugin-group-note" ·
+ * part shadcn:text · pages/workspace-presets.json
+ */
+const Node_workspace_presets_body_ref__preset_form_drawer__preset_form_plugins__preset_plugin_group_note =
+  memo(
+    function Node_workspace_presets_body_ref__preset_form_drawer__preset_form_plugins__preset_plugin_group_note(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const t = useT(i18n)
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      if (!(item as any)?.['single']) return null
+      return (
+        <Part_shadcn_text
+          variant={'inherit'}
+          text={t('console:presets.pickOne')}
+          className={'ts-help'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "workspace-presets-body-ref__preset-form-drawer__preset-form-plugins__preset-plugin-group-head" ·
+ * part shadcn:stack · pages/workspace-presets.json
+ */
+const Node_workspace_presets_body_ref__preset_form_drawer__preset_form_plugins__preset_plugin_group_head =
+  memo(
+    function Node_workspace_presets_body_ref__preset_form_drawer__preset_form_plugins__preset_plugin_group_head(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_stack
+          direction={'row'}
+          gap={'2'}
+          align={'baseline'}
+          className={'ts-check-group'}
+        >
+          <Node_workspace_presets_body_ref__preset_form_drawer__preset_form_plugins__preset_plugin_group_title
+            item={item}
+            itemIndex={itemIndex}
+          />
+          <Node_workspace_presets_body_ref__preset_form_drawer__preset_form_plugins__preset_plugin_group_note
+            item={item}
+            itemIndex={itemIndex}
+          />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node "workspace-presets-body-ref__preset-form-drawer__preset-form-plugins__preset-plugin-option"
+ * · part shadcn:checkbox · pages/workspace-presets.json
+ */
+const Node_workspace_presets_body_ref__preset_form_drawer__preset_form_plugins__preset_plugin_option =
+  memo(
+    function Node_workspace_presets_body_ref__preset_form_drawer__preset_form_plugins__preset_plugin_option(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const mountedRef = useRef(true)
+      useEffect(() => {
+        mountedRef.current = true
+        return () => {
+          mountedRef.current = false
+        }
+      }, [])
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const genRef_change = useRef(0)
+      const store_forms = useStore_forms()
+      const onChange = useCallback(
+        async (detail?: unknown) => {
+          const __gen = ++genRef_change.current
+          try {
+            await run_preset_toggle_plugin(
+              { value: (item as any)?.['id'], checked: detail },
+              { forms: store_forms }
+            )
+            if (!mountedRef.current || genRef_change.current !== __gen) return
+          } catch (__unhandled) {
+            if (!mountedRef.current || genRef_change.current !== __gen) return
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [item, itemIndex, store_forms]
+      )
+      return (
+        <Part_shadcn_checkbox
+          label={(item as any)?.['title'] as any}
+          description={(item as any)?.['description'] as any}
+          checked={(item as any)?.['checked'] as any}
+          onChange={onChange}
+        />
+      )
+    }
+  )
+
+/**
+ * Node "workspace-presets-body-ref__preset-form-drawer__preset-form-plugins__preset-plugin-options"
+ * · part shadcn:stack · pages/workspace-presets.json
+ */
+const Node_workspace_presets_body_ref__preset_form_drawer__preset_form_plugins__preset_plugin_options =
+  memo(
+    function Node_workspace_presets_body_ref__preset_form_drawer__preset_form_plugins__preset_plugin_options(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const tplRows = (item as any)?.['plugins']
+      return (
+        <Part_shadcn_stack gap={'0'}>
+          {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+            <Node_workspace_presets_body_ref__preset_form_drawer__preset_form_plugins__preset_plugin_option
+              key={String((item as any)?.['id'] ?? itemIndex)}
+              item={item}
+              itemIndex={itemIndex}
+            />
+          ))}
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node "workspace-presets-body-ref__preset-form-drawer__preset-form-plugins__preset-plugin-group" ·
+ * part shadcn:stack · pages/workspace-presets.json
+ */
+const Node_workspace_presets_body_ref__preset_form_drawer__preset_form_plugins__preset_plugin_group =
+  memo(
+    function Node_workspace_presets_body_ref__preset_form_drawer__preset_form_plugins__preset_plugin_group(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const attr_aria_label = (item as any)?.['title']
+      const attrs = useMemo(
+        () => ({ role: 'group', 'aria-label': attr_aria_label }),
+        [attr_aria_label]
+      )
+      return (
+        <Part_shadcn_stack gap={'1'} attrs={attrs}>
+          <Node_workspace_presets_body_ref__preset_form_drawer__preset_form_plugins__preset_plugin_group_head
+            item={item}
+            itemIndex={itemIndex}
+          />
+          <Node_workspace_presets_body_ref__preset_form_drawer__preset_form_plugins__preset_plugin_options
+            item={item}
+            itemIndex={itemIndex}
+          />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node "workspace-presets-body-ref__preset-form-drawer__preset-form-plugins__preset-plugin-groups"
+ * · part shadcn:stack · pages/workspace-presets.json
+ */
+const Node_workspace_presets_body_ref__preset_form_drawer__preset_form_plugins__preset_plugin_groups =
+  memo(
+    function Node_workspace_presets_body_ref__preset_form_drawer__preset_form_plugins__preset_plugin_groups() {
+      const tplRows = (useDerive_preset_form_view() as any)?.['groups']
+      return (
+        <Part_shadcn_stack gap={'4'}>
+          {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+            <Node_workspace_presets_body_ref__preset_form_drawer__preset_form_plugins__preset_plugin_group
+              key={String((item as any)?.['id'] ?? itemIndex)}
+              item={item}
+              itemIndex={itemIndex}
+            />
+          ))}
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+const ATTRS_workspace_presets_body_ref__preset_form_drawer__preset_form_plugins = {
+  'data-testid': 'preset-plugins'
+} as const
+/**
+ * Node "workspace-presets-body-ref__preset-form-drawer__preset-form-plugins" · part shadcn:stack ·
  * pages/workspace-presets.json
  */
-const Node_workspace_presets_body_ref__presets_create_form_error_lead = memo(
-  function Node_workspace_presets_body_ref__presets_create_form_error_lead() {
+const Node_workspace_presets_body_ref__preset_form_drawer__preset_form_plugins = memo(
+  function Node_workspace_presets_body_ref__preset_form_drawer__preset_form_plugins() {
+    const cond_0 = (useDerive_preset_form_view() as any)?.['hasGroups']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack
+        gap={'4'}
+        attrs={ATTRS_workspace_presets_body_ref__preset_form_drawer__preset_form_plugins}
+      >
+        <Node_workspace_presets_body_ref__preset_form_drawer__preset_form_plugins__preset_form_plugins_title />
+        <Node_workspace_presets_body_ref__preset_form_drawer__preset_form_plugins__preset_plugin_groups />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "workspace-presets-body-ref__preset-form-drawer__presets-create-form-error-lead" · part
+ * shadcn:text · pages/workspace-presets.json
+ */
+const Node_workspace_presets_body_ref__preset_form_drawer__presets_create_form_error_lead = memo(
+  function Node_workspace_presets_body_ref__preset_form_drawer__presets_create_form_error_lead() {
     const t = useT(i18n)
     return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
   }
 )
 
 /**
- * Node "workspace-presets-body-ref__presets-create-form-error-message" · part shadcn:text ·
- * pages/workspace-presets.json
+ * Node "workspace-presets-body-ref__preset-form-drawer__presets-create-form-error-message" · part
+ * shadcn:text · pages/workspace-presets.json
  */
-const Node_workspace_presets_body_ref__presets_create_form_error_message = memo(
-  function Node_workspace_presets_body_ref__presets_create_form_error_message() {
+const Node_workspace_presets_body_ref__preset_form_drawer__presets_create_form_error_message = memo(
+  function Node_workspace_presets_body_ref__preset_form_drawer__presets_create_form_error_message() {
     const bind_text = useSelect(store_ui, sel_ui_dialogError)
     return <Part_shadcn_text variant={'inherit'} text={bind_text} />
   }
 )
 
-const ATTRS_workspace_presets_body_ref__presets_create_form_error = { role: 'alert' } as const
+const ATTRS_workspace_presets_body_ref__preset_form_drawer__presets_create_form_error = {
+  role: 'alert'
+} as const
 /**
- * Node "workspace-presets-body-ref__presets-create-form-error" · part shadcn:stack ·
- * pages/workspace-presets.json
+ * Node "workspace-presets-body-ref__preset-form-drawer__presets-create-form-error" · part
+ * shadcn:stack · pages/workspace-presets.json
  */
-const Node_workspace_presets_body_ref__presets_create_form_error = memo(
-  function Node_workspace_presets_body_ref__presets_create_form_error() {
+const Node_workspace_presets_body_ref__preset_form_drawer__presets_create_form_error = memo(
+  function Node_workspace_presets_body_ref__preset_form_drawer__presets_create_form_error() {
     const cond_0 = useSelect(store_ui, sel_ui_dialogError)
     if (!cond_0) return null
     return (
@@ -555,43 +977,104 @@ const Node_workspace_presets_body_ref__presets_create_form_error = memo(
         direction={'row'}
         gap={'3'}
         align={'start'}
-        attrs={ATTRS_workspace_presets_body_ref__presets_create_form_error}
+        attrs={ATTRS_workspace_presets_body_ref__preset_form_drawer__presets_create_form_error}
         className={'ts-alert'}
       >
-        <Node_workspace_presets_body_ref__presets_create_form_error_lead />
-        <Node_workspace_presets_body_ref__presets_create_form_error_message />
+        <Node_workspace_presets_body_ref__preset_form_drawer__presets_create_form_error_lead />
+        <Node_workspace_presets_body_ref__preset_form_drawer__presets_create_form_error_message />
       </Part_shadcn_stack>
     )
   }
 )
 
 /**
- * Node "workspace-presets-body-ref__preset-submit-btn" · part console-action-btn ·
+ * Node "workspace-presets-body-ref__preset-form-drawer__preset-form-body" · part shadcn:stack ·
  * pages/workspace-presets.json
  */
-const Node_workspace_presets_body_ref__preset_submit_btn = memo(
-  function Node_workspace_presets_body_ref__preset_submit_btn() {
+const Node_workspace_presets_body_ref__preset_form_drawer__preset_form_body = memo(
+  function Node_workspace_presets_body_ref__preset_form_drawer__preset_form_body() {
+    return (
+      <Part_shadcn_stack gap={'0'} className={'ts-drawer-b'}>
+        <Node_workspace_presets_body_ref__preset_form_drawer__preset_name_field />
+        <Node_workspace_presets_body_ref__preset_form_drawer__preset_id_field />
+        <Node_workspace_presets_body_ref__preset_form_drawer__preset_form_plugins />
+        <Node_workspace_presets_body_ref__preset_form_drawer__presets_create_form_error />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "workspace-presets-body-ref__preset-form-drawer__preset-form-cancel" · part
+ * console-action-btn · pages/workspace-presets.json
+ */
+const Node_workspace_presets_body_ref__preset_form_drawer__preset_form_cancel = memo(
+  function Node_workspace_presets_body_ref__preset_form_drawer__preset_form_cancel() {
     const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const genRef_press = useRef(0)
+    const onPress = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_close_dialog({ dialog: 'createPresetOpen' })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return <Part_console_action_btn label={t('console:wizard.cancelBtn')} onPress={onPress} />
+  }
+)
+
+/**
+ * Node "workspace-presets-body-ref__preset-form-drawer__preset-submit-btn" · part
+ * console-action-btn · pages/workspace-presets.json
+ */
+const Node_workspace_presets_body_ref__preset_form_drawer__preset_submit_btn = memo(
+  function Node_workspace_presets_body_ref__preset_form_drawer__preset_submit_btn() {
     const bind_disabled = useSelect(store_ui, sel_ui_dialogBusy)
     const bind_ariaBusy = useSelect(store_ui, sel_ui_dialogBusy)
+    const bind_label = (useDerive_preset_form_view() as any)?.['submitLabel']
     return (
       <Part_console_action_btn
-        label={t('console:preset.createBtn')}
         variant={'primary'}
         type={'submit'}
         disabled={bind_disabled}
         ariaBusy={bind_ariaBusy}
+        label={bind_label}
       />
     )
   }
 )
 
 /**
- * Node "workspace-presets-body-ref__presets-create-form" · part console-form-box ·
+ * Node "workspace-presets-body-ref__preset-form-drawer__preset-form-footer" · part shadcn:stack ·
  * pages/workspace-presets.json
  */
-const Node_workspace_presets_body_ref__presets_create_form = memo(
-  function Node_workspace_presets_body_ref__presets_create_form() {
+const Node_workspace_presets_body_ref__preset_form_drawer__preset_form_footer = memo(
+  function Node_workspace_presets_body_ref__preset_form_drawer__preset_form_footer() {
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'2'} className={'ts-drawer-f'}>
+        <Node_workspace_presets_body_ref__preset_form_drawer__preset_form_cancel />
+        <Node_workspace_presets_body_ref__preset_form_drawer__preset_submit_btn />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "workspace-presets-body-ref__preset-form-drawer__presets-create-form" · part
+ * console-form-box · pages/workspace-presets.json
+ */
+const Node_workspace_presets_body_ref__preset_form_drawer__presets_create_form = memo(
+  function Node_workspace_presets_body_ref__preset_form_drawer__presets_create_form() {
     const mountedRef = useRef(true)
     useEffect(() => {
       mountedRef.current = true
@@ -605,7 +1088,7 @@ const Node_workspace_presets_body_ref__presets_create_form = memo(
       async (detail?: unknown) => {
         const __gen = ++genRef_submit.current
         try {
-          await run_create_preset(detail, { forms: store_forms })
+          await run_save_preset(detail, { forms: store_forms })
           if (!mountedRef.current || genRef_submit.current !== __gen) return
           await run_close_dialog_if_ok({ dialog: 'createPresetOpen' })
           if (!mountedRef.current || genRef_submit.current !== __gen) return
@@ -617,51 +1100,35 @@ const Node_workspace_presets_body_ref__presets_create_form = memo(
       [store_forms]
     )
     return (
-      <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
-        <Node_workspace_presets_body_ref__preset_name_field />
-        <Node_workspace_presets_body_ref__preset_id_field />
-        <Node_workspace_presets_body_ref__presets_create_form_error />
-        <Node_workspace_presets_body_ref__preset_submit_btn />
+      <Part_console_form_box className={'ts-drawer-form'} onSubmit={onSubmit}>
+        <Node_workspace_presets_body_ref__preset_form_drawer__preset_form_body />
+        <Node_workspace_presets_body_ref__preset_form_drawer__preset_form_footer />
       </Part_console_form_box>
     )
   }
 )
 
 /**
- * Node "workspace-presets-body-ref__presets-create-dialog-body" · part shadcn:stack ·
- * pages/workspace-presets.json
+ * Node "workspace-presets-body-ref__preset-form-drawer__preset-form-drawer-content" · part
+ * shadcn:sheet-content · pages/workspace-presets.json
  */
-const Node_workspace_presets_body_ref__presets_create_dialog_body = memo(
-  function Node_workspace_presets_body_ref__presets_create_dialog_body() {
+const Node_workspace_presets_body_ref__preset_form_drawer__preset_form_drawer_content = memo(
+  function Node_workspace_presets_body_ref__preset_form_drawer__preset_form_drawer_content() {
     return (
-      <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
-        <Node_workspace_presets_body_ref__presets_create_form />
-      </Part_shadcn_stack>
+      <Part_shadcn_sheet_content className={'ts-drawer'}>
+        <Node_workspace_presets_body_ref__preset_form_drawer__preset_form_drawer_header />
+        <Node_workspace_presets_body_ref__preset_form_drawer__presets_create_form />
+      </Part_shadcn_sheet_content>
     )
   }
 )
 
 /**
- * Node "workspace-presets-body-ref__presets-create-dialog-content" · part shadcn:dialog-content ·
+ * Node "workspace-presets-body-ref__preset-form-drawer" · part shadcn:dialog ·
  * pages/workspace-presets.json
  */
-const Node_workspace_presets_body_ref__presets_create_dialog_content = memo(
-  function Node_workspace_presets_body_ref__presets_create_dialog_content() {
-    return (
-      <Part_shadcn_dialog_content className={'ts-dialog'}>
-        <Node_workspace_presets_body_ref__presets_create_dialog_header />
-        <Node_workspace_presets_body_ref__presets_create_dialog_body />
-      </Part_shadcn_dialog_content>
-    )
-  }
-)
-
-/**
- * Node "workspace-presets-body-ref__presets-create-dialog" · part shadcn:dialog ·
- * pages/workspace-presets.json
- */
-const Node_workspace_presets_body_ref__presets_create_dialog = memo(
-  function Node_workspace_presets_body_ref__presets_create_dialog() {
+const Node_workspace_presets_body_ref__preset_form_drawer = memo(
+  function Node_workspace_presets_body_ref__preset_form_drawer() {
     const mountedRef = useRef(true)
     useEffect(() => {
       mountedRef.current = true
@@ -685,7 +1152,7 @@ const Node_workspace_presets_body_ref__presets_create_dialog = memo(
     if (!cond_0) return null
     return (
       <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
-        <Node_workspace_presets_body_ref__presets_create_dialog_content />
+        <Node_workspace_presets_body_ref__preset_form_drawer__preset_form_drawer_content />
       </Part_shadcn_dialog>
     )
   }
@@ -702,7 +1169,7 @@ const Node_workspace_presets_body_ref = memo(function Node_workspace_presets_bod
       <Node_workspace_presets_body_ref__presets_head />
       <Node_workspace_presets_body_ref__presets_table />
       <Node_workspace_presets_body_ref__presets_empty />
-      <Node_workspace_presets_body_ref__presets_create_dialog />
+      <Node_workspace_presets_body_ref__preset_form_drawer />
     </Part_shadcn_stack>
   )
 })

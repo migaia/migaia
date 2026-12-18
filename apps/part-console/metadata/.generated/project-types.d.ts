@@ -17,6 +17,7 @@ export type IProjectDeriveId =
   | 'agent-handoff-view'
   | 'shell-view'
   | 'data-materials-view'
+  | 'preset-form-view'
   | 'platform-catalog-view'
   | 'assets-view'
   | 'governance-view'
@@ -67,9 +68,11 @@ export type IProjectEffectId =
   | 'create-tenant'
   | 'enqueue-build'
   | 'asset-upload'
+  | 'save-preset'
   | 'gov-save-asset'
   | 'close-dialog-if-ok'
   | 'gov-open-create'
+  | 'preset-open-form'
   | 'rename-tenant'
   | 'select-tenant'
   | 'open-link-folder'
@@ -85,7 +88,6 @@ export type IProjectEffectId =
   | 'open-governance-domain'
   | 'validate-ws'
   | 'open-dialog'
-  | 'create-preset'
   | 'toggle-activity'
   | 'set-data-tab'
   | 'gov-open-edit'
@@ -126,6 +128,7 @@ export type IProjectEffectId =
   | 'hand-to-agent'
   | 'auth-accept-invite'
   | 'ws-title-change'
+  | 'preset-toggle-plugin'
   | 'auth-create-pat'
   | 'confirm-open'
   | 'validate-copy'
@@ -471,14 +474,8 @@ export type IProjectStoreState_forms = {
   readonly copyTargetTitle: string
   readonly presetId: string
   readonly presetName: string
-  readonly presetStyle: string
-  readonly presetBaseColor: string
-  readonly presetRadius: string
-  readonly presetFields: readonly {
-    readonly id: string
-    readonly key: string
-    readonly value: string
-  }[]
+  readonly presetEditing: string
+  readonly presetPlugins: readonly unknown[]
   readonly newLibraryId: string
   readonly newLibraryScope: string
   readonly materialView: string
@@ -528,6 +525,9 @@ export type IProjectResourceMap = {
   }
   readonly governance: {
     readonly presets: (
+      args?: IProjectModel_catalog_scope_query
+    ) => Promise<IProjectModel_catalog_list_result>
+    readonly presetPlugins: (
       args?: IProjectModel_catalog_scope_query
     ) => Promise<IProjectModel_catalog_list_result>
     readonly governance: (
@@ -634,6 +634,7 @@ export type IProjectUnitExports = {
   readonly 'derive:agent-handoff-view': 'computeAgentHandoffView'
   readonly 'derive:shell-view': 'computeShellView'
   readonly 'derive:data-materials-view': 'computeDataMaterialsView'
+  readonly 'derive:preset-form-view': 'computePresetFormView'
   readonly 'derive:platform-catalog-view': 'computePlatformCatalogView'
   readonly 'derive:assets-view': 'computeAssetsView'
   readonly 'derive:governance-view': 'computeGovernanceView'
@@ -655,6 +656,7 @@ export type IProjectUnitExports = {
   readonly 'resource:account': 'fetchMe' | 'fetchOutbox' | 'fetchSessions' | 'fetchPersonalTokens'
   readonly 'resource:governance':
     | 'fetchPresets'
+    | 'fetchPresetPlugins'
     | 'fetchGovernanceAssets'
     | 'fetchOrgSummary'
     | 'fetchMaterials'
@@ -704,9 +706,11 @@ export type IProjectUnitExports = {
   readonly 'effect:create-tenant': 'runCreateTenant'
   readonly 'effect:enqueue-build': 'runEnqueueBuild'
   readonly 'effect:asset-upload': 'projectAssetsBase' | 'runAssetUpload'
+  readonly 'effect:save-preset': 'runSavePreset'
   readonly 'effect:gov-save-asset': 'runGovSaveAsset'
   readonly 'effect:close-dialog-if-ok': 'runCloseDialogIfOk'
   readonly 'effect:gov-open-create': 'runGovOpenCreate'
+  readonly 'effect:preset-open-form': 'runPresetOpenForm'
   readonly 'effect:rename-tenant': 'runRenameTenant'
   readonly 'effect:select-tenant': 'runSelectTenant'
   readonly 'effect:open-link-folder': 'runOpenLinkFolder'
@@ -722,7 +726,6 @@ export type IProjectUnitExports = {
   readonly 'effect:open-governance-domain': 'runOpenGovernanceDomain'
   readonly 'effect:validate-ws': 'runValidateWs'
   readonly 'effect:open-dialog': 'runOpenDialog'
-  readonly 'effect:create-preset': 'runCreatePreset'
   readonly 'effect:toggle-activity': 'runToggleActivity'
   readonly 'effect:set-data-tab': 'runSetDataTab'
   readonly 'effect:gov-open-edit': 'runGovOpenEdit'
@@ -763,6 +766,7 @@ export type IProjectUnitExports = {
   readonly 'effect:hand-to-agent': 'runHandToAgent'
   readonly 'effect:auth-accept-invite': 'runAuthAcceptInvite'
   readonly 'effect:ws-title-change': 'runWsTitleChange'
+  readonly 'effect:preset-toggle-plugin': 'runPresetTogglePlugin'
   readonly 'effect:auth-create-pat': 'runAuthCreatePat'
   readonly 'effect:confirm-open': 'runConfirmOpen'
   readonly 'effect:validate-copy': 'runValidateCopy'
@@ -793,6 +797,7 @@ export type IProjectUnitExports = {
   readonly 'model:action-result': never
   readonly 'helper:map-inspector': 'buildMapInspector'
   readonly 'helper:error-messages': 'ServiceCode' | 'localizeCatalogError'
+  readonly 'helper:gov-field-labels': 'govFieldLabel'
   readonly 'helper:reader-keys': 'TENANT_READER_KEYS' | 'PROFILE_READER_KEYS'
   readonly 'helper:map-graph': 'parseProjectGraphWithMeta' | 'parseProjectGraph'
   readonly 'helper:client-sync-fetch': 'checkWorkspace' | 'refreshProjectScope'
@@ -856,6 +861,7 @@ export type IProjectUnitExports = {
     | 'aliasRowErrors'
     | 'registryRowErrors'
     | 'gitRowErrors'
+  readonly 'helper:preset-plugins': 'pluginGroupsOf' | 'pluginText' | 'pluginLine' | 'withPlugin'
   readonly 'helper:workspace-rows':
     | 'buildWorkspaceRows'
     | 'buildDeletedWorkspaceRows'
@@ -900,7 +906,7 @@ export type IProjectUnitExports = {
   readonly 'helper:theme-palette': 'themePalette'
   readonly 'helper:project-shelf': 'ProjectShelf'
   readonly 'helper:map-inspector-fields': 'resolveNodeLocation' | 'buildMapDepthOptions'
-  readonly 'helper:scope-paths': 'presetScopePath' | 'scopePagePath'
+  readonly 'helper:scope-paths': 'presetScopePath' | 'scopePagePath' | 'kindPagePath'
   readonly 'helper:scaffold-payload': 'scaffoldPayload' | 'monorepoPayload'
   readonly 'helper:account-rules': 'passwordLengthError' | 'deviceName' | 'accountUser'
   readonly 'helper:error-keys-account': 'ACCOUNT_ERROR_KEYS'
@@ -948,6 +954,7 @@ export type IProjectUnitExports = {
   readonly 'style:shadcn:header-bar': never
   readonly 'style:shadcn:token-swatch': never
   readonly 'style:shadcn:page-links': never
+  readonly 'style:shadcn:check-item': never
   readonly 'style:shadcn:panel': never
   readonly 'style:shadcn:sign-in': never
   readonly 'style:shadcn:table': never
@@ -1442,6 +1449,18 @@ export type IProjectEffectContextMap = {
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
   }
+  readonly 'save-preset': {
+    readonly detail: IProjectModel_console_action_input
+    readonly stores: {
+      readonly session: IStoreHandle<IProjectStoreState_session>
+      readonly forms: IStoreHandle<IProjectStoreState_forms>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+    }
+    readonly resources: { readonly catalog: IProjectResourceMap['catalog'] }
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
   readonly 'gov-save-asset': {
     readonly detail: unknown
     readonly stores: {
@@ -1468,6 +1487,18 @@ export type IProjectEffectContextMap = {
   readonly 'gov-open-create': {
     readonly detail: unknown
     readonly stores: { readonly ui: IStoreHandle<IProjectStoreState_ui> }
+    readonly resources: {}
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
+  readonly 'preset-open-form': {
+    readonly detail: unknown
+    readonly stores: {
+      readonly catalog: IStoreHandle<IProjectStoreState_catalog>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+      readonly forms: IStoreHandle<IProjectStoreState_forms>
+    }
     readonly resources: {}
     readonly features?: {}
     readonly raise: IErrorRaiser<string>
@@ -1626,18 +1657,6 @@ export type IProjectEffectContextMap = {
       readonly forms: IStoreHandle<IProjectStoreState_forms>
     }
     readonly resources: {}
-    readonly features?: {}
-    readonly raise: IErrorRaiser<string>
-    readonly signal?: AbortSignal
-  }
-  readonly 'create-preset': {
-    readonly detail: IProjectModel_console_action_input
-    readonly stores: {
-      readonly session: IStoreHandle<IProjectStoreState_session>
-      readonly forms: IStoreHandle<IProjectStoreState_forms>
-      readonly ui: IStoreHandle<IProjectStoreState_ui>
-    }
-    readonly resources: { readonly catalog: IProjectResourceMap['catalog'] }
     readonly features?: {}
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
@@ -2036,6 +2055,17 @@ export type IProjectEffectContextMap = {
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
   }
+  readonly 'preset-toggle-plugin': {
+    readonly detail: unknown
+    readonly stores: {
+      readonly forms: IStoreHandle<IProjectStoreState_forms>
+      readonly catalog: IStoreHandle<IProjectStoreState_catalog>
+    }
+    readonly resources: {}
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
   readonly 'auth-create-pat': {
     readonly detail: IProjectModel_auth_action_input
     readonly stores: {
@@ -2192,6 +2222,11 @@ export type IProjectDeriveDepsMap = {
   readonly 'data-materials-view': {
     readonly session: IProjectStoreState_session
     readonly ui: IProjectStoreState_ui
+    readonly catalog: IProjectStoreState_catalog
+  }
+  readonly 'preset-form-view': {
+    readonly session: IProjectStoreState_session
+    readonly forms: IProjectStoreState_forms
     readonly catalog: IProjectStoreState_catalog
   }
   readonly 'platform-catalog-view': {

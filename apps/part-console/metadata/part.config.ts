@@ -71,6 +71,12 @@ export default defineProjectConfig({
         skipOnErrorResult: true
       },
       {
+        resource: 'governance.presetPlugins',
+        store: 'catalog',
+        field: 'presetPluginGroups',
+        skipOnErrorResult: true
+      },
+      {
         resource: 'governance.governance',
         store: 'catalog',
         field: 'governance',

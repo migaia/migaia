@@ -39,6 +39,7 @@ import {
 } from '../../metadata/resources/account.ts'
 import {
   fetchPresets as op_governance_presets,
+  fetchPresetPlugins as op_governance_presetPlugins,
   fetchGovernanceAssets as op_governance_governance,
   fetchMaterials as op_governance_materials,
   fetchMonorepoFiles as op_governance_monorepoFiles
@@ -87,6 +88,7 @@ import { computeProjectMapView as compute_project_map_view } from '../../metadat
 import { computeMaterialsIntegrationsView as compute_materials_integrations_view } from '../../metadata/derives/materials-integrations-view.ts'
 import { computeInvitesView as compute_invites_view } from '../../metadata/derives/invites-view.ts'
 import { computeAgentHandoffView as compute_agent_handoff_view } from '../../metadata/derives/agent-handoff-view.ts'
+import { computePresetFormView as compute_preset_form_view } from '../../metadata/derives/preset-form-view.ts'
 import { computePlatformCatalogView as compute_platform_catalog_view } from '../../metadata/derives/platform-catalog-view.ts'
 import { computeGovernanceView as compute_governance_view } from '../../metadata/derives/governance-view.ts'
 import { computeNewProjectDraft as compute_new_project_draft } from '../../metadata/derives/new-project-draft.ts'
@@ -140,9 +142,11 @@ import { runOpenEditRole as effect_open_edit_role } from '../../metadata/effects
 import { runToggleRailDomain as effect_toggle_rail_domain } from '../../metadata/effects/toggle-rail-domain.ts'
 import { runCreateTenant as effect_create_tenant } from '../../metadata/effects/create-tenant.ts'
 import { runAssetUpload as effect_asset_upload } from '../../metadata/effects/asset-upload.ts'
+import { runSavePreset as effect_save_preset } from '../../metadata/effects/save-preset.ts'
 import { runGovSaveAsset as effect_gov_save_asset } from '../../metadata/effects/gov-save-asset.ts'
 import { runCloseDialogIfOk as effect_close_dialog_if_ok } from '../../metadata/effects/close-dialog-if-ok.ts'
 import { runGovOpenCreate as effect_gov_open_create } from '../../metadata/effects/gov-open-create.ts'
+import { runPresetOpenForm as effect_preset_open_form } from '../../metadata/effects/preset-open-form.ts'
 import { runCopyTokenName as effect_copy_token_name } from '../../metadata/effects/copy-token-name.ts'
 import { runSetLocale as effect_set_locale } from '../../metadata/effects/set-locale.ts'
 import { runCloseMenus as effect_close_menus } from '../../metadata/effects/close-menus.ts'
@@ -150,7 +154,6 @@ import { runRestoreWorkspace as effect_restore_workspace } from '../../metadata/
 import { runDeleteWorkspace as effect_delete_workspace } from '../../metadata/effects/delete-workspace.ts'
 import { runOpenGovernanceDomain as effect_open_governance_domain } from '../../metadata/effects/open-governance-domain.ts'
 import { runValidateWs as effect_validate_ws } from '../../metadata/effects/validate-ws.ts'
-import { runCreatePreset as effect_create_preset } from '../../metadata/effects/create-preset.ts'
 import { runGovOpenEdit as effect_gov_open_edit } from '../../metadata/effects/gov-open-edit.ts'
 import { runToggleMenu as effect_toggle_menu } from '../../metadata/effects/toggle-menu.ts'
 import { runOpenEditGrant as effect_open_edit_grant } from '../../metadata/effects/open-edit-grant.ts'
@@ -181,6 +184,7 @@ import { runDeleteTenant as effect_delete_tenant } from '../../metadata/effects/
 import { runConfirmSyncGovernance as effect_confirm_sync_governance } from '../../metadata/effects/confirm-sync-governance.ts'
 import { runHandToAgent as effect_hand_to_agent } from '../../metadata/effects/hand-to-agent.ts'
 import { runWsTitleChange as effect_ws_title_change } from '../../metadata/effects/ws-title-change.ts'
+import { runPresetTogglePlugin as effect_preset_toggle_plugin } from '../../metadata/effects/preset-toggle-plugin.ts'
 import { runAuthCreatePat as effect_auth_create_pat } from '../../metadata/effects/auth-create-pat.ts'
 import { runValidateCopy as effect_validate_copy } from '../../metadata/effects/validate-copy.ts'
 import { runNavigateDemo as effect_navigate_demo } from '../../metadata/effects/navigate-demo.ts'
@@ -281,6 +285,9 @@ export const read_governance_presets = new ResourceRead('governance.presets', (o
   callReadOp(op_governance_presets, opCtx)
 )
 registerResourceTags(read_governance_presets, ['service-data'])
+export const read_governance_presetPlugins = new ResourceRead('governance.presetPlugins', (opCtx) =>
+  callReadOp(op_governance_presetPlugins, opCtx)
+)
 export const read_governance_governance = new ResourceRead('governance.governance', (opCtx) =>
   callReadOp(op_governance_governance, opCtx)
 )
@@ -293,11 +300,13 @@ export const read_governance_monorepoFiles = new ResourceRead('governance.monore
 )
 export const resource_governance = {
   presets: () => callReadOp(op_governance_presets, createOpContext()),
+  presetPlugins: () => callReadOp(op_governance_presetPlugins, createOpContext()),
   governance: () => callReadOp(op_governance_governance, createOpContext()),
   materials: () => callReadOp(op_governance_materials, createOpContext()),
   monorepoFiles: () => callReadOp(op_governance_monorepoFiles, createOpContext()),
   abort: async () => {
     read_governance_presets.abort()
+    read_governance_presetPlugins.abort()
     read_governance_governance.abort()
     read_governance_materials.abort()
     read_governance_monorepoFiles.abort()
@@ -823,6 +832,27 @@ export function useDerive_agent_handoff_view(params?: Readonly<Record<string, un
           )
         : (compute_agent_handoff_view as any)({ session: read_session, ui: read_ui }, params),
     [read_session, read_ui, params]
+  )
+}
+const sharedDerive_preset_form_view = new SharedDeriveResult()
+export function useDerive_preset_form_view(params?: Readonly<Record<string, unknown>>) {
+  const read_session = useSelect(store_session, selectIdentity)
+  const ctxStore_forms = useStore_forms()
+  const read_forms = useSelect(ctxStore_forms, selectIdentity)
+  const read_catalog = useSelect(store_catalog, selectIdentity)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_preset_form_view.read(
+            [read_session, read_forms, read_catalog],
+            { session: read_session, forms: read_forms, catalog: read_catalog },
+            compute_preset_form_view as any
+          )
+        : (compute_preset_form_view as any)(
+            { session: read_session, forms: read_forms, catalog: read_catalog },
+            params
+          ),
+    [read_session, read_forms, read_catalog, params]
   )
 }
 const sharedDerive_platform_catalog_view = new SharedDeriveResult()
@@ -1863,6 +1893,19 @@ export const run_asset_upload = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
+export const run_save_preset = (
+  detail: unknown,
+  scoped: { readonly forms: Store<IState_forms> },
+  signal?: AbortSignal
+) => {
+  return effect_save_preset({
+    detail: detail as never,
+    stores: { session: store_session, forms: scoped['forms'], ui: store_ui },
+    resources: { catalog: resource_catalog } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
 export const run_gov_save_asset = (detail?: unknown, signal?: AbortSignal) => {
   return effect_gov_save_asset({
     detail: detail as never,
@@ -1885,6 +1928,19 @@ export const run_gov_open_create = (detail?: unknown, signal?: AbortSignal) => {
   return effect_gov_open_create({
     detail: detail as never,
     stores: { ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_preset_open_form = (
+  detail: unknown,
+  scoped: { readonly forms: Store<IState_forms> },
+  signal?: AbortSignal
+) => {
+  return effect_preset_open_form({
+    detail: detail as never,
+    stores: { catalog: store_catalog, ui: store_ui, forms: scoped['forms'] },
     resources: {} as never,
     raise: raiseAppError,
     signal
@@ -1953,19 +2009,6 @@ export const run_validate_ws = (
     detail: detail as never,
     stores: { session: store_session, forms: scoped['forms'], ui: store_ui },
     resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_create_preset = (
-  detail: unknown,
-  scoped: { readonly forms: Store<IState_forms> },
-  signal?: AbortSignal
-) => {
-  return effect_create_preset({
-    detail: detail as never,
-    stores: { session: store_session, forms: scoped['forms'], ui: store_ui },
-    resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal
   })
@@ -2243,6 +2286,19 @@ export const run_ws_title_change = (
   return effect_ws_title_change({
     detail: detail as never,
     stores: { ui: store_ui, forms: scoped['forms'] },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_preset_toggle_plugin = (
+  detail: unknown,
+  scoped: { readonly forms: Store<IState_forms> },
+  signal?: AbortSignal
+) => {
+  return effect_preset_toggle_plugin({
+    detail: detail as never,
+    stores: { forms: scoped['forms'], catalog: store_catalog },
     resources: {} as never,
     raise: raiseAppError,
     signal

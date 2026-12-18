@@ -9,6 +9,7 @@ import {
   read_organization_members,
   read_organization_invites,
   read_governance_presets,
+  read_governance_presetPlugins,
   read_governance_governance,
   read_governance_materials,
   read_governance_monorepoFiles,
@@ -76,6 +77,10 @@ export function bootApp(): void {
   mirrorResourceRead(store_catalog, read_governance_presets, {
     field: 'presets',
     statusField: 'presetsStatus',
+    skipOnErrorResult: true
+  })
+  mirrorResourceRead(store_catalog, read_governance_presetPlugins, {
+    field: 'presetPluginGroups',
     skipOnErrorResult: true
   })
   mirrorResourceRead(store_catalog, read_governance_governance, {
@@ -162,6 +167,7 @@ export function bootApp(): void {
       },
       governance: {
         presets: read_governance_presets,
+        presetPlugins: read_governance_presetPlugins,
         governance: read_governance_governance,
         materials: read_governance_materials,
         monorepoFiles: read_governance_monorepoFiles

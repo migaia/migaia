@@ -254,19 +254,20 @@ describe('console page heads, empty states and alerts', () => {
     }
   })
 
-  it('compose dialogs from shadcn dialog parts with a ts-dialog header, a description and a body', () => {
-    /** Dialogs found in metadata. */
+  it('compose dialogs and drawers with a header, a description and a body', () => {
+    /** Dialogs found in metadata; a form drawer is a dialog whose panel is a sheet. */
     const dialogs = nodesOfPart('shadcn:dialog')
     expect(dialogs.length).toBeGreaterThanOrEqual(19)
     for (const dialog of dialogs) {
       /** Dialog panel. */
       const content = dialog.children?.[0]
+      /** Whether the panel is a right drawer. */
+      const drawer = content?.part === 'shadcn:sheet-content'
       /** Header holding the title and optional description. */
       const header = content?.children?.[0]
       expect([
         dialog.id,
         dialog.on?.openChange !== undefined,
-        content?.part,
         // A dialog may widen itself with utilities after the shared class.
         content?.className?.split(' ')[0],
         content?.children?.map((child) => [child.part, child.className]),
@@ -275,15 +276,24 @@ describe('console page heads, empty states and alerts', () => {
       ]).toEqual([
         dialog.id,
         true,
-        'shadcn:dialog-content',
-        'ts-dialog',
-        [
-          ['shadcn:dialog-header', 'ts-dialog-h'],
-          ['shadcn:stack', 'ts-dialog-b']
-        ],
+        drawer ? 'ts-drawer' : 'ts-dialog',
+        drawer
+          ? [
+              ['shadcn:dialog-header', 'ts-drawer-h'],
+              ['console-form-box', 'ts-drawer-form']
+            ]
+          : [
+              ['shadcn:dialog-header', 'ts-dialog-h'],
+              ['shadcn:stack', 'ts-dialog-b']
+            ],
         'shadcn:dialog-title',
         ['shadcn:dialog-description']
       ])
+      if (drawer)
+        expect(content?.children?.[1]?.children?.map((child) => child.className)).toEqual([
+          'ts-drawer-b',
+          'ts-drawer-f'
+        ])
     }
   })
 

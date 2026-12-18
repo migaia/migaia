@@ -6,6 +6,7 @@ import { navigateTo } from '../helpers/nav.ts'
 import { buildScopeNav, shownMaterialsPath } from '../helpers/scope-nav.ts'
 import { buildShellCrumbs } from '../helpers/shell-crumbs.ts'
 import { buildDomainNavItems } from '../helpers/shell-nav-helpers.ts'
+import { kindPagePath } from '../helpers/scope-paths.ts'
 import { parseMe, resolveTenantLabel } from '../helpers/shell-parse.ts'
 import { tConsole } from '../messages/console.ts'
 
@@ -92,6 +93,7 @@ export function computeShellNavView(stores: {
   const domainNavItems = buildDomainNavItems(
     {
       governanceHref: materialsPath,
+      presetsHref: kindPagePath(tenant, workspace, 'preset'),
       onGovernance: materialsPath !== '',
       domain: String(u.assetDomain ?? ''),
       kind: String(u.assetKindFilter ?? '')

@@ -287,6 +287,6 @@ describe('ship confirm', () => {
     })
     expect(catalog.calls[0]?.payload).not.toHaveProperty('fallbackVersion')
     expect(ui.get().govShipOpen).toBe(false)
-    expect(session.get().statusMessage).toBe('资产已发布新版本: 1.0.1（生产）')
+    expect(session.get().statusMessage).toBe('物料已发布新版本: 1.0.1（生产）')
   })
 })

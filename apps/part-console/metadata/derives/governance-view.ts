@@ -75,7 +75,8 @@ export function computeGovernanceView(stores: {
     workspace: workspaceRecords,
     project: projectRecords
   })
-  const domainKinds = listAssetKindsByDomain(activeDomain)
+  /** Kinds managed here; presets have their own page. */
+  const domainKinds = listAssetKindsByDomain(activeDomain).filter((k) => k !== 'preset')
   const visibleAssets = allResolved
     .filter(
       (entry) =>

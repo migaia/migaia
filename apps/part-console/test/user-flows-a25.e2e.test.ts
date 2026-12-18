@@ -240,7 +240,7 @@ describe('Addendum 25 §1 Console user flows (UI-driven Chromium E2E)', () => {
     await page.locator('[data-testid="project-copy-toggle-btn"]').click()
     await page.locator('[data-field-id="copy-proj-title"]').waitFor({ state: 'visible' })
     expect(await page.locator('[aria-label="目标组织"]').isVisible()).toBe(true)
-    expect(await page.locator('[aria-label="目标工作区"]').isVisible()).toBe(true)
+    expect(await page.locator('[aria-label="目标工作空间"]').isVisible()).toBe(true)
     const prefilledTitle = await page.locator('[data-field-id="copy-proj-title"]').inputValue()
     const prefilledSlug = await page.locator('[data-field-id="copy-proj-slug"]').inputValue()
     expect(prefilledTitle).toContain('副本')

@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest'
 import { computeGovernanceView } from '../metadata/derives/governance-view.ts'
 import { computePresetFormView } from '../metadata/derives/preset-form-view.ts'
 import { computePresetsAuditView } from '../metadata/derives/presets-audit-view.ts'
+import { computeWorkspaceWizardView } from '../metadata/derives/workspace-wizard-view.ts'
 import { runOpenGovernanceKind } from '../metadata/effects/open-governance-kind.ts'
 import { runPresetOpenForm } from '../metadata/effects/preset-open-form.ts'
 import { runPresetTogglePlugin } from '../metadata/effects/preset-toggle-plugin.ts'
@@ -187,6 +188,19 @@ describe('preset form', () => {
     const parts = nodesOf(rootOf('presets-body')).map((node) => node.part)
     expect(parts).toContain('shadcn:sheet-content')
     expect(parts).not.toContain('shadcn:dialog-content')
+  })
+})
+
+describe('preset cards of a new project', () => {
+  it('say which plugins the project will get', () => {
+    const view = computeWorkspaceWizardView({
+      session: { locale: 'zh' },
+      ui: {},
+      catalog: { presets: PRESETS, presetPluginGroups: GROUPS }
+    })
+    const cards = new Map(view.presetCards.map((card) => [card.id, card.description]))
+    expect(cards.get('shop-brand')).toBe('乙、动效、gone-plugin')
+    expect(cards.get('org-brand')).toBe('基础插件')
   })
 })
 

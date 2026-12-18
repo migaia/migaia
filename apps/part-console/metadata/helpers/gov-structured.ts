@@ -5,6 +5,7 @@
  */
 import { defineHelper } from '@migaia/part-host'
 import { contractRowsOf } from './gov-contract-rows.ts'
+import { CONSOLE_DEFAULT_LOCALE } from './preferences.ts'
 import { isJsonMaterialKind, type IGovListDraft } from './gov-json-draft.ts'
 
 /** One theme token row: the token and its value in the dark and light themes. */
@@ -70,13 +71,14 @@ function messageRowsOf(locales: Readonly<Record<string, unknown>>) {
 
 /**
  * Structured model of a draft. `meta` is the extracted metadata (empty before the draft is read);
- * `draftKind` names the kind while `meta` has none; `listDraft` is the text typed into a list
- * cell.
+ * `draftKind` names the kind while `meta` has none; `listDraft` is the text typed into a list cell;
+ * field names are in `locale`.
  */
 export function buildGovStructuredModel(
   meta: Readonly<Record<string, unknown>>,
   draftKind: string,
-  listDraft?: IGovListDraft
+  listDraft?: IGovListDraft,
+  locale: string = CONSOLE_DEFAULT_LOCALE
 ) {
   /** Kind the views follow. */
   const kind = typeof meta.kind === 'string' ? meta.kind : draftKind
@@ -98,7 +100,7 @@ export function buildGovStructuredModel(
       code,
       message
     })),
-    contractRows: contractRowsOf(meta, isJsonMaterialKind(draftKind), listDraft)
+    contractRows: contractRowsOf(meta, isJsonMaterialKind(draftKind), listDraft, locale)
   }
 }
 

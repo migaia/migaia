@@ -32,14 +32,6 @@ export function collectGovernanceRecords(
   place: IGovernancePlace = {}
 ) {
   const orgRecords: IScopedAssetRecord[] = []
-  for (const p of asRecords(catalog.presets)) {
-    const id = typeof p.id === 'string' ? p.id : ''
-    if (id === '') continue
-    const name = typeof p.name === 'string' && p.name !== '' ? p.name : id
-    const version =
-      typeof p.version === 'string' && p.version.trim() !== '' ? p.version.trim() : '—'
-    orgRecords.push({ id, kind: 'preset', name, version, digest: `preset:${id}` })
-  }
   const workspaceRecords: IScopedAssetRecord[] = []
   for (const m of asRecords(catalog.materials)) {
     const id = typeof m.id === 'string' ? m.id : ''

@@ -43,7 +43,7 @@
       "path": "stores/catalog.ts",
       "loc": {
         "file": "apps/part-console/metadata/stores/catalog.ts",
-        "line": 50,
+        "line": 52,
         "column": 16
       },
       "origin": "project"
@@ -55,7 +55,7 @@
       "path": "derives/workspace-wizard-view.ts",
       "loc": {
         "file": "apps/part-console/metadata/derives/workspace-wizard-view.ts",
-        "line": 44,
+        "line": 45,
         "column": 8
       },
       "origin": "project",
@@ -68,7 +68,7 @@
       "path": "derives/shell-nav-view.ts",
       "loc": {
         "file": "apps/part-console/metadata/derives/shell-nav-view.ts",
-        "line": 13,
+        "line": 14,
         "column": 8
       },
       "origin": "project",
@@ -231,6 +231,19 @@
       "material": "computeDataMaterialsView"
     },
     {
+      "key": "derive:preset-form-view",
+      "kind": "derive",
+      "id": "preset-form-view",
+      "path": "derives/preset-form-view.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/derives/preset-form-view.ts",
+        "line": 21,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "computePresetFormView"
+    },
+    {
       "key": "derive:platform-catalog-view",
       "kind": "derive",
       "id": "platform-catalog-view",
@@ -341,7 +354,7 @@
       "path": "derives/presets-audit-view.ts",
       "loc": {
         "file": "apps/part-console/metadata/derives/presets-audit-view.ts",
-        "line": 13,
+        "line": 38,
         "column": 8
       },
       "origin": "project",
@@ -354,7 +367,7 @@
       "path": "derives/governance-editor-view.ts",
       "loc": {
         "file": "apps/part-console/metadata/derives/governance-editor-view.ts",
-        "line": 14,
+        "line": 20,
         "column": 8
       },
       "origin": "project",
@@ -519,7 +532,7 @@
       "path": "resources/governance.ts",
       "loc": {
         "file": "apps/part-console/metadata/resources/governance.ts",
-        "line": 68,
+        "line": 78,
         "column": 16
       },
       "origin": "project"
@@ -530,6 +543,15 @@
       "id": "governance#presets",
       "path": "resources/governance.ts",
       "material": "fetchPresets",
+      "origin": "project",
+      "opKind": "read"
+    },
+    {
+      "key": "resource:governance#presetPlugins",
+      "kind": "resource-op",
+      "id": "governance#presetPlugins",
+      "path": "resources/governance.ts",
+      "material": "fetchPresetPlugins",
       "origin": "project",
       "opKind": "read"
     },
@@ -1109,6 +1131,19 @@
       "material": "runAssetUpload"
     },
     {
+      "key": "effect:save-preset",
+      "kind": "effect",
+      "id": "save-preset",
+      "path": "effects/save-preset.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/effects/save-preset.ts",
+        "line": 34,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "runSavePreset"
+    },
+    {
       "key": "effect:gov-save-asset",
       "kind": "effect",
       "id": "gov-save-asset",
@@ -1146,6 +1181,19 @@
       },
       "origin": "project",
       "material": "runGovOpenCreate"
+    },
+    {
+      "key": "effect:preset-open-form",
+      "kind": "effect",
+      "id": "preset-open-form",
+      "path": "effects/preset-open-form.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/effects/preset-open-form.ts",
+        "line": 29,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "runPresetOpenForm"
     },
     {
       "key": "effect:rename-tenant",
@@ -1341,19 +1389,6 @@
       },
       "origin": "project",
       "material": "runOpenDialog"
-    },
-    {
-      "key": "effect:create-preset",
-      "kind": "effect",
-      "id": "create-preset",
-      "path": "effects/create-preset.ts",
-      "loc": {
-        "file": "apps/part-console/metadata/effects/create-preset.ts",
-        "line": 34,
-        "column": 8
-      },
-      "origin": "project",
-      "material": "runCreatePreset"
     },
     {
       "key": "effect:toggle-activity",
@@ -1661,7 +1696,7 @@
       "path": "effects/open-governance-kind.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/open-governance-kind.ts",
-        "line": 19,
+        "line": 20,
         "column": 8
       },
       "origin": "project",
@@ -1874,6 +1909,19 @@
       },
       "origin": "project",
       "material": "runWsTitleChange"
+    },
+    {
+      "key": "effect:preset-toggle-plugin",
+      "kind": "effect",
+      "id": "preset-toggle-plugin",
+      "path": "effects/preset-toggle-plugin.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/effects/preset-toggle-plugin.ts",
+        "line": 15,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "runPresetTogglePlugin"
     },
     {
       "key": "effect:auth-create-pat",
@@ -2244,6 +2292,18 @@
       "origin": "project"
     },
     {
+      "key": "helper:gov-field-labels",
+      "kind": "helper",
+      "id": "gov-field-labels",
+      "path": "helpers/gov-field-labels.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/helpers/gov-field-labels.ts",
+        "line": 40,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
       "key": "helper:reader-keys",
       "kind": "helper",
       "id": "reader-keys",
@@ -2310,7 +2370,7 @@
       "path": "helpers/gov-contract-rows.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/gov-contract-rows.ts",
-        "line": 69,
+        "line": 76,
         "column": 16
       },
       "origin": "project"
@@ -2346,7 +2406,7 @@
       "path": "helpers/gov-json-draft.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/gov-json-draft.ts",
-        "line": 99,
+        "line": 98,
         "column": 16
       },
       "origin": "project"
@@ -2358,7 +2418,7 @@
       "path": "helpers/gov-records.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/gov-records.ts",
-        "line": 84,
+        "line": 76,
         "column": 16
       },
       "origin": "project"
@@ -2370,7 +2430,7 @@
       "path": "helpers/gov-overrides.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/gov-overrides.ts",
-        "line": 79,
+        "line": 80,
         "column": 16
       },
       "origin": "project"
@@ -2394,7 +2454,7 @@
       "path": "helpers/shell-nav-helpers.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/shell-nav-helpers.ts",
-        "line": 85,
+        "line": 87,
         "column": 16
       },
       "origin": "project"
@@ -2514,7 +2574,7 @@
       "path": "helpers/client-sync-route.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/client-sync-route.ts",
-        "line": 92,
+        "line": 94,
         "column": 16
       },
       "origin": "project"
@@ -2611,6 +2671,18 @@
       "loc": {
         "file": "apps/part-console/metadata/helpers/wizard-rows.ts",
         "line": 85,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "helper:preset-plugins",
+      "kind": "helper",
+      "id": "preset-plugins",
+      "path": "helpers/preset-plugins.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/helpers/preset-plugins.ts",
+        "line": 83,
         "column": 16
       },
       "origin": "project"
@@ -2814,7 +2886,7 @@
       "path": "helpers/gov-structured.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/gov-structured.ts",
-        "line": 105,
+        "line": 107,
         "column": 16
       },
       "origin": "project"
@@ -2862,7 +2934,7 @@
       "path": "helpers/scope-paths.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/scope-paths.ts",
-        "line": 24,
+        "line": 32,
         "column": 16
       },
       "origin": "project"
@@ -3401,6 +3473,27 @@
       "source": "shadcn"
     },
     {
+      "key": "style:shadcn:check-item",
+      "kind": "style",
+      "id": "shadcn:check-item",
+      "title": {
+        "zh": "带说明的勾选项",
+        "en": "Checkbox with a description"
+      },
+      "description": {
+        "zh": "带说明的勾选项：名称下面一行小字说明用途，点整行都能勾选，选中时底色变浅。",
+        "en": "A `shadcn:checkbox` with a description: the purpose sits under the name, the whole row toggles it, and a checked row is tinted."
+      },
+      "path": "plugins/shadcn/./src/styles/check-item.ts",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/styles/check-item.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
       "key": "style:shadcn:panel",
       "kind": "style",
       "id": "shadcn:panel",
@@ -3801,8 +3894,8 @@
         "en": "Drawer"
       },
       "description": {
-        "zh": "右侧抽屉：靠右边的面板，放新建或编辑表单。头部和底部固定，只有中间滚动；窗口窄于 768px 时占满屏幕。",
-        "en": "Right drawer: a `shadcn:sheet-content` on the right edge holding a create or edit form. The header and footer stay in place; only the body scrolls. Below 768px it fills the screen."
+        "zh": "右侧抽屉：靠右边的面板，放新建或编辑表单。头部和底部固定，只有中间滚动；内容多的表单有更宽的一档；窗口窄于 768px 时占满屏幕。",
+        "en": "Right drawer: a `shadcn:sheet-content` on the right edge holding a create or edit form. The header and footer stay in place; only the body scrolls. `ts-drawer-form` is the form around body and footer, so the footer holds its submit button; `ts-drawer-lg` is wider. Below 768px it fills the screen."
       },
       "path": "plugins/shadcn/./src/styles/drawer-panel.ts",
       "loc": {
@@ -6094,7 +6187,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/checkbox/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/checkbox/index.tsx",
-        "line": 47,
+        "line": 56,
         "column": 8
       },
       "origin": "plugin",
@@ -6103,6 +6196,7 @@
       "propSpec": {
         "checked": "boolean",
         "label": "string",
+        "description": "string",
         "disabled": "boolean",
         "testId": "string"
       }
@@ -13282,6 +13376,126 @@
       }
     },
     {
+      "key": "fragment:preset-form-plugins",
+      "kind": "fragment",
+      "id": "preset-form-plugins",
+      "path": "fragments/preset-form-plugins.json",
+      "loc": {
+        "file": "fragments/preset-form-plugins.json",
+        "line": 1,
+        "pointer": "/"
+      },
+      "origin": "project"
+    },
+    {
+      "key": "node:fragment:preset-form-plugins/preset-form-plugins",
+      "kind": "node",
+      "id": "fragment:preset-form-plugins/preset-form-plugins",
+      "path": "fragments/preset-form-plugins.json",
+      "loc": {
+        "file": "fragments/preset-form-plugins.json",
+        "line": 7,
+        "column": 3,
+        "pointer": "/root"
+      }
+    },
+    {
+      "key": "node:fragment:preset-form-plugins/preset-form-plugins-title",
+      "kind": "node",
+      "id": "fragment:preset-form-plugins/preset-form-plugins-title",
+      "path": "fragments/preset-form-plugins.json",
+      "loc": {
+        "file": "fragments/preset-form-plugins.json",
+        "line": 21,
+        "column": 7,
+        "pointer": "/root/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:preset-form-plugins/preset-plugin-groups",
+      "kind": "node",
+      "id": "fragment:preset-form-plugins/preset-plugin-groups",
+      "path": "fragments/preset-form-plugins.json",
+      "loc": {
+        "file": "fragments/preset-form-plugins.json",
+        "line": 32,
+        "column": 7,
+        "pointer": "/root/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:preset-form-plugins/preset-plugin-group",
+      "kind": "node",
+      "id": "fragment:preset-form-plugins/preset-plugin-group",
+      "path": "fragments/preset-form-plugins.json",
+      "loc": {
+        "file": "fragments/preset-form-plugins.json",
+        "line": 46,
+        "column": 11,
+        "pointer": "/root/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:preset-form-plugins/preset-plugin-group-head",
+      "kind": "node",
+      "id": "fragment:preset-form-plugins/preset-plugin-group-head",
+      "path": "fragments/preset-form-plugins.json",
+      "loc": {
+        "file": "fragments/preset-form-plugins.json",
+        "line": 59,
+        "column": 15,
+        "pointer": "/root/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:preset-form-plugins/preset-plugin-group-title",
+      "kind": "node",
+      "id": "fragment:preset-form-plugins/preset-plugin-group-title",
+      "path": "fragments/preset-form-plugins.json",
+      "loc": {
+        "file": "fragments/preset-form-plugins.json",
+        "line": 69,
+        "column": 19,
+        "pointer": "/root/children/1/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:preset-form-plugins/preset-plugin-group-note",
+      "kind": "node",
+      "id": "fragment:preset-form-plugins/preset-plugin-group-note",
+      "path": "fragments/preset-form-plugins.json",
+      "loc": {
+        "file": "fragments/preset-form-plugins.json",
+        "line": 80,
+        "column": 19,
+        "pointer": "/root/children/1/children/0/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:preset-form-plugins/preset-plugin-options",
+      "kind": "node",
+      "id": "fragment:preset-form-plugins/preset-plugin-options",
+      "path": "fragments/preset-form-plugins.json",
+      "loc": {
+        "file": "fragments/preset-form-plugins.json",
+        "line": 96,
+        "column": 15,
+        "pointer": "/root/children/1/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:preset-form-plugins/preset-plugin-option",
+      "kind": "node",
+      "id": "fragment:preset-form-plugins/preset-plugin-option",
+      "path": "fragments/preset-form-plugins.json",
+      "loc": {
+        "file": "fragments/preset-form-plugins.json",
+        "line": 109,
+        "column": 19,
+        "pointer": "/root/children/1/children/0/children/1/children/0"
+      }
+    },
+    {
       "key": "fragment:assets-upload-dialog",
       "kind": "fragment",
       "id": "assets-upload-dialog",
@@ -15071,7 +15285,7 @@
       "path": "fragments/ws-step-1-pane.json",
       "loc": {
         "file": "fragments/ws-step-1-pane.json",
-        "line": 63,
+        "line": 79,
         "column": 11,
         "pointer": "/root/children/0/children/0"
       }
@@ -15083,7 +15297,7 @@
       "path": "fragments/ws-step-1-pane.json",
       "loc": {
         "file": "fragments/ws-step-1-pane.json",
-        "line": 108,
+        "line": 124,
         "column": 11,
         "pointer": "/root/children/0/children/1"
       }
@@ -15095,7 +15309,7 @@
       "path": "fragments/ws-step-1-pane.json",
       "loc": {
         "file": "fragments/ws-step-1-pane.json",
-        "line": 127,
+        "line": 143,
         "column": 11,
         "pointer": "/root/children/0/children/2"
       }
@@ -15107,7 +15321,7 @@
       "path": "fragments/ws-step-1-pane.json",
       "loc": {
         "file": "fragments/ws-step-1-pane.json",
-        "line": 183,
+        "line": 199,
         "column": 11,
         "pointer": "/root/children/0/children/3"
       }
@@ -15119,7 +15333,7 @@
       "path": "fragments/ws-step-1-pane.json",
       "loc": {
         "file": "fragments/ws-step-1-pane.json",
-        "line": 192,
+        "line": 208,
         "column": 15,
         "pointer": "/root/children/0/children/3/children/0"
       }
@@ -15131,7 +15345,7 @@
       "path": "fragments/ws-step-1-pane.json",
       "loc": {
         "file": "fragments/ws-step-1-pane.json",
-        "line": 226,
+        "line": 242,
         "column": 15,
         "pointer": "/root/children/0/children/3/children/1"
       }
@@ -15143,7 +15357,7 @@
       "path": "fragments/ws-step-1-pane.json",
       "loc": {
         "file": "fragments/ws-step-1-pane.json",
-        "line": 234,
+        "line": 250,
         "column": 19,
         "pointer": "/root/children/0/children/3/children/1/children/0"
       }
@@ -15155,7 +15369,7 @@
       "path": "fragments/ws-step-1-pane.json",
       "loc": {
         "file": "fragments/ws-step-1-pane.json",
-        "line": 246,
+        "line": 262,
         "column": 19,
         "pointer": "/root/children/0/children/3/children/1/children/1"
       }
@@ -15167,7 +15381,7 @@
       "path": "fragments/ws-step-1-pane.json",
       "loc": {
         "file": "fragments/ws-step-1-pane.json",
-        "line": 260,
+        "line": 276,
         "column": 11,
         "pointer": "/root/children/0/children/4"
       }
@@ -15179,7 +15393,7 @@
       "path": "fragments/ws-step-1-pane.json",
       "loc": {
         "file": "fragments/ws-step-1-pane.json",
-        "line": 274,
+        "line": 290,
         "column": 15,
         "pointer": "/root/children/0/children/4/children/0"
       }
@@ -15191,7 +15405,7 @@
       "path": "fragments/ws-step-1-pane.json",
       "loc": {
         "file": "fragments/ws-step-1-pane.json",
-        "line": 284,
+        "line": 300,
         "column": 15,
         "pointer": "/root/children/0/children/4/children/1"
       }
@@ -15203,7 +15417,7 @@
       "path": "fragments/ws-step-1-pane.json",
       "loc": {
         "file": "fragments/ws-step-1-pane.json",
-        "line": 302,
+        "line": 318,
         "column": 11,
         "pointer": "/root/children/0/children/5"
       }
@@ -15215,7 +15429,7 @@
       "path": "fragments/ws-step-1-pane.json",
       "loc": {
         "file": "fragments/ws-step-1-pane.json",
-        "line": 353,
+        "line": 369,
         "column": 11,
         "pointer": "/root/children/0/children/6"
       }
@@ -15227,7 +15441,7 @@
       "path": "fragments/ws-step-1-pane.json",
       "loc": {
         "file": "fragments/ws-step-1-pane.json",
-        "line": 370,
+        "line": 386,
         "column": 15,
         "pointer": "/root/children/0/children/6/children/0"
       }
@@ -15239,7 +15453,7 @@
       "path": "fragments/ws-step-1-pane.json",
       "loc": {
         "file": "fragments/ws-step-1-pane.json",
-        "line": 380,
+        "line": 396,
         "column": 15,
         "pointer": "/root/children/0/children/6/children/1"
       }
@@ -15251,7 +15465,7 @@
       "path": "fragments/ws-step-1-pane.json",
       "loc": {
         "file": "fragments/ws-step-1-pane.json",
-        "line": 395,
+        "line": 411,
         "column": 11,
         "pointer": "/root/children/0/children/7"
       }
@@ -15263,7 +15477,7 @@
       "path": "fragments/ws-step-1-pane.json",
       "loc": {
         "file": "fragments/ws-step-1-pane.json",
-        "line": 405,
+        "line": 421,
         "column": 15,
         "pointer": "/root/children/0/children/7/children/0"
       }
@@ -15275,7 +15489,7 @@
       "path": "fragments/ws-step-1-pane.json",
       "loc": {
         "file": "fragments/ws-step-1-pane.json",
-        "line": 432,
+        "line": 448,
         "column": 15,
         "pointer": "/root/children/0/children/7/children/1"
       }
@@ -15287,7 +15501,7 @@
       "path": "fragments/ws-step-1-pane.json",
       "loc": {
         "file": "fragments/ws-step-1-pane.json",
-        "line": 440,
+        "line": 456,
         "column": 15,
         "pointer": "/root/children/0/children/7/children/2"
       }
@@ -15566,6 +15780,210 @@
         "line": 218,
         "column": 23,
         "pointer": "/root/children/0/children/1/children/0/children/2/children/1"
+      }
+    },
+    {
+      "key": "fragment:preset-form-drawer",
+      "kind": "fragment",
+      "id": "preset-form-drawer",
+      "path": "fragments/preset-form-drawer.json",
+      "loc": {
+        "file": "fragments/preset-form-drawer.json",
+        "line": 1,
+        "pointer": "/"
+      },
+      "origin": "project"
+    },
+    {
+      "key": "node:fragment:preset-form-drawer/preset-form-drawer",
+      "kind": "node",
+      "id": "fragment:preset-form-drawer/preset-form-drawer",
+      "path": "fragments/preset-form-drawer.json",
+      "loc": {
+        "file": "fragments/preset-form-drawer.json",
+        "line": 7,
+        "column": 3,
+        "pointer": "/root"
+      }
+    },
+    {
+      "key": "node:fragment:preset-form-drawer/preset-form-drawer-content",
+      "kind": "node",
+      "id": "fragment:preset-form-drawer/preset-form-drawer-content",
+      "path": "fragments/preset-form-drawer.json",
+      "loc": {
+        "file": "fragments/preset-form-drawer.json",
+        "line": 33,
+        "column": 7,
+        "pointer": "/root/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:preset-form-drawer/preset-form-drawer-header",
+      "kind": "node",
+      "id": "fragment:preset-form-drawer/preset-form-drawer-header",
+      "path": "fragments/preset-form-drawer.json",
+      "loc": {
+        "file": "fragments/preset-form-drawer.json",
+        "line": 38,
+        "column": 11,
+        "pointer": "/root/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:preset-form-drawer/preset-form-drawer-title",
+      "kind": "node",
+      "id": "fragment:preset-form-drawer/preset-form-drawer-title",
+      "path": "fragments/preset-form-drawer.json",
+      "loc": {
+        "file": "fragments/preset-form-drawer.json",
+        "line": 43,
+        "column": 15,
+        "pointer": "/root/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:preset-form-drawer/preset-form-drawer-description",
+      "kind": "node",
+      "id": "fragment:preset-form-drawer/preset-form-drawer-description",
+      "path": "fragments/preset-form-drawer.json",
+      "loc": {
+        "file": "fragments/preset-form-drawer.json",
+        "line": 53,
+        "column": 15,
+        "pointer": "/root/children/0/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:preset-form-drawer/presets-create-form",
+      "kind": "node",
+      "id": "fragment:preset-form-drawer/presets-create-form",
+      "path": "fragments/preset-form-drawer.json",
+      "loc": {
+        "file": "fragments/preset-form-drawer.json",
+        "line": 64,
+        "column": 11,
+        "pointer": "/root/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:preset-form-drawer/preset-form-body",
+      "kind": "node",
+      "id": "fragment:preset-form-drawer/preset-form-body",
+      "path": "fragments/preset-form-drawer.json",
+      "loc": {
+        "file": "fragments/preset-form-drawer.json",
+        "line": 84,
+        "column": 15,
+        "pointer": "/root/children/0/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:preset-form-drawer/preset-name-field",
+      "kind": "node",
+      "id": "fragment:preset-form-drawer/preset-name-field",
+      "path": "fragments/preset-form-drawer.json",
+      "loc": {
+        "file": "fragments/preset-form-drawer.json",
+        "line": 92,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:preset-form-drawer/preset-id-field",
+      "kind": "node",
+      "id": "fragment:preset-form-drawer/preset-id-field",
+      "path": "fragments/preset-form-drawer.json",
+      "loc": {
+        "file": "fragments/preset-form-drawer.json",
+        "line": 137,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:preset-form-drawer/preset-form-plugins",
+      "kind": "node",
+      "id": "fragment:preset-form-drawer/preset-form-plugins",
+      "path": "fragments/preset-form-drawer.json",
+      "loc": {
+        "file": "fragments/preset-form-drawer.json",
+        "line": 186,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/0/children/2"
+      }
+    },
+    {
+      "key": "node:fragment:preset-form-drawer/presets-create-form-error",
+      "kind": "node",
+      "id": "fragment:preset-form-drawer/presets-create-form-error",
+      "path": "fragments/preset-form-drawer.json",
+      "loc": {
+        "file": "fragments/preset-form-drawer.json",
+        "line": 191,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/0/children/3"
+      }
+    },
+    {
+      "key": "node:fragment:preset-form-drawer/presets-create-form-error-lead",
+      "kind": "node",
+      "id": "fragment:preset-form-drawer/presets-create-form-error-lead",
+      "path": "fragments/preset-form-drawer.json",
+      "loc": {
+        "file": "fragments/preset-form-drawer.json",
+        "line": 208,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/3/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:preset-form-drawer/presets-create-form-error-message",
+      "kind": "node",
+      "id": "fragment:preset-form-drawer/presets-create-form-error-message",
+      "path": "fragments/preset-form-drawer.json",
+      "loc": {
+        "file": "fragments/preset-form-drawer.json",
+        "line": 218,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/3/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:preset-form-drawer/preset-form-footer",
+      "kind": "node",
+      "id": "fragment:preset-form-drawer/preset-form-footer",
+      "path": "fragments/preset-form-drawer.json",
+      "loc": {
+        "file": "fragments/preset-form-drawer.json",
+        "line": 235,
+        "column": 15,
+        "pointer": "/root/children/0/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:preset-form-drawer/preset-form-cancel",
+      "kind": "node",
+      "id": "fragment:preset-form-drawer/preset-form-cancel",
+      "path": "fragments/preset-form-drawer.json",
+      "loc": {
+        "file": "fragments/preset-form-drawer.json",
+        "line": 244,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:preset-form-drawer/preset-submit-btn",
+      "kind": "node",
+      "id": "fragment:preset-form-drawer/preset-submit-btn",
+      "path": "fragments/preset-form-drawer.json",
+      "loc": {
+        "file": "fragments/preset-form-drawer.json",
+        "line": 265,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/1/children/1"
       }
     },
     {
@@ -18707,7 +19125,7 @@
       "path": "fragments/presets-body.json",
       "loc": {
         "file": "fragments/presets-body.json",
-        "line": 3,
+        "line": 7,
         "column": 3,
         "pointer": "/root"
       }
@@ -18719,7 +19137,7 @@
       "path": "fragments/presets-body.json",
       "loc": {
         "file": "fragments/presets-body.json",
-        "line": 8,
+        "line": 12,
         "column": 7,
         "pointer": "/root/children/0"
       }
@@ -18731,7 +19149,7 @@
       "path": "fragments/presets-body.json",
       "loc": {
         "file": "fragments/presets-body.json",
-        "line": 18,
+        "line": 22,
         "column": 11,
         "pointer": "/root/children/0/children/0"
       }
@@ -18743,7 +19161,7 @@
       "path": "fragments/presets-body.json",
       "loc": {
         "file": "fragments/presets-body.json",
-        "line": 25,
+        "line": 29,
         "column": 15,
         "pointer": "/root/children/0/children/0/children/0"
       }
@@ -18755,7 +19173,7 @@
       "path": "fragments/presets-body.json",
       "loc": {
         "file": "fragments/presets-body.json",
-        "line": 37,
+        "line": 41,
         "column": 11,
         "pointer": "/root/children/0/children/1"
       }
@@ -18767,7 +19185,7 @@
       "path": "fragments/presets-body.json",
       "loc": {
         "file": "fragments/presets-body.json",
-        "line": 46,
+        "line": 50,
         "column": 15,
         "pointer": "/root/children/0/children/1/children/0"
       }
@@ -18779,7 +19197,7 @@
       "path": "fragments/presets-body.json",
       "loc": {
         "file": "fragments/presets-body.json",
-        "line": 76,
+        "line": 77,
         "column": 7,
         "pointer": "/root/children/1"
       }
@@ -18791,7 +19209,7 @@
       "path": "fragments/presets-body.json",
       "loc": {
         "file": "fragments/presets-body.json",
-        "line": 81,
+        "line": 82,
         "column": 7,
         "pointer": "/root/children/2"
       }
@@ -18803,7 +19221,7 @@
       "path": "fragments/presets-body.json",
       "loc": {
         "file": "fragments/presets-body.json",
-        "line": 90,
+        "line": 91,
         "column": 11,
         "pointer": "/root/children/2/children/0"
       }
@@ -18815,165 +19233,21 @@
       "path": "fragments/presets-body.json",
       "loc": {
         "file": "fragments/presets-body.json",
-        "line": 100,
+        "line": 101,
         "column": 11,
         "pointer": "/root/children/2/children/1"
       }
     },
     {
-      "key": "node:fragment:presets-body/presets-create-dialog",
+      "key": "node:fragment:presets-body/preset-form-drawer",
       "kind": "node",
-      "id": "fragment:presets-body/presets-create-dialog",
+      "id": "fragment:presets-body/preset-form-drawer",
       "path": "fragments/presets-body.json",
       "loc": {
         "file": "fragments/presets-body.json",
-        "line": 118,
+        "line": 119,
         "column": 7,
         "pointer": "/root/children/3"
-      }
-    },
-    {
-      "key": "node:fragment:presets-body/presets-create-dialog-content",
-      "kind": "node",
-      "id": "fragment:presets-body/presets-create-dialog-content",
-      "path": "fragments/presets-body.json",
-      "loc": {
-        "file": "fragments/presets-body.json",
-        "line": 144,
-        "column": 11,
-        "pointer": "/root/children/3/children/0"
-      }
-    },
-    {
-      "key": "node:fragment:presets-body/presets-create-dialog-header",
-      "kind": "node",
-      "id": "fragment:presets-body/presets-create-dialog-header",
-      "path": "fragments/presets-body.json",
-      "loc": {
-        "file": "fragments/presets-body.json",
-        "line": 149,
-        "column": 15,
-        "pointer": "/root/children/3/children/0/children/0"
-      }
-    },
-    {
-      "key": "node:fragment:presets-body/presets-create-dialog-title",
-      "kind": "node",
-      "id": "fragment:presets-body/presets-create-dialog-title",
-      "path": "fragments/presets-body.json",
-      "loc": {
-        "file": "fragments/presets-body.json",
-        "line": 154,
-        "column": 19,
-        "pointer": "/root/children/3/children/0/children/0/children/0"
-      }
-    },
-    {
-      "key": "node:fragment:presets-body/presets-create-dialog-description",
-      "kind": "node",
-      "id": "fragment:presets-body/presets-create-dialog-description",
-      "path": "fragments/presets-body.json",
-      "loc": {
-        "file": "fragments/presets-body.json",
-        "line": 163,
-        "column": 19,
-        "pointer": "/root/children/3/children/0/children/0/children/1"
-      }
-    },
-    {
-      "key": "node:fragment:presets-body/presets-create-dialog-body",
-      "kind": "node",
-      "id": "fragment:presets-body/presets-create-dialog-body",
-      "path": "fragments/presets-body.json",
-      "loc": {
-        "file": "fragments/presets-body.json",
-        "line": 174,
-        "column": 15,
-        "pointer": "/root/children/3/children/0/children/1"
-      }
-    },
-    {
-      "key": "node:fragment:presets-body/presets-create-form",
-      "kind": "node",
-      "id": "fragment:presets-body/presets-create-form",
-      "path": "fragments/presets-body.json",
-      "loc": {
-        "file": "fragments/presets-body.json",
-        "line": 182,
-        "column": 19,
-        "pointer": "/root/children/3/children/0/children/1/children/0"
-      }
-    },
-    {
-      "key": "node:fragment:presets-body/preset-name-field",
-      "kind": "node",
-      "id": "fragment:presets-body/preset-name-field",
-      "path": "fragments/presets-body.json",
-      "loc": {
-        "file": "fragments/presets-body.json",
-        "line": 202,
-        "column": 23,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/0"
-      }
-    },
-    {
-      "key": "node:fragment:presets-body/preset-id-field",
-      "kind": "node",
-      "id": "fragment:presets-body/preset-id-field",
-      "path": "fragments/presets-body.json",
-      "loc": {
-        "file": "fragments/presets-body.json",
-        "line": 247,
-        "column": 23,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/1"
-      }
-    },
-    {
-      "key": "node:fragment:presets-body/presets-create-form-error",
-      "kind": "node",
-      "id": "fragment:presets-body/presets-create-form-error",
-      "path": "fragments/presets-body.json",
-      "loc": {
-        "file": "fragments/presets-body.json",
-        "line": 292,
-        "column": 23,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/2"
-      }
-    },
-    {
-      "key": "node:fragment:presets-body/presets-create-form-error-lead",
-      "kind": "node",
-      "id": "fragment:presets-body/presets-create-form-error-lead",
-      "path": "fragments/presets-body.json",
-      "loc": {
-        "file": "fragments/presets-body.json",
-        "line": 309,
-        "column": 27,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/2/children/0"
-      }
-    },
-    {
-      "key": "node:fragment:presets-body/presets-create-form-error-message",
-      "kind": "node",
-      "id": "fragment:presets-body/presets-create-form-error-message",
-      "path": "fragments/presets-body.json",
-      "loc": {
-        "file": "fragments/presets-body.json",
-        "line": 319,
-        "column": 27,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/2/children/1"
-      }
-    },
-    {
-      "key": "node:fragment:presets-body/preset-submit-btn",
-      "kind": "node",
-      "id": "fragment:presets-body/preset-submit-btn",
-      "path": "fragments/presets-body.json",
-      "loc": {
-        "file": "fragments/presets-body.json",
-        "line": 334,
-        "column": 23,
-        "pointer": "/root/children/3/children/0/children/1/children/0/children/3"
       }
     },
     {
@@ -19301,9 +19575,9 @@
       }
     },
     {
-      "key": "node:fragment:presets-table/presets-table-h-version",
+      "key": "node:fragment:presets-table/presets-table-h-plugins",
       "kind": "node",
-      "id": "fragment:presets-table/presets-table-h-version",
+      "id": "fragment:presets-table/presets-table-h-plugins",
       "path": "fragments/presets-table.json",
       "loc": {
         "file": "fragments/presets-table.json",
@@ -19313,13 +19587,49 @@
       }
     },
     {
+      "key": "node:fragment:presets-table/presets-table-h-origin",
+      "kind": "node",
+      "id": "fragment:presets-table/presets-table-h-origin",
+      "path": "fragments/presets-table.json",
+      "loc": {
+        "file": "fragments/presets-table.json",
+        "line": 47,
+        "column": 15,
+        "pointer": "/root/children/0/children/0/children/3"
+      }
+    },
+    {
+      "key": "node:fragment:presets-table/presets-table-h-version",
+      "kind": "node",
+      "id": "fragment:presets-table/presets-table-h-version",
+      "path": "fragments/presets-table.json",
+      "loc": {
+        "file": "fragments/presets-table.json",
+        "line": 56,
+        "column": 15,
+        "pointer": "/root/children/0/children/0/children/4"
+      }
+    },
+    {
+      "key": "node:fragment:presets-table/presets-table-h-actions",
+      "kind": "node",
+      "id": "fragment:presets-table/presets-table-h-actions",
+      "path": "fragments/presets-table.json",
+      "loc": {
+        "file": "fragments/presets-table.json",
+        "line": 69,
+        "column": 15,
+        "pointer": "/root/children/0/children/0/children/5"
+      }
+    },
+    {
       "key": "node:fragment:presets-table/presets-table-body",
       "kind": "node",
       "id": "fragment:presets-table/presets-table-body",
       "path": "fragments/presets-table.json",
       "loc": {
         "file": "fragments/presets-table.json",
-        "line": 55,
+        "line": 84,
         "column": 7,
         "pointer": "/root/children/1"
       }
@@ -19331,7 +19641,7 @@
       "path": "fragments/presets-table.json",
       "loc": {
         "file": "fragments/presets-table.json",
-        "line": 66,
+        "line": 95,
         "column": 11,
         "pointer": "/root/children/1/children/0"
       }
@@ -19343,7 +19653,7 @@
       "path": "fragments/presets-table.json",
       "loc": {
         "file": "fragments/presets-table.json",
-        "line": 70,
+        "line": 99,
         "column": 15,
         "pointer": "/root/children/1/children/0/children/0"
       }
@@ -19355,7 +19665,7 @@
       "path": "fragments/presets-table.json",
       "loc": {
         "file": "fragments/presets-table.json",
-        "line": 75,
+        "line": 104,
         "column": 19,
         "pointer": "/root/children/1/children/0/children/0/children/0"
       }
@@ -19367,9 +19677,33 @@
       "path": "fragments/presets-table.json",
       "loc": {
         "file": "fragments/presets-table.json",
-        "line": 88,
+        "line": 117,
         "column": 15,
         "pointer": "/root/children/1/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:presets-table/presets-table-c-plugins",
+      "kind": "node",
+      "id": "fragment:presets-table/presets-table-c-plugins",
+      "path": "fragments/presets-table.json",
+      "loc": {
+        "file": "fragments/presets-table.json",
+        "line": 127,
+        "column": 15,
+        "pointer": "/root/children/1/children/0/children/2"
+      }
+    },
+    {
+      "key": "node:fragment:presets-table/presets-table-c-origin",
+      "kind": "node",
+      "id": "fragment:presets-table/presets-table-c-origin",
+      "path": "fragments/presets-table.json",
+      "loc": {
+        "file": "fragments/presets-table.json",
+        "line": 137,
+        "column": 15,
+        "pointer": "/root/children/1/children/0/children/3"
       }
     },
     {
@@ -19379,9 +19713,9 @@
       "path": "fragments/presets-table.json",
       "loc": {
         "file": "fragments/presets-table.json",
-        "line": 98,
+        "line": 147,
         "column": 15,
-        "pointer": "/root/children/1/children/0/children/2"
+        "pointer": "/root/children/1/children/0/children/4"
       }
     },
     {
@@ -19391,9 +19725,33 @@
       "path": "fragments/presets-table.json",
       "loc": {
         "file": "fragments/presets-table.json",
-        "line": 107,
+        "line": 156,
         "column": 19,
-        "pointer": "/root/children/1/children/0/children/2/children/0"
+        "pointer": "/root/children/1/children/0/children/4/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:presets-table/presets-table-c-actions",
+      "kind": "node",
+      "id": "fragment:presets-table/presets-table-c-actions",
+      "path": "fragments/presets-table.json",
+      "loc": {
+        "file": "fragments/presets-table.json",
+        "line": 168,
+        "column": 15,
+        "pointer": "/root/children/1/children/0/children/5"
+      }
+    },
+    {
+      "key": "node:fragment:presets-table/presets-edit-btn",
+      "kind": "node",
+      "id": "fragment:presets-table/presets-edit-btn",
+      "path": "fragments/presets-table.json",
+      "loc": {
+        "file": "fragments/presets-table.json",
+        "line": 176,
+        "column": 19,
+        "pointer": "/root/children/1/children/0/children/5/children/0"
       }
     },
     {
@@ -24318,7 +24676,7 @@
       "path": "fragments/create-proj-footer.json",
       "loc": {
         "file": "fragments/create-proj-footer.json",
-        "line": 76,
+        "line": 81,
         "column": 7,
         "pointer": "/root/children/2"
       }
@@ -24330,7 +24688,7 @@
       "path": "fragments/create-proj-footer.json",
       "loc": {
         "file": "fragments/create-proj-footer.json",
-        "line": 104,
+        "line": 114,
         "column": 7,
         "pointer": "/root/children/3"
       }
@@ -24342,7 +24700,7 @@
       "path": "fragments/create-proj-footer.json",
       "loc": {
         "file": "fragments/create-proj-footer.json",
-        "line": 132,
+        "line": 147,
         "column": 7,
         "pointer": "/root/children/4"
       }
@@ -24354,7 +24712,7 @@
       "path": "fragments/create-proj-footer.json",
       "loc": {
         "file": "fragments/create-proj-footer.json",
-        "line": 160,
+        "line": 180,
         "column": 7,
         "pointer": "/root/children/5"
       }
@@ -24366,7 +24724,7 @@
       "path": "fragments/create-proj-footer.json",
       "loc": {
         "file": "fragments/create-proj-footer.json",
-        "line": 168,
+        "line": 188,
         "column": 7,
         "pointer": "/root/children/6"
       }
@@ -24378,7 +24736,7 @@
       "path": "fragments/create-proj-footer.json",
       "loc": {
         "file": "fragments/create-proj-footer.json",
-        "line": 204,
+        "line": 232,
         "column": 7,
         "pointer": "/root/children/7"
       }
@@ -24390,7 +24748,7 @@
       "path": "fragments/create-proj-footer.json",
       "loc": {
         "file": "fragments/create-proj-footer.json",
-        "line": 240,
+        "line": 276,
         "column": 7,
         "pointer": "/root/children/8"
       }
@@ -24402,7 +24760,7 @@
       "path": "fragments/create-proj-footer.json",
       "loc": {
         "file": "fragments/create-proj-footer.json",
-        "line": 284,
+        "line": 336,
         "column": 7,
         "pointer": "/root/children/9"
       }
@@ -24414,7 +24772,7 @@
       "path": "fragments/create-proj-footer.json",
       "loc": {
         "file": "fragments/create-proj-footer.json",
-        "line": 320,
+        "line": 380,
         "column": 7,
         "pointer": "/root/children/10"
       }
@@ -25002,69 +25360,9 @@
       "path": "fragments/governance-editor-dialog.json",
       "loc": {
         "file": "fragments/governance-editor-dialog.json",
-        "line": 52,
+        "line": 53,
         "column": 15,
         "pointer": "/root/children/0/children/0/children/1"
-      }
-    },
-    {
-      "key": "node:fragment:governance-editor-dialog/governance-editor-dialog-body",
-      "kind": "node",
-      "id": "fragment:governance-editor-dialog/governance-editor-dialog-body",
-      "path": "fragments/governance-editor-dialog.json",
-      "loc": {
-        "file": "fragments/governance-editor-dialog.json",
-        "line": 63,
-        "column": 11,
-        "pointer": "/root/children/0/children/1"
-      }
-    },
-    {
-      "key": "node:fragment:governance-editor-dialog/gov-detail-tab-picker",
-      "kind": "node",
-      "id": "fragment:governance-editor-dialog/gov-detail-tab-picker",
-      "path": "fragments/governance-editor-dialog.json",
-      "loc": {
-        "file": "fragments/governance-editor-dialog.json",
-        "line": 71,
-        "column": 15,
-        "pointer": "/root/children/0/children/1/children/0"
-      }
-    },
-    {
-      "key": "node:fragment:governance-editor-dialog/gov-detail-tab-picker-list",
-      "kind": "node",
-      "id": "fragment:governance-editor-dialog/gov-detail-tab-picker-list",
-      "path": "fragments/governance-editor-dialog.json",
-      "loc": {
-        "file": "fragments/governance-editor-dialog.json",
-        "line": 100,
-        "column": 19,
-        "pointer": "/root/children/0/children/1/children/0/children/0"
-      }
-    },
-    {
-      "key": "node:fragment:governance-editor-dialog/gov-detail-tab-picker-tab",
-      "kind": "node",
-      "id": "fragment:governance-editor-dialog/gov-detail-tab-picker-tab",
-      "path": "fragments/governance-editor-dialog.json",
-      "loc": {
-        "file": "fragments/governance-editor-dialog.json",
-        "line": 119,
-        "column": 23,
-        "pointer": "/root/children/0/children/1/children/0/children/0/children/0"
-      }
-    },
-    {
-      "key": "node:fragment:governance-editor-dialog/gov-structured-theme-wrap",
-      "kind": "node",
-      "id": "fragment:governance-editor-dialog/gov-structured-theme-wrap",
-      "path": "fragments/governance-editor-dialog.json",
-      "loc": {
-        "file": "fragments/governance-editor-dialog.json",
-        "line": 138,
-        "column": 15,
-        "pointer": "/root/children/0/children/1/children/1"
       }
     },
     {
@@ -25074,9 +25372,21 @@
       "path": "fragments/governance-editor-dialog.json",
       "loc": {
         "file": "fragments/governance-editor-dialog.json",
-        "line": 143,
+        "line": 64,
+        "column": 11,
+        "pointer": "/root/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:governance-editor-dialog/governance-editor-dialog-body",
+      "kind": "node",
+      "id": "fragment:governance-editor-dialog/governance-editor-dialog-body",
+      "path": "fragments/governance-editor-dialog.json",
+      "loc": {
+        "file": "fragments/governance-editor-dialog.json",
+        "line": 78,
         "column": 15,
-        "pointer": "/root/children/0/children/1/children/2"
+        "pointer": "/root/children/0/children/1/children/0"
       }
     },
     {
@@ -25086,9 +25396,9 @@
       "path": "fragments/governance-editor-dialog.json",
       "loc": {
         "file": "fragments/governance-editor-dialog.json",
-        "line": 157,
+        "line": 86,
         "column": 19,
-        "pointer": "/root/children/0/children/1/children/2/children/0"
+        "pointer": "/root/children/0/children/1/children/0/children/0"
       }
     },
     {
@@ -25098,9 +25408,9 @@
       "path": "fragments/governance-editor-dialog.json",
       "loc": {
         "file": "fragments/governance-editor-dialog.json",
-        "line": 201,
+        "line": 130,
         "column": 19,
-        "pointer": "/root/children/0/children/1/children/2/children/1"
+        "pointer": "/root/children/0/children/1/children/0/children/1"
       }
     },
     {
@@ -25110,9 +25420,57 @@
       "path": "fragments/governance-editor-dialog.json",
       "loc": {
         "file": "fragments/governance-editor-dialog.json",
-        "line": 235,
+        "line": 168,
         "column": 19,
-        "pointer": "/root/children/0/children/1/children/2/children/2"
+        "pointer": "/root/children/0/children/1/children/0/children/2"
+      }
+    },
+    {
+      "key": "node:fragment:governance-editor-dialog/gov-detail-tab-picker",
+      "kind": "node",
+      "id": "fragment:governance-editor-dialog/gov-detail-tab-picker",
+      "path": "fragments/governance-editor-dialog.json",
+      "loc": {
+        "file": "fragments/governance-editor-dialog.json",
+        "line": 200,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/0/children/3"
+      }
+    },
+    {
+      "key": "node:fragment:governance-editor-dialog/gov-detail-tab-picker-list",
+      "kind": "node",
+      "id": "fragment:governance-editor-dialog/gov-detail-tab-picker-list",
+      "path": "fragments/governance-editor-dialog.json",
+      "loc": {
+        "file": "fragments/governance-editor-dialog.json",
+        "line": 229,
+        "column": 23,
+        "pointer": "/root/children/0/children/1/children/0/children/3/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:governance-editor-dialog/gov-detail-tab-picker-tab",
+      "kind": "node",
+      "id": "fragment:governance-editor-dialog/gov-detail-tab-picker-tab",
+      "path": "fragments/governance-editor-dialog.json",
+      "loc": {
+        "file": "fragments/governance-editor-dialog.json",
+        "line": 248,
+        "column": 27,
+        "pointer": "/root/children/0/children/1/children/0/children/3/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:governance-editor-dialog/gov-structured-theme-wrap",
+      "kind": "node",
+      "id": "fragment:governance-editor-dialog/gov-structured-theme-wrap",
+      "path": "fragments/governance-editor-dialog.json",
+      "loc": {
+        "file": "fragments/governance-editor-dialog.json",
+        "line": 267,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/0/children/4"
       }
     },
     {
@@ -25122,9 +25480,33 @@
       "path": "fragments/governance-editor-dialog.json",
       "loc": {
         "file": "fragments/governance-editor-dialog.json",
-        "line": 267,
+        "line": 272,
         "column": 19,
-        "pointer": "/root/children/0/children/1/children/2/children/3"
+        "pointer": "/root/children/0/children/1/children/0/children/5"
+      }
+    },
+    {
+      "key": "node:fragment:governance-editor-dialog/gov-editor-footer",
+      "kind": "node",
+      "id": "fragment:governance-editor-dialog/gov-editor-footer",
+      "path": "fragments/governance-editor-dialog.json",
+      "loc": {
+        "file": "fragments/governance-editor-dialog.json",
+        "line": 321,
+        "column": 15,
+        "pointer": "/root/children/0/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:governance-editor-dialog/gov-editor-cancel",
+      "kind": "node",
+      "id": "fragment:governance-editor-dialog/gov-editor-cancel",
+      "path": "fragments/governance-editor-dialog.json",
+      "loc": {
+        "file": "fragments/governance-editor-dialog.json",
+        "line": 330,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/1/children/0"
       }
     },
     {
@@ -25134,9 +25516,9 @@
       "path": "fragments/governance-editor-dialog.json",
       "loc": {
         "file": "fragments/governance-editor-dialog.json",
-        "line": 314,
+        "line": 351,
         "column": 19,
-        "pointer": "/root/children/0/children/1/children/2/children/4"
+        "pointer": "/root/children/0/children/1/children/1/children/1"
       }
     },
     {
@@ -27217,7 +27599,7 @@
       "path": "fragments/create-proj-stepper.json",
       "loc": {
         "file": "fragments/create-proj-stepper.json",
-        "line": 36,
+        "line": 41,
         "column": 7,
         "pointer": "/root/children/0"
       }
@@ -27229,7 +27611,7 @@
       "path": "fragments/create-proj-stepper.json",
       "loc": {
         "file": "fragments/create-proj-stepper.json",
-        "line": 53,
+        "line": 58,
         "column": 11,
         "pointer": "/root/children/0/children/0"
       }
@@ -27241,7 +27623,7 @@
       "path": "fragments/create-proj-stepper.json",
       "loc": {
         "file": "fragments/create-proj-stepper.json",
-        "line": 71,
+        "line": 76,
         "column": 7,
         "pointer": "/root/children/1"
       }
@@ -27253,7 +27635,7 @@
       "path": "fragments/create-proj-stepper.json",
       "loc": {
         "file": "fragments/create-proj-stepper.json",
-        "line": 79,
+        "line": 84,
         "column": 11,
         "pointer": "/root/children/1/children/0"
       }
@@ -27265,7 +27647,7 @@
       "path": "fragments/create-proj-stepper.json",
       "loc": {
         "file": "fragments/create-proj-stepper.json",
-        "line": 84,
+        "line": 89,
         "column": 15,
         "pointer": "/root/children/1/children/0/children/0"
       }
@@ -27277,7 +27659,7 @@
       "path": "fragments/create-proj-stepper.json",
       "loc": {
         "file": "fragments/create-proj-stepper.json",
-        "line": 92,
+        "line": 97,
         "column": 19,
         "pointer": "/root/children/1/children/0/children/0/children/0"
       }
@@ -27289,7 +27671,7 @@
       "path": "fragments/create-proj-stepper.json",
       "loc": {
         "file": "fragments/create-proj-stepper.json",
-        "line": 145,
+        "line": 150,
         "column": 19,
         "pointer": "/root/children/1/children/0/children/0/children/1"
       }
@@ -27301,7 +27683,7 @@
       "path": "fragments/create-proj-stepper.json",
       "loc": {
         "file": "fragments/create-proj-stepper.json",
-        "line": 154,
+        "line": 159,
         "column": 23,
         "pointer": "/root/children/1/children/0/children/0/children/1/children/0"
       }
@@ -27313,7 +27695,7 @@
       "path": "fragments/create-proj-stepper.json",
       "loc": {
         "file": "fragments/create-proj-stepper.json",
-        "line": 175,
+        "line": 180,
         "column": 23,
         "pointer": "/root/children/1/children/0/children/0/children/1/children/1"
       }
@@ -27325,7 +27707,7 @@
       "path": "fragments/create-proj-stepper.json",
       "loc": {
         "file": "fragments/create-proj-stepper.json",
-        "line": 200,
+        "line": 205,
         "column": 23,
         "pointer": "/root/children/1/children/0/children/0/children/1/children/2"
       }
@@ -27337,7 +27719,7 @@
       "path": "fragments/create-proj-stepper.json",
       "loc": {
         "file": "fragments/create-proj-stepper.json",
-        "line": 231,
+        "line": 236,
         "column": 15,
         "pointer": "/root/children/1/children/0/children/1"
       }
@@ -27349,7 +27731,7 @@
       "path": "fragments/create-proj-stepper.json",
       "loc": {
         "file": "fragments/create-proj-stepper.json",
-        "line": 236,
+        "line": 241,
         "column": 15,
         "pointer": "/root/children/1/children/0/children/2"
       }
@@ -27361,7 +27743,7 @@
       "path": "fragments/create-proj-stepper.json",
       "loc": {
         "file": "fragments/create-proj-stepper.json",
-        "line": 244,
+        "line": 249,
         "column": 19,
         "pointer": "/root/children/1/children/0/children/2/children/0"
       }
@@ -27373,7 +27755,7 @@
       "path": "fragments/create-proj-stepper.json",
       "loc": {
         "file": "fragments/create-proj-stepper.json",
-        "line": 255,
+        "line": 260,
         "column": 15,
         "pointer": "/root/children/1/children/0/children/3"
       }
@@ -27385,7 +27767,7 @@
       "path": "fragments/create-proj-stepper.json",
       "loc": {
         "file": "fragments/create-proj-stepper.json",
-        "line": 260,
+        "line": 265,
         "column": 15,
         "pointer": "/root/children/1/children/0/children/4"
       }
@@ -27397,7 +27779,7 @@
       "path": "fragments/create-proj-stepper.json",
       "loc": {
         "file": "fragments/create-proj-stepper.json",
-        "line": 269,
+        "line": 274,
         "column": 19,
         "pointer": "/root/children/1/children/0/children/4/children/0"
       }
@@ -27409,7 +27791,7 @@
       "path": "fragments/create-proj-stepper.json",
       "loc": {
         "file": "fragments/create-proj-stepper.json",
-        "line": 273,
+        "line": 278,
         "column": 19,
         "pointer": "/root/children/1/children/0/children/4/children/1"
       }
@@ -27421,7 +27803,7 @@
       "path": "fragments/create-proj-stepper.json",
       "loc": {
         "file": "fragments/create-proj-stepper.json",
-        "line": 299,
+        "line": 304,
         "column": 15,
         "pointer": "/root/children/1/children/0/children/5"
       }
@@ -27433,7 +27815,7 @@
       "path": "fragments/create-proj-stepper.json",
       "loc": {
         "file": "fragments/create-proj-stepper.json",
-        "line": 316,
+        "line": 321,
         "column": 19,
         "pointer": "/root/children/1/children/0/children/5/children/0"
       }
@@ -27445,7 +27827,7 @@
       "path": "fragments/create-proj-stepper.json",
       "loc": {
         "file": "fragments/create-proj-stepper.json",
-        "line": 326,
+        "line": 331,
         "column": 19,
         "pointer": "/root/children/1/children/0/children/5/children/1"
       }
@@ -27457,7 +27839,7 @@
       "path": "fragments/create-proj-stepper.json",
       "loc": {
         "file": "fragments/create-proj-stepper.json",
-        "line": 341,
+        "line": 346,
         "column": 15,
         "pointer": "/root/children/1/children/0/children/6"
       }
@@ -33398,7 +33780,7 @@
       "path": "pages/create-workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/create-workspace.json",
-        "line": 88,
+        "line": 93,
         "column": 11,
         "pointer": "/root/children/1/children/0"
       }
@@ -33410,7 +33792,7 @@
       "path": "pages/create-workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/create-workspace.json",
-        "line": 105,
+        "line": 110,
         "column": 15,
         "pointer": "/root/children/1/children/0/children/0"
       }
@@ -33422,7 +33804,7 @@
       "path": "pages/create-workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/create-workspace.json",
-        "line": 123,
+        "line": 128,
         "column": 11,
         "pointer": "/root/children/1/children/1"
       }
@@ -33434,7 +33816,7 @@
       "path": "pages/create-workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/create-workspace.json",
-        "line": 131,
+        "line": 136,
         "column": 15,
         "pointer": "/root/children/1/children/1/children/0"
       }
@@ -33446,7 +33828,7 @@
       "path": "pages/create-workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/create-workspace.json",
-        "line": 136,
+        "line": 141,
         "column": 15,
         "pointer": "/root/children/1/children/1/children/1"
       }
@@ -33458,7 +33840,7 @@
       "path": "pages/create-workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/create-workspace.json",
-        "line": 149,
+        "line": 154,
         "column": 19,
         "pointer": "/root/children/1/children/1/children/1/children/0"
       }
@@ -33470,7 +33852,7 @@
       "path": "pages/create-workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/create-workspace.json",
-        "line": 158,
+        "line": 163,
         "column": 23,
         "pointer": "/root/children/1/children/1/children/1/children/0/children/0"
       }
@@ -33482,7 +33864,7 @@
       "path": "pages/create-workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/create-workspace.json",
-        "line": 164,
+        "line": 169,
         "column": 19,
         "pointer": "/root/children/1/children/1/children/1/children/1"
       }
@@ -33494,7 +33876,7 @@
       "path": "pages/create-workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/create-workspace.json",
-        "line": 173,
+        "line": 178,
         "column": 23,
         "pointer": "/root/children/1/children/1/children/1/children/1/children/0"
       }
@@ -33506,7 +33888,7 @@
       "path": "pages/create-workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/create-workspace.json",
-        "line": 179,
+        "line": 184,
         "column": 19,
         "pointer": "/root/children/1/children/1/children/1/children/2"
       }
@@ -33518,7 +33900,7 @@
       "path": "pages/create-workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/create-workspace.json",
-        "line": 196,
+        "line": 201,
         "column": 23,
         "pointer": "/root/children/1/children/1/children/1/children/2/children/0"
       }
@@ -33530,7 +33912,7 @@
       "path": "pages/create-workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/create-workspace.json",
-        "line": 206,
+        "line": 211,
         "column": 23,
         "pointer": "/root/children/1/children/1/children/1/children/2/children/1"
       }
@@ -33542,7 +33924,7 @@
       "path": "pages/create-workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/create-workspace.json",
-        "line": 221,
+        "line": 226,
         "column": 19,
         "pointer": "/root/children/1/children/1/children/1/children/3"
       }
@@ -33554,7 +33936,7 @@
       "path": "pages/create-workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/create-workspace.json",
-        "line": 231,
+        "line": 236,
         "column": 23,
         "pointer": "/root/children/1/children/1/children/1/children/3/children/0"
       }
@@ -33566,7 +33948,7 @@
       "path": "pages/create-workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/create-workspace.json",
-        "line": 260,
+        "line": 270,
         "column": 23,
         "pointer": "/root/children/1/children/1/children/1/children/3/children/1"
       }
@@ -33578,7 +33960,7 @@
       "path": "pages/create-workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/create-workspace.json",
-        "line": 289,
+        "line": 304,
         "column": 23,
         "pointer": "/root/children/1/children/1/children/1/children/3/children/2"
       }
@@ -33590,7 +33972,7 @@
       "path": "pages/create-workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/create-workspace.json",
-        "line": 297,
+        "line": 312,
         "column": 23,
         "pointer": "/root/children/1/children/1/children/1/children/3/children/3"
       }
@@ -33602,7 +33984,7 @@
       "path": "pages/create-workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/create-workspace.json",
-        "line": 342,
+        "line": 373,
         "column": 23,
         "pointer": "/root/children/1/children/1/children/1/children/3/children/4"
       }
@@ -33991,6 +34373,11 @@
       "type": "uses-helper"
     },
     {
+      "from": "derive:workspace-wizard-view",
+      "to": "helper:preset-plugins",
+      "type": "uses-helper"
+    },
+    {
       "from": "derive:shell-nav-view",
       "to": "store:session",
       "type": "reads"
@@ -34028,6 +34415,11 @@
     {
       "from": "derive:shell-nav-view",
       "to": "helper:shell-nav-helpers",
+      "type": "uses-helper"
+    },
+    {
+      "from": "derive:shell-nav-view",
+      "to": "helper:scope-paths",
       "type": "uses-helper"
     },
     {
@@ -34351,6 +34743,31 @@
       "type": "uses-helper"
     },
     {
+      "from": "derive:preset-form-view",
+      "to": "store:session",
+      "type": "reads"
+    },
+    {
+      "from": "derive:preset-form-view",
+      "to": "store:forms",
+      "type": "reads"
+    },
+    {
+      "from": "derive:preset-form-view",
+      "to": "store:catalog",
+      "type": "reads"
+    },
+    {
+      "from": "derive:preset-form-view",
+      "to": "helper:preferences",
+      "type": "uses-helper"
+    },
+    {
+      "from": "derive:preset-form-view",
+      "to": "helper:preset-plugins",
+      "type": "uses-helper"
+    },
+    {
       "from": "derive:platform-catalog-view",
       "to": "store:session",
       "type": "reads"
@@ -34607,7 +35024,17 @@
     },
     {
       "from": "derive:presets-audit-view",
+      "to": "helper:gov-permission",
+      "type": "uses-helper"
+    },
+    {
+      "from": "derive:presets-audit-view",
       "to": "helper:preferences",
+      "type": "uses-helper"
+    },
+    {
+      "from": "derive:presets-audit-view",
+      "to": "helper:preset-plugins",
       "type": "uses-helper"
     },
     {
@@ -34869,6 +35296,12 @@
       "to": "resource:governance#presets",
       "type": "has-operation",
       "label": "presets"
+    },
+    {
+      "from": "resource:governance",
+      "to": "resource:governance#presetPlugins",
+      "type": "has-operation",
+      "label": "presetPlugins"
     },
     {
       "from": "resource:governance",
@@ -35740,6 +36173,61 @@
       "type": "uses-helper"
     },
     {
+      "from": "effect:save-preset",
+      "to": "store:session",
+      "type": "reads"
+    },
+    {
+      "from": "effect:save-preset",
+      "to": "store:forms",
+      "type": "reads"
+    },
+    {
+      "from": "effect:save-preset",
+      "to": "store:ui",
+      "type": "reads"
+    },
+    {
+      "from": "effect:save-preset",
+      "to": "store:session",
+      "type": "writes"
+    },
+    {
+      "from": "effect:save-preset",
+      "to": "store:ui",
+      "type": "writes"
+    },
+    {
+      "from": "effect:save-preset",
+      "to": "resource:catalog",
+      "type": "calls"
+    },
+    {
+      "from": "effect:save-preset",
+      "to": "helper:preferences",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:save-preset",
+      "to": "helper:action-utils",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:save-preset",
+      "to": "helper:dialog-send",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:save-preset",
+      "to": "helper:nav",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:save-preset",
+      "to": "helper:scope-paths",
+      "type": "uses-helper"
+    },
+    {
       "from": "effect:gov-save-asset",
       "to": "store:session",
       "type": "reads"
@@ -35817,6 +36305,26 @@
     {
       "from": "effect:gov-open-create",
       "to": "helper:gov-json-draft",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:preset-open-form",
+      "to": "store:catalog",
+      "type": "reads"
+    },
+    {
+      "from": "effect:preset-open-form",
+      "to": "store:ui",
+      "type": "writes"
+    },
+    {
+      "from": "effect:preset-open-form",
+      "to": "store:forms",
+      "type": "writes"
+    },
+    {
+      "from": "effect:preset-open-form",
+      "to": "helper:preset-plugins",
       "type": "uses-helper"
     },
     {
@@ -36252,61 +36760,6 @@
     {
       "from": "effect:open-dialog",
       "to": "helper:nav",
-      "type": "uses-helper"
-    },
-    {
-      "from": "effect:create-preset",
-      "to": "store:session",
-      "type": "reads"
-    },
-    {
-      "from": "effect:create-preset",
-      "to": "store:forms",
-      "type": "reads"
-    },
-    {
-      "from": "effect:create-preset",
-      "to": "store:ui",
-      "type": "reads"
-    },
-    {
-      "from": "effect:create-preset",
-      "to": "store:session",
-      "type": "writes"
-    },
-    {
-      "from": "effect:create-preset",
-      "to": "store:ui",
-      "type": "writes"
-    },
-    {
-      "from": "effect:create-preset",
-      "to": "resource:catalog",
-      "type": "calls"
-    },
-    {
-      "from": "effect:create-preset",
-      "to": "helper:preferences",
-      "type": "uses-helper"
-    },
-    {
-      "from": "effect:create-preset",
-      "to": "helper:action-utils",
-      "type": "uses-helper"
-    },
-    {
-      "from": "effect:create-preset",
-      "to": "helper:dialog-send",
-      "type": "uses-helper"
-    },
-    {
-      "from": "effect:create-preset",
-      "to": "helper:nav",
-      "type": "uses-helper"
-    },
-    {
-      "from": "effect:create-preset",
-      "to": "helper:scope-paths",
       "type": "uses-helper"
     },
     {
@@ -37255,6 +37708,26 @@
       "type": "uses-helper"
     },
     {
+      "from": "effect:preset-toggle-plugin",
+      "to": "store:forms",
+      "type": "reads"
+    },
+    {
+      "from": "effect:preset-toggle-plugin",
+      "to": "store:catalog",
+      "type": "reads"
+    },
+    {
+      "from": "effect:preset-toggle-plugin",
+      "to": "store:forms",
+      "type": "writes"
+    },
+    {
+      "from": "effect:preset-toggle-plugin",
+      "to": "helper:preset-plugins",
+      "type": "uses-helper"
+    },
+    {
       "from": "effect:auth-create-pat",
       "to": "store:session",
       "type": "reads"
@@ -37561,6 +38034,16 @@
     },
     {
       "from": "helper:gov-contract-rows",
+      "to": "helper:gov-field-labels",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:gov-contract-rows",
+      "to": "helper:preferences",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:gov-contract-rows",
       "to": "helper:gov-json-draft",
       "type": "uses-helper"
     },
@@ -37776,6 +38259,11 @@
     },
     {
       "from": "helper:gov-structured",
+      "to": "helper:preferences",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:gov-structured",
       "to": "helper:gov-json-draft",
       "type": "uses-helper"
     },
@@ -37927,6 +38415,11 @@
     {
       "from": "part:shadcn:segmented",
       "to": "style:shadcn:editor-bar",
+      "type": "styled-by"
+    },
+    {
+      "from": "part:shadcn:checkbox",
+      "to": "style:shadcn:check-item",
       "type": "styled-by"
     },
     {
@@ -40873,6 +41366,106 @@
       "label": "label"
     },
     {
+      "from": "fragment:preset-form-plugins",
+      "to": "node:fragment:preset-form-plugins/preset-form-plugins",
+      "type": "contains"
+    },
+    {
+      "from": "node:fragment:preset-form-plugins/preset-form-plugins",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:preset-form-plugins/preset-form-plugins",
+      "to": "derive:preset-form-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:preset-form-plugins/preset-form-plugins-title",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:preset-form-plugins/preset-form-plugins-title",
+      "to": "style:shadcn:form",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:preset-form-plugins/preset-form-plugins-title",
+      "to": "style:shadcn:compact-choice",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:preset-form-plugins/preset-form-plugins-title",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:preset-form-plugins/preset-plugin-groups",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:preset-form-plugins/preset-plugin-groups",
+      "to": "derive:preset-form-view",
+      "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:fragment:preset-form-plugins/preset-plugin-group",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:preset-form-plugins/preset-plugin-group-head",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:preset-form-plugins/preset-plugin-group-head",
+      "to": "style:shadcn:check-item",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:preset-form-plugins/preset-plugin-group-title",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:preset-form-plugins/preset-plugin-group-note",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:preset-form-plugins/preset-plugin-group-note",
+      "to": "style:shadcn:form",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:preset-form-plugins/preset-plugin-group-note",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:preset-form-plugins/preset-plugin-options",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:preset-form-plugins/preset-plugin-option",
+      "to": "part:shadcn:checkbox",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:preset-form-plugins/preset-plugin-option",
+      "to": "effect:preset-toggle-plugin",
+      "type": "handled-by",
+      "label": "change"
+    },
+    {
       "from": "fragment:assets-upload-dialog",
       "to": "node:fragment:assets-upload-dialog/assets-upload-dialog",
       "type": "contains"
@@ -42685,6 +43278,12 @@
     },
     {
       "from": "node:fragment:ws-step-1-pane/new-ws-form",
+      "to": "derive:workspace-create-view",
+      "type": "reads",
+      "label": "submit:when"
+    },
+    {
+      "from": "node:fragment:ws-step-1-pane/new-ws-form",
       "to": "effect:create-workspace",
       "type": "handled-by",
       "label": "submit"
@@ -43398,6 +43997,294 @@
       "from": "node:fragment:settings-danger-dialog/settings-danger-submit",
       "to": "messages:console",
       "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "fragment:preset-form-drawer",
+      "to": "node:fragment:preset-form-drawer/preset-form-drawer",
+      "type": "contains"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-form-drawer",
+      "to": "part:shadcn:dialog",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-form-drawer",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-form-drawer",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "open"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-form-drawer",
+      "to": "effect:close-dialog",
+      "type": "handled-by",
+      "label": "openChange"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-form-drawer-content",
+      "to": "part:shadcn:sheet-content",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-form-drawer-content",
+      "to": "style:shadcn:drawer-panel",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-form-drawer-header",
+      "to": "part:shadcn:dialog-header",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-form-drawer-header",
+      "to": "style:shadcn:drawer-panel",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-form-drawer-title",
+      "to": "part:shadcn:dialog-title",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-form-drawer-title",
+      "to": "derive:preset-form-view",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-form-drawer-description",
+      "to": "part:shadcn:dialog-description",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-form-drawer-description",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/presets-create-form",
+      "to": "part:console-form-box",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/presets-create-form",
+      "to": "style:shadcn:drawer-panel",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/presets-create-form",
+      "to": "effect:save-preset",
+      "type": "handled-by",
+      "label": "submit"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/presets-create-form",
+      "to": "effect:close-dialog-if-ok",
+      "type": "handled-by",
+      "label": "submit"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-form-body",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-form-body",
+      "to": "style:shadcn:drawer-panel",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-name-field",
+      "to": "part:console-auth-field",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-name-field",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-name-field",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "error"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-name-field",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → presetName"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-name-field",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "change → dialogNameError"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-name-field",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-name-field",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "placeholder"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-id-field",
+      "to": "part:console-auth-field",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-id-field",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-id-field",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "error"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-id-field",
+      "to": "derive:preset-form-view",
+      "type": "reads",
+      "label": "disabled"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-id-field",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → presetId"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-id-field",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "change → dialogSlugError"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-id-field",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-id-field",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "placeholder"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-form-plugins",
+      "to": "fragment:preset-form-plugins",
+      "type": "uses-fragment"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/presets-create-form-error",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/presets-create-form-error",
+      "to": "style:shadcn:alert",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/presets-create-form-error",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/presets-create-form-error-lead",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/presets-create-form-error-lead",
+      "to": "style:shadcn:alert",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/presets-create-form-error-lead",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/presets-create-form-error-message",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/presets-create-form-error-message",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-form-footer",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-form-footer",
+      "to": "style:shadcn:drawer-panel",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-form-cancel",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-form-cancel",
+      "to": "effect:close-dialog",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-form-cancel",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-submit-btn",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-submit-btn",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "disabled"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-submit-btn",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "ariaBusy"
+    },
+    {
+      "from": "node:fragment:preset-form-drawer/preset-submit-btn",
+      "to": "derive:preset-form-view",
+      "type": "reads",
       "label": "label"
     },
     {
@@ -46628,7 +47515,7 @@
     },
     {
       "from": "node:fragment:presets-body/presets-create-btn",
-      "to": "effect:open-dialog",
+      "to": "effect:preset-open-form",
       "type": "handled-by",
       "label": "press"
     },
@@ -46687,259 +47574,9 @@
       "label": "text"
     },
     {
-      "from": "node:fragment:presets-body/presets-create-dialog",
-      "to": "part:shadcn:dialog",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:presets-body/presets-create-dialog",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "when"
-    },
-    {
-      "from": "node:fragment:presets-body/presets-create-dialog",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "open"
-    },
-    {
-      "from": "node:fragment:presets-body/presets-create-dialog",
-      "to": "effect:close-dialog",
-      "type": "handled-by",
-      "label": "openChange"
-    },
-    {
-      "from": "node:fragment:presets-body/presets-create-dialog-content",
-      "to": "part:shadcn:dialog-content",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:presets-body/presets-create-dialog-content",
-      "to": "style:shadcn:system-preferences",
-      "type": "styled-by"
-    },
-    {
-      "from": "node:fragment:presets-body/presets-create-dialog-content",
-      "to": "style:shadcn:form",
-      "type": "styled-by"
-    },
-    {
-      "from": "node:fragment:presets-body/presets-create-dialog-content",
-      "to": "style:shadcn:dialog",
-      "type": "styled-by"
-    },
-    {
-      "from": "node:fragment:presets-body/presets-create-dialog-header",
-      "to": "part:shadcn:dialog-header",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:presets-body/presets-create-dialog-header",
-      "to": "style:shadcn:dialog",
-      "type": "styled-by"
-    },
-    {
-      "from": "node:fragment:presets-body/presets-create-dialog-title",
-      "to": "part:shadcn:dialog-title",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:presets-body/presets-create-dialog-title",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "text"
-    },
-    {
-      "from": "node:fragment:presets-body/presets-create-dialog-description",
-      "to": "part:shadcn:dialog-description",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:presets-body/presets-create-dialog-description",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "text"
-    },
-    {
-      "from": "node:fragment:presets-body/presets-create-dialog-body",
-      "to": "part:shadcn:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:presets-body/presets-create-dialog-body",
-      "to": "style:shadcn:dialog",
-      "type": "styled-by"
-    },
-    {
-      "from": "node:fragment:presets-body/presets-create-form",
-      "to": "part:console-form-box",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:presets-body/presets-create-form",
-      "to": "style:shadcn:form",
-      "type": "styled-by"
-    },
-    {
-      "from": "node:fragment:presets-body/presets-create-form",
-      "to": "effect:create-preset",
-      "type": "handled-by",
-      "label": "submit"
-    },
-    {
-      "from": "node:fragment:presets-body/presets-create-form",
-      "to": "effect:close-dialog-if-ok",
-      "type": "handled-by",
-      "label": "submit"
-    },
-    {
-      "from": "node:fragment:presets-body/preset-name-field",
-      "to": "part:console-auth-field",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:presets-body/preset-name-field",
-      "to": "store:forms",
-      "type": "reads",
-      "label": "value"
-    },
-    {
-      "from": "node:fragment:presets-body/preset-name-field",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "error"
-    },
-    {
-      "from": "node:fragment:presets-body/preset-name-field",
-      "to": "store:forms",
-      "type": "writes",
-      "label": "change → presetName"
-    },
-    {
-      "from": "node:fragment:presets-body/preset-name-field",
-      "to": "store:ui",
-      "type": "writes",
-      "label": "change → dialogNameError"
-    },
-    {
-      "from": "node:fragment:presets-body/preset-name-field",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:fragment:presets-body/preset-name-field",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "placeholder"
-    },
-    {
-      "from": "node:fragment:presets-body/preset-id-field",
-      "to": "part:console-auth-field",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:presets-body/preset-id-field",
-      "to": "store:forms",
-      "type": "reads",
-      "label": "value"
-    },
-    {
-      "from": "node:fragment:presets-body/preset-id-field",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "error"
-    },
-    {
-      "from": "node:fragment:presets-body/preset-id-field",
-      "to": "store:forms",
-      "type": "writes",
-      "label": "change → presetId"
-    },
-    {
-      "from": "node:fragment:presets-body/preset-id-field",
-      "to": "store:ui",
-      "type": "writes",
-      "label": "change → dialogSlugError"
-    },
-    {
-      "from": "node:fragment:presets-body/preset-id-field",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:fragment:presets-body/preset-id-field",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "placeholder"
-    },
-    {
-      "from": "node:fragment:presets-body/presets-create-form-error",
-      "to": "part:shadcn:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:presets-body/presets-create-form-error",
-      "to": "style:shadcn:alert",
-      "type": "styled-by"
-    },
-    {
-      "from": "node:fragment:presets-body/presets-create-form-error",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "when"
-    },
-    {
-      "from": "node:fragment:presets-body/presets-create-form-error-lead",
-      "to": "part:shadcn:text",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:presets-body/presets-create-form-error-lead",
-      "to": "style:shadcn:alert",
-      "type": "styled-by"
-    },
-    {
-      "from": "node:fragment:presets-body/presets-create-form-error-lead",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "text"
-    },
-    {
-      "from": "node:fragment:presets-body/presets-create-form-error-message",
-      "to": "part:shadcn:text",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:presets-body/presets-create-form-error-message",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "text"
-    },
-    {
-      "from": "node:fragment:presets-body/preset-submit-btn",
-      "to": "part:console-action-btn",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:presets-body/preset-submit-btn",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "disabled"
-    },
-    {
-      "from": "node:fragment:presets-body/preset-submit-btn",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "ariaBusy"
-    },
-    {
-      "from": "node:fragment:presets-body/preset-submit-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
+      "from": "node:fragment:presets-body/preset-form-drawer",
+      "to": "fragment:preset-form-drawer",
+      "type": "uses-fragment"
     },
     {
       "from": "fragment:members-invites",
@@ -47279,6 +47916,28 @@
       "label": "text"
     },
     {
+      "from": "node:fragment:presets-table/presets-table-h-plugins",
+      "to": "part:shadcn:table-head",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:presets-table/presets-table-h-plugins",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:presets-table/presets-table-h-origin",
+      "to": "part:shadcn:table-head",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:presets-table/presets-table-h-origin",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
       "from": "node:fragment:presets-table/presets-table-h-version",
       "to": "part:shadcn:table-head",
       "type": "instance-of"
@@ -47291,6 +47950,32 @@
     },
     {
       "from": "node:fragment:presets-table/presets-table-h-version",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:presets-table/presets-table-h-actions",
+      "to": "part:shadcn:table-head",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:presets-table/presets-table-h-actions",
+      "to": "style:shadcn:table",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:presets-table/presets-table-h-actions",
+      "to": "style:shadcn:overview-page",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:presets-table/presets-table-h-actions",
+      "to": "style:shadcn:page-head",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:presets-table/presets-table-h-actions",
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "text"
@@ -47327,6 +48012,16 @@
       "type": "instance-of"
     },
     {
+      "from": "node:fragment:presets-table/presets-table-c-plugins",
+      "to": "part:shadcn:table-cell",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:presets-table/presets-table-c-origin",
+      "to": "part:shadcn:table-cell",
+      "type": "instance-of"
+    },
+    {
       "from": "node:fragment:presets-table/presets-table-c-version",
       "to": "part:shadcn:table-cell",
       "type": "instance-of"
@@ -47346,6 +48041,43 @@
       "from": "node:fragment:presets-table/presets-table-c-version-text",
       "to": "style:shadcn:status-mark",
       "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:presets-table/presets-table-c-actions",
+      "to": "part:shadcn:table-cell",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:presets-table/presets-table-c-actions",
+      "to": "style:shadcn:table",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:presets-table/presets-table-c-actions",
+      "to": "style:shadcn:overview-page",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:presets-table/presets-table-c-actions",
+      "to": "style:shadcn:page-head",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:presets-table/presets-edit-btn",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:presets-table/presets-edit-btn",
+      "to": "effect:preset-open-form",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:fragment:presets-table/presets-edit-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
     },
     {
       "from": "fragment:profile-outbox-section",
@@ -52499,6 +53231,12 @@
     },
     {
       "from": "node:fragment:create-proj-footer/wizard-next-to-4-btn",
+      "to": "derive:wizard-config-view",
+      "type": "reads",
+      "label": "press:when"
+    },
+    {
+      "from": "node:fragment:create-proj-footer/wizard-next-to-4-btn",
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "label"
@@ -53284,22 +54022,12 @@
     },
     {
       "from": "node:fragment:governance-editor-dialog/governance-editor-dialog-content",
-      "to": "part:shadcn:dialog-content",
+      "to": "part:shadcn:sheet-content",
       "type": "instance-of"
     },
     {
       "from": "node:fragment:governance-editor-dialog/governance-editor-dialog-content",
-      "to": "style:shadcn:system-preferences",
-      "type": "styled-by"
-    },
-    {
-      "from": "node:fragment:governance-editor-dialog/governance-editor-dialog-content",
-      "to": "style:shadcn:form",
-      "type": "styled-by"
-    },
-    {
-      "from": "node:fragment:governance-editor-dialog/governance-editor-dialog-content",
-      "to": "style:shadcn:dialog",
+      "to": "style:shadcn:drawer-panel",
       "type": "styled-by"
     },
     {
@@ -53309,7 +54037,7 @@
     },
     {
       "from": "node:fragment:governance-editor-dialog/governance-editor-dialog-header",
-      "to": "style:shadcn:dialog",
+      "to": "style:shadcn:drawer-panel",
       "type": "styled-by"
     },
     {
@@ -53319,8 +54047,8 @@
     },
     {
       "from": "node:fragment:governance-editor-dialog/governance-editor-dialog-title",
-      "to": "messages:console",
-      "type": "uses-i18n",
+      "to": "derive:governance-editor-view",
+      "type": "reads",
       "label": "text"
     },
     {
@@ -53335,14 +54063,123 @@
       "label": "text"
     },
     {
+      "from": "node:fragment:governance-editor-dialog/governance-editor-form",
+      "to": "part:console-form-box",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:governance-editor-dialog/governance-editor-form",
+      "to": "style:shadcn:drawer-panel",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:governance-editor-dialog/governance-editor-form",
+      "to": "effect:gov-save-asset",
+      "type": "handled-by",
+      "label": "submit"
+    },
+    {
       "from": "node:fragment:governance-editor-dialog/governance-editor-dialog-body",
       "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
       "from": "node:fragment:governance-editor-dialog/governance-editor-dialog-body",
-      "to": "style:shadcn:dialog",
+      "to": "style:shadcn:drawer-panel",
       "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:governance-editor-dialog/gov-draft-name",
+      "to": "part:console-auth-field",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:governance-editor-dialog/gov-draft-name",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:fragment:governance-editor-dialog/gov-draft-name",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "error"
+    },
+    {
+      "from": "node:fragment:governance-editor-dialog/gov-draft-name",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "change → govDraftName"
+    },
+    {
+      "from": "node:fragment:governance-editor-dialog/gov-draft-name",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "change → dialogNameError"
+    },
+    {
+      "from": "node:fragment:governance-editor-dialog/gov-draft-name",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:governance-editor-dialog/gov-draft-id",
+      "to": "part:console-auth-field",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:governance-editor-dialog/gov-draft-id",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:fragment:governance-editor-dialog/gov-draft-id",
+      "to": "derive:governance-editor-view",
+      "type": "reads",
+      "label": "disabled"
+    },
+    {
+      "from": "node:fragment:governance-editor-dialog/gov-draft-id",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "change → govDraftId"
+    },
+    {
+      "from": "node:fragment:governance-editor-dialog/gov-draft-id",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:governance-editor-dialog/gov-draft-id",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "placeholder"
+    },
+    {
+      "from": "node:fragment:governance-editor-dialog/gov-draft-version",
+      "to": "part:console-auth-field",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:governance-editor-dialog/gov-draft-version",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:fragment:governance-editor-dialog/gov-draft-version",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "change → govDraftVersion"
+    },
+    {
+      "from": "node:fragment:governance-editor-dialog/gov-draft-version",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
     },
     {
       "from": "node:fragment:governance-editor-dialog/gov-detail-tab-picker",
@@ -53395,109 +54232,6 @@
       "type": "uses-fragment"
     },
     {
-      "from": "node:fragment:governance-editor-dialog/governance-editor-form",
-      "to": "part:console-form-box",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:governance-editor-dialog/governance-editor-form",
-      "to": "style:shadcn:form",
-      "type": "styled-by"
-    },
-    {
-      "from": "node:fragment:governance-editor-dialog/governance-editor-form",
-      "to": "effect:gov-save-asset",
-      "type": "handled-by",
-      "label": "submit"
-    },
-    {
-      "from": "node:fragment:governance-editor-dialog/gov-draft-name",
-      "to": "part:console-auth-field",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:governance-editor-dialog/gov-draft-name",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "value"
-    },
-    {
-      "from": "node:fragment:governance-editor-dialog/gov-draft-name",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "error"
-    },
-    {
-      "from": "node:fragment:governance-editor-dialog/gov-draft-name",
-      "to": "store:ui",
-      "type": "writes",
-      "label": "change → govDraftName"
-    },
-    {
-      "from": "node:fragment:governance-editor-dialog/gov-draft-name",
-      "to": "store:ui",
-      "type": "writes",
-      "label": "change → dialogNameError"
-    },
-    {
-      "from": "node:fragment:governance-editor-dialog/gov-draft-name",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:fragment:governance-editor-dialog/gov-draft-id",
-      "to": "part:console-auth-field",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:governance-editor-dialog/gov-draft-id",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "value"
-    },
-    {
-      "from": "node:fragment:governance-editor-dialog/gov-draft-id",
-      "to": "store:ui",
-      "type": "writes",
-      "label": "change → govDraftId"
-    },
-    {
-      "from": "node:fragment:governance-editor-dialog/gov-draft-id",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:fragment:governance-editor-dialog/gov-draft-id",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "placeholder"
-    },
-    {
-      "from": "node:fragment:governance-editor-dialog/gov-draft-version",
-      "to": "part:console-auth-field",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:governance-editor-dialog/gov-draft-version",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "value"
-    },
-    {
-      "from": "node:fragment:governance-editor-dialog/gov-draft-version",
-      "to": "store:ui",
-      "type": "writes",
-      "label": "change → govDraftVersion"
-    },
-    {
-      "from": "node:fragment:governance-editor-dialog/gov-draft-version",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
       "from": "node:fragment:governance-editor-dialog/gov-draft-spec",
       "to": "part:console-code-editor",
       "type": "instance-of"
@@ -53534,6 +54268,33 @@
     },
     {
       "from": "node:fragment:governance-editor-dialog/gov-draft-spec",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:governance-editor-dialog/gov-editor-footer",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:governance-editor-dialog/gov-editor-footer",
+      "to": "style:shadcn:drawer-panel",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:governance-editor-dialog/gov-editor-cancel",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:governance-editor-dialog/gov-editor-cancel",
+      "to": "effect:close-dialog",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:fragment:governance-editor-dialog/gov-editor-cancel",
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "label"
@@ -61859,6 +62620,12 @@
       "to": "store:ui",
       "type": "writes",
       "label": "press → createWsStep"
+    },
+    {
+      "from": "node:create-workspace/ws-next-to-3-btn",
+      "to": "derive:wizard-config-view",
+      "type": "reads",
+      "label": "press:when"
     },
     {
       "from": "node:create-workspace/ws-next-to-3-btn",

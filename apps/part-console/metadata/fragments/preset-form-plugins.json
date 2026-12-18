@@ -1,0 +1,149 @@
+{
+  "id": "preset-form-plugins",
+  "title": {
+    "zh": "预设插件勾选列表",
+    "en": "Preset plugin list"
+  },
+  "root": {
+    "id": "preset-form-plugins",
+    "part": "shadcn:stack",
+    "props": {
+      "gap": "4"
+    },
+    "when": {
+      "derive": "preset-form-view",
+      "select": "hasGroups"
+    },
+    "data": {
+      "testid": "preset-plugins"
+    },
+    "children": [
+      {
+        "id": "preset-form-plugins-title",
+        "part": "shadcn:text",
+        "className": "ts-field-label font-medium",
+        "props": {
+          "variant": "inherit",
+          "text": {
+            "$t": "console:presets.pluginsLabel"
+          }
+        }
+      },
+      {
+        "id": "preset-plugin-groups",
+        "part": "shadcn:stack",
+        "props": {
+          "gap": "4"
+        },
+        "template": {
+          "rows": {
+            "derive": "preset-form-view",
+            "select": "groups"
+          },
+          "itemKey": "id"
+        },
+        "children": [
+          {
+            "id": "preset-plugin-group",
+            "part": "shadcn:stack",
+            "props": {
+              "gap": "1"
+            },
+            "aria": {
+              "role": "group",
+              "label": {
+                "$item": "title"
+              }
+            },
+            "children": [
+              {
+                "id": "preset-plugin-group-head",
+                "part": "shadcn:stack",
+                "className": "ts-check-group",
+                "props": {
+                  "direction": "row",
+                  "gap": "2",
+                  "align": "baseline"
+                },
+                "children": [
+                  {
+                    "id": "preset-plugin-group-title",
+                    "part": "shadcn:text",
+                    "className": "font-semibold",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "title"
+                      }
+                    }
+                  },
+                  {
+                    "id": "preset-plugin-group-note",
+                    "part": "shadcn:text",
+                    "className": "ts-help",
+                    "when": {
+                      "$item": "single"
+                    },
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$t": "console:presets.pickOne"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "preset-plugin-options",
+                "part": "shadcn:stack",
+                "props": {
+                  "gap": "0"
+                },
+                "template": {
+                  "rows": {
+                    "$item": "plugins"
+                  },
+                  "itemKey": "id"
+                },
+                "children": [
+                  {
+                    "id": "preset-plugin-option",
+                    "part": "shadcn:checkbox",
+                    "props": {
+                      "label": {
+                        "$item": "title"
+                      },
+                      "description": {
+                        "$item": "description"
+                      },
+                      "checked": {
+                        "$item": "checked"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "effect": "preset-toggle-plugin",
+                            "args": {
+                              "value": {
+                                "$item": "id"
+                              },
+                              "checked": {
+                                "$event": true
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

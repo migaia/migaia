@@ -36,6 +36,24 @@
                 }
               },
               {
+                "id": "presets-table-h-plugins",
+                "part": "shadcn:table-head",
+                "props": {
+                  "text": {
+                    "$t": "console:presets.pluginsLabel"
+                  }
+                }
+              },
+              {
+                "id": "presets-table-h-origin",
+                "part": "shadcn:table-head",
+                "props": {
+                  "text": {
+                    "$t": "console:presets.colOrigin"
+                  }
+                }
+              },
+              {
                 "id": "presets-table-h-version",
                 "part": "shadcn:table-head",
                 "when": {
@@ -45,6 +63,17 @@
                 "props": {
                   "text": {
                     "$t": "console:materials.colVersion"
+                  }
+                }
+              },
+              {
+                "id": "presets-table-h-actions",
+                "part": "shadcn:table-head",
+                "className": "ts-actions",
+                "props": {
+                  "align": "right",
+                  "text": {
+                    "$t": "console:assets.colActions"
                   }
                 }
               }
@@ -96,6 +125,26 @@
                 }
               },
               {
+                "id": "presets-table-c-plugins",
+                "part": "shadcn:table-cell",
+                "props": {
+                  "text": {
+                    "$item": "plugins"
+                  },
+                  "placeholder": "—"
+                }
+              },
+              {
+                "id": "presets-table-c-origin",
+                "part": "shadcn:table-cell",
+                "props": {
+                  "text": {
+                    "$item": "origin"
+                  },
+                  "placeholder": "—"
+                }
+              },
+              {
                 "id": "presets-table-c-version",
                 "part": "shadcn:table-cell",
                 "when": {
@@ -111,6 +160,48 @@
                     "props": {
                       "text": {
                         "$item": "version"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "presets-table-c-actions",
+                "part": "shadcn:table-cell",
+                "className": "ts-actions",
+                "props": {
+                  "align": "right"
+                },
+                "children": [
+                  {
+                    "id": "presets-edit-btn",
+                    "part": "console-action-btn",
+                    "when": {
+                      "$item": "canEdit"
+                    },
+                    "props": {
+                      "size": "sm",
+                      "label": {
+                        "$t": "console:gov.editBtn"
+                      }
+                    },
+                    "bind": {
+                      "ariaLabel": {
+                        "$item": "editLabel"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "preset-open-form",
+                            "args": {
+                              "value": {
+                                "$item": "id"
+                              }
+                            }
+                          }
+                        ]
                       }
                     }
                   }

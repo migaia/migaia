@@ -20,10 +20,10 @@ export const initialConsoleForms = {
   copyTargetTitle: '',
   presetId: '',
   presetName: '',
-  presetStyle: 'radix-nova',
-  presetBaseColor: 'zinc',
-  presetRadius: '0.5rem',
-  presetFields: [{ id: 'token-1', key: 'radius', value: '0.5rem' }],
+  /** Preset the form edits; empty while it creates one. */
+  presetEditing: '',
+  /** Plugins chosen in the preset form. */
+  presetPlugins: [] as readonly string[],
   newLibraryId: '',
   newLibraryScope: 'tenant',
   materialView: 'browser',

@@ -8,6 +8,8 @@ import { tConsole } from '../messages/console.ts'
 export type IDomainNavPlace = {
   /** Materials page of the open scope; empty outside an organization. */
   readonly governanceHref: string
+  /** Presets page of the open scope, where the preset row leads. */
+  readonly presetsHref: string
   /** Whether the materials page is the shown page. */
   readonly onGovernance: boolean
   /** Domain and kind filter of the materials page. */
@@ -71,7 +73,7 @@ export function buildDomainNavItems(
         kind: k,
         label: govKindLabel(locale, k),
         icon: '',
-        href: place.governanceHref,
+        href: k === 'preset' ? place.presetsHref : place.governanceHref,
         expanded: false,
         active: place.onGovernance && place.domain === d.id && place.kind === k,
         isParent: false,

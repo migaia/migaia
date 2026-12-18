@@ -6,6 +6,7 @@ import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
 import { openWorkspaceMonorepo } from '../helpers/wizard-workspace.ts'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import type { ITianshuPresetCard } from '@migaia/part-plugin-shadcn'
+import { pluginGroupsOf, pluginLine } from '../helpers/preset-plugins.ts'
 import { tConsole } from '../messages/console.ts'
 
 /**
@@ -67,6 +68,8 @@ export function computeWorkspaceWizardView(stores: {
       description: tConsole(locale, 'preset.cardLandingDesc')
     }
   ]
+  /** Offered plugins, which name those of each saved preset. */
+  const groups = pluginGroupsOf(c)
   const seenPreset = new Set(presetCards.map((p) => p.id))
   for (const item of Array.isArray(c.presets)
     ? (c.presets as readonly Record<string, unknown>[])
@@ -77,7 +80,8 @@ export function computeWorkspaceWizardView(stores: {
     presetCards.push({
       id,
       title: typeof item.name === 'string' && item.name.trim() !== '' ? item.name.trim() : id,
-      description: id
+      description:
+        pluginLine(groups, item.defaultPlugins, locale) || tConsole(locale, 'preset.basePlugins')
     })
   }
   /** Whether the open workspace is a monorepo root whose packages share its toolchain. */

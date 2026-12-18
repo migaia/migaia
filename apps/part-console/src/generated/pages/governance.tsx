@@ -15,8 +15,8 @@ import {
   run_confirm_open,
   useDerive_governance_editor_view,
   run_gov_edit_structured_text,
-  run_gov_save_asset,
   run_close_dialog,
+  run_gov_save_asset,
   run_gov_confirm_ship
 } from '../wiring.ts'
 import { memo, useRef, useCallback, useEffect, useMemo } from 'react'
@@ -46,21 +46,22 @@ import { ConsoleThemePreview as Part_console_theme_preview } from '../../../meta
 import { ShadcnSwitch as Part_shadcn_switch } from '@migaia/part-plugin-shadcn/parts/switch'
 import { ConsoleCodeEditor as Part_console_code_editor } from '../../../metadata/parts/console-code-editor.tsx'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
-import { ShadcnDialogContent as Part_shadcn_dialog_content } from '@migaia/part-plugin-shadcn/parts/dialog-content'
+import { ShadcnSheetContent as Part_shadcn_sheet_content } from '@migaia/part-plugin-shadcn/parts/sheet-content'
 import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/parts/dialog'
+import { ShadcnDialogContent as Part_shadcn_dialog_content } from '@migaia/part-plugin-shadcn/parts/dialog-content'
 import { ShadcnRadioCard as Part_shadcn_radio_card } from '@migaia/part-plugin-shadcn/parts/radio-card'
 import { ShadcnRadioGroup as Part_shadcn_radio_group } from '@migaia/part-plugin-shadcn/parts/radio-group'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_ui_assetSearch = (s: IState_ui) => s.assetSearch
 const sel_ui_assetKindFilter = (s: IState_ui) => s.assetKindFilter
-const sel_ui_govDetailTab = (s: IState_ui) => s.govDetailTab
-const sel_ui_govDraftMetaError = (s: IState_ui) => s.govDraftMetaError
-const sel_ui_dialogSlugError = (s: IState_ui) => s.dialogSlugError
 const sel_ui_govDraftName = (s: IState_ui) => s.govDraftName
 const sel_ui_dialogNameError = (s: IState_ui) => s.dialogNameError
 const sel_ui_govDraftId = (s: IState_ui) => s.govDraftId
 const sel_ui_govDraftVersion = (s: IState_ui) => s.govDraftVersion
+const sel_ui_govDetailTab = (s: IState_ui) => s.govDetailTab
+const sel_ui_govDraftMetaError = (s: IState_ui) => s.govDraftMetaError
+const sel_ui_dialogSlugError = (s: IState_ui) => s.dialogSlugError
 const sel_ui_govDraftSpec = (s: IState_ui) => s.govDraftSpec
 const sel_ui_govEditorOpen = (s: IState_ui) => s.govEditorOpen
 const sel_ui_govActiveAssetName = (s: IState_ui) => s.govActiveAssetName
@@ -805,8 +806,8 @@ const Node_governance_body_ref__governance_asset_empty = memo(
  */
 const Node_governance_body_ref__governance_editor_dialog__governance_editor_dialog_title = memo(
   function Node_governance_body_ref__governance_editor_dialog__governance_editor_dialog_title() {
-    const t = useT(i18n)
-    return <Part_shadcn_dialog_title text={t('console:gov.editorTitle')} />
+    const bind_text = (useDerive_governance_editor_view() as any)?.['editorTitle']
+    return <Part_shadcn_dialog_title text={bind_text} />
   }
 )
 
@@ -829,10 +830,97 @@ const Node_governance_body_ref__governance_editor_dialog__governance_editor_dial
 const Node_governance_body_ref__governance_editor_dialog__governance_editor_dialog_header = memo(
   function Node_governance_body_ref__governance_editor_dialog__governance_editor_dialog_header() {
     return (
-      <Part_shadcn_dialog_header className={'ts-dialog-h'}>
+      <Part_shadcn_dialog_header className={'ts-drawer-h'}>
         <Node_governance_body_ref__governance_editor_dialog__governance_editor_dialog_title />
         <Node_governance_body_ref__governance_editor_dialog__governance_editor_dialog_description />
       </Part_shadcn_dialog_header>
+    )
+  }
+)
+
+/**
+ * Node "governance-body-ref__governance-editor-dialog__gov-draft-name" · part console-auth-field ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_draft_name = memo(
+  function Node_governance_body_ref__governance_editor_dialog__gov_draft_name() {
+    const t = useT(i18n)
+    const bind_value = useSelect(store_ui, sel_ui_govDraftName)
+    const bind_error = useSelect(store_ui, sel_ui_dialogNameError)
+    const onChange = useCallback(async (detail?: unknown) => {
+      try {
+        store_ui.setField('govDraftName', detail)
+        store_ui.setField('dialogNameError', '')
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_console_auth_field
+        fieldId={'gov-draft-name'}
+        autoFocus={true}
+        required={true}
+        label={t('console:gov.fieldName')}
+        value={bind_value}
+        error={bind_error}
+        onChange={onChange}
+      />
+    )
+  }
+)
+
+/**
+ * Node "governance-body-ref__governance-editor-dialog__gov-draft-id" · part console-auth-field ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_draft_id = memo(
+  function Node_governance_body_ref__governance_editor_dialog__gov_draft_id() {
+    const t = useT(i18n)
+    const bind_value = useSelect(store_ui, sel_ui_govDraftId)
+    const bind_disabled = (useDerive_governance_editor_view() as any)?.['isEdit']
+    const onChange = useCallback(async (detail?: unknown) => {
+      try {
+        store_ui.setField('govDraftId', detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_console_auth_field
+        fieldId={'gov-draft-id'}
+        label={t('console:gov.fieldId')}
+        placeholder={t('console:gov.fieldIdPlaceholder')}
+        value={bind_value}
+        disabled={bind_disabled}
+        onChange={onChange}
+      />
+    )
+  }
+)
+
+/**
+ * Node "governance-body-ref__governance-editor-dialog__gov-draft-version" · part console-auth-field
+ * · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_draft_version = memo(
+  function Node_governance_body_ref__governance_editor_dialog__gov_draft_version() {
+    const t = useT(i18n)
+    const bind_value = useSelect(store_ui, sel_ui_govDraftVersion)
+    const onChange = useCallback(async (detail?: unknown) => {
+      try {
+        store_ui.setField('govDraftVersion', detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_console_auth_field
+        fieldId={'gov-draft-version'}
+        label={t('console:gov.fieldVersion')}
+        placeholder={'1.0.0'}
+        value={bind_value}
+        onChange={onChange}
+      />
     )
   }
 )
@@ -1891,7 +1979,7 @@ const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_w
       const { item, itemIndex } = nodeProps
       void item
       void itemIndex
-      return <Part_shadcn_table_cell text={(item as any)?.['field'] as any} placeholder={'—'} />
+      return <Part_shadcn_table_cell text={(item as any)?.['label'] as any} placeholder={'—'} />
     }
   )
 
@@ -1964,7 +2052,7 @@ const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_w
       const { item, itemIndex } = nodeProps
       void item
       void itemIndex
-      const attr_aria_label = (item as any)?.['field']
+      const attr_aria_label = (item as any)?.['label']
       const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
       const genRef_change = useRef(0)
       const onChange = useCallback(
@@ -2015,7 +2103,7 @@ const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_w
       const { item, itemIndex } = nodeProps
       void item
       void itemIndex
-      const attr_aria_label = (item as any)?.['field']
+      const attr_aria_label = (item as any)?.['label']
       const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
       const genRef_change = useRef(0)
       const onChange = useCallback(
@@ -2240,91 +2328,6 @@ const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_w
 )
 
 /**
- * Node "governance-body-ref__governance-editor-dialog__gov-draft-name" · part console-auth-field ·
- * pages/governance.json
- */
-const Node_governance_body_ref__governance_editor_dialog__gov_draft_name = memo(
-  function Node_governance_body_ref__governance_editor_dialog__gov_draft_name() {
-    const t = useT(i18n)
-    const bind_value = useSelect(store_ui, sel_ui_govDraftName)
-    const bind_error = useSelect(store_ui, sel_ui_dialogNameError)
-    const onChange = useCallback(async (detail?: unknown) => {
-      try {
-        store_ui.setField('govDraftName', detail)
-        store_ui.setField('dialogNameError', '')
-      } catch (__unhandled) {
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
-    return (
-      <Part_console_auth_field
-        fieldId={'gov-draft-name'}
-        autoFocus={true}
-        required={true}
-        label={t('console:gov.fieldName')}
-        value={bind_value}
-        error={bind_error}
-        onChange={onChange}
-      />
-    )
-  }
-)
-
-/**
- * Node "governance-body-ref__governance-editor-dialog__gov-draft-id" · part console-auth-field ·
- * pages/governance.json
- */
-const Node_governance_body_ref__governance_editor_dialog__gov_draft_id = memo(
-  function Node_governance_body_ref__governance_editor_dialog__gov_draft_id() {
-    const t = useT(i18n)
-    const bind_value = useSelect(store_ui, sel_ui_govDraftId)
-    const onChange = useCallback(async (detail?: unknown) => {
-      try {
-        store_ui.setField('govDraftId', detail)
-      } catch (__unhandled) {
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
-    return (
-      <Part_console_auth_field
-        fieldId={'gov-draft-id'}
-        label={t('console:gov.fieldId')}
-        placeholder={t('console:gov.fieldIdPlaceholder')}
-        value={bind_value}
-        onChange={onChange}
-      />
-    )
-  }
-)
-
-/**
- * Node "governance-body-ref__governance-editor-dialog__gov-draft-version" · part console-auth-field
- * · pages/governance.json
- */
-const Node_governance_body_ref__governance_editor_dialog__gov_draft_version = memo(
-  function Node_governance_body_ref__governance_editor_dialog__gov_draft_version() {
-    const t = useT(i18n)
-    const bind_value = useSelect(store_ui, sel_ui_govDraftVersion)
-    const onChange = useCallback(async (detail?: unknown) => {
-      try {
-        store_ui.setField('govDraftVersion', detail)
-      } catch (__unhandled) {
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
-    return (
-      <Part_console_auth_field
-        fieldId={'gov-draft-version'}
-        label={t('console:gov.fieldVersion')}
-        placeholder={'1.0.0'}
-        value={bind_value}
-        onChange={onChange}
-      />
-    )
-  }
-)
-
-/**
  * Node "governance-body-ref__governance-editor-dialog__gov-draft-spec" · part console-code-editor ·
  * pages/governance.json
  */
@@ -2357,6 +2360,54 @@ const Node_governance_body_ref__governance_editor_dialog__gov_draft_spec = memo(
 )
 
 /**
+ * Node "governance-body-ref__governance-editor-dialog__governance-editor-dialog-body" · part
+ * shadcn:stack · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__governance_editor_dialog_body = memo(
+  function Node_governance_body_ref__governance_editor_dialog__governance_editor_dialog_body() {
+    return (
+      <Part_shadcn_stack gap={'0'} className={'ts-drawer-b'}>
+        <Node_governance_body_ref__governance_editor_dialog__gov_draft_name />
+        <Node_governance_body_ref__governance_editor_dialog__gov_draft_id />
+        <Node_governance_body_ref__governance_editor_dialog__gov_draft_version />
+        <Node_governance_body_ref__governance_editor_dialog__gov_detail_tab_picker />
+        <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap />
+        <Node_governance_body_ref__governance_editor_dialog__gov_draft_spec />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "governance-body-ref__governance-editor-dialog__gov-editor-cancel" · part console-action-btn
+ * · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_editor_cancel = memo(
+  function Node_governance_body_ref__governance_editor_dialog__gov_editor_cancel() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const genRef_press = useRef(0)
+    const onPress = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_close_dialog({ dialog: 'govEditorOpen' })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return <Part_console_action_btn label={t('console:wizard.cancelBtn')} onPress={onPress} />
+  }
+)
+
+/**
  * Node "governance-body-ref__governance-editor-dialog__gov-draft-submit" · part console-action-btn
  * · pages/governance.json
  */
@@ -2370,6 +2421,21 @@ const Node_governance_body_ref__governance_editor_dialog__gov_draft_submit = mem
         type={'submit'}
         testId={'gov-save-asset-btn'}
       />
+    )
+  }
+)
+
+/**
+ * Node "governance-body-ref__governance-editor-dialog__gov-editor-footer" · part shadcn:stack ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_editor_footer = memo(
+  function Node_governance_body_ref__governance_editor_dialog__gov_editor_footer() {
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'2'} className={'ts-drawer-f'}>
+        <Node_governance_body_ref__governance_editor_dialog__gov_editor_cancel />
+        <Node_governance_body_ref__governance_editor_dialog__gov_draft_submit />
+      </Part_shadcn_stack>
     )
   }
 )
@@ -2399,44 +2465,25 @@ const Node_governance_body_ref__governance_editor_dialog__governance_editor_form
       }
     }, [])
     return (
-      <Part_console_form_box className={'ts-form max-h-[70vh] overflow-y-auto'} onSubmit={onSubmit}>
-        <Node_governance_body_ref__governance_editor_dialog__gov_draft_name />
-        <Node_governance_body_ref__governance_editor_dialog__gov_draft_id />
-        <Node_governance_body_ref__governance_editor_dialog__gov_draft_version />
-        <Node_governance_body_ref__governance_editor_dialog__gov_draft_spec />
-        <Node_governance_body_ref__governance_editor_dialog__gov_draft_submit />
+      <Part_console_form_box className={'ts-drawer-form'} onSubmit={onSubmit}>
+        <Node_governance_body_ref__governance_editor_dialog__governance_editor_dialog_body />
+        <Node_governance_body_ref__governance_editor_dialog__gov_editor_footer />
       </Part_console_form_box>
     )
   }
 )
 
 /**
- * Node "governance-body-ref__governance-editor-dialog__governance-editor-dialog-body" · part
- * shadcn:stack · pages/governance.json
- */
-const Node_governance_body_ref__governance_editor_dialog__governance_editor_dialog_body = memo(
-  function Node_governance_body_ref__governance_editor_dialog__governance_editor_dialog_body() {
-    return (
-      <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
-        <Node_governance_body_ref__governance_editor_dialog__gov_detail_tab_picker />
-        <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap />
-        <Node_governance_body_ref__governance_editor_dialog__governance_editor_form />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
  * Node "governance-body-ref__governance-editor-dialog__governance-editor-dialog-content" · part
- * shadcn:dialog-content · pages/governance.json
+ * shadcn:sheet-content · pages/governance.json
  */
 const Node_governance_body_ref__governance_editor_dialog__governance_editor_dialog_content = memo(
   function Node_governance_body_ref__governance_editor_dialog__governance_editor_dialog_content() {
     return (
-      <Part_shadcn_dialog_content className={'ts-dialog ts-dialog-lg'}>
+      <Part_shadcn_sheet_content className={'ts-drawer ts-drawer-lg'}>
         <Node_governance_body_ref__governance_editor_dialog__governance_editor_dialog_header />
-        <Node_governance_body_ref__governance_editor_dialog__governance_editor_dialog_body />
-      </Part_shadcn_dialog_content>
+        <Node_governance_body_ref__governance_editor_dialog__governance_editor_form />
+      </Part_shadcn_sheet_content>
     )
   }
 )

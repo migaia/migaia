@@ -66,7 +66,8 @@ describe('material center rows', () => {
     expect(rows.has('blog-theme')).toBe(false)
     expect(rows.get('shop-theme')?.canChangeOwn).toBe(true)
     expect(rows.get('brand')?.canChangeOwn).toBe(false)
-    expect(rows.get('starter')?.canChangeOwn).toBe(false)
+    // Presets have their own page.
+    expect(rows.has('starter')).toBe(false)
   })
 
   it('shows ship and delete only on rows the scope may change', () => {

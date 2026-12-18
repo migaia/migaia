@@ -10,7 +10,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { computeMembersOutboxView } from '../metadata/derives/members-outbox-view.ts'
 import { runCopyProject } from '../metadata/effects/copy-project.ts'
-import { runCreatePreset } from '../metadata/effects/create-preset.ts'
+import { runSavePreset } from '../metadata/effects/save-preset.ts'
 import { runCreateProject } from '../metadata/effects/create-project.ts'
 import { runCreateTenant } from '../metadata/effects/create-tenant.ts'
 import { runCreateWorkspace } from '../metadata/effects/create-workspace.ts'
@@ -64,7 +64,7 @@ const CASES: readonly ICase[] = [
   },
   {
     name: 'create preset',
-    run: runCreatePreset as IRun,
+    run: runSavePreset as IRun,
     ui: {},
     forms: { presetName: 'Brand', presetId: 'brand' }
   },

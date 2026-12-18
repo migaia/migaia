@@ -13,6 +13,8 @@ export const initialCatalog = {
   deletedWorkspaces: [] as readonly unknown[],
   members: [] as readonly unknown[],
   presets: [] as readonly unknown[],
+  /** Plugins a preset may enable, grouped by purpose. */
+  presetPluginGroups: [] as readonly unknown[],
   governance: [] as readonly unknown[],
   materials: [] as readonly unknown[],
   /** Root files of the open monorepo workspace (`{ path, text }`), empty for a plain one. */

@@ -85,10 +85,19 @@ describe('workspace materials and presets', () => {
     /** Sidebar of the materials page. */
     const rail = page.locator('[data-testid="shell-rail"]')
     await rail.getByRole('button', { name: new RegExp(en('gov.domainThemePreset')) }).click()
-    // The expanded domain lists its kinds; a kind keeps the workspace's materials page.
-    await rail.locator('[data-slot="nav-item"][data-depth="1"]').first().click()
+    /** Kinds the expanded domain lists. */
+    const kinds = rail.locator('[data-slot="nav-item"][data-depth="1"]')
+    // A kind keeps the workspace's materials page.
+    await kinds
+      .filter({ hasNotText: en('gov.kind.preset') })
+      .first()
+      .click()
     await expect.poll(() => new URL(page.url()).pathname, POLL).toBe(`${wsPath}/governance`)
     await page.locator('[data-testid="console-governance-view"]').waitFor({ state: 'visible' })
+    // Presets have one home: their row leads to the presets page.
+    await kinds.filter({ hasText: en('gov.kind.preset') }).click()
+    await expect.poll(() => new URL(page.url()).pathname, POLL).toBe(`${wsPath}/presets`)
+    await page.getByText('Shop Brand').first().waitFor({ state: 'visible' })
     expect(problems.pageErrors).toEqual([])
   }, 180_000)
 })

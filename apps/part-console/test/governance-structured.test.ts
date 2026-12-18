@@ -128,6 +128,7 @@ describe('structured model from extracted metadata', () => {
       {
         id: 'run',
         field: 'run',
+        label: '执行函数',
         value: 'runSave',
         isText: true,
         isList: false,
@@ -138,6 +139,7 @@ describe('structured model from extracted metadata', () => {
       {
         id: 'reads',
         field: 'reads',
+        label: '读取的数据',
         value: 'ui',
         isText: false,
         isList: false,
@@ -148,6 +150,7 @@ describe('structured model from extracted metadata', () => {
       {
         id: 'writes',
         field: 'writes',
+        label: '写入的数据',
         value: 'ui, catalog',
         isText: false,
         isList: false,
@@ -158,6 +161,7 @@ describe('structured model from extracted metadata', () => {
       {
         id: 'resources',
         field: 'resources',
+        label: '用到的数据源',
         value: '—',
         isText: false,
         isList: false,

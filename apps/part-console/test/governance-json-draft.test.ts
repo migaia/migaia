@@ -1,5 +1,5 @@
 /**
- * Presets, policies and the other JSON materials are stored by the service as JSON objects. The
+ * Policies, pages and the other JSON materials are stored by the service as JSON objects. The
  * Material Center must draft them as JSON, read them without the define parser, and edit their
  * fields in the structured tab: text fields as text, string lists as comma-separated text and
  * yes/no fields as switches. A new asset without a name is refused with an asset-specific message
@@ -79,12 +79,12 @@ function contextOf(
 }
 
 describe('JSON material drafts', () => {
-  it('drafts a new preset as a JSON object', () => {
-    const ctx = contextOf({ assetDomain: 'theme-preset', assetKindFilter: 'preset' })
+  it('drafts a new plugin as a JSON object', () => {
+    const ctx = contextOf({ assetDomain: 'contract-i18n', assetKindFilter: 'plugin' })
     runGovOpenCreate(ctx as never)
     /** Drafted source. */
     const source = String(ctx.stores.ui.get().govDraftSpec)
-    expect(JSON.parse(source)).toEqual({ id: 'my-preset', plugins: [] })
+    expect(JSON.parse(source)).toEqual({ id: 'my-plugin' })
   })
 
   it('forgets the list text typed into the last material when another opens', () => {
@@ -110,7 +110,7 @@ describe('JSON material drafts', () => {
   it('reads a JSON draft locally, without asking the define parser', async () => {
     const catalog = new RecordingCatalog()
     const ctx = contextOf(
-      { govDraftKind: 'preset', govDraftSpec: '{ "id": "p", "plugins": ["shadcn"] }' },
+      { govDraftKind: 'plugin', govDraftSpec: '{ "id": "p", "plugins": ["shadcn"] }' },
       catalog
     )
     await runGovInspectDraft(ctx as never)
@@ -228,7 +228,7 @@ describe('JSON material drafts', () => {
   it('saves a JSON draft without asking the define parser first', async () => {
     const catalog = new RecordingCatalog()
     const ctx = contextOf(
-      { govDraftKind: 'preset', govDraftName: 'Web', govDraftSpec: '{ "id": "web" }' },
+      { govDraftKind: 'plugin', govDraftName: 'Web', govDraftSpec: '{ "id": "web" }' },
       catalog
     )
     await runGovSaveAsset(ctx as never)
@@ -239,9 +239,9 @@ describe('JSON material drafts', () => {
     const catalog = new RecordingCatalog()
     const ctx = contextOf(
       {
-        govDraftKind: 'preset',
+        govDraftKind: 'plugin',
         govDraftName: 'Shop base',
-        govDraftSpec: '{ "id": "my-preset", "plugins": [] }'
+        govDraftSpec: '{ "id": "my-plugin", "plugins": [] }'
       },
       catalog
     )
@@ -254,7 +254,7 @@ describe('JSON material drafts', () => {
   it('refuses a JSON draft that is not an object before sending it', async () => {
     const catalog = new RecordingCatalog()
     const ctx = contextOf(
-      { govDraftKind: 'preset', govDraftName: 'Web', govDraftSpec: '[1]' },
+      { govDraftKind: 'plugin', govDraftName: 'Web', govDraftSpec: '[1]' },
       catalog
     )
     await runGovSaveAsset(ctx as never)
@@ -262,10 +262,10 @@ describe('JSON material drafts', () => {
     expect(String(ctx.stores.ui.get().dialogSlugError)).not.toBe('')
   })
 
-  it('asks for an asset name, not a workspace name', async () => {
+  it('asks for a material name, not a workspace name', async () => {
     const ctx = contextOf({ govDraftKind: 'theme', govDraftName: '', govDraftSpec: '' })
     await runGovSaveAsset(ctx as never)
-    expect(ctx.stores.ui.get().dialogNameError).toBe('Enter an asset name')
+    expect(ctx.stores.ui.get().dialogNameError).toBe('Enter a material name')
   })
 
   it('clears the name error when a name is typed', () => {

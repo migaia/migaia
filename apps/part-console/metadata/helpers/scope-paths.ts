@@ -21,4 +21,12 @@ export function scopePagePath(tenant: string, workspace: string, page: string): 
   return workspace === '' ? `${base}/${page}` : `${base}/w/${encodeURIComponent(workspace)}/${page}`
 }
 
+/**
+ * Page that manages materials of `kind` in the open scope. Presets have a page of their own, where
+ * they are created and edited; every other kind is on the materials page.
+ */
+export function kindPagePath(tenant: string, workspace: string, kind: string): string {
+  return scopePagePath(tenant, workspace, kind === 'preset' ? 'presets' : 'governance')
+}
+
 export default defineHelper({})

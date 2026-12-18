@@ -1,6 +1,6 @@
 /** Pages the figures of the material inheritance matrix lead to. */
 import { ASSET_KIND_DOMAIN, defineHelper, type AssetKind } from '@migaia/part-host'
-import { scopePagePath } from './scope-paths.ts'
+import { kindPagePath } from './scope-paths.ts'
 
 /** A page a figure of the matrix leads to, carrying the kind it opens filtered to. */
 type IMatrixTarget = {
@@ -31,7 +31,7 @@ export function matrixTargets(place: IMatrixPlace, kindId: string) {
   const workspaceTargets: readonly IMatrixTarget[] = place.workspaces.map((ws) => ({
     id: ws.id,
     label: ws.title,
-    href: scopePagePath(place.tenant, ws.id, 'governance'),
+    href: kindPagePath(place.tenant, ws.id, kindId),
     kindId,
     domain
   }))
@@ -45,7 +45,7 @@ export function matrixTargets(place: IMatrixPlace, kindId: string) {
   return {
     kindId,
     domain,
-    orgHref: place.tenant === '' ? '' : scopePagePath(place.tenant, '', 'governance'),
+    orgHref: place.tenant === '' ? '' : kindPagePath(place.tenant, '', kindId),
     workspaceTargets,
     hasWorkspaceTargets: workspaceTargets.length > 0,
     projectTargets,

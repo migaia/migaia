@@ -1,7 +1,7 @@
 /**
- * Drafts of JSON materials (presets, policies, pages and the other `JSON_MATERIAL_KINDS`): their
- * source is one JSON object, so the Material Center drafts, reads and edits them here instead of
- * through the service's `defineXXX` parser.
+ * Drafts of JSON materials (policies, pages and the other `JSON_MATERIAL_KINDS`): their source is
+ * one JSON object, so the Material Center drafts, reads and edits them here instead of through the
+ * service's `defineXXX` parser.
  */
 import { defineHelper } from '@migaia/part-host'
 import { JSON_MATERIAL_KINDS } from '@migaia/part-contract/commands'
@@ -14,12 +14,11 @@ export function isJsonMaterialKind(kind: string): boolean {
   return JSON_KINDS.has(kind)
 }
 
-/** Draft object of a new material: a policy starts with its rule fields, a preset with plugins. */
+/** Draft object of a new material: a policy starts with its rule fields. */
 function draftObject(kind: string, id: string): Readonly<Record<string, unknown>> {
   if (kind === 'policy') {
     return { allowedIntegrations: [], requiredChecks: [], requireShipApproval: false }
   }
-  if (kind === 'preset') return { id, plugins: [] }
   return { id }
 }
 
@@ -100,7 +99,7 @@ export default defineHelper({})
 
 /**
  * `source` of a material of `kind` saved as asset `id`: a JSON material whose object names an `id`
- * gets `id` there, so a template id such as `my-preset` cannot differ from the asset; any other
+ * gets `id` there, so a template id such as `my-page` cannot differ from the asset; any other
  * source is returned unchanged.
  */
 export function jsonSourceWithId(kind: string, source: string, id: string): string {

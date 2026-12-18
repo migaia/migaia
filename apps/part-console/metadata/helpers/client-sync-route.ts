@@ -73,6 +73,8 @@ export function runConsoleRouteSync(
       .orgSummary({ tenant: activeTenant })
       .then((s) => s !== null && stores.catalog.setField('orgSummary', s))
   }
+  // Only the presets page and the create pages name plugins, so other pages do not ask for them.
+  if (/\/(?:presets|new)$/.test(p)) void readers.presetPlugins?.refetch()
   if (coords.workspace !== '') {
     void checkWorkspace(coords, p, stores.catalog, fetchers)
     void readers.materials?.refetch()
