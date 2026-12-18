@@ -108,7 +108,14 @@ function publish(org: Org, env: string, buildId: string, project = 'site'): Prom
 function blockersOf(answer: IAnswer): readonly IBlocker[] {
   expect(answer.status, answer.text).toBe(403)
   expect(codeOf(answer)).toBe(PartCatalogErrorCode.policyRefused)
-  return answer.body.blockers as readonly IBlocker[]
+  return (answer.body.blockers as readonly (IBlocker & { readonly title?: { zh: string } })[]).map(
+    ({ title, ...blocker }) => {
+      // Whatever a person has to act on is named in their language, not by id alone.
+      if (blocker.plugin !== undefined || blocker.check !== undefined)
+        expect(title?.zh).toMatch(/\S/)
+      return blocker
+    }
+  )
 }
 
 /** Project `site` with one revision that builds without findings. */

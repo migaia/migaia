@@ -53,6 +53,21 @@ const PLUGIN_IDS: ReadonlySet<string> = new Set(
   POLICY_PLUGIN_GROUPS.flatMap((group) => group.plugins.map((plugin) => plugin.id))
 )
 
+/** Name of each plugin and check a policy may list. */
+const TITLES: ReadonlyMap<string, ILocalizedText> = new Map([
+  ...POLICY_PLUGIN_GROUPS.flatMap((group) =>
+    group.plugins.map((plugin): [string, ILocalizedText] => [plugin.id, plugin.title])
+  ),
+  ...POLICY_CHECKS.map((check): [string, ILocalizedText] => [check.id, check.title])
+])
+
+/** Name of plugin or check `id` as `{ title }`; nothing for one the platform does not offer. */
+export function titleOf(id: string): { readonly title?: ILocalizedText } {
+  /** Known name. */
+  const title = TITLES.get(id)
+  return title === undefined ? {} : { title }
+}
+
 /** Whether `id` is a check the platform runs. */
 export function isPolicyCheck(id: string): id is IPolicyCheck {
   return CHECK_IDS.has(id)

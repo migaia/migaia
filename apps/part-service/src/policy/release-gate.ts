@@ -3,6 +3,7 @@
  * organization, workspace and project apply together and each can only add limits, so nobody lifts
  * a company rule from a project. Every reason names the policy it comes from.
  */
+import type { ILocalizedText } from '@migaia/part-host'
 import type { EnvironmentName } from '@migaia/part-contract/commands'
 import { type IBuildRecord, type IEnvDeliveryMove, DeliveryKey } from '../build/records.ts'
 import { CatalogFailure, Code } from '../failure.ts'
@@ -11,7 +12,13 @@ import { prefixOf, type IProjectRef } from '../project-core.ts'
 import { ProjectTreeStore } from '../project-tree/index.ts'
 import type { ICatalogKv } from '../store.ts'
 import { ApprovalStatus, type IApprovalRecord, approvalKey } from './approvals.ts'
-import { GUARDED_ENVIRONMENTS, isBasePlugin, isPolicyCheck, type IPolicyCheck } from './options.ts'
+import {
+  GUARDED_ENVIRONMENTS,
+  isBasePlugin,
+  isPolicyCheck,
+  titleOf,
+  type IPolicyCheck
+} from './options.ts'
 
 /** Why a policy refuses something. */
 export const BlockerCode = {
@@ -42,6 +49,8 @@ export type IBlocker = {
   readonly policy?: string
   readonly plugin?: string
   readonly check?: string
+  /** Name of the plugin or check for a person to read. */
+  readonly title?: ILocalizedText
 }
 
 /** Project a policy reaches; a project being created has no record yet. */
@@ -100,7 +109,12 @@ function pluginBlockers(
     /** First policy without the plugin. */
     const limit = limits.find(({ allowed }) => !allowed.has(plugin))
     if (limit !== undefined)
-      blockers.push({ code: BlockerCode.pluginNotAllowed, plugin, policy: limit.name })
+      blockers.push({
+        code: BlockerCode.pluginNotAllowed,
+        plugin,
+        ...titleOf(plugin),
+        policy: limit.name
+      })
   }
   return blockers
 }
@@ -162,7 +176,7 @@ function releaseBlockers(
   for (const [check, policy] of requiredChecks(policies)) {
     if (!isPolicyCheck(check)) blockers.push({ code: BlockerCode.checkUnknown, check, policy })
     else if (!CHECKS[check](checked, state))
-      blockers.push({ code: BlockerCode.checkFailed, check, policy })
+      blockers.push({ code: BlockerCode.checkFailed, check, ...titleOf(check), policy })
   }
   /** First policy that requires an approval. */
   const approver = policies.find(({ rules }) => rules.requireShipApproval === true)
