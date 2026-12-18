@@ -18,6 +18,7 @@ type IShadcnDialogContentProps = {
 export default definePart({
   escape: { reason: 'wraps Radix Dialog content and overlay', kind: 'third-party' },
   library: 'shadcn',
+  styles: ['shadcn:dialog'],
   component: 'ShadcnDialogContent',
   marker: 'attrs',
   container: true,

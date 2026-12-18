@@ -2,6 +2,7 @@
   "name": "shadcn",
   "partsDir": "./src/parts",
   "fragmentsDir": "./src/fragments",
+  "stylesDir": "./src/styles",
   "requires": {
     "tailwindcss": "integration:tailwindcss",
     "@radix-ui/react-slot": "integration:radix",

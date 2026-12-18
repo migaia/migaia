@@ -19,6 +19,7 @@ type IShadcnSelectItemProps = {
 export default definePart({
   escape: { reason: 'wraps Radix Select item', kind: 'third-party' },
   library: 'shadcn',
+  styles: ['shadcn:form'],
   component: 'ShadcnSelectItem',
   props: {
     value: 'string',

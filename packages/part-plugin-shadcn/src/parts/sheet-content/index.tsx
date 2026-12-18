@@ -28,6 +28,7 @@ const SIDE_CLASSES: Readonly<Record<ISheetSide, string>> = {
 export default definePart({
   escape: { reason: 'wraps Radix Dialog content and overlay', kind: 'third-party' },
   library: 'shadcn',
+  styles: ['shadcn:drawer-panel'],
   component: 'ShadcnSheetContent',
   marker: 'attrs',
   container: true,

@@ -1,10 +1,11 @@
+/* GENERATED from src/styles/*.ts (defineStyle). Edit the units, not this file. */
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
+/* Tailwind wiring (style:shadcn:tailwind) */
 @source "./ui";
 @source "./parts";
 @source "./tianshu";
-
 @custom-variant dark (&:is(.dark *, [data-theme="dark"] *));
 @custom-variant data-checked (&:where([data-checked], [data-state="checked"]));
 @custom-variant data-unchecked (&:where([data-unchecked], [data-state="unchecked"]));
@@ -13,7 +14,6 @@
 @custom-variant data-closed (&:where([data-closed], [data-state="closed"]));
 @custom-variant data-horizontal (&:where([data-horizontal], [data-orientation="horizontal"]));
 @custom-variant data-vertical (&:where([data-vertical], [data-orientation="vertical"]));
-
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -49,7 +49,7 @@
   --font-mono: var(--mono);
 }
 
-/* Normative spacing, radius, typography, motion, and shell geometry tokens. */
+/* Base sizes (style:shadcn:tokens-base) */
 :root {
   --s1: 4px;
   --s2: 8px;
@@ -75,10 +75,8 @@
   --radius-panel: var(--r-panel);
 }
 
-/* Normative light theme tokens + shadcn semantic aliases. */
-:root,
-:root[data-theme='light'],
-[data-theme='light'] {
+/* Light tokens (style:shadcn:tokens-light) */
+:root, :root[data-theme='light'], [data-theme='light'] {
   --bg: oklch(0.97 0.01 255);
   --bg-rail: oklch(0.945 0.014 255);
   --surface: oklch(0.995 0.004 255);
@@ -98,10 +96,8 @@
   --warn: oklch(0.62 0.12 70);
   --danger: oklch(0.55 0.16 25);
   --shadow-pop: 0 12px 32px oklch(0.3 0.02 262 / 0.12);
-  /* Resting and lifted surfaces: soft tinted layers with blur, never a zero-blur outline. */
   --sh-rest: 0 1px 2px oklch(0.3 0.04 262 / 0.06), 0 4px 14px oklch(0.3 0.04 262 / 0.06);
   --sh-lift: 0 2px 6px oklch(0.3 0.04 262 / 0.08), 0 18px 44px oklch(0.3 0.04 262 / 0.14);
-
   --background: var(--bg);
   --foreground: var(--text);
   --card: var(--surface);
@@ -134,10 +130,8 @@
   color-scheme: light;
 }
 
-/* Normative dark theme tokens + shadcn semantic aliases. */
-.dark,
-:root[data-theme='dark'],
-[data-theme='dark'] {
+/* Dark tokens (style:shadcn:tokens-dark) */
+.dark, :root[data-theme='dark'], [data-theme='dark'] {
   --bg: oklch(0.17 0.03 265);
   --bg-rail: oklch(0.19 0.032 265);
   --surface: oklch(0.215 0.035 265);
@@ -157,10 +151,8 @@
   --warn: oklch(0.8 0.1 75);
   --danger: oklch(0.68 0.13 25);
   --shadow-pop: 0 12px 32px oklch(0.08 0.02 262 / 0.5);
-  /* Resting and lifted surfaces on the night base: darker, wider layers. */
   --sh-rest: 0 1px 2px oklch(0.05 0.02 265 / 0.35), 0 6px 18px oklch(0.05 0.02 265 / 0.25);
   --sh-lift: 0 4px 10px oklch(0.05 0.02 265 / 0.4), 0 22px 52px oklch(0.05 0.02 265 / 0.45);
-
   --background: var(--bg);
   --foreground: var(--text);
   --card: var(--surface);
@@ -193,23 +185,20 @@
   color-scheme: dark;
 }
 
+/* Page elements (style:shadcn:elements) */
 @layer base {
   * {
     box-sizing: border-box;
     border-color: var(--line);
   }
-
-  /* Continuous corners on every rounded box where the browser supports them. */
   @supports (corner-shape: squircle) {
     * {
       corner-shape: squircle;
     }
-
     [data-shape='circle'] {
       corner-shape: round;
     }
   }
-
   body {
     margin: 0;
     background-color: var(--bg);
@@ -217,7 +206,6 @@
     font: 14px/1.5 var(--font);
     -webkit-font-smoothing: antialiased;
   }
-
   :focus-visible {
     outline: none;
     box-shadow: var(--accent-glow);
@@ -225,29 +213,24 @@
   }
 }
 
-/* Tabular numerals & monospace helpers. */
-.t-tabular,
-.ts-num {
+/* Text helpers (style:shadcn:text-helpers) */
+.t-tabular, .ts-num {
   font-variant-numeric: tabular-nums;
 }
-
-.t-mono,
-.ts-mono {
+.t-mono, .ts-mono {
   font-family: var(--mono);
   font-size: 12px;
   color: var(--text-3);
   font-variant-numeric: tabular-nums;
 }
-
 .ts-muted {
   color: var(--text-2);
 }
-
 .ts-faint {
   color: var(--text-3);
 }
 
-/* Shared normative controls. */
+/* Button (style:shadcn:button) */
 .ts-btn {
   display: inline-flex;
   align-items: center;
@@ -261,9 +244,7 @@
   font-size: 14px;
   font-weight: inherit;
   cursor: pointer;
-  transition:
-    background var(--t-fast) var(--ease-out),
-    border-color var(--t-fast);
+  transition: background var(--t-fast) var(--ease-out), border-color var(--t-fast);
   white-space: nowrap;
 }
 .ts-btn:hover {
@@ -309,20 +290,17 @@
   border-color: var(--line-soft);
   color: var(--text-2);
 }
-.ts-btn-ghost,
-.ts-btn[aria-pressed='false'] {
+.ts-btn-ghost, .ts-btn[aria-pressed='false'] {
   border-color: transparent;
   background: transparent;
   color: var(--text-2);
 }
-.ts-btn-ghost:hover,
-.ts-btn[aria-pressed='false']:hover {
+.ts-btn-ghost:hover, .ts-btn[aria-pressed='false']:hover {
   background: var(--surface-2);
   border-color: transparent;
   color: var(--text);
 }
-.ts-btn-ghost:active,
-.ts-btn[aria-pressed='false']:active {
+.ts-btn-ghost:active, .ts-btn[aria-pressed='false']:active {
   background: color-mix(in oklch, var(--surface-2) 86%, var(--text));
   color: var(--text);
 }
@@ -351,6 +329,8 @@
   justify-content: center;
   height: 40px;
 }
+
+/* Form controls (style:shadcn:field-control) */
 .ts-field {
   display: grid;
   gap: var(--s2);
@@ -384,6 +364,8 @@
   border-radius: 4px;
   color: var(--text-3);
 }
+
+/* Tags, dots and avatars (style:shadcn:status-mark) */
 .ts-tag {
   display: inline-flex;
   align-items: center;
@@ -402,20 +384,16 @@
   background: var(--text-3);
   flex: none;
 }
-.ts-dot-ok,
-.ts-dot[data-tone='ok'] {
+.ts-dot-ok, .ts-dot[data-tone='ok'] {
   background: var(--ok);
 }
-.ts-dot-warn,
-.ts-dot[data-tone='warn'] {
+.ts-dot-warn, .ts-dot[data-tone='warn'] {
   background: var(--warn);
 }
-.ts-dot-danger,
-.ts-dot[data-tone='danger'] {
+.ts-dot-danger, .ts-dot[data-tone='danger'] {
   background: var(--danger);
 }
-.ts-dot-acc,
-.ts-dot[data-tone='accent'] {
+.ts-dot-acc, .ts-dot[data-tone='accent'] {
   background: var(--accent);
   box-shadow: var(--accent-glow);
 }
@@ -441,7 +419,7 @@
   font-size: 11px;
 }
 
-/* App shell: 248px fixed rail + main column, zero spurious scrollbars when content fits. */
+/* Rail shell (style:shadcn:rail) */
 .ts-app {
   display: grid;
   grid-template-columns: var(--rail-w) 1fr;
@@ -457,7 +435,6 @@
   background: var(--bg-rail);
   border-right: 1px solid var(--line-soft);
 }
-/* A rail with no workspace tree shrinks to its brand row and tenant switch. */
 .ts-rail-compact {
   height: auto;
   min-height: 0;
@@ -473,8 +450,7 @@
   padding: 0 var(--s5);
   border-bottom: 1px solid var(--line-soft);
 }
-.ts-brand b,
-.ts-brand .ts-brand-title {
+.ts-brand b, .ts-brand .ts-brand-title {
   font-weight: 600;
   letter-spacing: 0.02em;
 }
@@ -513,12 +489,9 @@
   display: grid;
   line-height: 1.25;
   min-width: 0;
-}
-.ts-tenant-switch .ts-meta {
   flex: 1;
 }
-.ts-tenant-switch .ts-meta small,
-.ts-tenant-switch .ts-meta .ts-meta-sub {
+.ts-tenant-switch .ts-meta small, .ts-tenant-switch .ts-meta .ts-meta-sub {
   color: var(--text-3);
   font-size: 12px;
   overflow: hidden;
@@ -532,7 +505,7 @@
   color: var(--text-3);
 }
 
-/* Connected-points path tree. */
+/* Rail tree (style:shadcn:rail-tree) */
 .ts-tree {
   list-style: none;
   margin: 0;
@@ -559,9 +532,7 @@
   text-decoration: none;
   text-align: left;
   cursor: pointer;
-  transition:
-    background var(--t-fast),
-    color var(--t-fast);
+  transition: background var(--t-fast), color var(--t-fast);
 }
 .ts-node:hover {
   background: var(--surface);
@@ -609,9 +580,7 @@
   box-shadow: var(--accent-glow);
 }
 .ts-sub.ts-lit::before {
-  background:
-    linear-gradient(var(--accent), var(--accent)) no-repeat top / 1px var(--lit, 50%),
-    var(--line);
+  background: linear-gradient(var(--accent), var(--accent)) no-repeat top / 1px var(--lit, 50%), var(--line);
 }
 .ts-node .ts-count {
   margin-left: auto;
@@ -625,8 +594,7 @@
   display: grid;
   gap: 2px;
 }
-.ts-rail-nav a,
-.ts-rail-nav button {
+.ts-rail-nav a, .ts-rail-nav button {
   display: flex;
   align-items: center;
   gap: var(--s3);
@@ -639,13 +607,10 @@
   text-decoration: none;
   cursor: pointer;
 }
-.ts-rail-nav a:hover,
-.ts-rail-nav button:hover,
-.ts-rail-nav a[aria-current='page'] {
+.ts-rail-nav a:hover, .ts-rail-nav button:hover, .ts-rail-nav a[aria-current='page'] {
   background: var(--surface);
   color: var(--text);
 }
-/* Enforce single-primary-per-viewport: rail actions stay secondary/ghost. */
 .ts-rail .ts-btn-primary {
   background: var(--surface);
   border-color: var(--line);
@@ -663,7 +628,7 @@
   stroke-linejoin: round;
 }
 
-/* Sticky 56px header & connected-point breadcrumb. */
+/* Header bar (style:shadcn:header-bar) */
 .ts-main {
   min-width: 0;
   display: flex;
@@ -717,22 +682,17 @@
   min-width: 0;
   font-size: inherit;
   color: inherit;
+  overflow: hidden;
+  white-space: nowrap;
 }
-.ts-crumbs [data-slot='breadcrumb-link'] > a,
-.ts-crumbs [data-slot='breadcrumb-page'] > span {
+.ts-crumbs [data-slot='breadcrumb-link'] > a, .ts-crumbs [data-slot='breadcrumb-page'] > span {
   display: inline-flex;
   align-items: center;
   gap: var(--s2);
   color: inherit;
   text-decoration: none;
 }
-/* Crumbs stay on one line; a narrow header cuts them instead of wrapping out of the bar. */
-.ts-crumbs > ol {
-  overflow: hidden;
-  white-space: nowrap;
-}
-.ts-crumbs [data-slot='breadcrumb-link'] > a::before,
-.ts-crumbs [data-slot='breadcrumb-page'] > span::before {
+.ts-crumbs [data-slot='breadcrumb-link'] > a::before, .ts-crumbs [data-slot='breadcrumb-page'] > span::before {
   content: '';
   width: 6px;
   height: 6px;
@@ -787,7 +747,7 @@
   color: var(--text);
 }
 
-/* Content column: 1180px max-width, 32px padding, 32px section gap. */
+/* Page head (style:shadcn:page-head) */
 .ts-page {
   width: 100%;
   max-width: 1180px;
@@ -796,7 +756,6 @@
   display: grid;
   gap: var(--s6);
 }
-/* Title block and actions; the actions wrap under the title when the row is too narrow. */
 .ts-page-head {
   display: flex;
   flex-wrap: wrap;
@@ -814,7 +773,6 @@
   margin: var(--s1) 0 0;
   color: var(--text-2);
 }
-/* Subtitle text under a composed page heading. */
 .ts-page-head .ts-page-sub {
   color: var(--text-2);
 }
@@ -826,7 +784,7 @@
   gap: var(--s2);
 }
 
-/* Stat strip, grid, project cards, activity timeline. */
+/* Stats and grid (style:shadcn:stats) */
 .ts-stats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -873,6 +831,8 @@
   grid-template-columns: repeat(2, 1fr);
   gap: var(--s4);
 }
+
+/* Card (style:shadcn:card) */
 .ts-card {
   border: 1px solid transparent;
   border-radius: var(--r-panel);
@@ -931,6 +891,8 @@
   font-size: 12px;
   color: var(--text-3);
 }
+
+/* Panel and timeline (style:shadcn:panel) */
 .ts-panel {
   border: 1px solid transparent;
   border-radius: var(--r-panel);
@@ -976,7 +938,7 @@
   color: var(--text-3);
 }
 
-/* Project tabs, map panel, delivery pipeline. */
+/* Tabs (style:shadcn:tabs) */
 .ts-tabs {
   display: flex;
   gap: var(--s1);
@@ -1003,18 +965,14 @@
   border-radius: 2px;
   background: var(--accent);
 }
+
+/* Project map (style:shadcn:map) */
 .ts-map {
   position: relative;
   height: 520px;
   border: 1px solid var(--line-soft);
   border-radius: var(--r-panel);
-  background:
-    radial-gradient(
-      circle at 50% 50%,
-      color-mix(in oklch, var(--accent) 6%, transparent),
-      transparent 55%
-    ),
-    var(--surface);
+  background: radial-gradient( circle at 50% 50%, color-mix(in oklch, var(--accent) 6%, transparent), transparent 55% ), var(--surface);
   overflow: hidden;
 }
 .ts-map-legend {
@@ -1059,6 +1017,8 @@
   display: grid;
   gap: var(--s2);
 }
+
+/* Delivery pipeline (style:shadcn:pipeline) */
 .ts-pipeline {
   display: grid;
   gap: 0;
@@ -1096,12 +1056,10 @@
   border-radius: 50%;
   background: var(--text-3);
 }
-.ts-pipe-live .ts-pt,
-.ts-pipe[data-live='true'] .ts-pt {
+.ts-pipe-live .ts-pt, .ts-pipe[data-live='true'] .ts-pt {
   border-color: var(--accent);
 }
-.ts-pipe-live .ts-pt > *,
-.ts-pipe[data-live='true'] .ts-pt > * {
+.ts-pipe-live .ts-pt > *, .ts-pipe[data-live='true'] .ts-pt > * {
   background: var(--accent);
   box-shadow: var(--accent-glow);
 }
@@ -1113,7 +1071,7 @@
   color: var(--text-3);
 }
 
-/* Split sign-in layout: exact single-viewport fit with zero page scroll. */
+/* Sign-in layout (style:shadcn:sign-in) */
 .ts-auth {
   display: grid;
   grid-template-columns: 1.1fr 1fr;
@@ -1159,7 +1117,7 @@
   color: var(--text-2);
 }
 
-/* Editor shell, inspector sections, and connected event chain. */
+/* Editor bar (style:shadcn:editor-bar) */
 .ts-ed {
   display: grid;
   grid-template-rows: 48px 1fr;
@@ -1206,23 +1164,16 @@
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
-  transition:
-    background var(--t-fast) var(--ease-out),
-    color var(--t-fast) var(--ease-out),
-    box-shadow var(--t-fast) var(--ease-out);
+  transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out);
 }
 .ts-seg-ctl button:hover:not(.ts-on, [aria-pressed='true']) {
   color: var(--text);
 }
-/* `ts-on` marks the TSX control; a composed `shadcn:segment` marks itself with aria-pressed. */
-.ts-seg-ctl button.ts-on,
-.ts-seg-ctl button[aria-pressed='true'] {
+.ts-seg-ctl button.ts-on, .ts-seg-ctl button[aria-pressed='true'] {
   background: var(--surface);
   color: var(--text);
   font-weight: 600;
-  box-shadow:
-    0 1px 3px oklch(0 0 0 / 0.16),
-    0 2px 8px color-mix(in oklch, var(--text) 8%, transparent);
+  box-shadow: 0 1px 3px oklch(0 0 0 / 0.16), 0 2px 8px color-mix(in oklch, var(--text) 8%, transparent);
 }
 .ts-sync {
   display: inline-flex;
@@ -1232,6 +1183,8 @@
   color: var(--text-3);
   white-space: nowrap;
 }
+
+/* Editor panes (style:shadcn:editor-panes) */
 .ts-ed-body {
   display: grid;
   grid-template-columns: 264px 1fr 320px;
@@ -1315,14 +1268,14 @@
   font: 11px var(--mono);
   color: var(--text-3);
 }
+
+/* Editor canvas (style:shadcn:editor-canvas) */
 .ts-canvas-wrap {
   position: relative;
   min-width: 0;
   border: 0;
   outline: none;
-  background:
-    radial-gradient(circle, var(--line-soft) 1px, transparent 1.2px) 0 0 / 8px 8px,
-    var(--bg);
+  background: radial-gradient(circle, var(--line-soft) 1px, transparent 1.2px) 0 0 / 8px 8px, var(--bg);
   overflow: auto;
 }
 .ts-frame {
@@ -1363,6 +1316,8 @@
   background: var(--accent);
   opacity: 0.7;
 }
+
+/* Inspector (style:shadcn:inspector) */
 .ts-insp {
   padding: var(--s4);
   display: grid;
@@ -1385,8 +1340,7 @@
   align-items: center;
   font-size: 13px;
 }
-.ts-kv .ts-input,
-.ts-kv select.ts-input {
+.ts-kv .ts-input, .ts-kv select.ts-input {
   height: 32px;
   font-size: 13px;
 }
@@ -1435,7 +1389,7 @@
   margin-left: auto;
 }
 
-/* List page: page-head -> tabs 24px, tabs -> toolbar 24px, toolbar -> content 16px, 36px controls. */
+/* List page (style:shadcn:list-page) */
 .ts-list-page {
   display: grid;
   gap: var(--s6);
@@ -1487,6 +1441,8 @@
   background: var(--surface-2);
   color: var(--text);
 }
+
+/* Table (style:shadcn:table) */
 .ts-table {
   width: 100%;
   border-collapse: separate;
@@ -1505,7 +1461,6 @@
   padding: 0 var(--s5);
   border-bottom: 1px solid var(--line);
   background: var(--table-head);
-  /* Covers the hairline between cells of fractional width. */
   box-shadow: 1px 0 0 var(--table-head);
 }
 .ts-table td {
@@ -1524,6 +1479,8 @@
   text-align: right;
   white-space: nowrap;
 }
+
+/* Empty state and skeleton (style:shadcn:empty-state) */
 .ts-empty {
   border: 1px dashed var(--line);
   border-radius: var(--r-panel);
@@ -1548,7 +1505,6 @@
   color: var(--text-2);
   max-width: 420px;
 }
-/* Description text under a composed empty-state heading. */
 .ts-empty .ts-empty-desc {
   font-size: 13px;
   color: var(--text-2);
@@ -1569,7 +1525,7 @@
   width: 48%;
 }
 
-/* Settings & form page: two-column sections, hairline footers, danger zone. */
+/* Settings page (style:shadcn:settings-page) */
 .ts-settings {
   display: grid;
   gap: var(--s6);
@@ -1593,7 +1549,6 @@
   color: var(--text-2);
   font-size: 13px;
 }
-/* Description text under a composed settings-section heading. */
 .ts-set-sec .ts-set-desc {
   color: var(--text-2);
   font-size: 13px;
@@ -1601,32 +1556,28 @@
 .ts-set-sec-danger {
   border-color: color-mix(in oklch, var(--danger) 40%, var(--line-soft));
 }
+
+/* Form (style:shadcn:form) */
 .ts-form {
   display: grid;
   gap: var(--s5);
   max-width: 520px;
 }
-/* Group labels use the field label color; outside the layers so it wins over the text color utility. */
 .ts-field-label {
   color: var(--text-2);
 }
-/* Inside a dialog the panel width already bounds the form, so it fills the panel. */
 .ts-dialog .ts-form {
   max-width: none;
 }
-/* A select in a dialog is a form field, so it spans the field column like the inputs. */
 .ts-dialog [data-slot='select-trigger'][data-size='default'] {
   width: 100%;
 }
-/* A button in a form is as wide as its label; the grid would stretch it across the column. */
 .ts-form .ts-btn {
   justify-self: start;
 }
-/* A dialog form ends with its submit action on the right, like the dialog footer. */
 .ts-dialog .ts-form .ts-btn-primary {
   justify-self: end;
 }
-/* Disclosure link that reveals optional fields: accent text led by a right chevron. */
 .ts-disclosure-btn {
   justify-self: start;
   padding-inline: 0;
@@ -1651,15 +1602,12 @@
   font-size: 12px;
   color: var(--text-3);
 }
-/* Sign-in forms space their fields through the grid, like every other form. */
 .auth-veil-form {
   display: grid;
   gap: var(--s4);
 }
-/*
- * Creation wizard page: the step list stays beside the form on wide screens and moves above it on
- * narrow ones.
- */
+
+/* Wizard (style:shadcn:wizard) */
 .ts-wizard-page {
   width: 100%;
   max-width: 1040px;
@@ -1684,11 +1632,9 @@
 .ts-wizard-main .ts-form {
   max-width: none;
 }
-.ts-wizard-main [role='tabpanel'],
-.ts-wizard-main [data-slot='stepper-panel'] {
+.ts-wizard-main [role='tabpanel'], .ts-wizard-main [data-slot='stepper-panel'] {
   gap: var(--s5);
 }
-/* Actions of a wizard stay in view at the bottom of the panel however long the step is. */
 .ts-wizard-foot {
   position: sticky;
   bottom: 0;
@@ -1699,7 +1645,6 @@
   background: var(--surface);
   box-shadow: 0 -1px 0 var(--line-soft);
 }
-/* The borderless back or cancel button starts at the text edge of the form above it. */
 .ts-wizard-foot .ts-btn-ghost {
   margin-inline-start: calc(-1 * var(--s4));
 }
@@ -1730,7 +1675,7 @@
   border-top: 1px solid var(--line-soft);
 }
 
-/* Dialog, selectable preset cards, disclosure, and in-form alerts. */
+/* Dialog (style:shadcn:dialog) */
 .ts-scrim {
   position: fixed;
   inset: 0;
@@ -1740,10 +1685,6 @@
   place-items: center;
   padding: var(--s4);
 }
-/*
- * Dialog widths: 640px by default for forms, `ts-dialog-sm` (480px) for confirmations and one-field
- * tasks, `ts-dialog-lg` (880px) for wizards, editors and previews. The viewport margin always wins.
- */
 .ts-dialog {
   width: 640px;
   max-width: calc(100vw - 32px);
@@ -1752,11 +1693,9 @@
   border-radius: var(--r-panel);
   box-shadow: var(--sh-lift);
   display: grid;
-  /* The panel stops at the viewport with a margin; only its body scrolls. */
   max-height: calc(100dvh - 32px);
   grid-template-rows: auto minmax(0, 1fr) auto;
 }
-/* A composed shadcn dialog panel drops its own padding and gap; header and body own spacing. */
 .ts-dialog[data-slot='dialog-content'] {
   padding: 0;
   gap: 0;
@@ -1767,9 +1706,7 @@
 .ts-dialog.ts-dialog-lg {
   width: 880px;
 }
-.ts-dialog.ts-dialog-lg .ts-dialog-h,
-.ts-dialog.ts-dialog-lg .ts-dialog-b,
-.ts-dialog.ts-dialog-lg .ts-dialog-f {
+.ts-dialog.ts-dialog-lg .ts-dialog-h, .ts-dialog.ts-dialog-lg .ts-dialog-b, .ts-dialog.ts-dialog-lg .ts-dialog-f {
   padding-inline: var(--s8);
 }
 .ts-dialog.ts-dialog-lg .ts-dialog-sticky-foot {
@@ -1800,10 +1737,6 @@
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
 }
-/*
- * Actions of a form that lives inside a dialog body: they stick to the bottom of the scrolling
- * body, so the next or submit button stays in view however long the step is.
- */
 .ts-dialog-sticky-foot {
   position: sticky;
   bottom: calc(-1 * var(--s6));
@@ -1820,13 +1753,14 @@
   padding: var(--s4) var(--s6);
   border-top: 1px solid var(--line-soft);
 }
-/* A footer that belongs to a form sits inside the padded body, so it reaches out to the panel edges. */
 .ts-dialog-b .ts-dialog-f:not(.ts-dialog-sticky-foot) {
   margin: 0 calc(-1 * var(--s6)) calc(-1 * var(--s6));
 }
 .ts-dialog.ts-dialog-lg .ts-dialog-b .ts-dialog-f:not(.ts-dialog-sticky-foot) {
   margin-inline: calc(-1 * var(--s8));
 }
+
+/* Token swatch (style:shadcn:token-swatch) */
 .ts-swatch {
   width: 18px;
   height: 18px;
@@ -1860,6 +1794,8 @@
   background: var(--surface-2);
   color: var(--text);
 }
+
+/* Preset card (style:shadcn:preset-card) */
 .ts-toolbar .ts-btn[aria-pressed='true'] {
   border-color: var(--accent);
   color: var(--text);
@@ -1886,13 +1822,11 @@
   border-color: var(--line);
   background: var(--surface-2);
 }
-.ts-preset small,
-.ts-preset .ts-preset-desc {
+.ts-preset small, .ts-preset .ts-preset-desc {
   color: var(--text-3);
   font-size: 12px;
 }
-.ts-preset-on,
-.ts-preset[data-state='checked'] {
+.ts-preset-on, .ts-preset[data-state='checked'] {
   border-color: var(--accent);
   box-shadow: var(--accent-glow);
 }
@@ -1910,6 +1844,8 @@
   color: var(--indigo);
   cursor: pointer;
 }
+
+/* Alert (style:shadcn:alert) */
 .ts-alert {
   display: flex;
   gap: var(--s3);
@@ -1926,7 +1862,6 @@
   font-weight: 600;
   flex: none;
 }
-/* Lead text of a composed alert row; tone classes recolor it. */
 .ts-alert .ts-alert-lead {
   color: var(--danger);
   font-weight: 600;
@@ -1953,23 +1888,21 @@
   color: var(--indigo);
 }
 
-/* Inline field validation state (red border + red error text directly under the input). */
+/* Field error (style:shadcn:field-error) */
 .ts-field-error {
   font-size: 12px;
   color: var(--danger);
   line-height: 1.4;
 }
-.ts-field[data-invalid='true'] .ts-input,
-.ts-input[aria-invalid='true'] {
+.ts-field[data-invalid='true'] .ts-input, .ts-input[aria-invalid='true'] {
   border-color: var(--danger);
 }
-.ts-field[data-invalid='true'] .ts-input:focus,
-.ts-input[aria-invalid='true']:focus {
+.ts-field[data-invalid='true'] .ts-input:focus, .ts-input[aria-invalid='true']:focus {
   border-color: var(--danger);
   box-shadow: 0 0 0 3px color-mix(in oklch, var(--danger) 22%, transparent);
 }
 
-/* Normative popovers: tenant switcher menu & user avatar menu. */
+/* Popover menu (style:shadcn:menu) */
 .ts-menu {
   width: 280px;
   padding: var(--s2);
@@ -2010,8 +1943,7 @@
   cursor: pointer;
   font-size: 13px;
 }
-.ts-menu-item:hover,
-.ts-menu-item-active {
+.ts-menu-item:hover, .ts-menu-item-active {
   background: var(--surface-2);
   color: var(--text);
 }
@@ -2033,7 +1965,7 @@
   color: var(--text-2);
 }
 
-/* Transient bottom-right toast stack (zero layout shift). */
+/* Toast (style:shadcn:toast) */
 .ts-toast-stack {
   position: fixed;
   right: var(--s6);
@@ -2060,12 +1992,10 @@
   box-shadow: var(--shadow-pop);
   font-size: 13px;
 }
-.ts-toast-danger,
-.ts-toast[data-tone='danger'] {
+.ts-toast-danger, .ts-toast[data-tone='danger'] {
   border-color: color-mix(in oklch, var(--danger) 50%, var(--line));
 }
-.ts-toast-warn,
-.ts-toast[data-tone='warn'] {
+.ts-toast-warn, .ts-toast[data-tone='warn'] {
   border-color: color-mix(in oklch, var(--warn) 50%, var(--line));
 }
 .ts-toast-close {
@@ -2083,32 +2013,22 @@
   color: var(--text);
 }
 
-/* Honor reduced-motion preference: zero movement, instant state transitions. */
+/* System preferences (style:shadcn:system-preferences) */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
 }
-
-/* Borders come back when the system forces its own colours, since shadows are dropped there. */
 @media (forced-colors: active) {
-  .ts-card,
-  .ts-panel,
-  .ts-dialog {
+  .ts-card, .ts-panel, .ts-dialog {
     border-color: CanvasText;
   }
 }
 
-/*
- * Choice cards: one radio card per option of a `shadcn:radio-group` that picks a value. Replaces
- * segmented controls for value choices, which read as tabs. The radio dot sits before the title;
- * the checked card gets the accent outline and a tinted fill.
- */
+/* Choice card (style:shadcn:choice-card) */
 @layer components {
   .ts-choice {
     position: relative;
@@ -2125,9 +2045,7 @@
     font-size: 13px;
     text-align: start;
     cursor: pointer;
-    transition:
-      background var(--t-fast) var(--ease-out),
-      box-shadow var(--t-fast) var(--ease-out);
+    transition: background var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out);
   }
   .ts-choice::before {
     content: '';
@@ -2168,10 +2086,7 @@
   }
 }
 
-/*
- * Right drawer: a `shadcn:sheet-content` on the right edge holding a create or edit form. The
- * header and footer stay in place; only the body scrolls. Below 768px it fills the screen.
- */
+/* Drawer (style:shadcn:drawer-panel) */
 [data-slot='sheet-content'].ts-drawer {
   width: min(480px, 60vw);
   max-width: none;
@@ -2218,11 +2133,7 @@
   }
 }
 
-/*
- * Side navigation (星图 rail): rows of `shadcn:nav-item` links and `shadcn:nav-toggle` group rows
- * under small section headings. The current row gets a tinted fill and an accent tick on its
- * edge; group rows turn their chevron when open; nested rows indent without a glyph.
- */
+/* Side navigation (style:shadcn:side-nav) */
 @layer components {
   .ts-nav {
     display: grid;
@@ -2235,8 +2146,7 @@
     letter-spacing: 0.06em;
     color: var(--text-3);
   }
-  [data-slot='nav-item'],
-  [data-slot='nav-toggle'] {
+  [data-slot='nav-item'], [data-slot='nav-toggle'] {
     position: relative;
     display: flex;
     align-items: center;
@@ -2256,9 +2166,7 @@
     text-align: left;
     text-decoration: none;
     cursor: pointer;
-    transition:
-      background var(--t-fast),
-      color var(--t-fast);
+    transition: background var(--t-fast), color var(--t-fast);
   }
   [data-slot='nav-item-icon'] {
     flex: none;
@@ -2299,13 +2207,11 @@
   [data-slot='nav-toggle'][aria-expanded='true'] [data-slot='nav-item-chevron'] {
     transform: rotate(90deg);
   }
-  [data-slot='nav-item']:hover,
-  [data-slot='nav-toggle']:hover {
+  [data-slot='nav-item']:hover, [data-slot='nav-toggle']:hover {
     background: var(--surface);
     color: var(--text);
   }
-  [data-slot='nav-item']:hover [data-slot='nav-item-icon'],
-  [data-slot='nav-toggle']:hover [data-slot='nav-item-icon'] {
+  [data-slot='nav-item']:hover [data-slot='nav-item-icon'], [data-slot='nav-toggle']:hover [data-slot='nav-item-icon'] {
     color: var(--text-2);
   }
   [data-slot='nav-item'][aria-current='page'] {
@@ -2326,12 +2232,10 @@
     border-radius: 0 3px 3px 0;
     background: var(--accent);
   }
-  [data-slot='nav-item']:focus-visible,
-  [data-slot='nav-toggle']:focus-visible {
+  [data-slot='nav-item']:focus-visible, [data-slot='nav-toggle']:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: -2px;
   }
-  /* A row inside an opened group: indented under its parent's glyph, smaller, no glyph. */
   [data-slot='nav-item'][data-depth='1'] {
     min-height: 30px;
     padding-left: 36px;
@@ -2343,19 +2247,13 @@
   }
 }
 
-/*
- * Compact radio choices: a short value picked from a few options (theme, role, access, channel).
- * Plain radio rows with a dot and a label, no shared track and no filled pill, so they never read
- * as a tab row.
- */
+/* Compact choice (style:shadcn:compact-choice) */
 @layer components {
-  /* Visible name of a choice group; matches the form label so fields line up. */
   .ts-field-label {
     font-size: 13px;
     font-weight: 500;
     line-height: 1.5;
   }
-  /* Group of related choices inside a form: a quiet rule above it and its own title. */
   .ts-form-section {
     padding-top: var(--s5);
     border-top: 1px solid var(--line-soft);
@@ -2392,11 +2290,7 @@
   }
 }
 
-/*
- * Line tabs: real view switches drawn as an underline row. Each tab is a full control-height
- * target; the current tab carries an accent underline on the row's own divider. Kept outside the
- * layers so it wins over the base tab utilities.
- */
+/* Line tabs (style:shadcn:line-tabs) */
 [data-slot='tabs-list'][data-variant='line'] {
   height: auto;
   padding: 0;
@@ -2416,11 +2310,7 @@
   background: var(--accent);
 }
 
-/*
- * Menu rows: actions in a dropdown menu (create, settings, sign out) drawn like side-navigation
- * rows, so their glyphs and labels line up with the link rows above them. Kept outside the layers
- * so it wins over the base button utilities.
- */
+/* Menu row (style:shadcn:menu-row) */
 [data-slot='button'].ts-menu-row {
   justify-content: flex-start;
   gap: 10px;
@@ -2447,11 +2337,7 @@
   color: var(--text-3);
 }
 
-/*
- * Choice group layout. Cards sit in equal columns of at least 200px, the same columns for every group
- * of one container; compact choices stay one wrapping row. Kept outside the layers so it wins over the
- * radio group's own orientation utilities.
- */
+/* Choice layout (style:shadcn:choice-grid) */
 .ts-choices {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -2465,11 +2351,7 @@
   gap: 2px var(--s4);
 }
 
-/*
- * Console shell: one sticky row with the brand, the open scope and its pages, above the page. A
- * page with a second navigation level puts it in a sidebar that folds away; every other page uses
- * the full width.
- */
+/* Top bar (style:shadcn:top-bar) */
 .ts-shell {
   --topbar-h: var(--header-h);
   min-height: 100dvh;
@@ -2495,7 +2377,6 @@
   flex: none;
   margin-inline-start: auto;
 }
-/* The bar also holds the page links, so the search box stays short. */
 .ts-topbar .ts-search {
   width: 220px;
 }
@@ -2510,25 +2391,21 @@
   border-inline-start: 1px solid var(--line);
   font-size: 14px;
 }
-.ts-topbar .ts-crumbs [data-slot='breadcrumb-link'] > a::before,
-.ts-topbar .ts-crumbs [data-slot='breadcrumb-page'] > span::before {
+.ts-topbar .ts-crumbs [data-slot='breadcrumb-link'] > a::before, .ts-topbar .ts-crumbs [data-slot='breadcrumb-page'] > span::before {
   content: none;
 }
 .ts-topbar .ts-crumbs li:not(.ts-crumb-sep) {
   min-width: 0;
 }
-.ts-topbar .ts-crumbs li > a,
-.ts-topbar .ts-crumbs li > span {
+.ts-topbar .ts-crumbs li > a, .ts-topbar .ts-crumbs li > span {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* The innermost scope, last in the list whether or not its entry has a wrapper. */
 .ts-topbar .ts-crumbs ol > :last-child {
   color: var(--text);
   font-weight: 600;
 }
-/* Its template row may wrap the separator, which then opens the wrapper but not the list. */
 .ts-topbar .ts-crumb-sep {
   display: block;
   color: var(--text-3);
@@ -2557,7 +2434,8 @@
   color: var(--accent);
   font-weight: 600;
 }
-/* Pages of the open scope: text links, the shown one underlined on the bar's lower edge. */
+
+/* Page links (style:shadcn:page-links) */
 .ts-topnav {
   flex: 0 1 auto;
   min-width: 0;
@@ -2594,6 +2472,8 @@
   margin: 0;
   border-radius: 2px 2px 0 0;
 }
+
+/* Side panel (style:shadcn:side-panel) */
 .ts-shell-body {
   position: relative;
   display: flex;
@@ -2613,7 +2493,6 @@
   padding: var(--s2) var(--s4) var(--s6);
   box-shadow: 1px 0 0 var(--line-soft);
 }
-/* The fold button rides on the sidebar's edge and stays at the page's edge while it is folded. */
 .ts-side-toggle.ts-side-toggle {
   position: absolute;
   top: var(--s5);
@@ -2642,19 +2521,17 @@
 .ts-shell[data-rail-hidden] .ts-side-toggle svg {
   transform: rotate(180deg);
 }
-/* Less room: the search box shrinks to its icon before the page links have to scroll. */
+
+/* Top bar on narrow screens (style:shadcn:top-bar-narrow) */
 @media (max-width: 1279px) {
   .ts-topbar .ts-search {
     width: auto;
   }
-  .ts-topbar .ts-search span,
-  .ts-topbar .ts-search .ts-kbd,
-  .ts-topbar .ts-brand-title {
+  .ts-topbar .ts-search span, .ts-topbar .ts-search .ts-kbd, .ts-topbar .ts-brand-title {
     display: none;
   }
 }
 @media (max-width: 767px) {
-  /* A phone cannot hold the links beside the scope: they take a scrolling line of their own. */
   .ts-shell:has(.ts-topnav) {
     --topbar-h: calc(var(--header-h) + 44px);
   }
@@ -2664,8 +2541,7 @@
     row-gap: 0;
     padding: 0 var(--s4);
   }
-  .ts-topbar-scope,
-  .ts-topbar-actions {
+  .ts-topbar-scope, .ts-topbar-actions {
     height: var(--header-h);
   }
   .ts-topbar-scope {
@@ -2681,11 +2557,9 @@
   .ts-topnav [data-slot='nav-item'][aria-current='page']::before {
     bottom: -6px;
   }
-  /* Keep the two innermost scopes; the outer one is a step up from them. */
   .ts-topbar .ts-crumbs ol > :nth-last-child(n + 4) {
     display: none !important;
   }
-  /* The sidebar folds out under its own button, above the page, and starts folded. */
   .ts-shell-body {
     flex-direction: column;
   }
@@ -2698,8 +2572,7 @@
     padding: 0 var(--s4) var(--s3);
     box-shadow: none;
   }
-  .ts-side-toggle.ts-side-toggle,
-  .ts-shell[data-rail-hidden] .ts-side-toggle {
+  .ts-side-toggle.ts-side-toggle, .ts-shell[data-rail-hidden] .ts-side-toggle {
     position: static;
     align-self: flex-start;
     width: auto;
@@ -2711,9 +2584,7 @@
   .ts-side-toggle > span {
     display: inline;
   }
-  /* The button above already names the sidebar. */
-  .ts-side > * > .ts-nav-sec:first-child,
-  .ts-side > .ts-nav-sec:first-child {
+  .ts-side > * > .ts-nav-sec:first-child, .ts-side > .ts-nav-sec:first-child {
     display: none;
   }
   .ts-side-toggle svg {
@@ -2726,8 +2597,9 @@
     transform: rotate(90deg);
   }
 }
+
+/* Side panel on phones (style:shadcn:side-panel-phone) */
 @media (max-width: 767px) {
-  /* A settings section puts its intro above its fields, and a list row its actions under its text. */
   .ts-set-sec {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2736,7 +2608,7 @@
   }
 }
 
-/* Organization overview: content fills the window, recent activity folds at the right edge. */
+/* Overview page (style:shadcn:overview-page) */
 .ts-overview {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -2790,14 +2662,12 @@
   border-top: 1px solid var(--line-soft);
   border-radius: 0;
 }
-.ts-table-card .ts-table th,
-.ts-table-card .ts-table td {
+.ts-table-card .ts-table th, .ts-table-card .ts-table td {
   padding-inline: var(--s6);
 }
 .ts-table-card .ts-table td {
   height: 56px;
 }
-/* What a destructive action takes along, as name and count lines. */
 .ts-holds {
   padding: var(--s3) var(--s4);
   border-radius: var(--r-ctl);
@@ -2809,7 +2679,8 @@
 .ts-overview-main {
   gap: var(--s10);
 }
-/* A figure with the icon that opens the page managing it. */
+
+/* Quick link (style:shadcn:quick-link) */
 .ts-fig {
   display: inline-flex;
   flex-direction: row;
@@ -2820,8 +2691,7 @@
 .ts-quick {
   color: var(--text-3);
 }
-.ts-quick:hover,
-.ts-quick[data-state='open'] {
+.ts-quick:hover, .ts-quick[data-state='open'] {
   color: var(--accent);
 }
 .ts-row-link {
@@ -2829,6 +2699,8 @@
   color: var(--text);
   font-weight: 600;
 }
+
+/* Activity feed (style:shadcn:activity-feed) */
 .ts-activity {
   position: sticky;
   top: calc(var(--topbar-h) + var(--s6));
@@ -2892,8 +2764,7 @@
   .ts-overview {
     grid-template-columns: minmax(0, 1fr);
   }
-  .ts-activity,
-  .ts-activity:has(.ts-event-nodes) {
+  .ts-activity, .ts-activity:has(.ts-event-nodes) {
     position: static;
     width: 100%;
   }
@@ -2911,10 +2782,9 @@
     padding-left: 0;
   }
 }
-/* Icon buttons of the overview keep a 32px target. */
-.ts-quick,
-.ts-activity-toggle,
-.ts-event-node {
+
+/* Icon target size (style:shadcn:icon-target) */
+.ts-quick, .ts-activity-toggle, .ts-event-node {
   width: 32px;
   height: 32px;
 }

@@ -17,6 +17,7 @@ type IShadcnTabsContentProps = {
 export default definePart({
   escape: { reason: 'wraps Radix Tabs content', kind: 'third-party' },
   library: 'shadcn',
+  styles: ['shadcn:line-tabs'],
   component: 'ShadcnTabsContent',
   container: true,
   props: { value: 'string', className: 'string', testId: 'string' },

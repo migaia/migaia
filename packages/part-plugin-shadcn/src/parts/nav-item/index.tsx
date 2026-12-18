@@ -26,6 +26,7 @@ type IShadcnNavItemProps = {
 export default definePart({
   escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
+  styles: ['shadcn:side-nav'],
   component: 'ShadcnNavItem',
   props: {
     label: 'string',

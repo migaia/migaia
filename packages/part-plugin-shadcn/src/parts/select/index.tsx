@@ -26,6 +26,7 @@ export default definePart({
     transient: ['open', 'labelNode']
   },
   library: 'shadcn',
+  styles: ['shadcn:form'],
   component: 'ShadcnSelect',
   container: true,
   props: { value: 'string', disabled: 'boolean' },

@@ -16,6 +16,7 @@ type IShadcnToastActionProps = {
 export default definePart({
   escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
+  styles: ['shadcn:menu-row'],
   component: 'ShadcnToastAction',
   props: { text: 'string', className: 'string', testId: 'string' },
   events: ['press'],

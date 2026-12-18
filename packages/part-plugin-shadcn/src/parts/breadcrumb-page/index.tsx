@@ -14,6 +14,7 @@ type IShadcnBreadcrumbPageProps = {
 export default definePart({
   escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
+  styles: ['shadcn:header-bar'],
   component: 'ShadcnBreadcrumbPage',
   props: { text: 'string', className: 'string', testId: 'string' },
   events: [],

@@ -22,6 +22,7 @@ type IShadcnSelectTriggerProps = {
 export default definePart({
   escape: { reason: 'wraps Radix Select trigger', kind: 'third-party' },
   library: 'shadcn',
+  styles: ['shadcn:form'],
   component: 'ShadcnSelectTrigger',
   props: {
     placeholder: 'string',

@@ -21,6 +21,7 @@ type IShadcnSegmentedProps = {
 export default definePart({
   escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
+  styles: ['shadcn:editor-bar'],
   component: 'ShadcnSegmented',
   container: true,
   props: { value: 'string', ariaLabel: 'string', className: 'string', testId: 'string' },

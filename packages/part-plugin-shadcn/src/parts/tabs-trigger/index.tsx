@@ -17,6 +17,7 @@ type IShadcnTabsTriggerProps = {
 export default definePart({
   escape: { reason: 'wraps Radix Tabs trigger', kind: 'third-party' },
   library: 'shadcn',
+  styles: ['shadcn:line-tabs'],
   component: 'ShadcnTabsTrigger',
   props: {
     value: 'string',

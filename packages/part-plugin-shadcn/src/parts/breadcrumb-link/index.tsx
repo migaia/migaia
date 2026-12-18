@@ -20,6 +20,7 @@ type IShadcnBreadcrumbLinkProps = {
 export default definePart({
   escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
+  styles: ['shadcn:header-bar'],
   component: 'ShadcnBreadcrumbLink',
   props: {
     href: 'string',

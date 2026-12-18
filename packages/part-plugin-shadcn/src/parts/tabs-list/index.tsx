@@ -17,6 +17,7 @@ type IShadcnTabsListProps = {
 export default definePart({
   escape: { reason: 'wraps Radix Tabs list', kind: 'third-party' },
   library: 'shadcn',
+  styles: ['shadcn:line-tabs'],
   component: 'ShadcnTabsList',
   container: true,
   props: {

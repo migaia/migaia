@@ -24,6 +24,7 @@ const HIDDEN_PANEL_STYLE: CSSProperties = { display: 'none' }
 export default definePart({
   escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
+  styles: ['shadcn:wizard'],
   component: 'ShadcnStepperPanel',
   container: true,
   props: { step: 'number', className: 'string', testId: 'string' },

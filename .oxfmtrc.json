@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  "ignorePatterns": ["**/dist/**", "**/node_modules/**", "**/target/**", "**/*.map"],
+  "ignorePatterns": ["**/dist/**", "**/node_modules/**", "**/target/**", "**/*.map", "packages/part-plugin-shadcn/src/theme.css"],
   "semi": false,
   "trailingComma": "none",
   "singleQuote": true,
