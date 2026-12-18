@@ -5,8 +5,9 @@
  * nodes.
  */
 import { readFileSync } from 'node:fs'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { computeProjectMapView } from '../metadata/derives/project-map-view.ts'
+import { runOpenEditor } from '../metadata/effects/open-editor.ts'
 
 /** Loose metadata node shape read from page JSON. */
 type IPageNode = {
@@ -226,13 +227,60 @@ describe('project map inspector', () => {
     )
   })
 
-  it('copies the reference once and offers no second entry to the same editor', () => {
-    expect(findNode(PROJECTS_PAGE, 'project-graph-inspector-copy')?.on).toEqual({
-      press: { steps: [{ effect: 'copy-address', args: { value: view('inspectorAddress') } }] }
-    })
+  it('copies the reference once and opens the selected item in the editor', () => {
     expect([
-      findNode(PROJECTS_PAGE, 'project-graph-inspector-point-agent'),
-      findNode(PROJECTS_PAGE, 'project-graph-inspector-open-editor')
-    ]).toEqual([undefined, undefined])
+      findNode(PROJECTS_PAGE, 'project-graph-inspector-copy')?.on,
+      findNode(PROJECTS_PAGE, 'project-graph-inspector-open-editor')?.when,
+      findNode(PROJECTS_PAGE, 'project-graph-inspector-open-editor')?.on,
+      findNode(PROJECTS_PAGE, 'project-graph-inspector-point-agent')
+    ]).toEqual([
+      { press: { steps: [{ effect: 'copy-address', args: { value: view('inspectorAddress') } }] } },
+      view('inspectorOpensInEditor'),
+      { press: { steps: [{ effect: 'open-editor', args: { open: view('inspectorAddress') } }] } },
+      undefined
+    ])
+  })
+
+  it('offers the editor only for items the editor can show', () => {
+    /** Whether the editor is offered for the map item `id` of `kind`. */
+    const offered = (id: string, kind: string): boolean =>
+      computeProjectMapView({
+        session: { locale: 'zh' },
+        ui: { selectedNodeId: id },
+        catalog: { projectMap: { nodes: [{ id, kind, label: id }], edges: [] } }
+      }).inspectorOpensInEditor
+    expect([
+      offered('page:orders', 'page'),
+      offered('node:orders/table', 'node'),
+      offered('store:orders', 'store'),
+      offered('part:shadcn:button', 'part'),
+      offered('slot:shadcn:top-nav#brand', 'slot')
+    ]).toEqual([true, true, true, false, false])
+  })
+
+  it('passes the item address to the editor launch', async () => {
+    /** Address the browser is sent to. */
+    const assign = vi.fn()
+    vi.stubGlobal('location', {
+      origin: 'http://console.test',
+      pathname: '/t/acme/w/main/p/shop',
+      search: '',
+      assign
+    })
+    /** Session store the effect reads and reports errors to. */
+    const session = { get: () => ({ locale: 'zh' }), setField: vi.fn() }
+    await runOpenEditor({
+      detail: { open: 'node:orders/table' },
+      stores: { session: session as never },
+      resources: {
+        catalog: {
+          mutate: async () => ({ ok: true, output: { url: 'http://editor.test/launch#ticket=t1' } })
+        }
+      }
+    })
+    vi.unstubAllGlobals()
+    expect(assign.mock.calls).toEqual([
+      ['http://editor.test/launch?lang=zh&open=node%3Aorders%2Ftable#ticket=t1']
+    ])
   })
 })
