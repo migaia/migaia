@@ -1421,7 +1421,7 @@ const Node_project_map_split = memo(function Node_project_map_split() {
     <Part_shadcn_stack
       attrs={ATTRS_project_map_split}
       className={
-        'max-md:!flex-col max-w-full min-w-0 grid grid-cols-[200px_minmax(0,1fr)] gap-5 items-start w-full'
+        'max-w-full min-w-0 grid grid-cols-1 md:grid-cols-[200px_minmax(0,1fr)] gap-5 items-start w-full'
       }
     >
       <Node_project_map_left_col />

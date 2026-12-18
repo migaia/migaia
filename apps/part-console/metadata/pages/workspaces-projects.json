@@ -315,7 +315,7 @@
       {
         "id": "project-map-split",
         "part": "shadcn:stack",
-        "className": "max-md:!flex-col max-w-full min-w-0 grid grid-cols-[200px_minmax(0,1fr)] gap-5 items-start w-full",
+        "className": "max-w-full min-w-0 grid grid-cols-1 md:grid-cols-[200px_minmax(0,1fr)] gap-5 items-start w-full",
         "data": {
           "testid": "project-map-split"
         },
