@@ -236,7 +236,7 @@ export async function handleMcpJsonRpcRequest(
       return {
         jsonrpc: '2.0',
         id,
-        result: { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] }
+        result: { content: [{ type: 'text', text: JSON.stringify(data) }] }
       }
     } catch (error) {
       return toolErrorResult(id, error)

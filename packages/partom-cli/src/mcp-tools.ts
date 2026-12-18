@@ -45,6 +45,16 @@ import {
   scanProject,
   unitKey
 } from '@migaia/part-host'
+import {
+  BRIEF_LIST_LIMIT,
+  BRIEF_PAGE_LIMIT,
+  briefAnswer,
+  briefDryRun,
+  briefImpact,
+  briefOverview,
+  briefPage,
+  briefTrace
+} from './mcp-brief.ts'
 import { DevServerAgentChannel, type IAgentChannel } from './agent-report.ts'
 import { PartCliErrorCode } from './error-code.ts'
 import { createPartCliError, PartCliText } from './errors.ts'
@@ -73,8 +83,44 @@ export type IMcpPromptDef = {
  */
 export const MCP_LOCAL_TOOLS: ReadonlySet<string> = new Set(['graph_focus', 'preview_problems'])
 
-/** Canonical list of MCP tools exposed by `partom mcp`. */
-export const MCP_TOOL_DEFS: readonly IMcpToolDef[] = [
+/** Answer size arguments every graph query takes. */
+const SIZE_ARGS = {
+  limit: { type: 'number', description: 'Entries kept per list (default 20).' },
+  detail: {
+    type: 'string',
+    enum: ['brief', 'full'],
+    description: 'brief (default) cuts long lists and counts them in `omitted`; full returns all.'
+  }
+} as const
+
+/** Tools whose answer takes `SIZE_ARGS`. */
+const SIZED_TOOLS: ReadonlySet<string> = new Set([
+  'graph_overview',
+  'graph_node',
+  'graph_part',
+  'graph_store',
+  'graph_resource',
+  'graph_context',
+  'graph_event',
+  'graph_trace',
+  'graph_impact',
+  'graph_focus'
+])
+
+/** Tool `def` with the answer size arguments when it takes them. */
+function withSizeArgs(def: IMcpToolDef): IMcpToolDef {
+  if (!SIZED_TOOLS.has(def.name)) return def
+  return {
+    ...def,
+    inputSchema: {
+      ...def.inputSchema,
+      properties: { ...(def.inputSchema.properties as object), ...SIZE_ARGS }
+    }
+  }
+}
+
+/** Tools before the answer size arguments are added. */
+const BASE_TOOL_DEFS: readonly IMcpToolDef[] = [
   {
     name: 'graph_overview',
     description: 'Return compact point/line/surface overview of the project relationship graph.',
@@ -337,6 +383,9 @@ export const MCP_TOOL_DEFS: readonly IMcpToolDef[] = [
   }
 ]
 
+/** Canonical list of MCP tools exposed by `partom mcp`. */
+export const MCP_TOOL_DEFS: readonly IMcpToolDef[] = BASE_TOOL_DEFS.map(withSizeArgs)
+
 /** Built-in MCP workflow prompts guiding progressive disclosure. */
 export const MCP_PROMPTS: readonly IMcpPromptDef[] = [
   {
@@ -447,7 +496,28 @@ export async function executeMcpTool(
       ts: Date.now()
     })
   }
-  return out
+  return rawArgs.detail === 'full' ? out : briefToolAnswer(name, out, rawArgs)
+}
+
+/** Brief form of answer `out` of tool `name`; tools that answer small already return it as is. */
+function briefToolAnswer(
+  name: string,
+  out: unknown,
+  rawArgs: Readonly<Record<string, unknown>>
+): unknown {
+  if (out === null || typeof out !== 'object') return out
+  const answer = out as Readonly<Record<string, unknown>>
+  const limit = numArg(rawArgs, 'limit') ?? BRIEF_LIST_LIMIT
+  if (rawArgs.dryRun === true && Array.isArray(answer.diffs)) return briefDryRun(answer)
+  if (name === 'graph_find' || name === 'catalog_parts' || name === 'catalog_units')
+    return briefPage(answer)
+  if (name === 'graph_overview') return briefOverview(answer)
+  if (name === 'graph_trace') return briefTrace(answer, limit)
+  if (name === 'graph_impact') return briefImpact(answer, limit)
+  // The asked part keeps its typed props; its users are cut.
+  if (name === 'graph_part')
+    return { ...(briefAnswer({ ...answer, part: null }, limit) as object), part: answer.part }
+  return SIZED_TOOLS.has(name) ? briefAnswer(answer, limit) : answer
 }
 
 /** Core MCP tool dispatcher invoked by `executeMcpTool`; `graph_focus` reads `channel`. */
@@ -537,7 +607,7 @@ async function runMcpToolCore(
     return findInProject(project, {
       query: strArg(rawArgs, 'query'),
       kind: strArg(rawArgs, 'kind') || undefined,
-      limit: numArg(rawArgs, 'limit'),
+      limit: numArg(rawArgs, 'limit') ?? BRIEF_PAGE_LIMIT,
       cursor: strArg(rawArgs, 'cursor') || undefined
     })
   }
@@ -545,7 +615,7 @@ async function runMcpToolCore(
     const origin = strArg(rawArgs, 'origin') as 'project' | 'library' | 'plugin' | ''
     return catalogParts(project, {
       origin: origin || undefined,
-      limit: numArg(rawArgs, 'limit'),
+      limit: numArg(rawArgs, 'limit') ?? BRIEF_PAGE_LIMIT,
       cursor: strArg(rawArgs, 'cursor') || undefined
     })
   }
@@ -554,7 +624,7 @@ async function runMcpToolCore(
     return catalogUnits(project, {
       kind: strArg(rawArgs, 'kind') || undefined,
       origin: origin || undefined,
-      limit: numArg(rawArgs, 'limit'),
+      limit: numArg(rawArgs, 'limit') ?? BRIEF_PAGE_LIMIT,
       cursor: strArg(rawArgs, 'cursor') || undefined
     })
   }
@@ -592,7 +662,9 @@ async function runMcpToolCore(
   }
   if (name === 'graph_impact') {
     const resolved = resolveAddressOrThrow(project, graph, strArg(rawArgs, 'address'))
-    const impact = queryImpact(graph, resolved.canonical)
+    // An entry the graph has no item for, such as one message key, counts as its unit.
+    const impact =
+      queryImpact(graph, resolved.canonical) ?? queryImpact(graph, resolved.canonical.split('#')[0])
     if (impact === undefined) return undefined
     return { ...impact, groupedDirect: groupImpactEdges(impact.direct) }
   }
@@ -610,7 +682,10 @@ async function runMcpToolCore(
     for (const addr of focusRes.focus.addresses) {
       const imp = queryImpact(graph, addr)
       if (imp !== undefined) {
-        impacts[addr] = { ...imp, groupedDirect: groupImpactEdges(imp.direct) }
+        impacts[addr] = briefImpact(
+          { ...imp, groupedDirect: groupImpactEdges(imp.direct) },
+          BRIEF_LIST_LIMIT
+        )
       }
     }
     return { focus: focusRes.focus, impacts, trail: focusRes.trail, viewing }

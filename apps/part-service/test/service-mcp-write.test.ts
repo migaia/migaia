@@ -223,7 +223,7 @@ describe('service MCP write tools', () => {
     expect(edit.isError).toBeUndefined()
     expect(committedOf(edit)?.rev).toBe(rev + 1)
     // Files are named inside the project, never by the server's staging folder.
-    expect(edit.content[0]?.text).toContain('"file": "pages/home.json"')
+    expect(edit.content[0]?.text).toContain('"file":"pages/home.json"')
     expect(JSON.stringify(edit)).not.toContain('part-service-stage-')
     expect(await treeRev(org, base, writer.session)).toBe(rev + 1)
     expect(await treeText(org, base, writer.session, 'pages/home.json')).toContain('Changed')
@@ -428,7 +428,7 @@ describe('service MCP write check across a rename', () => {
     /** Check before the rename: the error names the part. */
     const check = await callTool(org, base, org.owner.session, 'project_check', {})
     expect(check.content[0]?.text).toContain('\\"hero\\"')
-    expect(check.content[0]?.text).toContain('"ok": false')
+    expect(check.content[0]?.text).toContain('"ok":false')
 
     /** Rename of the part the error names. */
     const renamed = await callTool(org, base, org.owner.session, 'rename', {

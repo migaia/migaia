@@ -94,7 +94,7 @@ describe('an agent reads the project graph', () => {
         { local: false }
       )
       /** Text the agent receives. */
-      const text = (response?.result as { content: { text: string }[] }).content[0].text
+      const text = (response!.result as { content: { text: string }[] }).content[0].text
       expect(text.length).toBeLessThan(BRIEF_LIMIT)
     },
     60_000
