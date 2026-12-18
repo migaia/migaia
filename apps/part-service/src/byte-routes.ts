@@ -13,6 +13,7 @@ import {
   parseCopyBody,
   parseEnvName,
   parsePresetBody,
+  parsePresetEdit,
   parseSinceParam,
   parseTreePushBody,
   readJsonObject,
@@ -35,7 +36,8 @@ import { MaterialCenterService } from './material-center.ts'
 import { feedCursor, problemOf, viewingOf } from '@migaia/part-host'
 import { AgentPresenceService, focusOf } from './agent-presence.ts'
 import { ProjectMcpService } from './project-mcp.ts'
-import { PresetService } from './presets/index.ts'
+import { PresetService, type IPresetScope } from './presets/index.ts'
+import { PLUGIN_CHOICE_GROUPS } from './presets/plugin-choices.ts'
 import { factOf, prefixOf, type IProjectRef } from './project-core.ts'
 import { checkDemoPrivacyScope } from './identity/demo-access.ts'
 import { ProjectMapService } from './project-map.ts'
@@ -168,11 +170,14 @@ export class ProjectBytes {
       presetCreate: (c) => this.#presetCreate(c, false),
       presetListCmd: (c) => this.#presetList(c, true),
       presetCreateCmd: (c) => this.#presetCreate(c, true),
+      presetPluginsCmd: (c) => this.#presetPlugins(c),
+      presetUpdateCmd: (c) => this.#presetUpdate(c),
       workspacePresetList: (c) => this.#presetList(c, false),
       workspaceMonorepoRead: (c) => this.#monorepoRead(c),
       workspacePresetCreate: (c) => this.#presetCreate(c, false),
       workspacePresetListCmd: (c) => this.#presetList(c, true),
       workspacePresetCreateCmd: (c) => this.#presetCreate(c, true),
+      workspacePresetUpdateCmd: (c) => this.#presetUpdate(c),
       deliveryListBuildsCmd: (c) => this.#deliveryListBuildsCmd(c),
       auditListTenantCmd: (c) => this.#auditListTenantCmd(c),
       governanceListCmd: (c) => this.#govRoutes.list(c),
@@ -1387,13 +1392,43 @@ export class ProjectBytes {
     const preset = await this.#options.queue.run([StoreKey.tenant.scope(tenant)], () =>
       this.#presets.create({
         ...parsed,
-        scope:
-          context.params.workspace === undefined
-            ? { level: 'tenant', tenant }
-            : { level: 'workspace', tenant, workspace: context.params.workspace },
+        scope: presetScopeOf(context),
         updatedAt: context.now()
       })
     )
     return asCommand ? ok({ output: { preset }, preset }) : ok({ preset })
   }
+
+  /**
+   * `POST …/cmd/preset.update` at tenant or workspace level: edits the preset that tenant or
+   * workspace owns and raises its version; projects already started from it stay as they are.
+   */
+  async #presetUpdate(context: IByteContext): Promise<Response> {
+    this.#admitWrite(context)
+    /** Preset id and the fields to change. */
+    const { id, patch } = parsePresetEdit(
+      unwrapCommandPayload(await readJsonObject(context.request))
+    )
+    /** Edited preset record. */
+    const preset = await this.#options.queue.run(
+      [StoreKey.tenant.scope(context.params.tenant as string)],
+      () => this.#presets.update(presetScopeOf(context), id, patch, context.now())
+    )
+    return ok({ output: { preset }, preset })
+  }
+
+  /** `POST /t/:t/cmd/preset.plugins`: the plugins a preset may enable, by purpose. */
+  async #presetPlugins(context: IByteContext): Promise<Response> {
+    await readJsonObject(context.request, true)
+    return ok({ output: { groups: PLUGIN_CHOICE_GROUPS }, groups: PLUGIN_CHOICE_GROUPS })
+  }
+}
+
+/** Scope of a preset route: the workspace in its path, else the tenant. */
+function presetScopeOf(context: IByteContext): IPresetScope {
+  /** Tenant id. */
+  const tenant = context.params.tenant as string
+  return context.params.workspace === undefined
+    ? { level: 'tenant', tenant }
+    : { level: 'workspace', tenant, workspace: context.params.workspace }
 }

@@ -117,6 +117,12 @@ export const ByteRouteId = {
   presetListCmd: 'presetListCmd',
   /** Console command alias for creating presets (`POST /t/:tenant/cmd/preset.create`). */
   presetCreateCmd: 'presetCreateCmd',
+  /** Plugins a preset may enable (`POST /t/:tenant/cmd/preset.plugins`). */
+  presetPluginsCmd: 'presetPluginsCmd',
+  /** Edits a tenant preset (`POST /t/:tenant/cmd/preset.update`). */
+  presetUpdateCmd: 'presetUpdateCmd',
+  /** Edits a workspace preset (`POST /t/:t/w/:w/cmd/preset.update`). */
+  workspacePresetUpdateCmd: 'workspacePresetUpdateCmd',
   /** Presets visible in one workspace (`GET /t/:tenant/w/:workspace/presets`). */
   workspacePresetList: 'workspacePresetList',
   /** Create a workspace versioned preset (`POST /t/:tenant/w/:workspace/presets`). */
@@ -524,6 +530,31 @@ const BYTE_ROUTES: readonly IByteRouteSpec[] = [
     pattern: ['t', ':tenant', 'cmd', 'preset.create'],
     accepts: WRITERS,
     access: { kind: 'tenant', role: 'admin' },
+    commandAlias: true
+  },
+  {
+    id: 'presetPluginsCmd',
+    method: 'POST',
+    pattern: ['t', ':tenant', 'cmd', 'preset.plugins'],
+    accepts: TENANT_READERS,
+    access: { kind: 'tenant', role: 'member' },
+    readOnly: true,
+    commandAlias: true
+  },
+  {
+    id: 'presetUpdateCmd',
+    method: 'POST',
+    pattern: ['t', ':tenant', 'cmd', 'preset.update'],
+    accepts: WRITERS,
+    access: { kind: 'tenant', role: 'admin' },
+    commandAlias: true
+  },
+  {
+    id: 'workspacePresetUpdateCmd',
+    method: 'POST',
+    pattern: ['t', ':tenant', 'w', ':workspace', 'cmd', 'preset.update'],
+    accepts: WRITERS,
+    access: { kind: 'workspace', access: 'admin' },
     commandAlias: true
   },
   {

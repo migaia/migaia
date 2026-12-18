@@ -3,6 +3,7 @@ import { isPlatformId } from '@migaia/part-contract'
 import type { IByteContext } from './command-http.ts'
 import { CatalogFailure, Code } from './failure.ts'
 import type { IPresetShadcnConfig, IPresetTailwindConfig } from './presets/index.ts'
+import { pluginChoiceProblem } from './presets/plugin-choices.ts'
 import type { IProjectRef } from './project-core.ts'
 import type { ITreeChangeInput } from './project-tree/index.ts'
 import { ByteHeader, ENVIRONMENTS, OrgText, type IEnvironment } from './text.ts'
@@ -340,5 +341,32 @@ function parsePluginIds(value: unknown): readonly string[] {
   const plugins = parseStringArray(value, 'defaultPlugins')
   for (const id of plugins)
     if (!isPlatformId(id)) throw inputIssue('defaultPlugins', OrgText.presetPluginInvalid)
+  /** Reason the platform cannot enable them together. */
+  const problem = pluginChoiceProblem(plugins)
+  if (problem !== undefined) throw inputIssue('defaultPlugins', problem)
   return plugins
+}
+
+/** Fields of a preset an edit may send; the rest stay as saved. */
+const PRESET_EDIT_FIELDS = ['name', 'shadcn', 'tailwind', 'components', 'defaultPlugins'] as const
+
+/**
+ * Validates a preset edit: `id` names the preset and each field sent is checked as in
+ * `parsePresetBody`. Only the fields sent are returned, so an edit of the name keeps the colors.
+ */
+export function parsePresetEdit(body: Record<string, unknown>): {
+  readonly id: string
+  readonly patch: Partial<Omit<IParsedPresetInput, 'id'>>
+} {
+  /** Body with a stand-in name when the edit leaves the name alone. */
+  const parsed = parsePresetBody({ ...body, name: body.name ?? body.id })
+  return {
+    id: parsed.id,
+    patch: Object.fromEntries(
+      PRESET_EDIT_FIELDS.filter((field) => body[field] !== undefined).map((field) => [
+        field,
+        parsed[field]
+      ])
+    )
+  }
 }

@@ -75,6 +75,7 @@ const PresetKey = {
   platform: (id: string): string => `preset/platform/${id}`,
   tenantPrefix: (tenant: string): string => `t/${tenant}/preset/`,
   tenant: (tenant: string, id: string): string => `t/${tenant}/preset/${id}`,
+  workspacesPrefix: (tenant: string): string => `t/${tenant}/wpreset/`,
   workspacePrefix: (tenant: string, workspace: string): string =>
     `t/${tenant}/wpreset/${workspace}/`,
   workspace: (tenant: string, workspace: string, id: string): string =>
@@ -88,6 +89,17 @@ export async function countWorkspacePresets(
   workspace: string
 ): Promise<number> {
   return (await kv.scan(PresetKey.workspacePrefix(tenant, workspace))).length
+}
+
+/** Presets an organization and its workspaces own. */
+export type IPresetCounts = { readonly org: number; readonly workspace: number }
+
+/** Counts the presets of `tenant` and of all its workspaces, two scans whatever their number. */
+export async function countTenantPresets(kv: ICatalogKv, tenant: string): Promise<IPresetCounts> {
+  return {
+    org: (await kv.scan(PresetKey.tenantPrefix(tenant))).length,
+    workspace: (await kv.scan(PresetKey.workspacesPrefix(tenant))).length
+  }
 }
 
 /** Deletes every preset of a workspace. */

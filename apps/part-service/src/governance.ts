@@ -17,7 +17,8 @@ import {
 import { JSON_MATERIAL_KINDS } from '@migaia/part-contract/commands'
 import { CatalogFailure, Code } from './failure.ts'
 import type { ICatalogKv } from './store.ts'
-import { ENVIRONMENTS, StoreKey } from './text.ts'
+import type { IPresetCounts } from './presets/index.ts'
+import { ENVIRONMENTS, OrgText, StoreKey } from './text.ts'
 import { diffTextLines, type ITextDiffLine } from './text-diff.ts'
 import { requireWorkspace } from './identity/workspaces.ts'
 import type { IDeletedWorkspaceRecord } from './identity/types.ts'
@@ -539,6 +540,12 @@ export class GovernanceService {
     if (target.workspace !== undefined) await requireWorkspace(kv, tenant, target.workspace)
     /** Explicit kind when supplied by caller. */
     const declaredKind = input.kind?.trim()
+    // A preset material would look saved while no project ever reads it.
+    if (declaredKind === AssetKind.preset) {
+      throw new CatalogFailure(Code.commandInputInvalid, {
+        extra: { issues: [{ path: 'kind', message: OrgText.presetNotMaterial }] }
+      })
+    }
     /** Whether this payload should be validated as structured JSON rather than `defineXXX(...)`. */
     const isJsonKind =
       (declaredKind !== undefined && JSON_ASSET_KINDS.has(declaredKind)) ||
@@ -781,7 +788,8 @@ export class GovernanceService {
       readonly project: string
       readonly fileHashes: ReadonlyMap<string, string>
     }[],
-    buildsCount: number
+    buildsCount: number,
+    presets: IPresetCounts
   ): Promise<IGovernanceOrgSummary> {
     /** All governance records including platform tier. */
     const all = await this.list(kv, tenant, { includePlatform: true })
@@ -815,6 +823,11 @@ export class GovernanceService {
       } else if (asset.scope === 'workspace') bucket.wsOverrideCount += 1
       else if (asset.scope === 'project') bucket.projOverrideCount += 1
     }
+
+    /** Presets are kept apart from the materials; their row counts the presets themselves. */
+    const presetBucket = counts.get(AssetKind.preset)!
+    presetBucket.orgCount = presets.org
+    presetBucket.wsOverrideCount = presets.workspace
 
     /** Total pending file upgrades across all projects. */
     let pendingUpgrades = 0

@@ -43,7 +43,10 @@ describe('service rules', () => {
   it('run every known step exactly once', async () => {
     const project = await scanProject(ROOT)
     const lists = [...project.units.values()].flatMap((unit) =>
-      unit.config.kind === 'rules' ? stepLists(unit.config.rules, unit.id) : []
+      // Only the removal units list steps; other lists, such as plugin groups, pick from a range.
+      unit.config.kind === 'rules' && unit.id.endsWith('removal')
+        ? stepLists(unit.config.rules, unit.id)
+        : []
     )
     expect(lists.length).toBeGreaterThan(0)
     for (const { path, value, options } of lists)

@@ -521,6 +521,13 @@ export const OrgText = {
    * generated `part.config.ts` of every project started from the preset.
    */
   presetPluginInvalid: 'default plugins must be plugin ids',
+  /** Issue of a preset save naming a plugin the preset form does not offer. */
+  presetPluginUnknown: (id: string): string => `"${id}" is not a plugin a preset can enable`,
+  /** Issue of a preset save enabling two plugins of a group that takes one. */
+  presetPluginsSameJob: (first: string, second: string): string =>
+    `"${first}" and "${second}" do the same job; enable one of them`,
+  /** Issue of saving a `preset` as a material; only `preset.create` presets reach a project. */
+  presetNotMaterial: 'presets are saved with preset.create, not as a material',
   assetNotFound: 'the asset does not exist',
   /** Input issue message when `governance.ship` names a channel that is not a delivery environment. */
   shipChannelInvalid: 'channel must be one of dev, staging or prod',

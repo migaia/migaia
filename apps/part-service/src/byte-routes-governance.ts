@@ -17,7 +17,7 @@ import {
   type IGovernanceProjectHead
 } from './governance.ts'
 import { LinkCodeService } from './link-code.ts'
-import { findPreset } from './presets/index.ts'
+import { countTenantPresets, findPreset } from './presets/index.ts'
 import { prefixOf, readProject, type IProjectRef } from './project-core.ts'
 import {
   buildScaffoldTreeChanges,
@@ -286,7 +286,8 @@ export class GovernanceRoutes {
       tenant,
       heads.workspacesCount,
       heads.projects,
-      heads.buildsCount
+      heads.buildsCount,
+      await countTenantPresets(this.#deps.store.kv, tenant)
     )
     return ok({ output: summary, ...summary })
   }
