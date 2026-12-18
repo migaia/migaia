@@ -68,6 +68,11 @@
                   "select": "createProjStep"
                 },
                 "value": 1
+              },
+              {
+                "scrollTo": {
+                  "top": 0
+                }
               }
             ]
           }
@@ -96,6 +101,11 @@
                   "select": "createProjStep"
                 },
                 "value": 2
+              },
+              {
+                "scrollTo": {
+                  "top": 0
+                }
               }
             ]
           }
@@ -124,6 +134,11 @@
                   "select": "createProjStep"
                 },
                 "value": 3
+              },
+              {
+                "scrollTo": {
+                  "top": 0
+                }
               }
             ]
           }
@@ -152,6 +167,11 @@
                   "select": "createProjStep"
                 },
                 "value": 4
+              },
+              {
+                "scrollTo": {
+                  "top": 0
+                }
               }
             ]
           }
@@ -194,6 +214,14 @@
                       "select": "createProjStep"
                     },
                     "value": 2
+                  },
+                  {
+                    "when": {
+                      "$result": "ok"
+                    },
+                    "scrollTo": {
+                      "top": 0
+                    }
                   }
                 ]
               }
@@ -230,6 +258,14 @@
                       "select": "createProjStep"
                     },
                     "value": 3
+                  },
+                  {
+                    "when": {
+                      "$result": "ok"
+                    },
+                    "scrollTo": {
+                      "top": 0
+                    }
                   }
                 ]
               }
@@ -274,6 +310,22 @@
                       "select": "createProjStep"
                     },
                     "value": 4
+                  },
+                  {
+                    "when": {
+                      "$and": [
+                        {
+                          "$result": "ok"
+                        },
+                        {
+                          "derive": "wizard-config-view",
+                          "select": "aliasesValid"
+                        }
+                      ]
+                    },
+                    "scrollTo": {
+                      "top": 0
+                    }
                   }
                 ]
               }
@@ -310,6 +362,14 @@
                       "select": "createProjStep"
                     },
                     "value": 5
+                  },
+                  {
+                    "when": {
+                      "$result": "ok"
+                    },
+                    "scrollTo": {
+                      "top": 0
+                    }
                   }
                 ]
               }

@@ -80,6 +80,11 @@
                 "value": {
                   "$event": true
                 }
+              },
+              {
+                "scrollTo": {
+                  "top": 0
+                }
               }
             ]
           }
@@ -252,6 +257,11 @@
                                   "select": "createWsStep"
                                 },
                                 "value": 1
+                              },
+                              {
+                                "scrollTo": {
+                                  "top": 0
+                                }
                               }
                             ]
                           }
@@ -281,6 +291,11 @@
                                   "select": "createWsStep"
                                 },
                                 "value": 2
+                              },
+                              {
+                                "scrollTo": {
+                                  "top": 0
+                                }
                               }
                             ]
                           }
@@ -332,6 +347,22 @@
                                       "select": "createWsStep"
                                     },
                                     "value": 3
+                                  },
+                                  {
+                                    "when": {
+                                      "$and": [
+                                        {
+                                          "$result": "ok"
+                                        },
+                                        {
+                                          "derive": "wizard-config-view",
+                                          "select": "aliasesValid"
+                                        }
+                                      ]
+                                    },
+                                    "scrollTo": {
+                                      "top": 0
+                                    }
                                   }
                                 ]
                               }

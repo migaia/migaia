@@ -28,6 +28,11 @@
             "value": {
               "$event": true
             }
+          },
+          {
+            "scrollTo": {
+              "top": 0
+            }
           }
         ]
       }

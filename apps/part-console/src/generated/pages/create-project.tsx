@@ -52,9 +52,9 @@ import { ShadcnSelectTrigger as Part_shadcn_select_trigger } from '@migaia/part-
 import { ShadcnSelectItem as Part_shadcn_select_item } from '@migaia/part-plugin-shadcn/parts/select-item'
 import { ShadcnSelectContent as Part_shadcn_select_content } from '@migaia/part-plugin-shadcn/parts/select-content'
 import { ShadcnSelect as Part_shadcn_select } from '@migaia/part-plugin-shadcn/parts/select'
+import { scrollWindow, applyDocumentHead } from '@migaia/part-plugin-dom'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
 import { ShadcnStepper as Part_shadcn_stepper } from '@migaia/part-plugin-shadcn/parts/stepper'
-import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_ui_newProjectKind = (s: IState_ui) => s.newProjectKind
 const sel_ui_dialogError = (s: IState_ui) => s.dialogError
@@ -3407,6 +3407,7 @@ const Node_create_proj_stepper__create_proj_footer__wizard_prev_to_1_btn = memo(
     const onPress = useCallback(async (_detail?: unknown) => {
       try {
         store_ui.setField('createProjStep', 1)
+        scrollWindow({ top: 0 })
       } catch (__unhandled) {
         reportAppError(__unhandled, i18n)
       }
@@ -3434,6 +3435,7 @@ const Node_create_proj_stepper__create_proj_footer__wizard_prev_to_2_btn = memo(
     const onPress = useCallback(async (_detail?: unknown) => {
       try {
         store_ui.setField('createProjStep', 2)
+        scrollWindow({ top: 0 })
       } catch (__unhandled) {
         reportAppError(__unhandled, i18n)
       }
@@ -3461,6 +3463,7 @@ const Node_create_proj_stepper__create_proj_footer__wizard_prev_to_3_btn = memo(
     const onPress = useCallback(async (_detail?: unknown) => {
       try {
         store_ui.setField('createProjStep', 3)
+        scrollWindow({ top: 0 })
       } catch (__unhandled) {
         reportAppError(__unhandled, i18n)
       }
@@ -3488,6 +3491,7 @@ const Node_create_proj_stepper__create_proj_footer__wizard_prev_to_4_btn = memo(
     const onPress = useCallback(async (_detail?: unknown) => {
       try {
         store_ui.setField('createProjStep', 4)
+        scrollWindow({ top: 0 })
       } catch (__unhandled) {
         reportAppError(__unhandled, i18n)
       }
@@ -3543,6 +3547,9 @@ const Node_create_proj_stepper__create_proj_footer__wizard_next_to_2_btn = memo(
         if ((__res_0 as any)?.['ok']) {
           store_ui.setField('createProjStep', 2)
         }
+        if ((__res_0 as any)?.['ok']) {
+          scrollWindow({ top: 0 })
+        }
       } catch (__unhandled) {
         if (!mountedRef.current || genRef_press.current !== __gen) return
         reportAppError(__unhandled, i18n)
@@ -3585,6 +3592,9 @@ const Node_create_proj_stepper__create_proj_footer__wizard_next_to_3_btn = memo(
         if ((__res_0 as any)?.['ok']) {
           store_ui.setField('createProjStep', 3)
         }
+        if ((__res_0 as any)?.['ok']) {
+          scrollWindow({ top: 0 })
+        }
       } catch (__unhandled) {
         if (!mountedRef.current || genRef_press.current !== __gen) return
         reportAppError(__unhandled, i18n)
@@ -3620,6 +3630,7 @@ const Node_create_proj_stepper__create_proj_footer__wizard_next_to_4_btn = memo(
     const genRef_press = useRef(0)
     const formScope = useFormScope()
     const stepCond_1 = (useDerive_wizard_config_view() as any)?.['aliasesValid']
+    const stepCond_2 = (useDerive_wizard_config_view() as any)?.['aliasesValid']
     const onPress = useCallback(
       async (_detail?: unknown) => {
         const __gen = ++genRef_press.current
@@ -3629,12 +3640,15 @@ const Node_create_proj_stepper__create_proj_footer__wizard_next_to_4_btn = memo(
           if ((__res_0 as any)?.['ok'] && stepCond_1) {
             store_ui.setField('createProjStep', 4)
           }
+          if ((__res_0 as any)?.['ok'] && stepCond_2) {
+            scrollWindow({ top: 0 })
+          }
         } catch (__unhandled) {
           if (!mountedRef.current || genRef_press.current !== __gen) return
           reportAppError(__unhandled, i18n)
         }
       },
-      [stepCond_1]
+      [stepCond_1, stepCond_2]
     )
     if (!cond_0) return null
     return (
@@ -3672,6 +3686,9 @@ const Node_create_proj_stepper__create_proj_footer__wizard_next_to_5_btn = memo(
         if (!mountedRef.current || genRef_press.current !== __gen) return
         if ((__res_0 as any)?.['ok']) {
           store_ui.setField('createProjStep', 5)
+        }
+        if ((__res_0 as any)?.['ok']) {
+          scrollWindow({ top: 0 })
         }
       } catch (__unhandled) {
         if (!mountedRef.current || genRef_press.current !== __gen) return
@@ -3838,6 +3855,7 @@ const Node_create_proj_stepper = memo(function Node_create_proj_stepper() {
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('createProjStep', detail)
+      scrollWindow({ top: 0 })
     } catch (__unhandled) {
       reportAppError(__unhandled, i18n)
     }

@@ -38,6 +38,7 @@ import { reportAppError } from '@migaia/part-runtime/shell'
 import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
 import { ShadcnSwitch as Part_shadcn_switch } from '@migaia/part-plugin-shadcn/parts/switch'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
+import { scrollWindow, applyDocumentHead } from '@migaia/part-plugin-dom'
 import { ShadcnStepperPanel as Part_shadcn_stepper_panel } from '@migaia/part-plugin-shadcn/parts/stepper-panel'
 import { ShadcnRadioCard as Part_shadcn_radio_card } from '@migaia/part-plugin-shadcn/parts/radio-card'
 import { ShadcnRadioGroup as Part_shadcn_radio_group } from '@migaia/part-plugin-shadcn/parts/radio-group'
@@ -53,7 +54,6 @@ import { ShadcnTooltipContent as Part_shadcn_tooltip_content } from '@migaia/par
 import { ShadcnTooltip as Part_shadcn_tooltip } from '@migaia/part-plugin-shadcn/parts/tooltip'
 import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
 import { ShadcnStepper as Part_shadcn_stepper } from '@migaia/part-plugin-shadcn/parts/stepper'
-import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_forms_newWorkspaceTitle = (s: IState_forms) => s.newWorkspaceTitle
 const sel_ui_dialogNameError = (s: IState_ui) => s.dialogNameError
@@ -513,7 +513,8 @@ const Node_ws_step_1_pane__new_ws_form = memo(function Node_ws_step_1_pane__new_
   const genRef_submit = useRef(0)
   const store_forms = useStore_forms()
   const stepCond_1 = (useDerive_workspace_create_view() as any)?.['monorepoOn']
-  const stepCond_2 = (useDerive_workspace_create_view() as any)?.['notMonorepo']
+  const stepCond_2 = (useDerive_workspace_create_view() as any)?.['monorepoOn']
+  const stepCond_3 = (useDerive_workspace_create_view() as any)?.['notMonorepo']
   const onSubmit = useCallback(
     async (detail?: unknown) => {
       const __gen = ++genRef_submit.current
@@ -524,6 +525,9 @@ const Node_ws_step_1_pane__new_ws_form = memo(function Node_ws_step_1_pane__new_
           store_ui.setField('createWsStep', 2)
         }
         if ((__res_0 as any)?.['ok'] && stepCond_2) {
+          scrollWindow({ top: 0 })
+        }
+        if ((__res_0 as any)?.['ok'] && stepCond_3) {
           await run_create_workspace(detail, { forms: store_forms })
           if (!mountedRef.current || genRef_submit.current !== __gen) return
         }
@@ -532,7 +536,7 @@ const Node_ws_step_1_pane__new_ws_form = memo(function Node_ws_step_1_pane__new_
         reportAppError(__unhandled, i18n)
       }
     },
-    [store_forms, stepCond_1, stepCond_2]
+    [store_forms, stepCond_1, stepCond_2, stepCond_3]
   )
   return (
     <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
@@ -2549,6 +2553,7 @@ const Node_ws_prev_to_1_btn = memo(function Node_ws_prev_to_1_btn() {
   const onPress = useCallback(async (_detail?: unknown) => {
     try {
       store_ui.setField('createWsStep', 1)
+      scrollWindow({ top: 0 })
     } catch (__unhandled) {
       reportAppError(__unhandled, i18n)
     }
@@ -2572,6 +2577,7 @@ const Node_ws_prev_to_2_btn = memo(function Node_ws_prev_to_2_btn() {
   const onPress = useCallback(async (_detail?: unknown) => {
     try {
       store_ui.setField('createWsStep', 2)
+      scrollWindow({ top: 0 })
     } catch (__unhandled) {
       reportAppError(__unhandled, i18n)
     }
@@ -2607,6 +2613,7 @@ const Node_ws_next_to_3_btn = memo(function Node_ws_next_to_3_btn() {
   const genRef_press = useRef(0)
   const formScope = useFormScope()
   const stepCond_1 = (useDerive_wizard_config_view() as any)?.['aliasesValid']
+  const stepCond_2 = (useDerive_wizard_config_view() as any)?.['aliasesValid']
   const onPress = useCallback(
     async (_detail?: unknown) => {
       const __gen = ++genRef_press.current
@@ -2616,12 +2623,15 @@ const Node_ws_next_to_3_btn = memo(function Node_ws_next_to_3_btn() {
         if ((__res_0 as any)?.['ok'] && stepCond_1) {
           store_ui.setField('createWsStep', 3)
         }
+        if ((__res_0 as any)?.['ok'] && stepCond_2) {
+          scrollWindow({ top: 0 })
+        }
       } catch (__unhandled) {
         if (!mountedRef.current || genRef_press.current !== __gen) return
         reportAppError(__unhandled, i18n)
       }
     },
-    [stepCond_1]
+    [stepCond_1, stepCond_2]
   )
   if (!cond_0) return null
   return (
@@ -2754,6 +2764,7 @@ const Node_ws_stepper = memo(function Node_ws_stepper() {
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('createWsStep', detail)
+      scrollWindow({ top: 0 })
     } catch (__unhandled) {
       reportAppError(__unhandled, i18n)
     }

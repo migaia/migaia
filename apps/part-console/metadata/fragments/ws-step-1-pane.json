@@ -48,6 +48,22 @@
                         },
                         {
                           "derive": "workspace-create-view",
+                          "select": "monorepoOn"
+                        }
+                      ]
+                    },
+                    "scrollTo": {
+                      "top": 0
+                    }
+                  },
+                  {
+                    "when": {
+                      "$and": [
+                        {
+                          "$result": "ok"
+                        },
+                        {
+                          "derive": "workspace-create-view",
                           "select": "notMonorepo"
                         }
                       ]
