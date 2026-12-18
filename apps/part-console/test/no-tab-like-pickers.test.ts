@@ -58,11 +58,20 @@ function allNodes(): INodeRef[] {
   return out
 }
 
-/** Whether a node binds or sets a pressed state, which draws a button as a toggled tab. */
+/**
+ * Whether a node binds or sets a pressed state, which draws a button as a toggled tab, or is a
+ * `ts-seg-ctl` group, which draws its buttons as one segmented pill row.
+ */
 function isPressedToggle(node: Readonly<Record<string, unknown>>): boolean {
   const props = (node.props ?? {}) as Record<string, unknown>
   const bind = (node.bind ?? {}) as Record<string, unknown>
-  return 'ariaPressed' in props || 'ariaPressed' in bind
+  return (
+    'ariaPressed' in props ||
+    'ariaPressed' in bind ||
+    String(node.className ?? '')
+      .split(' ')
+      .includes('ts-seg-ctl')
+  )
 }
 
 describe('value pickers', () => {
